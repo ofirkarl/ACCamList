@@ -1,6 +1,6 @@
 # AC Cam List: notes for Claude
 
-The owner is Ofir, a 1st AC (focus puller). He writes in Hebrew. Answer him in short Hebrew, and keep English terms (product names, sizes, file names) on their own lines or in lists so the right-to-left text doesn't break.
+The owner is Ofir, a 1st AC (focus puller). He writes in Hebrew. Always talk to him in short Hebrew, in every reply, whatever language the previous message was in. Use English only for text that is part of technical, step-by-step instructions he carries out in English (commands, code, settings names). Keep English terms (product names, sizes, file names) on their own lines or in lists so the right-to-left text doesn't break.
 "בצע" means go ahead. "Open a task list" means collect his requests and do nothing until he says בצע.
 
 ## What the app is
