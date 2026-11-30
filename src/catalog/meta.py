@@ -103,6 +103,11 @@ def filter_sub(n):
     return "effects"
 
 
+# the densities in an ND set, shown after its name (Ofir, 30.11); the item's id stays the same
+ND_SET_DENSITIES = {
+    "different:4x5-65-nd-set-of-3-tiffen": "0.3, 0.6, 0.9",
+    "different:4x5-65-arri-nd-set-of-3": "0.3, 0.6, 0.9",
+}
 DENSITY_HOUSES = {"different"}  # houses whose ND filters are single filters: folders by density, not by size (Ofir, 26.11)
 DENSITY_ORDER = ["ND 0.3", "ND 0.6", "ND 0.9", "ND 1.2", "ND 1.5", "ND 1.8", "ND 2.1", "Variable ND", "ND Sets",
                  "NDG 0.3", "NDG 0.6", "NDG 0.9", "NDG Sets", "Other"]
