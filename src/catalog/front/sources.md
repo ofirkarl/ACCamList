@@ -39,6 +39,8 @@ Front diameter (mm) by lens series, as each maker gives it (or rental houses / a
 | zeiss-super-speed-tls | 18 95, 25 95, 35 95, 50 95, 85 95 | rental house | https://metrofilm.co.nz/equipment/13/primes-zeiss-high-speed-lens-set/ (TLS rehoused MK III; the Standard Speeds in the set left out) |
 | zeiss-super-speed | 18 80, 25 80, 35 80, 50 80, 65 80, 85 80 | 4 rental houses | https://www.keslowcamera.com/gear/zeiss-super-speed-primes/ + https://lemac.com.au/Rentals/ZeissMKIIIT13SuperSpeeds.aspx + https://www.camaleonrental.com/gb/zeiss-lenses-hire/zeiss-super-speed-t13-mkiii + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/zeiss-super-speed-lenses (stock housing) |
 | zeiss-standard-speed | 16 80, 20 80, 24 80, 28 80, 32 80, 40 80, 50 80, 85 80, 100 80, 135 80, 180 80, 12 135, 14 114, 10 156 | 2 rental houses | https://www.keslowcamera.com/gear/zeiss-standard-speed-primes/ + https://lemac.com.au/Rentals/ZeissMKIIStandardSpeeds.aspx (10mm and 14mm from Keslow only) |
+| dzofilm-catta | 18-35 80, 35-80 80, 70-135 80 | maker | https://dzofilm.com/en/lens/zoom/catta-zoom (one front for the three Catta Zoom lenses: ø80mm) |
+| canon-s16-zoom | 7-63 95, 8-64 95, 10.6-180 95, 11.5-138 95 | rental houses | https://www.keslowcamera.com/gear/canon-zooms/ + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/canon-8-64mm-t24-zoom-lens-for-super-16 + https://visualproducts.com/?p=2557 + https://utopiacam.com/en/?p=12722 (7-63, 8-64, 10.6-180: Keslow; 8-64 also AbelCine and Visual Products; 11.5-138: Utopia) |
 
 ## Left out
 

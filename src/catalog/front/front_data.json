@@ -361,6 +361,15 @@
   "src": "https://www.newsshooter.com/2020/10/30/dzofilm-releases-vespid-full-frame-prime-cinema-lenses-in-ef-and-pl/",
   "note": "one front for the series"
  },
+ "dzofilm-catta": {
+  "check": "maker",
+  "src": "https://dzofilm.com/en/lens/zoom/catta-zoom (one front for the three Catta Zoom lenses: ø80mm)",
+  "fd": {
+   "18-35": "80",
+   "35-80": "80",
+   "70-135": "80"
+  }
+ },
  "dzofilm-catta-ace": {
   "fd": {
    "18-35": "80",
@@ -563,6 +572,16 @@
    "35": "80",
    "50": "80",
    "85": "80"
+  }
+ },
+ "canon-s16-zoom": {
+  "check": "rental houses",
+  "src": "https://www.keslowcamera.com/gear/canon-zooms/ + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/canon-8-64mm-t24-zoom-lens-for-super-16 + https://visualproducts.com/?p=2557 + https://utopiacam.com/en/?p=12722 (7-63, 8-64, 10.6-180: Keslow; 8-64 also AbelCine and Visual Products; 11.5-138: Utopia)",
+  "fd": {
+   "7-63": "95",
+   "8-64": "95",
+   "10.6-180": "95",
+   "11.5-138": "95"
   }
  }
 }

@@ -664,7 +664,7 @@
   "note": "Canon gives metres; converted to the nearest inch. 16-35 f/2.8L: every version 0.28 m; 24-105 f/4L: both versions 0.45 m"
  },
  "sigma-art": {
-  "src": "https://www.afcinema.com/IMG/pdf/e/8/1/sigma_cine_lens_brochure_180912.pdf (the Cine FF High Speed primes share the Art optics) + https://www.sigma-global.com/en/lenses/a016_85_14/ + 28mm: diff-e-rent's Sigma Art set page (28 cm)",
+  "src": "https://www.afcinema.com/IMG/pdf/e/8/1/sigma_cine_lens_brochure_180912.pdf (the Cine FF High Speed primes share the Art optics) + https://www.sigma-global.com/en/lenses/a016_85_14/ + 28mm: diff-e-rent's Sigma Art set page (28 cm) + https://www.sigma-global.com/en/lenses/a014_50_14/ (50mm F1.4 DG HSM Art, E-mount too: 40 cm)",
   "mod": {
    "14": "11\"",
    "20": "11\"",
@@ -945,12 +945,13 @@
   "note": "0.22 m"
  },
  "dzofilm-catta": {
-  "src": "https://www.newsshooter.com/2021/11/18/dzofilm-goes-full-frame-with-new-catta-zoom-lenses/",
+  "src": "https://www.newsshooter.com/2021/11/18/dzofilm-goes-full-frame-with-new-catta-zoom-lenses/ + https://dzofilm.com/en/lens/zoom/catta-zoom (Catta Zoom spec table, close focus from the sensor plane: 18-35 0.51 m / 1ft8in, 35-80 0.74 m / 2ft5in, 70-135 0.76 m / 2ft6in)",
   "mod": {
    "35-80": "2'5\"",
-   "70-135": "2'6\""
+   "70-135": "2'6\"",
+   "18-35": "1'8\""
   },
-  "check": "launch specs",
+  "check": "maker + launch specs",
   "note": "Catta Zoom (E-mount) launch spec table"
  },
  "schneider-xenon-ff": {
@@ -1062,6 +1063,15 @@
   },
   "check": "maker"
  },
+ "sigma-hsm-zoom": {
+  "src": "https://www.sigma-global.com/en/lenses/a013_18_35_18/ + https://www.sigma-global.com/en/lenses/a017_24_70_28/",
+  "check": "maker",
+  "note": "Sigma prints cm / in.: 18-35 F1.8 DC HSM Art 28 cm (11.0 in.), 24-70 F2.8 DG OS HSM Art 37 cm (15 in.). Diff-e-rent's 'DG OS HSM 70-200 f/2.8' doesn't say Sports or the older EX: left out.",
+  "mod": {
+   "18-35": "11\"",
+   "24-70": "1'3\""
+  }
+ },
  "sigma-dg-dn": {
   "src": "https://en.wikipedia.org/wiki/List_of_third-party_E-mount_lenses (Sigma's specifications, MFD in m)",
   "mod": {
@@ -1115,6 +1125,17 @@
    "15 T2.1": "6\"",
    "8-15": "6\"",
    "28-55": "1'5\""
+  }
+ },
+ "canon-s16-zoom": {
+  "src": "https://www.keslowcamera.com/gear/canon-zooms/ + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/canon-8-64mm-t24-zoom-lens-for-super-16 + https://visualproducts.com/?p=2557 + https://utopiacam.com/en/?p=12722 + https://visualproducts.com/product/canon-11-5-138mm-t2-5-super16-zoom-lens/",
+  "check": "rental houses",
+  "note": "No Canon source (discontinued). 7-63 2' and 10.6-180 40\" (Keslow only); 8-64 1'10\" (AbelCine and Visual Products; Keslow prints 2'); 11.5-138 3'6\" (Utopia 3.5 ft, Visual Products 3'6\").",
+  "mod": {
+   "7-63": "2'",
+   "8-64": "1'10\"",
+   "10.6-180": "3'4\"",
+   "11.5-138": "3'6\""
   }
  }
 }

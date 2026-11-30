@@ -6,7 +6,7 @@
  "sony-e": "^sony (?!.*cinealta)",
  "canon-ef-70-200-iii": "^canon ef 70-200mm f\\/2\\.8l is iii",
  "canon-ef": "^canon (ef|zoom)\\b",
- "sigma-art": "^sigma (ef \\d+mm f\\/1\\.[48] dg hsm art|dg hsm (\\| )?art \\d+mm f\\/?1\\.[48]|hsm art ef \\d+mm f\\/1\\.4|art (lens )?set of \\d)",
+ "sigma-art": "^sigma (ef \\d+mm f\\/1\\.[48] dg hsm art|dg hsm (\\| )?art \\d+mm f\\/?1\\.[48]|hsm art ef \\d+mm f\\/1\\.4|art (lens )?set of \\d|dg hsm 50mm f\\/1\\.4 e mount)",
  "samyang": "^samyang (e-mount|ef)(?!.*\\baf\\b)",
  "zeiss-batis": "^zeiss batis",
  "zeiss-loxia": "^zeiss loxia",
@@ -28,7 +28,7 @@
  "tokina-11-16-dx": "^tokina ef 11-16",
  "samyang-af-35": "^samyang e-mount 35mm f\\/2\\.8 af",
  "viltrox-af-13": "^viltrox af 13mm",
- "dzofilm-catta": "^dzofilm catta (35-80|70-135)",
+ "dzofilm-catta": "^dzofilm catta (35-80|70-135|18-35|zoom ff)",
  "schneider-xenon-ff": "^schneider xenon ff",
  "samyang-v-af": "^samyang (cine )?v-af",
  "zeiss-standard-speed": "^zeiss\\b.*\\bstandard (speed|prime)|^zeiss standard lens set",
@@ -46,5 +46,7 @@
  "sony-16-35-gm1": "^sony fe 16-35mm f\\/2\\.8 gm\\b(?!.*\\bii\\b)",
  "fuji-xf": "^(fujifilm|fujinon) xf\\b",
  "dji-dl": "^dji (dl\\b|\\d+(-\\d+)?mm f)",
- "laowa-misc": "^(venus optics )?laowa (?!.*(probe|pro2be))"
+ "laowa-misc": "^(venus optics )?laowa (?!.*(probe|pro2be))",
+ "sigma-hsm-zoom": "^sigma (dc hsm art 18-35|dg os hsm 24-70mm f2\\.8 art)",
+ "canon-s16-zoom": "^canon (super ?16 zoom|[\\d.]+-\\d+mm t[\\d.]+ (s16|super ?16) zoom)"
 }
