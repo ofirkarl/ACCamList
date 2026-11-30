@@ -1101,5 +1101,20 @@
    "14-24": "7\""
   },
   "check": "maker"
+ },
+ "laowa-misc": {
+  "src": "https://www.venuslens.net/product/laowa-100mm-f-2-8-2x-macro-apo/ + https://www.venuslens.net/product/laowa-15mm-f4-wide-angle-macro/ + https://www.venuslens.net/product/laowa-argus-33mm-f-0-95-cf-apo/ + https://www.venuslens.net/product/laowa-60mm-f2/ + https://www.venuslens.net/product/laowa-7-5mm-t2-9-zero-d-s35-cine/ + https://www.venuslens.net/product/1521cine/ + https://laowacine.com/product/laowa-8-15mm-t2-9-ff-zoom-fisheye-cine/ + https://laowacine.com/product/laowa-nanomorph-1-5x-anamorphic-zoom-series/",
+  "check": "maker",
+  "note": "Venus Optics (Laowa) spec tables, metric converted to the nearest inch: 100 2x Macro APO 24.7 cm, 15 f/4 Wide Angle Macro 12.2 cm, Argus 33 f/0.95 35 cm, 60 f/2.8 2X Ultra-Macro 18.5 cm, 7.5 T2.9 Zero-D S35 Cine 25 cm, 15 T2.1 Zero-D Cine 15 cm, 8-15 T2.9 FF Fisheye Cine 16 cm; Nanomorph zoom 28-55: 45 cm (1'5\") in the page text. Nanomorph 50-100: its figures are only in a spec image, left out. Probe lenses left out (see below).",
+  "mod": {
+   "100": "10\"",
+   "15 f/4": "5\"",
+   "33": "1'2\"",
+   "60": "7\"",
+   "7.5": "10\"",
+   "15 T2.1": "6\"",
+   "8-15": "6\"",
+   "28-55": "1'5\""
+  }
  }
 }

@@ -45,5 +45,6 @@
  "canon-rf": "^canon rf(-s)? ",
  "sony-16-35-gm1": "^sony fe 16-35mm f\\/2\\.8 gm\\b(?!.*\\bii\\b)",
  "fuji-xf": "^(fujifilm|fujinon) xf\\b",
- "dji-dl": "^dji (dl\\b|\\d+(-\\d+)?mm f)"
+ "dji-dl": "^dji (dl\\b|\\d+(-\\d+)?mm f)",
+ "laowa-misc": "^(venus optics )?laowa (?!.*(probe|pro2be))"
 }
