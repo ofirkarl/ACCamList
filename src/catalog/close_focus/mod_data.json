@@ -318,7 +318,7 @@
   "check": "maker"
  },
  "angenieux-optimo": {
-  "src": "https://www.mediatec.de/media/9a/b2/80/1699430730/ANGENIEUX-BROSCHUERE.PDF.PDF",
+  "src": "https://www.mediatec.de/media/9a/b2/80/1699430730/ANGENIEUX-BROSCHUERE.PDF.PDF + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/angenieux-optimo-dp-lenses + https://www.keslowcamera.com/gear/angenieux-optimo-zooms + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/angenieux-optimo-17-80mm-t22-zoom-lens",
   "mod": {
    "15-40": "2'",
    "28-76": "2'",
@@ -327,10 +327,13 @@
    "28-340": "4'1\"",
    "19.5-94": "2'1\"",
    "56-152": "2'1\"",
-   "30-72": "2'2\""
+   "30-72": "2'2\"",
+   "16-42": "2'",
+   "30-80": "2'",
+   "17-80": "2'"
   },
-  "note": "Angenieux brochure, MOD (28-340 4'0.5\", 19.5-94 2'0.5\" rounded up)",
-  "check": "maker"
+  "note": "Angenieux brochure, MOD (28-340 4'0.5\", 19.5-94 2'0.5\" rounded up) Not in the brochure, from rental houses: Optimo DP (Rouge) 16-42 and 30-80 2' (AbelCine; 16-42 also Keslow), Optimo 17-80 2' (Keslow, AbelCine 24\").",
+  "check": "maker (DP, 17-80: rental houses)"
  },
  "arri-alura": {
   "src": "https://utopiacam.com/wp-content/uploads/2016/05/New_Alura_Zooms_-_Data_Sheet_-_DIN_A4.pdf + arri.com legacy technical data",

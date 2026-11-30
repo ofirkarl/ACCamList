@@ -220,10 +220,13 @@
    "28-340": "162",
    "19.5-94": "136",
    "56-152": "114",
-   "30-72": "114"
+   "30-72": "114",
+   "16-42": "114",
+   "30-80": "114",
+   "17-80": "136"
   },
-  "check": "maker",
-  "src": "https://www.mediatec.de/media/9a/b2/80/1699430730/ANGENIEUX-BROSCHUERE.PDF.PDF"
+  "check": "maker (DP, 17-80: rental houses)",
+  "src": "https://www.mediatec.de/media/9a/b2/80/1699430730/ANGENIEUX-BROSCHUERE.PDF.PDF + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/angenieux-optimo-dp-lenses + https://www.keslowcamera.com/gear/angenieux-optimo-zooms + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/angenieux-optimo-17-80mm-t22-zoom-lens (from rental houses: Optimo DP 16-42 and 30-80 114 mm (AbelCine; 16-42 also Keslow), Optimo 17-80 136 mm (Keslow, AbelCine))"
  },
  "angenieux-ez": {
   "fd": {
