@@ -597,5 +597,18 @@
    "50": "85",
    "85": "85"
   }
+ },
+ "sony-cinealta-4k": {
+  "rx": "^sony cinealta",
+  "check": "maker",
+  "src": "https://www.syntex.cz/media/document/13848/sony-cinealta-prime-lenses.pdf (Sony CineAlta PL prime lens brochure, SCL-PK6: front diameter Ø114 mm for all six. Its close-focus row lists four figures for six lenses in merged cells: left out)",
+  "fd": {
+   "20": "114",
+   "25": "114",
+   "35": "114",
+   "50": "114",
+   "85": "114",
+   "135": "114"
+  }
  }
 }

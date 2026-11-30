@@ -650,7 +650,7 @@
   "note": "1.2 m"
  },
  "canon-ef": {
-  "src": "https://www.canon.co.uk/lenses/ef-16-35mm-f-2-8l-ii-usm-lens/specification.html + https://www.canon.co.uk/lenses/ef-24-70mm-f-2-8l-ii-usm-lens/specification.html + https://www.canon.co.uk/lenses/ef-24-105mm-f-4l-is-ii-usm-lens/specifications/ + https://www.canon.co.uk/lenses/ef-100mm-f-2-8l-macro-is-usm-lens/specification.html + Canon EF lens guide (TS-E 45) + https://global.canon/en/c-museum/product/ef367.html (16-35 I 0.28 m) + https://id.canon/en/business/ef16-35mm-f28l-iii-usm/specification (III 0.28 m) + https://global.canon/en/c-museum/product/ef387.html (24-105 I 0.45 m) + https://global.canon/en/c-museum/product/ef406.html (70-200 IS II 1.2 m) + https://www.canon-europe.com/lenses/ts-e-90mm-f-2-8-lens/specification.html (TS-E 90 0.5 m) + https://global.canon/en/c-museum/product/ef390.html (EF-S 17-55 0.35 m)",
+  "src": "https://www.canon.co.uk/lenses/ef-16-35mm-f-2-8l-ii-usm-lens/specification.html + https://www.canon.co.uk/lenses/ef-24-70mm-f-2-8l-ii-usm-lens/specification.html + https://www.canon.co.uk/lenses/ef-24-105mm-f-4l-is-ii-usm-lens/specifications/ + https://www.canon.co.uk/lenses/ef-100mm-f-2-8l-macro-is-usm-lens/specification.html + Canon EF lens guide (TS-E 45) + https://global.canon/en/c-museum/product/ef367.html (16-35 I 0.28 m) + https://id.canon/en/business/ef16-35mm-f28l-iii-usm/specification (III 0.28 m) + https://global.canon/en/c-museum/product/ef387.html (24-105 I 0.45 m) + https://global.canon/en/c-museum/product/ef406.html (70-200 IS II 1.2 m) + https://www.canon-europe.com/lenses/ts-e-90mm-f-2-8-lens/specification.html (TS-E 90 0.5 m) + https://global.canon/en/c-museum/product/ef390.html (EF-S 17-55 0.35 m) + https://global.canon/en/c-museum/product/ef415.html (EF8-15 f/4L Fisheye 0.15 m)",
   "mod": {
    "16-35 II": "11\"",
    "24-70 II": "1'3\"",
@@ -661,7 +661,8 @@
    "24-105": "1'6\"",
    "70-200 II": "3'11\"",
    "90": "1'8\"",
-   "17-55": "1'2\""
+   "17-55": "1'2\"",
+   "8-15": "6\""
   },
   "check": "maker",
   "note": "Canon gives metres; converted to the nearest inch. 16-35 f/2.8L: every version 0.28 m; 24-105 f/4L: both versions 0.45 m"
@@ -924,7 +925,7 @@
   "note": "Launch spec table (Newsshooter); same on Rare Breeds West, Rule, Greenwood, Duclos (85). B&H 39\" and CineLensWiki 42\" for the 43 disagree with all of them. 110mm left out: Rule 3'10\", B&H 0.8 m"
  },
  "tokina-11-16-dx": {
-  "src": "https://tokinalens.com/product/at_x_116_pro_dx_ii",
+  "src": "https://tokinalens.com/product/at_x_116_pro_dx_ii + https://tokinalens.com/news/receiving_tipa_world_award_for_atx_i_11_16mm_f2_8_cf_as_the_best_dslr_wide_angle_zoom_lens/ (atx-i 11-16 F2.8 CF: 0.3 m)",
   "mod": {
    "11-16": "1'"
   },

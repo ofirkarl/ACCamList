@@ -42,6 +42,7 @@ Front diameter (mm) by lens series, as each maker gives it (or rental houses / a
 | dzofilm-catta | 18-35 80, 35-80 80, 70-135 80 | maker | https://dzofilm.com/en/lens/zoom/catta-zoom (one front for the three Catta Zoom lenses: ø80mm) |
 | canon-s16-zoom | 7-63 95, 8-64 95, 10.6-180 95, 11.5-138 95 | rental houses | https://www.keslowcamera.com/gear/canon-zooms/ + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/canon-8-64mm-t24-zoom-lens-for-super-16 + https://visualproducts.com/?p=2557 + https://utopiacam.com/en/?p=12722 (7-63, 8-64, 10.6-180: Keslow; 8-64 also AbelCine and Visual Products; 11.5-138: Utopia) |
 | slr-magic-apo-microprime | 25 85, 32 85, 50 85, 85 85 | maker | https://www.slrmagic.com/apo-microprime-kit-set (all four lenses share an 85mm front diameter) |
+| sony-cinealta-4k | 20 114, 25 114, 35 114, 50 114, 85 114, 135 114 | maker | https://www.syntex.cz/media/document/13848/sony-cinealta-prime-lenses.pdf (Sony CineAlta PL prime lens brochure, SCL-PK6: front diameter Ø114 mm for all six. Its close-focus row lists four figures for six lenses in merged cells: left out) |
 
 ## Left out
 
