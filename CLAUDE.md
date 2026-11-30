@@ -1,6 +1,6 @@
 # AC Cam List: notes for Claude
 
-The owner is Ofir, a 1st AC (focus puller). He writes in Hebrew. Always talk to him in short Hebrew, in every reply, whatever language the previous message was in. Use English only for text that is part of technical, step-by-step instructions he carries out in English (commands, code, settings names). Keep English terms (product names, sizes, file names) on their own lines or in lists so the right-to-left text doesn't break.
+The owner is Ofir, a 1st AC (focus puller). He writes in Hebrew. Always talk to him in short Hebrew, in every reply, whatever language the previous message was in. Use English only for text that is part of technical, step-by-step instructions he carries out in English (commands, code, settings names). When a technical explanation is dense with English terms (a bug, a code behavior), write that part in English: mixed Hebrew and English breaks the line direction. Keep English terms (product names, sizes, file names) on their own lines or in lists so the right-to-left text doesn't break.
 "בצע" means go ahead. "Open a task list" means collect his requests and do nothing until he says בצע.
 
 ## What the app is
@@ -63,10 +63,13 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
   - No grey panels.
   - Active and info-only elements look clearly different.
 - Graphic changes: show him a preview before applying. Use a 4-up at phone width: current version plus 3 options. He can't open image attachments, so put previews somewhere he can open, such as a web page.
+- Utopia's NDs stay grouped by size, not by density, and its "Round & Variable" folder stays one folder (Ofir, 30.11).
+- Multicam "All" merges cameras only within a unit. With Both, one document holds the Main Unit and then the 2nd Unit from a new page, each with its own cameras merged (Ofir, 30.11).
 - Favorites belong to one rental house and can't be mixed.
 - The house is written **Diff-e-rent**.
   - Its catalog is items owned by people, so it's eclectic.
   - ND filters are grouped by density, not by sets.
+  - Its ND sets of 3 (ARRI, Tiffen) are 0.3, 0.6, 0.9: shown after the name (`ND_SET_DENSITIES` in `meta.py`).
   - No sound department.
   - Grip only for the items he picked.
 - A camera on the list suggests its cards. When the house lists no card for that camera, the app adds a generic card with a size (`CARD_SIZE` in `app_script.js`) and a "Not listed in …" note.
@@ -84,12 +87,6 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
   - about 70 vintage lenses.
   - Coverage for Diff-e-rent: close focus 200/414, front diameter 112.
 - Diff-e-rent: 12 items not found on its site (possibly removed). 18 sets have no lens breakdown.
-- Questions for Ofir:
-  - Densities of ARRI ND Set of 3 and Tiffen Set of 3.
-  - Should Round & Variable be split?
-  - Should Utopia's NDs also be grouped by density?
 - Older items:
-  - Camera List drag issue.
-  - Both + All with 2nd Unit and multicam.
   - First-time landing / info page (favorites per house; SKUs are Utopia only).
 - A redesign was paused on 17.11; it's still at stage 1, round 2. He wants a quiet, professional look, not gimmicky.

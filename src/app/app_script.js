@@ -2651,10 +2651,14 @@ const findProd = id => id ? app.productions.find(p => p.id === id) || null : nul
 /* a production with a 2nd Unit is two lists: the main one (p.unit2 points to the other) and the 2nd Unit's (q.mainOf points back) */
 const mainOf = p => (p && p.mainOf && findProd(p.mainOf)) || p;
 /* "Both" in the preview (Ofir, 24.11): the Main Unit and the 2nd Unit as one document, each unit from a new page. The choice stays */
+/* All (Ofir, 24.11): one list, every camera's quantities added up. Cameras merge only within a unit (Ofir, 30.11): with Both and All,
+   the Main Unit's cameras as one list, then the 2nd Unit's as another, from a new page */
+const bothOn = p => { if (!p || !app.settings.pvBoth) return null; const m = (p.mainOf && findProd(p.mainOf)) || p, q = m && m.unit2 ? findProd(m.unit2) : null; return m && q ? [m, q] : null; };
+const unitDoc = u => app.settings.pvAllCams && multicam(u) ? camMerged(u) : u;
 const docPair = p => {
   if (!p) return null;
-  if (app.settings.pvAllCams && multicam(p)) return [camMerged(p)];   // All (Ofir, 24.11): one list, every camera's quantities added up
-  if (!app.settings.pvBoth) return null; const m = (p.mainOf && findProd(p.mainOf)) || p, q = m && m.unit2 ? findProd(m.unit2) : null; return m && q ? [m, q] : null; };
+  const both = bothOn(p); if (both) return both.map(unitDoc);
+  return app.settings.pvAllCams && multicam(p) ? [camMerged(p)] : null; };
 const unit2Of = p => { const m = mainOf(p); return m && m.unit2 ? findProd(m.unit2) : null; };
 const otherUnit = p => !p ? null : p.mainOf ? findProd(p.mainOf) : p.unit2 ? findProd(p.unit2) : null;
 /* ---------- multicam (Ofir, 24.11): a list for each camera, A, B, C…, in one production. The camera being worked on keeps its
@@ -6787,7 +6791,7 @@ function csvText(p) {
     rows.push([secName(s.id), r.qty, r.name, r.extra.join("; "), r.kids.join("; "), r.sku, l.brand || "", l.cat || "", l.sub || ""]);
   return "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n") + "\r\n";
 }
-function fileBase(p) { const pr = docPair(p); if (pr && pr[0].camKey) return fileBase0({ ...p, camKey: "ALL" }); if (pr) return fileBase0(pr[0]).replace(/ Main Unit(?= |$)/, " Main + 2nd Unit"); return fileBase0(p); }
+function fileBase(p) { const pr = docPair(p); if (pr && pr.length > 1) return fileBase0(pr[0]).replace(/ Main Unit(?= |$)/, " Main + 2nd Unit"); if (pr) return fileBase0({ ...p, camKey: "ALL" }); return fileBase0(p); }
 function fileBase0(p) { return ("Camera list - " + (p.name || "production") + (unitLine(p) ? " " + unitLine(p) : "") + (p.shootStart ? " " + fmtDoc(p.shootStart).replace(/\./g, "-") : "") + " v" + docVer(p)).replace(/[\\/:*?"<>|]+/g, " ").trim(); }
 
 /* ----- the clean layout (default), after the camlist look: the production's name with "Camera List" across from it on every page,
@@ -7159,7 +7163,7 @@ function openPreview(p) {
   if (app.settings.exportLayout === "table") { app.settings.exportLayout = "clean"; touchSettings(); }  // one layout now
   o.innerHTML = `<div class="pv-bar"><b>Preview<span class="pv-pages" id="pvPages"></span></b><span class="hint">${esc(fileBase(p))}</span>
       <button class="x" type="button" data-act="preview-close" aria-label="Close preview">×</button></div>
-    ${(() => { const m = mainOf(p), q = unit2Of(p); return q ? `<div class="pv-units"><span class="seg sm" role="group" aria-label="Unit">${[[m.id, "Main Unit"], [q.id, "2nd Unit"], ["both", "Both"]].map(([x, t]) => `<button type="button" data-act="pv-unit" data-id="${esc(x)}" aria-pressed="${x === "both" ? !!docPair(p) : !docPair(p) && x === p.id}" ${x === "both" ? 'aria-label="Both units in one document"' : ""}>${t}</button>`).join("")}</span></div>` : ""; })()}
+    ${(() => { const m = mainOf(p), q = unit2Of(p); return q ? `<div class="pv-units"><span class="seg sm" role="group" aria-label="Unit">${[[m.id, "Main Unit"], [q.id, "2nd Unit"], ["both", "Both"]].map(([x, t]) => `<button type="button" data-act="pv-unit" data-id="${esc(x)}" aria-pressed="${x === "both" ? !!bothOn(p) : !bothOn(p) && x === p.id}" ${x === "both" ? 'aria-label="Both units in one document"' : ""}>${t}</button>`).join("")}</span></div>` : ""; })()}
     ${multicam(p) ? `<div class="pv-units pv-cams"><span class="seg sm" role="group" aria-label="Camera">${[...camKeys(p), "all"].map(k => `<button type="button" data-act="pv-cam" data-id="${k}" aria-pressed="${k === "all" ? !!app.settings.pvAllCams : !app.settings.pvAllCams && k === camActive(p)}" ${k === "all" ? 'aria-label="Every camera in one document"' : `aria-label="Camera ${k}"`}>${k === "all" ? "All" : k}</button>`).join("")}</span></div>` : ""}
     <div class="pv-scroll"><div class="pv-fit"><div class="pv-paper">${paperHtml(p)}</div></div></div>
     <div class="pv-actions${app.settings.pvFold ? " folded" : ""}" id="pvActions">
@@ -7198,7 +7202,7 @@ function openPreview(p) {
 /* the preview's paper: the list's document, or both units' (the 2nd one marked as starting on a new page) */
 function paperHtml(p) {
   const pr = docPair(p); if (!pr) return exportHtml(p);
-  return pr.map((u, i) => (i ? `<div class="pv-ubrk"><span>${u.camKey ? "Camera " + u.camKey : "2nd Unit"} · from a new page</span></div>` : "") + `<div class="pv-u">${exportHtml(u)}</div>`).join("");
+  return pr.map((u, i) => (i ? `<div class="pv-ubrk"><span>2nd Unit · from a new page</span></div>` : "") + `<div class="pv-u">${exportHtml(u)}</div>`).join("");
 }
 function pvRepaint(p) {   // the preview's paper and logo buttons, after a change to the document's look
   const paper = document.querySelector("#preview .pv-paper"); if (paper) paper.innerHTML = paperHtml(p);
@@ -7258,7 +7262,7 @@ function pvLogo() {
 function swapPreview(p, dir) {
   const o = document.getElementById("preview"); if (!o) { openPreview(p); return; }
   o.querySelector(".pv-bar .hint").textContent = fileBase(p);
-  o.querySelectorAll('[data-act="pv-unit"]').forEach(x => x.setAttribute("aria-pressed", String(docPair(p) ? x.dataset.id === "both" : x.dataset.id === p.id)));
+  o.querySelectorAll('[data-act="pv-unit"]').forEach(x => x.setAttribute("aria-pressed", String(bothOn(p) ? x.dataset.id === "both" : x.dataset.id === p.id)));
   const paper = o.querySelector(".pv-paper"), still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const put = () => { paper.innerHTML = exportHtml(p); fitPreview(); };
   if (still || !paper.animate) { put(); return; }
@@ -8347,8 +8351,8 @@ document.addEventListener("click", e => {
       const h = document.querySelector("#preview .pv-bar .hint"); if (h) h.textContent = fileBase(p); break;
     }
     case "pv-unit":
-      if (id === "both") { if (!docPair(p)) { app.settings.pvBoth = true; touchSettings(); pvRepaint(p); fitPreview(); document.querySelectorAll('#preview [data-act="pv-unit"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === "both"))); const h = document.querySelector("#preview .pv-bar .hint"); if (h) h.textContent = fileBase(p); } break; }
-      if (docPair(p)) { app.settings.pvBoth = false; touchSettings(); if (id === app.pid) { pvRepaint(p); fitPreview(); document.querySelectorAll('#preview [data-act="pv-unit"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === id))); const h = document.querySelector("#preview .pv-bar .hint"); if (h) h.textContent = fileBase(p); break; } }
+      if (id === "both") { if (!bothOn(p)) { app.settings.pvBoth = true; touchSettings(); pvRepaint(p); fitPreview(); document.querySelectorAll('#preview [data-act="pv-unit"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === "both"))); const h = document.querySelector("#preview .pv-bar .hint"); if (h) h.textContent = fileBase(p); } break; }
+      if (bothOn(p)) { app.settings.pvBoth = false; touchSettings(); if (id === app.pid) { pvRepaint(p); fitPreview(); document.querySelectorAll('#preview [data-act="pv-unit"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === id))); const h = document.querySelector("#preview .pv-bar .hint"); if (h) h.textContent = fileBase(p); break; } }
       if (findProd(id) && id !== app.pid) { const dir = findProd(id).mainOf ? 1 : -1; app.pid = id; app.editing = null; render(); swapPreview(cur(), dir); } break;
     case "preview-layout": {
       app.settings.exportLayout = b.dataset.v === "table" ? "table" : "clean"; touchSettings();

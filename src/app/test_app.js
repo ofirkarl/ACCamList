@@ -1568,6 +1568,21 @@ ok(A.skuPack(["FIL-N53","FIL-N56","FIL-N510"]) === "FIL-N5\u00a03/6/10" && A.sku
   A.setQty(q, cam, 0); A.setQty(q, cdx, 0);
   { const u = A.newProduction({ name: "Multi", houseId: "utopia" }); A.app.productions.push(u); A.camAdd(u); A.camSwitch(u, "B");
     ok(A.cpfCamPick(u, q) === "B" && A.cpfCams(u, q).join() === "A,B" && A.cpfCams(q, q).indexOf(A.camActive(q)) < 0, "copy from a list with cameras: the same camera letter first, All too; from this list, only its other cameras"); }
+  // Both + All (Ofir, 30.11): cameras merge only within a unit; the two units stay two documents in one file
+  { const m = A.newProduction({ name: "BothAll", houseId: "utopia" }), u = A.newProduction({ name: "BothAll", houseId: "utopia", mainOf: m.id, unit: "2nd Unit" });
+    m.unit2 = u.id; m.unit = "Main Unit"; A.app.productions.push(m, u);
+    A.setQty(m, cam, 1); A.camAdd(m); A.camSwitch(m, "B"); A.setQty(m, cam, 1); A.camSwitch(m, "A");
+    A.setQty(u, cam, 1); A.camAdd(u); A.camSwitch(u, "B"); A.setQty(u, cam, 2); A.camSwitch(u, "A");
+    const keepB = A.app.settings.pvBoth; A.app.settings.pvBoth = true;
+    const pr = A.docPair(m);
+    ok(pr && pr.length === 2 && pr[0].camKey === "ALL" && pr[1].camKey === "ALL" && !pr[0].mainOf && pr[1].mainOf === m.id
+      && A.lineQty(pr[0].items[cam]) === 2 && A.lineQty(pr[1].items[cam]) === 3, "Both + All: each unit's cameras merged on their own (Main 2, 2nd Unit 3), never across units");
+    ok(/Main \+ 2nd Unit/.test(A.fileBase(m)) && /Main Unit · Cameras A \+ B/.test(A.unitLine(pr[0])) && /2nd Unit · Cameras A \+ B/.test(A.unitLine(pr[1])), "Both + All: the file is named for both units, each part for its unit and cameras");
+    A.app.settings.pvAllCams = false; const pr2 = A.docPair(u);
+    ok(pr2 && pr2.length === 2 && pr2[0].id === m.id && pr2[1].id === u.id && !pr2[0].camKey, "Both without All: the two units' lists as they are");
+    A.app.settings.pvBoth = false; A.app.settings.pvAllCams = true; const pr3 = A.docPair(u);
+    ok(pr3 && pr3.length === 1 && pr3[0].mainOf === m.id && A.lineQty(pr3[0].items[cam]) === 3, "All without Both: only this unit's cameras merged");
+    A.app.settings.pvBoth = keepB; A.app.productions = A.app.productions.filter(x => x !== m && x !== u); }
   A.app.settings.pvAllCams = false;
   A.camRemove(q, "B"); ok(!A.multicam(q) && Object.keys(q.items).length >= 4 && !A.unitLine(q), "multicam: removing B leaves A as the list");
   A.app.productions = A.app.productions.filter(x => x !== q); }
