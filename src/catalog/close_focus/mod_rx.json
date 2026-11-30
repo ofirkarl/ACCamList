@@ -2,7 +2,7 @@
  "atlas-orion": "^atlas orion",
  "laowa-nanomorph-prime": "^laowa nanomorph (s35 anamorphic (prime|lens set)|(blue|silver) \\d)",
  "viltrox-epic": "^viltrox epic",
- "sony-70-200-gm1": "^sony e 70-200mm f\\/2\\.8 gm oss$",
+ "sony-70-200-gm1": "^sony (e 70-200mm f\\/2\\.8 gm oss$|fe 2\\.8\\/70-200 gm oss)",
  "sony-e": "^sony (?!.*cinealta)",
  "canon-ef-70-200-iii": "^canon ef 70-200mm f\\/2\\.8l is iii",
  "canon-ef": "^canon (ef|zoom)\\b",
@@ -17,8 +17,8 @@
  "laowa-zero-d-12": "^laowa (prime zero-d cine 12|12mm t2\\.9 zero-d cine)|^venus optics laowa 12mm f\\/2\\.8 zero-d",
  "pana-leica-12-60": "^leica panasonic dg vario-elmarit 12-60",
  "pana-g-12-60": "^panasonic zoom 12-60",
- "panasonic": "^(panasonic|lumix|atlas leica)\\b",
- "fuji-gf": "^(fujinon gf|fujifilm fujinon gf)",
+ "panasonic": "^(panasonic|lumix|atlas leica|leica dg vario-elmarit)\\b",
+ "fuji-gf": "^(fujinon gf|fujifilm (fujinon )?gf)",
  "tribe7-blackwing7": "^tribe7 blackwing",
  "nisi-aureus": "^nisi aureus",
  "dzofilm-linglung": "^dzofilm (10-24|20-70)mm t2\\.9 mft",
@@ -41,5 +41,9 @@
  "veydra": "^veydra",
  "sigma-dg-dn": "^sigma\\b.*\\bdg dn\\b",
  "tamron-e": "^tamron\\b",
- "samyang-af-zoom": "^(samyang af 35-150|schneider-kreuznach lk samyang af 14-24)"
+ "samyang-af-zoom": "^(samyang af 35-150|schneider-kreuznach lk samyang af 14-24)",
+ "canon-rf": "^canon rf(-s)? ",
+ "sony-16-35-gm1": "^sony fe 16-35mm f\\/2\\.8 gm\\b(?!.*\\bii\\b)",
+ "fuji-xf": "^(fujifilm|fujinon) xf\\b",
+ "dji-dl": "^dji (dl\\b|\\d+(-\\d+)?mm f)"
 }

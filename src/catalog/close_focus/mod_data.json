@@ -560,15 +560,23 @@
   "check": "maker"
  },
  "sony-70-200-gm1": {
-  "src": "https://en.wikipedia.org/wiki/List_of_Sony_E-mount_lenses (Sony's specs; checked against Sony's lineup PDF https://www.sony.jp/overseas/contents/pdf/202207.pdf)",
+  "src": "https://en.wikipedia.org/wiki/List_of_Sony_E-mount_lenses (Sony's specs; checked against Sony's lineup PDF https://www.sony.jp/overseas/contents/pdf/202207.pdf) + https://www.sony.co.uk/electronics/camera-lenses/sel70200gm/specifications (0.96 m)",
   "mod": {
    "70-200": "3'2\""
   },
   "check": "maker (via list)",
   "note": "0.96 m"
  },
+ "sony-16-35-gm1": {
+  "src": "https://www.sony.co.uk/electronics/camera-lenses/sel1635gm/specifications",
+  "check": "maker",
+  "note": "SEL1635GM (the first GM): 0.28 m",
+  "mod": {
+   "16-35": "11\""
+  }
+ },
  "sony-e": {
-  "src": "https://en.wikipedia.org/wiki/List_of_Sony_E-mount_lenses (Sony's specs; 6 checked against Sony's lineup PDF https://www.sony.jp/overseas/contents/pdf/202207.pdf) + sony.co.uk specifications (SELP18105G, SELP18110G, SELP28135G, SEL2870, SEL2470GM2, SEL28F20) + sony.ie (SEL100F28GM)",
+  "src": "https://en.wikipedia.org/wiki/List_of_Sony_E-mount_lenses (Sony's specs; 6 checked against Sony's lineup PDF https://www.sony.jp/overseas/contents/pdf/202207.pdf) + sony.co.uk specifications (SELP18105G, SELP18110G, SELP28135G, SEL2870, SEL2470GM2, SEL28F20) + sony.ie (SEL100F28GM) + https://www.sony.co.uk/electronics/camera-lenses/sel1224g/specifications + https://www.sony.co.uk/electronics/camera-lenses/sel16f18g/specifications + https://www.sony.co.uk/lenses/products/sel50f14gm/spec + https://www.sony.co.uk/electronics/camera-lenses/sel70200g/specifications + https://www.sony.co.uk/electronics/camera-lenses/sel55f18z/specifications + https://www.sony.co.uk/electronics/camera-lenses/sel1635z/specifications",
   "mod": {
    "14": "10\"",
    "20": "7\"",
@@ -594,12 +602,40 @@
    "100-400": "3'3\"",
    "200-600": "7'10\"",
    "18-105": "1'6\"–3'1\"",
-   "18-110": "1'4\"–3'1\""
+   "18-110": "1'4\"–3'1\"",
+   "12-24 f/4": "11\"",
+   "16 f/1.8": "6\"",
+   "50 f/1.4": "1'4\"",
+   "55": "1'8\"",
+   "70-200 f/4": "3'3\"–4'11\"",
+   "16-35 f/4": "11\""
   },
   "check": "maker (via list)",
-  "note": "Sony gives metres; converted to the nearest inch. 85 f/1.4 GM: 2'9\" with AF (2'7\" manual). Zooms with two values: wide–tele. 16-35 f/2.8, 18-200 and the unnamed 70-200 f/2.8: which version isn't in the name, left out. Power zooms and the 28-70: wide–tele from Sony's pages. 100 STF: 0.85 m, macro setting 0.57 m.",
+  "note": "Sony gives metres; converted to the nearest inch. 85 f/1.4 GM: 2'9\" with AF (2'7\" manual). Zooms with two values: wide–tele. 16-35 f/2.8, 18-200 and the unnamed 70-200 f/2.8: which version isn't in the name, left out. Power zooms and the 28-70: wide–tele from Sony's pages. 100 STF: 0.85 m, macro setting 0.57 m. Added from sony.co.uk: 12-24 f/4 G 0.28 m, 16 f/1.8 G 0.15 m (AF), 50 f/1.4 GM 0.41 m (AF), 70-200 f/4 G OSS 1–1.5 m (AF), 55 f/1.8 ZA 0.5 m, 16-35 f/4 ZA 0.28 m.",
   "macro": {
    "100": "1'10\""
+  }
+ },
+ "canon-rf": {
+  "src": "https://www.canon.co.uk/lenses/rf-24-70mm-f2-8l-usm-lens/specifications/ + https://www.canon.co.uk/lenses/rf-100-500mm-f-4-5-7-1-l-is-usm/specifications/ + https://www.canon.co.uk/lenses/rf-100mm-f2-8l-macro-is-usm/specifications/ + https://www.canon.co.uk/lenses/rf-16mm-f2-8-stm/specifications/ + https://www.canon.co.uk/lenses/rf-28-70mm-f2-8-is-stm/specifications/ + https://www.canon.co.uk/lenses/rf-35mm-f1-4l-vcm/specifications/ + https://www.canon.co.uk/lenses/rf-50mm-f1-8-stm/specifications/ + https://www.canon.co.uk/lenses/rf-85mm-f1-2l-usm/specifications/ + https://www.canon.co.uk/lenses/rf-s-14-30mm-f4-6-3-is-stm-pz/specifications/ + https://www.canon.co.uk/lenses/rf-s-18-150mm-f3-5-6-3-is-stm/specifications/ + https://global.canon/en/c-museum/product/rf484.html (RF15-35 F2.8 L 0.28 m) + https://global.canon/en/c-museum/product/rf471.html (RF24-105 F4 L 0.45 m) + https://global.canon/en/c-museum/product/rf476.html (RF28-70 F2 L 0.39 m) + https://global.canon/en/c-museum/product/rf472.html (RF50 F1.2 L 0.40 m) + https://global.canon/en/c-museum/product/rf496.html (RF85 F2 Macro 0.35 m)",
+  "check": "maker",
+  "note": "Canon gives metres; converted to the nearest inch. Zooms with two values: wide–tele. RF28-70 F2.8 STM: Canon gives only the 28mm figure with AF (0.27 m; 0.24 m manual). RF 70-200 f/2.8 L: the name doesn't say which version (the first 0.70 m, the Z 0.49–0.68 m), left out.",
+  "mod": {
+   "100-500": "2'11\"–3'11\"",
+   "100": "10\"",
+   "15-35": "11\"",
+   "16": "5\"",
+   "24-105": "1'6\"",
+   "24-70": "8\"–1'3\"",
+   "28-70 f/2": "1'3\"",
+   "28-70 f/2.8": "11\"",
+   "35": "11\"",
+   "50 f/1.2": "1'4\"",
+   "50 f/1.8": "1'",
+   "85 f/1.2": "2'9\"",
+   "85 f/2": "1'2\"",
+   "14-30": "6\"",
+   "18-150": "7\"–1'6\""
   }
  },
  "canon-ef-70-200-iii": {
@@ -750,7 +786,7 @@
   "note": "LUMIX G Vario 12-60 f/3.5-5.6: 0.2 m wide / 0.25 m tele"
  },
  "panasonic": {
-  "src": "https://panasonic.com/it/consumer/fotocamere-e-videocamere-imparare/fotocamere-lumix-s/obiettivi-lumix-s-e-lumix-g-2020.html + Panasonic H-HSA35100 page (0.85 m; the first version 0.85 m too, imaging-resource) + LUMIX S-S24 spec sheet (0.24 m) + https://na.panasonic.ca/news/new-35mm-wide-angle-fixed-focal-length-lens-f18-large-aperture (S-S35 0.24 m)",
+  "src": "https://panasonic.com/it/consumer/fotocamere-e-videocamere-imparare/fotocamere-lumix-s/obiettivi-lumix-s-e-lumix-g-2020.html + Panasonic H-HSA35100 page (0.85 m; the first version 0.85 m too, imaging-resource) + LUMIX S-S24 spec sheet (0.24 m) + https://na.panasonic.ca/news/new-35mm-wide-angle-fixed-focal-length-lens-f18-large-aperture (S-S35 0.24 m) + https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-camera-lenses/lumix-s-lenses/s-e100.specs.html + https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-camera-lenses/lumix-s-lenses/s-s18.specs.html + https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-camera-lenses/lumix-s-lenses/s-r24105.specs.html + https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-camera-lenses/lumix-s-lenses/s-s50.specs.html + https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-camera-lenses/lumix-s-lenses/s-r70300.specs.html + https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-camera-lenses/lumix-s-lenses/s-s85.specs.html + https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-camera-lenses/lumix-s-lenses/s-r1635.specs.html + https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-camera-lenses/lumix-s-lenses/s-e70200.specs.html + https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-camera-lenses/lumix-s-lenses/s-r70200.specs.html + https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-camera-lenses/lumix-g-lenses/h-x09.specs.html",
   "mod": {
    "20-60": "6\"–1'4\"",
    "24-70": "1'3\"",
@@ -762,19 +798,60 @@
    "10-25": "11\"",
    "35-100": "2'9\"",
    "24": "9\"",
-   "35": "9\""
+   "35": "9\"",
+   "100": "8\"",
+   "18": "7\"",
+   "24-105": "1'",
+   "50 f/1.8": "1'6\"",
+   "70-300": "1'9\"–2'5\"",
+   "85 f/1.8": "2'7\"",
+   "16-35": "10\"",
+   "70-200 f/2.8": "3'1\"",
+   "70-200 f/4": "3'",
+   "9": "4\""
   },
   "check": "maker",
-  "note": "Panasonic gives metres; converted to the inch. Zooms with two values: wide–tele."
+  "note": "Panasonic gives metres; converted to the inch. Zooms with two values: wide–tele. L-mount from panasonic.com/uk: S 100 macro 0.204 m, S 18 0.18 m, S 24-105 0.30 m, S 50 0.45 m, S 70-300 0.54 m (70) / 0.74 m (300), S 85 0.8 m, S Pro 16-35 0.25 m, S Pro 70-200 f/2.8 0.95 m, S 70-200 f/4 0.92 m; Leica DG Summilux 9 (H-X09) 0.095 m. The Leica DG Vario-Elmarit 8-18 is the 8-18 above. Diff-e-rent's 'Nocticron … Elmarit 200mm f/2' names two lenses: left out."
  },
  "fuji-gf": {
-  "src": "https://www.fujifilm-x.com/fr-ch/products/lenses/gf55mmf17-r-wr/specifications/ + https://www.fujifilm-x.com/en-my/products/lenses/gf45-100mmf4-r-lm-ois-wr/specifications/",
+  "src": "https://www.fujifilm-x.com/fr-ch/products/lenses/gf55mmf17-r-wr/specifications/ + https://www.fujifilm-x.com/en-my/products/lenses/gf45-100mmf4-r-lm-ois-wr/specifications/ + https://www.fujifilm-x.com/en-gb/products/lenses/gf23mmf4-r-lm-wr/specifications/ (GF23 F4: 38 cm)",
   "mod": {
    "55": "1'8\"",
-   "45-100": "2'2\"–2'8\""
+   "45-100": "2'2\"–2'8\"",
+   "23": "1'3\""
   },
   "check": "maker",
   "note": "Fujifilm gives metres (from the focal plane); converted"
+ },
+ "fuji-xf": {
+  "src": "https://www.fujifilm-x.com/en-gb/products/lenses/xf14mmf28-r/specifications/ + https://www.fujifilm-x.com/en-gb/products/lenses/xf23mmf14-r-lm-wr/specifications/ + https://www.fujifilm-x.com/en-gb/products/lenses/xf30mmf28-r-lm-wr-macro/specifications/ + https://www.fujifilm-x.com/en-gb/products/lenses/xf35mmf14-r/specifications/ + https://www.fujifilm-x.com/en-gb/products/lenses/xf90mmf2-r-lm-wr/specifications/ + https://www.fujifilm-x.com/en-gb/products/lenses/xf18-120mmf4-lm-pz-wr/specifications/",
+  "check": "maker",
+  "note": "Fujifilm gives the focus range in metres / cm (from the focal plane); converted to the nearest inch. XF14 30 cm (macro 18 cm), XF23 F1.4 R LM WR 19 cm, XF30 Macro 0.1 m, XF35 F1.4 0.8 m (macro 28 cm), XF90 0.6 m, XF18-120 0.6 m.",
+  "mod": {
+   "14": "1'",
+   "23": "7\"",
+   "30": "4\"",
+   "35": "2'7\"",
+   "90": "2'",
+   "18-120": "2'"
+  },
+  "macro": {
+   "14": "7\"",
+   "35": "11\""
+  }
+ },
+ "dji-dl": {
+  "src": "https://www.lensrentals.com/product-assets/48d292cb-371b-4dc3-8b6c-c60880127243/DJI_DL_Lens_User_Guide_V1.2_Multi.pdf%20.pdf (DJI DL/DL-S Lens User Guide V1.2, specifications) + https://www.dji.com/ronin-4d/specs (DL PZ 17-28mm T3.0: 0.19 m at 17mm, 0.26 m at 28mm)",
+  "check": "maker",
+  "note": "DJI gives metres; converted to the nearest inch: DL 18 0.30 m, DL 24 0.65 m, DL 35 0.85 m, DL 50 0.93 m, DL 75 0.90 m.",
+  "mod": {
+   "18": "1'",
+   "24": "2'2\"",
+   "35": "2'9\"",
+   "50": "3'1\"",
+   "75": "2'11\"",
+   "17-28": "7\"–10\""
+  }
  },
  "tribe7-blackwing7": {
   "src": "https://utopiacam.com/wp-content/uploads/2023/04/TRIBE7-BLACKWING7-TECHNICAL-SPECIFICATIONS-SUMMER22-5c50ee2ebcf4e08c4d5838c634d188a6-2.pdf",
