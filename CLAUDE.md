@@ -1,0 +1,95 @@
+# AC Cam List: notes for Claude
+
+The owner is Ofir, a 1st AC (focus puller). He writes in Hebrew. Answer him in short Hebrew, and keep English terms (product names, sizes, file names) on their own lines or in lists so the right-to-left text doesn't break.
+"בצע" means go ahead. "Open a task list" means collect his requests and do nothing until he says בצע.
+
+## What the app is
+
+A PWA for camera assistants. You pick a rental house (Utopia, Fitussi, Diff-e-rent), build a gear list from that house's catalog, and export it to Word, PDF or CSV.
+- Live site: https://ofirkarl.github.io/ACCamList/ (GitHub Pages, built from this repo).
+- Firebase project `ac-cam-list` (Firestore with anonymous or Google sign-in). The admin is Ofir: his account is listed under `admins/` in Firestore, and `isAdmin()` in `tools/firestore.rules` checks it.
+- The UI is in English. List names are mostly Hebrew (RTL, right-aligned, never cut).
+
+## Layout
+
+See `src/README.md`. In short:
+- `src/app/app_script.js`: all the app code. `app_template.html`: the page and its CSS.
+- `src/catalog/`: the catalogs.
+  - `build_catalog.py`: Fitussi, shared rules, `VARIANTS` (one site item split into several lines, e.g. card sizes).
+  - `utopia_data.py`, `different_data.py`: the other two houses.
+  - `meta.py`: lens sets, stops, coverage, camera media, filter density groups, media groups.
+  - `brands.py`: brand names.
+  - `item_links.json`: the product page of every item, keyed `house:slug`. Every item must have one.
+  - `set_stops.json`, `utopia_skus.json` (SKUs are for Utopia only).
+  - `close_focus/`, `front/`: per-lens close focus and front diameter. `gen_mod.py` / `gen_front.py` write them into `app_script.js`. Sources: maker or rental-house pages only, and each one is listed in `sources.md`.
+- `tools/`:
+  - `build.py`: turns the built page into `index.html` + `sw.js`.
+  - `standalone.js`: Firebase glue, the shared catalog (`shared/<house>`).
+  - `firestore.rules`.
+- `index.html`, `sw.js`, `config.js` at the top: the published site. Don't hand-edit `index.html` or `sw.js`. Keep `config.js`.
+
+## Build, test, publish
+
+```bash
+bash src/app/build.sh                         # writes src/build/ac-cam-list.html
+node src/app/test_app.js                      # must be all PASS (609 at the time of writing); add tests for new behavior
+cp src/build/ac-cam-list.html tools/app-source.html
+OUT=$(mktemp -d); python3 tools/build.py tools/app-source.html $OUT $(date -u +%Y%m%d%H%M); cp $OUT/index.html $OUT/sw.js ./
+git add -A && git commit -m "..." && git push   # GitHub Pages updates in a minute or two; users get it on the next open
+```
+
+For a visual check, use Playwright on `src/build/ac-cam-list.html`. Use a phone viewport of about 400px with `hasTouch`, and remember he uses large text on Android. To get past the welcome screen:
+
+```js
+app.settings.welcomed = true; closeModal();
+const pr = newProduction({ name: 'T', houseId: 'different' });
+app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'add'; app.cat = 'all'; render();
+```
+
+## Rules he has set
+
+- Every catalog has the same parameters:
+  - lens data (sets and their lenses, stop, coverage, close focus, front diameter);
+  - a product-page link per item;
+  - card sizes;
+  - anything else one catalog has, the others get too.
+- Simple, symmetric UX:
+  - each tool lives in one place;
+  - uniform heights and sizes;
+  - tap targets of at least 44px;
+  - nothing he didn't intend gets added automatically.
+- Palette "56": one cyan-blue plus its complement.
+  - One color per element role.
+  - No grey panels.
+  - Active and info-only elements look clearly different.
+- Graphic changes: show him a preview before applying. Use a 4-up at phone width: current version plus 3 options. He can't open image attachments, so put previews somewhere he can open, such as a web page.
+- Favorites belong to one rental house and can't be mixed.
+- The house is written **Diff-e-rent**.
+  - Its catalog is items owned by people, so it's eclectic.
+  - ND filters are grouped by density, not by sets.
+  - No sound department.
+  - Grip only for the items he picked.
+- A camera on the list suggests its cards. When the house lists no card for that camera, the app adds a generic card with a size (`CARD_SIZE` in `app_script.js`) and a "Not listed in …" note.
+- Firebase rules changes need his explicit OK first.
+
+## Privacy
+
+- Utopia rental-form PDFs hold other people's personal data. Never commit them; this repo is public.
+- Don't send his email or other personal details to outside services without asking.
+
+## Open items (as of 30.11.2026)
+
+- Close focus and front diameter are still missing for:
+  - Canon RF, part of Sony FE, Panasonic S, Fuji, DJI DL, misc Laowa, Canon S16 zooms, Kowa, SLR Magic;
+  - about 70 vintage lenses.
+  - Coverage for Diff-e-rent: close focus 200/414, front diameter 112.
+- Diff-e-rent: 12 items not found on its site (possibly removed). 18 sets have no lens breakdown.
+- Questions for Ofir:
+  - Densities of ARRI ND Set of 3 and Tiffen Set of 3.
+  - Should Round & Variable be split?
+  - Should Utopia's NDs also be grouped by density?
+- Older items:
+  - Camera List drag issue.
+  - Both + All with 2nd Unit and multicam.
+  - First-time landing / info page (favorites per house; SKUs are Utopia only).
+- A redesign was paused on 17.11; it's still at stage 1, round 2. He wants a quiet, professional look, not gimmicky.
