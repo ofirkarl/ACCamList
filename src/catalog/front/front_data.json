@@ -583,5 +583,16 @@
    "10.6-180": "95",
    "11.5-138": "95"
   }
+ },
+ "slr-magic-apo-microprime": {
+  "rx": "^slr magic apo-? ?microprime",
+  "check": "maker",
+  "src": "https://www.slrmagic.com/apo-microprime-kit-set (all four lenses share an 85mm front diameter)",
+  "fd": {
+   "25": "85",
+   "32": "85",
+   "50": "85",
+   "85": "85"
+  }
  }
 }

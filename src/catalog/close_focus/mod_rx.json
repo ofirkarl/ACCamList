@@ -48,5 +48,7 @@
  "dji-dl": "^dji (dl\\b|\\d+(-\\d+)?mm f)",
  "laowa-misc": "^(venus optics )?laowa (?!.*(probe|pro2be))",
  "sigma-hsm-zoom": "^sigma (dc hsm art 18-35|dg os hsm 24-70mm f2\\.8 art)",
- "canon-s16-zoom": "^canon (super ?16 zoom|[\\d.]+-\\d+mm t[\\d.]+ (s16|super ?16) zoom)"
+ "canon-s16-zoom": "^canon (super ?16 zoom|[\\d.]+-\\d+mm t[\\d.]+ (s16|super ?16) zoom)",
+ "slr-magic": "^slr magic",
+ "kowa-anamorphic": "^kowa\\b"
 }

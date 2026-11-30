@@ -1137,5 +1137,24 @@
    "10.6-180": "3'4\"",
    "11.5-138": "3'6\""
   }
+ },
+ "slr-magic": {
+  "src": "https://www.slrmagic.com/product-page/21mm-sony-full-frame-e-mount-lens",
+  "check": "maker",
+  "note": "SLR Magic 21mm F1.5 (Sony E): Mini Focus Distance 0.5 m. The other SLR Magic lenses: no close focus on SLR Magic's pages, left out.",
+  "mod": {
+   "21 f/1.5": "1'8\""
+  }
+ },
+ "kowa-anamorphic": {
+  "src": "https://www.keslowcamera.com/gear/kowa-anamorphic-primes/ + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/kowa-anamorphic-lenses",
+  "check": "2 rental houses",
+  "note": "No Kowa source (discontinued). Keslow and AbelCine agree. Front left out: Keslow 74 mm (some adapted to 80 mm), AbelCine 80 mm (original and Bartley-rehoused sets).",
+  "mod": {
+   "40": "3'",
+   "50": "3'",
+   "75": "3'",
+   "100": "5'"
+  }
  }
 }
