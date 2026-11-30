@@ -79,10 +79,13 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
 
 ## Open items (as of 30.11.2026)
 
-- Close focus and front diameter are still missing for:
-  - Canon RF, part of Sony FE, Panasonic S, Fuji, DJI DL, misc Laowa, Canon S16 zooms, Kowa, SLR Magic;
-  - about 70 vintage lenses.
-  - Coverage for Diff-e-rent: close focus 200/414, front diameter 112.
+- Close focus still missing (30.11 research filled Canon RF, the rest of Sony FE, Panasonic S, Fuji XF/GF, DJI DL, misc Laowa, Canon S16 zooms, Kowa, part of SLR Magic; see `close_focus/sources.md`, "Left out on purpose"):
+  - modern: Sirui anamorphics, SLR Magic Cine (non-APO), Veydra 25/35/85, Sony CineAlta 4K primes, Laowa Nanomorph 50-100, Atlas DJI 15mm, Thypoch Simera-C 16, DZOFilm Pictor, NiSi Athena 18/40, Blazar;
+  - names that don't say the version: Canon RF 70-200 f/2.8, Sony 16-35 f/2.8 / 70-200 f/2.8 / 18-200, Sigma 70-200, Canon FD 50 f/1.2;
+  - about 70 vintage lenses (Leica R, Mamiya, Minolta, Nikkor, Zeiss Jena, Helios, Richard Gale, Petzval, ISCO): no maker page or two agreeing rental houses found;
+  - probes and broadcast B4 zooms: left out on purpose.
+- Front diameter: photo lenses have none on purpose. Still missing for cine: Kowa (houses differ: 74 / 80 mm), Laowa cine (Laowa gives only the barrel size), Sirui, SLR Magic Cine (non-APO), vintage and rehoused sets.
+- Coverage (lenses with a focal length, 30.11): Diff-e-rent close focus 281/394, front 127; Utopia 231/289, front 106; Fitussi 41/51, front 24.
 - Diff-e-rent: 12 items not found on its site (possibly removed). 18 sets have no lens breakdown.
 - Questions for Ofir:
   - Densities of ARRI ND Set of 3 and Tiffen Set of 3.

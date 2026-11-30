@@ -1160,5 +1160,18 @@
    "75": "3'",
    "100": "5'"
   }
+ },
+ "canon-fd": {
+  "src": "https://global.canon/en/c-museum/product/nfd216.html (New FD100 f/2 1 m) + https://global.canon/en/c-museum/product/fd168.html (FD135 f/2.5 S.C. 1.5 m) + https://global.canon/en/c-museum/product/fd134.html (FD24 f/2.8 S.S.C. 0.3 m) + https://global.canon/en/c-museum/product/fd143.html (FD35 f/2 S.S.C. 0.3 m) + https://global.canon/en/c-museum/product/fd163.html (FD85 f/1.8 S.S.C. 0.9 m) + https://global.canon/en/c-museum/product/fd130.html + https://global.canon/en/c-museum/product/nfd197.html (FD17 f/4, S.S.C. and New FD: 0.25 m)",
+  "check": "maker",
+  "note": "Canon Camera Museum, metres converted to the nearest inch. Only the Simmod / adapted FD lenses (their own focusing); the rehoused sets stay out. Every FD 17mm Canon made is f/4 with 0.25 m (Diff-e-rent names one 1:2.8). FD 50 f/1.2: the name doesn't say S.S.C. or New FD, left out.",
+  "mod": {
+   "100": "3'3\"",
+   "135": "4'11\"",
+   "24": "1'",
+   "35": "1'",
+   "85": "2'11\"",
+   "17": "10\""
+  }
  }
 }

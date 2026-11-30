@@ -80,6 +80,7 @@ Values as each maker marks them, in feet and inches (metric figures converted to
 | canon-s16-zoom | 7-63 2', 8-64 1'10", 10.6-180 3'4", 11.5-138 3'6" | rental houses | https://www.keslowcamera.com/gear/canon-zooms/ + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/canon-8-64mm-t24-zoom-lens-for-super-16 + https://visualproducts.com/?p=2557 + https://utopiacam.com/en/?p=12722 + https://visualproducts.com/product/canon-11-5-138mm-t2-5-super16-zoom-lens/ (No Canon source (discontinued). 7-63 2' and 10.6-180 40" (Keslow only); 8-64 1'10" (AbelCine and Visual Products; Keslow prints 2'); 11.5-138 3'6" (Utopia 3.5 ft, Visual Products 3'6").) |
 | slr-magic | 21 f/1.5 1'8" | maker | https://www.slrmagic.com/product-page/21mm-sony-full-frame-e-mount-lens (SLR Magic 21mm F1.5 (Sony E): Mini Focus Distance 0.5 m. The other SLR Magic lenses: no close focus on SLR Magic's pages, left out.) |
 | kowa-anamorphic | 40 3', 50 3', 75 3', 100 5' | 2 rental houses | https://www.keslowcamera.com/gear/kowa-anamorphic-primes/ + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/kowa-anamorphic-lenses (No Kowa source (discontinued). Keslow and AbelCine agree. Front left out: Keslow 74 mm (some adapted to 80 mm), AbelCine 80 mm (original and Bartley-rehoused sets).) |
+| canon-fd | 100 3'3", 135 4'11", 24 1', 35 1', 85 2'11", 17 10" | maker | https://global.canon/en/c-museum/product/nfd216.html (New FD100 f/2 1 m) + https://global.canon/en/c-museum/product/fd168.html (FD135 f/2.5 S.C. 1.5 m) + https://global.canon/en/c-museum/product/fd134.html (FD24 f/2.8 S.S.C. 0.3 m) + https://global.canon/en/c-museum/product/fd143.html (FD35 f/2 S.S.C. 0.3 m) + https://global.canon/en/c-museum/product/fd163.html (FD85 f/1.8 S.S.C. 0.9 m) + https://global.canon/en/c-museum/product/fd130.html + https://global.canon/en/c-museum/product/nfd197.html (FD17 f/4, S.S.C. and New FD: 0.25 m) (Canon Camera Museum, metres converted to the nearest inch. Only the Simmod / adapted FD lenses (their own focusing); the rehoused sets stay out. Every FD 17mm Canon made is f/4 with 0.25 m (Diff-e-rent names one 1:2.8). FD 50 f/1.2: the name doesn't say S.S.C. or New FD, left out.) |
 
 ## Checked 2026-11-13 (every value against its source)
 
@@ -93,11 +94,23 @@ Panasonic 35-100 / S 24 / S 35, ZE 15/18/21/35, Tokina 11-16 DX II, Samyang AF 3
 Added: Zeiss Super Speed / High Speed 50mm T1.3, by the MK III: 2'4" (0.70 m).
 Catalog notes fixed: Utopia's High Speed set: "a 135mm Standard Speed (T2.1) can be added" (Utopia offers a 135mm; there is no 135mm High Speed); Compact Prime Super Speed set: "a 15mm CP.2 (T2.9) can be added" (Utopia's page).
 
+## Added 2026-11-30
+
+Canon RF (canon.co.uk and the Canon Camera Museum), the rest of Sony FE (sony.co.uk), Panasonic S and Leica DG 9 / 8-18 (panasonic.com/uk), Fujifilm XF / GF 23 (fujifilm-x.com),
+DJI DL and DL PZ 17-28 (DJI user guide, dji.com), Laowa macros / Argus / Zero-D Cine / Venus 8-15 / Nanomorph 28-55 (venuslens.net, laowacine.com),
+Sigma 18-35 / 24-70 Art and the E-mount 50 Art (sigma-global.com), DZOFilm Catta Zoom 18-35 (dzofilm.com), SLR Magic 21 F1.5 (slrmagic.com),
+Canon EF 8-15 Fisheye, Tokina atx-i 11-16, Simmod / adapted Canon FD (Canon Camera Museum);
+from rental houses: Canon Super 16 zooms, Kowa anamorphics, Angenieux Optimo DP 16-42 / 30-80 and Optimo 17-80.
+The Panasonic Italian lens page (the source of the older Panasonic rows) now answers 404.
+
 ## Left out on purpose
 
 Zeiss Standard Speed (houses differ by close-focus mods),
-vintage/rehoused sets (Cooke Speed Panchro, Canon FD/V35, Iron Glass, Elite Optar, Cinescope Leica R, Zeiss S16, Century, Optex, Canon super-tele PL, Cooke 25-250),
-Sony 16-35 f/2.8, 18-200, unnamed 70-200 f/2.8 (version not named); Canon 300 f/2.8L (version not named);
+vintage/rehoused sets (Cooke Speed Panchro, Canon FD/V35 rehoused, Iron Glass, Elite Optar, Cinescope Leica R, Zeiss S16, Century, Optex, Canon super-tele PL, Cooke 25-250),
+Sony 16-35 f/2.8, 18-200, unnamed 70-200 f/2.8 (version not named); Canon 300 f/2.8L (version not named); Canon RF 70-200 f/2.8 L (first or Z not named);
+Sigma 70-200 f/2.8 DG OS HSM (Sports or EX not named); Canon FD 50 f/1.2 (S.S.C. or New FD not named); Diff-e-rent's "Nocticron … Elmarit 200mm f/2" (two lenses in one name);
 Pictor zooms (DZOFilm lists 3 values for 4 lenses; rentals disagree); NiSi Athena 18/40 (one brochure, which swaps the 14 and 25);
 Blazar Remus/Cato (one rental source); Dulens 110mm (sources differ); probe lenses (makers give distance from the front glass);
+Laowa Nanomorph 50-100 zoom (its figures only in a spec image); Sony CineAlta 4K primes (Sony's sheet gives four figures for six lenses in merged cells);
+Sirui anamorphics (Sirui's spec pages don't list these models' figures in text, and its store refused automated reads); SLR Magic Cine 25/35/50/75 (no figure on SLR Magic's pages);
 Laowa Ranger 3-lens kits (the app reads the kit's zooms as single focal lengths: to fix); broadcast B4 zooms (not wanted).

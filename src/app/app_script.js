@@ -3845,7 +3845,8 @@ const LENS_MOD = [
   ["laowa-misc", /^(venus optics )?laowa (?!.*(probe|pro2be))/i, {"100": "10\"", "15 f/4": "5\"", "33": "1'2\"", "60": "7\"", "7.5": "10\"", "15 T2.1": "6\"", "8-15": "6\"", "28-55": "1'5\""}],
   ["canon-s16-zoom", /^canon (super ?16 zoom|[\d.]+-\d+mm t[\d.]+ (s16|super ?16) zoom)/i, {"7-63": "2'", "8-64": "1'10\"", "10.6-180": "3'4\"", "11.5-138": "3'6\""}],
   ["slr-magic", /^slr magic/i, {"21 f/1.5": "1'8\""}],
-  ["kowa-anamorphic", /^kowa\b/i, {"40": "3'", "50": "3'", "75": "3'", "100": "5'"}]];
+  ["kowa-anamorphic", /^kowa\b/i, {"40": "3'", "50": "3'", "75": "3'", "100": "5'"}],
+  ["canon-fd", /^canon fd (?!lens set of \d+ rehoused|prime \d+ lens set)/i, {"100": "3'3\"", "135": "4'11\"", "24": "1'", "35": "1'", "85": "2'11\"", "17": "10\""}]];
 /* @@END */
 const LENS_SPEC = new WeakMap();
 /* focal lengths (one, a set's list, or a zoom range), stop range, format, mounts and kind of a lens */
