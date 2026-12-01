@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v5.png">
 <script src="config.js"></script>
 <script>
-window.AC_BUILD = "202612010251";
+window.AC_BUILD = "202612010329";
 /* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -12678,9 +12678,9 @@ function statsSend(force) {
   const S = typeof window !== "undefined" && window.AC_STATS; if (!S || !statsDirty || (!force && Date.now() - statsSent < 5 * 60000)) return;
   statsSent = Date.now(); statsDirty = false;
   const u = window.AC_AUTH && window.AC_AUTH.user ? window.AC_AUTH.user() : null;
-  S.write({ name: (app.settings.me || {}).name || "", account: u ? u.name || "" : "", signedIn: !!u, lists: app.productions.filter(p => !p.mainOf).length, updated: Date.now(),
+  S.write({ name: String((app.settings.me || {}).name || "").slice(0, 100), account: u ? String(u.name || "").slice(0, 100) : "", signedIn: !!u, lists: app.productions.filter(p => !p.mainOf).length, updated: Date.now(),
     lenses: (() => { try { return ownLensesReport(); } catch (e) { return []; } })(),
-    dev: { [stats.dev]: { mins: stats.mins, exports: stats.exports, shares: stats.shares, made: Object.keys(stats.seen).length, days: Object.keys(stats.days).length, first: stats.first, last: Date.now(), ver: window.AC_BUILD || "", errs: stats.errs || 0, err: stats.err || null } } });
+    dev: { [stats.dev]: { mins: stats.mins, exports: stats.exports, shares: stats.shares, made: Object.keys(stats.seen).length, days: Object.keys(stats.days).length, first: stats.first, last: Date.now(), ver: String(window.AC_BUILD || "").slice(0, 40), errs: stats.errs || 0, err: stats.err ? { t: stats.err.t || 0, m: String(stats.err.m || "").slice(0, 280), view: String(stats.err.view || "").slice(0, 50) } : null } } });
 }
 function statsTick() {
   if (document.visibilityState === "visible" && Date.now() - statsAct < 120000) { stats.mins++; stats.days[todayIso()] = 1; }
