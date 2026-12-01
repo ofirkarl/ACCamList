@@ -29,7 +29,7 @@ const find = (house, re) => { for (const [id, e] of A.ITEM) if (e.h.id === house
 const ok = (cond, msg) => { console.log((cond ? "PASS " : "FAIL ") + msg); if (!cond) process.exitCode = 1; };
 
 // --- default batteries
-const p = A.newProduction({ name: "Mizrahi", company: "Keshet", houseId: "utopia", dp: "Damian Tsatskin", ac: "Ofir Karlstadt", acPhone: "0542405010", prep: "2026-03-16", shootStart: "2026-03-17", shootEnd: "2026-03-17" });
+const p = A.newProduction({ name: "Mizrahi", company: "Keshet", houseId: "utopia", dp: "Daniel Gal", ac: "Noa Bar", acPhone: "0500000000", prep: "2026-03-16", shootStart: "2026-03-17", shootEnd: "2026-03-17" });
 A.app.productions.push(p); A.app.pid = p.id;
 const fx6 = find("utopia", /^Sony PXW-FX6$/), mini = find("utopia", /^ARRI Alexa Mini$/);
 const b150 = find("utopia", /Nano Three.*150Wh/), b250 = find("utopia", /FXLion 250Wh V-Mount/);
@@ -624,12 +624,12 @@ ok(A.lensSpec(A.ITEM.get(ezF).it, "cine_zooms").zoom[0] === 22 && A.lensSpec(A.I
 const f22 = "utopia:cartoni-focus-22-fluid-head-150-100mm";
 ok(A.ITEM.get(f22).it.name === "Cartoni Focus 22 Fluid Head 100mm" && A.ITEM.get(f22 + "-150mm").it.name === "Cartoni Focus 22 Fluid Head 150mm" && A.ITEM.get(f22 + "-150mm").it.sku === "POD-F22", "Cartoni Focus 22 listed with a 100mm and a 150mm bowl");
 // --- a production with a 2nd Unit: two lists; each list names its unit and shows the other unit's crew on the same lines, quieter
-const mu = A.newProduction({ name: "מזרחי", company: "Keshet", dp: "Damian", ac: "Ofir", acPhone: "050", houseId: "utopia", notes: "איסוף ביום ראשון", notesBold: true, notesSize: "l" });
+const mu = A.newProduction({ name: "מזרחי", company: "Keshet", dp: "Daniel", ac: "Ofir", acPhone: "050", houseId: "utopia", notes: "איסוף ביום ראשון", notesBold: true, notesSize: "l" });
 const su = A.newProduction({ name: "מזרחי", company: "Keshet", dp: "Yossi", ac: "Dana", houseId: "utopia", unit: "2nd Unit", mainOf: mu.id });
 mu.unit2 = su.id; mu.unit = "Main Unit"; A.app.productions.push(mu, su); A.setQty(mu, mini, 1); A.setQty(su, mini, 1);
 const hs = A.exportHtml(su);
-ok(/<div class="cl-crew"><div class="cl-col"><div class="cl-ch">2nd Unit<\/div><div class="cl-i"><b>DP:<\/b> <bdi>Yossi<\/bdi>.*<div class="cl-col cl-dim"><div class="cl-ch">Main Unit<\/div><div class="cl-i"><b>DP:<\/b> <bdi>Damian/s.test(hs) && />2nd Unit<\/div><\/div>\s*<div style="font-size:18px/.test(hs.replace(/\n/g, " ")) || /text-transform:uppercase;margin-top:3px">2nd Unit</.test(hs), "2nd Unit list: two crew columns, 2nd Unit (left, in full) and Main Unit (right, quieter); 2nd Unit under the name");
-ok(!/class="cl-crew"/.test(A.exportHtml(mu)) && /<b>DP<\/b><span class="v"><bdi>Damian/.test(A.exportHtml(mu)) && !/Yossi/.test(A.exportHtml(mu)) && /margin-top:3px">Main Unit</.test(A.exportHtml(mu)), "main list: only the Main Unit's crew, 'Main Unit' under the name");
+ok(/<div class="cl-crew"><div class="cl-col"><div class="cl-ch">2nd Unit<\/div><div class="cl-i"><b>DP:<\/b> <bdi>Yossi<\/bdi>.*<div class="cl-col cl-dim"><div class="cl-ch">Main Unit<\/div><div class="cl-i"><b>DP:<\/b> <bdi>Daniel/s.test(hs) && />2nd Unit<\/div><\/div>\s*<div style="font-size:18px/.test(hs.replace(/\n/g, " ")) || /text-transform:uppercase;margin-top:3px">2nd Unit</.test(hs), "2nd Unit list: two crew columns, 2nd Unit (left, in full) and Main Unit (right, quieter); 2nd Unit under the name");
+ok(!/class="cl-crew"/.test(A.exportHtml(mu)) && /<b>DP<\/b><span class="v"><bdi>Daniel/.test(A.exportHtml(mu)) && !/Yossi/.test(A.exportHtml(mu)) && /margin-top:3px">Main Unit</.test(A.exportHtml(mu)), "main list: only the Main Unit's crew, 'Main Unit' under the name");
 ok(/<div style="font-size:18px;line-height:1.2;white-space:nowrap;text-align:center">Camera List<\/div>/.test(A.exportHtml(mu)) && /color:#8a8a8a;white-space:nowrap">\d+\.\d+\.\d\d · \d\d:\d\d<br>Version \d+</.test(A.exportHtml(mu)), "top of the list: Camera List centered, the save time, then the version, together at the top left");
 ok(/cl-notes"><div dir="auto" style="font-size:12px"><span style="font-size:14.5px"><b>איסוף/.test(A.exportHtml(mu)) && !/class="cl-nt"/.test(A.exportHtml(mu)), "notes at the bottom of the details, bold and large (an older note, its whole-note size and bold)");
 ok(/<w:rtl\/>/.test(A.docxXml(mu)) && /<w:bidi\/>/.test(A.docxXml(mu)) && /w:jc w:val="center"/.test(A.docxXml(mu)), "Word: centered details, Hebrew written right to left");
@@ -828,8 +828,8 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
 
 // --- memory for typed text
 { A.app.settings.hist = {};
-  A.histAdd("dp", "Damian Tsatskin"); A.histAdd("dp", "Avi Cohen"); A.histAdd("dp", "damian tsatskin"); A.histAdd("dp", "x"); A.histAdd("dp", "  Dana Levi ");
-  ok(JSON.stringify(A.app.settings.hist.dp) === JSON.stringify(["Dana Levi", "damian tsatskin", "Avi Cohen"]), "typed names are remembered, newest first, without duplicates or one-letter entries");
+  A.histAdd("dp", "Daniel Gal"); A.histAdd("dp", "Avi Cohen"); A.histAdd("dp", "daniel gal"); A.histAdd("dp", "x"); A.histAdd("dp", "  Dana Levi ");
+  ok(JSON.stringify(A.app.settings.hist.dp) === JSON.stringify(["Dana Levi", "daniel gal", "Avi Cohen"]), "typed names are remembered, newest first, without duplicates or one-letter entries");
   ok(A.histFor("dp", "").length === 0 && A.histFor("dp", "da").length === 2 && A.histFor("dp", "avi")[0] === "Avi Cohen", "nothing is suggested until typing starts, then suggestions narrow");
   ok(A.histFor("dp", "Avi Cohen").length === 0, "a field already showing the full name suggests nothing");
   ok(A.histFor("ac", "").length === 0, "each kind of field has its own memory");

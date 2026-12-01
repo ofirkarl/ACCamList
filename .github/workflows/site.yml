@@ -1,0 +1,42 @@
+# The site: on every push that touches the app, its catalog or the build tools, the app is built from source and tested;
+# only when every test passes are index.html and sw.js (the published site, GitHub Pages and Firebase Hosting) made and
+# committed here. A failing test stops it, and GitHub emails the repository owner.
+name: Site
+on:
+  push:
+    branches: [main]
+    paths: ["src/app/**", "src/catalog/**", "tools/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: site, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Build the app page from source
+        run: bash src/app/build.sh
+      - name: Run the tests
+        run: |
+          node src/app/test_app.js > test.log || true
+          grep -c "^PASS" test.log
+          if grep "^FAIL" test.log; then exit 1; fi
+          test "$(grep -c '^PASS' test.log)" -gt 400
+      - name: Make the site
+        run: |
+          OUT=$(mktemp -d)
+          python3 tools/build.py src/build/ac-cam-list.html "$OUT" "$(date -u +%Y%m%d%H%M)"
+          cp "$OUT/index.html" "$OUT/sw.js" ./
+      - name: Publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js
+          if git diff --cached --quiet; then echo "the site is up to date"; exit 0; fi
+          git commit -m "Site: version $(grep -o 'AC_BUILD = "[0-9]*"' index.html | grep -o '[0-9]*') (built and tested from ${GITHUB_SHA::7})"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 5; done; exit 1

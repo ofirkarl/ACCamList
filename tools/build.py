@@ -7,7 +7,7 @@ holds a project, this browser's storage when it does not. Everything else (UI, l
 styles, the catalog) is the artifact source, untouched, so the two never drift apart:
 rebuild after every artifact change.
 
-  python3 tools/build.py tools/app-source.html <out_dir> <version>
+  python3 tools/build.py src/build/ac-cam-list.html <out_dir> <version>   (the "Site" GitHub Action runs this after the tests)
 """
 import pathlib, sys
 

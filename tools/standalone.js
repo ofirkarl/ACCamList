@@ -70,7 +70,8 @@
         // straight from the server (never a cached answer): 'ok', 'missing', 'denied' (rules), 'offline', or the error's code
         check: function () { return F.getDocFromServer(F.doc(fs, 'admins/' + me)).then(function (x) { return x.exists() ? 'ok' : 'missing'; }).catch(function (e) { var c = e && e.code || 'error'; return c === 'permission-denied' ? 'denied' : c === 'unavailable' ? 'offline' : c; }); },
         isAdmin: function () { return window.AC_STATS.check().then(function (r) { return r === 'ok'; }); },
-        list: function () { return F.getDocs(F.collection(fs, 'stats')).then(function (x) { return x.docs.map(function (d) { return Object.assign({uid: d.id}, dec(d.data())); }); }); }
+        // the most recently active users first, at most 300 (anonymous visits add documents that are never cleaned up)
+        list: function () { return F.getDocs(F.query(F.collection(fs, 'stats'), F.orderBy('updated', 'desc'), F.limit(300))).then(function (x) { return x.docs.map(function (d) { return Object.assign({uid: d.id}, dec(d.data())); }); }); }
       };
       // data/users/<me>: the lists and settings (users/<uid>/docs); data/users/<me>/f/files: the rental forms' files, in pieces
       // (users/<uid>/files); data/users/<me>/f/inbox: forms that came by mail, waiting to be filed (users/<uid>/inbox, see mail-forms.gs)
@@ -99,19 +100,25 @@
           };
         }
       };
-      // the catalog for everyone: shared/<house> holds the maker's published catalog edits, and the one before it (prev) for an undo.
+      // the catalog for everyone: shared/<house> holds the maker's published catalog edits, and the 5 before it (hist, newest first;
+      // prev is the first of them, as older versions read it) for an undo.
       // Anyone reads it; only the maker (admins/) writes it
       var shared = {
         all: function () { return F.getDocs(F.collection(fs, 'shared')).then(function (x) { var o = {}; x.docs.forEach(function (d) { var v = d.data(); if (v && v.data) o[d.id] = {data: dec(v.data), at: v.at || '', prevAt: (v.prev && v.prev.at) || ''}; }); return o; }); },
         publish: async function (hid, data) {
           var ref = F.doc(fs, 'shared/' + hid), cur = await F.getDoc(ref).catch(function () { return null; }), c = cur && cur.exists() ? cur.data() : null;
-          var at = new Date().toISOString();
-          await F.setDoc(ref, {data: enc(data), at: at, by: me, prev: c && c.data ? {data: c.data, at: c.at || ''} : null}).catch(function (e) { throw wrapErr(e); });
+          var at = new Date().toISOString(), hist = (c && c.data ? [{data: c.data, at: c.at || ''}] : []).concat(c && Array.isArray(c.hist) ? c.hist : c && c.prev && c.prev.data ? [c.prev] : []).slice(0, 5);
+          // too big for one document with its history: keep fewer versions back (at least the one before)
+          for (var n = hist.length; ; n = Math.max(0, n - 2)) {
+            try { await F.setDoc(ref, {data: enc(data), at: at, by: me, hist: hist.slice(0, n), prev: hist[0] && n ? hist[0] : null}); break; }
+            catch (e) { if (n <= 1 || (e && e.code !== 'invalid-argument')) throw wrapErr(e); }
+          }
           return {at: at, prevAt: c && c.at || ''};
         },
         undo: async function (hid) {
           var ref = F.doc(fs, 'shared/' + hid), cur = await F.getDoc(ref).catch(function (e) { throw wrapErr(e); }), c = cur.exists() ? cur.data() : null;
-          if (c && c.prev && c.prev.data) { await F.setDoc(ref, {data: c.prev.data, at: c.prev.at || '', by: me, prev: null}).catch(function (e) { throw wrapErr(e); }); return {data: dec(c.prev.data), at: c.prev.at || '', prevAt: ''}; }
+          var h = c && Array.isArray(c.hist) && c.hist.length ? c.hist : c && c.prev && c.prev.data ? [c.prev] : [];
+          if (h.length && h[0].data) { var rest = h.slice(1); await F.setDoc(ref, {data: h[0].data, at: h[0].at || '', by: me, hist: rest, prev: rest[0] || null}).catch(function (e) { throw wrapErr(e); }); return {data: dec(h[0].data), at: h[0].at || '', prevAt: rest[0] ? rest[0].at || '' : ''}; }
           await F.deleteDoc(ref).catch(function (e) { throw wrapErr(e); }); return null;
         }
       };

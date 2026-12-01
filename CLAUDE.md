@@ -31,12 +31,14 @@ See `src/README.md`. In short:
 ## Build, test, publish
 
 ```bash
-bash src/app/build.sh                         # writes src/build/ac-cam-list.html
-node src/app/test_app.js                      # must be all PASS (609 at the time of writing); add tests for new behavior
-cp src/build/ac-cam-list.html tools/app-source.html
-OUT=$(mktemp -d); python3 tools/build.py tools/app-source.html $OUT $(date -u +%Y%m%d%H%M); cp $OUT/index.html $OUT/sw.js ./
-git add -A && git commit -m "..." && git push   # GitHub Pages updates in a minute or two; users get it on the next open
+bash src/app/build.sh                         # writes src/build/ac-cam-list.html (app_script.js goes into the template here, at build time)
+node src/app/test_app.js                      # must be all PASS (625 at the time of writing); add tests for new behavior
+git add <source files> && git commit -m "..." && git push
 ```
+
+Commit source only, never `index.html` or `sw.js`. On push, the "Site" GitHub Action (`.github/workflows/site.yml`) builds, runs the tests, and only if all pass makes `index.html` + `sw.js` with `tools/build.py` and commits them ("Site: version …"). GitHub Pages updates a minute or two later; users get it on the next open. A failing test stops the publish. Run `git pull` before the next commit so the bot's commit is in.
+
+For a local copy of the site (a check with the service worker): `OUT=$(mktemp -d); python3 tools/build.py src/build/ac-cam-list.html $OUT test` and serve `$OUT` together with `config.js`, `manifest.webmanifest` and `icons/`.
 
 For a visual check, use Playwright on `src/build/ac-cam-list.html`. Use a phone viewport of about 400px with `hasTouch`, and remember he uses large text on Android. To get past the welcome screen:
 

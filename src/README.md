@@ -6,7 +6,7 @@ The site at the top of this repository is built from what's in here.
 src/
   app/          the app itself
     app_script.js         all the app's code
-    app_template.html     the page and its styles (app_script.js is spliced into it)
+    app_template.html     the page and its styles (app_script.js goes in at /*APP_SCRIPT*/ when the page is built)
     starter_catalog.json  the catalog every new user starts from (saved from the app: Settings → Catalog → Save my catalog as a file)
     build.sh              builds src/build/ac-cam-list.html
     test_app.js           the app's tests:  node src/app/test_app.js   (after build.sh)
