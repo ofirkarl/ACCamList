@@ -4323,6 +4323,39 @@ function setMerge(L, R) {
   return { s: o, fromL, fromR };
 }
 
+/* a list travels as one document, but each line in it (and each other field: name, dates, cameras…) carries the time it last
+   changed (p._t; a line as "i:<id>"), so two phones that changed different lines both keep their changes. A line deleted keeps its
+   time with no line: that is how the other phone learns it was deleted, and not just missing from an older copy */
+const PROD_META = new Set(["id", "_t", "_w", "updatedAt", "v"]);
+const prodPrev = new Map();   // list id → each field and line as it was last stamped
+function prodKeys(p) { const o = {}; for (const k of Object.keys(p)) if (!PROD_META.has(k) && k !== "items") o[k] = stab(p[k]); for (const [id, l] of Object.entries(p.items || {})) o["i:" + id] = stab(l); return o; }
+function prodPrevReset(p) { if (p && p.id) prodPrev.set(p.id, prodKeys(p)); }
+function prodStamp(p) {
+  const now = Date.now(), t = p._t || (p._t = {}), was = prodPrev.get(p.id) || {}, is = prodKeys(p);
+  for (const k of new Set([...Object.keys(was), ...Object.keys(is)])) if (was[k] !== is[k]) t[k] = now;
+  for (const [k, w] of Object.entries(t)) if (k.startsWith("i:") && !(k in is) && now - w > GONE_MS) delete t[k];   // a deleted line is remembered 90 days
+  prodPrev.set(p.id, is);
+}
+const prodGet = (p, k) => k.startsWith("i:") ? (p.items || {})[k.slice(2)] : p[k];
+/* this phone's copy of a list (L) and the account's (R), field by field and line by line: the newer change wins. Something on one
+   side only is kept, unless the other side deleted it later. On a tie the account's is taken. A copy from an older version of the
+   app, without times, counts everything from its own time */
+function prodMerge(L, R) {
+  const o = { ...R, items: { ...(R.items || {}) } }, t = { ...(R._t || {}) }; let fromL = false, fromR = false;
+  const when = (S, k) => S._t ? S._t[k] || 0 : S.updatedAt || 0;
+  const keys = S => [...Object.keys(S).filter(k => !PROD_META.has(k) && k !== "items"), ...Object.keys(S.items || {}).map(id => "i:" + id), ...Object.keys(S._t || {})];
+  for (const k of new Set([...keys(L), ...keys(R)])) {
+    const vl = prodGet(L, k), vr = prodGet(R, k), tl = when(L, k), tr = when(R, k);
+    const put = v => { if (k.startsWith("i:")) { if (v === undefined) delete o.items[k.slice(2)]; else o.items[k.slice(2)] = v; } else if (v === undefined) delete o[k]; else o[k] = v; };
+    if (stab(vl) === stab(vr)) { const m = Math.max(tl, tr); if (m) t[k] = m; continue; }
+    const takeL = vr === undefined ? tl >= tr : vl === undefined ? tl > tr : tl > tr;
+    if (takeL) { put(vl); if (tl) t[k] = tl; fromL = true; }
+    else { if (tr) t[k] = tr; fromR = true; }
+  }
+  o._t = t; o.updatedAt = Math.max(L.updatedAt || 0, R.updatedAt || 0);
+  return { p: o, fromL, fromR };
+}
+
 /* where the lists are kept: said in Settings, next to the account. The top bar only speaks up when the account can't be reached */
 const storageText = () => (app.storage === "cloud" ? "Saved to your account" : "Saved in this browser");
 function setSaveState(kind) {
@@ -4338,13 +4371,15 @@ function schedule(id) {
   clearTimeout(timers.get(id));
   timers.set(id, setTimeout(() => flush(id), 700));
 }
-function touch(p) { if (p && p.browse) return; p.updatedAt = Date.now(); lsSave(); schedule(p.id); }
+function touch(p) { if (p && p.browse) return; p.updatedAt = Date.now(); prodStamp(p); lsSave(); schedule(p.id); }
 function touchSettings() { MERGED.clear(); setStamp(); app.settings.updatedAt = Date.now(); lsPut(LS_SET, app.settings); schedule(SETTINGS_ID); }
 function flush(id) {
   timers.delete(id);
   const prev = chains.get(id) || Promise.resolve();
   const run = prev.then(async () => {
     const body = id === SETTINGS_ID ? app.settings : app.productions.find(x => x.id === id);
+    // saved by a newer version of the app: this older one never writes over it (the page already asks for a reload)
+    if (body && (body.v || 0) > SCHEMA) { dirty.delete(id); tries.delete(id); if (!dirty.size && !timers.size) setSaveState("saved"); return; }
     if (body && COL) {
       try { await COL.doc(id).set(JSON.parse(JSON.stringify(body, (k, v) => k === "_w" ? undefined : v))); }
       catch (e) {
@@ -4424,7 +4459,7 @@ async function initAccount() {
       const gone = goneMerge(app.settings.gone, rs && rs.gone);
       for (const p of [...app.productions]) {
         const r = byId.get(p.id);
-        if (r) { if ((p.updatedAt || 0) > (r.updatedAt || 0)) schedule(p.id); }  // changed here while away from the account: sent up
+        if (r) continue;  // on both: merged line by line below
         else if (gone[p.id] && gone[p.id] >= (p.updatedAt || 0)) { app.productions.splice(app.productions.indexOf(p), 1); changed = true; }  // deleted on another phone: dropped here too
         else schedule(p.id);
       }
@@ -4440,12 +4475,17 @@ async function initAccount() {
       else if (stab(m.s.gone) !== stab(app.settings.gone)) { app.settings.gone = m.s.gone; lsPut(LS_SET, app.settings); changed = true; }
       if (m.fromL) { if (!m.fromR) app.settings._t = m.s._t; schedule(SETTINGS_ID); }
     }
-    const remoteIds = new Set(remote.map(r => r.id));
+    const remoteIds = new Set(remote.map(r => r.id)), gone = app.settings.gone || {};
     for (const r of remote) {
-      if (dirty.has(r.id) || timers.has(r.id)) continue;
       const i = app.productions.findIndex(p => p.id === r.id);
-      if (i < 0) { app.productions.push(upData(r, "production")); changed = true; }
-      else if ((r.updatedAt || 0) > (app.productions[i].updatedAt || 0)) { app.productions[i] = upData(r, "production"); changed = true; }
+      if (i < 0) { if (gone[r.id] === undefined || gone[r.id] < (r.updatedAt || 0)) { const n = upData(r, "production"); app.productions.push(n); prodPrevReset(n); changed = true; } continue; }
+      const L = app.productions[i];
+      if ((r.updatedAt || 0) === (L.updatedAt || 0) && stab(r.items) === stab(L.items)) continue;   // the same copy (this phone's own, come back)
+      // the two copies, line by line: what the account brings is taken in here (into the same list, so an open page keeps it);
+      // what only this phone has, or has newer, is sent up
+      prodStamp(L); const m = prodMerge(L, upData(r, "production"));
+      if (m.fromR) { for (const k of Object.keys(L)) if (!(k in m.p) && k !== "_w") delete L[k]; Object.assign(L, m.p); prodPrevReset(L); changed = true; }
+      if (m.fromL) { if (!m.fromR) L._t = m.p._t; L.updatedAt = Math.max(Date.now(), L.updatedAt || 0); prodPrevReset(L); schedule(L.id); }
     }
     if (!snap.metadata.fromCache) {
       for (const id of prevRemote) if (!remoteIds.has(id) && !dirty.has(id)) {
@@ -12374,7 +12414,7 @@ function migrateDups1() {
 /* ---------- start ---------- */
 app.productions = lsGet(LS_KEY, []);
 if (!Array.isArray(app.productions)) app.productions = [];
-for (const pr of app.productions) upData(pr, "production");
+for (const pr of app.productions) { upData(pr, "production"); prodPrevReset(pr); }
 unitRepair();
 {
   const s = lsGet(LS_SET, null);
