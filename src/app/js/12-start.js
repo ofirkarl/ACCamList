@@ -1,0 +1,201 @@
+/* ---------- start ---------- */
+app.productions = lsGet(LS_KEY, []);
+if (!Array.isArray(app.productions)) app.productions = [];
+for (const pr of app.productions) { upData(pr, "production"); prodPrevReset(pr); }
+unitRepair();
+{
+  const s = lsGet(LS_SET, null);
+  if (s && typeof s === "object") app.settings = { favorites: {}, rules: [], ...s };
+  else Object.assign(app.settings, { catalog: clone(STARTER.catalog), closedBrands: clone(STARTER.closedBrands), catColors: clone(STARTER.catColors) });  // first open: the starting catalog
+  if (!app.settings.mediaSeeded) { app.settings.mediaSeeded = true; lsPut(LS_SET, app.settings); }
+  upData(app.settings, "settings");
+  if (migrateDups1()) { if (s && typeof s === "object") touchSettings(); else lsPut(LS_SET, app.settings); }   // a first open only takes the result, it changes nothing to send
+  setPrevReset();
+  applyCatalog();
+  const ui = lsGet(LS_UI, {}), recent = ui.at && Date.now() - ui.at < RESUME_MS;
+  if (recent && ui.view === "production" && app.productions.some(p => p.id === ui.pid)) { app.view = "production"; app.pid = ui.pid; app.tab = ["add", "fav", "list", "media"].includes(ui.tab) ? ui.tab : "add"; }
+  else if (needsWelcome()) app.view = "welcome";
+  sendAppBack(false);
+}
+/* back from a Send the helper app didn't pick up (Chrome opens #send-app instead): it isn't installed here, so Settings shows where to get it */
+function sendAppBack(draw) {
+  if (typeof location === "undefined" || location.hash !== "#send-app") return;
+  setHelper(false); app.helperMissing = true; closeModal(); app.setFrom = app.view === "production" ? app.pid : null; app.view = "settings";
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  if (draw) render();
+  setTimeout(() => document.getElementById("sendAppGroup")?.scrollIntoView({ block: "center" }), 150);
+}
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("hashchange", () => sendAppBack(true));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") uiSave(); });
+
+/* ---------- App colors. Every user picks the app's colors in Settings: one of the ready palettes (each a color and its opposite), or
+   their own (Custom) in a small panel at the bottom of the screen whose sliders recolor the real pages as they move. The choice is
+   kept with the user's settings (on every phone signed in to the account). The maker opens the same panel from the Control room,
+   with a short code to copy. Sea is the app's own palette: choosing it removes every override. ---------- */
+const LOOK_DEF = { h: 198, s: 52, l: 39, cm: "same", ch: 200, hm: "comp", hh: 18, pt: 0, bg: 22, fade: 96 };
+const LOOKS = [["sea", "Sea", { h: 198, l: 39 }], ["blue", "Blue", { h: 220, l: 42 }], ["indigo", "Indigo", { h: 245, l: 42 }], ["violet", "Violet", { h: 270, l: 42 }],
+  ["rose", "Rose", { h: 335, l: 42 }], ["clay", "Clay", { h: 18, l: 42 }], ["green", "Green", { h: 140, l: 33 }], ["teal", "Teal", { h: 175, l: 32 }]];
+let lookUi = { open: false, min: false }, look = null;   // the panel; the colors being tried in it (custom), before they are kept
+const labHsl = (h, s, l) => `hsl(${Math.round(((h % 360) + 360) % 360)} ${Math.round(s)}% ${Math.round(l)}%)`;
+/* black or white on a color, whichever reads better (relative luminance of the hsl color) */
+function labFg(h, s, l) {
+  s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  const lin = v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4), L = .2126 * lin(f(0)) + .7152 * lin(f(8)) + .0722 * lin(f(4));
+  return 1.05 / (L + .05) >= 3.2 ? "#fff" : "#18171d";
+}
+/* the colors in force: those being tried in the panel, else the user's choice, else none (the app's own) */
+function lookParams() {
+  if (look) return look;
+  const c = app.settings.look; if (!c || !c.id || c.id === "sea") return null;
+  if (c.id === "custom") return { ...LOOK_DEF, ...c };
+  const pr = LOOKS.find(x => x[0] === c.id); return pr ? { ...LOOK_DEF, ...pr[2] } : null;
+}
+const lookId = () => look ? "custom" : (app.settings.look && app.settings.look.id) || "sea";
+const labCode = () => { const x = lookParams() || LOOK_DEF; return `B${x.h}-${x.s}-${x.l} C${x.cm === "same" ? "=" : x.ch} H${x.hm === "same" ? "=" : x.hm === "comp" ? "~" : x.hh} P${x.pt} G${x.bg} F${x.fade}`; };
+const lookDark = () => document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
+/* a palette's two colors, as its swatch shows them */
+const lookSw = p => { const x = { ...LOOK_DEF, ...p }; return [labHsl(x.h, x.s, x.l), labHsl(x.h + 180, Math.min(x.s + 10, 100), 60)]; };
+function lookApply() {
+  if (typeof document === "undefined" || !document.head || !document.createElement) return;
+  let st = document.getElementById("look-style"); const x = lookParams();
+  if (!x) { if (st) st.remove(); return; }
+  if (!st) { st = document.createElement("style"); st.id = "look-style"; document.head.appendChild(st); }
+  const dk = lookDark(), I = " !important";  // over the rental house's color and the dark theme's, set on the same element
+  const l = dk ? Math.max(x.l, 64) : x.l, P = labHsl(x.h, x.s, l), ch = x.cm === "same" ? x.h : x.ch, C = labHsl(ch, x.s, l);
+  const Ci = dk ? labHsl(ch, x.s, 80) : labHsl(ch, x.s, Math.max(16, Math.min(x.l, 46) - 12));
+  const hh = x.hm === "same" ? x.h : x.hm === "comp" ? x.h + 180 : x.hh, hs = x.hm === "same" ? x.s : Math.min(x.s + 10, 100), hl = x.hm === "same" ? l : Math.max(l, 60), H = labHsl(hh, hs, hl), Hf = labFg(hh, hs, hl);
+  const t = x.pt, bg = dk ? `color-mix(in srgb, ${labHsl(x.h, Math.min(x.s, 60), 24)} ${t}%, #0f0f14)` : `color-mix(in srgb, ${labHsl(x.h, Math.min(x.s, 70), 82)} ${t}%, #f8f7f4)`;
+  const css = `:root{--accent:${P}${I};--accent-fg:${labFg(x.h, x.s, l)}${I};--accent-soft:color-mix(in srgb,${P} 10%,var(--surface))${I};--bg:${bg}${I};--bars-bg:${(x.bg / 100 * .6).toFixed(3)}${I};--bars-mid:${(1 - x.fade / 100).toFixed(2)}${I};--sf:${C}${I};--sf-ink:${Ci}${I};--sf-tint:color-mix(in srgb,${C} 9%,var(--surface))${I};--sf-line:color-mix(in srgb,${C} 28%,var(--line))${I};--sf-on:color-mix(in srgb,${C} 17%,var(--surface))${I};--comp:${H}${I};--comp-fg:${Hf}${I};}
+body,.app{background:${bg}} .finder{--accent:${P} !important}`;
+  if (st.textContent !== css) st.textContent = css;
+}
+/* Settings: the palettes, and Custom */
+function lookPickerHtml() {
+  const cur = lookId();
+  return `<div class="set-group"><h3 class="look-h"><span>App colors</span><button class="btn sm" type="button" data-act="look" data-v="sea"${cur === "sea" ? " disabled" : ""}>Reset</button></h3><div class="look-sw" role="radiogroup" aria-label="App colors">${LOOKS.map(([id, name, p]) => { const [a, b] = lookSw(p);
+    return `<button type="button" class="look-dot" role="radio" data-act="look" data-v="${id}" aria-checked="${cur === id}" aria-label="${name}" title="${name}" style="--a:${a};--b:${b}"><span></span></button>`; }).join("")}
+    <button type="button" class="look-dot custom" role="radio" data-act="look" data-v="custom" aria-checked="${cur === "custom"}" aria-label="Custom: set your own" title="Custom"><span></span></button></div>
+    <span class="hint">Custom opens sliders over the page, so you see the colors as you set them.</span></div>`;
+}
+function lookPick(v) {
+  if (v === "custom") { look = { ...(lookParams() || LOOK_DEF), id: "custom" }; lookUi = { open: true, min: false }; }
+  else { look = null; lookUi.open = false; app.settings.look = v === "sea" ? null : { id: v }; touchSettings(); }
+  lookApply(); labDraw(); if (app.view === "settings") rerenderKeepScroll();
+}
+function lookKeep() { if (!look) return; app.settings.look = { ...look, id: "custom" }; touchSettings(); }
+/* the panel */
+function labHtml() {
+  const x = look || { ...LOOK_DEF };
+  const r = (k, label, min, max, cls) => `<label class="lab-r"><span>${label}</span><input type="range" min="${min}" max="${max}" value="${x[k]}" data-lab="${k}" class="${cls || ""}"><b id="lab-${k}">${x[k]}</b></label>`;
+  const seg = (k, opts) => `<span class="lab-seg">${opts.map(([v, t]) => `<button type="button" data-labset="${k}" data-v="${v}" aria-pressed="${x[k] === v}">${t}</button>`).join("")}</span>`;
+  if (lookUi.min) return `<button type="button" class="lab-pill" data-labact="open" aria-label="Open the colors panel">Colors</button>`;
+  return `<div class="lab-card" style="--h:${x.h};--s:${x.s}%;--l:${x.l}%;--ch:${x.ch};--hh:${x.hh}"><div class="lab-top"><b>Custom colors</b>${app.isAdmin ? `<span class="lab-code" id="lab-code">${labCode()}</span><button type="button" data-labact="copy">Copy</button>` : `<span class="grow"></span>`}<button type="button" data-labact="min" aria-label="Minimize">▾</button><button type="button" class="lab-done" data-labact="done">Done</button></div>
+    <div class="lab-h">Buttons</div>${r("h", "Hue", 0, 360, "t-hue")}${r("s", "Color", 10, 100, "t-sat")}${r("l", "Light", 20, 70, "t-lig")}
+    <div class="lab-h">Choices ${seg("cm", [["same", "Same"], ["own", "Own hue"]])}</div>${x.cm === "own" ? r("ch", "Hue", 0, 360, "t-hue") : ""}
+    <div class="lab-h">Result block ${seg("hm", [["same", "Same"], ["comp", "Opposite"], ["own", "Own hue"]])}</div>${x.hm === "own" ? r("hh", "Hue", 0, 360, "t-hue") : ""}
+    <div class="lab-h">Page</div>${r("pt", "Tint", 0, 100, "t-tint")}${r("bg", "Bars", 0, 100, "t-bars")}${r("fade", "Fade", 0, 100, "t-fade")}
+    <div class="lab-foot"><button type="button" data-labact="reset">Reset to the app's own colors</button></div></div>`;
+}
+function labDraw() {
+  if (typeof document === "undefined" || !document.body || !document.body.appendChild) return;
+  let el = document.getElementById("lab");
+  if (!lookUi.open) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "lab"; document.body.appendChild(el);
+    el.addEventListener("input", e => { const k = e.target.dataset.lab; if (!k || !look) return; look[k] = +e.target.value; const o = document.getElementById("lab-" + k); if (o) o.textContent = look[k];
+      const card = el.querySelector(".lab-card"); if (card) { card.style.setProperty("--h", look.h); card.style.setProperty("--s", look.s + "%"); card.style.setProperty("--l", look.l + "%"); }
+      const c = document.getElementById("lab-code"); if (c) c.textContent = labCode(); lookApply(); });
+    el.addEventListener("change", e => { if (e.target.dataset.lab) lookKeep(); });
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const a = b.dataset.labact;
+      if (b.dataset.labset && look) { look[b.dataset.labset] = b.dataset.v; lookKeep(); }
+      else if (a === "open") lookUi.min = false; else if (a === "min") lookUi.min = true;
+      else if (a === "done") { lookKeep(); look = null; lookUi.open = false; if (app.view === "settings") rerenderKeepScroll(); }
+      else if (a === "reset") { look = null; lookUi.open = false; app.settings.look = null; touchSettings(); if (app.view === "settings") rerenderKeepScroll(); }
+      else if (a === "copy") { const t = labCode(); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Copied: " + t), () => toast(t)); return; }
+      lookApply(); labDraw(); });
+  }
+  el.innerHTML = labHtml();
+}
+function labShow() { lookPick("custom"); }
+function labInit() { if (typeof document === "undefined" || !document.body || !document.body.appendChild) return; try { lookApply(); if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", lookApply); } catch (e) {} }
+
+/* ---------- how much the app is used, for its maker (the installed app only; nothing of the lists themselves).
+   Each phone keeps its own counts (minutes with the app in front and in use, exports, shares of the app, lists made, days used)
+   and sends them now and then with the user's name. The Control room (Settings, the maker's account only) adds them up. ---------- */
+const LS_STATS = "accam-stats-v1";
+const stats = Object.assign({ dev: uid("d"), first: Date.now(), mins: 0, exports: 0, shares: 0, seen: {}, days: {} }, lsGet(LS_STATS, null) || {});
+let statsDirty = false, statsAct = 0, statsSent = 0, statsOn = false;
+function statCount(k) { stats[k] = (stats[k] || 0) + 1; statsDirty = true; lsPut(LS_STATS, stats); }
+function statsSend(force) {
+  const S = typeof window !== "undefined" && window.AC_STATS; if (!S || !statsDirty || (!force && Date.now() - statsSent < 5 * 60000)) return;
+  statsSent = Date.now(); statsDirty = false;
+  const u = window.AC_AUTH && window.AC_AUTH.user ? window.AC_AUTH.user() : null;
+  S.write({ name: String((app.settings.me || {}).name || "").slice(0, 100), account: u ? String(u.name || "").slice(0, 100) : "", signedIn: !!u, lists: app.productions.filter(p => !p.mainOf).length, updated: Date.now(),
+    lenses: (() => { try { return ownLensesReport(); } catch (e) { return []; } })(),
+    dev: { [stats.dev]: { mins: stats.mins, exports: stats.exports, shares: stats.shares, made: Object.keys(stats.seen).length, days: Object.keys(stats.days).length, first: stats.first, last: Date.now(), ver: String(window.AC_BUILD || "").slice(0, 40), errs: stats.errs || 0, err: stats.err ? { t: stats.err.t || 0, m: String(stats.err.m || "").slice(0, 280), view: String(stats.err.view || "").slice(0, 50) } : null } } });
+}
+function statsTick() {
+  if (document.visibilityState === "visible" && Date.now() - statsAct < 120000) { stats.mins++; stats.days[todayIso()] = 1; }
+  for (const p of app.productions) if (!p.mainOf) stats.seen[p.id] = 1;
+  statsDirty = true; lsPut(LS_STATS, stats); statsSend();
+}
+if (typeof document !== "undefined" && document.addEventListener) {
+  const act = () => { statsAct = Date.now(); if (!statsOn) { statsOn = true; setInterval(statsTick, 60000); setTimeout(() => { statsTick(); statsSend(true); }, 20000); } };
+  document.addEventListener("pointerdown", act, { passive: true, capture: true }); document.addEventListener("keydown", act, { passive: true, capture: true });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && statsOn) statsSend(true); });
+}
+/* the Control room */
+const adNum = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
+const adminSum = u => { const o = { mins: 0, exports: 0, shares: 0, made: 0, days: 0, errs: 0, err: null, first: 0, last: 0, ver: "", devs: 0 };
+  // stats/ is written by every user's own device: take numbers as numbers, so nothing in it reaches the page as markup
+  for (const d of Object.values(u && typeof u.dev === "object" && u.dev || {})) { if (!d || typeof d !== "object") continue; o.devs++; for (const k of ["mins", "exports", "shares", "made", "days", "errs"]) o[k] += adNum(d[k]);
+    const first = adNum(d.first), last = adNum(d.last), err = d.err && typeof d.err === "object" ? { t: adNum(d.err.t), m: String(d.err.m ?? ""), view: String(d.err.view ?? "") } : null;
+    if (err && (!o.err || err.t > o.err.t)) o.err = err; if (first && (!o.first || first < o.first)) o.first = first; if (last > o.last) { o.last = last; o.ver = String(d.ver ?? ""); } }
+  return o; };
+const fmtMins = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+const fmtAgo = t => { if (!t) return "never"; const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : d < 30 ? `${d} days ago` : new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
+// when a user was last in the app, with the hour (the phone's own time); a report in the last few minutes: in the app now
+const AD_NOW = 6 * 60000;
+function fmtSeen(t) {
+  if (!t) return "never";
+  if (Date.now() - t < AD_NOW) return "in the app now";
+  const d = new Date(t), hm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const days = Math.round((t0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  return days <= 0 ? `today ${hm}` : days === 1 ? `yesterday ${hm}` : `${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(d.getFullYear() !== t0.getFullYear() ? { year: "numeric" } : {}) })} ${hm}`;
+}
+const adSel = () => Array.isArray(app.settings.adminSel) ? app.settings.adminSel : [];
+// every user's lenses to complete, once each (by house and name), with how many have it
+function adLenses(rows) {
+  const by = new Map();
+  for (const u of Array.isArray(rows) ? rows : []) for (const y of u && Array.isArray(u.lenses) ? u.lenses : []) { if (!y || typeof y !== "object") continue; const x = { h: String(y.h ?? ""), n: String(y.n ?? ""), m: String(y.m ?? "") }, k = x.h + "|" + qKey(x.n); const o = by.get(k) || { ...x, u: 0 }; o.u++; by.set(k, o); }
+  return [...by.values()].sort((a, b) => b.u - a.u || a.n.localeCompare(b.n));
+}
+function adminLoad() {
+  const S = window.AC_STATS; if (!S) return;
+  S.list().then(rows => { app.adminData = rows; }, () => { app.adminData = "error"; }).then(() => { if (app.view === "admin") rerenderKeepScroll(); });
+}
+function viewAdmin() {
+  const head = pageHead("Control room", "", `<button class="iconbtn" type="button" data-act="admin-reload" aria-label="Load again" title="Load again">↻</button>`), d = app.adminData;
+  if (!d) return `${head}<section class="pad"><p class="hint">Loading…</p></section>`;
+  if (d === "error") return `${head}<section class="pad"><p class="hint warn">The usage numbers couldn't be read. Check the connection, and that the database rules are published.</p></section>`;
+  const us = d.map(u => ({ u, s: adminSum(u) })).sort((a, b) => b.s.last - a.s.last), wk = Date.now() - 7 * 864e5;
+  // ticked users: the summary counts only them (none ticked: everyone)
+  const picked = new Set(adSel().filter(id => us.some(x => x.u.uid === id))), inSum = picked.size ? us.filter(x => picked.has(x.u.uid)) : us;
+  const tot = inSum.reduce((t, x) => ({ lists: t.lists + adNum(x.u.lists), mins: t.mins + x.s.mins, exports: t.exports + x.s.exports }), { lists: 0, mins: 0, exports: 0 });
+  const stat = (v, l) => `<div class="ad-stat"><b class="num">${v}</b><span>${l}</span></div>`;
+  const cell = (l, v) => `<div><span>${l}</span><b class="num">${v}</b></div>`;
+  return `${head}<section class="pad ad">
+    <div class="ad-stats">${stat(inSum.length, "users")}${stat(inSum.filter(x => x.s.last > wk).length, "active this week")}${stat(tot.lists, "lists now")}${stat(tot.exports, "exports")}${stat(fmtMins(tot.mins), "in the app")}</div>
+    ${us.length ? `<div class="ad-selrow${picked.size ? " on" : ""}"><span>${picked.size ? `<b class="num">${picked.size}</b> of ${us.length} selected · the summary counts them only` : "Tick users to count only them in the summary"}</span>
+      <span class="ad-selbtns"><button class="btn sm" type="button" data-act="ad-all"${picked.size === us.length ? " disabled" : ""}>Select all</button><button class="btn sm" type="button" data-act="ad-clear"${picked.size ? "" : " disabled"}>Unselect all</button></span></div>` : ""}
+    ${us.length ? us.map(({ u, s }) => `<div class="ad-user${picked.has(u.uid) ? " on" : ""}"><div class="ad-top"><button class="ad-ck" type="button" data-act="ad-sel" data-id="${esc(u.uid || "")}" role="checkbox" aria-checked="${picked.has(u.uid)}" aria-label="Count ${esc(u.name || u.account || "this user")} in the summary">${PC_CK}</button>
+        <span class="ad-who"><b class="ad-nm" dir="auto">${esc(u.name || u.account || "No name")}</b>${u.account && u.name && u.account !== u.name ? `<span class="ad-sub" dir="auto">${esc(u.account)}</span>` : ""}</span></div>
+      <div class="ad-meta">${u.uid === window.AC_STATS.uid ? `<span class="ad-tag">you</span>` : ""}<span class="ad-tag${u.signedIn ? " on" : ""}">${u.signedIn ? "signed in" : "no account"}</span><span class="ad-last${Date.now() - s.last < AD_NOW ? " now" : ""}">${fmtSeen(s.last)}</span></div>
+      <div class="ad-grid">${cell("Lists now", adNum(u.lists))}${cell("Lists made", s.made)}${cell("Exports", s.exports)}${cell("Shared the app", s.shares ? `${s.shares}×` : "no")}${cell("Time in the app", fmtMins(s.mins))}${cell("Days used", s.days)}</div>
+      ${s.errs ? `<div class="ad-err"><b>${s.errs} error${s.errs === 1 ? "" : "s"}</b> · last ${fmtAgo(s.err && s.err.t)}${s.err && s.err.view ? ` on ${esc(s.err.view)}` : ""}${s.err ? `<code dir="ltr">${esc(s.err.m)}</code>` : ""}</div>` : ""}
+      <div class="ad-sub">Since ${s.first ? new Date(s.first).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "?"}${s.devs > 1 ? ` · ${s.devs} devices` : ""}${s.ver ? ` · version ${esc(s.ver)}` : ""}</div></div>`).join("") : `<p class="hint">No one has reported yet. Numbers arrive once each user opens the updated app with a connection.</p>`}
+    ${(() => { const L = adLenses(d); return L.length ? `<div class="set-group ad-lens"><h3 class="look-h"><span>Lenses to complete</span><button class="btn sm" type="button" data-act="ad-lens-copy">${COPY_ICON}<span>Copy</span></button></h3>
+      <ul class="ad-ll">${L.map(x => `<li><b dir="auto">${esc(x.n)}</b><span>${esc((houseById(x.h) || {}).name || x.h)} · missing ${esc(x.m)}${x.u > 1 ? ` · ${x.u} users` : ""}</span></li>`).join("")}</ul>
+      <span class="hint">Lenses users added by hand that the app can't fill in. Copy the list into a chat with Claude: the details are looked up from the makers' specs and come to everyone's copy of the lens with the next update.</span></div>` : ""; })()}
+    <p class="hint">Counted from the day each user got this version. "Shared the app" counts the app's own Share button only.</p>
+    <div class="set-group"><h3>Tools</h3><button class="btn" type="button" data-act="lab-open">Color lab · try colors on the real pages</button></div></section>`;
+}

@@ -1,9 +1,16 @@
 # Build the app's LENS_MOD table from the close-focus research (mod_data.json, mod_rx.json; where each figure comes from: sources.md)
-# and splice it into src/app/app_script.js:   python3 src/catalog/close_focus/gen_mod.py
+# and splice it into the app code (src/app/js):   python3 src/catalog/close_focus/gen_mod.py
 import json, re
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP = os.path.join(HERE, '..', '..', 'app', 'app_script.js')
+APP_JS = os.path.join(HERE, '..', '..', 'app', 'js')
+def app_file(*marks):   # the code file (src/app/js) that holds the table, or the line it goes before
+    import glob
+    for m in marks:
+        fs = [f for f in sorted(glob.glob(os.path.join(APP_JS, '*.js'))) if m in open(f, encoding='utf-8').read()]
+        if fs: assert len(fs) == 1, m; return fs[0]
+    raise SystemExit('not found in src/app/js: ' + marks[0])
+APP = app_file('/* @@LENS_MOD', 'const LENS_SPEC = new WeakMap();')
 d = json.load(open(os.path.join(HERE, 'mod_data.json')))
 # which catalog names each series covers (first match wins, so the narrower ones come first)
 RX = [
@@ -42,10 +49,10 @@ for k, rx in order:
     rows.append('  [' + json.dumps(k) + ', ' + ', '.join(row[1:]) + ']')
 js = ('/* @@LENS_MOD: close focus by lens series, as each maker marks it, in feet and inches (generated from the research notes) */\n'
       'const LENS_MOD = [\n' + ',\n'.join(rows) + '];\n/* @@END */')
-p = APP; s = open(p).read()
+p = APP; s = open(p, encoding='utf-8').read()
 if '/* @@LENS_MOD' in s: s = re.sub(r'/\* @@LENS_MOD.*?/\* @@END \*/', lambda m: js, s, flags=re.S)
 else:
     a = 'const LENS_SPEC = new WeakMap();'
     assert s.count(a) == 1; s = s.replace(a, js + '\n' + a)
-open(p, 'w').write(s)
+open(p, 'w', encoding='utf-8', newline='\n').write(s)
 print(len(rows), 'series in the app;', sum(len(d[k]['mod']) for k in d), 'values')

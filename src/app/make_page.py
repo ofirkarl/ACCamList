@@ -1,11 +1,12 @@
 # Make the app page:  make_page.py <build dir>
-# The template gets the page's code (app_script.js) at /*APP_SCRIPT*/ (the template itself holds no copy of it),
+# The template gets the page's code (src/app/js/*.js, in file-name order) at /*APP_SCRIPT*/ (the template holds no copy of it),
 # then the catalog data and the starting catalog.
-import json, os, sys
+import glob, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1]
 d = json.load(open(os.path.join(OUT, 'ac_cam_list_inventory.json'), encoding='utf-8'))
 t = open(os.path.join(HERE, 'app_template.html'), encoding='utf-8').read()
-js = open(os.path.join(HERE, 'app_script.js'), encoding='utf-8').read()
+js = ''.join(open(f, encoding='utf-8').read() for f in sorted(glob.glob(os.path.join(HERE, 'js', '*.js'))))
+assert js, 'no code in src/app/js'
 if not js.endswith('\n'): js += '\n'
 assert t.count('/*APP_SCRIPT*/\n') == 1
 t = t.replace('/*APP_SCRIPT*/\n', js)

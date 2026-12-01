@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build the app page from source:  src/app/build.sh            (writes src/build/ac-cam-list.html)
 #   1. the catalog data from the rental houses' item lists (src/catalog)
-#   2. app_script.js put into app_template.html (make_page.py, at build time only)
+#   2. the code (src/app/js/*.js, in name order) put into app_template.html (make_page.py, at build time only)
 #   3. the data and the starting catalog embedded into the page
 # Then the standalone app (the GitHub Pages site) is made from that page with tools/build.py.
 set -e

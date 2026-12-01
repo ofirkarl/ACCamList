@@ -1,0 +1,1150 @@
+/* ---------- events ---------- */
+function kidRef(p, ref) { const [lid, kid] = ref.split("|"); const l = p.items[lid]; const c = l && (l.children || []).find(k => k.id === kid); return { l, c }; }
+function rerenderKeepScroll() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+/* press and hold (a production card): a menu instead of opening it */
+const lp = { t: 0, h: 0, x: 0, y: 0, el: null, fired: false };
+/* how it feels: a moment into the press the card sinks a little, as it is held; when the menu comes it springs back, with one soft tick */
+const lpCard = el => el && el.closest && el.closest(".prod-card");
+function lpRelease() { clearTimeout(lp.t); clearTimeout(lp.h); const c = lpCard(lp.el); if (c) c.classList.remove("lp-hold"); lp.el = null; }
+function longPress(el) {
+  const c = lpCard(el); if (c) { c.classList.remove("lp-hold"); replay(c, "lp-pop"); }
+  buzz("hold");
+  if (el.dataset.lp === "prod" && !app.sel) prodMenu(el.dataset.id);
+}
+document.addEventListener("pointerdown", e => {
+  lp.fired = false; lpRelease();
+  const el = e.target.closest && e.target.closest("[data-lp]");
+  if (!el || e.button > 0 || app.sel) return;
+  lp.el = el; lp.x = e.clientX; lp.y = e.clientY;
+  lp.h = setTimeout(() => { const c = lpCard(lp.el); if (c && lp.el === el) c.classList.add("lp-hold"); }, 120);   // not on a quick tap or the start of a scroll
+  lp.t = setTimeout(() => { if (lp.el === el && el.isConnected) { lp.fired = true; lpRelease(); longPress(el); } }, 480);
+});
+document.addEventListener("pointermove", e => { if (lp.el && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) lpRelease(); });
+for (const t of ["pointerup", "pointercancel", "scroll"]) document.addEventListener(t, lpRelease, true);
+document.addEventListener("contextmenu", e => {
+  const el = e.target.closest && e.target.closest("[data-lp]"); if (!el || app.sel) return;
+  e.preventDefault();
+  if (!lp.fired) { clearTimeout(lp.t); lp.el = null; lp.fired = true; longPress(el); }
+});
+document.addEventListener("click", e => {
+  if (lp.fired && e.target.closest && e.target.closest("[data-lp]")) { lp.fired = false; e.preventDefault(); return; }
+  const b = e.target.closest("[data-act]");
+  if (mcOpen && !(e.target.closest && e.target.closest(".mc-panel, [data-act='mc-open']"))) mcClose();
+  if (txPop && !(e.target.closest && e.target.closest("#txPop, .q-sets"))) txClose();   // the wireless set's little drawer: a tap anywhere else closes it
+  if (!b || b.disabled) return;
+  const act = b.dataset.act, id = b.dataset.id, f = b.dataset.f;
+  buzz("tap");
+  if (act === "mfr-toggle") {  // a manufacturer heading: close or open it (not when its drag handle was tapped)
+    if (e.target.closest("[data-drag]")) return;
+    const m = app.settings.closedBrands || (app.settings.closedBrands = {}), k = b.dataset.k;
+    if (m[k]) delete m[k]; else m[k] = true;
+    touchSettings(); rerenderKeepScroll();
+    return;
+  }
+  const p = cur();
+  switch (act) {
+    case "home": closePreview(); closeModal(); app.view = "home"; app.pid = null; app.editing = null; app.dupFrom = null; app.lq = ""; app.fq = ""; render(); window.scrollTo(0, 0); break;
+    case "settings": if (app.view === "settings") { histPop(); break; } /* a second tap closes it: back to where you were */ closePreview(); closeModal(); app.setFrom = null; app.view = "settings"; app.adminSay = ""; render(); window.scrollTo(0, 0); adminCheck(false); break;
+    case "theme": cycleTheme(); break;
+    case "acct-in": if (window.AC_AUTH) window.AC_AUTH.signIn().catch(err => { console.warn(err); toast("Sign-in didn't go through. Try again."); }); break;
+    case "acct-out": if (!window.AC_AUTH) break;
+      // signing out clears this phone's copy: not while a change is still on its way to the account
+      if (dirty.size || timers.size) { for (const x of [...timers.keys()]) { clearTimeout(timers.get(x)); flush(x); } toast("Some changes haven't reached your account yet. Connect to the internet, then sign out again."); break; }
+      window.AC_AUTH.signOut(); break;
+    case "browse": { const hid = b.dataset.house; if (!houseById(hid)) break; closeModal(); app.settings.catHouse = hid; touchSettings();
+      app.browseP = { id: "browse", browse: true, name: "", houseId: hid, items: {} }; app.view = "browse"; app.tab = "add"; app.q = ""; app.cat = "all"; render(); window.scrollTo(0, 0); break; }
+    case "rules-open": closePreview(); closeModal(); app.rulesTo = b.dataset.to === "clash" ? "clash" : "pkg"; app.view = "rules"; render(); window.scrollTo(0, 0); break;
+    case "browse-new": app.formFor = null; app.dupFrom = null; app.formHouse = b.dataset.house; app.view = "form"; render(); app.formHouse = ""; window.scrollTo(0, 0); document.getElementById("f-name")?.focus(); break;
+    case "new": app.formFor = null; app.dupFrom = null; app.view = "form"; render(); window.scrollTo(0, 0); document.getElementById("f-name")?.focus(); break;
+    case "open": {
+      const keep = b.dataset.keep === "1" && app.pid === id;
+      app.pid = id; app.view = "production"; app.editing = null; app.dupFrom = null; app.setFrom = null;
+      if (!keep) { app.editCat = false; app.tab = totals(cur() || { items: {} }).lines ? "list" : "add"; app.q = ""; app.lq = ""; app.fq = ""; app.cat = "all"; }
+      render(); window.scrollTo(0, 0); break;
+    }
+    case "edit": app.formFor = app.pid; app.dupFrom = null; app.view = "form"; render(); window.scrollTo(0, 0); break;
+    case "pick-house": {
+      const wrap = document.getElementById("housePick");
+      wrap.dataset.value = b.dataset.house;
+      wrap.querySelectorAll(".house-opt").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+      houseTheme(b.dataset.house);
+      const err = document.getElementById("houseErr"); if (err) err.hidden = true;
+      break;
+    }
+    /* the production's details panel under its name */
+    case "pinfo": {
+      const on = !app.open.has("prodfacts");
+      if (on) app.open.add("prodfacts"); else app.open.delete("prodfacts");
+      document.getElementById("pinfo")?.classList.toggle("open", on);
+      document.querySelectorAll('[data-act="pinfo"]').forEach(x => x.setAttribute("aria-expanded", String(on)));
+      break;
+    }
+    /* home: press-and-hold menu and selecting several */
+    case "pm-dup": closeModal(); startDuplicate(id); break;
+    case "pm-edit": closeModal(); app.pid = id; app.formFor = id; app.dupFrom = null; app.view = "form"; render(); window.scrollTo(0, 0); break;
+    case "cam-open": app.camOpen = p.id; app.camAnim = true; rerenderKeepScroll(); app.camAnim = false; break;   // the button opens into the cameras: A and +
+    case "cam-close": app.camOpen = null; rerenderKeepScroll(); break;
+    case "cam-sw": if (id !== camActive(p)) { camSwitch(p, id); rerenderKeepScroll(); toast(`Camera ${id} list`); } break;
+    case "cam-add": { const k = camAdd(p); if (!k) { toast("Up to 8 cameras."); break; } const from = camActive(p); camSwitch(p, k); rerenderKeepScroll(); camKitDialog(p, from); break; }
+    case "cam-rm": {
+      const k = camActive(p), n = Object.keys(p.items).length;
+      if (n && !b.classList.contains("armed")) { b.classList.add("armed"); toast(`Tap the bin again to remove camera ${k} and its ${n} line${n === 1 ? "" : "s"}.`); setTimeout(() => b.classList.remove("armed"), 3000); break; }
+      const keep = JSON.stringify({ items: p.items, cams: p.cams, cam: p.cam, camKeys: p.camKeys });
+      camRemove(p, k); rerenderKeepScroll();
+      undoable("Removed", "camera " + k, () => { const o = JSON.parse(keep); Object.assign(p, o); touch(p); rerenderKeepScroll(); }); break;
+    }
+    case "ck-dec": case "ck-inc": { const r = b.closest(".ck-row"), inp = r && r.querySelector("input[type=number]"); if (!inp) break; inp.value = Math.max(1, Math.min(99, (+inp.value || 1) + (act === "ck-inc" ? 1 : -1))); break; }
+    case "ck-ok": {
+      const m = b.closest(".ck-sheet"); if (!m) break;
+      for (const r of m.querySelectorAll(".ck-row")) { const on = r.querySelector("input[type=checkbox]").checked, q = +r.querySelector("input[type=number]").value || 1; if (!on) continue;
+        const src = camItems(p, m.dataset.from)[r.dataset.id]; if (!src) continue; p.items[r.dataset.id] = { ...JSON.parse(JSON.stringify(src)), qty: q, auto: 0, autoWhy: undefined }; }
+      applyDefaults(p); touch(p); closeModal(); rerenderKeepScroll(); toast(`Camera ${camActive(p)}: ready to edit`); break;
+    }
+    case "ck-skip": closeModal(); toast(`Camera ${camActive(p)}: an empty list`); break;
+    case "unit-sw": if (findProd(id) && id !== app.pid) { app.pid = id; app.editing = null; rerenderKeepScroll(); toast(findProd(id).mainOf ? "2nd Unit list" : "Main Unit list"); } break;
+    case "cpf-open": cpfOpen(cur(), b.dataset.from || ""); break;
+    case "cpf-src": if (app.cpf) { app.cpf.from = b.dataset.id || ""; const sp = findProd(app.cpf.from); app.cpf.cam = !sp ? "" : b.dataset.cam !== undefined && multicam(sp) ? b.dataset.cam || cpfCamPick(findProd(app.cpf.to), sp) : ""; cpfRender(); } break;
+    case "cpf-cam": if (app.cpf) { app.cpf.cam = b.dataset.v; cpfRender(); } break;
+    case "cpf-mode": if (app.cpf) { app.cpf.mode = b.dataset.v; document.querySelectorAll('[data-act="cpf-mode"]').forEach(x => x.setAttribute("aria-pressed", String(x === b))); } break;
+    case "cpf-go": cpfGo(); break;
+    case "u2-pull": {
+      // the 2nd Unit's list takes the Main Unit's: straight in when it is empty, otherwise add what is missing or replace it all
+      const q = findProd(id), m = q && findProd(q.mainOf); if (!q || !m) break;
+      const nq = Object.keys(q.items || {}).length, nm = Object.keys(m.items || {}).length, mode = b.dataset.mode;
+      if (!mode && nq) {
+        const missing = Object.keys(m.items).filter(k => !q.items[k]).length;
+        showModal(`<div class="sheet"><h3 class="plain">Copy from the Main Unit</h3><p class="hint">The Main Unit has ${nm} item${nm === 1 ? "" : "s"}; this list has ${nq}. ${missing ? `${missing} of the Main Unit's ${missing === 1 ? "is" : "are"} not on this list yet.` : "Everything on the Main Unit's list is already here."}</p>
+          <div class="sheet-acts">${missing ? `<button class="btn primary" type="button" data-act="u2-pull" data-id="${esc(q.id)}" data-mode="add">Add what's missing (${missing})</button>` : ""}<button class="btn${missing ? "" : " primary"}" type="button" data-act="u2-pull" data-id="${esc(q.id)}" data-mode="replace">Replace this list</button><button class="btn ghost" type="button" data-act="modal-close">Cancel</button></div></div>`);
+        break;
+      }
+      closeModal();
+      const it = JSON.stringify(q.items || {}), ck = JSON.stringify(q.clashOk || {}); 
+      if (mode === "add") { for (const k of Object.keys(m.items)) if (!q.items[k]) q.items[k] = clone(m.items[k]); }
+      else { q.items = clone(m.items); applyDefaults(q); }
+      touch(q); rerenderKeepScroll();
+      undoable(mode === "add" ? "Added" : "Copied", "the Main Unit's gear", () => { q.items = JSON.parse(it); q.clashOk = JSON.parse(ck); touch(q); rerenderKeepScroll(); });
+      break;
+    }
+    case "u2-copy": case "u2-empty": {
+      const m = findProd(id), q = unit2Of(m); closeModal(); if (!m || !q) break;
+      if (act === "u2-copy") { q.items = clone(m.items); applyDefaults(q); touch(q); }
+      app.pid = q.id; app.tab = "list"; render(); window.scrollTo(0, 0);
+      toast(act === "u2-copy" ? `2nd Unit list: a copy of the main list (${totals(q).lines} items)` : "2nd Unit list: empty");
+      break;
+    }
+    case "back": closePreview(); closeModal(); histPop(); break;
+    case "archive": closeModal(); app.sel = null; app.view = "archive"; render(); window.scrollTo(0, 0); break;
+    case "mcalc": closeModal(); mcOpen = null; app.view = "mcalc"; render(); window.scrollTo(0, 0); break;
+    case "tools": closePreview(); closeModal(); app.view = "tools"; render(); window.scrollTo(0, 0); break;
+    case "favs": closeModal(); app.view = "favs"; app.openList = null; app.fq = ""; render(); window.scrollTo(0, 0); break;
+    case "fav-house": if (app.settings.favHouse !== b.dataset.house) { app.settings.favHouse = b.dataset.house; touchSettings(); app.openList = null; render(); } break;
+    case "list-start": {  // a saved list, outside a production: a new production of its rental house, started from it
+      const L = savedLists().find(x => x.id === id); if (!L) break;
+      closeModal(); app.formFor = null; app.dupFrom = null; app.formHouse = L.houseId; app.view = "form"; render(); app.formHouse = "";
+      const st = document.getElementById("f-start"); if (st) st.value = L.id;
+      window.scrollTo(0, 0); document.getElementById("f-name")?.focus(); break;
+    }
+    case "cams": closeModal(); app.view = "cams"; app.camCmp = false; render(); window.scrollTo(0, 0); break;
+    case "lenscard": closeModal(); app.view = "lenscard"; render(); window.scrollTo(0, 0); break;
+    case "prep": closeModal(); app.view = "prep"; app.pcNote = null; render(); window.scrollTo(0, 0); break;
+    case "pc-tab": app.pcTab = b.dataset.v; app.pcNote = null; app.pcAtt = false; render(); break;
+    case "pc-unit": if (findProd(b.dataset.id)) { app.settings.pcList = b.dataset.id; app.pcNote = null; touchSettings(); rerenderKeepScroll(); } break;
+    case "pc-ok": pcToggle(b.dataset.id); break;
+    case "pc-note": app.pcNote = app.pcNote === b.dataset.id ? null : b.dataset.id; rerenderKeepScroll(); if (app.pcNote) { const t = document.querySelector(".pc-note-in"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } } break;
+    case "pc-note-done": app.pcNote = null; rerenderKeepScroll(); break;
+    case "pc-hide": app.settings.pcHide = !app.settings.pcHide; touchSettings(); rerenderKeepScroll(); break;
+    case "pc-att": app.pcAtt = !app.pcAtt; app.pcNote = null; rerenderKeepScroll(); break;
+    case "pc-add": pcAdd(); break;
+    case "pc-do": { const p = pcCur(), d = pcData(p), t = d.todo.find(x => x.id === b.dataset.id); if (!t) break; t.done = !t.done; buzz(t.done ? "tick" : "tap"); pcSave(p); rerenderKeepScroll(); break; }
+    case "pc-reset": { const p = pcCur(), list = pcData(p).todo, was = list.filter(x => x.done); if (!was.length) break;
+      was.forEach(x => { x.done = false; }); pcSave(p); rerenderKeepScroll();
+      undoable("Reset", "the checklist", () => { was.forEach(x => { x.done = true; }); pcSave(p); rerenderKeepScroll(); }); break; }
+    case "pc-clear": { const p = pcCur(), list = pcData(p).todo, was = list.splice(0); if (!was.length) break;
+      pcSave(p); rerenderKeepScroll();
+      undoable("Deleted", "the list", () => { list.unshift(...was); pcSave(p); rerenderKeepScroll(); }); break; }
+    case "pc-del": { const p = pcCur(), d = pcData(p), i = d.todo.findIndex(x => x.id === b.dataset.id); if (i < 0) break;
+      const [t] = d.todo.splice(i, 1); pcSave(p); rerenderKeepScroll(); undoable("Deleted", `"${t.t.slice(0, 24)}"`, () => { const dd = pcData(pcCur()); dd.todo.splice(Math.min(i, dd.todo.length), 0, t); pcSave(pcCur()); rerenderKeepScroll(); }); break; }
+    case "lc-opt": { const o = lcOpts(); o[b.dataset.k] = b.dataset.v; touchSettings(); if (!lcUpdate()) rerenderKeepScroll(); break; }
+    case "lc-add": { const i = document.getElementById("lc-add"), c = document.getElementById("lc-addcf"), nm = i && i.value.trim(); if (!nm) { i && i.focus(); break; }
+      lcOwn().items[uid("own-")] = { qty: 1, name: nm.slice(0, 120), custom: true, cf: c ? c.value.trim().slice(0, 12) : "" }; lcPdfMade = null; touchSettings(); rerenderKeepScroll(); document.getElementById("lc-add")?.focus(); break; }
+    case "lc-del": delete lcOwn().items[b.dataset.id]; lcPdfMade = null; touchSettings(); rerenderKeepScroll(); break;
+    case "lc-k1": lcShowK(lcSetK(1)); setTimeout(() => lcPdfPrep(lcCur()), 400); break;
+    case "lc-k": lcShowK(lcSetK(lcStepK(lcK(), +b.dataset.v))); setTimeout(() => lcPdfPrep(lcCur()), 400); break;
+    case "lc-zoom": { app.lcZi = Math.max(0, Math.min(LC_Z.length - 1, (app.lcZi | 0) + (+b.dataset.v))); const z = lcZ(), pv = document.querySelector(".lc-prev");
+      if (pv) { pv.classList.toggle("zoom", z > 1); lcShowK(lcK()); }
+      const zl = document.getElementById("lc-zl"); if (zl) zl.textContent = z + "×";
+      for (const x of document.querySelectorAll('[data-act="lc-zoom"]')) x.disabled = x.dataset.v < 0 ? app.lcZi <= 0 : app.lcZi >= LC_Z.length - 1;
+      break; }
+    case "lc-save": lcPdfGo(b, false); break;
+    case "lc-share": lcPdfGo(b, true); break;
+    case "cam-sel": app.camK = b.dataset.k; app.camU = undefined; app.camCmp = false; rerenderKeepScroll(); break;
+    case "cam-u": { const w = !!b.dataset.v, l = camsOf(p); app.camU = w; app.camK = (l.find(x => !!x.u2 === w) || {}).k || app.camK; app.camCmp = false; rerenderKeepScroll(); break; }
+    case "cam-fold": app.camFold = !app.camFold; if (app.camFold) app.camFoldOrder = mcLists().map(x => x.id); rerenderKeepScroll(); break;
+    case "cam-add": { const list = camsOf(p); if (list.length >= 8) break; const c = camNew(list, ""); c.man = 1; if (b.dataset.u) c.u2 = 1; list.push(c); if (!p.browse) camAutoFill(p); app.camK = c.k; app.camU = undefined; app.camCmp = false; camSave(p); render(); camPicker("cam"); break; }
+    case "cam-src": camSrcToggle(id); app.camK = null; app.camU = undefined; app.camCmp = false; rerenderKeepScroll(); break;
+    case "cam-unit": { const c = camSel(p); if (!c) break; if (b.dataset.v) c.u2 = 1; else delete c.u2; app.camK = c.k; app.camU = undefined; camSave(p); rerenderKeepScroll(); camPicker("letter"); break; }
+    case "cam-del": {
+      closeModal(); const list = camsOf(p), c = camSel(p); if (!c) break;
+      // the next camera of the same unit takes its place (the page stays on that unit)
+      const i = list.indexOf(c), two = camTwo(p); list.splice(i, 1); const same = two ? list.filter(x => !!x.u2 === !!c.u2) : list;
+      app.camK = (same.find(x => list.indexOf(x) >= i) || same[same.length - 1] || list[Math.min(i, list.length - 1)] || {}).k; app.camU = two ? !!c.u2 : undefined; camSave(p); rerenderKeepScroll();
+      undoable("Removed", `camera ${c.L}`, () => { list.splice(Math.min(i, list.length), 0, c); app.camK = c.k; app.camU = undefined; camSave(p); rerenderKeepScroll(); });
+      break;
+    }
+    case "cam-cmp": app.camCmp = !app.camCmp; rerenderKeepScroll(); break;
+    case "cam-col": { const c = camSel(p); if (c) { c.col = b.dataset.v; camSave(p); rerenderKeepScroll(); if (document.getElementById("modal")) camPicker("letter"); } break; }
+    case "cam-pick": camPicker(b.dataset.k); break;
+    case "cam-set": { const c = camSel(p); if (!c) break; camSetVal(p, c, b.dataset.k, b.dataset.v); camSave(p); closeModal(); rerenderKeepScroll(); break; }
+    case "cam-create": closeModal(); app.camLayoutEdit = false; app.view = "camprint"; render(); window.scrollTo(0, 0); break;
+    case "cp-opt": { const o = camPrintOpts(); o[b.dataset.k] = b.dataset.v; touchSettings(); rerenderKeepScroll(); break; }
+    case "cl-edit": app.camLayoutEdit = !app.camLayoutEdit; render(); window.scrollTo(0, 0); break;
+    case "ct-zoom": app.ctZoom = !app.ctZoom; rerenderKeepScroll(); break;
+    case "cl-hide": { const L = camLayout(); if (!L.hidden.includes(b.dataset.fk)) camLayoutSet(null, [...L.hidden, b.dataset.fk]); camPdfMade = null; rerenderKeepScroll(); break; }
+    case "cl-show": { const L = camLayout(); camLayoutSet(null, L.hidden.filter(k => k !== b.dataset.fk)); camPdfMade = null; rerenderKeepScroll(); break; }
+    case "cl-reset": { const was = app.settings.camLayout; delete app.settings.camLayout; touchSettings(); camPdfMade = null; rerenderKeepScroll();
+      undoable("Reset", "the card layout", () => { app.settings.camLayout = was; touchSettings(); rerenderKeepScroll(); }); break; }
+    case "cam-save": camPdfGo(b, false); break;
+    case "cam-share": camPdfGo(b, true); break;
+    case "cam-copy": {
+      const c = camSel(p), from = camsOf(p).find(x => x.k === b.dataset.k); if (!c || !from) break;
+      closeModal(); const und = camCopy(p, c, from); camSave(p); rerenderKeepScroll();
+      undoable("Copied", `camera ${from.L}'s setup`, () => { und(); camSave(p); rerenderKeepScroll(); }); break;
+    }
+    case "cam-note-add": { const c = camSel(p); if (!c) break; (c.notes || (c.notes = [])).push({ t: "", v: "" }); camSave(p); rerenderKeepScroll();
+      const ins = document.querySelectorAll(".cam-notes .cr-nt"); ins[ins.length - 1]?.focus(); break; }
+    case "cam-note-del": { const c = camSel(p); if (!c || !c.notes) break; const i = Number(b.dataset.i), n = c.notes[i]; c.notes.splice(i, 1); camSave(p); rerenderKeepScroll();
+      if (n && ((n.t || "").trim() || (n.v || "").trim())) undoable("Removed", "the note", () => { c.notes.splice(Math.min(i, c.notes.length), 0, n); camSave(p); rerenderKeepScroll(); }); break; }
+    case "lensfind": closeModal(); fin().more = {}; app.view = "lensfind"; render(); window.scrollTo(0, 0); break;
+    case "lens-house": if (app.settings.lensHouse !== b.dataset.house) { app.settings.lensHouse = b.dataset.house; touchSettings(); fin().more = {}; render(); } break;
+    case "catalogs": { const hid = houseById(app.settings.catHouse) ? app.settings.catHouse : HOUSES[0].id; app.browseP = { id: "browse", browse: true, name: "", houseId: hid, items: {} }; app.view = "browse"; app.tab = "add"; app.q = ""; app.cat = "all"; render(); window.scrollTo(0, 0); break; }
+    case "arch-toggle": app.archOpen = !app.archOpen; rerenderKeepScroll(); break;
+    case "pm-arch": { const x = findProd(id); if (!x) break; const was = x.arch, to = isArchived(x) ? "off" : "on"; x.arch = to; touch(x); closeModal(); render(); undoable(to === "on" ? "Archived" : "Restored", `“${x.name || "production"}”`, () => { if (was === undefined) delete x.arch; else x.arch = was; touch(x); render(); }); break; }
+    case "pm-select": closeModal(); app.sel = new Set([id]); render(); break;
+    case "pm-del": {
+      if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Confirm delete"; break; }
+      const nm = app.productions.find(x => x.id === id)?.name || "Production";
+      const und = snapProds([id]); closeModal(); deleteProductions([id]); render(); undoable("Deleted", nm, und);
+      break;
+    }
+    case "fav-tab": app.openList = null; app.favTab = b.dataset.v === "lists" ? "lists" : "items"; rerenderKeepScroll(); break;
+    case "list-save": saveListDialog(p); break;
+    case "list-edit": editListDialog(id); break;
+    case "list-open": app.openList = id; rerenderKeepScroll(); window.scrollTo(0, 0); break;
+    case "list-back": app.openList = null; rerenderKeepScroll(); break;
+    case "fav-cat": { const k = "favx/" + b.dataset.k; if (app.open.has(k)) app.open.delete(k); else app.open.add(k); rerenderKeepScroll(); break; }
+    case "fav-all": { const open = b.dataset.open === "1", f2 = favoritesFor(p); for (const k of [...new Set(f2.starred.map(e => e.c.id)), "custom"]) { if (open) app.open.delete("favx/" + k); else app.open.add("favx/" + k); } rerenderKeepScroll(); break; }
+    case "list-mul": { app.listMul = app.listMul || {}; app.listMul[id] = Math.max(1, Math.min(9, (app.listMul[id] || 1) + (+b.dataset.d || 0))); rerenderKeepScroll(); break; }
+    case "list-add": {
+      const L = savedLists().find(x => x.id === id); if (!L) break;
+      const mult = (app.listMul || {})[id] || 1;
+      if (listDupes(p, L).length) dupListDialog(p, L, mult); else runSavedList(p, id, mult, "add");
+      break;
+    }
+    case "list-dup-add": case "list-dup-skip": { const pl = app.pendingList; if (pl) runSavedList(p, pl.id, pl.mult, act === "list-dup-add" ? "add" : "skip"); break; }
+    case "list-del": {
+      const arr = savedLists(), i = arr.findIndex(x => x.id === id); if (i < 0) break;
+      const L = arr[i]; arr.splice(i, 1); touchSettings(); closeModal(); rerenderKeepScroll();
+      undoable("Deleted", `“${L.name}”`, () => { savedLists().splice(Math.min(i, savedLists().length), 0, L); touchSettings(); rerenderKeepScroll(); });
+      break;
+    }
+    case "prod-toggle": { app.openProds = app.openProds || new Set(); if (app.openProds.has(id)) app.openProds.delete(id); else app.openProds.add(id); rerenderKeepScroll(); break; }
+    case "pick-prod": { if (!app.sel) break; if (app.sel.has(id)) app.sel.delete(id); else app.sel.add(id); rerenderKeepScroll(); break; }
+    case "sel-cancel": app.sel = null; rerenderKeepScroll(); break;
+    case "sel-dup": {
+      const ids = [...(app.sel || [])]; if (!ids.length) break;
+      for (const sid of ids) { const src = findProd(sid); if (src) dupWithUnit(src, { name: (src.name || "Production") + " (copy)" }); }
+      app.sel = null; rerenderKeepScroll(); toast(`Duplicated ${ids.length} production${ids.length === 1 ? "" : "s"}`);
+      break;
+    }
+    case "sel-del": {
+      const ids = [...(app.sel || [])]; if (!ids.length) break;
+      if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = `Tap again to delete ${ids.length}`; setTimeout(() => { if (b.isConnected) { b.classList.remove("armed"); b.textContent = "Delete"; } }, 4000); break; }
+      const und = snapProds(ids), what = ids.length === 1 ? findProd(ids[0])?.name || "1 production" : `${ids.length} productions`;
+      deleteProductions(ids); app.sel = null; rerenderKeepScroll(); undoable("Deleted", what, und);
+      break;
+    }
+    /* the shoot dates calendar */
+    case "u2-fold": u2Fold(b.getAttribute("aria-expanded") === "true"); break;
+    case "cal-open": calOpen(b.dataset.mode, b.dataset.target); break;
+    case "cal-day": calPick(b.dataset.d); break;
+    case "cal-mode": { cal.pick = b.dataset.v === "days"; app.settings.calPick = cal.pick; touchSettings();
+      if (!cal.pick && cal.stage === "end") cal.stage = "done";
+      calRefresh(); document.querySelector(`#cal [data-act="cal-mode"][data-v="${b.dataset.v}"]`)?.focus(); break; }
+    case "cal-prev": case "cal-next": { const d = act === "cal-next" ? 1 : -1; cal.m += d; if (cal.m < 1) { cal.m = 12; cal.y--; } if (cal.m > 12) { cal.m = 1; cal.y++; } calRefresh(); document.querySelector(`#cal [data-act="${act}"]`)?.focus(); break; }
+    case "cal-clear": calClear(); calRefresh(); break;
+    case "cal-done": calDone(); break;
+    /* Cam list sections: close and open */
+    case "sec-grip": toast("Drag to move this section. The page follows the order"); break;
+    case "sec-toggle": {
+      if (e.target.closest(".pen")) break;
+      const k = "secx/" + b.dataset.k;
+      if (app.open.has(k)) app.open.delete(k); else app.open.add(k);
+      rerenderKeepScroll(); break;
+    }
+    case "sec-all": {
+      const open = b.dataset.open === "1";
+      for (const s of allSections()) { if (open) app.open.delete("secx/" + s.id); else app.open.add("secx/" + s.id); }
+      rerenderKeepScroll(); break;
+    }
+    /* catalog: all subcategories of one category; every category and subcategory */
+    case "deep-all": { e.preventDefault(); const d = b.closest("details"); if (d) deepSet(d, b.dataset.open === "1", false); break; }   // a category or a subcategory: all of it, to the last folder
+    case "tree-all": { const open = b.dataset.open === "1", tree = document.getElementById("tree"); if (!tree) break;
+      deepSet(tree, open, false);
+      if (!open && app.cat !== "all") { const c = document.querySelector(`#tree details.cat[data-k="${CSS.escape(app.cat)}"]`); if (c) { c.open = true; app.open.add(app.cat); allTogSync(); } }   // a category picked in the chips stays open
+      break; }
+    /* catalog: open or close everything inside a subcategory */
+    case "sub-all": {
+      const sub = b.closest("details.sub"); if (!sub) break;
+      const open = b.dataset.open === "1", m = app.settings.closedBrands || (app.settings.closedBrands = {});
+      sub.querySelectorAll("details[data-k]").forEach(d => { if (open) app.open.add(d.dataset.k); else app.open.delete(d.dataset.k); });
+      sub.querySelectorAll("li.mfr-head[data-k]").forEach(li => { if (open) delete m[li.dataset.k]; else m[li.dataset.k] = true; });
+      touchSettings(); rerenderKeepScroll(); break;
+    }
+    case "dup-line": {
+      const l = p.items[id]; if (!l) break;
+      const e0 = ITEM.get(id), nid = uid("custom-"), c = JSON.parse(JSON.stringify(l));
+      Object.assign(c, { custom: true, added: Date.now(), sku: l.sku || (e0 && e0.it.sku) || "", brand: l.brand || "", auto: 0, url: l.url || (e0 && e0.it.url) || "" });
+      delete c.autoWhy; delete c.orig; delete c.pos;
+      (c.children || []).forEach(k => { k.id = uid("k"); });
+      p.items[nid] = c; moveLine(p, nid, l.section, id, true);
+      app.editing = nid; touch(p); rerenderKeepScroll(); document.getElementById("en-" + nid)?.select();
+      toast("Duplicated. Rename the copy if you like.");
+      break;
+    }
+    case "send-open": sendDialog(p); break;
+    case "wa-send": waSend(p); break;
+    case "delete": {
+      if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Confirm delete"; setTimeout(() => { if (b.isConnected) { b.classList.remove("armed"); b.textContent = "Delete production"; } }, 4000); break; }
+      const delId = mainOf(findProd(app.formFor))?.id || app.formFor, und = snapProds([delId]), nm = findProd(delId)?.name || "the production";
+      deleteProductions([delId]);
+      app.view = "home"; app.pid = null; render(); undoable("Deleted", nm, und);
+      break;
+    }
+    case "reset-gear": {
+      // empties this list and keeps the production's details (name, company, crew, dates, notes)
+      const lp = cur(), n = Object.keys(lp.items || {}).length;
+      if (!n) { toast("The list is already empty"); break; }
+      if (!b.classList.contains("armed")) { b.classList.add("armed"); toast("Tap the bin again to clear " + n + (n === 1 ? " item" : " items")); setTimeout(() => { if (b.isConnected) b.classList.remove("armed"); }, 4000); break; }
+      // a cleared list starts over: its version number goes back to 1, and Undo brings the old number back with the gear
+      const it = JSON.stringify(lp.items), ck = JSON.stringify(lp.clashOk || {}), dv = lp.docVer, dg = lp.docSig;
+      lp.items = {}; lp.clashOk = {}; delete lp.docVer; delete lp.docSig; touch(lp);
+      rerenderKeepScroll(); undoable("Cleared", "the list", () => { lp.items = JSON.parse(it); lp.clashOk = JSON.parse(ck); if (dv != null) lp.docVer = dv; if (dg != null) lp.docSig = dg; touch(lp); rerenderKeepScroll(); });
+      break;
+    }
+    case "dup": startDuplicate(id || app.pid); break;
+    case "tab": if (app.tab === b.dataset.tab) { window.scrollTo({ top: 0, behavior: "smooth" }); break; }  // tapping the page you're on goes to its top
+      { const to = SWIPE_TABS.find(([k]) => k === b.dataset.tab), here = swHere(), there = SWIPE_TABS.indexOf(to);
+        if (to && here >= 0 && !swCalm() && !app.sel) { swGhost(there > here ? 1 : -1, to); if (sw.ghost) { swMove(0, "none", sw.side); requestAnimationFrame(() => swGo(to, there > here ? 1 : -1)); break; } }
+        tabSave(); app.tab = b.dataset.tab; app.editing = null; render(); window.scrollTo(0, tabSaved(app.tab, app.mcMode)); break; }
+    case "fin-open": { const s = fin(); s.on = true; s.more = {}; if (b.dataset.mm) { s.f = b.dataset.mm; s.t = b.dataset.t || ""; s.kind = ""; s.mount = ""; s.cov = ""; s.brand = ""; }
+      render(); const fe = document.querySelector(".finder"); if (fe) window.scrollTo(0, fe.getBoundingClientRect().top + window.scrollY - 8); break; }
+    case "fin-close": fin().on = false; render(); break;
+    case "fin-cf": { const s = fin(); s.cfOn = !s.cfOn; s.more = {}; const row = document.querySelector(".finder .f-cf"); if (row) row.outerHTML = cfRowHtml(s); refreshFinder(); break; }
+    case "fin-brand": finBrandDialog(); break;
+    case "fin-brand-pick": { const s2 = fin(); s2.brand = b.dataset.b || ""; s2.more = {}; closeModal(); const v = document.getElementById("fb-val"); v?.closest(".f-field")?.classList.toggle("set", !!s2.brand); if (v) v.textContent = s2.brand || "Any manufacturer"; refreshFinder(); break; }
+    case "fin-short": { const mo = fin().more || (fin().more = {}); mo.short = !mo.short; refreshFinder(); break; }
+    case "fin-recenter": { fin().f = b.dataset.mm; fin().more = {}; const inp = document.querySelector('[data-fin="f"]'); if (inp) inp.value = b.dataset.mm; refreshFinder(); break; }
+    case "fin-narrow": { const s3 = fin(); s3.brand = b.dataset.b || ""; s3.more = {}; const v = document.getElementById("fb-val"); if (v) { v.textContent = s3.brand; v.closest(".f-field")?.classList.add("set"); } refreshFinder(); document.querySelector(".f-sum")?.scrollIntoView({ block: "start", behavior: "smooth" }); break; }
+    case "fin-cmp": { const a = finCmp(), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); else { if (a.length >= 6) { toast("Six at a time: take one out first."); break; } a.push(id); }
+      document.querySelectorAll(`.f-cmp[data-id="${CSS.escape(id)}"]`).forEach(x => x.setAttribute("aria-pressed", String(a.includes(id))));
+      const bar = document.getElementById("fCmpBar"), html = cmpBarHtml(); if (bar) { if (html) bar.outerHTML = html; else bar.remove(); } else if (html) document.getElementById("fRes")?.insertAdjacentHTML("afterend", html); break; }
+    case "fin-cmp-clear": fin().cmp = []; document.querySelectorAll('.f-cmp[aria-pressed="true"]').forEach(x => x.setAttribute("aria-pressed", "false")); document.getElementById("fCmpBar")?.remove(); break;
+    case "fin-cmp-open": finCmpSheet(); break;
+    case "fin-cmp-del": { const a = finCmp(), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); finCmpSheet(); rerenderKeepScroll(); break; }
+    case "fin-cmp-add": { const q = cur(); if (!q || !ITEM.has(id)) break; setQty(q, id, (q.items[id] ? lineQty(q.items[id]) : 0) + 1); touch(q); const m2 = document.getElementById("modal"); if (m2 && !m2.querySelector(".fc-sheet")) break; finCmpSheet(); rerenderKeepScroll(); toast("Added to the list"); break; }
+    case "fv-row": {
+      const rows = fin().rows || (fin().rows = {}), on = rows[id] = !rows[id], li = b.closest(".f-card");
+      if (li) { li.classList.toggle("open", on); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", b.getAttribute("aria-label").replace(/^(More|Less)/, on ? "Less" : "More")); }
+      break;
+    }
+    case "fv-toggle": { const mo = fin().more, kk = "o" + b.dataset.mm; mo[kk] = !mo[kk]; refreshFinder(); break; }
+    case "fin-more": { const mo = fin().more; mo[b.dataset.mm] = (+mo[b.dataset.mm] || 0) + 1; refreshFinder(b.dataset.mm); break; }
+    case "chip": app.cat = b.dataset.cat; document.getElementById("tree").innerHTML = treeHtml(p, houseById(p.houseId));
+      document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c === b))); break;
+    /* catalog + favorites rows */
+    case "sh-pub": sharedConfirm(b.dataset.house); break;
+    case "sh-pub-go": closeModal(); sharedPublish(b.dataset.house); break;
+    case "sh-undo": sharedUndo(b.dataset.house); break;
+    case "card-noask": app.settings.noCardAsk = true; touchSettings(); closeModal(); toast("Cards won't be suggested. Turn it back on in Settings."); break;
+    case "card-ask": delete app.settings.noCardAsk; touchSettings(); rerenderKeepScroll(); toast("Cards will be suggested after a camera"); break;
+    case "pk-inc": case "pk-dec": {
+      const inp = document.querySelector(`[data-pick="${CSS.escape(id)}"]`);
+      if (inp) inp.value = Math.max(0, Math.min(9, (parseInt(inp.value, 10) || 0) + (act === "pk-inc" ? 1 : -1)));
+      break;
+    }
+    case "ndpick": ndPicker(p, id); break;
+    case "nd-tog": b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); ndCount(); break;
+    case "nd-std": case "nd-all": case "nd-none": {
+      const m = b.closest(".nd-sheet"), e = m && ITEM.get(m.dataset.id), std = new Set((e && e.it.ndstd) || []);
+      m?.querySelectorAll(".nd-d").forEach(x => x.setAttribute("aria-pressed", String(act === "nd-all" || (act === "nd-std" && std.has(x.dataset.v)))));
+      ndCount(); break;
+    }
+    case "nd-ok": case "nd-rm": {
+      const m = b.closest(".nd-sheet"); const nd = act === "nd-rm" || !m ? [] : [...m.querySelectorAll('.nd-d[aria-pressed="true"]')].map(x => x.dataset.v);
+      ndApply(p, id, nd); closeModal(); rerenderKeepScroll(); break;
+    }
+    case "cinc": case "cdec": {
+      const l = p.items[id];
+      const cur0 = l ? (f ? l[f] : lineQty(l)) : 0;
+      const ids = setQty(p, id, cur0 + (act === "cinc" ? 1 : -1), l ? f : undefined);
+      if (app.tab === "fav") rerenderKeepScroll(); else refreshRows(p, ids);
+      if (l && f) txSync(); else txOpenFor(p, id, "c");
+      popQty("c", id, l ? f : undefined);
+      break;
+    }
+    case "star": {
+      const key = b.dataset.key;
+      toggleFav(key, { name: b.dataset.name, section: b.dataset.section });
+      const on = isFav(key);
+      document.querySelectorAll(`.star[data-key="${CSS.escape(key)}"]`).forEach(s => { s.setAttribute("aria-pressed", String(on)); s.textContent = on ? "★" : "☆"; s.setAttribute("aria-label", on ? "Remove from favorites" : "Add to favorites"); });
+      toast(on ? "Added to favorites" : "Removed from favorites");
+      if (app.tab === "fav") rerenderKeepScroll();
+      break;
+    }
+    case "addfav": {
+      const nid = uid("custom-");
+      p.items[nid] = { qty: 1, note: "", name: b.dataset.name, brand: "", section: b.dataset.section, cat: "", sub: "", custom: true, added: Date.now(), children: [] };
+      touch(p); rerenderKeepScroll();
+      break;
+    }
+    /* gear list lines */
+    case "linc": case "ldec": {
+      const l = p.items[id]; if (!l) break;
+      const cur0 = f ? l[f] : lineQty(l);
+      listQty(p, () => setQty(p, id, cur0 + (act === "linc" ? 1 : -1), f));
+      if (!f) txOpenFor(p, id, "l"); popQty("l", id, f);
+      break;
+    }
+    case "remove": {
+      const und = snapItems(p), name = p.items[id]?.name, gone = p.items[id];
+      if (gone && gone.auto && /^for the .* cards$/.test(gone.autoWhy || "")) (p.readerOff || (p.readerOff = {}))[gone.autoWhy.slice(8, -6)] = true;
+      delete p.items[id];
+      if (app.editing === id) app.editing = null;
+      applyDefaults(p); clashSettle(p); touch(p); rerenderKeepScroll(); undoable("Removed", name, und);
+      break;
+    }
+    case "mc-open": if (p) mcToggle(p, id, b.dataset.k); break;
+    case "mc-add": if (p) { const list = mcFreeList(p); list.push({ id: "", rec: {}, n: 2 }); touchSettings(); const nid = "free" + (list.length - 1); mcOpen = null; rerenderKeepScroll(); mcToggle(p, nid, "cam"); document.getElementById("mc-" + nid)?.scrollIntoView({ block: "start", behavior: "smooth" }); } break;
+    case "mc-del": if (p) { const list = mcFreeList(p), i = Number(id.slice(4)); if (list.length > 1) { const was = list.splice(i, 1)[0]; touchSettings(); mcOpen = null; rerenderKeepScroll(); undoable("Removed", was.id ? itName(was.id) : "a camera", () => { list.splice(i, 0, was); touchSettings(); rerenderKeepScroll(); }); } } break;
+    case "mc-mode": if (app.mcMode !== b.dataset.v) { const m = b.closest(".mc-mode"); if (m) { m.style.setProperty("--mcd", ".2s"); m.style.setProperty("--mcp", b.dataset.v === "free" ? 1 : 0); } tabSave(); app.mcMode = b.dataset.v; mcOpen = null; render(); window.scrollTo(0, tabSaved("media", app.mcMode)); } break;
+    case "mc-pick": if (p) { const k = b.dataset.k, v = b.dataset.v; mcOpen = null;
+      if (isFree(id) && k === "cam") { const F = mcFreeOf(p, id); if (F.id !== v) { F.id = v; F.rec = {}; } touchSettings(); mediaRedraw(p); document.getElementById("mc-" + id)?.scrollIntoView({ block: "nearest" }); break; }
+      recApply(p, id, (l, e) => recSet(l, e, p, k, v)); document.getElementById("mc-" + id)?.querySelector(`[data-k="${k}"]`)?.scrollIntoView({ block: "nearest" }); } break;
+    case "mq": if (p && isFree(id)) { const F = mcFreeOf(p, id); F.n = Math.max(0, Math.min(99, (F.n || 0) + Number(b.dataset.d))); touchSettings(); mediaRedraw(p); break; }
+      if (p) { const R = mcRoute(p, id), q = R.p, l = q.items[R.id], c = l && l.rec && l.rec.card; if (c) { const now = q.items[c] ? lineQty(q.items[c]) : 0; setQty(q, c, Math.max(0, now + Number(b.dataset.d))); if (q !== p) touch(q); closeModal(); mediaRedraw(p); } } break;
+    case "edit-line": app.editing = app.editing === id ? null : id; rerenderKeepScroll(); document.getElementById("en-" + id)?.focus(); break;
+    case "edit-done": app.editing = null; rerenderKeepScroll(); break;
+    case "rename-reset": { const l = p.items[id]; if (l && l.orig) { l.name = l.orig; touch(p); rerenderKeepScroll(); } break; }
+    case "kinc": case "kdec": {
+      const { l, c } = kidRef(p, id); if (!c) break;
+      c.qty = clampQ((c.qty || 0) + (act === "kinc" ? 1 : -1));   // below 1: no quantity, just the sub-item's name (× removes it)
+      touch(p); rerenderKeepScroll(); break;
+    }
+    case "krm": { const { l, c } = kidRef(p, id); if (c) { const und = snapItems(p); l.children = l.children.filter(k => k !== c); touch(p); rerenderKeepScroll(); undoable("Removed", c.name, und); } break; }
+    case "undo": { const fn = undoFn; hideUndo(); if (fn) fn(); break; }
+    /* editing the catalog and headings */
+    case "cat-editmode": app.editCat = !app.editCat; rerenderKeepScroll(); break;
+    case "cat-edit": catEditDialog(houseById(p.houseId), id); break;
+    case "note": noteDialog(id); break;
+    case "note-clear": setNote(id, ""); closeModal(); rerenderKeepScroll(); toast("Note deleted"); break;
+    case "rename-mfr": e.preventDefault(); mfrDialog(houseById(p.houseId), b.dataset.k, b.dataset.b); break;
+    case "new-folder": folderDialog(houseById(p.houseId), b.dataset.k); break;
+    case "new-item": catEditDialog(houseById(p.houseId), null, b.dataset.k); break;
+    case "cat-item-remove": {
+      if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Tap again to remove"; break; }
+      const h = houseById(p.houseId), name = ITEM.get(id)?.it.name || "";
+      removeCatItem(h, id); closeModal(); rerenderKeepScroll(); toast(`Removed ${name}. Bring it back from Removed items.`);
+      break;
+    }
+    case "cat-item-dup": {
+      const h = houseById(p.houseId), nid = duplicateCatItem(h, id);
+      if (!nid) break;
+      rerenderKeepScroll(); catEditDialog(h, nid); document.getElementById("ci-name")?.select();
+      toast("Copy made. Rename it here.");
+      break;
+    }
+    case "to-catalog": if (p) { const l = id && p.items[id];
+      toCatalog(p, l ? { name: l.name, section: l.section, lineId: id, favKey: favKeyCustom(l.name, l.section) } : { name: b.dataset.name, section: b.dataset.section, favKey: b.dataset.fav }); } break;
+    case "ci-listonly": {  // a typed-in item that stays off the catalog
+      const f2 = document.getElementById("catItemForm"), nm = (f2?.elements.name.value || "").trim();
+      if (!nm) { f2?.elements.name.focus(); break; }
+      addCustomLine(p, nm, b.dataset.to); closeModal(); rerenderKeepScroll(); toast("Added to this list only");
+      document.querySelector(`form[data-custom="${CSS.escape(b.dataset.to)}"] input`)?.focus();
+      break;
+    }
+    case "removed-list": removedDialog(houseById(b.dataset.house || p.houseId)); break;
+    case "cat-item-restore": {
+      const h = houseById(b.dataset.house || p.houseId); restoreCatItem(h, id);
+      if (hiddenItems(h).length) removedDialog(h); else closeModal();
+      rerenderKeepScroll(); toast("Back in the catalog");
+      break;
+    }
+    case "cat-item-delete": {
+      if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Confirm delete"; break; }
+      deleteOwnItem(houseById(p.houseId), id); closeModal(); rerenderKeepScroll(); toast("Item deleted");
+      break;
+    }
+    case "cat-item-reset": { const h = houseById(p.houseId); resetCatItem(h, id); closeModal(); rerenderKeepScroll(); toast("Back to the rental house's version"); break; }
+    case "cat-reset-all": {
+      if (!b.classList.contains("armed")) { b.classList.add("armed", "danger"); b.textContent = "Tap again to undo all"; setTimeout(() => { if (b.isConnected) rerenderKeepScroll(); }, 4000); break; }
+      const hid = b.dataset.house || p.houseId, all = app.settings.catalog || (app.settings.catalog = {}); if (STARTER.catalog[hid]) all[hid] = clone(STARTER.catalog[hid]); else delete all[hid];
+      applyCatalog(); touchSettings(); rerenderKeepScroll(); toast("Catalog back to the starting version");
+      break;
+    }
+    case "rename-head": e.preventDefault(); headDialog("cat", houseById(p.houseId), b.dataset.k); break;
+    case "rename-sec": headDialog("section", null, b.dataset.k); break;
+    case "new-cat": newHeadDialog("cat", houseById(p.houseId)); break;
+    case "new-sub": newHeadDialog("sub", houseById(p.houseId), b.dataset.c); break;
+    case "new-section": newHeadDialog("section", null); break;
+    case "head-delete": {
+      if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Confirm delete"; break; }
+      if (b.dataset.scope === "section") deleteSection(b.dataset.k);
+      else if (isOwnGroup(houseById(p.houseId), b.dataset.k)) deleteFolder(houseById(p.houseId), b.dataset.k);
+      else if (splitKey(b.dataset.k)[1] && !customDef(houseById(p.houseId), b.dataset.k)) { const ed = catEdits(p.houseId); (ed.hideSubs || (ed.hideSubs = [])).includes(b.dataset.k) || ed.hideSubs.push(b.dataset.k); applyCatalog(); touchSettings(); }
+      else { deleteCustom(houseById(p.houseId), b.dataset.k); if (app.cat === b.dataset.k) app.cat = "all"; }
+      closeModal(); rerenderKeepScroll(); toast("Deleted");
+      break;
+    }
+    case "head-reset": setHead(b.dataset.scope, p ? houseById(p.houseId) : null, b.dataset.k, ""); closeModal(); rerenderKeepScroll(); break;
+    /* modal */
+    case "modal-close": closeModal(); break;
+    case "modal-undo": {
+      closeModal();
+      if (p && p.items[id]) { delete p.items[id]; applyDefaults(p); touch(p); }
+      if (app.tab === "add") refreshRows(p, Object.keys(p.items).concat(id)); else rerenderKeepScroll();
+      toast("Removed");
+      break;
+    }
+    /* settings */
+    case "rinc": case "rdec": { const r = app.settings.rules.find(x => x.id === b.dataset.rid); if (r) { r.qty = Math.max(0, Math.min(99, r.qty + (act === "rinc" ? 1 : -1))); touchSettings(); rerenderKeepScroll(); } break; }
+    case "rdel": app.settings.rules = app.settings.rules.filter(x => x.id !== b.dataset.rid); touchSettings(); rerenderKeepScroll(); break;
+    case "rule-new": ruleDialog(); break;
+    case "pkg-add": ruleDialog(id); break;
+    case "pkg-del": { const w = b.dataset.id, old = app.settings.rules; app.settings.rules = old.filter(r => !(r.kind === "item" && r.when === w)); touchSettings(); closeModal(); rerenderKeepScroll();
+      undoable("Deleted", "the package", () => { app.settings.rules = old; touchSettings(); rerenderKeepScroll(); }); break; }
+    case "pk-more": { const k = "add" + Date.now().toString(36); dd[k] = b.dataset.text ? { text: "" } : {}; dd.q[k] = 1; dd.adds.push(k); document.getElementById("pk-adds").innerHTML = pkgAddsHtml(); document.getElementById("pk-" + k + (b.dataset.text ? "-t" : "-c"))?.focus(); break; }
+    case "pkq-dec": case "pkq-inc": case "pkmq-dec": case "pkmq-inc": {
+      const inp0 = x => x.parentElement.querySelector("input");
+      const min = act.startsWith("pkq") && (dd.sub || {})[b.dataset.k] ? 0 : 1, v = parseInt(inp0(b).value, 10), inp = inp0(b), n = Math.max(min, Math.min(99, (isNaN(v) ? 1 : v) + (act.endsWith("inc") ? 1 : -1)));
+      inp.value = n; if (act.startsWith("pkq")) dd.q[b.dataset.k] = n; else { const m = dd.media[b.dataset.type]; if (m) m.qty = n; }
+      break; }
+    case "pkg-edit": ruleDialog(b.dataset.id, true); break;
+    case "pk-less": { dd.adds = dd.adds.filter(k => k !== b.dataset.k); delete dd[b.dataset.k]; document.getElementById("pk-adds").innerHTML = pkgAddsHtml(); break; }
+    case "clash-new": clashDialog(); break;
+    case "clash-edit": clashDialog(b.dataset.rid); break;
+    case "clash-del": app.settings.clashes = clashRules().filter(x => x.id !== b.dataset.rid); touchSettings(); rerenderKeepScroll(); break;
+    case "pk-wx": {
+      if (dd.when.id === id) { const nx = (dd.also || []).shift(); const keep = { c: dd.when.c, s: dd.when.s }; dd.when = nx ? { ...keep, id: nx } : { ...keep, id: "" };
+        dd.media = {}; const md = document.getElementById("pk-media"); if (md) md.innerHTML = pkgMediaHtml(); }
+      else dd.also = (dd.also || []).filter(x => x !== id);
+      document.getElementById("pk-when-chips").innerHTML = pkWhenChips(); document.getElementById("pk-when").innerHTML = pickerHtml("when"); break; }
+    case "cx-x": { const k = b.dataset.k; cx[k] = cx[k].filter(x => x !== id); if (dd["c" + k]) dd["c" + k].id = ""; document.getElementById("cx-" + k).innerHTML = cxChips(k); const bx = document.getElementById("pk-c" + k); if (bx) bx.innerHTML = pickerHtml("c" + k); break; }
+    case "clash-swap": case "clash-drop": case "clash-keep": {
+      const q = cur(); closeModal(); if (!q) break;
+      const rid = b.dataset.rid, r = clashRules().find(x => x.id === rid); let ids = [];
+      if (act === "clash-keep") { (q.clashOk || (q.clashOk = {}))[rid] = true; touch(q); }
+      else if (act === "clash-swap") { ids = clashSwap(q, rid); if (r) toast(`Swapped for ${shortName(itName(r.swap))}`); }
+      else { const und = snapItems(q), names = (r ? r.b : []).filter(x => q.items[x]).map(x => shortName(itName(x))).join(", "); ids = clashDrop(q, rid); undoable("Removed", names, und); }
+      if (app.tab === "add" && !(app.q || "").trim()) refreshRows(q, Object.keys(q.items).concat(ids)); else rerenderKeepScroll();
+      break;
+    }
+    case "share-app": shareApp(); break;
+    case "tool-share": closeModal(); shareApp(); break;
+    case "pk-qdone": {   // done ticking: the matches close, the search empties, the keyboard goes
+      const k = b.dataset.k, q = document.getElementById("pk-" + k + "-q"); if (q) { q.value = ""; q.blur(); } pkFind(k, ""); break; }
+    case "pk-hit": {  // the match goes into the menus, as if picked there
+      const k = b.dataset.k;
+      if (pkMulti(k)) {   // several: a tap ticks it (or unticks it); the menus go to where it is, the matches stay
+        const ids = pkChosen(k), hit = b.dataset.id, pk = pickOf(hit); dd[k].c = pk.c; dd[k].s = pk.s;
+        pkSetChosen(k, ids.includes(hit) ? ids.filter(x => x !== hit) : [...ids, hit]);
+        const wrap = document.getElementById("pk-" + k), q = document.getElementById("pk-" + k + "-q")?.value || "";
+        if (wrap) { wrap.innerHTML = pickerHtml(k); const qi = document.getElementById("pk-" + k + "-q"); if (qi) { qi.value = q; pkFind(k, q); } }
+        break;
+      }
+      dd[k] = pickOf(b.dataset.id);
+      const wrap = document.getElementById("pk-" + k); if (!wrap) break;
+      wrap.innerHTML = pickerHtml(k);
+      const sel = document.getElementById("pk-" + k + "-i"); if (sel) { sel.value = b.dataset.id; sel.dispatchEvent(new Event("change", { bubbles: true })); }
+      break; }
+    case "lab-open": labShow(); break;
+    case "home-auth-off": app.settings.signInHint = "off"; touchSettings(); rerenderKeepScroll(); break;
+    case "look": lookPick(b.dataset.v); break;
+    case "mail-copy": { const t = b.dataset.v === "json" ? MAIL_MANIFEST : MAIL_GS; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(b.dataset.v === "json" ? "Settings copied" : "Code copied"), () => toast("Couldn't copy. Open tools/mail-forms.gs in the app's GitHub.")); break; }
+    case "copy-uid": { const t = window.AC_STATS ? window.AC_STATS.uid : ""; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Account ID copied"), () => toast(t)); break; }
+    case "ids-show": { const t = Date.now(); app.idTaps = (app.idTaps || []).filter(x => t - x < 2500).concat(t); if (app.idTaps.length >= 5) { app.idTaps = []; app.showIds = !app.showIds; rerenderKeepScroll(); } break; }
+    case "admin-check": app.adminSay = "Checking…"; rerenderKeepScroll(); adminCheck(true); break;
+    case "admin-open": app.view = "admin"; app.adminData = null; render(); window.scrollTo(0, 0); adminLoad(); break;
+    case "cov-ok": case "cov-un": { const q = cur(); if (!q) break; const on = act === "cov-ok", ok = q.covOk || (q.covOk = {});
+      const line = coverageIssues(q, true).find(i => i.cam.id === id); if (!line) break;
+      const keys = line.lenses.map(x => covKey(id, x.id)).filter(k => on ? !ok[k] : ok[k]); keys.forEach(k => { if (on) ok[k] = 1; else delete ok[k]; });
+      if (!Object.keys(ok).length) delete q.covOk;
+      touch(q); buzz(on ? "tick" : "tap"); rerenderKeepScroll();
+      if (on) undoable("Checked", "the coverage note", () => { const o2 = q.covOk || (q.covOk = {}); keys.forEach(k => delete o2[k]); touch(q); rerenderKeepScroll(); });
+      break; }
+    case "ln-set": case "ln-ana": case "ln-sq": case "ln-mount": case "ln-row-add": case "ln-row-del": case "ln-fill": case "ln-unname": case "ln-reset": lnAct(act, b); break;
+    case "cov-show": { const q = cur(); if (q) { app.covShow = app.covShow === q.id ? null : q.id; rerenderKeepScroll(); } break; }
+    case "admin-reload": app.adminData = null; render(); adminLoad(); break;
+    case "ad-sel": { const sel = new Set(adSel()), k = b.dataset.id; if (!k) break; if (sel.has(k)) sel.delete(k); else sel.add(k); app.settings.adminSel = [...sel]; touchSettings(); buzz(sel.has(k) ? "tick" : "tap"); rerenderKeepScroll(); break; }
+    case "ad-lens-copy": { const L = adLenses(app.adminData), t = "Lenses to complete (AC Cam List):\n" + L.map(x => `- ${(houseById(x.h) || {}).name || x.h} · ${x.n} · missing: ${x.m}`).join("\n");
+      (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(`${L.length} lens${L.length === 1 ? "" : "es"} copied: paste them into a chat with Claude`), () => toast("Copying didn't work here")); break; }
+    case "ad-all": { const all = (Array.isArray(app.adminData) ? app.adminData : []).map(u => u.uid).filter(Boolean); app.settings.adminSel = all; touchSettings(); buzz("tick"); rerenderKeepScroll(); break; }
+    case "ad-clear": app.settings.adminSel = []; touchSettings(); rerenderKeepScroll(); break;
+    case "lists-export": {
+      const d = new Date(), two = n => String(n).padStart(2, "0");
+      const data = { app: "AC Cam List", kind: "lists", savedAt: d.toISOString(), productions: JSON.parse(JSON.stringify(app.productions, (k, v) => k === "_w" ? undefined : v)) };
+      saveFile(`AC Cam List lists ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify(data)).then(ok => { if (ok) toast(`${app.productions.length} list${app.productions.length === 1 ? "" : "s"} saved to your Downloads`); });
+      break;
+    }
+    case "lists-import-go": {
+      const d = pendingLists; pendingLists = null; closeModal(); if (!d) break;
+      let add = 0, upd = 0;
+      for (const r of d.productions) upData(r, "production");   // checked before it's kept or drawn
+      for (const r of d.productions) {
+        const i = app.productions.findIndex(x => x.id === r.id);
+        if (i < 0) { app.productions.push(r); add++; schedule(r.id); }
+        else if ((r.updatedAt || 0) > (app.productions[i].updatedAt || 0)) { app.productions[i] = r; upd++; schedule(r.id); }
+      }
+      lsSave(); render(); toast(add || upd ? `${add} list${add === 1 ? "" : "s"} added${upd ? `, ${upd} updated` : ""}` : "Nothing new in that file: you already have these lists");
+      break;
+    }
+    case "txrx": if (txPop === id) txClose(); else txOpenFor(p, id, b.closest("[data-row]") ? "c" : "l"); break;
+    case "ac-toggle": { const ed = document.getElementById("acEdit"); if (!ed) break; const on = ed.hidden; ed.hidden = !on; b.setAttribute("aria-expanded", String(on)); b.closest(".ac-field")?.classList.toggle("open", on); if (on) document.getElementById("f-ac")?.focus(); break; }
+    case "nt-tab": { const v = b.dataset.v; app.ntTab = v; b.parentNode.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+      document.getElementById("ntTodo").hidden = v !== "check"; document.getElementById("ntPad").hidden = v !== "pad"; if (v !== "pad") { ntPopClose(); ntFlush(); } break; }
+    case "nt-add": ntTodoAdd(); break;
+    case "nt-do": { const { p: tp, list } = ntTodo(), t = list.find(x => x.id === b.dataset.id); if (!t) break; t.done = !t.done; buzz(t.done ? "tick" : "tap"); pcSave(tp); ntTodoPaint(); break; }
+    case "nt-clear": { const { p: tp, list } = ntTodo(), was = list.splice(0); if (!was.length) break;   // the same button, once nothing is ticked: the whole list goes
+      pcSave(tp); ntTodoPaint();
+      undoable("Deleted", "the list", () => { list.unshift(...was); pcSave(tp); ntTodoPaint(); }); break; }
+    case "nt-reset": { const { p: tp, list } = ntTodo(), was = list.filter(x => x.done); if (!was.length) break;   // every line unticked; the lines stay
+      was.forEach(x => { x.done = false; }); pcSave(tp); ntTodoPaint();
+      undoable("Reset", "the checklist", () => { was.forEach(x => { x.done = true; }); pcSave(tp); ntTodoPaint(); }); break; }
+    case "nt-del": { const { p: tp, list } = ntTodo(), i = list.findIndex(x => x.id === b.dataset.id); if (i < 0) break;
+      const [t] = list.splice(i, 1); pcSave(tp); ntTodoPaint();
+      undoable("Deleted", `"${t.t.slice(0, 24)}"`, () => { const r = ntTodo(); r.list.splice(Math.min(i, r.list.length), 0, t); pcSave(r.p); ntTodoPaint(); }); break; }
+    case "notes": closeModal(); app.view = "notes"; render(); window.scrollTo(0, 0); break;
+    case "me-toggle": { const on = !b.getAttribute("aria-expanded") || b.getAttribute("aria-expanded") === "false"; if (on) app.open.add("me"); else app.open.delete("me");
+      b.setAttribute("aria-expanded", String(on)); b.closest(".me-group").classList.toggle("open", on); const f = document.getElementById("meForm"); if (f) f.hidden = !on; break; }
+    case "cat-import-go": {
+      const d = pendingCatalog; pendingCatalog = null; closeModal(); if (!d) break;
+      const was = clone({ catalog: app.settings.catalog || {}, closedBrands: app.settings.closedBrands || {}, catColors: app.settings.catColors || {} });
+      const all = app.settings.catalog || (app.settings.catalog = {});
+      for (const hid of Object.keys(d.catalog)) if (houseById(hid)) all[hid] = clone(d.catalog[hid]);
+      if (d.closedBrands && typeof d.closedBrands === "object") app.settings.closedBrands = clone(d.closedBrands);
+      if (d.catColors && typeof d.catColors === "object") app.settings.catColors = { ...(app.settings.catColors || {}), ...clone(d.catColors) };
+      applyCatalog(); touchSettings(); rerenderKeepScroll(); toast("Catalog loaded");
+      undoable("Loaded", "a catalog", () => { Object.assign(app.settings, was); applyCatalog(); touchSettings(); rerenderKeepScroll(); });
+      break;
+    }
+    case "cat-export": {  // the same shape as the app's built-in starting catalog
+      const d = new Date(), two = n => String(n).padStart(2, "0");
+      const data = { catalog: app.settings.catalog || {}, closedBrands: app.settings.closedBrands || {}, catColors: app.settings.catColors || {}, savedAt: d.toISOString() };
+      saveFile(`AC Cam List catalog ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify(data)).then(ok => { if (ok) toast("Catalog saved to your Downloads"); });
+      break;
+    }
+    case "notice-close": { const n = document.getElementById("notice"); if (n) { n.classList.remove("in"); n.hidden = true; } break; }
+    /* exports */
+    case "export-docx": getFile(p, "docx").then(blob => saveFile(fileBase(p) + ".docx", blob)).then(ok => { if (ok) savedVer(p); }).catch(() => toast("The Word file couldn't be built. Use PDF or Text.")); break;
+    case "export-csv": saveFile(fileBase(p) + ".csv", csvText(p)); break;
+    case "export-pdf": if (!fileReady(p, "pdf")) toast("Building the PDF…"); getFile(p, "pdf").then(blob => saveFile(fileBase(p) + ".pdf", blob)).then(ok => { if (ok) savedVer(p); }).catch(pdfFail); break;
+    case "copy": copyText(docText(p), () => { commitVer(p); toast(`List copied · version ${p.docVer}`); }); break;
+    case "export-txt": saveFile(fileBase(p) + ".txt", docText(p)).then(ok => { if (ok) savedVer(p); }); break;
+    case "preview": openPreview(p); break;
+    case "preview-close": closePreview(); break;
+    case "rf-list": if (p) rfList(p); break;
+    case "rf-open": { const f = formsOf(p).find(x => x.id === id); if (f) rfOpenFile(f); break; }
+    case "rf-save": { const s = document.getElementById("rf-to"); if (s) rfSave(s.value); break; }
+    case "rf-share": { const f = formsOf(p).find(x => x.id === id); if (f) rfShareFile(f); break; }
+    case "rf-dl": { const f = formsOf(p).find(x => x.id === id); if (f) rfSaveFile(f); break; }
+    case "rf-del": { const f = formsOf(p).find(x => x.id === id); if (!f) break; if (b.classList.contains("armed")) rfDelete(p, f); else { b.classList.add("armed"); b.title = "Tap again to delete"; toast("Tap the bin again to delete the form."); setTimeout(() => { if (b.isConnected) b.classList.remove("armed"); }, 3000); } break; }
+    case "rf-skip": rfSkip(); break;
+    case "pv-logo": document.getElementById("pvLogoFile")?.click(); break;
+    case "pv-fold": {   // the editing tools fold down, to see the whole document; the save and send buttons stay
+      app.settings.pvFold = !app.settings.pvFold; touchSettings();
+      document.getElementById("pvActions")?.classList.toggle("folded", !!app.settings.pvFold); b.setAttribute("aria-expanded", String(!app.settings.pvFold));
+      requestAnimationFrame(fitPreview); break;
+    }
+    case "pv-logo-lock": { const L = docLogo(); if (!L) break; const b0 = logoBox(L); const on = !logoLocked(L); L.pos = { ...(L.pos || { x: Math.round(b0.x), y: Math.round(b0.y), h: Math.round(b0.h) }), lock: on }; touchSettings(); pvRepaint(p); toast(on ? "Logo locked in place." : "Logo unlocked: drag it or its corners."); break; }
+    case "pv-logo-layer": { const L = docLogo(); if (!L) break; const b0 = logoBox(L); L.pos = { ...(L.pos || { x: Math.round(b0.x), y: Math.round(b0.y), h: Math.round(b0.h) }), behind: id === "behind" }; touchSettings(); pvRepaint(p); break; }
+    case "pv-logo-rm": { const keep = app.settings.docLogo; delete app.settings.docLogo; touchSettings(); pvRepaint(p); undoable("Removed", "your logo", () => { app.settings.docLogo = keep; touchSettings(); pvRepaint(p); }); break; }
+    case "pv-cols": {   // the page layout: one column, Media beside Camera and Lens, or two columns; Word and PDF alike
+      app.settings.docCols = id; touchSettings();
+      document.querySelectorAll('#preview [data-act="pv-cols"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === docCols())));
+      paperRedraw(p);
+      break;
+    }
+    case "preview-sku": {
+      app.settings.exportSku = !skuOn(); touchSettings();
+      b.setAttribute("aria-pressed", String(skuOn()));
+      paperRedraw(p);
+      break;
+    }
+    case "pv-cam": {   // the camera to see, or every camera in one document
+      if (id === "all") app.settings.pvAllCams = true; else { app.settings.pvAllCams = false; camSwitch(p, id); }
+      touchSettings(); pvRepaint(p); fitPreview();
+      document.querySelectorAll('#preview [data-act="pv-cam"]').forEach(x => x.setAttribute("aria-pressed", String(app.settings.pvAllCams ? x.dataset.id === "all" : x.dataset.id === camActive(p))));
+      const h = document.querySelector("#preview .pv-bar .hint"); if (h) h.textContent = fileBase(p); break;
+    }
+    case "pv-unit":
+      if (id === "both") { if (!bothOn(p)) { app.settings.pvBoth = true; touchSettings(); pvRepaint(p); fitPreview(); document.querySelectorAll('#preview [data-act="pv-unit"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === "both"))); const h = document.querySelector("#preview .pv-bar .hint"); if (h) h.textContent = fileBase(p); } break; }
+      if (bothOn(p)) { app.settings.pvBoth = false; touchSettings(); if (id === app.pid) { pvRepaint(p); fitPreview(); document.querySelectorAll('#preview [data-act="pv-unit"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === id))); const h = document.querySelector("#preview .pv-bar .hint"); if (h) h.textContent = fileBase(p); break; } }
+      if (findProd(id) && id !== app.pid) { const dir = findProd(id).mainOf ? 1 : -1; app.pid = id; app.editing = null; render(); swapPreview(cur(), dir); } break;
+    case "preview-layout": {
+      app.settings.exportLayout = b.dataset.v === "table" ? "table" : "clean"; touchSettings();
+      document.querySelectorAll('[data-act="preview-layout"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      paperRedraw(p);
+      break;
+    }
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "bq") { e.preventDefault(); document.querySelector("#bpList li:not([hidden]) button")?.click(); return; } if (e.key === "Enter" && e.target && e.target.id === "pc-add") { e.preventDefault(); pcAdd(); return; } if (e.key === "Enter" && e.target && e.target.id === "nt-add") { e.preventDefault(); ntTodoAdd(); return; } if (e.key === "Enter" && e.target && (e.target.id === "lc-add" || e.target.id === "lc-addcf")) { e.preventDefault(); document.querySelector('[data-act="lc-add"]')?.click(); return; } if (e.key !== "Escape") return; if (document.getElementById("modal")) closeModal(); else closePreview(); });
+document.addEventListener("toggle", e => {
+  const k = e.target && e.target.dataset && e.target.dataset.k;
+  if (!k || app.q.trim()) return;
+  if (e.target.open) app.open.add(k); else app.open.delete(k);
+  if (e.target.closest && e.target.closest("#tree")) allTogSoon();
+}, true);
+let qT = 0; const Q_WAIT = 180;   // ms after the last key
+document.addEventListener("input", e => {
+  const t = e.target, p = cur();
+  if (t.dataset && (t.dataset.camf || t.dataset.camnote) && p) { camField(p, t); return; }
+  if (t.dataset && t.dataset.cammeta) { camMeta()[t.dataset.cammeta] = t.value.slice(0, 60); touchSettings(); return; }
+  if (t.hasAttribute && t.hasAttribute("data-camq")) {
+    const toks = norm(t.value).split(/\s+/).map(camKey).filter(Boolean), list = document.querySelector("#modal .cs-list"); if (!list) return;
+    const opts = [...list.querySelectorAll(".mc-opt[data-n]")], qq = toks.join(" "), strict = opts.filter(o => qHit(o.dataset.n, t.value)), loose = !strict.length;
+    opts.forEach(o => { o.hidden = toks.length > 0 && !(loose ? qHit(o.dataset.n, qq, true) : strict.includes(o)); });
+    let head = null, any = false; const close = () => { if (head) head.hidden = !any; };
+    for (const el of list.querySelectorAll(".mc-grp, .mc-opt")) { if (el.classList.contains("mc-grp")) { close(); head = el; any = false; } else if (!el.hidden) any = true; }
+    close(); return;
+  }
+  if (t.name === "colorHex" && t.form) { const r = t.form.querySelector('input[name="color"][value="custom"]'); if (r) r.checked = true; t.closest(".sw")?.style.setProperty("--sw", t.value); return; }
+  if (t.matches && t.matches("[data-fin-cf]")) {  // the close focus slider: the figure and the results follow it
+    const s = fin(), i = +t.value, n = CF_STEPS.length - 1; s.cfIn = CF_STEPS[i]; s.more = {};
+    t.style.setProperty("--p", (i / n * 100).toFixed(1) + "%"); t.setAttribute("aria-valuetext", "up to " + inTxt(s.cfIn));
+    const v = document.getElementById("cfVal"); if (v) v.textContent = "up to " + inTxt(s.cfIn);
+    cancelAnimationFrame(cfRaf); cfRaf = requestAnimationFrame(() => refreshFinder()); return;
+  }
+  if (t.dataset && t.dataset.fin && p) { fin()[t.dataset.fin] = t.multiple ? [...t.selectedOptions].map(o => o.value).filter(Boolean).join("|") : t.value.trim(); fin().more = {}; if (t.tagName === "SELECT") t.closest(".f-field")?.classList.toggle("set", !!fin()[t.dataset.fin]); refreshFinder(); return; }
+  // the search waits for a pause in the typing (a long catalog is drawn again on each search), so the keys never lag
+  if (t.id === "q") { app.q = t.value; clearTimeout(qT); qT = setTimeout(() => { const tr = document.getElementById("tree"), cp = cur(); if (tr && cp) tr.innerHTML = treeHtml(cp, houseById(cp.houseId)); }, Q_WAIT); return; }
+  if (t.id === "lq") { app.lq = t.value; clearTimeout(qT); qT = setTimeout(applyListFilter, Q_WAIT); return; }
+  if (t.id === "fq") { app.fq = t.value; applyFavFilter(); return; }
+  if (t.dataset && t.dataset.pkfind) { pkFind(t.dataset.pkfind, t.value); return; }
+  if (t.id === "bq") { const q = norm(t.value.trim()); let n = 0; document.querySelectorAll("#bpList li").forEach(li => { const hit = !q || qHit(li.dataset.b, q, true); li.hidden = !hit; if (hit) n++; }); const none = document.getElementById("bpNone"); if (none) none.hidden = n > 0; return; }
+  if (!p) return;
+  if (t.dataset.note) { const l = p.items[t.dataset.note]; if (l) { l.note = t.value.slice(0, 200); touch(p); } return; }
+  if (t.dataset.ename) { const l = p.items[t.dataset.ename]; if (l) { l.name = t.value.slice(0, 160) || l.orig || l.name; touch(p); } return; }
+  if (t.dataset.kname) { const { c } = kidRef(p, t.dataset.kname); if (c) { c.name = t.value.slice(0, 120); touch(p); } return; }
+});
+document.addEventListener("change", e => {
+  if (e.target && e.target.dataset && e.target.dataset.listsimport) { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) importLists(f); return; }
+  if (e.target && e.target.dataset && e.target.dataset.rfimport) { const f = e.target.files && e.target.files[0], pid = e.target.dataset.rfimport; e.target.value = ""; if (f) { closeModal(); rfImport(f, pid); } return; }
+  if (e.target && e.target.id === "rf-to") { rfRepHint(); return; }
+  if (e.target && e.target.dataset && e.target.dataset.catimport) { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) importCatalog(f); return; }
+  const t = e.target, p = cur();
+  if (t.id === "lc-name") { lcOwn().name = t.value.trim(); lcPdfMade = null; touchSettings(); const h = document.querySelector(".lcard .lc-head b"); if (h) h.textContent = lcOwn().name || "Lenses"; return; }
+  if (t.id === "nt-list") { ntFlush(); app.settings.ntList = t.value; touchSettings(); render(); return; }
+  if (t.id === "pc-list") { app.settings.pcList = t.value; app.pcNote = null; touchSettings(); render(); return; }   // the checklist's list: kept for next time
+  if (t.id === "lc-list") { app.settings.lcList = t.value; touchSettings(); render(); return; }  // the Lens card's list: kept for next time
+  if (t.id === "mc-list") { app.settings.mcList = t.value || "none"; touchSettings(); mcOpen = null; render(); return; }  // the Media Calculator's list: kept for next time
+  if (t.form && t.form.id === "catItemForm" && ["c", "s", "g"].includes(t.name)) { catDialogSync(t.name);
+    if (t.name === "c") { const box = document.getElementById("lnBox"), h0 = cur() && houseById(cur().houseId); if (box) box.hidden = !(lnIsLensCat(h0, t.value) || (t.form.dataset.id && ITEM.get(t.form.dataset.id)?.it.lens)); }
+    return; }
+  if (t.dataset && (t.dataset.ln || t.dataset.lnr)) { lnInput(t); return; }
+  if (t.id === "ci-name" && t.form && t.form.dataset.mode === "new" && lnDraft && !document.getElementById("lnBox")?.hidden && t.value.trim()) {   // a new lens: filled from its name, shown
+    const v = t.value.trim(), go = () => { if (!lnDraft || lnDraft._nm === v) return;
+      const ae = document.activeElement, sel = ae && ae.dataset && (ae.dataset.ln ? `[data-ln="${ae.dataset.ln}"]` : ae.dataset.lnr ? `[data-lnr="${ae.dataset.lnr}"][data-i="${ae.dataset.i}"]` : "");
+      lnAct("ln-fill", null); lnDraft._nm = t.value.trim();
+      const back = sel && document.querySelector("#lnIn " + sel); if (back && back !== ae) { back.focus(); try { back.setSelectionRange(back.value.length, back.value.length); } catch (_) { } }   // the field tapped keeps the typing
+      const box = document.getElementById("lnBox"); if (box && lnDraft._filled.length) box.open = true; };
+    // the name was left by a tap on the details (Anamorphic, a field): that tap first, then the fill (else the redraw swallows the tap)
+    if (Date.now() - lnPress < 500) { let done = false; const fin = () => { if (done) return; done = true; document.removeEventListener("click", fin); setTimeout(go, 0); }; document.addEventListener("click", fin); setTimeout(fin, 700); }
+    else go();
+    return; }
+  if (t.id === "nh-cat") {
+    const f = t.form, isNew = t.value === "__new";
+    f.elements.name.hidden = !isNew;
+    const col = document.getElementById("nh-color"); if (col) col.hidden = !isNew;
+    f.elements.sub.placeholder = isNew ? "Optional: leave empty for none" : "";
+    if (isNew) f.elements.name.focus(); else f.elements.sub.focus();
+    return;
+  }
+  if (t.dataset.rqty) { const r = app.settings.rules.find(x => x.id === t.dataset.rqty); if (r) { r.qty = Math.max(0, Math.min(99, parseInt(t.value, 10) || 0)); touchSettings(); } return; }
+  if (t.name === "theme" && t.type === "radio") { setTheme(t.value); return; }
+  if (t.dataset.rec && p) { const k = t.dataset.rec, v = t.value; recApply(p, t.dataset.id, (l, e) => recSet(l, e, p, k, v)); return; }
+  if (t.name === "readers" && t.type === "checkbox") { app.settings.readers = t.checked; touchSettings(); for (const q of app.productions) { applyDefaults(q); touch(q); } toast(t.checked ? "Card readers added to your lists" : "Card readers taken off your lists"); return; }
+  if (t.dataset && t.dataset.pksub !== undefined) { dd.sub = dd.sub || {}; dd.sub[t.dataset.pksub] = t.checked; const q = document.getElementById("rd-q-" + t.dataset.pksub); if (!t.checked && q && +q.value < 1) { q.value = 1; dd.q[t.dataset.pksub] = 1; } return; }
+  if (t.name === "exportSku" && t.type === "checkbox") { app.settings.exportSku = t.checked; touchSettings(); return; }
+  if (t.name === "helperOn" && t.type === "checkbox") { setHelper(t.checked); app.helperMissing = false; rerenderKeepScroll(); return; }
+  if (t.name === "haptics" && t.type === "checkbox") { app.settings.haptics = t.checked; touchSettings(); buzz("tap"); return; }
+  if (t.id === "f-u2on") { u2Fold(!t.checked ? null : false); if (t.checked) document.getElementById("f-u2dp")?.focus(); return; }
+  if (t.id === "f-u2same") { document.getElementById("u2Dates").hidden = t.checked; return; }
+  if (t.dataset.settitle) { app.settings.docTitle = t.value.trim().slice(0, 60); touchSettings(); toast("Title saved"); return; }
+  if (t.dataset.pkq) { dd.q[t.dataset.pkq] = Math.max(1, Math.min(99, parseInt(t.value, 10) || 1)); return; }
+  if (t.dataset.pkmedia) {
+    const k = t.dataset.pkmedia, m = dd.media[t.dataset.type]; if (!m) return;
+    if (k === "on") { m.on = t.checked; document.getElementById("pk-media").innerHTML = pkgMediaHtml(); }
+    else if (k === "id") m.id = t.value; else m.qty = Math.max(1, Math.min(99, parseInt(t.value, 10) || 1));
+    return;
+  }
+  if (t.dataset.rdhouse) {
+    dd.house = t.value; cx.a = []; cx.b = [];
+    if (dd.adds) { dd.adds.forEach(k => { dd[k] = {}; }); dd.media = {}; const ad = document.getElementById("pk-adds"); if (ad) ad.innerHTML = pkgAddsHtml(); const md = document.getElementById("pk-media"); if (md) md.innerHTML = pkgMediaHtml(); }
+    ["when", "add", "ca", "cb", "cc"].forEach(k => { dd[k] = {}; const box = document.getElementById("pk-" + k); if (box) box.innerHTML = pickerHtml(k); });
+    ["a", "b"].forEach(k => { const box = document.getElementById("cx-" + k); if (box) box.innerHTML = ""; });
+    return;
+  }
+  if (t.dataset.pkfind) return;
+  if (t.dataset.pkreader) { dd.reader = t.checked; t.closest(".pk-kind")?.classList.toggle("on", t.checked); return; }
+  if (t.dataset.pkc || t.dataset.pks || t.dataset.pki) {
+    const k = t.dataset.pkc || t.dataset.pks || t.dataset.pki, v = dd[k], prevWhen = k === "when" ? v.id : null;
+    if (k === "when" && !dd.fixed) {   // the items picked stay picked while the menus move on
+      dd.also = dd.also || [];
+      if (t.dataset.pkc) { v.c = t.value; v.s = ""; if (isAnyCam(v.id)) v.id = ""; }
+      else if (t.dataset.pks) { v.s = t.value; if (t.value === "*camera") { v.id = anyCamOf(dd.house); dd.also = []; } else if (isAnyCam(v.id)) v.id = ""; }
+      else if (t.multiple) {   // ticks: what's ticked here, with what's ticked in other subcategories; the first one leads
+        const here = new Set([...t.options].map(o => o.value).filter(Boolean)), on = [...t.selectedOptions].map(o => o.value).filter(Boolean);
+        const before = [v.id, ...dd.also].filter(x => x && !isAnyCam(x)), all = [...before.filter(x => !here.has(x) || on.includes(x)), ...on.filter(x => !before.includes(x))];
+        v.id = all[0] || ""; dd.also = all.slice(1);
+      }
+      else if (t.value) { if (!v.id || isAnyCam(v.id)) v.id = t.value; else if (v.id !== t.value && !dd.also.includes(t.value)) dd.also.push(t.value); }
+      document.getElementById("pk-when-chips").innerHTML = pkWhenChips();
+      if (t.dataset.pki && (t.multiple || prevWhen === v.id)) { if (!t.multiple) document.getElementById("pk-when").innerHTML = pickerHtml("when"); if (prevWhen === v.id) return; }
+    }
+    else if (pkMulti(k)) {   // what comes with it, and both sides of "doesn't work with": ticked items stay ticked while the menus move on
+      if (t.dataset.pkc) { v.c = t.value; v.s = ""; }
+      else if (t.dataset.pks) v.s = t.value;
+      else if (t.multiple) {
+        const here = new Set([...t.options].map(o => o.value).filter(Boolean)), on = [...t.selectedOptions].map(o => o.value).filter(Boolean), was = pkChosen(k);
+        pkSetChosen(k, [...was.filter(x => !here.has(x) || on.includes(x)), ...on.filter(x => !was.includes(x))]); return;
+      }
+    }
+    else if (t.dataset.pkc) { v.c = t.value; v.s = ""; v.id = ""; }
+    else if (t.dataset.pks) { v.s = t.value; v.id = k === "when" && t.value === "*camera" ? anyCamOf(dd.house) : ""; }
+    else v.id = t.value;
+    if (t.dataset.pki && (k === "ca" || k === "cb") && t.multiple) {   // ticks: what's ticked here, with what's ticked in other subcategories
+      const here = new Set([...t.options].map(o => o.value).filter(Boolean)), on = [...t.selectedOptions].map(o => o.value).filter(Boolean), list = cx[k[1]];
+      cx[k[1]] = [...list.filter(x => !here.has(x) || on.includes(x)), ...on.filter(x => !list.includes(x))];
+      v.id = ""; document.getElementById("cx-" + k[1]).innerHTML = cxChips(k[1]); return;
+    }
+    if (t.dataset.pki && (k === "ca" || k === "cb") && t.value) {  // picked: it joins the list above, and the picker is ready for another
+      const list = cx[k[1]]; if (!list.includes(t.value)) list.push(t.value);
+      v.id = ""; document.getElementById("cx-" + k[1]).innerHTML = cxChips(k[1]);
+      document.getElementById("pk-" + k).innerHTML = pickerHtml(k); document.getElementById("pk-" + k + "-i")?.focus();
+      return;
+    }
+    if (!t.dataset.pki && t.value) {  // chosen: the next menu opens by itself; a subcategory that's the only one is chosen too
+      const box = document.getElementById("pk-" + k); box.innerHTML = pickerHtml(k);
+      let next = box.querySelector(t.dataset.pkc ? "[data-pks]" : "[data-pki]");
+      if (next && next.dataset.pks && next.options.length === 2 && next.options[1].value !== "*camera") { v.s = next.options[1].value; box.innerHTML = pickerHtml(k); next = box.querySelector("[data-pki]"); }
+      pkOpen(next);
+    } else if (!t.dataset.pki) { const box = document.getElementById("pk-" + k); box.innerHTML = pickerHtml(k); }
+    if (k === "when" && prevWhen !== v.id) {
+      dd.media = {}; const md = document.getElementById("pk-media"); if (md) md.innerHTML = pkgMediaHtml();
+      const untouched = dd.adds.length === 1 && !(dd[dd.adds[0]] || {}).c;
+      if (pkgKinds().length && untouched) { dd.adds = []; document.getElementById("pk-adds").innerHTML = ""; }
+      else if (!pkgKinds().length && !dd.adds.length) { dd.adds = ["add0"]; dd.add0 = {}; dd.q.add0 = 1; document.getElementById("pk-adds").innerHTML = pkgAddsHtml(); }
+    }
+    if (t.dataset.pki && t.value && !t.multiple && k === "when" && dd.adds.length && !(dd[dd.adds[0]] || {}).c) pkOpen(document.getElementById("pk-" + dd.adds[0] + "-c"));  // then on to what comes with it
+    return;
+  }
+  if (t.form && t.form.id === "meForm") { meSave(t.form); return; }
+  if (t.form && t.form.id === "sendForm" && t.name === "fmt") { if (p) sendPrep(p, t.value); return; }
+  if (!p) return;
+  const f = t.dataset.f;
+  if (t.dataset.cqty) { const ids = setQty(p, t.dataset.cqty, t.value, p.items[t.dataset.cqty] ? f : undefined); if (app.tab === "fav") rerenderKeepScroll(); else refreshRows(p, ids); return; }
+  if (t.dataset.lqty) { listQty(p, () => setQty(p, t.dataset.lqty, t.value, f)); return; }
+  if (t.dataset.kqty) { const { l, c } = kidRef(p, t.dataset.kqty); if (c) { c.qty = clampQ(t.value); touch(p); rerenderKeepScroll(); } return; }   // 0 or empty: a sub-item with no quantity (× removes it)
+  if (t.dataset.ename) {  // a line renamed: its catalog item takes the name too, for the next lists
+    const id = t.dataset.ename, l = p.items[id], e = ITEM.get(id);
+    if (l && e && !l.custom) { const from = e.it.name; if (renameCatItem(e.h, id, l.name)) { syncLineNames(id, from, l.name); l.orig = l.name; toast(`Renamed in ${e.h.name}'s catalog too`); } }
+    return;
+  }
+});
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === "camDevOther") {  // a wireless video or focus system that isn't in the list, typed
+    const p = cur(), c = p && camSel(p), n = f.elements.n.value.trim().slice(0, 60), k = f.dataset.k;
+    if (c && n && (k === "vid" || k === "foc")) { c[k] = n; c[k + "U"] = 1; camSave(p); }
+    closeModal(); rerenderKeepScroll(); return;
+  }
+  if (f.id === "camOther") {  // a camera that isn't in the catalog, by name
+    const p = cur(), c = p && camSel(p), n = f.elements.n.value.trim().slice(0, 60);
+    if (c && n) { c.id = ""; c.name = n; c.rec = {}; camSave(p); }
+    closeModal(); rerenderKeepScroll(); return;
+  }
+  if (f.id === "welcomeForm") {
+    const nm = f.elements.name.value.trim().slice(0, 80);
+    app.settings.me = { ...(app.settings.me || {}), name: nm }; app.settings.welcomed = true; touchSettings();
+    buzz("done"); app.view = "home"; app.justWelcomed = true; render(); window.scrollTo(0, 0); return;
+  }
+  if (f.id === "catItemForm") {
+    const p = cur(), h = p && houseById(p.houseId);
+    if (!h) return;
+    const v = Object.fromEntries(new FormData(f).entries());
+    if (!(v.name || "").trim()) { f.elements.name.focus(); return; }
+    if (v.c === "__new") {
+      const nm = (v.cnew || "").trim();
+      if (!nm) { f.elements.cnew.focus(); return; }
+      [v.c, v.s] = ensureCategory(h, nm, v.s === "__new" ? (v.snew || "").trim() || "General" : "", v.section);
+    } else if (v.s === "__new") v.s = ensureSub(h, v.c, (v.snew || "").trim() || "General", v.section);
+    let id = f.dataset.id;
+    const was = id ? ITEM.get(id)?.it.name : "";
+    // the lens's technical details: kept when the sheet showed them and they changed (or were put back to the catalog's)
+    const lnOn = lnDraft && !document.getElementById("lnBox")?.hidden;
+    if (lnOn) { const d = lnDraft, changed = lnSig(d) !== d._init;
+      if (f.dataset.mode === "base") v.lens = d._reset && !changed ? null : changed ? lnToLens(d, (BITEM.get(id)?.lens || {}).note) : undefined;
+      else if (changed || f.dataset.mode === "new") { const L = lnToLens(d); v.lens = Object.keys(L).length ? L : (f.dataset.mode === "own" ? null : undefined); } }
+    lnDraft = null;
+    if (f.dataset.mode === "new") id = createOwnItem(h, v); else { saveCatItem(h, id, v); syncLineNames(id, was, ITEM.get(id)?.it.name); }
+    if (id) setNote(id, v.note);
+    const e2 = id && ITEM.get(id);
+    if (e2) { app.open.add(e2.c.id); app.open.add(e2.s.key); app.open.add(e2.s.key + "/" + grpOf(e2.it, e2.s)); }
+    if (e2 && f.dataset.fromname) { closeModal(); fromCustomDone(p, { name: f.dataset.fromname, section: f.dataset.fromsec, favKey: f.dataset.fromfav, lineId: f.dataset.fromline }, id, true); return; }
+    const addTo = f.dataset.addto;
+    if (addTo && e2) { setQty(p, id, 1); if (p.items[id]) p.items[id].section = addTo; touch(p); }  // typed into the Cam list: it goes on the list too
+    closeModal(); rerenderKeepScroll();
+    if (e2 && !addTo) document.querySelector(`[data-row="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "center" });
+    if (addTo) document.querySelector(`form[data-custom="${CSS.escape(addTo)}"] input`)?.focus();
+    toast(e2 ? `${f.dataset.mode === "new" ? "Added" : "Saved"} in ${e2.c.name}${e2.s.direct ? "" : " › " + e2.s.name}${addTo ? ", and on the list" : ""}` : "Saved");
+    return;
+  }
+  if (f.id === "newHeadForm") {
+    const p = cur(), h = p && houseById(p.houseId), v = Object.fromEntries(new FormData(f).entries());
+    const name = (v.name || "").trim(), sub = (v.sub || "").trim();
+    if (f.dataset.kind === "cat") {
+      let cid, skey;
+      if (v.cat === "__new") {
+        if (!name) { f.elements.name.focus(); return; }
+        const existed = h.categories.some(c => norm(c.name) === norm(name));
+        [cid, skey] = ensureCategory(h, name, sub, v.section);
+        const nc = h.categories.find(c => c.id === cid); if (nc && !existed) setCatColor(nc, pickedColor(f));
+      } else {
+        if (!sub) { f.elements.sub.focus(); return; }
+        cid = v.cat; skey = ensureSub(h, cid, sub, v.section);
+      }
+      const sObj = subByKey(h, skey), c = sObj ? catOfSub(h, sObj) : null;
+      app.open.add(cid); app.open.add(skey);
+      if (app.cat !== "all") app.cat = cid;
+      toast(sObj && !sObj.direct ? `Added ${c ? c.name : ""} › ${sObj.name}. Drag items onto it.` : `Added ${c ? c.name : ""}. Drag items onto its heading.`);
+    } else {
+      if (!name) { f.elements.name.focus(); return; }
+      addSection(name, v.pos); toast(`Added ${name}`);
+    }
+    closeModal(); rerenderKeepScroll();
+    return;
+  }
+  if (f.id === "cardForm") {
+    const p = cur(); if (!p) return;
+    const ids = []; let n = 0;
+    for (const inp of f.querySelectorAll("[data-pick]")) {
+      const k = Math.max(0, Math.min(9, parseInt(inp.value, 10) || 0)), mid = inp.dataset.pick;
+      if (!k) continue;
+      ids.push(...setQty(p, mid, (p.items[mid] ? p.items[mid].qty : 0) + k)); n += k;
+    }
+    closeModal();
+    if (app.tab === "add" && !app.q.trim()) refreshRows(p, ids); else rerenderKeepScroll();
+    if (n) toast(`Added ${n} card${n === 1 ? "" : "s"}`);
+    return;
+  }
+  if (f.id === "motorForm") {
+    const p = cur(); if (!p) return;
+    const ids = []; let n = 0;
+    for (const inp of f.querySelectorAll("[data-pick]")) {
+      const k = Math.max(0, Math.min(9, parseInt(inp.value, 10) || 0)), mid = inp.dataset.pick;
+      if (!k) continue;
+      ids.push(...setQty(p, mid, (p.items[mid] ? p.items[mid].qty : 0) + k)); n += k;
+    }
+    closeModal();
+    if (app.tab === "add" && !app.q.trim()) refreshRows(p, ids); else rerenderKeepScroll();
+    if (n) toast(`Added ${n} motor${n === 1 ? "" : "s"}`);
+    clashPrompt(p, ids);
+    return;
+  }
+  if (f.id === "mfrForm") {
+    const p = cur(), h = p && houseById(p.houseId), name = (f.elements.name.value || "").trim();
+    if (!h) return;
+    if (!name) { f.elements.name.focus(); return; }
+    const n = name === f.dataset.b ? 0 : renameBrandInGroup(h, f.dataset.k, f.dataset.b, name);
+    closeModal(); rerenderKeepScroll();
+    if (n) toast(`${n} item${n === 1 ? "" : "s"} now under ${name}`);
+    return;
+  }
+  if (f.id === "folderForm") {
+    const p = cur(), h = p && houseById(p.houseId), name = (f.elements.name.value || "").trim();
+    if (!h) return;
+    if (!name) { f.elements.name.focus(); return; }
+    const parent = f.dataset.parent, key = addFolder(h, parent, name, f.elements.section ? f.elements.section.value : undefined);
+    if (!key) return;
+    if (parent.includes("/")) { const [pc, ps] = splitKey(parent); app.open.add(pc); app.open.add(pc + "/" + ps); app.open.add(parent); app.open.add(key); }
+    else { app.open.add(parent); app.open.add(key); }
+    closeModal(); rerenderKeepScroll(); toast(`Added folder ${name}. Drag items into it.`);
+    return;
+  }
+  if (f.id === "noteForm") {
+    setNote(f.dataset.id, f.elements.note.value);
+    closeModal();
+    if (app.tab === "add" && !app.q.trim()) refreshRows(cur(), [f.dataset.id]); else rerenderKeepScroll();
+    return;
+  }
+  if (f.id === "headForm") {
+    const p = cur();
+    const name = (f.elements.name.value || "").trim();
+    if (!name) { f.elements.name.focus(); return; }
+    setHead(f.dataset.scope, p ? houseById(p.houseId) : null, f.dataset.k, name);
+    if (f.elements.color && p) { const c = houseById(p.houseId).categories.find(x => x.id === f.dataset.k); if (c) setCatColor(c, pickedColor(f)); }
+    if (f.elements.split && p) setBrandSplit(houseById(p.houseId), f.dataset.k, f.elements.split.checked);
+    if (f.elements.flat && p) setFlat(houseById(p.houseId), f.dataset.k, f.elements.flat.checked);
+    closeModal(); rerenderKeepScroll();
+    return;
+  }
+  if (f.id === "saveListForm") {
+    const p = cur(); if (!p) return;
+    const name = f.elements.name.value.trim(); if (!name) return;
+    const arr = savedLists(), ex = arr.find(x => x.houseId === p.houseId && x.name.toLowerCase() === name.toLowerCase());
+    const note = f.elements.note.value.trim();
+    if (ex) { ex.items = listItemsOf(p); ex.name = name; if (note) ex.note = note; } else arr.push({ id: uid("sl-"), name, note, houseId: p.houseId, items: listItemsOf(p) });
+    touchSettings(); closeModal(); toast(ex ? `Updated “${name}”` : `Saved “${name}” to Favorites › Lists`);
+    return;
+  }
+  if (f.id === "editListForm") {
+    const L = savedLists().find(x => x.id === f.dataset.id); if (!L) return;
+    const name = f.elements.name.value.trim(); if (name) L.name = name;
+    L.note = f.elements.note.value.trim();
+    L.items = L.items.map((it, i) => ({ ...it, qty: Math.max(0, Math.min(999, parseInt(f.elements["q" + i].value, 10) || 0)) })).filter(it => it.qty > 0);
+    touchSettings(); closeModal(); rerenderKeepScroll();
+    return;
+  }
+  if (f.id === "prodForm") {
+    const v = Object.fromEntries(new FormData(f).entries());
+    const json = t => { try { return JSON.parse(t || "{}") || {}; } catch (err) { return {}; } };
+    const fields = { name: v.name.trim(), company: v.company.trim(), dp: v.dp.trim(), ac: v.ac.trim(), acPhone: v.acPhone.trim(),
+      prep: v.prep, shootStart: v.shootStart, shootEnd: v.shootEnd && v.shootEnd >= v.shootStart ? v.shootEnd : v.shootStart,
+      shootDays: v.shootDays ? String(Math.max(0, parseInt(v.shootDays, 10) || 0)) : "", days: json(v.days),
+      notes: (v.notes || "").trim(), notesRich: (() => { try { const m = JSON.parse(v.notesRich || "[]"); return Array.isArray(m) ? m : []; } catch (err) { return []; } })(), notesBold: false, notesSize: "m",
+      houseId: document.getElementById("housePick").dataset.value };
+    if (!fields.name) { document.getElementById("f-name").focus(); return; }
+    if (!houseById(fields.houseId)) { const err = document.getElementById("houseErr"); if (err) err.hidden = false; document.querySelector("#housePick .house-opt")?.focus(); return; }
+    let p = app.formFor ? mainOf(findProd(app.formFor)) : null;
+    const src = !p && app.dupFrom && findProd(app.dupFrom);
+    const u2on = !!v.u2on, oldQ = p ? unit2Of(p) : null;
+    // switching the 2nd Unit off takes its list away: ask first when it has items
+    if (!u2on && oldQ && totals(oldQ).lines && f.dataset.u2drop !== "1") {
+      f.dataset.u2drop = "1"; const err = document.getElementById("u2Err");
+      if (err) { err.textContent = `Tap Save again to remove the 2nd Unit and its ${totals(oldQ).lines} items.`; err.hidden = false; u2Fold(false); document.getElementById("u2Body").hidden = false; }
+      return;
+    }
+    const was = app.pid;
+    if (p) { Object.assign(p, fields); toast("Details saved"); }
+    else if (src) { p = copyProduction(src, fields); delete p.unit2; if (p.mainOf) { delete p.mainOf; p.unit = ""; } app.productions.push(p); app.tab = "list"; toast(`Made ${p.name} with ${totals(p).lines} items`); }
+    else {
+      p = newProduction(fields); app.productions.push(p); app.tab = "add";
+      const sl = v.startList && savedLists().find(x => x.id === v.startList);
+      if (sl) { if (sl.houseId === p.houseId) { const r = applySavedList(p, sl, 1, "add"); app.tab = "list"; toast(`Started from “${sl.name}” · ${r.n} items`); } else toast(`“${sl.name}” is for another rental house, so the list starts empty.`); }
+    }
+    // the 2nd Unit: the same production and house; its own camera crew, and the main dates or its own
+    let ask = false;
+    if (u2on) {
+      const same = !!v.u2_same, sd = json(v.u2_days);
+      const qf = { name: p.name, company: p.company, houseId: p.houseId, dp: (v.u2_dp || "").trim(), ac: (v.u2_ac || "").trim(), acPhone: (v.u2_acPhone || "").trim(),
+        unit: "2nd Unit", mainOf: p.id, sameDates: same, notes: p.notes, notesRich: clone(p.notesRich || []), notesBold: p.notesBold, notesSize: p.notesSize,  // the notes are the production's, on both lists
+        ...(same ? { prep: p.prep, shootStart: p.shootStart, shootEnd: p.shootEnd, days: clone(p.days), shootDays: p.shootDays }
+          : { prep: v.u2_prep || "", shootStart: v.u2_shootStart || "", shootEnd: v.u2_shootEnd && v.u2_shootEnd >= v.u2_shootStart ? v.u2_shootEnd : v.u2_shootStart || "", days: sd, shootDays: "" }) };
+      let q = oldQ;
+      const srcQ = src ? unit2Of(src) : null;
+      if (q) Object.assign(q, qf);
+      else { q = srcQ ? copyProduction(srcQ, qf) : newProduction(qf); app.productions.push(q); ask = !srcQ && totals(p).lines > 0; }
+      p.unit2 = q.id; p.unit = "Main Unit"; touch(q);
+    } else if (oldQ) {
+      const unitWas = p.unit; deleteProductions([oldQ.id]); delete p.unit2; p.unit = "";
+      undoable("Removed", "the 2nd Unit", () => { if (!findProd(oldQ.id)) app.productions.push(oldQ); p.unit2 = oldQ.id; p.unit = unitWas || "Main Unit"; touch(oldQ); touch(p); render(); });
+    }
+    else if (p.unit && !p.mainOf) p.unit = "";
+    app.dupFrom = null;
+    touch(p);
+    // saved with shoot days that have all passed: it goes to the Archive by itself, so say where it is
+    if (isArchived(p) && !(p.arch === "on")) setTimeout(() => toast("Its shoot days have passed, so it's in the Archive (Home › Archive)."), 1600);
+    const stay = was && findProd(was) && mainOf(findProd(was)) === p ? was : p.id;
+    app.pid = stay; app.view = "production"; app.q = ""; app.lq = ""; app.fq = ""; app.cat = "all"; render(); window.scrollTo(0, 0);
+    if (ask) unit2StartDialog(p);
+    return;
+  }
+  if (f.id === "sendForm") { const p = cur(); if (p) sendNow(p, f); return; }
+  if (f.id === "clashForm") {
+    const err = document.getElementById("rdErr"), say = m => { err.textContent = m; err.hidden = false; };
+    if (!cx.a.length) return say("Choose the item.");
+    if (!cx.b.length) return say("Choose what it doesn't work with.");
+    if (cx.a.some(x => cx.b.includes(x))) return say("An item can't be on both sides.");
+    const swap = (dd.cc && dd.cc.id) || "";
+    if (swap && (cx.b.includes(swap) || cx.a.includes(swap))) return say("Choose a different item to use instead.");
+    const why = (f.elements.why.value || "").trim().slice(0, 120), list = clashRules(), r = cx.id && list.find(x => x.id === cx.id);
+    const v = { house: dd.house, a: [...cx.a], b: [...cx.b], swap, why };
+    if (r) Object.assign(r, v); else list.push({ id: uid("x-"), ...v });
+    touchSettings(); closeModal(); rerenderKeepScroll(); toast("Rule saved");
+    return;
+  }
+  if (f.id === "ruleForm") {
+    const err = document.getElementById("rdErr"), say = m => { err.textContent = m; err.hidden = false; };
+    const when = dd.when.id;
+    if (!when) return say("Choose the item you add.");
+    const items = [];
+    for (const m of Object.values(dd.media || {})) if (m.on && m.id) items.push([m.id, m.qty]);
+    for (const k of dd.adds) {
+      const sub = !!(dd.sub || {})[k], q = dd.q[k] ?? 1, qty = sub ? Math.max(0, q) : Math.max(1, q);
+      if (dd[k] && dd[k].text !== undefined) { const t = dd[k].text.trim(); if (t) items.push(["", qty, t, sub]); }
+      else if (dd[k]) for (const id of pkChosen(k)) items.push([id, qty, "", sub]);
+    }
+    if (!items.length) return say("Choose what comes with it.");
+    if (items.some(([id]) => id && (id === when || (dd.also || []).includes(id)))) return say("Choose a different item to come with it.");
+    if (dd.edit) app.settings.rules = app.settings.rules.filter(r => !(r.kind === "item" && r.when === dd.edit));  // the package as it now stands replaces the old one
+    for (const [add, qty, text, sub] of items) {
+      const ex = app.settings.rules.find(r => r.kind === "item" && r.when === when && (text ? r.text === text : r.add === add && !r.text) && !!r.sub === sub);
+      if (ex) ex.qty = qty; else app.settings.rules.push({ id: uid("r-"), kind: "item", house: dd.house, when, add, qty, ...(text ? { text } : {}), ...(sub ? { sub: true } : {}) });
+    }
+    const sib = (app.settings.rules.find(r => r.kind === "item" && r.when === when && r.also) || {}).also || [];   // "Add to the package": the package keeps its items
+    const also = isAnyCam(when) ? [] : [...new Set((dd.fixed ? sib : dd.also || []).filter(x => x && x !== when))];
+    for (const r of app.settings.rules) if (r.kind === "item" && r.when === when) { if (also.length) r.also = also; else delete r.also; }
+    for (const q of app.productions) if (applyDefaults(q).length) touch(q);   // lists already holding the item take the package as it now is
+    const pr = app.settings.pkReaders || (app.settings.pkReaders = {}), hadR = !!pr[when] || !!(dd.edit && pr[dd.edit]);
+    if (dd.edit && dd.edit !== when) delete pr[dd.edit];
+    delete pr[when];
+    if (hadR !== !!pr[when]) for (const q of app.productions) { applyDefaults(q); touch(q); }
+    touchSettings(); closeModal(); rerenderKeepScroll(); toast(dd.edit ? "Package updated" : dd.fixed ? "Added to the package" : "Package saved"); dd.edit = "";
+    return;
+  }
+  const p = cur();
+  if (!p) return;
+  if (f.dataset.custom) {
+    const name = (f.elements.name.value || "").trim().slice(0, 120), sec = f.dataset.custom, h = houseById(p.houseId);
+    if (!name) return;
+    const g = h ? catalogGuess(h, name, sec) : { none: true };
+    if (g.match) {  // it's already in the catalog: add that item
+      const had = p.items[g.match];
+      setQty(p, g.match, (had ? lineQty(had) : 0) + 1);
+      if (!had && p.items[g.match]) p.items[g.match].section = sec;
+      touch(p); rerenderKeepScroll(); toast(`Added ${ITEM.get(g.match).it.name} from ${h.name}'s catalog`);
+    } else if (g.sub && g.sure) {  // a clear home in the catalog: save it there and add it
+      const id = createOwnItem(h, { name, brand: g.brand || "", s: g.sub.key, g: g.group, section: sec });
+      if (!id) return;
+      setQty(p, id, 1); if (p.items[id]) p.items[id].section = sec;
+      touch(p); rerenderKeepScroll();
+      const e2 = ITEM.get(id); toast(`Added, and saved in ${h.name}'s catalog › ${e2 ? e2.c.name + (e2.s.direct ? "" : " › " + e2.s.name) : g.sub.name}`);
+    } else if (g.sub || (!g.none && h)) {  // not sure where it goes in the catalog: ask, with a best guess picked
+      catEditDialog(h, null, g.sub ? g.sub.key + (g.group ? "/" + g.group : "") : null, { name, addTo: sec, brand: g.brand });
+      return;
+    } else {  // nothing like it in the catalog (AKS…): just a line on this list
+      addCustomLine(p, name, sec); rerenderKeepScroll();
+    }
+    document.querySelector(`form[data-custom="${CSS.escape(sec)}"] input`)?.focus();
+    return;
+  }
+  if (f.dataset.kadd) {
+    const name = (f.elements.name.value || "").trim(), l = p.items[f.dataset.kadd];
+    if (!name || !l) return;
+    (l.children = l.children || []).push({ id: uid("k"), name: name.slice(0, 120), qty: 1 });
+    touch(p); rerenderKeepScroll();
+    document.querySelector(`form[data-kadd="${CSS.escape(f.dataset.kadd)}"] input`)?.focus();
+  }
+});
+

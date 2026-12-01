@@ -1,0 +1,66 @@
+/* ---------- the catalog for everyone: load the published layers; the maker publishes his and can take the last one back ---------- */
+function sharedSave() { try { localStorage.setItem(LS_SHARED, JSON.stringify(SHARED)); } catch (e) {} }
+async function loadShared() {
+  const A = typeof window !== "undefined" && window.AC_SHARED; if (!A) return;
+  let all; try { all = await A.all(); } catch (e) { return; }
+  if (!all || typeof all !== "object" || sameJ(all, SHARED)) return;
+  SHARED = all; sharedSave(); applyCatalog();
+  if (!typing() && !document.getElementById("modal")) rerenderKeepScroll();
+}
+if (typeof window !== "undefined" && window.AC_SHARED) {
+  setTimeout(loadShared, 0);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") loadShared(); });
+}
+/* what the maker changed since his last publish of a house: his own edits against the published layer */
+function sharedDiff(hid) {
+  const a = (SHARED[hid] && SHARED[hid].data) || {}, b = peekEdits(hid), n = { renamed: 0, moved: 0, added: 0, removed: 0, order: 0, other: 0 };
+  const ai = a.items || {}, bi = b.items || {};
+  for (const id of new Set([...Object.keys(ai), ...Object.keys(bi)])) { const x = ai[id] || {}, y = bi[id] || {}; if (sameJ(x, y)) continue;
+    if (x.name !== y.name) n.renamed++; else if (x.c !== y.c || x.s !== y.s || x.g !== y.g) n.moved++; else n.other++; }
+  const an = new Map((a.newItems || []).map(d => [d.id, d])), bn = new Map((b.newItems || []).map(d => [d.id, d]));
+  for (const [id, d] of bn) if (!an.has(id)) n.added++; else if (!sameJ(an.get(id), d)) n.other++;
+  for (const id of an.keys()) if (!bn.has(id)) n.removed++;
+  for (const id of Object.keys(b.hidden || {})) if (!(a.hidden || {})[id]) n.removed++;
+  for (const id of Object.keys(a.hidden || {})) if (!(b.hidden || {})[id]) n.added++;
+  for (const k of ["subOrder", "groupOrder", "itemOrder", "brandOrder"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) n.order++;
+  if (!sameJ(a.catOrder || [], b.catOrder || [])) n.order++;
+  for (const k of ["heads", "subMoves", "groups", "brandSplit", "flat", "looseAt"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) n.other++;
+  for (const k of ["cats", "subs"]) if (!sameJ(a[k] || [], b[k] || [])) n.other++;
+  n.total = n.renamed + n.moved + n.added + n.removed + n.order + n.other;
+  return n;
+}
+const sharedWhen = at => { const d = new Date(at); return isNaN(d) ? "" : `${d.getDate()}.${d.getMonth() + 1} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+function sharedHtml() {
+  if (!(typeof window !== "undefined" && window.AC_SHARED && app.isAdmin)) return "";
+  const rows = HOUSES.map(h => { const sh = SHARED[h.id], n = sharedDiff(h.id).total;
+    const st = !sh ? (n ? `${n} change${n === 1 ? "" : "s"}, never published` : "Nothing to publish") : n ? `${n} change${n === 1 ? "" : "s"} since ${sharedWhen(sh.at)}` : `Up to date · published ${sharedWhen(sh.at)}`;
+    return `<div class="sh-row"><div><b>${esc(h.name)}</b><div class="hint">${esc(st)}</div></div><button class="btn sm${n ? " primary" : ""}" type="button" data-act="sh-pub" data-house="${h.id}"${n ? "" : " disabled"}>Publish</button></div>`; }).join("");
+  const last = HOUSES.map(h => [h, SHARED[h.id]]).filter(([, x]) => x && x.at).sort((a, b) => String(b[1].at).localeCompare(String(a[1].at)))[0];
+  const undo = last ? `<div class="sh-undo"><button class="btn sm ghost" type="button" data-act="sh-undo" data-house="${last[0].id}">Undo last publish (${esc(last[0].name)}, ${esc(sharedWhen(last[1].at))})</button></div>` : "";
+  return `<div class="set-group"><h3>Catalog for everyone</h3><p class="hint">Your catalog changes (order, names, moves, added and removed items) reach every user only when you publish them. Each user's own changes stay on top.</p>${rows}${undo}</div>`;
+}
+function sharedConfirm(hid) {
+  const h = houseById(hid), n = sharedDiff(hid);
+  const li = [[n.renamed, "renamed"], [n.moved, "moved to another place"], [n.added, "added"], [n.removed, "removed"], [n.order, "new order"], [n.other, "other changes (headings, folders)"]].filter(x => x[0]).map(x => `<li>${x[0]} ${x[1]}</li>`).join("");
+  showModal(`<div class="sheet"><h3 class="plain">Publish ${esc(h.name)} to everyone?</h3><p class="hint">Every user gets these on their next open:</p><ul class="hint sh-list">${li}</ul>
+    <p class="hint">A user's own changes stay as they are. You can undo this publish.</p>
+    <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="button" data-act="sh-pub-go" data-house="${hid}">Publish</button></div></div>`);
+}
+const SH_FAIL = "Couldn't publish. If it says it isn't allowed, the Firebase rules need the shared part (tools/firestore.rules).";
+async function sharedPublish(hid) {
+  const A = window.AC_SHARED; if (!A) return;
+  const data = clone(peekEdits(hid)); delete data.gone;
+  let r; try { r = await A.publish(hid, data); } catch (e) { toast(SH_FAIL + (e && e.code ? ` (${e.code})` : "")); return; }
+  SHARED[hid] = { data, at: r.at, prevAt: r.prevAt || "" }; sharedSave();
+  const all = app.settings.catalog || (app.settings.catalog = {}); all[hid] = {};   // the maker's edits are the published layer now
+  applyCatalog(); touchSettings(); rerenderKeepScroll(); toast(`${houseById(hid).name} published to everyone`);
+}
+async function sharedUndo(hid) {
+  const A = window.AC_SHARED; if (!A) return;
+  const was = SHARED[hid]; let r;
+  try { r = await A.undo(hid); } catch (e) { toast("Couldn't undo the publish" + (e && e.code ? ` (${e.code})` : "")); return; }
+  if (r) SHARED[hid] = r; else delete SHARED[hid];
+  sharedSave();
+  if (was && was.data) { const all = app.settings.catalog || (app.settings.catalog = {}); all[hid] = clone(was.data); }   // what was taken back stays as the maker's own edits
+  applyCatalog(); touchSettings(); rerenderKeepScroll(); toast(`Last publish of ${houseById(hid).name} taken back`);
+}

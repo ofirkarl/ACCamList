@@ -1,0 +1,1018 @@
+/* ---------- production model ---------- */
+function newProduction(fields) {
+  const now = Date.now();
+  return { id: uid("p"), name: "", company: "", houseId: "", dp: "", ac: "", acPhone: "",
+    prep: "", shootStart: "", shootEnd: "", shootDays: "", days: {}, notes: "", items: {}, createdAt: now, updatedAt: now, v: SCHEMA, ...fields };
+}
+/* a copy of a production with all its items, under a new id (the caller names it) */
+function copyProduction(p, fields) {
+  const c = JSON.parse(JSON.stringify(p));
+  delete c._w; delete c.arch; delete c.check; delete c.forms;   // a copy starts with a fresh prep checklist, and without the house's forms
+  return Object.assign(c, { id: uid("p"), createdAt: Date.now(), updatedAt: Date.now() }, fields || {});
+}
+function lineFromCatalog(id) {
+  const e = ITEM.get(id);
+  const l = { qty: 1, note: "", name: e.it.name, orig: e.it.name, brand: e.it.brand, section: e.it.section, cat: e.c.name, sub: e.s.name, ord: e.ord, children: [] };
+  if (e.it.txrx) { l.sets = 1; l.tx = 1; l.rx = 1; l.qty = 1; }  // wireless video: counted in sets; each set starts with one TX and one RX
+  return l;
+}
+/* a wireless video line is either whole sets (as many transmitters as receivers: 2 sets = 2 TX and 2 RX) or, once one of them is
+   counted on its own, simply so many TX and so many RX. Its quantity: the sets; when uneven, the whole sets in it (one at least) */
+const wlBal = l => (l.tx || 0) === (l.rx || 0);
+/* which wireless video sets can come with more receivers than transmitters (or the other way round): every Teradek and every Hollyland
+   (Ofir's list, 14.11); every other maker's set comes only 1:1, as whole sets: its counter counts sets, with no TX/RX drawer */
+const WL_MULTI = /^(teradek|hollyland)\b/i;
+function wlEven(id, l) { const e = ITEM.get(id), n = (e && e.it.name) || (l && l.name) || ""; return !!(l ? l.tx !== undefined : e && e.it.txrx) && !WL_MULTI.test(n.trim()); }
+const wlFix = l => { if (l && l.tx !== undefined && !l.tx && !l.rx) { const n = l.sets || l.qty || 1; l.tx = n; l.rx = n; } return l; };  // an older line left with sets but no TX or RX: whole sets
+const lineQty = l => l.tx !== undefined ? (wlBal(l) ? (l.tx || l.sets || 1) : Math.max(1, Math.min(l.tx || 0, l.rx || 0))) : (l.qty || 0);
+function totals(p) {
+  const v = Object.values(p.items || {});
+  return { lines: v.length, pcs: v.reduce((a, x) => a + lineQty(x), 0) };
+}
+/* shoot days: every day from the first to the last, except Fridays and Saturdays, unless a day was switched on or off by hand (p.days) */
+const isoDate = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+const weekday = s => { const p = parseDate(s); return p ? new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay() : -1; };
+const isWeekend = s => { const w = weekday(s); return w === 5 || w === 6; };
+function rangeDates(a, b) {
+  const pa = parseDate(a), pb = parseDate(b || a), out = [];
+  if (!pa || !pb) return out;
+  for (let t = Date.UTC(pa.y, pa.m - 1, pa.d), end = Date.UTC(pb.y, pb.m - 1, pb.d); t <= end && out.length < 400; t += 86400000) {
+    const d = new Date(t); out.push(isoDate(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()));
+  }
+  return out;
+}
+function dayOn(days, s) { const o = (days || {})[s]; return o !== undefined ? !!o : !isWeekend(s); }
+const countShootDays = (a, b, days) => rangeDates(a, b).filter(d => dayOn(days, d)).length;
+function shootDays(p) { return p.shootDays ? Number(p.shootDays) : countShootDays(p.shootStart, p.shootEnd, p.days); }
+/* shoot days picked one by one (a working weekday off inside the range): the days themselves, in runs: 3–5.11, 10.11, 25.11.26 */
+const shootOn = (a, b, days) => rangeDates(a, b).filter(d => dayOn(days, d));
+const shootSplit = (a, b, days) => !!a && rangeDates(a, b).some(d => !isWeekend(d) && !dayOn(days, d));
+function fmtRuns(on, fmt = fmtShort) {
+  const runs = []; let r = null;
+  for (const d of on) { const pd = parseDate(d), t = Date.UTC(pd.y, pd.m - 1, pd.d);
+    if (r && t - r.t === 86400000) { r.b = d; r.t = t; } else { r = { a: d, b: d, t }; runs.push(r); } }
+  const dm = s => { const q = parseDate(s); return fmt === fmtDoc ? `${String(q.d).padStart(2, "0")}.${String(q.m).padStart(2, "0")}` : `${q.d}.${q.m}`; };
+  return runs.map((x, i) => { const last = i === runs.length - 1, pa = parseDate(x.a), pb = parseDate(x.b);
+    const end = last ? fmt(x.b) : dm(x.b);
+    if (x.a === x.b) return end;
+    return (pa.m === pb.m && pa.y === pb.y ? (fmt === fmtDoc ? String(pa.d).padStart(2, "0") : String(pa.d)) : dm(x.a)) + "–" + end; }).join(", ");
+}
+// the shoot dates written short: the range, or the days themselves when they were picked one by one (and fit)
+function shootWhenText(a, b, days, fmt = fmtShort, max = 0) {
+  if (!a) return "";
+  if (days && shootSplit(a, b, days)) { const t = fmtRuns(shootOn(a, b, days), fmt); if (!max || t.length <= max) return t; }
+  return b && b !== a ? `${fmt(a)} – ${fmt(b)}` : fmt(a);
+}
+
+/* camera default batteries */
+/* "Any camera": a package for every camera of a rental house (its id: "<house>:*camera"); one set for each camera on the list */
+const isAnyCam = id => /:\*camera$/.test(id || "");
+const anyCamOf = hid => hid + ":*camera";
+const camCatOf = h => h && h.categories.find(c => [c.direct, ...c.subcategories].some(s => s.items.some(it => it.camera)));
+function ruleMatches(r, e) {
+  if (r.kind === "item") return !!e && (e.it.id === r.when || (r.also || []).includes(e.it.id) || (isAnyCam(r.when) && e.h.id === r.when.split(":")[0] && !!e.it.camera && !e.it.camera.film)) && (!!r.text || ITEM.has(r.add));
+  if (!e || !e.it.camera) return false;
+  if (r.kind === "media") return (e.it.camera.media || []).length > 0;
+  if (e.it.camera.film || e.it.camera.sensor === "fixed") return false;
+  if (r.match.brand) return e.it.brand === r.match.brand;
+  if (r.match.key) return flat(e.it.name).includes(r.match.key);
+  return false;
+}
+const capGB = n => { const m = /(\d+(?:\.\d+)?)\s*(TB|GB)/i.exec(n); return m ? parseFloat(m[1]) * (m[2].toUpperCase() === "TB" ? 1000 : 1) : 0; };
+function resolveMedia(e, houseId) {
+  for (const type of e.it.camera.media) {
+    let best = null;
+    for (const [id, x] of ITEM) if (x.h.id === houseId && x.s.id === "media" && grpOf(x.it, x.s) === type && (!best || capGB(x.it.name) > capGB(best.label))) best = { id, label: x.it.name, type };
+    if (best) return best;
+  }
+  const t = e.it.camera.media[0];
+  return { id: "auto-card-" + flat(t), label: t + " card", type: t };
+}
+/* a card reader for a camera's cards: one in the house's Card Readers of that card type, else a multi-card reader that names it */
+const READER_WORD = { "SD": /\bSD\b/i, "microSD": /micro\s*SD/i, "CF": /\bCF\b/, "CFast 2.0": /CFast/i, "CFexpress Type B": /CFexpress/i, "CFexpress Type A": /CFexpress[^/]*Type A|Type A/i };
+function resolveReader(type, houseId) {
+  if (!type) return null;
+  let multi = null;
+  for (const [id, x] of ITEM) {
+    if (x.h.id !== houseId || x.s.id !== "card_readers") continue;
+    const g = grpOf(x.it, x.s);
+    if (g === type) return { id, label: x.it.name };
+    if (!multi && READER_WORD[type] && READER_WORD[type].test(x.it.name)) multi = { id, label: x.it.name };
+  }
+  return multi;
+}
+const pkTextId = t => "pkt-" + String(t).toLowerCase().replace(/\s+/g, "-").slice(0, 60);   // a package's free-text line on a list
+function resolveTarget(r, e, houseId) { return r.kind === "item" ? r.text ? { id: pkTextId(r.text), label: r.text } : { id: r.add, label: ITEM.get(r.add).it.name } : r.kind === "media" ? resolveMedia(e, houseId) : resolveBattery(r, houseId); }
+function resolveBattery(r, houseId) {
+  const b = r.battery;
+  for (const [id, e] of ITEM) {
+    if (e.h.id !== houseId || e.it.section !== "power") continue;
+    const f = flat(e.it.name);
+    if (b.flat ? f === b.flat : (b.tokens || []).every(t => f.includes(t))) return { id, label: e.it.name };
+  }
+  if (b.flat) {  // a battery picked from the other house: try its words
+    const words = norm(b.label).split(/[^a-z0-9]+/).filter(w => w.length >= 3 && /\d/.test(w) || ["fxlion", "swit", "sony", "idx", "anton"].includes(w));
+    if (words.length) for (const [id, e] of ITEM) {
+      if (e.h.id !== houseId || e.it.section !== "power") continue;
+      const f = flat(e.it.name);
+      if (words.every(w => f.includes(w))) return { id, label: e.it.name };
+    }
+  }
+  return { id: "auto-" + flat(b.label), label: b.label };
+}
+/* ---------- cards and recording time ----------
+   Each camera on a list keeps, for the Media tab, the card its figures use and the format it records
+   (l.rec = { card, gb?, codec, mode, fps } or { card, mbps }): from these, how long one card lasts.
+   Where the numbers come from:
+   ARRI: ARRI's Formats & Data Rate Calculator (bytes per frame; Codex Compact Drive sizes as the camera sees them).
+   RED: RED's recording-time tool (14-bit raw ÷ REDCODE ratio, held to the camera's write speed, + 5%).
+   Sony X-OCN: bits per pixel from Sony's VENICE 2 record-time table. Sony XAVC-I/L: Sony's FX9 record-time table.
+   Sony XAVC S / HS: Sony's spec sheets (Mbps). Canon: Canon's spec sheets (Mbps at 25p).
+   Blackmagic RAW: Blackmagic's own calculator (12-bit ÷ ratio, + 4 KB a frame). ProRes: Apple's ProRes white paper.
+   DJI ProRes RAW: the middle of DJI's published range.
+   Codec kinds (t): B bytes a frame · bpp bits a pixel · pr Apple ProRes [HD, UHD] bits a pixel · braw ratio [low, high]
+   · red least REDCODE ratio · M25 / M24 Mbps at 25p / 23.98p, growing with the frame rate · Mfix [[up to fps, Mbps]] */
+const REC_ARRI = {"alexa35":[{"n":"ARRIRAW","t":"B","m":[["4.6K 3:2 Open Gate",4608,3164,75,23219804],["4.6K 16:9",4608,2592,75,19032748],["4K 16:9",4096,2304,120,15057612],["3.8K 16:9 → UHD",3840,2160,120,13243186],["4K 2:1",4096,2048,120,13394542],["3.3K 6:5",3328,2790,100,14814618],["3K 1:1",3072,3072,100,15057612]]},{"n":"ProRes 4444 XQ","t":"B","m":[["4.6K 3:2 Open Gate",4608,3164,60,16417365],["4.6K 16:9 → 4K",4096,2304,75,9257057],["4K 16:9",4096,2304,100,10678869],["4K 16:9 → UHD",3840,2160,120,9400917],["4K 16:9 → 2K",2048,1152,120,2777685],["4K 16:9 → HD",1920,1080,120,2458197],["4K 2:1",4096,2048,120,8237328],["3.3K 6:5",3328,2790,75,10506837],["3.3K 6:5 → 3.8K 2.39:1 Ana. 2x",3840,1608,90,7037525],["3K 1:1",3072,3072,90,9257057],["3K 1:1 → 3.8K 2:1 Ana 2x",3840,1920,100,7248795],["2.7K 8:9 → UHD 16:9 Ana 2x",3840,2160,100,8144956],["2K 16:9 S16",2048,1152,120,2376710]]},{"n":"ProRes 4444","t":"B","m":[["4.6K 3:2 Open Gate",4608,3164,60,10986069],["4.6K 16:9 → 4K",4096,2304,75,6201079],["4K 16:9",4096,2304,100,7164501],["4K 16:9 → UHD",3840,2160,120,6312533],["4K 16:9 → 2K",2048,1152,120,1897045],["4K 16:9 → HD",1920,1080,120,1688149],["4K 2:1",4096,2048,120,5520903],["3.3K 6:5",3328,2790,75,7049813],["3.3K 6:5 → 3.8K 2.39:1 Ana. 2x",3840,1608,90,4735573],["3K 1:1",3072,3072,90,6201079],["3K 1:1 → 3.8K 2:1 Ana 2x",3840,1920,100,4860852],["2.7K 8:9 → UHD 16:9 Ana 2x",3840,2160,100,5456809],["2K 16:9 S16",2048,1152,120,1612650]]},{"n":"ProRes 422 HQ","t":"B","m":[["4.6K 3:2 Open Gate",4608,3164,60,7377493],["4.6K 16:9 → 4K",4096,2304,75,4160652],["4K 16:9",4096,2304,100,4825685],["4K 16:9 → UHD",3840,2160,120,4260437],["4K 16:9 → 2K",2048,1152,120,1315413],["4K 16:9 → HD",1920,1080,120,1172053],["4K 2:1",4096,2048,120,3708635],["3.3K 6:5",3328,2790,75,4751957],["3.3K 6:5 → 3.8K 2.39:1 Ana. 2x",3840,1608,90,3207765],["3K 1:1",3072,3072,90,4160652],["3K 1:1 → 3.8K 2:1 Ana 2x",3840,1920,100,3268685],["2.7K 8:9 → UHD 16:9 Ana 2x",3840,2160,100,3664739],["2K 16:9 S16",2048,1152,120,1100610]]}],"alexa35xtreme":[{"n":"ARRIRAW","t":"B","m":[["4.6K 3:2 Open Gate",4608,3164,80,23835221],["4.6K 16:9",4608,2592,95,19554901],["4K 16:9",4096,2304,125,15479381],["3.8K 16:9 → UHD",3840,2160,140,13623893],["3.8K 2.39:1",3840,1608,190,10179157],["3.3K 6:5",3328,2790,120,15233621],["2K 16:9 S16",2048,1152,330,3977813],["HD 16:9 S16",1920,1080,330,3514965]]},{"n":"ARRICORE","t":"B","m":[["4.6K 3:2 Open Gate",4608,3164,120,10728021],["4.6K 16:9",4608,2592,150,8802901],["4K 16:9",4096,2304,150,7201365],["3.8K 16:9 → UHD",3840,2160,150,6156885],["3.8K 2.39:1",3840,1608,240,4620885],["3.3K 6:5",3328,2790,120,7139925],["2K 16:9 S16",2048,1152,330,1909333],["HD 16:9 S16",1920,1080,330,1647189]]},{"n":"ProRes 4444 XQ","t":"B","m":[["4.6K 3:2 Open Gate",4608,3164,120,16417365],["4.6K 16:9",4608,2592,150,13476437],["4K 16:9",4096,2304,150,10678869],["4K 16:9 → UHD",3840,2160,150,9400917],["4K 16:9 → 2K",2048,1152,150,2777685],["4K 16:9 → HD",1920,1080,150,2458197],["3.8K 16:9 → UHD",3840,2160,150,9400917],["3.8K 2.39:1",3840,1608,240,7037525],["3.3K 6:5",3328,2790,120,10506837],["3.3K 6:5 → 3.8K 2.39:1 Ana. 2x",3840,1608,120,7037525],["2K 16:9 S16",2048,1152,330,2777685],["HD 16:9 S16",1920,1080,330,2458197]]},{"n":"ProRes 4444","t":"B","m":[["4.6K 3:2 Open Gate",4608,3164,120,10986069],["4.6K 16:9",4608,2592,150,9028181],["4K 16:9",4096,2304,150,7164501],["4K 16:9 → UHD",3840,2160,150,6312533],["4K 16:9 → 2K",2048,1152,150,1897045],["4K 16:9 → HD",1920,1080,150,1688149],["3.8K 16:9 → UHD",3840,2160,150,6312533],["3.8K 2.39:1",3840,1608,240,4735573],["3.3K 6:5",3328,2790,120,7049813],["3.3K 6:5 → 3.8K 2.39:1 Ana. 2x",3840,1608,120,4735573],["2K 16:9 S16",2048,1152,330,1897045],["HD 16:9 S16",1920,1080,330,1688149]]},{"n":"ProRes 422 HQ","t":"B","m":[["4.6K 3:2 Open Gate",4608,3164,120,7377493],["4.6K 16:9",4608,2592,150,6070869],["4K 16:9",4096,2304,150,4825685],["4K 16:9 → UHD",3840,2160,150,4260437],["4K 16:9 → 2K",2048,1152,150,1315413],["4K 16:9 → HD",1920,1080,150,1172053],["3.8K 16:9 → UHD",3840,2160,150,4260437],["3.8K 2.39:1",3840,1608,240,3207765],["3.3K 6:5",3328,2790,120,4751957],["3.3K 6:5 → 3.8K 2.39:1 Ana. 2x",3840,1608,120,3207765],["2K 16:9 S16",2048,1152,330,1315413],["HD 16:9 S16",1920,1080,330,1172053]]}],"miniLF":[{"n":"ARRIRAW","t":"B","m":[["4.5K LF 3:2 Open Gate",4448,3096,40,20180724],["4.5K LF 2.39:1",4448,1856,60,12097704],["3.8K LF 16:9 → UHD",3840,2160,60,12153648],["2.8K LF 1:1",2880,2880,60,12153648],["3.4K S35 3:2",3424,2202,60,11049408]]},{"n":"ProRes 4444 XQ","t":"B","m":[["4.5K LF 3:2 Open Gate",4448,3096,40,13624663],["4.5K LF 2.39:1",4448,1856,60,8144087],["4.3K LF 16:9 → UHD",3840,2160,48,8068513],["4.3K LF 16:9 → HD",1920,1080,75,2020097],["3.8K LF 16:9 → UHD",3840,2160,60,8068513],["3.8K LF 16:9 → 2K",2048,1152,90,2300098],["3.8K LF 16:9 → HD",1920,1080,90,2020097],["2.8K LF 1:1",2880,2880,60,7173513],["3.2K S35 16:9",3200,1800,75,5604200],["2.8K S35 4:3",2880,2160,75,6456296],["2.8K S35 16:9 → HD",1920,1080,100,2020097]]},{"n":"ProRes 4444","t":"B","m":[["4.5K LF 3:2 Open Gate",4448,3096,40,9193857],["4.5K LF 2.39:1",4448,1856,60,5447426],["4.3K LF 16:9 → UHD",3840,2160,48,5380390],["4.3K LF 16:9 → HD",1920,1080,75,1348084],["3.8K LF 16:9 → UHD",3840,2160,60,5380390],["3.8K LF 16:9 → 2K",2048,1152,90,1536130],["3.8K LF 16:9 → HD",1920,1080,90,1348084],["2.8K LF 1:1",2880,2880,60,4783890],["3.2K S35 16:9",3200,1800,75,3740000],["2.8K S35 4:3",2880,2160,75,4308064],["2.8K S35 16:9 → HD",1920,1080,100,1348084]]},{"n":"ProRes 422 HQ","t":"B","m":[["4.5K LF 3:2 Open Gate",4448,3096,40,6129238],["4.5K LF 2.39:1",4448,1856,60,3631617],["4.3K LF 16:9 → UHD",3840,2160,48,3588094],["4.3K LF 16:9 → HD",1920,1080,75,900079],["3.8K LF 16:9 → UHD",3840,2160,60,3588094],["3.8K LF 16:9 → 2K",2048,1152,90,1024057],["3.8K LF 16:9 → HD",1920,1080,90,900079],["2.8K LF 1:1",2880,2880,60,3828494],["3.2K S35 16:9",3200,1800,75,2496200],["2.8K S35 4:3",2880,2160,75,2872276],["2.8K S35 16:9 → HD",1920,1080,100,900079]]}],"mini":[{"n":"ARRIRAW","t":"B","m":[["16:9 2.8K",2880,1620,48,6999351],["Open Gate 3.4K",3424,2202,30,11311008],["4:3 2.8K",2880,2160,30,11311008],["16:9 HD Ana.",1920,2160,30,11311008],["2.39:1 2K Ana.",2560,2145,30,11311008]]},{"n":"ProRes 4444 XQ","t":"B","m":[["16:9 HD → HD",1920,1080,120,2322432],["S16 HD → HD",1920,1080,120,2322432],["16:9 HD Ana. → HD",1920,1080,120,2322432],["16:9 2K → 2K",2048,1152,120,2642412],["2.39:1 2K Ana. → 2K",2048,858,120,1968046],["16:9 3.2K",3200,1800,30,6451200],["16:9 4K UHD → UHD",3840,2160,30,9289728],["4:3 2.8K",2880,2160,50,6967296]]},{"n":"ProRes 4444","t":"B","m":[["16:9 HD → HD",1920,1080,200,1548288],["S16 HD → HD",1920,1080,200,1548288],["16:9 HD Ana. → HD",1920,1080,120,1548288],["16:9 2K → 2K",2048,1152,200,1761608],["2.39:1 2K Ana. → 2K",2048,858,120,1312031],["16:9 3.2K",3200,1800,60,4300800],["16:9 4K UHD → UHD",3840,2160,60,6193152],["4:3 2.8K",2880,2160,50,4644864]]},{"n":"ProRes 422 HQ","t":"B","m":[["16:9 HD → HD",1920,1080,200,1032192],["S16 HD → HD",1920,1080,200,1032192],["16:9 HD Ana. → HD",1920,1080,120,1032192],["16:9 2K → 2K",2048,1152,200,1174405],["2.39:1 2K Ana. → 2K",2048,858,120,874687],["16:9 3.2K",3200,1800,60,2867200],["16:9 4K UHD → UHD",3840,2160,60,4128768],["4:3 2.8K",2880,2160,50,3096576]]},{"n":"ProRes 422","t":"B","m":[["16:9 HD → HD",1920,1080,200,688248],["S16 HD → HD",1920,1080,200,688248],["16:9 HD Ana. → HD",1920,1080,120,688248],["16:9 2K → 2K",2048,1152,200,783073],["2.39:1 2K Ana. → 2K",2048,858,120,583226],["16:9 3.2K",3200,1800,60,1911800],["16:9 4K UHD → UHD",3840,2160,60,2752992],["4:3 2.8K",2880,2160,50,2064744]]},{"n":"ProRes 422 LT","t":"B","m":[["16:9 HD → HD",1920,1080,200,479232],["S16 HD → HD",1920,1080,200,479232],["16:9 HD Ana. → HD",1920,1080,120,479232],["16:9 2K → 2K",2048,1152,200,545260],["2.39:1 2K Ana. → 2K",2048,858,120,406105],["16:9 3.2K",3200,1800,60,1331200],["16:9 4K UHD → UHD",3840,2160,60,1916928],["4:3 2.8K",2880,2160,50,1437696]]}],"amira":[{"n":"ARRIRAW","t":"B","m":[["16:9 2.8K",2880,1620,48,6999351]]},{"n":"ProRes 4444 XQ","t":"B","m":[["16:9 HD → HD",1920,1080,120,2322432],["S16 HD → HD",1920,1080,120,2322432],["16:9 2K → 2K",2048,1152,120,2642412],["16:9 3.2K",3200,1800,30,6451200],["16:9 4K UHD → UHD",3840,2160,30,9289728]]},{"n":"ProRes 4444","t":"B","m":[["16:9 HD → HD",1920,1080,200,1548288],["S16 HD → HD",1920,1080,200,1548288],["16:9 2K → 2K",2048,1152,200,1761608],["16:9 3.2K",3200,1800,60,4300800],["16:9 4K UHD → UHD",3840,2160,60,6193152]]},{"n":"ProRes 422 HQ","t":"B","m":[["16:9 HD → HD",1920,1080,200,1032192],["S16 HD → HD",1920,1080,200,1032192],["16:9 2K → 2K",2048,1152,200,1174405],["16:9 3.2K",3200,1800,60,2867200],["16:9 4K UHD → UHD",3840,2160,60,4128768]]},{"n":"ProRes 422","t":"B","m":[["16:9 HD → HD",1920,1080,200,688248],["S16 HD → HD",1920,1080,200,688248],["16:9 2K → 2K",2048,1152,200,783073],["16:9 3.2K",3200,1800,60,1911800],["16:9 4K UHD → UHD",3840,2160,60,2752992]]},{"n":"ProRes 422 LT","t":"B","m":[["16:9 HD → HD",1920,1080,200,479232],["S16 HD → HD",1920,1080,200,479232],["16:9 2K → 2K",2048,1152,200,545260],["16:9 3.2K",3200,1800,60,1331200],["16:9 4K UHD → UHD",3840,2160,60,1916928]]}],"alexaClassic":[{"n":"ProRes 4444 XQ","t":"B","m":[["16:9 → HD",1920,1080,60,2327557],["16:9 → 2K",2048,1152,60,2659333],["4:3 → 2K",2048,1536,48,3544069]]},{"n":"ProRes 4444","t":"B","m":[["16:9 → HD",1920,1080,60,1553413],["16:9 → 2K",2048,1152,60,1774597],["4:3 → 2K",2048,1536,48,2364421]]},{"n":"ProRes 422 HQ","t":"B","m":[["16:9 → HD",1920,1080,120,1037317],["16:9 → 2K",2048,1152,60,1184773],["4:3 → 2K",2048,1536,48,1577989]]},{"n":"ProRes 422","t":"B","m":[["16:9 → HD",1920,1080,120,693253],["16:9 → 2K",2048,1152,60,791557],["4:3 → 2K",2048,1536,48,1053701]]}]};
+const PR = { "ProRes 4444 XQ": [8.045, 6.4], "ProRes 4444": [5.31, 4.268], "ProRes 422 HQ": [3.54, 2.844], "ProRes 422": [2.365, 1.895], "ProRes 422 LT": [1.641, 1.319], "ProRes 422 Proxy": [0.724, 0.583] };
+const pr = (names, modes) => names.map(n => ({ n, t: "pr", v: PR[n], m: modes }));
+const XOCN = { "X-OCN XT": 4.6, "X-OCN ST": 3.16, "X-OCN LT": 1.83 };
+const xocn = (names, modes) => names.map(n => ({ n, t: "bpp", v: XOCN[n], m: modes }));
+const brawOf = (ratios, modes) => ratios.map(r => typeof r === "number" ? { n: `Blackmagic RAW ${r}:1`, t: "braw", v: [r, r], m: modes } : { n: `Blackmagic RAW ${r[0]}`, t: "braw", v: r[1], m: modes });
+const BRAW_Q = [["Q0", [4, 2]], ["Q1", [6, 2.5]], ["Q3", [9, 3.5]], ["Q5", [15, 6]]];
+const UHD = ["UHD", 3840, 2160], DCI = ["4K DCI", 4096, 2160], HD = ["HD", 1920, 1080];
+const m = (mode, fps, v) => v === undefined ? [mode[0], mode[1], mode[2], fps] : [mode[0], mode[1], mode[2], fps, v];
+/* Sony */
+const VENICE6K = [["6K 3:2", 6048, 4032, 30], ["6K 2.39:1", 6048, 2534, 90], ["6K 17:9", 6054, 3192, 72], ["5.7K 16:9", 5674, 3192, 72], ["4K 6:5", 4096, 3432, 75], ["4K 4:3", 4096, 3024, 75], ["4K 17:9", 4096, 2160, 110], ["3.8K 16:9", 3840, 2160, 110], ["6K 1.85:1", 6054, 3272, 60], ["4K 2.39:1", 4096, 1716, 110]];
+const VENICE8K = [["FF 8.6K 3:2", 8640, 5760, 30], ["FF 8.6K 17:9", 8640, 4556, 48], ["FF 8.2K 17:9", 8192, 4320, 60], ["FF 8.2K 2.39:1", 8192, 3432, 72], ["FF 8.1K 16:9", 8100, 4556, 48], ["FF 7.6K 16:9", 7680, 4320, 60], ["S35 5.8K 6:5", 5792, 4854, 48], ["S35 5.8K 4:3", 5792, 4276, 60], ["S35 5.8K 17:9", 5792, 3056, 90], ["S35 5.5K 2.39:1", 5480, 2296, 120], ["S35 5.4K 16:9", 5434, 3056, 90]];
+const BURANO = [["FF 8.6K 16:9", 8632, 4856, 30], ["FF 8.6K 17:9", 8632, 4552, 30], ["FFc 6K 16:9", 6052, 3404, 60], ["FFc 6K 17:9", 6052, 3192, 60], ["FF 5.8K 6:5", 5828, 4856, 30], ["FFc 3.8K 16:9", 3840, 2160, 120], ["S35 5.8K 16:9", 5760, 3240, 60], ["S35 5.8K 17:9", 5760, 3036, 60], ["S35 4.3K 4:3", 4256, 3192, 60], ["S35c 4K 17:9", 4096, 2160, 120], ["S35c 3.8K 16:9", 3840, 2160, 120], ["S35 1.9K 16:9", 1920, 1080, 240]];
+const XAVC_I = (fps4k, fpsHd) => [{ n: "XAVC-I 4K", t: "M24", m: [m(DCI, fps4k, 297), m(UHD, fps4k, 297)] }, { n: "XAVC-I HD", t: "M24", m: [m(HD, fpsHd, 123)] }];
+const XAVC_L = [{ n: "XAVC-L 4K", t: "Mfix", m: [m(UHD, 60, [[30, 128], [60, 186]])] }, { n: "XAVC-L HD", t: "Mfix", m: [m(HD, 60, [[60, 71]])] }];
+const XAVC_S = (si, dci = si) => [...(si ? [{ n: "XAVC S-I 4K", t: "M24", m: [m(UHD, 60, 240), ...(dci ? [m(DCI, 60, 240)] : [])] }, { n: "XAVC S-I HD", t: "M24", m: [m(HD, 60, 89)] }] : []),
+  ...(si ? [{ n: "XAVC HS 4K", t: "Mfix", m: [m(UHD, 120, [[30, 100], [60, 200], [120, 280]])] }] : []),
+  { n: si ? "XAVC S 4K (4:2:2 10-bit)" : "XAVC S 4K", t: "Mfix", m: [m(UHD, si ? 120 : 30, si ? [[24, 100], [30, 140], [60, 200], [120, 280]] : [[30, 100]])] },
+  { n: "XAVC S HD", t: "Mfix", m: [m(HD, si ? 120 : 60, [[60, 50], [120, 100]])] }];
+/* Sony FX9, by Sony's operating manual and brochure: the 6K full-frame sensor's imager scan modes and what each records.
+   FF 6K: DCI 4K, UHD, HD up to 30p · FFc 5K (full-frame crop) and S35 4K: up to 60p · FF 2K: HD up to 180p ·
+   S35 2K: HD up to 120p · S16 2K (firmware 3): HD up to 180p. Rates: the effective ones behind Sony's recording-time table (QD-G128A) */
+const FX9M = (sn, out, w, h, fps) => [`${sn} → ${out}`, w, h, fps];
+const FX9_4KMODES = [["FF 6K", 30], ["FFc 5K", 60], ["S35 4K", 60]];
+const FX9_4K = FX9_4KMODES.flatMap(([sn, f]) => [FX9M(sn, "DCI 4K", 4096, 2160, f), FX9M(sn, "UHD", 3840, 2160, f)]);
+const FX9_UHD = FX9_4KMODES.map(([sn, f]) => FX9M(sn, "UHD", 3840, 2160, f));
+const FX9_HD = (hs, cap) => [...FX9_4KMODES.map(([sn, f]) => FX9M(sn, "HD", 1920, 1080, Math.min(f, cap))),
+  ...(hs ? [FX9M("FF 2K", "HD", 1920, 1080, Math.min(hs.ff, cap)), FX9M("S35 2K", "HD", 1920, 1080, Math.min(hs.s35, cap)), FX9M("S16 2K", "HD", 1920, 1080, Math.min(hs.s16, cap))] : [])];
+const withV = (modes, v) => modes.map(x => [...x, v]);
+const FX9 = [{ n: "XAVC-I 4K", t: "M24", m: withV(FX9_4K, 297) },
+  { n: "XAVC-I HD", t: "Mfix", m: withV(FX9_HD({ ff: 180, s35: 120, s16: 180 }, 180), [[24, 123], [30, 152], [60, 280], [100, 467], [120, 560], [150, 700], [180, 840]]) },
+  { n: "XAVC-L 4K", t: "Mfix", m: withV(FX9_UHD, [[30, 128], [60, 186]]) },
+  { n: "XAVC-L HD 50", t: "Mfix", m: withV(FX9_HD({ ff: 120, s35: 120, s16: 120 }, 120), [[60, 71], [120, 142]]) },
+  { n: "XAVC-L HD 35", t: "Mfix", m: withV(FX9_HD({ ff: 120, s35: 120, s16: 120 }, 120), [[60, 52], [120, 104]]) },
+  { n: "XAVC-L HD 25", t: "Mfix", m: withV(FX9_HD(null, 30), [[30, 39]]) },
+  { n: "MPEG HD422", t: "Mfix", m: withV(FX9_HD(null, 30), [[30, 73]]) }];
+/* RED */
+const KOMODO = [["6K 17:9", 6144, 3240, 40], ["6K 2.4:1", 6144, 2592, 50], ["6K 2:1", 6144, 3072, 40], ["6K 16:9", 5760, 3240, 40], ["5K 17:9", 5120, 2700, 48], ["4K 17:9", 4096, 2160, 60], ["4K 16:9", 3840, 2160, 60], ["2K 17:9", 2048, 1080, 120]];
+const HELIUM = [["8K FF", 8192, 4320, 60], ["8K 2.4:1", 8192, 3456, 75], ["8K 16:9", 7680, 4320, 60], ["8K 6:5", 5184, 4320, 60], ["7K FF", 7168, 3780, 60], ["6K FF", 6144, 3240, 75], ["6K 2.4:1", 6144, 2592, 100], ["6K 16:9", 5760, 3240, 75], ["5K FF", 5120, 2700, 96], ["4K FF", 4096, 2160, 120], ["4K 16:9", 3840, 2160, 120]];
+const DRAGON = [["6K FF", 6144, 3160, 75], ["6K 2.4:1", 6144, 2560, 100], ["6K 16:9", 5618, 3160, 75], ["6K 6:5", 3792, 3160, 75], ["5K FF", 5120, 2700, 96], ["5K 2.4:1", 5120, 2134, 120], ["4K FF", 4096, 2160, 120], ["4K 16:9", 3840, 2160, 120]];
+const redQ = (qs, modes) => qs.map(([n, q]) => ({ n: "REDCODE " + n, t: "red", v: q, m: modes }));
+/* Canon (Mbps at 25p) */
+const crm = (rows) => ["LT", "ST", "HQ"].map((q, i) => ({ n: "Cinema RAW Light " + q, t: "M25", m: rows.filter(r => r[4][i]).map(r => [r[0], r[1], r[2], i === 2 && r[5] ? r[5] : r[3], r[4][i]]) })).filter(c => c.m.length);
+const xfavc = (intra4k, intraHd, lgop4k, hevc) => [{ n: "XF-AVC Intra 4K", t: "M25", m: [m(DCI, 60, intra4k), m(UHD, 60, intra4k)] }, ...(intraHd ? [{ n: "XF-AVC Intra HD", t: "M25", m: [m(HD, 120, intraHd)] }] : []),
+  ...(lgop4k ? [{ n: "XF-AVC Long GOP 4K", t: "Mfix", m: [m(DCI, 60, lgop4k), m(UHD, 60, lgop4k)] }] : []), ...(hevc ? [{ n: "XF-HEVC S 4K", t: "Mfix", m: [m(DCI, 60, hevc), m(UHD, 60, hevc)] }] : [])];
+/* Blackmagic */
+const PYX6K = [["Open Gate 3:2", 6048, 4032, 36], ["Anamorphic 6:5", 4832, 4032, 36], ["6K 16:9", 6048, 3408, 46], ["6K DCI 17:9", 6048, 3200, 48], ["6K 2.4:1", 6048, 2520, 60], ["Super 35 4:3", 4096, 3072, 50], ["4K 16:9", 4096, 2304, 60], ["4K DCI 17:9", 4096, 2160, 60], ["Super 16 16:9", 2112, 1184, 100], ["1080 HD 16:9", 1920, 1080, 120]];
+const URSA12K = [["12K DCI", 12288, 6480, 60], ["12K 16:9", 11520, 6480, 60], ["12K 2.4:1", 12288, 5112, 75], ["12K anamorphic", 7680, 6408, 60], ["8K DCI", 8192, 4320, 110], ["8K 16:9", 7680, 4320, 110], ["8K 2.4:1", 8192, 3408, 140], ["8K anamorphic", 5120, 4272, 110], ["6K Super16", 6144, 3240, 120], ["4K Super16", 4096, 2160, 220], ["4K DCI", 4096, 2160, 110], ["4K 16:9", 3840, 2160, 110], ["4K 2.4:1", 4096, 1704, 140], ["4K anamorphic", 2560, 2136, 110]];
+const PYX12K = [["12K 3:2 Open Gate", 12288, 8040, 40], ["12K 16:9", 12288, 6912, 50], ["12K 17:9", 12288, 6480, 50], ["12K 2.4:1", 12288, 5112, 50], ["12K 6:5", 9648, 8040, 40], ["9K 3:2", 9408, 6264, 40], ["9K 16:9", 8688, 4896, 50], ["9K 17:9", 9312, 4896, 50], ["9K 2.4:1", 9312, 3864, 50], ["9K 6:5", 7680, 6408, 40], ["8K 3:2 Open Gate", 8192, 5360, 100], ["8K 16:9", 8192, 4608, 100], ["8K 17:9", 8192, 4320, 100], ["8K 2.4:1", 8192, 3408, 100], ["8K 6:5", 6432, 5360, 100], ["4K 3:2 Open Gate", 4096, 2680, 100], ["4K 16:9", 4096, 2304, 100], ["4K 17:9", 4096, 2160, 100], ["4K 2.4:1", 4096, 1704, 100], ["4K 6:5", 3216, 2680, 100]];
+const URSA46 = [["4.6K", 4608, 2592, 120], ["4.6K 2.4:1", 4608, 1920, 150], ["4K DCI", 4096, 2160, 150], ["UHD", 3840, 2160, 150], ["HD", 1920, 1080, 300]];
+const POCKET4K = [["4K DCI", 4096, 2160, 60], ["4K 2.4:1", 4096, 1720, 75], ["UHD", 3840, 2160, 60], ["2.8K anamorphic", 2880, 2160, 80], ["2.6K 16:9", 2688, 1512, 120], ["HD", 1920, 1080, 120]];
+const POCKET6K = [["6K", 6144, 3456, 50], ["6K 2.4:1", 6144, 2560, 60], ["5.7K 17:9", 5744, 3024, 60], ["4K DCI", 4096, 2160, 60], ["3.7K 6:5 anamorphic", 3728, 3104, 60], ["2.8K 17:9", 2880, 1512, 120], ["HD", 1920, 1080, 120]];
+/* DJI Ronin 4D 6K: ProRes RAW at the middle of DJI's range */
+const R4D = [["6K", 6008, 3168, 60], ["C4K", 4096, 2160, 120], ["2K", 2048, 1080, 120]];
+/* Fujifilm (the makers' spec pages). ProRes at Fujifilm's own rates: the HD rate per pixel at every size (GFX100 II's table:
+   8K 16:9 29.97p HQ 3520 Mbps). H.265: the bit rates the camera offers; it shows only those its mode allows */
+const FUJI_PR = names => names.map(n => ({ n, t: "bpp", v: PR[n][0] }));
+const fixM = mbps => [[999, mbps]];
+const fujiH = (modes, list) => list.map(([n, mbps]) => ({ n, t: "Mfix", m: modes.map(x => [...x, fixM(mbps)]) }));
+const ETERNA = [["8K 17:9", 8192, 4320, 24], ["8K 16:9", 7680, 4320, 30], ["8K 2.76:1", 8192, 2968, 24], ["6.3K 16:9", 6382, 3590, 30], ["5.8K 2.39:1", 5824, 2436, 30], ["5.4K 17:9", 5440, 2868, 30],
+  ["4.8K 3:2", 4776, 3184, 24], ["4.8K 16:9", 4776, 2688, 30], ["4.6K 1.38:1", 4664, 3380, 24], ["4K 1.195:1", 4040, 3380, 24], ["4K DCI 17:9", 4096, 2160, 60], ["4K UHD 16:9", 3840, 2160, 60], ["4K 4:3", 3840, 2880, 48],
+  ["2K 17:9", 2048, 1080, 60], ["HD 16:9", 1920, 1080, 60]];
+const GFX100II = [["8K 16:9", 7680, 4320, 30], ["8K DCI 17:9", 8192, 4320, 24], ["8K 2.76:1 anamorphic", 8192, 2968, 24], ["5.8K 2.35:1", 5824, 2476, 30], ["5.4K 17:9", 5440, 2868, 30], ["4.8K 3:2", 4776, 3184, 24],
+  ["4.8K 16:9", 4776, 2688, 30], ["4.6K 1.38:1 anamorphic", 4664, 3380, 24], ["4K DCI 17:9", 4096, 2160, 60], ["4K UHD 16:9", 3840, 2160, 60], ["2K 17:9", 2048, 1080, 120], ["HD 16:9", 1920, 1080, 120]];
+const FUJI_H265 = cs => [["H.265 All-Intra 720 Mbps", 720], ["H.265 All-Intra 360 Mbps", 360], ["H.265 Long GOP 720 Mbps", 720], ["H.265 Long GOP 360 Mbps", 360], ["H.265 Long GOP 200 Mbps", 200], ["H.265 Long GOP 100 Mbps", 100], ["H.265 Long GOP 50 Mbps", 50]]
+  .map(([n, v]) => [`${n} (${cs(n)})`, v]);
+/* Panasonic. Each mode names its sensor area and the file it makes ("Super 35 → 4K DCI") */
+const LX = (sn, out, w, h, fps) => [`${sn} → ${out}`, w, h, fps];
+const at = (sn, list) => list.map(([out, w, h, fps]) => LX(sn, out, w, h, fps));
+const K4 = sn => at(sn, [["4K DCI", 4096, 2160, 60], ["UHD", 3840, 2160, 60]]), K2 = (sn, f = 60) => at(sn, [["2K", 2048, 1080, f], ["HD", 1920, 1080, f]]);
+const cap = (modes, f) => modes.map(x => [x[0], x[1], x[2], Math.min(x[3], f)]);
+// VariCam: AVC-Intra 4K at Panasonic's recording-time table (256 GB expressP2: 4K422 90 min at 23.98, 73 min at 30; 4K-LT 64 min at 60; AVC-Intra422 130 min at 60)
+const varicam = lt => [{ n: "AVC-Intra 4K422", t: "B", m: withV(K4("Super 35"), 1845000) }, { n: "AVC-Intra 4K-LT", t: "B", m: withV(K4("Super 35"), 1044000) }, { n: "AVC-Intra422 (2K / HD)", t: "B", m: withV(K2("Super 35"), 514000) },
+  ...pr(["ProRes 4444", "ProRes 422 HQ"], at("Super 35", [["HD", 1920, 1080, 60]])), ...(lt ? [{ n: "AVC-LongG50", t: "Mfix", m: withV(at("Super 35", [["HD", 1920, 1080, 60]]), fixM(50)) }, { n: "AVC-LongG25", t: "Mfix", m: withV(at("Super 35", [["HD", 1920, 1080, 60]]), fixM(25)) }] : [])];
+// EVA1 (Panasonic's EVA1 recording formats paper, ALL-I by the 2018 firmware): the 5.7K Super 35 sensor, scaled
+const EVA1 = [{ n: "ALL-I 4K 400 Mbps (4:2:2 10-bit)", t: "Mfix", m: withV(cap(K4("Super 35 5.7K"), 30), fixM(400)) }, { n: "LongGOP 4K 150 Mbps (4:2:2 10-bit)", t: "Mfix", m: withV(cap(K4("Super 35 5.7K"), 30), fixM(150)) },
+  { n: "LongGOP 4K (4:2:0 8-bit)", t: "Mfix", m: withV(K4("Super 35 5.7K"), [[30, 100], [60, 150]]) },
+  { n: "ALL-I 2K / HD (4:2:2 10-bit)", t: "Mfix", m: withV(K2("Super 35 5.7K"), [[30, 100], [60, 200]]) }, { n: "LongGOP 2K / HD (4:2:2 10-bit)", t: "Mfix", m: withV(K2("Super 35 5.7K"), [[30, 50], [60, 100]]) }];
+// LUMIX (Panasonic's spec sheets)
+const S1H_4K = (f, ff = true) => [...(ff ? [LX("Full frame", "C4K", 4096, 2160, Math.min(f, 30)), LX("Full frame", "UHD", 3840, 2160, Math.min(f, 30))] : []), LX("Super 35", "C4K", 4096, 2160, f), LX("Super 35", "UHD", 3840, 2160, f), LX("Super 35 anamorphic 4:3", "4K-A", 3328, 2496, Math.min(f, 50))];
+const S1H = [{ n: "H.265 6K 200 Mbps (4:2:0 10-bit)", t: "Mfix", m: [[...LX("Full frame 3:2", "6K", 5952, 3968, 24), fixM(200)]] },
+  { n: "H.265 5.9K / 5.4K 200 Mbps (4:2:0 10-bit)", t: "Mfix", m: [[...LX("Full frame 16:9", "5.9K", 5888, 3312, 30), fixM(200)], [...LX("Full frame 3:2", "5.4K", 5376, 3584, 30), fixM(200)]] },
+  { n: "H.264 ALL-I 4K 400 Mbps (4:2:2 10-bit)", t: "Mfix", m: withV(S1H_4K(30), fixM(400)) },
+  { n: "H.264 LongGOP 4K 150 Mbps (4:2:2 10-bit)", t: "Mfix", m: withV(S1H_4K(30), fixM(150)) },
+  { n: "H.265 4K 200 Mbps (4:2:0 10-bit)", t: "Mfix", m: withV(S1H_4K(60, false), fixM(200)) },
+  { n: "H.264 LongGOP 4K (4:2:0 8-bit)", t: "Mfix", m: withV(S1H_4K(60).slice(0, 4), [[30, 100], [60, 150]]) },
+  { n: "H.264 ALL-I HD 200 Mbps (4:2:2 10-bit)", t: "Mfix", m: withV(at("Full frame", [["HD", 1920, 1080, 60]]), fixM(200)) }, { n: "H.264 LongGOP HD 100 Mbps", t: "Mfix", m: withV(at("Full frame", [["HD", 1920, 1080, 60]]), fixM(100)) },
+  { n: "H.265 HD high speed 150 Mbps (4:2:0 10-bit)", t: "Mfix", m: withV(at("Super 35", [["HD", 1920, 1080, 120]]), fixM(150)) }];
+const MFT4K = (f, fd = f) => [LX("Four Thirds", "C4K", 4096, 2160, fd), LX("Four Thirds", "UHD", 3840, 2160, f), LX("Four Thirds anamorphic 4:3", "4K-A", 3328, 2496, f)];
+const GH5S = [{ n: "ALL-I 4K 400 Mbps (4:2:2 10-bit)", t: "Mfix", m: withV(MFT4K(30, 24), fixM(400)) },
+  { n: "LongGOP 4K 150 Mbps (4:2:2 10-bit)", t: "Mfix", m: withV(MFT4K(30), fixM(150)) },
+  { n: "LongGOP 4K (4:2:0 8-bit)", t: "Mfix", m: withV(MFT4K(60), [[30, 100], [60, 150]]) },
+  { n: "ALL-I HD 200 Mbps (4:2:2 10-bit)", t: "Mfix", m: withV(at("Four Thirds", [["HD", 1920, 1080, 60]]), fixM(200)) }, { n: "LongGOP HD 100 Mbps (4:2:2 10-bit)", t: "Mfix", m: withV(at("Four Thirds", [["HD", 1920, 1080, 60]]), fixM(100)) }];
+const BGH1 = [...GH5S.slice(0, 2), { n: "H.265 4K 200 Mbps (4:2:0 10-bit)", t: "Mfix", m: withV(MFT4K(60), fixM(200)) }, ...GH5S.slice(2)];
+/* Sony, older (Sony's brochures): F55 / F5 XAVC as the FX9's (class 300 4K, class 100 HD), MPEG HD422, the F55's SR codec; F3 and FS700 their HD files */
+const S35 = "Super 35", F5X = [{ n: "XAVC-I 4K", t: "M24", m: withV(K4(S35), 297) }, { n: "XAVC-I HD", t: "M24", m: withV(at(S35, [["HD", 1920, 1080, 180]]), 123) }, { n: "MPEG HD422 50 Mbps", t: "Mfix", m: withV(at(S35, [["HD", 1920, 1080, 30]]), fixM(50)) }];
+const F55 = [...F5X, { n: "SR-Lite 220 Mbps (4:2:2 10-bit)", t: "M24", m: withV(at(S35, [["HD", 1920, 1080, 30]]), 176) }, { n: "SR-SQ 440 Mbps (4:4:4 10-bit)", t: "M24", m: withV(at(S35, [["HD", 1920, 1080, 30]]), 352) }];
+const F5 = F5X;
+const F3 = [{ n: "XDCAM EX HQ 35 Mbps", t: "Mfix", m: withV(at(S35, [["HD", 1920, 1080, 30], ["720p", 1280, 720, 60]]), fixM(35)) }, { n: "XDCAM EX SP 25 Mbps", t: "Mfix", m: withV(at(S35, [["HD", 1920, 1080, 30]]), fixM(25)) }];
+const FS700 = [{ n: "AVCHD PS 28 Mbps", t: "Mfix", m: withV(at(S35, [["HD", 1920, 1080, 60]]), fixM(28)) }, { n: "AVCHD FX 24 Mbps", t: "Mfix", m: withV(at(S35, [["HD", 1920, 1080, 30]]), fixM(24)) }, { n: "AVCHD FH 17 Mbps", t: "Mfix", m: withV(at(S35, [["HD", 1920, 1080, 30]]), fixM(17)) }];
+/* Blackmagic Micro Cinema Camera: HD to SD; ProRes, and CinemaDNG RAW 3:1 (12-bit over 3: calculated) */
+const MICRO = [{ n: "CinemaDNG RAW 3:1", t: "bpp", v: 4, m: at("Super 16", [["HD", 1920, 1080, 30]]) }, ...pr(["ProRes 422 HQ", "ProRes 422", "ProRes 422 LT", "ProRes 422 Proxy"], at("Super 16", [["HD", 1920, 1080, 60]]))];
+const REC = {
+  ...REC_ARRI,
+  venice: [...xocn(["X-OCN XT", "X-OCN ST", "X-OCN LT"], VENICE6K), ...pr(["ProRes 4444", "ProRes 422 HQ", "ProRes 422"], [HD]), { n: "XAVC-I Class 480 4K", t: "M24", m: [m(DCI, 60, 476), m(UHD, 60, 476)] }, ...XAVC_I(60, 120).slice(0, 1)],
+  venice2: [...xocn(["X-OCN XT", "X-OCN ST", "X-OCN LT"], VENICE8K), ...pr(["ProRes 4444", "ProRes 422 HQ"], [DCI, UHD, HD]), { n: "XAVC-I Class 480 4K", t: "M24", m: [m(DCI, 60, 476), m(UHD, 60, 476)] }, ...XAVC_I(60, 120).slice(0, 1)],
+  burano: [...xocn(["X-OCN ST", "X-OCN LT"], BURANO), ...XAVC_I(120, 240), ...XAVC_L],
+  fx9: FX9, fx6: [...XAVC_I(120, 240), ...XAVC_L], fs7: [...XAVC_I(60, 180), ...XAVC_L],
+  fs5: [{ n: "XAVC-L 4K", t: "Mfix", m: [m(UHD, 30, [[30, 100]])] }, { n: "XAVC-L HD", t: "Mfix", m: [m(HD, 60, [[60, 50]])] }],
+  sonySI: XAVC_S(true), sonySI4K: XAVC_S(true, false), sonyS: XAVC_S(false),
+  komodo: redQ([["HQ", 2], ["MQ", 5], ["LQ", 8]], KOMODO),
+  helium: redQ([["3:1", 3], ["5:1", 5], ["8:1", 8], ["12:1", 12]], HELIUM),
+  dragon: redQ([["3:1", 3], ["5:1", 5], ["8:1", 8], ["12:1", 12]], DRAGON),
+  c400: [...crm([["FF 6K", 6000, 3164, 60, [576, 886, 1800], 30], ["S35 4.3K", 4368, 2304, 60, [306, 470, 954]], ["S16 2K", 2184, 1152, 120, [77, 118, 240]]]), ...xfavc(500, 125, [[30, 150], [60, 250]], [[30, 135], [60, 225]])],
+  c500: [...crm([["FF 5.9K", 5952, 3140, 60, [556, 871, 1770], 30], ["4:3 4.2K", 4192, 3140, 60, [400, 615, 1250], 30], ["6:5 3.8K", 3768, 3140, 60, [360, 553, 1350], 30], ["S35 4K", 4096, 2160, 60, [269, 414, 841]], ["S16 2K", 2048, 1080, 120, [69, 105, 213]]]), ...xfavc(410, 160, [[30, 160], [60, 260]])],
+  c80: [...crm([["FF 6K", 6000, 3164, 30, [576, 0, 0]], ["S35 4.3K", 4368, 2304, 60, [306, 470, 0]]]), ...xfavc(500, 125, [[30, 150], [60, 250]], [[30, 135], [60, 225]])],
+  c70: [...crm([["4K DCI", 4096, 2160, 60, [269, 414, 841]]]), ...xfavc(410, 160, [[30, 160], [60, 260]], [[30, 135], [60, 225]])],
+  c300ii: [{ n: "XF-AVC Intra 4K", t: "M25", m: [m(DCI, 30, 410), m(UHD, 30, 410)] }, { n: "XF-AVC Intra HD", t: "M25", m: [m(HD, 60, 160)] }, { n: "XF-AVC Long GOP HD", t: "Mfix", m: [m(HD, 60, [[60, 50]])] }],
+  c300: [{ n: "MPEG-2 HD 50 Mbps", t: "Mfix", m: [m(HD, 30, [[30, 50]])] }],
+  pyxis6k: brawOf([3, 5, 8, 12, ...BRAW_Q], PYX6K),
+  pyxis12k: brawOf([5, 8, 12, 18, ...BRAW_Q], PYX12K), ursa12k: brawOf([5, 8, 12, 18, ...BRAW_Q], URSA12K),
+  ursa46: [...brawOf([3, 5, 8, 12, ...BRAW_Q], URSA46), ...pr(["ProRes 4444 XQ", "ProRes 4444", "ProRes 422 HQ", "ProRes 422"], [m(DCI, 60), m(UHD, 60), m(HD, 120)])],
+  pocket4k: [...brawOf([3, 5, 8, 12, ...BRAW_Q], POCKET4K), ...pr(["ProRes 422 HQ", "ProRes 422", "ProRes 422 LT"], [m(DCI, 60), m(UHD, 60), m(HD, 120)])],
+  pocket6k: [...brawOf([3, 5, 8, 12, ...BRAW_Q], POCKET6K), ...pr(["ProRes 422 HQ", "ProRes 422", "ProRes 422 LT"], [m(DCI, 60), m(UHD, 60), m(HD, 120)])],
+  eterna: [...FUJI_PR(["ProRes 422 HQ", "ProRes 422", "ProRes 422 LT"]).map(x => ({ ...x, m: ETERNA })), ...fujiH(ETERNA, FUJI_H265(() => "4:2:2 10-bit"))],
+  gfx100ii: [...FUJI_PR(["ProRes 422 HQ", "ProRes 422", "ProRes 422 LT"]).map(x => ({ ...x, m: GFX100II })), ...fujiH(GFX100II, FUJI_H265(n => /Intra/.test(n) ? "4:2:0 10-bit" : "4:2:2 10-bit"))],
+  varicam35: varicam(false), varicamlt: varicam(true), eva1: EVA1, s1h: S1H, gh5s: GH5S, bgh1: BGH1,
+  f55: F55, f5: F5, f3: F3, fs700: FS700, microcinema: MICRO,
+  ronin4d: [{ n: "ProRes RAW HQ", t: "bpp", v: 4.0, m: R4D }, { n: "ProRes RAW", t: "bpp", v: 2.5, m: R4D }, ...pr(["ProRes 422 HQ", "ProRes 422", "ProRes 422 LT"], R4D)]
+};
+/* sizes the maker gives only as a ratio (calculated here from its full format), or doesn't publish */
+const REC_NOTE = { komodo: { "6K 2:1": "calculated", "6K 16:9": "calculated", "4K 16:9": "calculated" },
+  helium: { "8K 16:9": "calculated", "8K 6:5": "calculated", "6K 16:9": "calculated", "4K 16:9": "calculated" },
+  dragon: { "6K 2.4:1": "calculated", "6K 16:9": "calculated", "6K 6:5": "calculated", "5K 2.4:1": "calculated", "4K 16:9": "calculated" },
+  ronin4d: { "6K": "size not published" },
+  microcinema: { "Super 16 → HD": "RAW: calculated" } };
+/* which recording profile a camera from the catalog uses, by its name */
+const REC_OF = [[/alexa 35 (xtreme|extreme)/i, "alexa35xtreme"], [/alexa 35/i, "alexa35"], [/alexa mini lf/i, "miniLF"], [/alexa mini/i, "mini"], [/amira/i, "amira"], [/alexa (plus|ev|classic|xt\b)/i, "alexaClassic"],
+  [/venice 2/i, "venice2"], [/venice/i, "venice"], [/burano/i, "burano"], [/fx9/i, "fx9"], [/fx6|\bfr7\b/i, "fx6"], [/fs700/i, "fs700"], [/fs7(?!\d)/i, "fs7"], [/fs5/i, "fs5"],
+  [/pmw-f55/i, "f55"], [/pmw-f5\b/i, "f5"], [/pmw-f3\b/i, "f3"],
+  [/gfx eterna/i, "eterna"], [/gfx ?100 ?ii/i, "gfx100ii"], [/varicam lt/i, "varicamlt"], [/varicam 35/i, "varicam35"], [/\beva1\b/i, "eva1"],
+  [/\bb?s1h\b/i, "s1h"], [/\bbgh1\b/i, "bgh1"], [/gh5s/i, "gh5s"], [/micro cinema camera/i, "microcinema"],
+  [/a7 iv|a7iv/i, "sonySI4K"], [/fx3|fx30|fx2\b|a7s (mark )?iii|a7s3/i, "sonySI"], [/a7s (mark )?ii\b|alpha a7s$|a7 (mark )?iii|alpha a7 mark iii/i, "sonyS"],
+  [/komodo/i, "komodo"], [/helium/i, "helium"], [/dragon/i, "dragon"],
+  [/c400/i, "c400"], [/c500 mark ii/i, "c500"], [/c80\b/i, "c80"], [/c70\b/i, "c70"], [/c300 mark ii\b/i, "c300ii"], [/c300\b(?! mark ?(iii|3)\b)/i, "c300"],
+  [/pyxis 6k/i, "pyxis6k"], [/pyxis 12k/i, "pyxis12k"], [/ursa mini pro 12k/i, "ursa12k"], [/ursa mini pro 4\.6k/i, "ursa46"], [/pocket cinema camera 4k/i, "pocket4k"], [/pocket cinema camera 6k/i, "pocket6k"],
+  [/ronin 4d/i, "ronin4d"]];
+const recProfile = name => { const hit = REC_OF.find(([re]) => re.test(name || "")); return hit ? REC[hit[1]] || null : null; };
+/* bytes a second for one codec and mode at a frame rate */
+function recRate(c, md, fps) {
+  const px = md[1] * md[2], v = md[4];
+  switch (c.t) {
+    case "B": return v * fps;
+    case "bpp": return px * c.v / 8 * fps;
+    case "pr": return px * (px <= 2.5e6 ? c.v[0] : c.v[1]) / 8 * fps;
+    case "braw": return ((px * 1.5 / c.v[0] + px * 1.5 / c.v[1]) / 2 + 4000) * fps + 288000;
+    case "red": { const raw = px * 14 / 8 * fps, out = /^REDCODE \d/.test(c.n) ? 300e6 : 280e6; return Math.min(raw / c.v, out) * 1.05; }
+    case "M25": return v * 1e6 / 8 * fps / 25;
+    case "M24": return v * 1e6 / 8 * fps / 23.976;
+    case "Mfix": { const band = v.find(b => fps <= b[0]) || v[v.length - 1]; return band[1] * 1e6 / 8; }
+  }
+  return 0;
+}
+/* how many bytes a card holds for footage: Codex drives as ARRI gives them, other cards about 94% of the size on the label */
+function cardBytes(name, gb) {
+  if (/codex compact/i.test(name || "")) return /2\s*TB|1920/i.test(name) ? 1875369984000 : 937687040000;
+  const g = gb || capGB(name) || (/AXS-?A?(\d{3,4})/i.exec(name || "") || [])[1] * 1 || (/(\d{2,4})\s*G\b/i.exec(name || "") || [])[1] * 1 || 0;
+  return g ? g * 1e9 * 0.94 : 0;
+}
+/* what a codec records: colour sampling and bit depth */
+function csOf(codec, cam) {
+  const n = codec || "";
+  if (/^ARRIRAW/.test(n)) return /alexa35/.test(cam) ? "RAW · 13-bit" : "RAW · 12-bit";
+  if (/^ARRICORE/.test(n)) return "RGB · LogC4";
+  if (/X-OCN|REDCODE/.test(n)) return "RAW · 16-bit";
+  if (/RAW/.test(n)) return "RAW · 12-bit";
+  if (/ProRes 4444/.test(n)) return "4:4:4 · 12-bit";
+  if (/ProRes/.test(n)) return "4:2:2 · 10-bit";
+  if (/XAVC-L 4K|XAVC-L HD (35|25)|XAVC S 4K$|XAVC S HD/.test(n)) return "4:2:0 · 8-bit";
+  { const cs = /\((4:[024]:[024]) (\d+)-bit\)/.exec(n); if (cs) return `${cs[1]} · ${cs[2]}-bit`; }   // a codec that says it in its name
+  if (/AVCHD|XDCAM EX|MPEG HD422/.test(n)) return /HD422/.test(n) ? "4:2:2 · 8-bit" : "4:2:0 · 8-bit";
+  if (/H\.26[45]|LongGOP|Long GOP|ALL-I|All-Intra/.test(n) && !/ProRes/.test(n)) return "4:2:0 · 10-bit";
+  if (/MPEG-2|MPEG HD422/.test(n)) return "4:2:2 · 8-bit";
+  return "4:2:2 · 10-bit";
+}
+const REC_FPS = [23.976, 24, 25, 29.97, 30, 48, 50, 59.94, 60, 72, 75, 90, 96, 100, 120, 150, 180, 200, 240];
+const fpsLabel = f => f === 23.976 ? "23.98" : String(f);
+function fmtDur(sec) { const mins = Math.floor(sec / 60); if (mins < 60) return `${mins} min`; const h = Math.floor(mins / 60), r = mins % 60; return r ? `${h} h ${r} min` : `${h} h`; }
+/* the cards that fit a camera, in its rental house: one of each card the camera takes */
+/* a card's kind: the folder it came in from the rental house (Codex Compact Drive, CFast 2.0…), whatever folder or place it has
+   been moved to in the catalog since (Ofir, 23.11: the Alexa 35 found no media) */
+function cardKind(id, x) {
+  const b = BITEM.get(id), at = BLOC.get(id);
+  if (b && at && at.s === "media" && b.group) return b.group;
+  return x && x.s.id === "media" ? grpOf(x.it, x.s) : "";
+}
+function cardChoices(e, houseId) {
+  const types = (e && e.it.camera && e.it.camera.media) || [], out = [];
+  for (const type of types) for (const [id, x] of ITEM) if (x.h.id === houseId && (cardKind(id, x) === type || (x.s.id === "media" && grpOf(x.it, x.s) === type)) && !out.some(o => o.id === id)) out.push({ id, name: x.it.name, type });
+  return out;
+}
+/* every card the house has, by kind: to choose one by hand when none is known to fit the camera */
+function allCards(houseId) {
+  const out = [];
+  for (const [id, x] of ITEM) if (x.h.id === houseId) { const k = cardKind(id, x); if (k && (x.s.id === "media" || BLOC.get(id)?.s === "media")) out.push({ id, name: x.it.name, type: k, any: true }); }
+  return out;
+}
+/* what a camera's cards hold at its recording format: per card and all together */
+function recResult(l, e) {
+  const prof = recProfile(e ? e.it.name : l.name), r = l.rec;
+  const card = r && r.card ? (ITEM.get(r.card)?.it.name || "") : "";
+  const bytes = card ? cardBytes(card, r.gb) : 0;
+  let rate = 0, c = null, md = null;
+  if (r && r.mbps) rate = r.mbps * 1e6 / 8;
+  else if (prof && r) {
+    c = prof.find(x => x.n === r.codec) || null; md = c && (c.m.find(x => x[0] === r.mode) || null);
+    if (md) rate = recRate(c, md, r.fps);
+  }
+  const per = rate && bytes ? bytes / rate : 0;
+  return { prof, c, md, rate, bytes, per, card, cs: c ? csOf(c.n, recKey(e ? e.it.name : "")) : "" };
+}
+function shortName(n) { return n.replace(/\s+(Digital Motion Picture Camera|Cinema Camera|Camera).*$/i, "").slice(0, 40); }
+/* what the defaults just added, for the notice: [{ label, qty, why }] */
+let lastAutoAdds = [];
+function applyDefaults(p) {
+  // the old "a reader for every list" switch became a tick on each camera's package
+  if (app.settings.readers) { const pr = app.settings.pkReaders || (app.settings.pkReaders = {});
+    for (const r of app.settings.rules) { const t = r.kind === "item" && ITEM.get(r.add); if (t && t.s.id === "media") pr[r.when] = true; }
+    app.settings.readers = false; touchSettings(); }
+  // cards added with a camera (a short-lived way of doing it) stay on the list as ordinary lines
+  for (const l of Object.values(p.items)) if (l.cards) { const c = l.cards.id && p.items[l.cards.id]; if (c && c.auto) { c.auto = 0; delete c.autoWhy; } delete l.cards; }
+  const want = new Map();
+  lastAutoAdds = [];
+  /* what you added yourself sets off its packages; what a package brings sets off its own package too (Ofir, 23.11: the Alexa Mini
+     brings a gun mic, and the mic brings its holder). A chain stops where it would come back to an item already in it */
+  const queue = [], subs = [];
+  for (const [id, l] of Object.entries(p.items)) {
+    const e = ITEM.get(id), manual = lineQty(l) - (l.auto || 0);
+    if (e && manual > 0) queue.push({ e, manual, sec: l.section, chain: [id] });
+  }
+  while (queue.length) {
+    const { e, manual, sec, chain } = queue.shift();
+    for (const r of app.settings.rules) if ((r.kind === "item" || sec === "camera") && ruleMatches(r, e)) {
+      if (r.kind === "item" && r.sub) { subs.push({ line: e.it.id, rid: r.id, name: r.text || itName(r.add), qty: manual * r.qty }); continue; }   // grey, under the item
+      const t = resolveTarget(r, e, p.houseId);
+      const w = want.get(t.id) || { qty: 0, why: [], label: t.label, sec };
+      w.qty += manual * r.qty;
+      w.why.push(`${r.qty} per ${shortName(e.it.name)}`);
+      want.set(t.id, w);
+      { const te = ITEM.get(t.id); if (te && !chain.includes(t.id) && chain.length < 5) queue.push({ e: te, manual: manual * r.qty, sec: te.it.section || lineFromCatalog(t.id).section, chain: [...chain, t.id] }); }
+      // one card reader for each kind of card on the list
+      if (r.kind === "media") { const rd = resolveReader(t.type, p.houseId); if (rd && !want.has(rd.id)) want.set(rd.id, { qty: 1, why: [`for the ${t.type} cards`], label: rd.label }); }
+      // a camera whose package asks for it: a reader for each kind of card the package brings
+      if (r.kind === "item" && false) {   // a reader for each kind of card: taken out with its tick (23.11) const te = ITEM.get(t.id);
+        if (te && te.s.id === "media") { const type = grpOf(te.it, te.s);
+          if (type && !(p.readerOff || {})[type]) { const rd = resolveReader(type, p.houseId) || { id: "auto-reader-" + flat(type), label: type + " card reader" }; if (!want.has(rd.id)) want.set(rd.id, { qty: 1, why: [`for the ${type} cards`], label: rd.label }); } } }
+    }
+  }
+  // a matching card reader for each kind of card on the list, once (unless taken off this list)
+  if (app.settings.readers) {
+    const kinds = new Set();
+    for (const id of new Set([...Object.keys(p.items), ...want.keys()])) { const e = ITEM.get(id); if (e && e.s.id === "media" && ((p.items[id] && lineQty(p.items[id]) > 0) || (want.get(id) || {}).qty > 0)) kinds.add(grpOf(e.it, e.s)); }
+    for (const type of kinds) {
+      if (!type || (p.readerOff || {})[type]) continue;
+      const rd = resolveReader(type, p.houseId) || { id: "auto-reader-" + flat(type), label: type + " card reader" };
+      if (!want.has(rd.id)) want.set(rd.id, { qty: 1, why: [`for the ${type} cards`], label: rd.label });
+    }
+  }
+  // a package never brings in what doesn't work with the list: what works comes instead (or nothing), unless you chose to keep both
+  for (const r of app.settings.clashes || []) {
+    if ((p.clashOk || {})[r.id] || !r.a.some(x => p.items[x] && lineQty(p.items[x]) - (p.items[x].auto || 0) > 0 || want.has(x))) continue;
+    for (const id of r.b) {
+      const w = want.get(id); if (!w) continue;
+      want.delete(id);
+      if (r.swap && ITEM.has(r.swap) && !r.a.includes(r.swap)) {
+        const s2 = want.get(r.swap) || { qty: 0, why: [], label: itName(r.swap) };
+        s2.qty += w.qty; s2.why.push(...w.why.map(x => `${x}, instead of ${shortName(itName(id))}`)); want.set(r.swap, s2);
+      }
+    }
+  }
+  const changed = [];
+  for (const [id, l] of Object.entries(p.items)) if (l.auto && !want.has(id)) {
+    l.qty = Math.max(0, l.qty - l.auto); l.auto = 0; delete l.autoWhy; changed.push(id);
+    if (l.qty <= 0) delete p.items[id];
+  }
+  for (const [id, w] of want) {
+    let l = p.items[id];
+    if (!l) {
+      l = ITEM.has(id) ? { ...lineFromCatalog(id), qty: 0 } : { qty: 0, note: "", name: w.label, brand: "", section: id.startsWith("auto-card-") || id.startsWith("auto-reader-") ? "media" : id.startsWith("pkt-") && w.sec ? w.sec : "power", cat: "", sub: "", custom: true, added: Date.now(), children: [] };
+      p.items[id] = l;
+    }
+    const old = l.auto || 0;
+    l.qty = Math.max(0, l.qty - old + w.qty); l.auto = w.qty; l.autoWhy = [...new Set(w.why)].join(", ");
+    if (l.tx !== undefined) { l.sets = l.qty; if (!old) { l.tx = l.qty; l.rx = l.qty; } }
+    if (l.qty <= 0) delete p.items[id];
+    if (old !== w.qty) changed.push(id);
+    if (w.qty > old) lastAutoAdds.push({ label: w.label, qty: w.qty - old, why: w.why[0] || "" });
+  }
+  // a package's subitems: grey lines under the item that brings them, kept in step with it (a quantity of 0: just the words)
+  const sw = new Map(); for (const x of subs) { const k = x.line + "\u0001" + x.rid, o = sw.get(k); if (o) o.qty += x.qty; else sw.set(k, { ...x }); }
+  for (const [id, l] of Object.entries(p.items)) {
+    const mine = [...sw.values()].filter(x => x.line === id), had = (l.children || []).filter(c => c.pkg);
+    if (!mine.length && !had.length) continue;
+    const kids = (l.children || []).filter(c => !c.pkg || mine.some(x => x.rid === c.pkg));
+    for (const x of mine) { const c = kids.find(k => k.pkg === x.rid); if (c) { if (c.qty !== x.qty || c.name !== x.name) { c.qty = x.qty; c.name = x.name; changed.push(id); } } else { kids.push({ name: x.name, qty: x.qty, pkg: x.rid }); changed.push(id); lastAutoAdds.push({ label: x.name, qty: x.qty, why: "under " + shortName(l.name) }); } }
+    if (kids.length !== (l.children || []).length) changed.push(id);
+    l.children = kids;
+  }
+  return changed;
+}
+/* menus: every list to choose from is a quiet field; it opens its choices in place, one line each, in the page's own scroll.
+   The real <select> stays underneath (hidden), so choosing still sends its usual change */
+/* a choice's name takes its own direction: a Hebrew name runs right to left, aligns right, and is cut (if it must be) on its left */
+function nselText(t) { const i = t.lastIndexOf(" · "); return i > 0 ? `<span class="ns-a" dir="auto">${esc(t.slice(0, i))}</span><span class="ns-b">${esc(t.slice(i + 3))}</span>` : `<span class="ns-a" dir="auto">${esc(t)}</span>`; }
+function nselSync(w) {
+  const sel = w.querySelector("select"), btn = w.querySelector(".nsel-btn"); if (!sel || !btn) return;
+  const o = sel.options[sel.selectedIndex];
+  if (sel.multiple) {  // several chosen: their names, or how many
+    const on = [...sel.selectedOptions].filter(x => x.value), nm = x => (x.dataset.full || x.text).replace(/\s*\(\d+\)$/, "");
+    const two = on.map(nm).join(", ");   // two short names side by side; longer ones (or more) by how many
+    btn.innerHTML = nselText(on.length ? (on.length === 1 || (on.length === 2 && two.length <= 24) ? two : `${on.length} selected`) : (sel.options[0] ? sel.options[0].text.replace(/\s*\(\d+\)$/, "") : ""));
+    btn.disabled = sel.disabled; btn.classList.toggle("ph", !on.length); return;
+  }
+  const txt = o ? (o.dataset.full ? o.dataset.full + o.text.replace(/^.*?(\s*\(\d+\))?$/, "$1") : o.text) : "", cut = sel.dataset.short ? txt.lastIndexOf(" · ") : -1;
+  btn.innerHTML = nselText(cut > 0 ? txt.slice(0, cut) : txt); btn.disabled = sel.disabled; btn.classList.toggle("ph", !o || !o.value || /^Choose/.test(o.text));
+}
+function niceSelect(sel) {
+  if (sel.dataset.nice || !sel.parentNode) return;
+  sel.dataset.nice = "1";
+  const w = document.createElement("div"); w.className = "nsel";
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "nsel-btn"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  sel.parentNode.insertBefore(w, sel); w.append(btn, sel); sel.hidden = true; sel.tabIndex = -1;
+  sel.focus = o => btn.focus(o);  // code that focuses the list focuses its field
+  const lab = sel.id && document.querySelector(`label[for="${CSS.escape(sel.id)}"]`);
+  if (lab) { btn.id = sel.id + "-nb"; lab.htmlFor = btn.id; } else if (sel.getAttribute("aria-label")) btn.setAttribute("aria-label", sel.getAttribute("aria-label"));
+  nselSync(w);
+}
+function nselClose(except) { document.querySelectorAll(".nsel.open").forEach(w => { if (w === except) return; w.classList.remove("open"); w.querySelector(".nsel-btn")?.setAttribute("aria-expanded", "false"); w.querySelector(".nsel-list")?.remove(); }); }
+function nselOpen(w) {
+  nselClose(w);
+  if (w.classList.contains("open")) { nselClose(); return; }
+  const sel = w.querySelector("select"), list = document.createElement("div");
+  list.className = "nsel-list" + (sel.multiple ? " multi" : ""); list.setAttribute("role", "listbox"); if (sel.multiple) list.setAttribute("aria-multiselectable", "true");
+  const opt = o => `<button type="button" class="nsel-opt" role="option" data-v="${esc(o.value)}" aria-selected="${o.selected}">${nselText(o.text)}</button>`;
+  list.innerHTML = [...sel.children].map(c => c.tagName === "OPTGROUP" ? `<div class="nsel-grp">${esc(c.label)}</div>${[...c.children].map(opt).join("")}` : opt(c)).join("");
+  if (sel.dataset.search) list.insertAdjacentHTML("afterbegin", `<input class="nsel-q" type="search" autocomplete="off" placeholder="${esc(sel.dataset.search)}" aria-label="${esc(sel.dataset.search)}">`);
+  w.append(list); w.classList.add("open"); w.querySelector(".nsel-btn").setAttribute("aria-expanded", "true");
+  const on = list.querySelector('[aria-selected="true"]');
+  requestAnimationFrame(() => { (on || list).scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+}
+function nselPick(w, v) {
+  const sel = w.querySelector("select");
+  if (sel.multiple) {  // tick and untick, the list stays open; "Any" clears the others
+    const opts = [...sel.options], any = opts.find(o => !o.value);
+    if (!v) opts.forEach(o => { o.selected = !o.value; });
+    else { const o = opts.find(x => x.value === v); if (o) o.selected = !o.selected; if (any) any.selected = !opts.some(x => x.value && x.selected); }
+    w.querySelectorAll(".nsel-opt").forEach(b => b.setAttribute("aria-selected", String(!!opts.find(o => o.value === b.dataset.v)?.selected)));
+    nselSync(w); sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); return;
+  }
+  nselClose();
+  if (sel.value !== v) { sel.value = v; nselSync(w); sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); }  // as a real menu does: input, then change
+  w.querySelector(".nsel-btn")?.focus({ preventScroll: true });
+}
+if (typeof document !== "undefined" && document.addEventListener && typeof MutationObserver !== "undefined") {
+  /* every text field picks its direction from what is typed: Hebrew runs right to left, aligns right, and its parentheses come out the right way round */
+  const autoDir = root => { const f = el => { if (!el.hasAttribute("dir") && (el.tagName === "TEXTAREA" || /^(text|search|)$/.test(el.getAttribute("type") || ""))) el.setAttribute("dir", "auto"); }; if (root.tagName === "INPUT" || root.tagName === "TEXTAREA") f(root); else if (root.querySelectorAll) root.querySelectorAll("input,textarea").forEach(f); };
+  const enhance = root => { autoDir(root); if (root.tagName === "SELECT") niceSelect(root); else if (root.querySelectorAll) root.querySelectorAll("select").forEach(niceSelect); };
+  new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(n => { if (n.nodeType === 1) enhance(n); }); }).observe(document.body, { childList: true, subtree: true });
+  enhance(document.body);
+  document.addEventListener("click", e => {
+    const o = e.target.closest && e.target.closest(".nsel-opt");
+    if (o) { buzz("tap"); nselPick(o.closest(".nsel"), o.dataset.v); return; }
+    const lab = e.target.closest && e.target.closest("label");
+    if (lab && lab.control && lab.control.classList.contains("nsel-btn") && !e.target.closest(".nsel-btn")) return;  // a tap on the label's words: the label passes it on to the button; a tap on the button itself opens it here
+    const b = e.target.closest && e.target.closest(".nsel-btn");
+    if (b) { buzz("tap"); nselOpen(b.closest(".nsel")); return; }
+    if (!(e.target.closest && e.target.closest(".nsel"))) nselClose();
+  }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && document.querySelector(".nsel.open")) { e.stopPropagation(); nselClose(); } }, true);
+  document.addEventListener("change", e => { const w = e.target.closest && e.target.closest(".nsel"); if (w && !e.target.classList.contains("nsel-q")) nselSync(w); });
+  // ticking a choice keeps the search field (and the keyboard) where they are, so the list doesn't jump under the finger
+  document.addEventListener("mousedown", e => { if (e.target.closest && e.target.closest(".nsel-list .nsel-opt") && e.target.closest(".nsel-list").querySelector(".nsel-q")) e.preventDefault(); }, true);
+  // typing in a menu's search keeps only the choices that match (the first, "Any…", and what you ticked always stay)
+  document.addEventListener("input", e => {
+    if (!e.target.classList || !e.target.classList.contains("nsel-q")) return;
+    e.stopPropagation();
+    const q = norm(e.target.value.trim()), list = e.target.closest(".nsel-list");
+    list.querySelectorAll(".nsel-opt").forEach((b, i) => { b.hidden = !!q && i > 0 && b.getAttribute("aria-selected") !== "true" && !qHit(b.textContent, q, true); });
+  }, true);
+}
+/* a notice slides in when defaults add something: what, and why */
+function notifyDefaults(adds) {
+  if (!adds || !adds.length || typeof document === "undefined") return;
+  let n = document.getElementById("notice");
+  if (!n || !n.classList || !document.body || !document.body.appendChild) return;
+  const list = adds.slice(0, 4).map(a => `<li><b class="num">${a.qty}×</b> ${esc(a.label)}</li>`).join("") + (adds.length > 4 ? `<li>+ ${adds.length - 4} more</li>` : "");
+  n.innerHTML = `<span class="nt-ico" aria-hidden="true">✦</span><div><b>Added with the package</b><ul>${list}</ul></div><button class="x" type="button" data-act="notice-close" aria-label="Close">×</button>`;
+  n.hidden = false; n.classList.remove("in"); void n.offsetWidth; n.classList.add("in");
+  clearTimeout(notifyDefaults._t); notifyDefaults._t = setTimeout(() => { n.classList.remove("in"); setTimeout(() => { if (!n.classList.contains("in")) n.hidden = true; }, 320); }, 4200);
+}
+
+/* two items that don't work together (an ARRI Amira has no radio inside, so its cforce mini has to be the RF one):
+   when a list has one of each you're told why, and can swap in what works or keep both */
+const clashRules = () => app.settings.clashes || (app.settings.clashes = []);
+const itName = id => { const e = ITEM.get(id); return e ? e.it.name : "(no longer in the catalog)"; };
+function clashIssues(p) {
+  const out = [], ok = p.clashOk || {};
+  for (const r of app.settings.clashes || []) {
+    const a = r.a.filter(id => p.items[id]), b = r.b.filter(id => p.items[id]);
+    if (a.length && b.length && !ok[r.id]) out.push({ r, a, b });
+  }
+  return out;
+}
+/* "keep both" lasts while both stay on the list: take one off and add it again, and you're told again */
+function clashSettle(p) {
+  if (!p.clashOk) return;
+  for (const rid of Object.keys(p.clashOk)) { const r = (app.settings.clashes || []).find(x => x.id === rid); if (!r || !(r.a.some(x => p.items[x]) && r.b.some(x => p.items[x]))) delete p.clashOk[rid]; }
+}
+const clashPair = i => `<strong>${esc(i.a.map(itName).join(", "))}</strong> + <strong>${esc(i.b.map(itName).join(", "))}</strong>`;
+function clashActs(i, inModal) {
+  const sw = i.r.swap && ITEM.has(i.r.swap)
+    ? `<button class="btn ${inModal ? "primary" : "sm"}" type="button" data-act="clash-swap" data-rid="${esc(i.r.id)}">Swap for ${esc(shortName(itName(i.r.swap)))}</button>`
+    : `<button class="btn ${inModal ? "primary" : "sm"}" type="button" data-act="clash-drop" data-rid="${esc(i.r.id)}">Remove ${esc(i.b.map(x => shortName(itName(x))).join(", "))}</button>`;
+  const keep = `<button class="btn${inModal ? "" : " ghost sm"}" type="button" data-act="clash-keep" data-rid="${esc(i.r.id)}">Keep both</button>`;
+  return inModal ? `<div class="modal-actions">${keep}<span class="grow"></span>${sw}</div>` : `<div class="wb-acts">${sw}${keep}</div>`;
+}
+/* just added something that clashes with what's on the list: say so */
+function clashPrompt(p, ids) {
+  const i = clashIssues(p).find(x => ids.some(id => x.a.includes(id) || x.b.includes(id)));
+  if (!i) return false;
+  buzz("warn");
+  showModal(`<h3>Doesn't work together</h3><p>${clashPair(i)}</p>${i.r.why ? `<p>${esc(i.r.why)}</p>` : ""}${clashActs(i, true)}`);
+  return true;
+}
+/* swap: the other item goes, what works comes in at the same quantity, with its note */
+function clashSwap(p, rid) {
+  const r = (app.settings.clashes || []).find(x => x.id === rid);
+  if (!r || !ITEM.has(r.swap)) return [];
+  let n = 0, note = "";
+  for (const id of r.b) { const l = p.items[id]; if (!l) continue; n += lineQty(l) - (l.auto || 0); if (!note && l.note) note = l.note; delete p.items[id]; }
+  // what a package brought in is swapped by the package itself (see applyDefaults); what you added yourself is swapped here
+  const had = p.items[r.swap];
+  const ids = [...r.b, ...(n > 0 ? setQty(p, r.swap, (had ? lineQty(had) : 0) + n) : applyDefaults(p))];
+  clashSettle(p); touch(p);
+  if (!had && note && p.items[r.swap] && !p.items[r.swap].note) p.items[r.swap].note = note;
+  return ids;
+}
+function clashDrop(p, rid) {
+  const r = (app.settings.clashes || []).find(x => x.id === rid);
+  if (!r) return [];
+  for (const id of r.b) delete p.items[id];
+  const ids = [...r.b, ...applyDefaults(p)]; clashSettle(p); touch(p);
+  return ids;
+}
+
+/* coverage check */
+/* a camera + lens pair marked as checked ("known, it's fine": a crop mode, a lens for one camera only) stays out of the warning;
+   a new pair that doesn't fit shows as usual. all: the checked ones too */
+const covKey = (c, l) => c + ">" + l;
+function coverageIssues(p, all) {
+  const cams = [], lenses = [], ok = p.covOk || {};
+  for (const [id, l] of Object.entries(p.items)) {
+    const e = ITEM.get(id);
+    if (!e) continue;
+    if (e.it.camera && e.it.camera.lensCheck && COV_RANK[e.it.camera.sensor] !== undefined) cams.push({ id, e });
+    if (e.it.lens && e.it.lens.coverage && COV_RANK[e.it.lens.coverage] !== undefined) lenses.push({ id, e });
+  }
+  const out = [];
+  for (const c of cams) {
+    const small = lenses.filter(x => COV_RANK[x.e.it.lens.coverage] < COV_RANK[c.e.it.camera.sensor] && (all || !ok[covKey(c.id, x.id)]));
+    if (small.length) out.push({ cam: c, lenses: small });
+  }
+  return out;
+}
+function issueText(i) {
+  const cs = i.cam.e.it.camera;
+  return `${i.cam.e.it.name} is ${COV_LABEL[cs.sensor] || cs.sensor}, but ${i.lenses.map(x => `${x.e.it.name} (${COV_LABEL[x.e.it.lens.coverage] || x.e.it.lens.coverage})`).join(", ")} ${i.lenses.length === 1 ? "covers" : "cover"} a smaller image circle.`;
+}
+// the Camera List's warning: each line with a ✓ to mark it checked; the checked ones fold into one quiet line that opens them again
+function covBoxHtml(p, issues) {
+  const ok = p.covOk || {}, done = coverageIssues(p, true).map(i => ({ ...i, lenses: i.lenses.filter(x => ok[covKey(i.cam.id, x.id)]) })).filter(i => i.lenses.length);
+  const nDone = done.reduce((n, i) => n + i.lenses.length, 0), open = app.covShow === p.id;
+  const line = (i, on) => `<p class="cov-line${on ? " ok" : ""}"><button class="cov-ok" type="button" data-act="${on ? "cov-un" : "cov-ok"}" data-id="${esc(i.cam.id)}" role="checkbox" aria-checked="${on}" aria-label="${on ? "Show this warning again" : "Checked: it's fine"}" title="${on ? "Show it again" : "Checked: it's fine"}">${PC_CK}</button><span>${esc(issueText(i))}</span></p>`;
+  return (issues.length ? `<div class="warnbox cov-box" role="alert"><b>Coverage warning</b>${issues.map(i => line(i, false)).join("")}</div>` : "")
+    + (nDone ? `<div class="cov-done"><button class="cov-quiet" type="button" data-act="cov-show" aria-expanded="${open}">${PC_CK}<span>${nDone} coverage note${nDone === 1 ? "" : "s"} checked</span><span class="cov-sh">${open ? "hide" : "show"}</span></button>${open ? done.map(i => line(i, true)).join("") : ""}</div>` : "");
+}
+function coverageAlert(p, id) {
+  const e = ITEM.get(id);
+  if (!e || !(e.it.lens || e.it.camera)) return "";
+  const issues = coverageIssues(p).filter(i => i.cam.id === id || i.lenses.some(x => x.id === id));
+  if (!issues.length) return "";
+  return `<h3>Coverage warning</h3>${issues.map(i => `<p>${esc(issueText(i))}</p>`).join("")}
+    <p class="hint">Expect vignetting unless you shoot a cropped mode (for example S35 on a full-frame camera).</p>`;
+}
+function showModal(html) {
+  document.getElementById("modal")?.remove();
+  const m = document.createElement("div");
+  m.className = "modal"; m.id = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+  m.innerHTML = `<div class="modal-card">${html}</div>`;
+  document.body.appendChild(m);
+  fitToKeyboard();
+  m.querySelector(".btn.primary")?.focus();
+  navSync();
+}
+/* a drawer closes when pulled down by its top (the grab line, the title row): it follows the finger, and past a third of
+   its height or 90 px (or a quick flick) it slides away; let go sooner and it springs back */
+const pull = { card: null, y: 0, dy: 0, t: 0 };
+document.addEventListener("touchstart", e => {
+  pull.card = null;
+  const m = document.getElementById("modal"), card = m && m.querySelector(".modal-card"); if (!card || e.touches.length !== 1 || !card.contains(e.target)) return;
+  if (e.target.closest("button, input, select, textarea, a, [data-act]")) return;
+  const y = e.touches[0].clientY, top = card.getBoundingClientRect().top;
+  if (y - top > 64) return;  // only the top of the drawer pulls it
+  Object.assign(pull, { card, y, dy: 0, t: Date.now() }); card.style.transition = "none";
+}, { passive: true });
+document.addEventListener("touchmove", e => {
+  if (!pull.card) return;
+  pull.dy = Math.max(0, e.touches[0].clientY - pull.y);
+  pull.card.style.transform = `translateY(${pull.dy}px)`;
+  if (pull.dy > 4 && e.cancelable) e.preventDefault();
+}, { passive: false });
+const pullEnd = () => {
+  const card = pull.card; if (!card) return; pull.card = null;
+  const h = card.offsetHeight, fast = pull.dy > 40 && Date.now() - pull.t < 260;
+  if (pull.dy > Math.min(90, h / 3) || fast) {
+    card.style.transition = "transform .18s ease-in"; card.style.transform = `translateY(${h + 40}px)`;
+    setTimeout(() => { if (card.isConnected) closeModal(); }, 170);
+  } else { card.style.transition = "transform .2s cubic-bezier(.2,.8,.2,1)"; card.style.transform = ""; setTimeout(() => { card.style.transition = ""; }, 220); }
+};
+document.addEventListener("touchend", pullEnd); document.addEventListener("touchcancel", pullEnd);
+/* a dialog stays above the on-screen keyboard: it takes only the part of the screen the keyboard leaves, and the field being typed in scrolls into view */
+function fitToKeyboard() {
+  const vv = window.visualViewport, m = document.getElementById("modal");
+  if (!vv || !m) return;
+  m.style.top = vv.offsetTop + "px"; m.style.height = vv.height + "px"; m.style.bottom = "auto";
+  m.classList.toggle("kb", window.innerHeight - vv.height > 120);
+}
+if (window.visualViewport) window.visualViewport.addEventListener("resize", () => document.body.classList.toggle("kb-up", window.innerHeight - window.visualViewport.height > 120));
+if (window.visualViewport) { window.visualViewport.addEventListener("resize", fitToKeyboard); window.visualViewport.addEventListener("scroll", fitToKeyboard); }
+document.addEventListener("focusin", e => {
+  const t = e.target;
+  if (!t || !t.closest || !t.closest("#modal") || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
+  setTimeout(() => { if (document.activeElement === t) { fitToKeyboard(); t.scrollIntoView({ block: "nearest" }); } }, 320);
+});
+/* typing anywhere in the app. A search field moves to the top of the part of the screen the keyboard leaves (under any sticky bar),
+   so what it brings up shows under it. Any other field stays snug on the keyboard: if the keyboard covers it, its row (or its group
+   of rows, when that fits) comes up to sit just above the keyboard, with no gap; a field already in view stays where it is */
+const KB_FIELD = /^(INPUT|TEXTAREA)$/, KB_SKIP = /^(checkbox|radio|button|submit|range|color|file)$/;
+const kbSearch = t => t.type === "search" || (t.dataset && t.dataset.sug === "search");
+function kbRoom() { const vv = window.visualViewport; if (!vv) return; document.body.style.setProperty("--kbh", Math.max(0, Math.round(window.innerHeight - vv.height)) + "px"); }
+function kbLift() {
+  const t = document.activeElement, vv = window.visualViewport;
+  if (!t || !KB_FIELD.test(t.tagName) || KB_SKIP.test(t.type) || t.closest("#modal") || !vv) return;
+  kbRoom();
+  const bar = [...document.querySelectorAll(".bar")].map(b => b.getBoundingClientRect()).find(r => r.height && r.top <= 1 && r.bottom > 0);
+  const top = vv.offsetTop + (bar ? bar.bottom : 0) + 12, room = vv.height, bottom = vv.offsetTop + vv.height - 12;
+  if (kbSearch(t)) {
+    const r = t.getBoundingClientRect();
+    if (r.top >= top && r.bottom <= top + room * 0.45) return;  // already comfortably in view (top half of what's left above the keyboard)
+    window.scrollBy({ top: r.top - top, behavior: "smooth" }); return;
+  }
+  const fits = x => x && x.getBoundingClientRect().height <= bottom - top;
+  const blk = [t.closest(".cam-grp, .field, .f-field"), t.closest(".cam-row, label, li, .row2")].find(fits) || t, r = blk.getBoundingClientRect();
+  if (r.top >= top && r.bottom <= bottom) return;
+  window.scrollBy({ top: r.bottom - bottom, behavior: "smooth" });
+}
+document.addEventListener("focusin", e => {
+  const t = e.target;
+  if (!t || !KB_FIELD.test(t.tagName) || KB_SKIP.test(t.type) || t.closest("#modal")) return;
+  // room below only as tall as the keyboard (a search field may rise to the top, so it gets more)
+  document.body.classList.add("kb-room"); document.body.classList.toggle("kb-room-top", kbSearch(t)); kbRoom();
+  setTimeout(kbLift, 60); setTimeout(kbLift, 380);
+});
+document.addEventListener("focusout", () => setTimeout(() => { const a = document.activeElement; if (!a || !KB_FIELD.test(a.tagName)) document.body.classList.remove("kb-room", "kb-room-top"); }, 200));
+if (window.visualViewport) window.visualViewport.addEventListener("resize", () => { kbRoom(); if (document.body.classList.contains("kb-up")) kbLift(); });
+/* ---------- memory for typed text: names and words used before come back as suggestions under the field ---------- */
+const HIST_MAX = 15, histNorm = x => String(x || "").trim().toLowerCase();
+function histAdd(key, val) {
+  val = String(val || "").trim(); if (!key || val.length < 2 || val.length > 80) return;
+  const hs = app.settings.hist || (app.settings.hist = {}), list = hs[key] || (hs[key] = []), n = histNorm(val), i = list.findIndex(x => histNorm(x) === n);
+  if (i === 0 && list[0] === val) return;
+  if (i >= 0) list.splice(i, 1);
+  list.unshift(val); if (list.length > HIST_MAX) list.length = HIST_MAX;
+  touchSettings();
+}
+function histFor(key, typed) {
+  const list = (app.settings.hist || {})[key] || [], q = histNorm(typed);
+  if (!q) return [];  // nothing typed yet: no list, suggestions only appear once typing starts
+  return list.filter(x => histNorm(x) !== q && (!q || histNorm(x).includes(q) || qHit(x, q))).slice(0, 5);
+}
+function histDrop(key, val) {
+  const list = (app.settings.hist || {})[key]; if (!list) return;
+  const i = list.indexOf(val); if (i >= 0) { list.splice(i, 1); touchSettings(); }
+}
+let sugEl = null, sugIn = null, sugMute = 0;
+function sugHide() { if (sugEl) { sugEl.remove(); sugEl = null; } sugIn = null; }
+function sugPlace() {
+  if (!sugEl || !sugIn) return;
+  if (!sugIn.isConnected) { sugHide(); return; }
+  const r = sugIn.getBoundingClientRect(), vv = window.visualViewport, lim = vv ? vv.offsetTop + vv.height : innerHeight, h = sugEl.offsetHeight;
+  let top = r.bottom + 4; if (top + h > lim - 4) top = Math.max(4, r.top - h - 4);
+  sugEl.style.left = Math.max(8, r.left) + "px"; sugEl.style.width = Math.min(r.width, innerWidth - 16) + "px"; sugEl.style.top = top + "px";
+}
+function sugShow(inp) {
+  if (Date.now() < sugMute) return;
+  const items = histFor(inp.dataset.sug, inp.value);
+  if (!items.length) { sugHide(); return; }
+  if (!sugEl) { sugEl = document.createElement("ul"); sugEl.className = "sug"; sugEl.setAttribute("role", "listbox"); document.body.appendChild(sugEl); }
+  sugIn = inp;
+  sugEl.innerHTML = items.map(v => `<li role="option"><button type="button" class="sug-pick" data-v="${esc(v)}">${esc(v)}</button><button type="button" class="sug-x" data-v="${esc(v)}" aria-label="Forget ${esc(v)}">×</button></li>`).join("");
+  sugPlace();
+}
+if (typeof document !== "undefined" && document.addEventListener) {
+  const rec = t => { if (t && t.dataset && t.dataset.sug) histAdd(t.dataset.sug, t.value); };
+  document.addEventListener("focusin", e => { const t = e.target; if (t && t.dataset && t.dataset.sug) { t.setAttribute("autocomplete", "off"); sugShow(t); } });
+  document.addEventListener("input", e => { const t = e.target; if (t && t.dataset && t.dataset.sug) sugShow(t); });
+  /* brackets in Hebrew: some phone keyboards send ( and ) the other way round, so in Hebrew text they come out reversed.
+     Whichever bracket key is pressed, a bracket opens unless an earlier one is still open, then it closes it.
+     Not after English text, and not after a digit or : ; = (a list number, a smiley) */
+  const brField = t => t && (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && /^(text|search|)$/.test(t.getAttribute("type") || "")));
+  const brWant = (t, at, ch) => {
+    const before = t.value.slice(0, at);
+    for (let i = before.length - 1; i >= 0; i--) { const c = before[i]; if (/[A-Za-z]/.test(c)) return ch; if (/[\u0590-\u05FF]/.test(c)) break; }
+    if (/[0-9:;=]$/.test(before)) return ch;
+    let open = 0; for (const c of before) { if (c === "(") open++; else if (c === ")" && open > 0) open--; }
+    return open > 0 ? ")" : "(";
+  };
+  document.addEventListener("beforeinput", e => {
+    const t = e.target; if (!brField(t) || e.isComposing || e.inputType !== "insertText" || (e.data !== "(" && e.data !== ")")) return;
+    const s0 = t.selectionStart, s1 = t.selectionEnd; if (s0 == null) return;
+    const want = brWant(t, s0, e.data); if (want === e.data) return;
+    e.preventDefault(); t.setRangeText(want, s0, s1, "end");
+    t.dispatchEvent(new Event("input", { bubbles: true }));
+  }, true);
+  const brAfter = (t, ch) => {  // the bracket is already in: turn it if it should be the other one
+    const at = t.selectionStart; if (!at || t.value[at - 1] !== ch) return;
+    const want = brWant(t, at - 1, ch); if (want !== ch) t.setRangeText(want, at - 1, at, "end");
+  };
+  // keyboards that put the bracket in without a beforeinput that can be changed, or as part of a word they were composing
+  document.addEventListener("input", e => { const t = e.target; if (brField(t) && !e.isComposing && e.inputType && (e.data === "(" || e.data === ")")) brAfter(t, e.data); }, true);
+  document.addEventListener("compositionend", e => { const t = e.target, d = e.data || ""; if (brField(t) && /[()]$/.test(d)) setTimeout(() => brAfter(t, d.slice(-1)), 0); }, true);
+  // brackets typed before any letter: a field with only neutral characters reads as right-to-left (Hebrew first), so ( and ) land on the right side
+  document.addEventListener("input", e => {
+    const t = e.target; if (!t || (t.tagName !== "INPUT" && t.tagName !== "TEXTAREA") || t.getAttribute("dir") !== "auto" && t.getAttribute("dir") !== "rtl" || t.dataset.dirset === "no") return;
+    if (t.tagName === "INPUT" && !/^(text|search|)$/.test(t.getAttribute("type") || "")) return;
+    t.dataset.dirauto = "1";
+  }, true);
+  document.addEventListener("input", e => {
+    const t = e.target; if (!t || t.dataset.dirauto !== "1") return;
+    const hasLetter = /[A-Za-z\u0590-\u05FF\u0600-\u06FF]/.test(t.value);
+    t.setAttribute("dir", hasLetter ? "auto" : "rtl");
+  });
+  document.addEventListener("focusout", e => { rec(e.target); if (e.target === sugIn) setTimeout(() => { if (document.activeElement !== sugIn) sugHide(); }, 150); });
+  document.addEventListener("keydown", e => { if (e.key === "Enter") rec(e.target); if (e.key === "Escape" && sugEl) sugHide(); });
+  document.addEventListener("submit", e => { for (const t of e.target.querySelectorAll("[data-sug]")) rec(t); }, true);
+  // a tap on a suggestion acts at once: the field keeps its focus and the keyboard stays up
+  document.addEventListener("pointerdown", e => {
+    const b = e.target.closest && e.target.closest(".sug button"); if (!b || !sugIn) return;
+    e.preventDefault(); const inp = sugIn, v = b.dataset.v;
+    if (b.classList.contains("sug-x")) { histDrop(inp.dataset.sug, v); sugShow(inp); return; }
+    // the list fades but stays under the finger a moment, so the tap that follows lands on it and not on the field beneath
+    const el = sugEl; sugEl = null; sugIn = null; sugMute = Date.now() + 500; if (el) { el.style.opacity = "0"; setTimeout(() => el.remove(), 450); }
+    inp.value = v; inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true })); histAdd(inp.dataset.sug, v);
+  }, true);
+  document.addEventListener("scroll", sugPlace, true);
+  if (window.visualViewport) { window.visualViewport.addEventListener("resize", sugPlace); window.visualViewport.addEventListener("scroll", sugPlace); }
+}
+function closeModal() {
+  const m = document.getElementById("modal"); if (m) { m.remove(); navSync(); }
+  if (rfPending) { rfPending = null; setTimeout(rfInboxRun, 0); }   // a form's sheet closed unsaved: the next one from mail, if any
+}
+
+/* the phone's back button steps back through the app (the standalone app only): a dialog, the preview, the lens finder,
+   an open line, selecting several, then up a screen. On the productions screen it leaves the app. */
+const NAV = { on: false, guard: false, skip: false };
+try { NAV.on = !!window.AC_CONFIG && !!window.history && typeof history.pushState === "function"; } catch (e) {}
+const navDeep = () => !!(document.getElementById("modal") || document.getElementById("preview") || app.sel || !["home", "welcome"].includes(app.view));
+function navSync() {
+  if (!NAV.on || NAV.skip) return;
+  const deep = navDeep();
+  try {
+    if (deep && !NAV.guard) { history.pushState({ ac: 1 }, ""); NAV.guard = true; }
+    else if (!deep && NAV.guard) { NAV.guard = false; NAV.skip = true; history.back(); }  // back on the first screen: drop the extra step
+  } catch (e) {}
+}
+/* where you've been: back (the phone's or the ‹ on the page) returns to the page you came from, as you left it.
+   The productions page is the start: arriving there clears the way back, and back there leaves the app.
+   A tab inside a production isn't a page of its own, and the production form is passed over on the way back */
+const hist = { stack: [], last: null, popping: false };
+const pageKey = () => { const p = app.view === "production" ? cur() : null;
+  return app.view === "production" ? "p:" + ((p && mainOf(p)) || p || {}).id : app.view; };  // a catalog's house and a rules kind are switches on one page
+const pageSnap = () => ({ key: pageKey(), view: app.view, pid: app.pid, tab: app.tab, mcMode: app.mcMode, rulesTo: app.rulesTo, browseP: app.browseP, setFrom: app.setFrom, scroll: 0 });
+function histTrack() {
+  const key = pageKey(), last = hist.last;
+  if (last && last.key !== key && !hist.popping) {
+    const top = hist.stack[hist.stack.length - 1];
+    if (["form", "welcome"].includes(last.view)) { if (top && top.key === key) hist.stack.pop(); }  // a form passed over: back on the page it came from
+    else { hist.stack.push(last); if (hist.stack.length > 30) hist.stack.shift(); }
+  }
+  if (app.view === "home" || app.view === "welcome") hist.stack.length = 0;
+}
+function histPop() {
+  const s = hist.stack.pop();
+  if (!s || (s.view === "production" && !findProd(s.pid)) || (s.view === "browse" && !s.browseP)) { hist.stack.length = 0; app.view = "home"; app.pid = null; app.editing = null; app.lq = ""; app.fq = ""; render(); window.scrollTo(0, 0); return; }
+  hist.popping = true;
+  try { Object.assign(app, { view: s.view, pid: s.pid, tab: s.tab, mcMode: s.mcMode, rulesTo: s.rulesTo, browseP: s.browseP, setFrom: s.setFrom, editing: null, dupFrom: null }); render(); }
+  finally { hist.popping = false; }
+  window.scrollTo(0, s.scroll || 0);
+}
+function stepBack() {
+  if (document.getElementById("modal")) { closeModal(); return; }
+  if (document.getElementById("preview")) { closePreview(); return; }
+  if (app.view === "production" && app.tab === "add" && fin().on) { fin().on = false; render(); return; }
+  if (app.view === "production" && app.editing) { app.editing = null; rerenderKeepScroll(); return; }
+  if (app.sel) { app.sel = null; render(); return; }
+  if (app.view !== "home") histPop();
+}
+window.addEventListener("popstate", () => {
+  if (!NAV.on) return;
+  if (NAV.skip) { NAV.skip = false; navSync(); return; }
+  NAV.guard = false; NAV.skip = true;
+  try { stepBack(); } finally { NAV.skip = false; }
+  navSync();
+});
+
+/* motors for a hand unit: the items in the house's Motors group */
+const MOTOR_HOST = /\bhi-?5\b|\bwcu-?\d\b|wireless compact unit/i;
+function motorsFor(h) {
+  const out = [];
+  for (const e of ITEM.values()) {
+    if (e.h !== h) continue;
+    const g = grpOf(e.it, e.s);
+    if (g === "Motors" || (e.s.id === "follow_focus" && /\bmotor\b|cforce|\bclm-?\d/i.test(e.it.name) && !/controller|zoom/i.test(e.it.name))) out.push(e);
+  }
+  return out.sort((a, b) => a.ord - b.ord);
+}
+function motorPicker(p, hostId) {
+  const e = ITEM.get(hostId); if (!e) return;
+  const list = motorsFor(e.h);
+  if (!list.length) return;
+  showModal(`<form class="form dialog" id="motorForm" data-host="${esc(hostId)}" autocomplete="off">
+    <h3 class="plain">Motors for ${esc(e.it.name)}</h3>
+    <p class="hint">Which motors go with it? Pick how many of each, for focus, iris and zoom.</p>
+    <ul class="pick-list">${list.map(m => `<li><span class="info"><span class="nm-row"><span class="nm">${esc(m.it.name)}</span>${linkHtml(m.it, m.h)}</span><span class="specs">${p.items[m.it.id] ? `<span>${lineQty(p.items[m.it.id])} already on the list</span>` : ""}</span></span>
+      <span class="stepper sm"><button type="button" data-act="pk-dec" data-id="${esc(m.it.id)}" aria-label="Fewer">−</button><input type="number" min="0" max="9" inputmode="numeric" value="0" data-pick="${esc(m.it.id)}" aria-label="${esc(m.it.name)} to add"><button type="button" data-act="pk-inc" data-id="${esc(m.it.id)}" aria-label="More">+</button></span></li>`).join("")}</ul>
+    <div class="modal-actions"><button class="btn" type="button" data-act="modal-close">Skip</button><span class="grow"></span><button class="btn primary" type="submit">Add motors</button></div>
+  </form>`);
+}
+
+/* cards for a camera just added (Ofir, 26.11): its card types from the house's catalog, nothing picked ahead; the user sets how many.
+   Cards already on the list (a package's) show how many; not asked once the user said "Don't ask again" */
+function cardsFor(p, e) {
+  const types = (e.it.camera && !e.it.camera.film && e.it.camera.media) || []; if (!types.length) return [];
+  const out = [];
+  for (const t of types) { const cs = []; for (const x of ITEM.values()) if (x.h === e.h && x.s.id === "media" && grpOf(x.it, x.s) === t) cs.push(x); out.push([t, cs.sort((a, b) => capGB(a.it.name) - capGB(b.it.name) || a.ord - b.ord)]); }
+  return out;
+}
+function cardPicker(p, camId) {
+  if (app.settings.noCardAsk || typeof document === "undefined" || document.getElementById("modal")) return;
+  const e = ITEM.get(camId); if (!e || !e.it.camera) return;
+  const groups = cardsFor(p, e); if (!groups.length) return;
+  const row = m => `<li><span class="info"><span class="nm-row"><span class="nm">${esc(m.it.name)}</span>${linkHtml(m.it, m.h)}</span>${p.items[m.it.id] ? `<span class="specs"><span>${lineQty(p.items[m.it.id])} already on the list</span></span>` : ""}${genNote(m.it.id) ? `<span class="inote">${esc(genNote(m.it.id))}</span>` : ""}</span>
+      <span class="stepper sm"><button type="button" data-act="pk-dec" data-id="${esc(m.it.id)}" aria-label="Fewer">−</button><input type="number" min="0" max="9" inputmode="numeric" value="0" data-pick="${esc(m.it.id)}" aria-label="${esc(m.it.name)} to add"><button type="button" data-act="pk-inc" data-id="${esc(m.it.id)}" aria-label="More">+</button></span></li>`;
+  showModal(`<form class="form dialog" id="cardForm" autocomplete="off">
+    <h3 class="plain">Cards for the ${esc(shortName(e.it.name))}</h3>
+    <p class="hint">It records on ${esc(groups.map(g => g[0]).join(" and "))}. Pick how many of each card from ${esc(e.h.name)}.</p>
+    ${groups.map(([t, cs]) => `<div class="card-grp"><span class="lbl">${esc(t)}</span>${cs.length ? `<ul class="pick-list">${cs.map(row).join("")}</ul>` : `<p class="hint">${esc(e.h.name)}'s catalog has no ${esc(t)}. Add one by hand in Add Gear.</p>`}</div>`).join("")}
+    <div class="modal-actions"><button class="btn ghost sm" type="button" data-act="card-noask">Don't ask again</button><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Not now</button><button class="btn primary" type="submit">Add cards</button></div>
+  </form>`);
+}
+
+/* quantity changes */
+let bulkAdd = false;
+function setQty(p, id, qty, field) {
+  qty = clampQ(qty);
+  const wasNew = !p.items[id];
+  let l = wlFix(p.items[id]);
+  const last = !!(field && l && l.tx !== undefined && qty === 0 && !(field === "tx" ? l.rx : l.tx));  // its last transmitter or receiver taken away: the line goes
+  const und = !wasNew && qty === 0 && (!field || last) ? snapItems(p) : null, gone = und ? p.items[id].name : "";
+  if (!l) {
+    if (qty === 0 || !ITEM.has(id)) return [];
+    l = p.items[id] = lineFromCatalog(id);
+    if (l.tx !== undefined) { l.sets = qty; l.tx = qty; l.rx = qty; }
+    else l.qty = qty;
+  } else if (field && l.tx !== undefined && wlEven(id, l)) {
+    l.tx = qty; l.rx = qty; if (!qty) delete p.items[id];   // 1:1 only: one more transmitter is one more set
+  } else if (field && l.tx !== undefined) {
+    l[field] = qty;  // a transmitter or a receiver counted on its own: the line is then so many TX and so many RX, no longer sets
+    if (!l.tx && !l.rx) delete p.items[id];
+  } else if (l.tx !== undefined) {
+    if (wlBal(l)) { l.tx = qty; l.rx = qty; }  // whole sets: each is one TX and one RX
+    else { const d = qty - lineQty(l); l.tx = Math.max(0, (l.tx || 0) + d); l.rx = Math.max(0, (l.rx || 0) + d); }  // uneven: one more (or less) of each
+    if (qty === 0 || (!l.tx && !l.rx)) delete p.items[id];
+  } else {
+    l.qty = qty;
+    if (qty === 0) delete p.items[id];
+  }
+  if (p.items[id]) { const x = p.items[id]; x.qty = lineQty(x); if (x.tx !== undefined) x.sets = x.qty; }
+  const changed = [id];
+  changed.push(...applyDefaults(p));
+  clashSettle(p);
+  const adds = lastAutoAdds;
+  touch(p);
+  const cov = wasNew && p.items[id] && !bulkAdd ? coverageAlert(p, id) : "";
+  if (cov) {
+    const e = ITEM.get(id);
+    showModal(cov + `<div class="modal-actions"><button class="btn" type="button" data-act="modal-undo" data-id="${esc(id)}">Remove ${esc(shortName(e.it.name))}</button><button class="btn primary" type="button" data-act="modal-close">Keep it</button></div>`);
+  }
+  const clash = !cov && wasNew && !!p.items[id] && typeof document !== "undefined" && !document.getElementById("modal") ? clashPrompt(p, [id]) : false;
+  delete p._w;
+  notifyDefaults(adds);
+  // an ARRI hand unit (Hi-5, WCU-4) needs motors: ask which ones
+  if (wasNew && p.items[id] && !cov && !clash && MOTOR_HOST.test(ITEM.get(id)?.it.name || "")) motorPicker(p, id);
+  else if (wasNew && p.items[id] && !cov && !clash && !bulkAdd && ITEM.get(id)?.it.camera) cardPicker(p, id);
+  if (und && !p.items[id]) undoable("Removed", gone, und);
+  else if (wasNew && p.items[id] && !cov && !clash) buzz("add");
+  return changed;
+}
+
+/* favorites */
+const favKeyCustom = (name, section) => "c:" + flat(name) + ":" + section;
+function isFav(key) { return !!app.settings.favorites[key]; }
+function toggleFav(key, info) {
+  if (app.settings.favorites[key]) delete app.settings.favorites[key];
+  else app.settings.favorites[key] = info;
+  touchSettings();
+}
+function starBtn(key, info) {
+  const on = isFav(key);
+  return `<button class="star" type="button" data-act="star" data-key="${esc(key)}" data-name="${esc(info.name)}" data-section="${esc(info.section)}" aria-pressed="${on}" aria-label="${on ? "Remove from favorites" : "Add to favorites"}">${on ? "★" : "☆"}</button>`;
+}
+
+/* light / dark: Auto follows the device (or the page host); Light and Dark are kept on this device */
+const THEME_ICONS = {
+  auto: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>`,
+  light: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`,
+  dark: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>` };
+const SHARE_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7.5 7.5 4.5-4.5 4.5 4.5"></path><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"></path></svg>`;
+const THEME_NAMES = { auto: "Auto (follows your device)", light: "Light", dark: "Dark" };
+const theme = { pref: "light", host: document.documentElement ? document.documentElement.getAttribute("data-theme") : null };
+try { const v = localStorage.getItem("acTheme"); if (v === "light" || v === "dark" || v === "auto") theme.pref = v; } catch (err) {}
+function applyTheme() {
+  const root = document.documentElement; if (!root || !root.setAttribute) return;
+  const want = theme.pref === "auto" ? theme.host : theme.pref;
+  if (want) { if (root.getAttribute("data-theme") !== want) root.setAttribute("data-theme", want); } else root.removeAttribute("data-theme");
+  if (typeof lookApply === "function") try { lookApply(); } catch (e) {}
+  const b = document.getElementById("themeBtn");
+  if (b) { b.innerHTML = THEME_ICONS[theme.pref]; b.setAttribute("aria-label", "Theme: " + THEME_NAMES[theme.pref] + ". Tap to change."); b.title = "Theme: " + THEME_NAMES[theme.pref]; }
+  const tt = document.getElementById("toolTheme"); if (tt) { tt.querySelector(".tr-i").innerHTML = THEME_ICONS[theme.pref]; tt.querySelector("small").textContent = THEME_NAMES[theme.pref] + " · tap to change"; }
+}
+function setTheme(v) {
+  if (!["light", "dark", "auto"].includes(v)) return;
+  theme.pref = v; try { localStorage.setItem("acTheme", v); } catch (err) {}
+  applyTheme();
+}
+function cycleTheme() {
+  theme.pref = theme.pref === "light" ? "dark" : theme.pref === "dark" ? "auto" : "light";
+  try { localStorage.setItem("acTheme", theme.pref); } catch (err) {}
+  applyTheme(); toast(THEME_NAMES[theme.pref]);
+}
+// if the page host changes its theme later, remember it for Auto, and keep the user's own choice when they made one
+if (typeof MutationObserver !== "undefined" && document.documentElement && document.documentElement.setAttribute) new MutationObserver(() => {
+  const v = document.documentElement.getAttribute("data-theme");
+  if (theme.pref === "auto") theme.host = v; else if (v !== theme.pref) { theme.host = v; applyTheme(); }
+}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+applyTheme();
+
+/* every other row gets a faint shade; the count starts over under each manufacturer or subcategory heading */
+function stripe(root) {
+  (root || document).querySelectorAll("ul.items, ul.fav-list, ul.lines").forEach(ul => {
+    let n = 0;
+    for (const li of ul.children) {
+      if (li.classList.contains("mfr-head") || li.classList.contains("fav-head")) { n = 0; continue; }
+      if (li.hidden) continue;
+      if (li.classList.contains("item") || li.classList.contains("line")) li.classList.toggle("alt", n++ % 2 === 1);
+    }
+  });
+}
+// after the page changes: once a frame, not once a change (a long list with everything open changes thousands of nodes)
+let domQ = 0;
+const domSettle = () => { domQ = 0; stripe(); const r = document.getElementById("fRuler"); if (r && !r.dataset.c) centerFinder(); if (document.getElementsByClassName("pdates1").length) fitDates(); };
+const domSoon = () => { if (!domQ) domQ = requestAnimationFrame(domSettle); };
+if (typeof MutationObserver !== "undefined" && document.body) new MutationObserver(domSoon).observe(document.body, { childList: true, subtree: true });
+

@@ -13,7 +13,7 @@ A PWA for camera assistants. You pick a rental house (Utopia, Fitussi, Diff-e-re
 ## Layout
 
 See `src/README.md`. In short:
-- `src/app/app_script.js`: all the app code. `app_template.html`: the page and its CSS.
+- `src/app/js/`: the app code, in 14 files joined in name order at build time (`01-core.js` … `14-shared-catalog.js`: storage and sync in `02`, views in `04`, Add Gear in `05`, exports in `09`, the tap handler in `10-events.js`). `app_template.html`: the page and its CSS.
 - `src/catalog/`: the catalogs.
   - `build_catalog.py`: Fitussi, shared rules, `VARIANTS` (one site item split into several lines, e.g. card sizes).
   - `utopia_data.py`, `different_data.py`: the other two houses.
@@ -21,7 +21,7 @@ See `src/README.md`. In short:
   - `brands.py`: brand names.
   - `item_links.json`: the product page of every item, keyed `house:slug`. Every item must have one.
   - `set_stops.json`, `utopia_skus.json` (SKUs are for Utopia only).
-  - `close_focus/`, `front/`: per-lens close focus and front diameter. `gen_mod.py` / `gen_front.py` write them into `app_script.js`. Sources: maker or rental-house pages only, and each one is listed in `sources.md`.
+  - `close_focus/`, `front/`: per-lens close focus and front diameter. `gen_mod.py` / `gen_front.py` write them into the code (`src/app/js/05-add-gear.js`). Sources: maker or rental-house pages only, and each one is listed in `sources.md`.
 - `tools/`:
   - `build.py`: turns the built page into `index.html` + `sw.js`.
   - `standalone.js`: Firebase glue, the shared catalog (`shared/<house>`).
@@ -31,7 +31,7 @@ See `src/README.md`. In short:
 ## Build, test, publish
 
 ```bash
-bash src/app/build.sh                         # writes src/build/ac-cam-list.html (app_script.js goes into the template here, at build time)
+bash src/app/build.sh                         # writes src/build/ac-cam-list.html (the code in src/app/js goes into the template here)
 node src/app/test_app.js                      # must be all PASS (625 at the time of writing); add tests for new behavior
 git add <source files> && git commit -m "..." && git push
 ```
@@ -74,7 +74,7 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
   - Its ND sets of 3 (ARRI, Tiffen) are 0.3, 0.6, 0.9: shown after the name (`ND_SET_DENSITIES` in `meta.py`).
   - No sound department.
   - Grip only for the items he picked.
-- A camera on the list suggests its cards. When the house lists no card for that camera, the app adds a generic card with a size (`CARD_SIZE` in `app_script.js`) and a "Not listed in …" note.
+- A camera on the list suggests its cards. When the house lists no card for that camera, the app adds a generic card with a size (`CARD_SIZE` in `src/app/js/01-core.js`) and a "Not listed in …" note.
 - Firebase rules changes need his explicit OK first.
 
 ## Privacy
