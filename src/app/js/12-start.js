@@ -52,7 +52,7 @@ function lookParams() {
 }
 const lookId = () => look ? "custom" : (app.settings.look && app.settings.look.id) || "sea";
 const labCode = () => { const x = lookParams() || LOOK_DEF; return `B${x.h}-${x.s}-${x.l} C${x.cm === "same" ? "=" : x.ch} H${x.hm === "same" ? "=" : x.hm === "comp" ? "~" : x.hh} P${x.pt} G${x.bg} F${x.fade}`; };
-const lookDark = () => document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
+const lookDark = () => document.documentElement.dataset.theme === "dark";
 /* a palette's two colors, as its swatch shows them */
 const lookSw = p => { const x = { ...LOOK_DEF, ...p }; return [labHsl(x.h, x.s, x.l), labHsl(x.h + 180, Math.min(x.s + 10, 100), 60)]; };
 function lookApply() {

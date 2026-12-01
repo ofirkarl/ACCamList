@@ -971,12 +971,16 @@ const THEME_ICONS = {
   dark: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>` };
 const SHARE_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7.5 7.5 4.5-4.5 4.5 4.5"></path><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"></path></svg>`;
 const THEME_NAMES = { auto: "Auto (follows your device)", light: "Light", dark: "Dark" };
-const theme = { pref: "light", host: document.documentElement ? document.documentElement.getAttribute("data-theme") : null };
+// the page always carries data-theme="light" or "dark", so the CSS writes its dark theme once; Auto is the device's setting, resolved here
+// (and before the first paint by the small script in the page's head, which marks what it set with data-theme-boot)
+const sysTheme = () => (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+const theme = { pref: "light", set: null, host: (r => r && r.getAttribute && !(r.hasAttribute && r.hasAttribute("data-theme-boot")) ? r.getAttribute("data-theme") : null)(document.documentElement) };
 try { const v = localStorage.getItem("acTheme"); if (v === "light" || v === "dark" || v === "auto") theme.pref = v; } catch (err) {}
 function applyTheme() {
   const root = document.documentElement; if (!root || !root.setAttribute) return;
-  const want = theme.pref === "auto" ? theme.host : theme.pref;
-  if (want) { if (root.getAttribute("data-theme") !== want) root.setAttribute("data-theme", want); } else root.removeAttribute("data-theme");
+  const want = theme.pref === "auto" ? (theme.host || sysTheme()) : theme.pref;
+  theme.set = want; if (root.getAttribute("data-theme") !== want) root.setAttribute("data-theme", want);
+  if (root.removeAttribute) root.removeAttribute("data-theme-boot");
   if (typeof lookApply === "function") try { lookApply(); } catch (e) {}
   const b = document.getElementById("themeBtn");
   if (b) { b.innerHTML = THEME_ICONS[theme.pref]; b.setAttribute("aria-label", "Theme: " + THEME_NAMES[theme.pref] + ". Tap to change."); b.title = "Theme: " + THEME_NAMES[theme.pref]; }
@@ -995,8 +999,11 @@ function cycleTheme() {
 // if the page host changes its theme later, remember it for Auto, and keep the user's own choice when they made one
 if (typeof MutationObserver !== "undefined" && document.documentElement && document.documentElement.setAttribute) new MutationObserver(() => {
   const v = document.documentElement.getAttribute("data-theme");
-  if (theme.pref === "auto") theme.host = v; else if (v !== theme.pref) { theme.host = v; applyTheme(); }
+  if (v === theme.set) return;   // our own
+  theme.host = v; applyTheme();
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+// Auto follows the device when it switches
+try { if (typeof window !== "undefined" && window.matchMedia) { const mq = window.matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", () => { if (theme.pref === "auto" && !theme.host) applyTheme(); }); } } catch (e) {}
 applyTheme();
 
 /* every other row gets a faint shade; the count starts over under each manufacturer or subcategory heading */
