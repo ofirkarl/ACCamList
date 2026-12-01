@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v5.png">
 <script src="config.js"></script>
 <script>
-window.AC_BUILD = "202611302134";
+window.AC_BUILD = "202612010251";
 /* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -177,7 +177,7 @@ window.AC_BUILD = "202611302134";
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@500;600&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <style>
 /* Layout: one narrow working column, like an AC's clipboard; productions -> a production with three tabs (Add gear / Favorites / Gear list); camera-tape colors tag catalog categories */
 :root {
@@ -3340,7 +3340,7 @@ const catCount = c => (c.direct ? c.direct.items.length : 0) + c.subcategories.r
 const houseCount = h => h.categories.reduce((a, c) => a + catCount(c), 0);
 
 /* ---------- helpers ---------- */
-const esc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 const norm = s => String(s || "").toLowerCase();
 const flat = s => norm(s).replace(/[^a-z0-9]/g, "");
 function hl(text, q) {
@@ -4424,14 +4424,15 @@ const LS_KEY = "accam-productions-v1", LS_UI = "accam-ui-v1", LS_SET = "accam-se
 const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? d; } catch (e) { return d; } };
 let lsFailed = false;
 const lsPut = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); lsFailed = false; } catch (e) {
-  if (!lsFailed) { lsFailed = true; try { toast(app.storage === "cloud" ? "This phone's storage is full. Your lists are still saved to your account." : "This phone's storage is full: new changes may not be kept. Free some space, or sign in to save to your account."); } catch (x) {} } } };
+  if (!lsFailed) { lsFailed = true; try { const live = app.storage === "cloud" && app.saveKind !== "offline" && !(typeof navigator !== "undefined" && navigator.onLine === false);
+    toast(live ? "This phone's storage is full. Your lists are still saved to your account." : app.storage === "cloud" ? "This phone's storage is full and your account can't be reached: new changes may be lost when the app closes. Connect, or free some space." : "This phone's storage is full: new changes may not be kept. Free some space, or sign in to save to your account."); } catch (x) {} } } };
 const lsSave = () => lsPut(LS_KEY, app.productions);
 const uiSave = () => lsPut(LS_UI, { view: app.view === "production" ? "production" : "home", pid: app.pid, tab: app.tab, at: Date.now() });
 const RESUME_MS = 15 * 60 * 1000;  // back within 15 minutes (say, after sending the list on WhatsApp): the same list; later: the home page
 const needsWelcome = () => !app.settings.welcomed && !app.productions.length && !((app.settings.me || {}).name);
 
 let COL = null;
-const timers = new Map(), chains = new Map(), dirty = new Set(), tries = new Map();
+const timers = new Map(), chains = new Map(), dirty = new Set(), tries = new Map(), rejectedSaid = new Set();
 /* productions deleted on purpose are remembered for 90 days (id → when), in the settings that travel with the account, so another
    phone that still holds a copy drops it instead of sending it back up */
 const GONE_MS = 90 * 864e5;
@@ -4445,8 +4446,22 @@ const SET_META = new Set(["_t", "updatedAt", "gone", "v"]);
    or a lists file); data saved by a newer version of the app is kept as it is, and the page asks for a reload to get that version */
 const SCHEMA = 2;
 let newerSaid = false;
+const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+/* data from another phone, the account or a file is checked before it's drawn: a list always has its lines as an object, and a
+   camera's color is a color (it goes into a style attribute) and its letter and key are text */
+function dataFix(o, kind) {
+  if (kind === "production") {
+    if (!isObj(o.items)) o.items = {};
+    for (const [id, l] of Object.entries(o.items)) if (!isObj(l)) delete o.items[id];
+  }
+  const cams = o.cams;
+  if (Array.isArray(cams)) {
+    for (let i = cams.length - 1; i >= 0; i--) { const c = cams[i]; if (!isObj(c)) { cams.splice(i, 1); continue; } if (!isHex(c.col)) c.col = "#1e9be8"; c.k = String(c.k ?? ""); c.L = String(c.L ?? "A"); }
+  }
+}
 function upData(o, kind) {
   if (!o || typeof o !== "object") return o;
+  dataFix(o, kind);
   if ((o.v || 0) > SCHEMA) { if (!newerSaid && typeof document !== "undefined" && document.getElementById && document.getElementById("toast")) { newerSaid = true; setTimeout(() => toast("Some of your lists were saved by a newer version of the app. Reload to update."), 800); } return o; }
   if (kind === "production") for (const l of Object.values(o.items || {})) wlFix(l);   // v1: wireless video sets as TX and RX
   if (kind === "production" && (o.v || 0) < 2) for (const [id, l] of Object.entries(o.items || {})) if (l.tx !== undefined && !wlBal(l) && wlEven(id, l)) { const n = Math.max(l.tx || 0, l.rx || 0); l.tx = n; l.rx = n; l.qty = n; l.sets = n; }   // v2: a 1:1 set is whole sets
@@ -4509,8 +4524,13 @@ function flush(id) {
     if (body && COL) {
       try { await COL.doc(id).set(JSON.parse(JSON.stringify(body, (k, v) => k === "_w" ? undefined : v))); }
       catch (e) {
-        if (e && e.code === "quota_exceeded") toast("Your account storage is full. Changes are kept in this browser.");
-        else if (e && (e.code === "invalid_argument" || e.code === "revoked")) { COL = null; app.storage = "local"; }
+        const full = e && (e.code === "quota_exceeded" || e.code === "resource_exhausted");
+        if (full && !tries.get(id)) toast("Your account is busy or full right now. Changes are kept on this phone and sent again in a minute.");
+        if (e && e.code === "invalid_argument") {  // the account refused this one document (too big, say): the others keep syncing
+          const pr = app.productions.find(x => x.id === id);
+          if (!rejectedSaid.has(id)) { rejectedSaid.add(id); toast(`${id === SETTINGS_ID ? "Your settings" : `“${(pr && pr.name) || "A list"}”`} couldn't be saved to your account. It stays on this phone.`); }
+        }
+        else if (e && e.code === "revoked") { COL = null; app.storage = "local"; }
         else {  // the network, or the account busy: the change stays marked unsaved and is sent again (after 5 s, then 15 s, then every minute)
           const n = (tries.get(id) || 0) + 1; tries.set(id, n);
           if (!timers.has(id)) timers.set(id, setTimeout(() => flush(id), n === 1 ? 5000 : n === 2 ? 15000 : 60000));
@@ -5631,7 +5651,11 @@ function stripe(root) {
     }
   });
 }
-if (typeof MutationObserver !== "undefined" && document.body) new MutationObserver(() => { stripe(); const r = document.getElementById("fRuler"); if (r && !r.dataset.c) centerFinder(); }).observe(document.body, { childList: true, subtree: true });
+// after the page changes: once a frame, not once a change (a long list with everything open changes thousands of nodes)
+let domQ = 0;
+const domSettle = () => { domQ = 0; stripe(); const r = document.getElementById("fRuler"); if (r && !r.dataset.c) centerFinder(); if (document.getElementsByClassName("pdates1").length) fitDates(); };
+const domSoon = () => { if (!domQ) domQ = requestAnimationFrame(domSettle); };
+if (typeof MutationObserver !== "undefined" && document.body) new MutationObserver(domSoon).observe(document.body, { childList: true, subtree: true });
 
 /* ---------- views ---------- */
 function houseTheme(id) {
@@ -9042,8 +9066,7 @@ const lcPdfKey = p => { const o = lcOpts(); return JSON.stringify([o.lay, o.ink,
 let lcPdfMade = null;  // { key, blob }
 async function lcPdfPrep(p) { if (app.view !== "lenscard" || !p) return; const key = lcPdfKey(p); if (lcPdfMade && lcPdfMade.key === key) return; try { const blob = await lcPdf(p); if (lcPdfKey(p) === key) lcPdfMade = { key, blob }; } catch (e) {} }
 async function lcPdf(p) {
-  if (!window.html2canvas) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
-  if (!window.jspdf) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  await pdfLibs();
   const host = document.createElement("div"); host.className = "lc-host"; host.style.cssText = "position:fixed;left:-12000px;top:0";
   host.innerHTML = lensCardHtml(p, lcOpts()).html; document.body.appendChild(host);
   try {
@@ -9748,8 +9771,7 @@ const camPdfKey = p => { const o = camPrintOpts(); return JSON.stringify(o.what 
 let camPdfMade = null;  // { key, blob }
 async function camPdfPrep(p) { if (app.view !== "camprint") return; const key = camPdfKey(p); if (camPdfMade && camPdfMade.key === key) return; try { const blob = await camPdf(p); if (camPdfKey(p) === key) camPdfMade = { key, blob }; } catch (e) {} }
 async function camPdf(p) {
-  if (!window.html2canvas) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
-  if (!window.jspdf) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  await pdfLibs();
   const o = camPrintOpts(), S = CAM_SIZES[o.size], bw = o.ink === "bw", list = camPrintable(p);
   if (o.what === "table") {  // the table: one A4 page, landscape, 10 mm margins; a tall table is made smaller to fit
     const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-12000px;top:0;background:#fff"; host.innerHTML = camTableHtml(p, bw); document.body.appendChild(host);
@@ -10723,10 +10745,16 @@ function fitDates() {
   document.querySelectorAll(".pdates1").forEach(b => { b.classList.remove("tight");
     if (b.scrollWidth > b.clientWidth + 1 || [...b.querySelectorAll(".pd1-t")].some(t => t.scrollWidth > t.clientWidth + 1)) b.classList.add("tight"); });
 }
-let fitDatesQ = 0; const fitDatesSoon = () => { if (!fitDatesQ) fitDatesQ = requestAnimationFrame(() => { fitDatesQ = 0; fitDates(); }); };
-if (typeof MutationObserver !== "undefined" && document.body) new MutationObserver(fitDatesSoon).observe(document.body, { childList: true, subtree: true });
-window.addEventListener("resize", fitDatesSoon);
-function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+window.addEventListener("resize", domSoon);
+/* the PDF helpers, from the CDN with their fingerprints (integrity): a changed file is refused. Loaded with CORS, so the service
+   worker can keep them for offline use */
+const CDN = "https://cdnjs.cloudflare.com/ajax/libs/";
+const PDF_LIBS = [["html2canvas", "html2canvas/1.4.1/html2canvas.min.js", "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H"],
+  ["jspdf", "jspdf/2.5.1/jspdf.umd.min.js", "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk"]];
+function loadScript(src, integrity) { return new Promise((res, rej) => { const s = document.createElement("script"); if (integrity) { s.integrity = integrity; s.crossOrigin = "anonymous"; } s.src = src; s.onload = res; s.onerror = () => { s.remove(); rej(new Error("offline")); }; document.head.appendChild(s); }); }
+async function pdfLibs() { for (const [g, path, sri] of PDF_LIBS) if (!window[g]) await loadScript(CDN + path, sri); }
+// the first PDF needs the helpers from the internet; after that they're kept on the phone
+const pdfFail = () => toast(typeof navigator !== "undefined" && navigator.onLine === false ? "The first PDF needs an internet connection. Word and Text work offline." : "The PDF couldn't be built here. Use Word or Text.");
 /* where the pages end. A page ends between sections: a section that won't fit in what's left of the page starts the next one,
    so a section is never split, unless it is longer than a whole page (then it ends at a row). Before the first section, the details. */
 function pageEnds(node, usable) {
@@ -10834,8 +10862,7 @@ async function buildPdf(p) {
   return pdf.output("blob");
 }
 async function buildPdf1(p, into) {
-  if (!window.html2canvas) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
-  if (!window.jspdf) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  await pdfLibs();
   const clean = layoutOf() === "clean";
   const mk = html => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:-12000px;top:0;width:794px;background:#fff"; d.innerHTML = html; document.body.appendChild(d); return d; };
   const host = mk(exportHtml(p, { pdf: true }));
@@ -10950,7 +10977,10 @@ document.addEventListener("click", e => {
     case "settings": if (app.view === "settings") { histPop(); break; } /* a second tap closes it: back to where you were */ closePreview(); closeModal(); app.setFrom = null; app.view = "settings"; app.adminSay = ""; render(); window.scrollTo(0, 0); adminCheck(false); break;
     case "theme": cycleTheme(); break;
     case "acct-in": if (window.AC_AUTH) window.AC_AUTH.signIn().catch(err => { console.warn(err); toast("Sign-in didn't go through. Try again."); }); break;
-    case "acct-out": if (window.AC_AUTH) window.AC_AUTH.signOut(); break;
+    case "acct-out": if (!window.AC_AUTH) break;
+      // signing out clears this phone's copy: not while a change is still on its way to the account
+      if (dirty.size || timers.size) { for (const x of [...timers.keys()]) { clearTimeout(timers.get(x)); flush(x); } toast("Some changes haven't reached your account yet. Connect to the internet, then sign out again."); break; }
+      window.AC_AUTH.signOut(); break;
     case "browse": { const hid = b.dataset.house; if (!houseById(hid)) break; closeModal(); app.settings.catHouse = hid; touchSettings();
       app.browseP = { id: "browse", browse: true, name: "", houseId: hid, items: {} }; app.view = "browse"; app.tab = "add"; app.q = ""; app.cat = "all"; render(); window.scrollTo(0, 0); break; }
     case "rules-open": closePreview(); closeModal(); app.rulesTo = b.dataset.to === "clash" ? "clash" : "pkg"; app.view = "rules"; render(); window.scrollTo(0, 0); break;
@@ -11498,12 +11528,12 @@ document.addEventListener("click", e => {
     case "lists-import-go": {
       const d = pendingLists; pendingLists = null; closeModal(); if (!d) break;
       let add = 0, upd = 0;
+      for (const r of d.productions) upData(r, "production");   // checked before it's kept or drawn
       for (const r of d.productions) {
         const i = app.productions.findIndex(x => x.id === r.id);
         if (i < 0) { app.productions.push(r); add++; schedule(r.id); }
         else if ((r.updatedAt || 0) > (app.productions[i].updatedAt || 0)) { app.productions[i] = r; upd++; schedule(r.id); }
       }
-      for (const r of d.productions) upData(r, "production");
       lsSave(); render(); toast(add || upd ? `${add} list${add === 1 ? "" : "s"} added${upd ? `, ${upd} updated` : ""}` : "Nothing new in that file: you already have these lists");
       break;
     }
@@ -11546,7 +11576,7 @@ document.addEventListener("click", e => {
     /* exports */
     case "export-docx": getFile(p, "docx").then(blob => saveFile(fileBase(p) + ".docx", blob)).then(ok => { if (ok) savedVer(p); }).catch(() => toast("The Word file couldn't be built. Use PDF or Text.")); break;
     case "export-csv": saveFile(fileBase(p) + ".csv", csvText(p)); break;
-    case "export-pdf": if (!fileReady(p, "pdf")) toast("Building the PDF…"); getFile(p, "pdf").then(blob => saveFile(fileBase(p) + ".pdf", blob)).then(ok => { if (ok) savedVer(p); }).catch(() => toast("The PDF couldn't be built here. Use Word or Text.")); break;
+    case "export-pdf": if (!fileReady(p, "pdf")) toast("Building the PDF…"); getFile(p, "pdf").then(blob => saveFile(fileBase(p) + ".pdf", blob)).then(ok => { if (ok) savedVer(p); }).catch(pdfFail); break;
     case "copy": copyText(docText(p), () => { commitVer(p); toast(`List copied · version ${p.docVer}`); }); break;
     case "export-txt": saveFile(fileBase(p) + ".txt", docText(p)).then(ok => { if (ok) savedVer(p); }); break;
     case "preview": openPreview(p); break;
@@ -11604,6 +11634,7 @@ document.addEventListener("toggle", e => {
   if (e.target.open) app.open.add(k); else app.open.delete(k);
   if (e.target.closest && e.target.closest("#tree")) allTogSoon();
 }, true);
+let qT = 0; const Q_WAIT = 180;   // ms after the last key
 document.addEventListener("input", e => {
   const t = e.target, p = cur();
   if (t.dataset && (t.dataset.camf || t.dataset.camnote) && p) { camField(p, t); return; }
@@ -11624,8 +11655,9 @@ document.addEventListener("input", e => {
     cancelAnimationFrame(cfRaf); cfRaf = requestAnimationFrame(() => refreshFinder()); return;
   }
   if (t.dataset && t.dataset.fin && p) { fin()[t.dataset.fin] = t.multiple ? [...t.selectedOptions].map(o => o.value).filter(Boolean).join("|") : t.value.trim(); fin().more = {}; if (t.tagName === "SELECT") t.closest(".f-field")?.classList.toggle("set", !!fin()[t.dataset.fin]); refreshFinder(); return; }
-  if (t.id === "q") { app.q = t.value; document.getElementById("tree").innerHTML = treeHtml(p, houseById(p.houseId)); return; }
-  if (t.id === "lq") { app.lq = t.value; applyListFilter(); return; }
+  // the search waits for a pause in the typing (a long catalog is drawn again on each search), so the keys never lag
+  if (t.id === "q") { app.q = t.value; clearTimeout(qT); qT = setTimeout(() => { const tr = document.getElementById("tree"), cp = cur(); if (tr && cp) tr.innerHTML = treeHtml(cp, houseById(cp.houseId)); }, Q_WAIT); return; }
+  if (t.id === "lq") { app.lq = t.value; clearTimeout(qT); qT = setTimeout(applyListFilter, Q_WAIT); return; }
   if (t.id === "fq") { app.fq = t.value; applyFavFilter(); return; }
   if (t.dataset && t.dataset.pkfind) { pkFind(t.dataset.pkfind, t.value); return; }
   if (t.id === "bq") { const q = norm(t.value.trim()); let n = 0; document.querySelectorAll("#bpList li").forEach(li => { const hit = !q || qHit(li.dataset.b, q, true); li.hidden = !hit; if (hit) n++; }); const none = document.getElementById("bpNone"); if (none) none.hidden = n > 0; return; }
@@ -12661,8 +12693,12 @@ if (typeof document !== "undefined" && document.addEventListener) {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && statsOn) statsSend(true); });
 }
 /* the Control room */
+const adNum = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
 const adminSum = u => { const o = { mins: 0, exports: 0, shares: 0, made: 0, days: 0, errs: 0, err: null, first: 0, last: 0, ver: "", devs: 0 };
-  for (const d of Object.values(u.dev || {})) { o.devs++; for (const k of ["mins", "exports", "shares", "made", "days", "errs"]) o[k] += d[k] || 0; if (d.err && (!o.err || d.err.t > o.err.t)) o.err = d.err; if (d.first && (!o.first || d.first < o.first)) o.first = d.first; if ((d.last || 0) > o.last) { o.last = d.last; o.ver = d.ver || ""; } }
+  // stats/ is written by every user's own device: take numbers as numbers, so nothing in it reaches the page as markup
+  for (const d of Object.values(u && typeof u.dev === "object" && u.dev || {})) { if (!d || typeof d !== "object") continue; o.devs++; for (const k of ["mins", "exports", "shares", "made", "days", "errs"]) o[k] += adNum(d[k]);
+    const first = adNum(d.first), last = adNum(d.last), err = d.err && typeof d.err === "object" ? { t: adNum(d.err.t), m: String(d.err.m ?? ""), view: String(d.err.view ?? "") } : null;
+    if (err && (!o.err || err.t > o.err.t)) o.err = err; if (first && (!o.first || first < o.first)) o.first = first; if (last > o.last) { o.last = last; o.ver = String(d.ver ?? ""); } }
   return o; };
 const fmtMins = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
 const fmtAgo = t => { if (!t) return "never"; const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : d < 30 ? `${d} days ago` : new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
@@ -12679,7 +12715,7 @@ const adSel = () => Array.isArray(app.settings.adminSel) ? app.settings.adminSel
 // every user's lenses to complete, once each (by house and name), with how many have it
 function adLenses(rows) {
   const by = new Map();
-  for (const u of Array.isArray(rows) ? rows : []) for (const x of u.lenses || []) { const k = x.h + "|" + qKey(x.n); const o = by.get(k) || { ...x, u: 0 }; o.u++; by.set(k, o); }
+  for (const u of Array.isArray(rows) ? rows : []) for (const y of u && Array.isArray(u.lenses) ? u.lenses : []) { if (!y || typeof y !== "object") continue; const x = { h: String(y.h ?? ""), n: String(y.n ?? ""), m: String(y.m ?? "") }, k = x.h + "|" + qKey(x.n); const o = by.get(k) || { ...x, u: 0 }; o.u++; by.set(k, o); }
   return [...by.values()].sort((a, b) => b.u - a.u || a.n.localeCompare(b.n));
 }
 function adminLoad() {
@@ -12693,7 +12729,7 @@ function viewAdmin() {
   const us = d.map(u => ({ u, s: adminSum(u) })).sort((a, b) => b.s.last - a.s.last), wk = Date.now() - 7 * 864e5;
   // ticked users: the summary counts only them (none ticked: everyone)
   const picked = new Set(adSel().filter(id => us.some(x => x.u.uid === id))), inSum = picked.size ? us.filter(x => picked.has(x.u.uid)) : us;
-  const tot = inSum.reduce((t, x) => ({ lists: t.lists + (x.u.lists || 0), mins: t.mins + x.s.mins, exports: t.exports + x.s.exports }), { lists: 0, mins: 0, exports: 0 });
+  const tot = inSum.reduce((t, x) => ({ lists: t.lists + adNum(x.u.lists), mins: t.mins + x.s.mins, exports: t.exports + x.s.exports }), { lists: 0, mins: 0, exports: 0 });
   const stat = (v, l) => `<div class="ad-stat"><b class="num">${v}</b><span>${l}</span></div>`;
   const cell = (l, v) => `<div><span>${l}</span><b class="num">${v}</b></div>`;
   return `${head}<section class="pad ad">
@@ -12703,7 +12739,7 @@ function viewAdmin() {
     ${us.length ? us.map(({ u, s }) => `<div class="ad-user${picked.has(u.uid) ? " on" : ""}"><div class="ad-top"><button class="ad-ck" type="button" data-act="ad-sel" data-id="${esc(u.uid || "")}" role="checkbox" aria-checked="${picked.has(u.uid)}" aria-label="Count ${esc(u.name || u.account || "this user")} in the summary">${PC_CK}</button>
         <span class="ad-who"><b class="ad-nm" dir="auto">${esc(u.name || u.account || "No name")}</b>${u.account && u.name && u.account !== u.name ? `<span class="ad-sub" dir="auto">${esc(u.account)}</span>` : ""}</span></div>
       <div class="ad-meta">${u.uid === window.AC_STATS.uid ? `<span class="ad-tag">you</span>` : ""}<span class="ad-tag${u.signedIn ? " on" : ""}">${u.signedIn ? "signed in" : "no account"}</span><span class="ad-last${Date.now() - s.last < AD_NOW ? " now" : ""}">${fmtSeen(s.last)}</span></div>
-      <div class="ad-grid">${cell("Lists now", u.lists || 0)}${cell("Lists made", s.made)}${cell("Exports", s.exports)}${cell("Shared the app", s.shares ? `${s.shares}×` : "no")}${cell("Time in the app", fmtMins(s.mins))}${cell("Days used", s.days)}</div>
+      <div class="ad-grid">${cell("Lists now", adNum(u.lists))}${cell("Lists made", s.made)}${cell("Exports", s.exports)}${cell("Shared the app", s.shares ? `${s.shares}×` : "no")}${cell("Time in the app", fmtMins(s.mins))}${cell("Days used", s.days)}</div>
       ${s.errs ? `<div class="ad-err"><b>${s.errs} error${s.errs === 1 ? "" : "s"}</b> · last ${fmtAgo(s.err && s.err.t)}${s.err && s.err.view ? ` on ${esc(s.err.view)}` : ""}${s.err ? `<code dir="ltr">${esc(s.err.m)}</code>` : ""}</div>` : ""}
       <div class="ad-sub">Since ${s.first ? new Date(s.first).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "?"}${s.devs > 1 ? ` · ${s.devs} devices` : ""}${s.ver ? ` · version ${esc(s.ver)}` : ""}</div></div>`).join("") : `<p class="hint">No one has reported yet. Numbers arrive once each user opens the updated app with a connection.</p>`}
     ${(() => { const L = adLenses(d); return L.length ? `<div class="set-group ad-lens"><h3 class="look-h"><span>Lenses to complete</span><button class="btn sm" type="button" data-act="ad-lens-copy">${COPY_ICON}<span>Copy</span></button></h3>
