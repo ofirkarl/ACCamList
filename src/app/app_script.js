@@ -2590,7 +2590,7 @@ function viewHome(archPage) {
     const act = sel ? "pick-prod" : group ? "prod-toggle" : "open", target = sel || group ? p.id : shown.id;
     const unitRow = (x, label) => `<span class="pc-u"><span class="pc-un">${label}</span><span class="pc-uc">${cnt(x)}</span></span>`;
     const head = `<button class="pc-head" type="button" data-act="${act}" data-lp="prod" data-id="${esc(target)}" data-pid="${esc(p.id)}"${sel ? ` aria-pressed="${on}"` : group ? ` aria-expanded="${openG}"` : ""}>
-      ${sel ? `<span class="pick" aria-hidden="true">${on ? "✓" : ""}</span>` : ""}<span class="pc-top"><b>${esc(p.name || "Untitled production")}</b>${group ? (sel ? "" : `<span class="pc-chev${openG ? " open" : ""}" aria-hidden="true"></span>`) : shown.docVer ? `<span class="pc-ver">Version ${shown.docVer}</span>` : ""}</span>
+      ${sel ? `<span class="pick" aria-hidden="true">${on ? "✓" : ""}</span>` : ""}<span class="pc-top"><b dir="auto">${esc(p.name || "Untitled production")}</b>${group ? (sel ? "" : `<span class="pc-chev${openG ? " open" : ""}" aria-hidden="true"></span>`) : shown.docVer ? `<span class="pc-ver">Version ${shown.docVer}</span>` : ""}</span>
       ${st ? `<span class="pc-status ${st.k}">${esc(st.t)}</span>` : ""}<span class="meta">${h ? `<span class="pc-house" data-house="${esc(h.id)}">${esc(h.name)}</span>` : ""}${only2 ? `<span class="unit-tag">2nd Unit</span>` : ""}${when ? `<span>Shoot ${esc(when)}</span>` : ""}${group ? "" : `<span>${cnt(shown)}</span>`}</span>
       ${group && !openG ? `<span class="pc-units">${unitRow(p, "Main Unit")}${unitRow(q, "2nd Unit")}</span>` : ""}
       ${openG ? "" : mixBar(group ? [p, q] : shown)}</button>`;

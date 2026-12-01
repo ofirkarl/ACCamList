@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v5.png">
 <script src="config.js"></script>
 <script>
-window.AC_BUILD = "202612010355";
+window.AC_BUILD = "202612010401";
 /* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -966,7 +966,7 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 .prod-card:hover { box-shadow: var(--raise-shadow); }
 .prod-card b { font-size: 18px; font-weight: 500; letter-spacing: -.01em; }
 .prod-card .pc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
-.prod-card .pc-top b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prod-card .pc-top b { flex: 1; min-width: 0; overflow-wrap: anywhere; text-align: start; }   /* a long name wraps, never cut (Hebrew to the right) */
 .prod-card .pc-ver { flex: none; font-size: 12px; color: var(--muted); }
 .prod-card .meta { font-size: 13px; gap: 2px 10px; }
 .mix { display: flex; gap: 2px; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 6px; background: var(--sunken); }
@@ -2346,7 +2346,7 @@ body { overflow-x: clip; }
 .mc-name .mc-unit { margin-inline-start: 0; }
 .tl-c.lt { width: 15px; height: 15px; margin-inline-end: 5px; vertical-align: -3px; }
 .tl-c.lt svg { width: 10px; height: 10px; }
-.cam-row.dual > .cr-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cam-row.dual > .cr-l { min-width: 0; white-space: normal; overflow-wrap: anywhere; }   /* large text: the label wraps, never cut */
 .mc-name { gap: 8px; }
 .mc-name small { margin-inline-start: -2px; }
 .house-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -2657,6 +2657,9 @@ body.form-on, body.form-on .app, body.form-on .house-opt, body.form-on .btn, bod
 /* the wireless drawer: its two rows sit close, so their areas only reach sideways */
 .tx-in .stepper > button:first-child::after { inset: -2px 0 -2px -8px; }
 .tx-in .stepper > button:last-child::after { inset: -2px -6px -2px 0; }
+/* a finger-size target (44px) around small controls: an invisible layer centered on the control, the look unchanged (review G3) */
+:is(.pc-nb, .look-dot, .cam-chip, .cam-ring, .cr-pick, .lc-sw, .iconbtn, [data-act=lc-opt], [data-act=fav-tab], .chip, [data-act=pc-tab], [data-act=fav-house], [data-act=lens-house], .pdates1, [data-act=nt-tab], [data-act=rules-open], [data-act=sec-toggle], .ch-cam, .btn.sm, [data-act=ids-show], [data-act=nt-add], [data-act=mq]):not(.line .tools > *) { position: relative; }
+:is(.pc-nb, .look-dot, .cam-chip, .cam-ring, .cr-pick, .lc-sw, .iconbtn, [data-act=lc-opt], [data-act=fav-tab], .chip, [data-act=pc-tab], [data-act=fav-house], [data-act=lens-house], .pdates1, [data-act=nt-tab], [data-act=rules-open], [data-act=sec-toggle], .ch-cam, .btn.sm, [data-act=ids-show], [data-act=nt-add], [data-act=mq]):not(.line .tools > *)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 /* the note when something broke */
 .err-note { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 8px; align-items: center; max-width: 440px; margin: 0 auto; padding: 12px 8px 12px 14px; border: 1px solid color-mix(in srgb, var(--comp) 45%, var(--line)); border-radius: 14px; background: var(--surface); color: var(--fg); box-shadow: var(--raise-shadow); animation: toast-in .24s var(--ease); }
 .err-note p { margin: 0; font-size: 14px; }
@@ -5825,7 +5828,7 @@ function viewHome(archPage) {
     const act = sel ? "pick-prod" : group ? "prod-toggle" : "open", target = sel || group ? p.id : shown.id;
     const unitRow = (x, label) => `<span class="pc-u"><span class="pc-un">${label}</span><span class="pc-uc">${cnt(x)}</span></span>`;
     const head = `<button class="pc-head" type="button" data-act="${act}" data-lp="prod" data-id="${esc(target)}" data-pid="${esc(p.id)}"${sel ? ` aria-pressed="${on}"` : group ? ` aria-expanded="${openG}"` : ""}>
-      ${sel ? `<span class="pick" aria-hidden="true">${on ? "✓" : ""}</span>` : ""}<span class="pc-top"><b>${esc(p.name || "Untitled production")}</b>${group ? (sel ? "" : `<span class="pc-chev${openG ? " open" : ""}" aria-hidden="true"></span>`) : shown.docVer ? `<span class="pc-ver">Version ${shown.docVer}</span>` : ""}</span>
+      ${sel ? `<span class="pick" aria-hidden="true">${on ? "✓" : ""}</span>` : ""}<span class="pc-top"><b dir="auto">${esc(p.name || "Untitled production")}</b>${group ? (sel ? "" : `<span class="pc-chev${openG ? " open" : ""}" aria-hidden="true"></span>`) : shown.docVer ? `<span class="pc-ver">Version ${shown.docVer}</span>` : ""}</span>
       ${st ? `<span class="pc-status ${st.k}">${esc(st.t)}</span>` : ""}<span class="meta">${h ? `<span class="pc-house" data-house="${esc(h.id)}">${esc(h.name)}</span>` : ""}${only2 ? `<span class="unit-tag">2nd Unit</span>` : ""}${when ? `<span>Shoot ${esc(when)}</span>` : ""}${group ? "" : `<span>${cnt(shown)}</span>`}</span>
       ${group && !openG ? `<span class="pc-units">${unitRow(p, "Main Unit")}${unitRow(q, "2nd Unit")}</span>` : ""}
       ${openG ? "" : mixBar(group ? [p, q] : shown)}</button>`;
