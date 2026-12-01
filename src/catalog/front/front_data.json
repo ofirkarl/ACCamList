@@ -220,10 +220,13 @@
    "28-340": "162",
    "19.5-94": "136",
    "56-152": "114",
-   "30-72": "114"
+   "30-72": "114",
+   "16-42": "114",
+   "30-80": "114",
+   "17-80": "136"
   },
-  "check": "maker",
-  "src": "https://www.mediatec.de/media/9a/b2/80/1699430730/ANGENIEUX-BROSCHUERE.PDF.PDF"
+  "check": "maker (DP, 17-80: rental houses)",
+  "src": "https://www.mediatec.de/media/9a/b2/80/1699430730/ANGENIEUX-BROSCHUERE.PDF.PDF + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/angenieux-optimo-dp-lenses + https://www.keslowcamera.com/gear/angenieux-optimo-zooms + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/angenieux-optimo-17-80mm-t22-zoom-lens (from rental houses: Optimo DP 16-42 and 30-80 114 mm (AbelCine; 16-42 also Keslow), Optimo 17-80 136 mm (Keslow, AbelCine))"
  },
  "angenieux-ez": {
   "fd": {
@@ -360,6 +363,15 @@
   "check": "launch specs",
   "src": "https://www.newsshooter.com/2020/10/30/dzofilm-releases-vespid-full-frame-prime-cinema-lenses-in-ef-and-pl/",
   "note": "one front for the series"
+ },
+ "dzofilm-catta": {
+  "check": "maker",
+  "src": "https://dzofilm.com/en/lens/zoom/catta-zoom (one front for the three Catta Zoom lenses: ø80mm)",
+  "fd": {
+   "18-35": "80",
+   "35-80": "80",
+   "70-135": "80"
+  }
  },
  "dzofilm-catta-ace": {
   "fd": {
@@ -563,6 +575,40 @@
    "35": "80",
    "50": "80",
    "85": "80"
+  }
+ },
+ "canon-s16-zoom": {
+  "check": "rental houses",
+  "src": "https://www.keslowcamera.com/gear/canon-zooms/ + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/canon-8-64mm-t24-zoom-lens-for-super-16 + https://visualproducts.com/?p=2557 + https://utopiacam.com/en/?p=12722 (7-63, 8-64, 10.6-180: Keslow; 8-64 also AbelCine and Visual Products; 11.5-138: Utopia)",
+  "fd": {
+   "7-63": "95",
+   "8-64": "95",
+   "10.6-180": "95",
+   "11.5-138": "95"
+  }
+ },
+ "slr-magic-apo-microprime": {
+  "rx": "^slr magic apo-? ?microprime",
+  "check": "maker",
+  "src": "https://www.slrmagic.com/apo-microprime-kit-set (all four lenses share an 85mm front diameter)",
+  "fd": {
+   "25": "85",
+   "32": "85",
+   "50": "85",
+   "85": "85"
+  }
+ },
+ "sony-cinealta-4k": {
+  "rx": "^sony cinealta",
+  "check": "maker",
+  "src": "https://www.syntex.cz/media/document/13848/sony-cinealta-prime-lenses.pdf (Sony CineAlta PL prime lens brochure, SCL-PK6: front diameter Ø114 mm for all six. Its close-focus row lists four figures for six lenses in merged cells: left out)",
+  "fd": {
+   "20": "114",
+   "25": "114",
+   "35": "114",
+   "50": "114",
+   "85": "114",
+   "135": "114"
   }
  }
 }
