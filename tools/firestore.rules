@@ -26,13 +26,16 @@ service cloud.firestore {
     }
     function statsOk(n, o) {
       let dn = n.get('dev', {});
-      let devs = dn.diff(o.get('dev', {})).affectedKeys();
+      let od = o.get('dev', {});
+      let devs = dn.diff(od).affectedKeys();
+      // the device entry this write changes (a set has no index, so it's found by its value)
+      let ch = dn.values().removeAll(od.values());
       return n.diff(o).affectedKeys().hasOnly(['name', 'account', 'signedIn', 'lists', 'updated', 'lenses', 'dev'])
         && txt(n.get('name', ''), 120) && txt(n.get('account', ''), 120) && n.get('signedIn', false) is bool
         && num(n.get('lists', 0)) && num(n.get('updated', 0))
         && n.get('lenses', []) is list && n.get('lenses', []).size() <= 40
         && dn is map && dn.size() <= 20 && devs.size() <= 1
-        && (devs.size() == 0 || devOk(dn[devs.toList()[0]]));
+        && ch.size() <= 1 && (ch.size() == 0 || devOk(ch[0]));
     }
     match /stats/{uid} {
       allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
