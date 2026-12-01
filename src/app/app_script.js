@@ -115,8 +115,6 @@ function hl(text, q) {
   return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length));
 }
 const CHEV_R = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
-const ARCH_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.5" rx="1.5"/><path d="M5 8.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5M10 12.5h4"/></svg>`;
-const BOOK_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg>`;
 const CHEV = `<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>`;
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function parseDate(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? { y: +m[1], m: +m[2], d: +m[3] } : null; }
@@ -131,12 +129,6 @@ function fmtRange(a, b) {
   if (pa.y === pb.y && pa.m === pb.m) return `${pa.d}–${pb.d} ${MONTHS[pa.m - 1]} ${pa.y}`;
   if (pa.y === pb.y) return `${pa.d} ${MONTHS[pa.m - 1]} – ${pb.d} ${MONTHS[pb.m - 1]} ${pa.y}`;
   return `${fmtDate(a)} – ${fmtDate(b)}`;
-}
-function daysBetween(a, b) {
-  const pa = parseDate(a), pb = parseDate(b || a);
-  if (!pa || !pb) return 0;
-  const n = Math.round((Date.UTC(pb.y, pb.m - 1, pb.d) - Date.UTC(pa.y, pa.m - 1, pa.d)) / 86400000) + 1;
-  return n > 0 ? n : 0;
 }
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const clampQ = v => Math.max(0, Math.min(999, Math.floor(Number(v) || 0)));
@@ -2650,8 +2642,6 @@ function viewMcalc() {
 /* the start page's tools, four at most: the Media Calculator, the catalogs, Favorites and More tools (the rest, each in one place) */
 const homeShortcuts = () => { const s = (act, icon, t) => `<button class="hs-btn" type="button" data-act="${act}">${tile(icon, "hs-i")}<span class="hs-t">${t}</span></button>`;
   return `<div class="home-shorts">${s("notes", "note", "Notes")}${s("catalogs", "book", "Catalogs")}${s("favs", "star", "Favorites")}${s("tools", "grid", "More tools")}</div>`; };
-const browseHtml = () => `<div class="home-head browse-head"><h3 class="home-sec">Rental house catalogs</h3></div>
-    <div class="browse-list">${HOUSES.map(h => `<button class="browse-card" type="button" data-act="browse" data-house="${esc(h.id)}" data-house-c="${esc(h.id)}" style="--hc:var(--house-${esc(h.id)}, var(--accent))"><span class="pc-house" data-house="${esc(h.id)}">${esc(h.name)}</span><span class="bc-n"><b class="num">${houseCount(h)}</b> items</span><span class="bc-go" aria-hidden="true">›</span></button>`).join("")}</div>`;
 /* press and hold a production: duplicate, delete, or start selecting several */
 function prodMenu(id) {
   const p = app.productions.find(x => x.id === id); if (!p) return;
@@ -2774,8 +2764,6 @@ function acCardHtml(ac, ph) {
       <div class="field"><label for="f-ac">Name</label><input data-sug="ac" id="f-ac" name="ac" dir="auto" value="${esc(ac)}" enterkeyhint="next"></div>
       <div class="field"><label for="f-acphone">Phone</label><input data-sug="phone" id="f-acphone" name="acPhone" type="tel" inputmode="tel" value="${esc(ph)}"></div></div></div>`;
 }
-/* the notes: closed until wanted (a line with the first words when there are notes); open, the editor with its toolbar */
-const CHEVS = `<svg class="chevs" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6l5 5 5-5M7 13l5 5 5-5"/></svg>`;
 /* ---------- Notes: its own page, from the home screen (Ofir: not in the production's details). Two tabs for a production: Checklist
    (lines to tick off later: a reminder now, the proof it's done once it is; the same list as the Prep Checklist's To-do) and Notepad
    (the production's notes, the free writing with its formatting, printed on the camera list). With no list: the user's own checklist
@@ -3119,12 +3107,6 @@ function viewRules() {
     <section class="pad"><div class="seg sm house-seg rules-seg" role="group" aria-label="Packages or rules">${[["pkg", "Packages"], ["clash", "Doesn't work with"]].map(([v, t]) => `<button type="button" data-act="rules-open" data-to="${v}" aria-pressed="${(clash ? "clash" : "pkg") === v}">${t}</button>`).join("")}</div>
     <div class="settings rules-page">${rulesGroups(clash ? "clash" : "pkg")}</div></section>`;
 }
-const rulesHomeHtml = () => { const [np, nc] = rulesCounts();
-  return `<div class="home-head browse-head"><h3 class="home-sec">Packages &amp; rules</h3></div>
-    <div class="browse-list">
-      <button class="browse-card rule-card" type="button" data-act="rules-open" data-to="pkg"><span class="rc-i" aria-hidden="true">${PKG_ICON}</span><span class="rc-t"><b>Create a Package</b><small>What comes with a camera</small></span><span class="bc-n"><b class="num">${np}</b> saved</span><span class="bc-go" aria-hidden="true">›</span></button>
-      <button class="browse-card rule-card" type="button" data-act="rules-open" data-to="clash"><span class="rc-i" aria-hidden="true">${CLASH_ICON}</span><span class="rc-t"><b>Doesn't work with</b><small>And what to swap in</small></span><span class="bc-n"><b class="num">${nc}</b> rules</span><span class="bc-go" aria-hidden="true">›</span></button>
-    </div>`; };
 const PKG_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>`;
 const CLASH_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>`;
 function viewSettings() {
@@ -3292,12 +3274,6 @@ function pkgEditDialog(whenId) {
 /* the camera's "Media" ticks in the package dialogs were taken out (Ofir, 23.11: they stood in the way of adding items): a card
    is added like any item, from the search or the menus, and a package's cards show as its rows */
 function pkgKinds() { return []; }
-function pkgKindsOld() {
-  const e = ITEM.get(dd.when.id), ch = e && e.it.camera && !e.it.camera.film ? cardChoices(e, dd.house) : [];
-  const kinds = [];
-  for (const c of ch) { let k = kinds.find(x => x.type === c.type); if (!k) kinds.push(k = { type: c.type, cards: [] }); k.cards.push(c); }
-  return kinds;
-}
 function pkgMediaHtml() {
   const kinds = pkgKinds(); if (!kinds.length) return "";
   const e = ITEM.get(dd.when.id), size = c => cardBytes(c.name) || 1;
@@ -3354,7 +3330,6 @@ function prodStatus(p, today = todayIso()) {
 }
 const CHIP_CAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`;
 const PREP_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.2L4 17v3h3l5.3-5.2a4 4 0 0 0 5.2-5.3l-2.5 2.5-2.5-2.5z"/></svg>`;
-const INFO_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>`;
 /* a new camera's first lines, guessed from the camera it's added from (Ofir, 24.11): the camera body, the legs and the head, its
    media and its batteries, each ticked with a count to change. All of it can be edited; anything else is added by hand */
 function camKitGuess(p, from) {
@@ -4374,7 +4349,6 @@ const catOptions = (h, sel) => (sel === "__new" ? NEW_CAT.replace('">', '" selec
 const subOptions = (c, sel) => c
   ? optList([[c.direct.key, "None (directly in " + c.name + ")"], ...c.subcategories.map(s => [s.key, s.name])], sel) + (sel === "__new" ? NEW_SUB.replace('">', '" selected>') : NEW_SUB)
   : optList([["__none", "None"]], sel) + (sel === "__new" ? NEW_SUB.replace('">', '" selected>') : NEW_SUB);
-const isDirect = v => v === "__none" || /\/_$/.test(v || "");
 /* a category or subcategory typed by name: reuse one with the same name, or create it. Both return the subcategory key. */
 function ensureCategory(h, name, subName, section) {
   const ex = h.categories.find(c => norm(c.name) === norm(name));
@@ -4789,8 +4763,6 @@ function favoritesFor(p) {
   return { starred, custom, used };
 }
 function customLineId(p, name, section) { return Object.keys(p.items).find(id => p.items[id].custom && flat(p.items[id].name) === flat(name) && p.items[id].section === section); }
-const FAV_STAR = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/></svg>`;
-const FAV_CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4M12 8v4l3 2"/></svg>`;
 /* the Favorites search: hide items that don't match, then empty subheadings, categories and groups */
 function applyFavFilter() {
   const q = norm((app.fq || "").trim()); let shown = 0;
@@ -5013,7 +4985,6 @@ function runSavedList(p, id, mult, mode) {
 }
 const listProd = L => ({ items: Object.fromEntries(L.items.map((it, i) => [it.id || "c" + i, { section: it.id ? (ITEM.get(it.id) ? ITEM.get(it.id).it.section : "accessories") : it.section, qty: it.qty, name: listItemName(it) }])) });
 const listMulHtml = (L, m) => `<span class="stepper sm sl-mul"><button type="button" data-act="list-mul" data-id="${esc(L.id)}" data-d="-1" aria-label="One set less">−</button><span class="sl-x" aria-label="${m} set${m === 1 ? "" : "s"}">×${m}</span><button type="button" data-act="list-mul" data-id="${esc(L.id)}" data-d="1" aria-label="One set more">+</button></span>`;
-const listMeta = L => `<span class="meta"><span><span class="num">${L.items.length}</span> item${L.items.length === 1 ? "" : "s"} · <span class="num">${listPcs(L)}</span> pcs</span></span>`;
 /* Close all / Open all: one icon button, the same on the Camera List and in Favorites */
 const FOLD_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20l5-5 5 5M7 4l5 5 5-5"/></svg>`;
 const UNFOLD_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg>`;
@@ -5149,7 +5120,6 @@ function lineHtml(p, id, l) {
     </li>`;
 }
 /* ----- Media: for each camera on the list, how long a card records at the format it shoots, and how many cards go on the list ----- */
-const CARD_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M10 3v4M13 3v4M16 4v3"/></svg>`;
 const hasRec = e => !!(e && e.it.camera && !e.it.camera.film && ((e.it.camera.media || []).length || recProfile(e.it.name)));
 const shortCard = n => String(n || "").replace(/\b(Memory Card|Card|Memory)\b/gi, "").replace(/\s{2,}/g, " ").trim();
 /* a card as the Media Calculator shows it: its name, then its size apart, so the size stays in view when a long name is cut */
@@ -5534,7 +5504,6 @@ const NAV_ICON = {
   media: NAV_SVG(`<path d="M8.5 3.5h7l3.5 3.5v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 7 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M10.5 7v2.5M13 7v2.5M15.5 7.5v2"/>`)
 };
 /* ---------- More tools: the tools that aren't on the start page, one row each ---------- */
-const CARDS_ICON = NAV_SVG(`<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><rect x="5.8" y="8.3" width="4.6" height="4.6" rx="1"/><path d="M13 9h5M13 12h3.5M5.8 15.8h12.2"/>`);
 const CAM_COPY_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg>`;
 const TRASH_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
 const COLS_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>`;
@@ -5889,13 +5858,7 @@ async function lcPdfGo(b, share) {
   let blob = lcPdfMade && lcPdfMade.key === key ? lcPdfMade.blob : null;
   if (!blob) { b.disabled = true; b.textContent = "Making the PDF…"; try { blob = await lcPdf(p); lcPdfMade = { key, blob }; } catch (err) { console.warn(err); toast("The PDF couldn't be made. Check the connection and try again."); b.disabled = false; b.textContent = was; return; } b.disabled = false; b.textContent = was; }
   const nm = (p.name || "").replace(/[\\/:*?"<>|]+/g, " ").trim(), name = (nm ? `${nm} - Lens Cards` : "Lens Cards") + ".pdf";
-  if (share) {
-    const file = typeof File === "function" ? new File([blob], name, { type: "application/pdf" }) : null;
-    let can = false; try { can = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
-    if (can) { try { await navigator.share({ files: [file], title: name }); buzz("done"); return; } catch (err) { if (err && err.name === "AbortError") return; } }
-    toast("Sharing isn't available here, so the PDF is saved instead.");
-  }
-  if (await saveFile(name, blob)) { buzz("done"); toast("PDF saved. Print it at actual size."); }
+  await pdfOut(blob, name, share);
 }
 
 /* ---------- Favorites from the start page: one rental house at a time, outside any production ----------
@@ -6615,13 +6578,7 @@ async function camPdfGo(b, share) {
   if (!blob) { b.disabled = true; b.textContent = "Making the PDF…"; try { blob = await camPdf(p); camPdfMade = { key, blob }; } catch (err) { console.warn(err); toast("The PDF couldn't be made. Check the connection and try again."); b.disabled = false; b.textContent = was; return; } b.disabled = false; b.textContent = was; }
   const what = camPrintOpts().what === "table" ? "Camera table" : "Camera cards";
   const nm = camProdName(p).replace(/[\\/:*?"<>|]+/g, " ").trim(), name = (nm ? `${nm} - ${what}` : what) + ".pdf";
-  if (share) {
-    const file = typeof File === "function" ? new File([blob], name, { type: "application/pdf" }) : null;
-    let can = false; try { can = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
-    if (can) { try { await navigator.share({ files: [file], title: name }); buzz("done"); return; } catch (err) { if (err && err.name === "AbortError") return; } }
-    toast("Sharing isn't available here, so the PDF is saved instead.");
-  }
-  if (await saveFile(name, blob)) { buzz("done"); toast("PDF saved. Print it at actual size."); }
+  await pdfOut(blob, name, share);
 }
 /* My list | Any camera: drawn above the moving page, so a swipe between the two moves only the pill */
 function mcSegHtml(id) {
@@ -6899,7 +6856,6 @@ function crewCols(p) {
   return [col(q, "2nd Unit"), col(m, "Main Unit")];
 }
 const unitLine = p => [otherUnit(p) ? (p.mainOf ? "2nd Unit" : "Main Unit") : "", p.camKey === "ALL" ? "Cameras " + camKeys(p).join(" + ") : multicam(p) ? "Camera " + (p.camKey || camActive(p)) : ""].filter(Boolean).join(" · ");
-const NOTE_PX = { s: 10.5, m: 12, l: 14.5 }, NOTE_SZ = { s: 19, m: 22, l: 28 };
 const hasHebrew = t => /[\u0590-\u05FF]/.test(String(t || ""));
 /* when the file is saved: "5.11.26 · 23:40" */
 function verStamp(d = new Date()) { const two = n => String(n).padStart(2, "0"); return `${d.getDate()}.${d.getMonth() + 1}.${String(d.getFullYear()).slice(2)} · ${two(d.getHours())}:${two(d.getMinutes())}`; }
@@ -7276,6 +7232,8 @@ function pvRepaint(p) {   // the preview's paper and logo buttons, after a chang
   const rg = document.getElementById("pvLogoOp"); if (rg) { rg.value = Math.round(logoOpacity() * 100); document.getElementById("pvLogoOpV").textContent = rg.value + "%"; }
   fitPreview();
 }
+// the open preview drawn again (after a setting in it changed)
+function paperRedraw(p) { const paper = document.querySelector("#preview .pv-paper"); if (paper) { paper.innerHTML = paperHtml(p); fitPreview(); } }
 function fitPreview() {
   const o = document.getElementById("preview");
   if (!o) return;
@@ -7344,7 +7302,7 @@ function savedVer(p, sent) {
   commitVer(p);
   if (sent) { toast(`✓ Sent · version ${p.docVer}`); buzz("done"); }
   else if (!was) toast(`Saved as version ${p.docVer}`);
-  const paper = document.querySelector("#preview .pv-paper"); if (paper) { paper.innerHTML = paperHtml(p); fitPreview(); }
+  paperRedraw(p);
 }
 /* the app itself, to send to someone */
 const APP_URL = "https://ofirkarl.github.io/ACCamList/";
@@ -7403,11 +7361,9 @@ async function importLists(file) {
 }
 const TRASH_SM = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>`;
 const SAVE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>`;
-const FILE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 11v6M9 14l3 3 3-3"/></svg>`;
 const COPY_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V4H4v13h4"/></svg>`;
 const WA_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.3 18.8z"/><path d="M9 9.5c0 3 2.5 5.500 5.500 5.500l1-1.500-2-1-.8.8c-.8-.3-1.700-1.200-2-2l.8-.8-1-2z"/></svg>`;
 const MAIL_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>`;
-const SEND_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>`;
 const SEND_DEFAULT = { subject: "Camera list – {production}", message: "Hi,\n\nAttached is the camera list for {production}.\n\nThanks,\n{ac}", fmt: "pdf" };
 const sendFill = (t, p) => String(t || "").replace(/\{production\}/g, p.name || "the production").replace(/\{ac\}/g, p.ac || "").replace(/\s+$/, "");
 const sendUnfill = (t, p) => { let s = String(t || ""); if (p.name && p.name.length > 1) s = s.split(p.name).join("{production}"); if (p.ac && p.ac.length > 1) s = s.split(p.ac).join("{ac}"); return s; };
@@ -7488,9 +7444,8 @@ function waGoNow(p, fmt, hit, waited) {
   const name = fileBase(p) + (fmt === "pdf" ? ".pdf" : ".docx");
   waSet("WhatsApp");
   if (useHelper(fmt)) { location.href = helperUrl(name, SEND_MIME.docx, "", "", hit.b64); commitVer(p); return; }  // AC Cam List Send opens the share menu
-  const file = typeof File === "function" ? new File([hit.blob], name, { type: SEND_MIME[fmt] }) : null;
-  let can = false; try { can = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
-  if (!can) { saveFile(name, hit.blob).then(ok => { if (ok) { savedVer(p); toast("File saved. Attach it in WhatsApp."); } }); return; }
+  const file = shareable(hit.blob, name, SEND_MIME[fmt]);
+  if (!file) { saveFile(name, hit.blob).then(ok => { if (ok) { savedVer(p); toast("File saved. Attach it in WhatsApp."); } }); return; }
   navigator.share({ files: [file] }).then(() => savedVer(p, true)).catch(e => {
     if (e && e.name === "AbortError") return;  // the share menu was closed
     if (waited && e && e.name === "NotAllowedError") { waSet("Tap to send"); return; }  // the file took too long: the next tap sends it
@@ -7518,9 +7473,8 @@ async function sendNow(p, f) {
     closeModal(); commitVer(p); toast("Opening the share menu…"); buzz("done");
     return;
   }
-  const file = typeof File === "function" ? new File([blob], name, { type: blob.type || (fmt === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document") }) : null;
-  let can = false; try { can = !!(file && navigator.canShare && navigator.canShare({ files: [file] })) && !(fmt === "docx" && noDocxShare()); } catch (e) {}
-  if (can) {
+  const file = shareable(blob, name, blob.type || (fmt === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
+  if (file && !(fmt === "docx" && noDocxShare())) {
     try { await navigator.share({ files: [file], title: subject, text: message }); closeModal(); savedVer(p, true); }
     catch (e) {
       if (e && e.name === "AbortError") return;  // you closed the share menu
@@ -7557,6 +7511,20 @@ const CDN = "https://cdnjs.cloudflare.com/ajax/libs/";
 const PDF_LIBS = [["html2canvas", "html2canvas/1.4.1/html2canvas.min.js", "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H"],
   ["jspdf", "jspdf/2.5.1/jspdf.umd.min.js", "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk"]];
 function loadScript(src, integrity) { return new Promise((res, rej) => { const s = document.createElement("script"); if (integrity) { s.integrity = integrity; s.crossOrigin = "anonymous"; } s.src = src; s.onload = res; s.onerror = () => { s.remove(); rej(new Error("offline")); }; document.head.appendChild(s); }); }
+// a file the phone can share (WhatsApp, Mail…): the File, or null where sharing files isn't possible
+function shareable(blob, name, type) {
+  const file = typeof File === "function" ? new File([blob], name, { type: type || blob.type }) : null;
+  try { return file && navigator.canShare && navigator.canShare({ files: [file] }) ? file : null; } catch (e) { return null; }
+}
+// a printable PDF (lens cards, camera cards): shared, or saved when sharing isn't there
+async function pdfOut(blob, name, share) {
+  if (share) {
+    const file = shareable(blob, name, "application/pdf");
+    if (file) { try { await navigator.share({ files: [file], title: name }); buzz("done"); return; } catch (err) { if (err && err.name === "AbortError") return; } }
+    toast("Sharing isn't available here, so the PDF is saved instead.");
+  }
+  if (await saveFile(name, blob)) { buzz("done"); toast("PDF saved. Print it at actual size."); }
+}
 async function pdfLibs() { for (const [g, path, sri] of PDF_LIBS) if (!window[g]) await loadScript(CDN + path, sri); }
 // the first PDF needs the helpers from the internet; after that they're kept on the phone
 const pdfFail = () => toast(typeof navigator !== "undefined" && navigator.onLine === false ? "The first PDF needs an internet connection. Word and Text work offline." : "The PDF couldn't be built here. Use Word or Text.");
@@ -7629,7 +7597,6 @@ function pagePlan(p) {
     return { ends: pageEnds(host.firstElementChild, 1123 - bodyTop - BOTTOM), H: host.firstElementChild.scrollHeight };
   } finally { host.remove(); head?.remove(); }
 }
-const pageCount = p => pagePlan(p).ends.length;
 /* the preview shows where the printed pages end: a dashed line with "Page 2" … across the paper, and the count by the title */
 function pvPages(p) {
   const el = document.getElementById("pvPages"), paper = document.querySelector("#preview .pv-paper"); if (!el || !paper) return;
@@ -8405,13 +8372,13 @@ document.addEventListener("click", e => {
     case "pv-cols": {   // the page layout: one column, Media beside Camera and Lens, or two columns; Word and PDF alike
       app.settings.docCols = id; touchSettings();
       document.querySelectorAll('#preview [data-act="pv-cols"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === docCols())));
-      const paper = document.querySelector("#preview .pv-paper"); if (paper) { paper.innerHTML = paperHtml(p); fitPreview(); }
+      paperRedraw(p);
       break;
     }
     case "preview-sku": {
       app.settings.exportSku = !skuOn(); touchSettings();
       b.setAttribute("aria-pressed", String(skuOn()));
-      const paper = document.querySelector("#preview .pv-paper"); if (paper) { paper.innerHTML = paperHtml(p); fitPreview(); }
+      paperRedraw(p);
       break;
     }
     case "pv-cam": {   // the camera to see, or every camera in one document
@@ -8427,7 +8394,7 @@ document.addEventListener("click", e => {
     case "preview-layout": {
       app.settings.exportLayout = b.dataset.v === "table" ? "table" : "clean"; touchSettings();
       document.querySelectorAll('[data-act="preview-layout"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-      const paper = document.querySelector("#preview .pv-paper"); if (paper) { paper.innerHTML = paperHtml(p); fitPreview(); }
+      paperRedraw(p);
       break;
     }
   }
