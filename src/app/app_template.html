@@ -814,7 +814,7 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 .cat > summary { padding-block: 12px; }
 .cat-title { font-family: var(--font-body); font-weight: 700; font-size: 20px; letter-spacing: -.015em; text-transform: none; gap: 12px; }
 .cat-body { gap: 10px; }
-.sub { overflow: hidden; }
+.sub { overflow: hidden; overflow: clip; }   /* clip, not hidden: a hidden box would stop its title from floating (sticky) */
 .sub > summary { padding: 13px 16px; font-weight: 500; }
 .cnt { font-size: 12px; }
 .sel { font-size: 11px; font-weight: 600; min-width: 18px; text-align: center; padding: 1px 6px; }
@@ -2483,6 +2483,8 @@ input.ok-pad.ok-rtl { padding-inline-start: 30px !important; }
 #tree details.sub > summary { background: color-mix(in srgb, var(--tape) 15%, var(--surface)); }
 #tree details.brand > summary { background: color-mix(in srgb, var(--tape) 7%, var(--surface)); }
 #tree details.sub[open] > summary { box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--tape) 22%, var(--line)); }
+/* an open sub-category's title floats under the top bar while its items scroll by: tap it to close it from anywhere in the list */
+#tree details.sub[open] > summary { position: sticky; top: calc(var(--bar-h, 0px) + env(safe-area-inset-top, 0px)); z-index: 4; }
 /* ---------- a Camera List line: its name, and at the right its tools (product page, edit, remove) with the counter right under
    them; the details (format, stop, mount, each lens's close focus) run the whole width under the name ---------- */
 .line .l-grid > .handle { grid-area: h; }

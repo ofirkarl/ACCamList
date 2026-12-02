@@ -1618,3 +1618,6 @@ ok(A.skuPack(["FIL-N53","FIL-N56","FIL-N510"]) === "FIL-N5\u00a03/6/10" && A.sku
   const q = { id: "st1", name: "N", items: { a: { qty: 1 }, b: { qty: 1 } } }; A.prodPrevReset(q);
   q.items.a.qty = 2; delete q.items.b; A.prodStamp(q);
   ok(q._t["i:a"] > 0 && q._t["i:b"] > 0 && !q._t.name, "sync: a changed line and a deleted line are stamped, the untouched name isn't"); }
+{ // an open sub-category's title floats under the top bar, and can float: its box clips instead of hiding
+  ok(/#tree details\.sub\[open\] > summary \{ position: sticky; top: calc\(var\(--bar-h/.test(builtHtml) && /\.sub \{ overflow: hidden; overflow: clip; \}/.test(builtHtml),
+    "an open sub-category's title floats under the top bar while its items scroll by"); }

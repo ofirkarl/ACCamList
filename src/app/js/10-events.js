@@ -699,11 +699,20 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "bq") { e.preventDefault(); document.querySelector("#bpList li:not([hidden]) button")?.click(); return; } if (e.key === "Enter" && e.target && e.target.id === "pc-add") { e.preventDefault(); pcAdd(); return; } if (e.key === "Enter" && e.target && e.target.id === "nt-add") { e.preventDefault(); ntTodoAdd(); return; } if (e.key === "Enter" && e.target && (e.target.id === "lc-add" || e.target.id === "lc-addcf")) { e.preventDefault(); document.querySelector('[data-act="lc-add"]')?.click(); return; } if (e.key !== "Escape") return; if (document.getElementById("modal")) closeModal(); else closePreview(); });
 document.addEventListener("toggle", e => {
+  subBackInView(e.target);
   const k = e.target && e.target.dataset && e.target.dataset.k;
   if (!k || app.q.trim()) return;
   if (e.target.open) app.open.add(k); else app.open.delete(k);
   if (e.target.closest && e.target.closest("#tree")) allTogSoon();
 }, true);
+/* a sub-category closed from its floating title (the page was deep in its items): the page comes back to where it starts,
+   its title right under the top bar, so what follows it is in view and nothing jumps out of sight */
+function subBackInView(d) {
+  if (!d || d.open || !d.matches || !d.matches("#tree details.sub")) return;
+  const s = d.querySelector(":scope > summary"); if (!s) return;
+  const top = s.getBoundingClientRect().top, roof = barH();
+  if (top < roof) window.scrollBy(0, top - roof);
+}
 let qT = 0; const Q_WAIT = 180;   // ms after the last key
 document.addEventListener("input", e => {
   const t = e.target, p = cur();

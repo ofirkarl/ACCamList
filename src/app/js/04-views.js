@@ -46,6 +46,20 @@ function render() {
   lookApply();   // the user's colors (they may just have come from the account)
   if (lookUi.open && app.view !== "settings" && app.view !== "admin") { lookKeep(); look = null; lookUi.open = false; labDraw(); }   // leaving Settings closes the colors panel (what was set is kept)   // a drawer still sliding shut doesn't linger over a page drawn anew
   txSync();   // a wireless set's open drawer follows its counter, or goes with it
+  barWatch();
+}
+/* the page's top bar (search, category chips) stays at the top; an open sub-category's title floats right under it while its
+   items scroll by (CSS: --bar-h), so it can be closed from anywhere in it */
+let barRO = null, barEl = null;
+function barH() { const b = [...document.querySelectorAll("#view .bar")].find(x => x.offsetHeight); return b && b.getBoundingClientRect ? Math.round(b.getBoundingClientRect().height) : 0; }
+function barSet() { const r = document.documentElement; if (r && r.style) r.style.setProperty("--bar-h", barH() + "px"); }
+function barWatch() {
+  barSet();
+  const b = [...document.querySelectorAll("#view .bar")].find(x => x.offsetHeight) || null;
+  if (b === barEl || typeof ResizeObserver !== "function") return;
+  if (barRO) barRO.disconnect();
+  barEl = b; if (!b) return;
+  barRO = new ResizeObserver(barSet); barRO.observe(b);
 }
 
 /* a list's gear by section, as a thin bar of their colors (how much camera, lens, support...) */
