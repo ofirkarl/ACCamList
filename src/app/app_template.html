@@ -2483,6 +2483,12 @@ input.ok-pad.ok-rtl { padding-inline-start: 30px !important; }
 #tree details.sub > summary { background: color-mix(in srgb, var(--tape) 15%, var(--surface)); }
 #tree details.brand > summary { background: color-mix(in srgb, var(--tape) 7%, var(--surface)); }
 #tree details.sub[open] > summary { box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--tape) 22%, var(--line)); }
+/* the trash that floats up while something is dragged: let go on it to delete */
+#dragTrash { position: fixed; left: 50%; z-index: 60; display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 22px; box-sizing: border-box; border: 2px solid var(--danger); border-radius: 32px; background: var(--surface); color: var(--danger); font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 10px 28px -12px rgba(0, 0, 0, .45); pointer-events: none; opacity: 0; transform: translate(-50%, 16px) scale(.9); transition: opacity .2s ease, transform .2s ease, background-color .15s ease, color .15s ease; }
+#dragTrash svg { width: 24px; height: 24px; }
+#dragTrash.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+#dragTrash.hot { background: var(--danger); color: var(--surface); transform: translate(-50%, 0) scale(1.12); }
+@media (prefers-reduced-motion: reduce) { #dragTrash { transition: opacity .1s linear; transform: translate(-50%, 0); } #dragTrash.on, #dragTrash.hot { transform: translate(-50%, 0); } }
 /* an open sub-category's title floats under the top bar while its items scroll by: tap it to close it from anywhere in the list */
 #tree details.sub[open] > summary { position: sticky; top: calc(var(--bar-h, 0px) + env(safe-area-inset-top, 0px)); z-index: 4; }
 /* ---------- a Camera List line: its name, and at the right its tools (product page, edit, remove) with the counter right under

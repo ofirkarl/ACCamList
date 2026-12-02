@@ -32,7 +32,7 @@ See `src/README.md`. In short:
 
 ```bash
 bash src/app/build.sh                         # writes src/build/ac-cam-list.html (the code in src/app/js goes into the template here)
-node src/app/test_app.js                      # must be all PASS (626 at the time of writing); add tests for new behavior
+node src/app/test_app.js                      # must be all PASS (632 at the time of writing); add tests for new behavior
 git add <source files> && git commit -m "..." && git push
 ```
 

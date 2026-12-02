@@ -572,6 +572,9 @@ function applyCatalog() {
     // rental house subcategories the user removed once they were empty (one that has items again shows again)
     const gone = ed.hideSubs || [];
     if (gone.length) for (const c of h.categories) c.subcategories = c.subcategories.filter(x => !gone.includes(x.key) || x.items.length || (x.extra || []).length);
+    // rental house categories the user threw in the trash (one that has items again shows again)
+    const goneC = ed.hideCats || [];
+    if (goneC.length) h.categories = h.categories.filter(c => !goneC.includes(c.id) || c.direct.items.length || c.subcategories.length);
   }
   for (const h of HOUSES) for (const c of h.categories) for (const s of [c.direct, ...c.subcategories]) for (const it of s.items)
     ITEM.set(it.id, { it, h, c, s, ord: BLOC.get(it.id).ord });
