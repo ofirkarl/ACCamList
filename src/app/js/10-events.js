@@ -283,7 +283,7 @@ document.addEventListener("click", e => {
     }
     case "sec-all": {
       const open = b.dataset.open === "1";
-      for (const s of allSections()) { if (open) app.open.delete("secx/" + s.id); else app.open.add("secx/" + s.id); }
+      for (const s of allSections(cur())) { if (open) app.open.delete("secx/" + s.id); else app.open.add("secx/" + s.id); }
       rerenderKeepScroll(); break;
     }
     /* catalog: all subcategories of one category; every category and subcategory */
@@ -306,7 +306,7 @@ document.addEventListener("click", e => {
       Object.assign(c, { custom: true, added: Date.now(), sku: l.sku || (e0 && e0.it.sku) || "", brand: l.brand || "", auto: 0, url: l.url || (e0 && e0.it.url) || "" });
       delete c.autoWhy; delete c.orig; delete c.pos;
       (c.children || []).forEach(k => { k.id = uid("k"); });
-      p.items[nid] = c; moveLine(p, nid, l.section, id, true);
+      p.items[nid] = c; moveLine(p, nid, lineSec(p, id, l), id, true);
       app.editing = nid; touch(p); rerenderKeepScroll(); document.getElementById("en-" + nid)?.select();
       toast("Duplicated. Rename the copy if you like.");
       break;
@@ -1049,7 +1049,7 @@ document.addEventListener("submit", e => {
     if (p) { Object.assign(p, fields); toast("Details saved"); }
     else if (src) { p = copyProduction(src, fields); delete p.unit2; if (p.mainOf) { delete p.mainOf; p.unit = ""; } app.productions.push(p); app.tab = "list"; toast(`Made ${p.name} with ${totals(p).lines} items`); }
     else {
-      p = newProduction(fields); app.productions.push(p); app.tab = "add";
+      p = newProduction({ ...fields, byCat: true }); app.productions.push(p); app.tab = "add";   // a new list is laid out by the catalog's categories
       const sl = v.startList && savedLists().find(x => x.id === v.startList);
       if (sl) { if (sl.houseId === p.houseId) { const r = applySavedList(p, sl, 1, "add"); app.tab = "list"; toast(`Started from “${sl.name}” · ${r.n} items`); } else toast(`“${sl.name}” is for another rental house, so the list starts empty.`); }
     }

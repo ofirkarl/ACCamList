@@ -1,13 +1,13 @@
 /* ---------- drag to move: catalog items onto headings, gear list lines within and between sections ---------- */
 function moveLine(p, id, sec, ref, after) {
   const l = p.items[id];
-  if (!l || !allSections().some(s => s.id === sec)) return false;
-  const from = l.section;
+  if (!l || !allSections(p).some(s => s.id === sec)) return false;
+  const from = lineSec(p, id, l);
   const rows = (linesBySection(p)[sec] || []).map(([i]) => i).filter(i => i !== id);
   let at = ref ? rows.indexOf(ref) : -1;
   at = at < 0 ? rows.length : at + (after ? 1 : 0);
   rows.splice(at, 0, id);
-  l.section = sec;
+  l.section = sec; if (byCat(p) && from !== sec) l.secSet = true;   // a list by categories: a line dragged to another category stays there
   rows.forEach((i, n) => { p.items[i].pos = n; });
   touch(p);
   return from !== sec;
@@ -85,7 +85,7 @@ function dragTarget(x, y) {
   if (drag.kind === "sec") {
     const sc = el.closest("#listSecs .section[data-sec]"); if (!sc) return null;
     if (sc.dataset.sec === drag.id) return { el: sc, self: true };
-    const r = sc.getBoundingClientRect(), col = (allSections().find(x => x.id === sc.dataset.sec) || {}).column || "L";
+    const r = sc.getBoundingClientRect(), col = (allSections(cur()).find(x => x.id === sc.dataset.sec) || {}).column || "L";
     return { el: sc, ref: sc.dataset.sec, after: y > r.top + r.height / 2, col };
   }
   const line = el.closest("[data-line]");
@@ -339,7 +339,7 @@ function endDrag(drop) {
       if (splitKey(id)[0] + "/" + splitKey(id)[1] !== t.sub && to) toast(`Moved to ${to.name}`);
     }
   } else if (kind === "sec") {
-    if (moveSection(id, t.ref, t.after, t.col)) {
+    if (moveSection(id, t.ref, t.after, t.col, p)) {
       rerenderKeepScroll();
       const el = document.querySelector(`#listSecs [data-sec="${CSS.escape(id)}"]`), bar = document.querySelector(".bar");
       if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().height : 0) - 12));
@@ -553,9 +553,9 @@ document.addEventListener("keydown", e => {
   const hd = e.target.closest && e.target.closest('[data-drag="sec"]');
   if (!hd || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
   e.preventDefault();
-  const AS = allSections(), i = AS.findIndex(s => s.id === hd.dataset.id), up = e.key === "ArrowUp", nb = AS[up ? i - 1 : i + 1];
+  const AS = allSections(cur()), i = AS.findIndex(s => s.id === hd.dataset.id), up = e.key === "ArrowUp", nb = AS[up ? i - 1 : i + 1];
   if (i < 0 || !nb) return;
-  if (moveSection(hd.dataset.id, nb.id, !up, nb.column)) { rerenderKeepScroll(); document.querySelector(`[data-drag="sec"][data-id="${CSS.escape(hd.dataset.id)}"]`)?.focus(); }
+  if (moveSection(hd.dataset.id, nb.id, !up, nb.column, cur())) { rerenderKeepScroll(); document.querySelector(`[data-drag="sec"][data-id="${CSS.escape(hd.dataset.id)}"]`)?.focus(); }
 });
 /* keyboard: arrow keys on a line's handle move it up or down, across sections at the ends */
 document.addEventListener("keydown", e => {
@@ -564,10 +564,10 @@ document.addEventListener("keydown", e => {
   e.preventDefault();
   const p = cur(), id = hd.dataset.id, l = p && p.items[id];
   if (!l) return;
-  const by = linesBySection(p), ids = by[l.section].map(([i]) => i), i = ids.indexOf(id), up = e.key === "ArrowUp";
-  const AS = allSections(), si = AS.findIndex(s => s.id === l.section);
-  if (up && i > 0) moveLine(p, id, l.section, ids[i - 1], false);
-  else if (!up && i < ids.length - 1) moveLine(p, id, l.section, ids[i + 1], true);
+  const by = linesBySection(p), ls = Object.keys(by).find(k => by[k].some(([x]) => x === id)) || l.section, ids = by[ls].map(([i]) => i), i = ids.indexOf(id), up = e.key === "ArrowUp";
+  const AS = allSections(p), si = AS.findIndex(s => s.id === ls);
+  if (up && i > 0) moveLine(p, id, ls, ids[i - 1], false);
+  else if (!up && i < ids.length - 1) moveLine(p, id, ls, ids[i + 1], true);
   else if (up && si > 0) moveLine(p, id, AS[si - 1].id, null);
   else if (!up && si < AS.length - 1) { const nx = AS[si + 1].id, first = by[nx][0]; moveLine(p, id, nx, first ? first[0] : null, false); }
   else return;

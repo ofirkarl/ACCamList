@@ -438,17 +438,17 @@ function mediaRedraw(p) {
   refreshRows(p, []);
 }
 const SEC_CAT = { camera: "camera", lens: "lenses", filters: "filters", accessories: "camera_accessories" };
-const secTape = s => SEC_CAT[s.id] && (app.settings.catColors || {})[SEC_CAT[s.id]] ? catTape({ id: SEC_CAT[s.id] }) : `var(--sec-${s.custom ? "custom" : s.id}, var(--pal-slate))`;
+const secTape = s => s.cat ? (s.cat === "_other" ? "var(--sec-custom, var(--pal-slate))" : catTape({ id: s.cat })) : SEC_CAT[s.id] && (app.settings.catColors || {})[SEC_CAT[s.id]] ? catTape({ id: SEC_CAT[s.id] }) : `var(--sec-${s.custom ? "custom" : s.id}, var(--pal-slate))`;
 function viewList(p, h) {
   const ou = otherUnit(p);   // the production's other unit: its gear one tap away when this list is empty
   const t = totals(p), by = linesBySection(p), issues = coverageIssues(p), clashes = clashIssues(p);
-  const secs = allSections(), closed = s => app.open.has("secx/" + s.id);
+  const secs = allSections(p), closed = s => app.open.has("secx/" + s.id);
   const anyOpen = secs.some(s => by[s.id].length && !closed(s));
   const sections = secs.map(s => {
     const rows = by[s.id], shut = closed(s);
     const pcs = rows.reduce((a, [, l]) => a + lineQty(l), 0);
     const colHead = s.column !== (secs[secs.indexOf(s) - 1] || {}).column ? `<p class="sec-col" aria-hidden="true">${s.column === "R" ? "Right" : "Left"} column of the page</p>` : "";
-    return `${colHead}<div class="section${shut ? " closed" : ""}" data-sec="${s.id}" style="--tape: ${secTape(s)}"><h3 data-act="sec-toggle" data-k="${s.id}"><span><button class="handle sec-grip" type="button" data-drag="sec" data-act="sec-grip" data-id="${s.id}" data-label="${esc(secName(s.id))}" aria-label="Move ${esc(secName(s.id))}: drag, or use the arrow keys. The page follows this order">${GRIP}</button>${tapeIcon(s.custom ? "custom" : s.id, secName(s.id))}${esc(secName(s.id))}${s.custom ? `<button class="iconbtn pen" type="button" data-act="rename-sec" data-k="${s.id}" aria-label="Rename ${esc(secName(s.id))}">✎</button>` : ""}</span><span class="sumr"><span class="cnt">${rows.length ? `${rows.length} · ${pcs} pcs` : ""}</span><button class="iconbtn sec-tog" type="button" data-act="sec-toggle" data-k="${s.id}" aria-expanded="${!shut}" aria-label="${shut ? "Open" : "Close"} ${esc(secName(s.id))}">${CHEV}</button></span></h3>
+    return `${colHead}<div class="section${shut ? " closed" : ""}" data-sec="${s.id}" style="--tape: ${secTape(s)}"><h3 data-act="sec-toggle" data-k="${s.id}"><span><button class="handle sec-grip" type="button" data-drag="sec" data-act="sec-grip" data-id="${s.id}" data-label="${esc(secName(s.id))}" aria-label="Move ${esc(secName(s.id))}: drag, or use the arrow keys. The page follows this order">${GRIP}</button>${tapeIcon(s.cat ? (s.cat === "_other" ? "custom" : s.cat) : s.custom ? "custom" : s.id, secName(s.id))}${esc(secName(s.id))}${s.custom ? `<button class="iconbtn pen" type="button" data-act="rename-sec" data-k="${s.id}" aria-label="Rename ${esc(secName(s.id))}">✎</button>` : ""}</span><span class="sumr"><span class="cnt">${rows.length ? `${rows.length} · ${pcs} pcs` : ""}</span><button class="iconbtn sec-tog" type="button" data-act="sec-toggle" data-k="${s.id}" aria-expanded="${!shut}" aria-label="${shut ? "Open" : "Close"} ${esc(secName(s.id))}">${CHEV}</button></span></h3>
       <div class="sec-body">${rows.length ? `<ul class="lines">${rows.map(([id, l]) => lineHtml(p, id, l)).join("")}</ul>` : `<p class="section-empty">${["grip", "aks"].includes(s.id) ? "Add items by name below." : s.custom ? "Drag lines here, or add items by name below." : "Nothing here yet."}</p>`}
       <form class="custom-add" data-custom="${s.id}" autocomplete="off"><input data-sug="item" name="name" placeholder="Add to ${esc(secName(s.id))}" aria-label="New item for ${esc(secName(s.id))}"><button type="submit">+ Add</button></form></div>
     </div>`;
@@ -465,7 +465,7 @@ function viewList(p, h) {
     ${t.lines ? "" : `<div class="empty-state"><h3>The list is empty</h3><p>Open Add Gear to pick items from ${esc(h.name)}'s catalog, or type items into any section below.</p><button class="btn primary" type="button" data-act="tab" data-tab="add">Add Gear</button></div>`}
     <p class="empty" id="lqNone" hidden>Nothing on the list matches. Try another word.</p>
     <div id="listSecs">${sections}</div>
-    <div class="section"><button class="add-head big" type="button" data-act="new-section">+ New section</button></div>
+    ${byCat(p) ? "" : `<div class="section"><button class="add-head big" type="button" data-act="new-section">+ New section</button></div>`}
   </section>`;
 }
 /* the Camera List after a + or −: only the lines that changed are drawn again, with their section's count and the totals,

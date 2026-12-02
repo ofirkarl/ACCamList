@@ -64,7 +64,7 @@ function barWatch() {
 
 /* a list's gear by section, as a thin bar of their colors (how much camera, lens, support...) */
 function mixBar(p) {
-  const ps = Array.isArray(p) ? p : [p], bys = ps.map(linesBySection), parts = allSections().map(s => [s, bys.reduce((t, by) => t + by[s.id].reduce((a, [, l]) => a + lineQty(l), 0), 0)]).filter(([, n]) => n > 0);
+  const ps = Array.isArray(p) ? p : [p], bys = ps.map(linesBySection), parts = allSections(ps[0]).map(s => [s, bys.reduce((t, by) => t + by[s.id].reduce((a, [, l]) => a + lineQty(l), 0), 0)]).filter(([, n]) => n > 0);
   if (!parts.length) return `<span class="mix none" aria-hidden="true"></span>`;
   return `<span class="mix" role="img" aria-label="${esc(parts.map(([s, n]) => `${n} ${secName(s.id)}`).join(", "))}">${parts.map(([s, n]) => `<i style="flex:${n};--tape:${secTape(s)}"></i>`).join("")}</span>`;
 }

@@ -1127,9 +1127,53 @@ function setHead(scope, h, k, name) {
   }
   touchSettings();
 }
-const secName = id => (app.settings.sections || {})[id] || allSections().find(s => s.id === id)?.name || id;
+const secName = id => (app.settings.sections || {})[id] || (String(id).startsWith("c:") ? catSecName(id) : allSections().find(s => s.id === id)?.name || id);
+/* a list made since 2.12.2026 (byCat) is laid out by its rental house's catalog categories, as in Add Gear: same names, same order,
+   and a category added there (Power, Display...) shows on the list too. Each line sits in its item's category (it follows the
+   item when it moves in the catalog), unless the user dragged it to another; lines typed in by name sit in Other. Older lists keep
+   the fixed sections of the Word layout (Ofir, 2.12) */
+const byCat = p => { const m = p && (typeof mainOf === "function" ? mainOf(p) : p); return !!(m && m.byCat); };
+const CAT_OTHER = "c:_other";
+function catSecName(id) {
+  if (id === CAT_OTHER) return "Other";
+  const cid = id.slice(2), p = cur(), hs = p ? [houseById(p.houseId), ...HOUSES] : HOUSES;
+  for (const h of hs) { const c = h && h.categories.find(x => x.id === cid); if (c) return c.name; }
+  return cid;
+}
+/* the section a line shows in */
+function lineSec(p, id, l) {
+  if (!byCat(p)) return l.section;
+  const e = ITEM.get(id);
+  if (e && !l.secSet && e.h.id === p.houseId) return "c:" + e.c.id;
+  const s0 = String(l.section || "");
+  if (s0.startsWith("c:")) return s0;
+  const c = secCatOf(p.houseId, s0);   // a line typed in (or a card reader) with an old section: the category most of that section's items are in
+  return c ? "c:" + c : CAT_OTHER;
+}
+let secCatMemo = { key: "", map: new Map() };
+function secCatOf(hid, sec) {
+  if (!sec) return "";
+  const key = hid + ":" + ITEM.size + ":" + (app.settings.catalog ? JSON.stringify((app.settings.catalog[hid] || {}).items || {}).length : 0);
+  if (secCatMemo.key !== key) {
+    const n = new Map();
+    for (const e of ITEM.values()) if (e.h.id === hid) { const k = e.it.section + "|" + e.c.id; n.set(k, (n.get(k) || 0) + 1); }
+    const best = new Map();
+    for (const [k, v] of n) { const [s, c] = k.split("|"); if (!best.has(s) || best.get(s)[1] < v) best.set(s, [c, v]); }
+    secCatMemo = { key, map: new Map([...best].map(([s, [c]]) => [s, c])) };
+  }
+  return secCatMemo.map.get(sec) || "";
+}
+function catSections(p) {
+  const h = houseById(p.houseId), used = new Set(Object.entries(p.items || {}).map(([id, l]) => lineSec(p, id, l)));
+  const cs = (h ? h.categories : []).filter(c => catCount(c) || used.has("c:" + c.id)), half = Math.ceil(cs.length / 2);
+  // in the catalog's order: its first half in the page's left column, the rest in the right (dragging a section changes that)
+  const out = cs.map((c, i) => ({ id: "c:" + c.id, name: c.name, column: i < half ? "L" : "R", cat: c.id }));
+  out.push({ id: CAT_OTHER, name: "Other", column: "R", cat: "_other" });
+  return secOrdered(out, app.settings.catSecOrder);
+}
 /* the gear list sections: the built-in ones from the Word layout plus the user's own, each in the left or right column */
-function allSections() {
+function allSections(p) {
+  if (p && byCat(p)) return catSections(p);
   const out = SECTIONS.map(s => ({ ...s }));
   for (const c of app.settings.customSections || []) {
     const sec = { id: c.id, name: c.name, column: c.column === "R" ? "R" : "L", custom: true };
@@ -1138,7 +1182,9 @@ function allSections() {
   }
   // the order the user dragged the sections into on the Camera List (and each one's column on the page): the left column, then the
   // right, each top to bottom. A section the order doesn't know yet keeps its place after the ones it knows, in its column
-  const ord = app.settings.secOrder;
+  return secOrdered(out, app.settings.secOrder);
+}
+function secOrdered(out, ord) {
   if (Array.isArray(ord) && ord.length) {
     const at = new Map(ord.map(([id, col], i) => [id, { i, col: col === "R" ? "R" : "L" }]));
     out.forEach((s, i) => { const o = at.get(s.id); if (o) s.column = o.col; s._r = o ? o.i : 1e4 + i; });
@@ -1148,14 +1194,15 @@ function allSections() {
   return out;
 }
 /* a section dragged before or after another (taking that one's column): the whole order is kept */
-function moveSection(id, ref, after, col) {
-  const AS = allSections(), me = AS.find(s => s.id === id); if (!me || id === ref) return false;
+function moveSection(id, ref, after, col, p) {
+  const AS = allSections(p), me = AS.find(s => s.id === id); if (!me || id === ref) return false;
   const rest = AS.filter(s => s.id !== id), j = rest.findIndex(s => s.id === ref); if (j < 0) return false;
   me.column = col === "R" ? "R" : "L";
   rest.splice(after ? j + 1 : j, 0, me);
   const next = rest.map(s => [s.id, s.column]);
   if (JSON.stringify(next) === JSON.stringify(AS.map(s => [s.id, s.column]))) return false;
-  app.settings.secOrder = next; touchSettings(); return true;
+  if (p && byCat(p)) app.settings.catSecOrder = next; else app.settings.secOrder = next;
+  touchSettings(); return true;
 }
 function addSection(name, pos) {
   const [column, after] = String(pos || "R|").split("|");

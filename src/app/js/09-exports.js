@@ -46,7 +46,7 @@ function exportRows(id, l) {
 function listText(p, o = {}) {
   const by = linesBySection(p);
   const out = [docTitle(p).toUpperCase() + (o.noVer ? "" : ` · VERSION ${docVer(p)} · ${verStamp()}`), ...headerLines(p), ""];
-  for (const s of allSections()) {
+  for (const s of allSections(p)) {
     if (!by[s.id].length) continue;
     out.push(secName(s.id).toUpperCase());
     for (const [id, l] of by[s.id]) for (const r of exportRows(id, l)) {
@@ -61,7 +61,7 @@ function listText(p, o = {}) {
 function csvText(p) {
   const q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
   const by = linesBySection(p), rows = [["Section", "Qty", "Item", "Note", "Sub-items", "SKU", "Brand", "Catalog category", "Catalog subcategory"]];
-  for (const s of allSections()) for (const [id, l] of by[s.id]) for (const r of exportRows(id, l))
+  for (const s of allSections(p)) for (const [id, l] of by[s.id]) for (const r of exportRows(id, l))
     rows.push([secName(s.id), r.qty, r.name, r.extra.join("; "), r.kids.join("; "), r.sku, l.brand || "", l.cat || "", l.sub || ""]);
   return "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n") + "\r\n";
 }
@@ -225,7 +225,7 @@ function docArrange(parts, one, band, plan) {   // one(part): a section across t
 function exportHtmlClean(p, o = {}) {
   const by = linesBySection(p), sku = skuOn();
   const parts = [];
-  for (const s of allSections()) {
+  for (const s of allSections(p)) {
     const rows = by[s.id].flatMap(([id, l]) => exportRows(id, l));
     if (!rows.length) continue;
     parts.push({ id: s.id, col: s.column, html: `<div class="cl-sec" data-sec="${esc(s.id)}"><div class="cl-sh">${esc(secName(s.id))}</div>` + rows.map(r => `<div class="cl-r" data-break><span class="cl-q">${r.qty === "" ? "" : r.qty + " x"}</span><div class="cl-n"><b>${esc(r.name)}</b>${r.kids.map(t => `<div class="cl-k">${esc(t)}</div>`).join("")}${r.extra.map(t => `<div class="cl-x">${esc(t)}</div>`).join("")}</div>${sku ? `<span class="cl-s">${esc(r.sku).replace(/\//g, "/<wbr>")}</span>` : ""}</div>`).join("") + `</div>` });
@@ -314,7 +314,7 @@ function docxXmlClean(p) {
     // every row but a section's last keeps with the next: Word moves a section that doesn't fit to the next page whole
     x += table(sku ? [Q, N, S] : [Q, N], rows.map((r, ri) => { const keep = col || rows.length > 32 ? ri === 0 : ri < rows.length - 1; /* a section longer than about a page isn't held together (Word would push it whole to a new page and leave this one empty) */ return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(Q, para(wRun(r.qty === "" ? "" : r.qty + " x", { b: true, sz: z(19) }), { keep }))}${cell(N, para(wRun(r.name, { b: true, sz: z(19) }), { keep }) + r.kids.map(t => para(wRun(t, { sz: z(17) }), { keep })).join("") + r.extra.map(t => para(wRun(t, { i: true, color: "555555", sz: z(17) }), { keep })).join(""))}${sku ? cell(S, para(wRun(r.sku, { color: "777777", sz: z(15), mono: true }), { right: true })) : ""}</w:tr>`; }), tw);
     return x; };
-  const parts = allSections().map(s => ({ id: s.id, col: s.column, rows: by[s.id].flatMap(([id, l]) => exportRows(id, l)) })).filter(x => x.rows.length);
+  const parts = allSections(p).map(s => ({ id: s.id, col: s.column, rows: by[s.id].flatMap(([id, l]) => exportRows(id, l)) })).filter(x => x.rows.length);
   const cellOf = (w, xml) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr>${xml}<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p></w:tc>`;
   const band = (L, R) => `<w:tbl><w:tblPr><w:tblW w:w="${W_TEXT}" w:type="dxa"/>${noBorders}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${HALF}"/><w:gridCol w:w="${GAP}"/><w:gridCol w:w="${HALF}"/></w:tblGrid><w:tr>${cellOf(HALF, L.map(x => secXml(x, x.rows, HALF)).join(""))}${cellOf(GAP, "")}${cellOf(HALF, R.map(x => secXml(x, x.rows, HALF)).join(""))}</w:tr></w:tbl>`;
   const plan = docCols() === "two" ? flowPlan(p) : null;
@@ -334,7 +334,7 @@ function docxXmlTable(p) {
   const para = (runs, o = {}) => `<w:p><w:pPr><w:spacing w:before="0" w:after="${o.after ?? 60}"/>${o.center ? '<w:jc w:val="center"/>' : ""}</w:pPr>${runs}</w:p>`;
   const W = { lbl: 1420, qty: 400, item: 2680 };
   const by = linesBySection(p);
-  const side = col => { const rows = []; for (const s of allSections().filter(s => s.column === col)) { let first = true; for (const [id, l] of by[s.id]) for (const er of exportRows(id, l)) { rows.push({ sec: secName(s.id), fill: secFill(s.id), first, er }); first = false; } } return rows; };
+  const side = col => { const rows = []; for (const s of allSections(p).filter(s => s.column === col)) { let first = true; for (const [id, l] of by[s.id]) for (const er of exportRows(id, l)) { rows.push({ sec: secName(s.id), fill: secFill(s.id), first, er }); first = false; } } return rows; };
   const L = side("L"), R = side("R"), n = Math.max(L.length, R.length);
   const cell = (w, content, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.vmerge === "restart" ? '<w:vMerge w:val="restart"/>' : o.vmerge === "cont" ? "<w:vMerge/>" : ""}${o.shade ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.shade}"/>` : ""}<w:vAlign w:val="top"/></w:tcPr>${content || para("", { after: 0 })}</w:tc>`;
   const half = row => {
@@ -412,7 +412,7 @@ async function buildDocx(p) {
 /* PDF: the same two-column layout, drawn as HTML and paged at row boundaries */
 function exportHtmlTable(p) {
   const by = linesBySection(p);
-  const side = col => { const rows = []; for (const s of allSections().filter(s => s.column === col)) { const rs = []; for (const [id, l] of by[s.id]) for (const er of exportRows(id, l)) rs.push(er); rs.forEach((er, i) => rows.push({ sec: secName(s.id), fill: secFill(s.id), span: i === 0 ? rs.length : 0, er })); } return rows; };
+  const side = col => { const rows = []; for (const s of allSections(p).filter(s => s.column === col)) { const rs = []; for (const [id, l] of by[s.id]) for (const er of exportRows(id, l)) rs.push(er); rs.forEach((er, i) => rows.push({ sec: secName(s.id), fill: secFill(s.id), span: i === 0 ? rs.length : 0, er })); } return rows; };
   const L = side("L"), R = side("R"), n = Math.max(L.length, R.length);
   const cellsFor = row => {
     if (!row) return `<td class="lb"></td><td></td><td></td>`;

@@ -46,7 +46,7 @@ const pcSave = p => p ? touch(p) : touchSettings();
 /* the gear lines, in the list's own order and sections */
 function pcLines(p) {
   const by = linesBySection(p), out = [];
-  for (const s of allSections()) { const ls = (by[s.id] || []).filter(([, l]) => lineQty(l) > 0); if (ls.length) out.push([s, ls]); }
+  for (const s of allSections(p)) { const ls = (by[s.id] || []).filter(([, l]) => lineQty(l) > 0); if (ls.length) out.push([s, ls]); }
   return out;
 }
 const pcCount = p => { const d = pcData(p), ids = Object.keys(p.items).filter(id => lineQty(p.items[id]) > 0); return { n: ids.length, ok: ids.filter(id => d.ok[id]).length, att: ids.filter(id => (d.note[id] || "").trim()).length }; };

@@ -260,7 +260,7 @@ function savedListOpenHtml(L) {
   const pp = listProd(L), by = linesBySection(pp), m = (app.listMul || {})[L.id] || 1;
   const kids = it => (it.kids || []).length ? `<ul class="kids">${it.kids.map(c => `<li>– ${c.qty ? c.qty + "x " : ""}${esc(c.name)}</li>`).join("")}</ul>` : "";
   const byId = Object.fromEntries(L.items.map((it, i) => [it.id || "c" + i, it]));
-  const secs = allSections().filter(s => by[s.id].length).map(s => `<div class="section" style="--tape: ${secTape(s)}"><h3><span>${tapeIcon(s.custom ? "custom" : s.id, secName(s.id))}${esc(secName(s.id))}</span><span class="cnt num">${by[s.id].reduce((a, [, l]) => a + l.qty, 0)}</span></h3>
+  const secs = allSections(pp).filter(s => by[s.id].length).map(s => `<div class="section" style="--tape: ${secTape(s)}"><h3><span>${tapeIcon(s.cat ? (s.cat === "_other" ? "custom" : s.cat) : s.custom ? "custom" : s.id, secName(s.id))}${esc(secName(s.id))}</span><span class="cnt num">${by[s.id].reduce((a, [, l]) => a + l.qty, 0)}</span></h3>
       <div class="sec-body"><ul class="lines">${by[s.id].map(([id, l]) => { const it = byId[id]; return `<li class="line sl-line"><span class="sl-q num">${it.qty} x</span><span class="sl-ln"><span dir="auto">${esc(l.name)}</span>${it.note ? `<span class="sl-lnote" dir="auto"> (${esc(it.note)})</span>` : ""}${kids(it)}</span></li>`; }).join("")}</ul></div></div>`).join("");
   return `<div class="sl-open"><div class="sl-card sl-ohead">
       <div class="sl-orow"><button class="iconbtn sl-back" type="button" data-act="list-back" aria-label="Back to the lists">${BACK_ICON}</button><b dir="auto">${esc(L.name)}</b><button class="iconbtn sl-edit" type="button" data-act="list-edit" data-id="${esc(L.id)}" aria-label="Edit ${esc(L.name)}">${PEN_ICON}</button></div>
@@ -329,9 +329,10 @@ function catRank() {
   return RANK;
 }
 function linesBySection(p) {
-  const by = Object.fromEntries(allSections().map(s => [s.id, []]));
-  // a line whose section was deleted goes back to its catalog section, or AKS
-  for (const [id, l] of Object.entries(p.items)) (by[l.section] || by[ITEM.get(id)?.it.section] || by.aks).push([id, l]);
+  const by = Object.fromEntries(allSections(p).map(s => [s.id, []]));
+  // a line whose section was deleted goes back to its catalog section, or AKS (a list laid out by categories: its item's category, or Other)
+  if (byCat(p)) for (const [id, l] of Object.entries(p.items)) (by[lineSec(p, id, l)] || by[CAT_OTHER]).push([id, l]);
+  else for (const [id, l] of Object.entries(p.items)) (by[l.section] || by[ITEM.get(id)?.it.section] || by.aks).push([id, l]);
   // lines the user dragged keep their place; the rest follow catalog order, typed-in items last
   const key = (l, id) => l.pos !== undefined ? [0, l.pos, 0] : [1, l.custom ? 1e9 : (catRank().get(id) ?? l.ord ?? 0), l.added || 0];
   for (const k in by) by[k].sort((a, b) => { const x = key(a[1], a[0]), y = key(b[1], b[0]); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
