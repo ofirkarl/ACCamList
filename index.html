@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v5.png">
 <script src="config.js"></script>
 <script>
-window.AC_BUILD = "202612021703";
+window.AC_BUILD = "202612021718";
 /* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -2665,6 +2665,12 @@ input.ok-pad.ok-rtl { padding-inline-start: 30px !important; }
 #tree details.sub > summary { background: color-mix(in srgb, var(--tape) 15%, var(--surface)); }
 #tree details.brand > summary { background: color-mix(in srgb, var(--tape) 7%, var(--surface)); }
 #tree details.sub[open] > summary { box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--tape) 22%, var(--line)); }
+/* the trash that floats up while something is dragged: let go on it to delete */
+#dragTrash { position: fixed; left: 50%; z-index: 60; display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 22px; box-sizing: border-box; border: 2px solid var(--danger); border-radius: 32px; background: var(--surface); color: var(--danger); font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 10px 28px -12px rgba(0, 0, 0, .45); pointer-events: none; opacity: 0; transform: translate(-50%, 16px) scale(.9); transition: opacity .2s ease, transform .2s ease, background-color .15s ease, color .15s ease; }
+#dragTrash svg { width: 24px; height: 24px; }
+#dragTrash.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+#dragTrash.hot { background: var(--danger); color: var(--surface); transform: translate(-50%, 0) scale(1.12); }
+@media (prefers-reduced-motion: reduce) { #dragTrash { transition: opacity .1s linear; transform: translate(-50%, 0); } #dragTrash.on, #dragTrash.hot { transform: translate(-50%, 0); } }
 /* an open sub-category's title floats under the top bar while its items scroll by: tap it to close it from anywhere in the list */
 #tree details.sub[open] > summary { position: sticky; top: calc(var(--bar-h, 0px) + env(safe-area-inset-top, 0px)); z-index: 4; }
 /* ---------- a Camera List line: its name, and at the right its tools (product page, edit, remove) with the counter right under
@@ -3786,6 +3792,9 @@ function applyCatalog() {
     // rental house subcategories the user removed once they were empty (one that has items again shows again)
     const gone = ed.hideSubs || [];
     if (gone.length) for (const c of h.categories) c.subcategories = c.subcategories.filter(x => !gone.includes(x.key) || x.items.length || (x.extra || []).length);
+    // rental house categories the user threw in the trash (one that has items again shows again)
+    const goneC = ed.hideCats || [];
+    if (goneC.length) h.categories = h.categories.filter(c => !goneC.includes(c.id) || c.direct.items.length || c.subcategories.length);
   }
   for (const h of HOUSES) for (const c of h.categories) for (const s of [c.direct, ...c.subcategories]) for (const it of s.items)
     ITEM.set(it.id, { it, h, c, s, ord: BLOC.get(it.id).ord });
@@ -12279,6 +12288,7 @@ function ghostSet(dest) {
   g.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - w - 8, drag.x - w / 2)))}px, ${Math.round(Math.max(4, drag.y - hh - 44))}px)`;
 }
 function moveDrag() {
+  if (trashOver(drag.x, drag.y)) { paintTarget(null); drag.target = { trash: true }; clearTimeout(drag.ht); drag.hover = null; ghostSet(trashWhat()); return; }
   const chip = drag.kind !== "line" ? document.elementFromPoint(drag.x, drag.y)?.closest(".chip[data-cat]") : null;
   if (chip) {
     paintTarget(null); drag.target = null;
@@ -12332,6 +12342,7 @@ function startDrag() {
   g.className = "drag-ghost"; g.textContent = drag.label0;
   document.body.appendChild(g); drag.ghost = g;
   drag.row?.classList.add("dragging"); document.body.classList.add("is-dragging");
+  trashShow();
   if (drag.kind === "sec") {  // the sections fold to their headings while one is moved, with the page's two columns marked; the one held stays under the finger
     const wrap = document.getElementById("listSecs"), t0 = drag.row ? drag.row.getBoundingClientRect().top : 0;
     if (wrap) { wrap.classList.add("sec-drag"); if (drag.row) window.scrollBy(0, drag.row.getBoundingClientRect().top - t0); }
@@ -12348,7 +12359,7 @@ function startDrag() {
     const tree = drag.kind !== "line" && document.getElementById("tree");
     const atTop = tree && tree.getBoundingClientRect().top >= top;
     const v = y < top ? 0 : y < top + m ? (atTop ? 0 : -Math.min(18, Math.ceil((top + m - y) / 5))) : y > H - m ? Math.min(18, Math.ceil((y - (H - m)) / 5)) : 0;
-    if (v) { window.scrollBy(0, v); moveDrag(); }
+    if (v && !(drag.target && drag.target.trash)) { window.scrollBy(0, v); moveDrag(); }
     drag.raf = requestAnimationFrame(loop);
   };
   drag.raf = requestAnimationFrame(loop);
@@ -12368,6 +12379,7 @@ function endDrag(drop) {
   cancelAnimationFrame(drag.raf); clearTimeout(drag.ht); clearTimeout(drag.ct); drag.chip = null; drag.origin = null;
   document.getElementById("dragHold")?.remove();
   drag.ghost?.remove(); drag.row?.classList.remove("dragging"); document.body.classList.remove("is-dragging"); paintTarget(null);
+  trashHide();
   document.getElementById("listSecs")?.classList.remove("sec-drag");
   // the catalog opens back up around the heading that was held, which stays where the finger left it
   const tree = document.getElementById("tree"), held = drag.row, heldY = tree && /\bfold-c/.test(tree.className) && held && held.isConnected ? held.getBoundingClientRect().top : null;
@@ -12382,6 +12394,7 @@ function endDrag(drop) {
   drag.until = Date.now() + 400; drag.ux = drag.x; drag.uy = drag.y;  // swallow the click that follows the drop, at the drop point
   const p = cur();
   if (!drop || !t || t.self || !p) return;
+  if (t.trash) { trashDrop(p, kind, id, dragBrand); return; }
   if (kind === "cat") {
     const h = houseById(p.houseId);
     const e0 = ITEM.get(id), before = e0 && e0.s.key + "/" + grpOf(e0.it, e0.s);
@@ -12446,6 +12459,93 @@ function endDrag(drop) {
     rerenderKeepScroll();
     if (moved) toast(`Moved to ${secName(t.sec)}`);
   }
+}
+/* the trash: while something is dragged (a catalog item, folder, subcategory, category or manufacturer while editing the
+   catalog, or a Camera List line), a bin floats up above the tab bar. Let go on it and it's deleted, with Undo.
+   In the catalog, everything inside goes with it: rental house items are removed (Settings → Removed items brings them back),
+   items the user made are deleted, and the user's own folders and headings go too */
+const TRASH_KINDS = ["cat", "cgrp", "csub", "ccat", "cmfr", "line"];
+function trashShow() {
+  if (!TRASH_KINDS.includes(drag.kind)) return;
+  trashHide(true);
+  const b = document.createElement("div");
+  b.id = "dragTrash"; b.setAttribute("aria-hidden", "true");
+  b.innerHTML = `${TRASH_ICON}<span>Delete</span>`;
+  const { bot } = dragBounds();
+  b.style.top = Math.round(bot - 44 - 64 - 16) + "px";   // above the band at the bottom that scrolls the page
+  document.body.appendChild(b);
+  requestAnimationFrame(() => b.classList.add("on"));
+}
+function trashHide(now) {
+  const b = document.getElementById("dragTrash"); if (!b) return;
+  b.id = ""; b.classList.remove("on", "hot");
+  if (now) b.remove(); else setTimeout(() => b.remove(), 220);
+}
+function trashOver(x, y) {
+  const b = document.getElementById("dragTrash"), on = !!b && (r => x >= r.left - 12 && x <= r.right + 12 && y >= r.top - 12 && y <= r.bottom + 12)(b.getBoundingClientRect());
+  if (b) b.classList.toggle("hot", on);
+  return on;
+}
+function trashWhat() {
+  return drag.kind === "line" ? "remove from the list" : drag.kind === "cat" ? "delete" : "delete it and all in it";
+}
+/* the catalog items under a heading: a category, a subcategory, a folder (and the folders in it), or one manufacturer in a list */
+function itemsUnder(h, kind, key, brand) {
+  const [c, s, g] = splitKey(key), out = [];
+  for (const [id, e] of ITEM) {
+    if (e.h !== h) continue;
+    if (kind === "ccat") { if (e.c.id === c) out.push(id); continue; }
+    if (e.s.key !== c + "/" + s) continue;
+    const eg = grpOf(e.it, e.s);
+    if (kind === "csub") out.push(id);
+    else if (kind === "cgrp") { if (eg === g || eg.startsWith(g + GSEP)) out.push(id); }
+    else if (kind === "cmfr") { if ((g ? eg === g : true) && (e.it.brand || "Generic") === brand) out.push(id); }
+  }
+  return out;
+}
+function trashCatItems(h, ids) {
+  const ed = catEdits(h.id), own = new Set();
+  for (const id of ids) { const e = ITEM.get(id); if (!e) continue; if (e.it.own) own.add(id); else ed.hidden[id] = true; }
+  if (own.size) {
+    ed.newItems = ed.newItems.filter(d => !own.has(d.id));
+    if (SHARED[h.id]) { const gn = ed.gone || (ed.gone = {}); for (const id of own) gn[id] = 1; }
+    if (app.settings.notes) for (const id of own) delete app.settings.notes[id];
+  }
+}
+function trashDrop(p, kind, id, brand) {
+  if (kind === "line") {
+    const l = p.items[id]; if (!l) return;
+    const und = snapItems(p), name = l.name;
+    if (l.auto && /^for the .* cards$/.test(l.autoWhy || "")) (p.readerOff || (p.readerOff = {}))[l.autoWhy.slice(8, -6)] = true;
+    delete p.items[id]; if (app.editing === id) app.editing = null;
+    applyDefaults(p); clashSettle(p); touch(p); rerenderKeepScroll(); undoable("Removed", name, und);
+    return;
+  }
+  const h = houseById(p.houseId); if (!h) return;
+  const all = app.settings.catalog || (app.settings.catalog = {}), snap = clone(all[h.id] || {}), notes = clone(app.settings.notes || {});
+  let name = "";
+  if (kind === "cat") { name = ITEM.get(id)?.it.name || ""; trashCatItems(h, [id]); }
+  else {
+    const [c, s, g] = splitKey(id), ids = itemsUnder(h, kind, id, brand);
+    name = kind === "cmfr" ? brand : kind === "ccat" ? (h.categories.find(x => x.id === c) || {}).name || "" : g ? headLabel(h, id, gLeaf(g)) : (subByKey(h, id) || {}).name || "";
+    trashCatItems(h, ids);
+    const ed = catEdits(h.id);
+    if (kind === "cgrp") {   // the user's own folders in it go too
+      const sk = c + "/" + s;
+      for (const x of [...(ed.groups[sk] || [])]) if (x === g || x.startsWith(g + GSEP)) { ed.groups[sk] = ed.groups[sk].filter(y => y !== x); delete ed.heads[sk + "/" + x]; if (ed.groupOrder[sk]) ed.groupOrder[sk] = ed.groupOrder[sk].filter(y => y !== x); }
+      if (ed.groups[sk] && !ed.groups[sk].length) delete ed.groups[sk];
+    } else if (kind === "csub" || kind === "ccat") {
+      if (customDef(h, id)) { applyCatalog(); deleteCustom(h, id); if (app.cat === id) app.cat = "all"; }
+      else {
+        const keys = kind === "csub" ? [id] : (h.categories.find(x => x.id === c)?.subcategories || []).map(x => x.key);
+        const hs = ed.hideSubs || (ed.hideSubs = []);
+        for (const k of keys) if (!hs.includes(k)) hs.push(k);
+        if (kind === "ccat") { const hc = ed.hideCats || (ed.hideCats = []); if (!hc.includes(c)) hc.push(c); if (app.cat === c) app.cat = "all"; }
+      }
+    }
+  }
+  applyCatalog(); touchSettings(); rerenderKeepScroll();
+  undoable("Deleted", name, () => { all[h.id] = snap; app.settings.notes = notes; applyCatalog(); touchSettings(); rerenderKeepScroll(); });
 }
 const press = { t: 0 };
 function cancelPress() { clearTimeout(press.t); press.t = 0; }
