@@ -318,7 +318,7 @@ function treeHtml(p, h) {
   const banner = lq ? `<button class="f-banner" type="button" data-act="fin-open" data-mm="${esc(lq.f)}" data-t="${esc(lq.t)}">${RULER_ICON}<span><b>${esc(lq.f)}mm${lq.t ? " · T" + esc(lq.t) : ""}</b>See the exact lens and the closest ones on a ruler</span><span aria-hidden="true">→</span></button>` : "";
   const nHits = searching ? (out.join("").match(/<li class="item[ "]/g) || []).length : 0;
   const qsum = searching && out.length ? `<p class="q-sum"><b>${nHits}</b> result${nHits === 1 ? "" : "s"}</p>` : "";
-  return banner + qsum + (out.length ? out.join("") : `<p class="empty">Nothing in ${esc(h.name)} matches "${esc(app.q)}". Try part of the model name, the brand, or a focal length like 35mm.</p>`);
+  return banner + qsum + (out.length ? out.join("") : (app.q ? `<p class="empty">Nothing in ${esc(h.name)} matches "${esc(app.q)}". Try part of the model name, the brand, or a focal length like 35mm.</p>` : `<p class="empty">Nothing in this category yet.</p>`));
 }
 /* ----- Lens search: a lens by focal length and stop, plus lens type, mount and format.
    The exact match sits in the middle of a ruler, shorter lenses to the left, longer to the right. ----- */
