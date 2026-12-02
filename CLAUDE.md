@@ -23,10 +23,10 @@ See `src/README.md`. In short:
   - `set_stops.json`, `utopia_skus.json` (SKUs are for Utopia only).
   - `close_focus/`, `front/`: per-lens close focus and front diameter. `gen_mod.py` / `gen_front.py` write them into the code (`src/app/js/05-add-gear.js`). Sources: maker or rental-house pages only, and each one is listed in `sources.md`.
 - `tools/`:
-  - `build.py`: turns the built page into `index.html` + `sw.js`.
+  - `build.py`: turns the built page into `index.html` + `sw.js` + `catalog-<hash>.js` (the catalog in its own file, so an app update doesn't download it again).
   - `standalone.js`: Firebase glue, the shared catalog (`shared/<house>`).
   - `firestore.rules`.
-- `index.html`, `sw.js`, `config.js` at the top: the published site. Don't hand-edit `index.html` or `sw.js`. Keep `config.js`.
+- `index.html`, `sw.js`, `catalog-<hash>.js`, `config.js` at the top: the published site. Don't hand-edit `index.html`, `sw.js` or `catalog-*.js`. Keep `config.js`.
 
 ## Build, test, publish
 
@@ -36,7 +36,7 @@ node src/app/test_app.js                      # must be all PASS (643 at the tim
 git add <source files> && git commit -m "..." && git push
 ```
 
-Commit source only, never `index.html` or `sw.js`. On push, the "Site" GitHub Action (`.github/workflows/site.yml`) builds, runs the tests, and only if all pass makes `index.html` + `sw.js` with `tools/build.py` and commits them ("Site: version …"). GitHub Pages updates a minute or two later; users get it on the next open. A failing test stops the publish. Run `git pull` before the next commit so the bot's commit is in.
+Commit source only, never `index.html`, `sw.js` or `catalog-*.js`. On push, the "Site" GitHub Action (`.github/workflows/site.yml`) builds, runs the tests, and only if all pass makes `index.html` + `sw.js` + `catalog-<hash>.js` with `tools/build.py` and commits them ("Site: version …"). GitHub Pages updates a minute or two later; users get it on the next open. A failing test stops the publish. Run `git pull` before the next commit so the bot's commit is in.
 
 For a local copy of the site (a check with the service worker): `OUT=$(mktemp -d); python3 tools/build.py src/build/ac-cam-list.html $OUT test` and serve `$OUT` together with `config.js`, `manifest.webmanifest` and `icons/`.
 

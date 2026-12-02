@@ -28,6 +28,19 @@ def rep(old, new, count=1):
 
 shim = (HERE / 'standalone.js').read_text(encoding='utf-8')
 
+# ---------- the catalog in its own file (review P5) ----------
+# A new app version without catalog changes doesn't download the catalog again (about 100KB compressed), and the
+# reverse. The name carries the content's hash, so a page always gets the catalog it was built with, also offline.
+import hashlib, json
+i = s.index('const DATA = ') + len('const DATA = ')
+j = s.index(';\n', i)
+cat = s[i:j]
+json.loads(cat.replace('<\\/', '</'))  # it is plain JSON
+CAT = 'catalog-' + hashlib.sha256(cat.encode('utf-8')).hexdigest()[:10] + '.js'
+s = s[:i] + 'window.AC_DATA' + s[j:]
+# JSON.parse of a string starts faster on a phone than the same object written as code
+cat_js = 'window.AC_DATA = JSON.parse(' + json.dumps(cat.replace('<\\/', '</'), ensure_ascii=False) + ');\n'
+
 # ---------- a real page with install metadata ----------
 rep('<title>AC Cam List</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n', '''<!doctype html>
 <html lang="en">
@@ -46,6 +59,7 @@ rep('<title>AC Cam List</title>\n<meta name="claude:viewport-fit-sides" content=
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v5.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v5.png">
 <script src="config.js"></script>
+<script src="''' + CAT + '''"></script>
 <script>
 window.AC_BUILD = "''' + VERSION + '''";
 ''' + shim + '''</script>
@@ -68,6 +82,9 @@ rep('render();\ninitAccount();', 'render();\ninitAccount().then(() => { if (wind
 
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'index.html').write_text(s, encoding='utf-8')
+(OUT / CAT).write_text(cat_js, encoding='utf-8')
 sw = (HERE / 'sw.template.js').read_text(encoding='utf-8').replace('__VERSION__', VERSION)
+assert sw.count("'__CATALOG__'") == 1
+sw = sw.replace("'__CATALOG__'", repr(CAT))
 (OUT / 'sw.js').write_text(sw, encoding='utf-8')
-print('built', OUT / 'index.html', 'version', VERSION, len(s), 'bytes')
+print('built', OUT / 'index.html', 'version', VERSION, len(s), 'bytes;', CAT, len(cat_js.encode('utf-8')), 'bytes')
