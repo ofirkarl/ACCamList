@@ -17,7 +17,7 @@
 <script src="config.js"></script>
 <script src="catalog-8404babea2.js"></script>
 <script>
-window.AC_BUILD = "202612022101";
+window.AC_BUILD = "202612022121";
 /* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -2664,7 +2664,9 @@ input.ok-pad.ok-rtl { padding-inline-start: 30px !important; }
 #tree details.brand > summary { background: color-mix(in srgb, var(--tape) 7%, var(--surface)); }
 #tree details.sub[open] > summary { box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--tape) 22%, var(--line)); }
 /* picked catalog items (Edit mode: a long press, then taps), and the bar that counts them */
-#tree li.item.edit.picked { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); box-shadow: inset 4px 0 0 var(--accent); }
+/* a picked row: the action color, strong enough to read at a glance in both themes, with a thick edge and a bold name (Ofir, 2.12) */
+#tree li.item.edit.picked, #tree li.item.edit.picked.alt { background: color-mix(in srgb, var(--accent) 34%, var(--surface)); box-shadow: inset 6px 0 0 var(--accent); }
+#tree li.item.edit.picked .info { font-weight: 600; }
 #selBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h, 72px) + 12px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; align-items: center; gap: 12px; min-height: 48px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 4px 6px 4px 16px; border: 1px solid var(--accent); border-radius: 24px; background: var(--surface); color: var(--fg); font-size: var(--fs-base); box-shadow: 0 10px 28px -12px rgba(0, 0, 0, .35); }
 #selBar .sel-n { white-space: nowrap; }
 #selBar .btn { flex: none; }
@@ -3526,6 +3528,7 @@ const app = {
   editCat: false,         // Add Gear in edit mode: rename and move catalog items
   storage: "local",
 };
+const selMode = { on: false };   // Add Gear edit mode: picking several items (11-drag.js), on from a long press until Done or Back
 const cur = () => app.view === "prep" ? pcCur() : app.view === "notes" ? ntCur() : app.view === "browse" ? app.browseP : app.view === "mcalc" ? mcCur() : app.view === "lensfind" ? lensSolo() : app.view === "favs" ? favSolo() : app.view === "cams" || app.view === "camprint" ? camCur() : app.view === "lenscard" ? lcCur() : app.productions.find(p => p.id === app.pid);
 // the Media Calculator on its own works on a list that is never kept, in the rental house picked last
 /* the Media Calculator works on one list, or on none (any camera, from every catalog). The choice is kept: the list picked last,
@@ -5538,7 +5541,7 @@ function closeModal() {
    an open line, selecting several, then up a screen. On the productions screen it leaves the app. */
 const NAV = { on: false, guard: false, skip: false };
 try { NAV.on = !!window.AC_CONFIG && !!window.history && typeof history.pushState === "function"; } catch (e) {}
-const navDeep = () => !!(document.getElementById("modal") || document.getElementById("preview") || app.sel || !["home", "welcome"].includes(app.view));
+const navDeep = () => !!(document.getElementById("modal") || document.getElementById("preview") || app.sel || selMode.on || !["home", "welcome"].includes(app.view));
 function navSync() {
   if (!NAV.on || NAV.skip) return;
   const deep = navDeep();
@@ -5577,6 +5580,7 @@ function stepBack() {
   if (app.view === "production" && app.tab === "add" && fin().on) { fin().on = false; render(); return; }
   if (app.view === "production" && app.editing) { app.editing = null; rerenderKeepScroll(); return; }
   if (app.sel) { app.sel = null; render(); return; }
+  if (selMode.on) { selDone(); return; }   // picking catalog items: Back ends it, like Done
   if (app.view !== "home") histPop();
 }
 window.addEventListener("popstate", () => {
@@ -11479,6 +11483,7 @@ document.addEventListener("click", e => {
     /* editing the catalog and headings */
     case "cat-editmode": app.editCat = !app.editCat; rerenderKeepScroll(); break;
     case "sel-clear": selClear(); break;
+    case "sel-done": selDone(); break;
     case "list-bycat": { const m = mainOf(p); if (!m) break; m.byCat = true; touch(m); rerenderKeepScroll(); undoable("Laid out", "by Add Gear's categories", () => { delete m.byCat; touch(m); rerenderKeepScroll(); }); break; }
     case "cat-edit": catEditDialog(houseById(p.houseId), id); break;
     case "note": noteDialog(id); break;
@@ -12651,22 +12656,26 @@ function trashDrop(p, kind, id, brand, multi) {
   applyCatalog(); touchSettings(); rerenderKeepScroll();
   undoable("Deleted", name, () => { all[h.id] = snap; app.settings.notes = notes; applyCatalog(); touchSettings(); rerenderKeepScroll(); });
 }
-/* picking several catalog items in Edit mode: a long press picks one; then a tap picks or unpicks; dragging any picked item
-   moves them all (to a heading, a folder, or the trash). A small bar above the tab bar counts them and clears them */
-const catSel = new Set();
+/* picking several catalog items in Edit mode: a long press picks one and starts picking; then a tap picks or unpicks; dragging
+   any picked item moves them all (to a heading, a folder, or the trash). A small bar above the tab bar counts them: Clear unpicks
+   them all, Done ends picking. Picking stays on with nothing picked until Done (Ofir, 2.12) */
+const catSel = new Set();   // selMode (picking on or off) is in 01-core.js: Back reads it
 function selClear() { catSel.clear(); selPaint(); }
+function selDone() { selMode.on = false; catSel.clear(); selPaint(); }
 function selPaint() {
   const p = cur(), on = app.view === "production" && app.tab === "add" && app.editCat && p;
-  if (!on) catSel.clear();
+  if (!on) { catSel.clear(); selMode.on = false; }
   else for (const x of [...catSel]) { const e = ITEM.get(x); if (!e || e.h.id !== p.houseId) catSel.delete(x); }
+  if (catSel.size) selMode.on = true;
   document.querySelectorAll("#tree li.item.edit").forEach(r => r.classList.toggle("picked", catSel.has(r.dataset.row)));
   let b = document.getElementById("selBar");
-  if (!catSel.size) { if (b) b.remove(); return; }
+  if (!selMode.on) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement("div"); b.id = "selBar"; b.setAttribute("role", "status"); document.body.appendChild(b); }
-  b.innerHTML = `<span class="sel-n"><b>${catSel.size}</b> selected · drag one to move all</span><button class="btn sm" type="button" data-act="sel-clear">Clear</button>`;
+  b.innerHTML = selBarHtml();
 }
+const selBarHtml = () => `<span class="sel-n"><b>${catSel.size}</b> selected · ${catSel.size ? "drag one to move all" : "tap items to pick"}</span>${catSel.size ? `<button class="btn sm" type="button" data-act="sel-clear">Clear</button>` : ""}<button class="btn sm primary" type="button" data-act="sel-done">Done</button>`;
 document.addEventListener("click", e => {   // while picking, a tap on an item's row picks or unpicks it
-  if (!catSel.size || !app.editCat || (press.fired && Date.now() - press.fired < 1500)) return;   // the click that ends the long press itself
+  if (!selMode.on || !app.editCat || (press.fired && Date.now() - press.fired < 1500)) return;   // the click that ends the long press itself
   const row = e.target.closest && e.target.closest("#tree li.item.edit[data-row]");
   if (!row || e.target.closest("button, a, input, [data-drag]")) return;
   e.preventDefault(); e.stopPropagation();
