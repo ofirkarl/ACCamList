@@ -1645,3 +1645,5 @@ ok(A.skuPack(["FIL-N53","FIL-N56","FIL-N510"]) === "FIL-N5\u00a03/6/10" && A.sku
   ok(ids.every(id => !A.ITEM.get(id)), "trash: three picked items leave the catalog together");
   A.getUndo()(); ok(ids.every(id => A.ITEM.get(id)), "trash: Undo brings all three back");
   A.app.productions = A.app.productions.filter(x => x.id !== p.id); }
+{ // a row is tall enough for its star at the top-right and Add below it
+  ok(/#tree li\.item:not\(\.edit\), \.fav-list li\.item \{ min-height: var\(--row2-h, 84px\)/.test(builtHtml), "every Add Gear row keeps its favorite star clear of Add"); }

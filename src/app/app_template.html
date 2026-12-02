@@ -2912,6 +2912,10 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .item > .info > .tools svg { width: 16px; height: 16px; }
 .item.has-link > .info > .nm-row { padding-inline-end: 0; }
 .browse-on .item > .info > .tools > .star { display: none; }
+/* a row is always tall enough for its tools (star, globe) at the top-right and Add below them: a short name, with or without a
+   product page, had Add drawn over the star */
+#tree li.item:not(.edit), .fav-list li.item { min-height: var(--row2-h, 84px); box-sizing: border-box; }
+.browse-on #tree li.item:not(.edit), .browse-on .fav-list li.item { min-height: 0; }
 /* the preview's tools, compact: "Edit document" folds the format and logo rows away to see the whole page; save and send stay, one row */
 .pv-actions { display: block; padding-top: 0; }
 .pv-fold { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 38px; margin: 0 auto; background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; cursor: pointer; }
