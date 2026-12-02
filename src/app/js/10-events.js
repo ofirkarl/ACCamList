@@ -444,6 +444,7 @@ document.addEventListener("click", e => {
     case "undo": { const fn = undoFn; hideUndo(); if (fn) fn(); break; }
     /* editing the catalog and headings */
     case "cat-editmode": app.editCat = !app.editCat; rerenderKeepScroll(); break;
+    case "sel-clear": selClear(); break;
     case "cat-edit": catEditDialog(houseById(p.houseId), id); break;
     case "note": noteDialog(id); break;
     case "note-clear": setNote(id, ""); closeModal(); rerenderKeepScroll(); toast("Note deleted"); break;

@@ -226,6 +226,11 @@ function showCategoryWhileDragging(cat) {
 function startDrag() {
   drag.on = true;
   const g = document.createElement("div");
+  if (drag.kind === "cat" && catSel.has(drag.id) && catSel.size > 1) {   // several picked: they all go together, in the catalog's order
+    drag.multi = [...catSel].filter(x => ITEM.get(x)).sort((a, b) => ITEM.get(a).ord - ITEM.get(b).ord);
+    drag.label = drag.multi.length + " items";
+    drag.multi.forEach(x => document.querySelector(`#tree li[data-row="${CSS.escape(x)}"]`)?.classList.add("dragging"));
+  }
   drag.label0 = drag.label || drag.row?.querySelector(".nm")?.textContent.trim() || "";
   g.className = "drag-ghost"; g.textContent = drag.label0;
   document.body.appendChild(g); drag.ghost = g;
@@ -263,7 +268,7 @@ function dropFlash(sel, y0) {
   replay(el, "flash");
 }
 function endDrag(drop) {
-  const { on, target: t, kind, id, brand: dragBrand } = drag;
+  const { on, target: t, kind, id, brand: dragBrand, multi, sel } = drag;
   cancelAnimationFrame(drag.raf); clearTimeout(drag.ht); clearTimeout(drag.ct); drag.chip = null; drag.origin = null;
   document.getElementById("dragHold")?.remove();
   drag.ghost?.remove(); drag.row?.classList.remove("dragging"); document.body.classList.remove("is-dragging"); paintTarget(null);
@@ -274,32 +279,42 @@ function endDrag(drop) {
   if (tree) tree.classList.remove("fold-ccat", "fold-csub", "fold-cgrp", "fold-cmfr");
   if (heldY !== null) window.scrollBy(0, held.getBoundingClientRect().top - heldY);
   const eb = dragBounds(), dropY = Math.min(Math.max(drag.y, eb.top + 2), eb.bot - 2);   // where it was let go: what moved shows there
-  Object.assign(drag, { pending: false, on: false, ghost: null, target: null, hover: null, row: null });
+  Object.assign(drag, { pending: false, on: false, ghost: null, target: null, hover: null, row: null, multi: null, sel: false });
+  document.querySelectorAll("#tree li.item.dragging").forEach(r => r.classList.remove("dragging"));
   if (!on) {
-    if (drop && kind === "cat" && cur()) catEditDialog(houseById(cur().houseId), id);
+    if (drop && kind === "cat" && !sel && cur()) catEditDialog(houseById(cur().houseId), id);
     return;
   }
   drag.until = Date.now() + 400; drag.ux = drag.x; drag.uy = drag.y;  // swallow the click that follows the drop, at the drop point
   const p = cur();
   if (!drop || !t || t.self || !p) return;
-  if (t.trash) { trashDrop(p, kind, id, dragBrand); return; }
+  if (t.trash) { trashDrop(p, kind, id, dragBrand, multi); if (multi) selClear(); return; }
   if (kind === "cat") {
-    const h = houseById(p.houseId);
+    const h = houseById(p.houseId), ids = multi || [id];
+    if (multi && t.ref && ids.includes(t.ref)) return;   // let go on one of the items being moved: nothing to do
     const e0 = ITEM.get(id), before = e0 && e0.s.key + "/" + grpOf(e0.it, e0.s);
-    let moved = moveCatItem(h, id, t.key);
-    if (t.side) moved = placeLoose(h, id, t) || moved;
-    else {
-      if (t.ref) moved = reorderItem(h, id, t.ref, t.after) || moved;
-      if (t.brand && t.brand !== ITEM.get(id)?.it.brand) moved = setItemBrand(h, id, t.brand) || moved;
-      moved = syncLoose(h, id, t.ref) || moved;
+    let moved = false, prev = null;
+    for (const x of ids) {   // the first lands where the finger let go, each next one right after the one before it
+      let m = moveCatItem(h, x, t.key);
+      if (t.side) { m = placeLoose(h, x, t) || m; if (prev) m = reorderItem(h, x, prev, true) || m; }
+      else {
+        const ref = prev || t.ref, after = prev ? true : t.after;
+        if (ref) m = reorderItem(h, x, ref, after) || m;
+        if (t.brand && t.brand !== ITEM.get(x)?.it.brand) m = setItemBrand(h, x, t.brand) || m;
+        m = syncLoose(h, x, ref) || m;
+      }
+      moved = m || moved; prev = x;
     }
+    if (multi) selClear();
     if (moved) {
       const e = ITEM.get(id), g = grpOf(e.it, e.s);
       app.open.add(e.c.id); app.open.add(e.s.key); app.open.add(e.s.key + "/" + g);
       rerenderKeepScroll(); dropFlash(`#tree li[data-row="${CSS.escape(id)}"]`, dropY);
-      if (t.brand) toast(`Moved to ${t.brand}`);
-      else if (before !== e.s.key + "/" + g) toast(e.s.direct ? `Moved to ${e.c.name}` : `Moved to ${e.s.name}${g ? " › " + headLabel(h, e.s.key + "/" + g, g) : ""}`);
-    }
+      const where = t.brand ? t.brand : e.s.direct ? e.c.name : e.s.name + (g ? " › " + headLabel(h, e.s.key + "/" + g, g) : "");
+      if (multi) toast(`Moved ${ids.length} items to ${where}`);
+      else if (t.brand) toast(`Moved to ${t.brand}`);
+      else if (before !== e.s.key + "/" + g) toast(`Moved to ${where}`);
+    } else if (multi) rerenderKeepScroll();
   } else if (kind === "cmfr") {
     const h = houseById(p.houseId);
     if (moveBrand(h, id, dragBrand, t.list, t.ref, t.after)) {
@@ -375,7 +390,7 @@ function trashOver(x, y) {
   return on;
 }
 function trashWhat() {
-  return drag.kind === "line" ? "remove from the list" : drag.kind === "cat" ? "delete" : "delete it and all in it";
+  return drag.kind === "line" ? "remove from the list" : drag.kind === "cat" ? (drag.multi ? "delete all " + drag.multi.length : "delete") : "delete it and all in it";
 }
 /* the catalog items under a heading: a category, a subcategory, a folder (and the folders in it), or one manufacturer in a list */
 function itemsUnder(h, kind, key, brand) {
@@ -400,7 +415,7 @@ function trashCatItems(h, ids) {
     if (app.settings.notes) for (const id of own) delete app.settings.notes[id];
   }
 }
-function trashDrop(p, kind, id, brand) {
+function trashDrop(p, kind, id, brand, multi) {
   if (kind === "line") {
     const l = p.items[id]; if (!l) return;
     const und = snapItems(p), name = l.name;
@@ -412,7 +427,7 @@ function trashDrop(p, kind, id, brand) {
   const h = houseById(p.houseId); if (!h) return;
   const all = app.settings.catalog || (app.settings.catalog = {}), snap = clone(all[h.id] || {}), notes = clone(app.settings.notes || {});
   let name = "";
-  if (kind === "cat") { name = ITEM.get(id)?.it.name || ""; trashCatItems(h, [id]); }
+  if (kind === "cat") { name = multi ? multi.length + " items" : ITEM.get(id)?.it.name || ""; trashCatItems(h, multi || [id]); }
   else {
     const [c, s, g] = splitKey(id), ids = itemsUnder(h, kind, id, brand);
     name = kind === "cmfr" ? brand : kind === "ccat" ? (h.categories.find(x => x.id === c) || {}).name || "" : g ? headLabel(h, id, gLeaf(g)) : (subByKey(h, id) || {}).name || "";
@@ -435,6 +450,28 @@ function trashDrop(p, kind, id, brand) {
   applyCatalog(); touchSettings(); rerenderKeepScroll();
   undoable("Deleted", name, () => { all[h.id] = snap; app.settings.notes = notes; applyCatalog(); touchSettings(); rerenderKeepScroll(); });
 }
+/* picking several catalog items in Edit mode: a long press picks one; then a tap picks or unpicks; dragging any picked item
+   moves them all (to a heading, a folder, or the trash). A small bar above the tab bar counts them and clears them */
+const catSel = new Set();
+function selClear() { catSel.clear(); selPaint(); }
+function selPaint() {
+  const p = cur(), on = app.view === "production" && app.tab === "add" && app.editCat && p;
+  if (!on) catSel.clear();
+  else for (const x of [...catSel]) { const e = ITEM.get(x); if (!e || e.h.id !== p.houseId) catSel.delete(x); }
+  document.querySelectorAll("#tree li.item.edit").forEach(r => r.classList.toggle("picked", catSel.has(r.dataset.row)));
+  let b = document.getElementById("selBar");
+  if (!catSel.size) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("div"); b.id = "selBar"; b.setAttribute("role", "status"); document.body.appendChild(b); }
+  b.innerHTML = `<span class="sel-n"><b>${catSel.size}</b> selected · drag one to move all</span><button class="btn sm" type="button" data-act="sel-clear">Clear</button>`;
+}
+document.addEventListener("click", e => {   // while picking, a tap on an item's row picks or unpicks it
+  if (!catSel.size || !app.editCat || (press.fired && Date.now() - press.fired < 1500)) return;   // the click that ends the long press itself
+  const row = e.target.closest && e.target.closest("#tree li.item.edit[data-row]");
+  if (!row || e.target.closest("button, a, input, [data-drag]")) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = row.dataset.row; if (catSel.has(id)) catSel.delete(id); else catSel.add(id);
+  selPaint();
+}, true);
 const press = { t: 0 };
 function cancelPress() { clearTimeout(press.t); press.t = 0; }
 document.addEventListener("pointerdown", e => {
@@ -447,8 +484,9 @@ document.addEventListener("pointerdown", e => {
       if (!row.isConnected) return;
       press.fired = Date.now();  // the click that ends this press must not open the note
       if (!row.classList.contains("edit")) { toast("To move items, tap ✎ Edit catalog first"); return; }
-      Object.assign(drag, { kind: "cat", id: row.dataset.row, brand: undefined, label: "", row, origin: row, x0: press.x, y0: press.y, x: press.x, y: press.y, pending: true, on: false, target: null });
-      startDrag(); moveDrag();
+      // a long press picks the item (and starts picking: from now a tap picks or unpicks); moving the finger on drags what's picked
+      catSel.add(row.dataset.row); selPaint();
+      Object.assign(drag, { kind: "cat", id: row.dataset.row, brand: undefined, label: "", row, origin: row, x0: press.x, y0: press.y, x: press.x, y: press.y, pending: true, on: false, target: null, sel: true });
       if (navigator.vibrate) try { navigator.vibrate(15); } catch (err) {}
     }, 420);
   }
