@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v5.png">
 <script src="config.js"></script>
 <script>
-window.AC_BUILD = "202612021752";
+window.AC_BUILD = "202612021803";
 /* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -4366,9 +4366,53 @@ function setHead(scope, h, k, name) {
   }
   touchSettings();
 }
-const secName = id => (app.settings.sections || {})[id] || allSections().find(s => s.id === id)?.name || id;
+const secName = id => (app.settings.sections || {})[id] || (String(id).startsWith("c:") ? catSecName(id) : allSections().find(s => s.id === id)?.name || id);
+/* a list made since 2.12.2026 (byCat) is laid out by its rental house's catalog categories, as in Add Gear: same names, same order,
+   and a category added there (Power, Display...) shows on the list too. Each line sits in its item's category (it follows the
+   item when it moves in the catalog), unless the user dragged it to another; lines typed in by name sit in Other. Older lists keep
+   the fixed sections of the Word layout (Ofir, 2.12) */
+const byCat = p => { const m = p && (typeof mainOf === "function" ? mainOf(p) : p); return !!(m && m.byCat); };
+const CAT_OTHER = "c:_other";
+function catSecName(id) {
+  if (id === CAT_OTHER) return "Other";
+  const cid = id.slice(2), p = cur(), hs = p ? [houseById(p.houseId), ...HOUSES] : HOUSES;
+  for (const h of hs) { const c = h && h.categories.find(x => x.id === cid); if (c) return c.name; }
+  return cid;
+}
+/* the section a line shows in */
+function lineSec(p, id, l) {
+  if (!byCat(p)) return l.section;
+  const e = ITEM.get(id);
+  if (e && !l.secSet && e.h.id === p.houseId) return "c:" + e.c.id;
+  const s0 = String(l.section || "");
+  if (s0.startsWith("c:")) return s0;
+  const c = secCatOf(p.houseId, s0);   // a line typed in (or a card reader) with an old section: the category most of that section's items are in
+  return c ? "c:" + c : CAT_OTHER;
+}
+let secCatMemo = { key: "", map: new Map() };
+function secCatOf(hid, sec) {
+  if (!sec) return "";
+  const key = hid + ":" + ITEM.size + ":" + (app.settings.catalog ? JSON.stringify((app.settings.catalog[hid] || {}).items || {}).length : 0);
+  if (secCatMemo.key !== key) {
+    const n = new Map();
+    for (const e of ITEM.values()) if (e.h.id === hid) { const k = e.it.section + "|" + e.c.id; n.set(k, (n.get(k) || 0) + 1); }
+    const best = new Map();
+    for (const [k, v] of n) { const [s, c] = k.split("|"); if (!best.has(s) || best.get(s)[1] < v) best.set(s, [c, v]); }
+    secCatMemo = { key, map: new Map([...best].map(([s, [c]]) => [s, c])) };
+  }
+  return secCatMemo.map.get(sec) || "";
+}
+function catSections(p) {
+  const h = houseById(p.houseId), used = new Set(Object.entries(p.items || {}).map(([id, l]) => lineSec(p, id, l)));
+  const cs = (h ? h.categories : []).filter(c => catCount(c) || used.has("c:" + c.id)), half = Math.ceil(cs.length / 2);
+  // in the catalog's order: its first half in the page's left column, the rest in the right (dragging a section changes that)
+  const out = cs.map((c, i) => ({ id: "c:" + c.id, name: c.name, column: i < half ? "L" : "R", cat: c.id }));
+  out.push({ id: CAT_OTHER, name: "Other", column: "R", cat: "_other" });
+  return secOrdered(out, app.settings.catSecOrder);
+}
 /* the gear list sections: the built-in ones from the Word layout plus the user's own, each in the left or right column */
-function allSections() {
+function allSections(p) {
+  if (p && byCat(p)) return catSections(p);
   const out = SECTIONS.map(s => ({ ...s }));
   for (const c of app.settings.customSections || []) {
     const sec = { id: c.id, name: c.name, column: c.column === "R" ? "R" : "L", custom: true };
@@ -4377,7 +4421,9 @@ function allSections() {
   }
   // the order the user dragged the sections into on the Camera List (and each one's column on the page): the left column, then the
   // right, each top to bottom. A section the order doesn't know yet keeps its place after the ones it knows, in its column
-  const ord = app.settings.secOrder;
+  return secOrdered(out, app.settings.secOrder);
+}
+function secOrdered(out, ord) {
   if (Array.isArray(ord) && ord.length) {
     const at = new Map(ord.map(([id, col], i) => [id, { i, col: col === "R" ? "R" : "L" }]));
     out.forEach((s, i) => { const o = at.get(s.id); if (o) s.column = o.col; s._r = o ? o.i : 1e4 + i; });
@@ -4387,14 +4433,15 @@ function allSections() {
   return out;
 }
 /* a section dragged before or after another (taking that one's column): the whole order is kept */
-function moveSection(id, ref, after, col) {
-  const AS = allSections(), me = AS.find(s => s.id === id); if (!me || id === ref) return false;
+function moveSection(id, ref, after, col, p) {
+  const AS = allSections(p), me = AS.find(s => s.id === id); if (!me || id === ref) return false;
   const rest = AS.filter(s => s.id !== id), j = rest.findIndex(s => s.id === ref); if (j < 0) return false;
   me.column = col === "R" ? "R" : "L";
   rest.splice(after ? j + 1 : j, 0, me);
   const next = rest.map(s => [s.id, s.column]);
   if (JSON.stringify(next) === JSON.stringify(AS.map(s => [s.id, s.column]))) return false;
-  app.settings.secOrder = next; touchSettings(); return true;
+  if (p && byCat(p)) app.settings.catSecOrder = next; else app.settings.secOrder = next;
+  touchSettings(); return true;
 }
 function addSection(name, pos) {
   const [column, after] = String(pos || "R|").split("|");
@@ -5762,7 +5809,7 @@ function barWatch() {
 
 /* a list's gear by section, as a thin bar of their colors (how much camera, lens, support...) */
 function mixBar(p) {
-  const ps = Array.isArray(p) ? p : [p], bys = ps.map(linesBySection), parts = allSections().map(s => [s, bys.reduce((t, by) => t + by[s.id].reduce((a, [, l]) => a + lineQty(l), 0), 0)]).filter(([, n]) => n > 0);
+  const ps = Array.isArray(p) ? p : [p], bys = ps.map(linesBySection), parts = allSections(ps[0]).map(s => [s, bys.reduce((t, by) => t + by[s.id].reduce((a, [, l]) => a + lineQty(l), 0), 0)]).filter(([, n]) => n > 0);
   if (!parts.length) return `<span class="mix none" aria-hidden="true"></span>`;
   return `<span class="mix" role="img" aria-label="${esc(parts.map(([s, n]) => `${n} ${secName(s.id)}`).join(", "))}">${parts.map(([s, n]) => `<i style="flex:${n};--tape:${secTape(s)}"></i>`).join("")}</span>`;
 }
@@ -8277,7 +8324,7 @@ function savedListOpenHtml(L) {
   const pp = listProd(L), by = linesBySection(pp), m = (app.listMul || {})[L.id] || 1;
   const kids = it => (it.kids || []).length ? `<ul class="kids">${it.kids.map(c => `<li>– ${c.qty ? c.qty + "x " : ""}${esc(c.name)}</li>`).join("")}</ul>` : "";
   const byId = Object.fromEntries(L.items.map((it, i) => [it.id || "c" + i, it]));
-  const secs = allSections().filter(s => by[s.id].length).map(s => `<div class="section" style="--tape: ${secTape(s)}"><h3><span>${tapeIcon(s.custom ? "custom" : s.id, secName(s.id))}${esc(secName(s.id))}</span><span class="cnt num">${by[s.id].reduce((a, [, l]) => a + l.qty, 0)}</span></h3>
+  const secs = allSections(pp).filter(s => by[s.id].length).map(s => `<div class="section" style="--tape: ${secTape(s)}"><h3><span>${tapeIcon(s.cat ? (s.cat === "_other" ? "custom" : s.cat) : s.custom ? "custom" : s.id, secName(s.id))}${esc(secName(s.id))}</span><span class="cnt num">${by[s.id].reduce((a, [, l]) => a + l.qty, 0)}</span></h3>
       <div class="sec-body"><ul class="lines">${by[s.id].map(([id, l]) => { const it = byId[id]; return `<li class="line sl-line"><span class="sl-q num">${it.qty} x</span><span class="sl-ln"><span dir="auto">${esc(l.name)}</span>${it.note ? `<span class="sl-lnote" dir="auto"> (${esc(it.note)})</span>` : ""}${kids(it)}</span></li>`; }).join("")}</ul></div></div>`).join("");
   return `<div class="sl-open"><div class="sl-card sl-ohead">
       <div class="sl-orow"><button class="iconbtn sl-back" type="button" data-act="list-back" aria-label="Back to the lists">${BACK_ICON}</button><b dir="auto">${esc(L.name)}</b><button class="iconbtn sl-edit" type="button" data-act="list-edit" data-id="${esc(L.id)}" aria-label="Edit ${esc(L.name)}">${PEN_ICON}</button></div>
@@ -8346,9 +8393,10 @@ function catRank() {
   return RANK;
 }
 function linesBySection(p) {
-  const by = Object.fromEntries(allSections().map(s => [s.id, []]));
-  // a line whose section was deleted goes back to its catalog section, or AKS
-  for (const [id, l] of Object.entries(p.items)) (by[l.section] || by[ITEM.get(id)?.it.section] || by.aks).push([id, l]);
+  const by = Object.fromEntries(allSections(p).map(s => [s.id, []]));
+  // a line whose section was deleted goes back to its catalog section, or AKS (a list laid out by categories: its item's category, or Other)
+  if (byCat(p)) for (const [id, l] of Object.entries(p.items)) (by[lineSec(p, id, l)] || by[CAT_OTHER]).push([id, l]);
+  else for (const [id, l] of Object.entries(p.items)) (by[l.section] || by[ITEM.get(id)?.it.section] || by.aks).push([id, l]);
   // lines the user dragged keep their place; the rest follow catalog order, typed-in items last
   const key = (l, id) => l.pos !== undefined ? [0, l.pos, 0] : [1, l.custom ? 1e9 : (catRank().get(id) ?? l.ord ?? 0), l.added || 0];
   for (const k in by) by[k].sort((a, b) => { const x = key(a[1], a[0]), y = key(b[1], b[0]); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
@@ -8821,7 +8869,7 @@ const pcSave = p => p ? touch(p) : touchSettings();
 /* the gear lines, in the list's own order and sections */
 function pcLines(p) {
   const by = linesBySection(p), out = [];
-  for (const s of allSections()) { const ls = (by[s.id] || []).filter(([, l]) => lineQty(l) > 0); if (ls.length) out.push([s, ls]); }
+  for (const s of allSections(p)) { const ls = (by[s.id] || []).filter(([, l]) => lineQty(l) > 0); if (ls.length) out.push([s, ls]); }
   return out;
 }
 const pcCount = p => { const d = pcData(p), ids = Object.keys(p.items).filter(id => lineQty(p.items[id]) > 0); return { n: ids.length, ok: ids.filter(id => d.ok[id]).length, att: ids.filter(id => (d.note[id] || "").trim()).length }; };
@@ -9879,17 +9927,17 @@ function mediaRedraw(p) {
   refreshRows(p, []);
 }
 const SEC_CAT = { camera: "camera", lens: "lenses", filters: "filters", accessories: "camera_accessories" };
-const secTape = s => SEC_CAT[s.id] && (app.settings.catColors || {})[SEC_CAT[s.id]] ? catTape({ id: SEC_CAT[s.id] }) : `var(--sec-${s.custom ? "custom" : s.id}, var(--pal-slate))`;
+const secTape = s => s.cat ? (s.cat === "_other" ? "var(--sec-custom, var(--pal-slate))" : catTape({ id: s.cat })) : SEC_CAT[s.id] && (app.settings.catColors || {})[SEC_CAT[s.id]] ? catTape({ id: SEC_CAT[s.id] }) : `var(--sec-${s.custom ? "custom" : s.id}, var(--pal-slate))`;
 function viewList(p, h) {
   const ou = otherUnit(p);   // the production's other unit: its gear one tap away when this list is empty
   const t = totals(p), by = linesBySection(p), issues = coverageIssues(p), clashes = clashIssues(p);
-  const secs = allSections(), closed = s => app.open.has("secx/" + s.id);
+  const secs = allSections(p), closed = s => app.open.has("secx/" + s.id);
   const anyOpen = secs.some(s => by[s.id].length && !closed(s));
   const sections = secs.map(s => {
     const rows = by[s.id], shut = closed(s);
     const pcs = rows.reduce((a, [, l]) => a + lineQty(l), 0);
     const colHead = s.column !== (secs[secs.indexOf(s) - 1] || {}).column ? `<p class="sec-col" aria-hidden="true">${s.column === "R" ? "Right" : "Left"} column of the page</p>` : "";
-    return `${colHead}<div class="section${shut ? " closed" : ""}" data-sec="${s.id}" style="--tape: ${secTape(s)}"><h3 data-act="sec-toggle" data-k="${s.id}"><span><button class="handle sec-grip" type="button" data-drag="sec" data-act="sec-grip" data-id="${s.id}" data-label="${esc(secName(s.id))}" aria-label="Move ${esc(secName(s.id))}: drag, or use the arrow keys. The page follows this order">${GRIP}</button>${tapeIcon(s.custom ? "custom" : s.id, secName(s.id))}${esc(secName(s.id))}${s.custom ? `<button class="iconbtn pen" type="button" data-act="rename-sec" data-k="${s.id}" aria-label="Rename ${esc(secName(s.id))}">✎</button>` : ""}</span><span class="sumr"><span class="cnt">${rows.length ? `${rows.length} · ${pcs} pcs` : ""}</span><button class="iconbtn sec-tog" type="button" data-act="sec-toggle" data-k="${s.id}" aria-expanded="${!shut}" aria-label="${shut ? "Open" : "Close"} ${esc(secName(s.id))}">${CHEV}</button></span></h3>
+    return `${colHead}<div class="section${shut ? " closed" : ""}" data-sec="${s.id}" style="--tape: ${secTape(s)}"><h3 data-act="sec-toggle" data-k="${s.id}"><span><button class="handle sec-grip" type="button" data-drag="sec" data-act="sec-grip" data-id="${s.id}" data-label="${esc(secName(s.id))}" aria-label="Move ${esc(secName(s.id))}: drag, or use the arrow keys. The page follows this order">${GRIP}</button>${tapeIcon(s.cat ? (s.cat === "_other" ? "custom" : s.cat) : s.custom ? "custom" : s.id, secName(s.id))}${esc(secName(s.id))}${s.custom ? `<button class="iconbtn pen" type="button" data-act="rename-sec" data-k="${s.id}" aria-label="Rename ${esc(secName(s.id))}">✎</button>` : ""}</span><span class="sumr"><span class="cnt">${rows.length ? `${rows.length} · ${pcs} pcs` : ""}</span><button class="iconbtn sec-tog" type="button" data-act="sec-toggle" data-k="${s.id}" aria-expanded="${!shut}" aria-label="${shut ? "Open" : "Close"} ${esc(secName(s.id))}">${CHEV}</button></span></h3>
       <div class="sec-body">${rows.length ? `<ul class="lines">${rows.map(([id, l]) => lineHtml(p, id, l)).join("")}</ul>` : `<p class="section-empty">${["grip", "aks"].includes(s.id) ? "Add items by name below." : s.custom ? "Drag lines here, or add items by name below." : "Nothing here yet."}</p>`}
       <form class="custom-add" data-custom="${s.id}" autocomplete="off"><input data-sug="item" name="name" placeholder="Add to ${esc(secName(s.id))}" aria-label="New item for ${esc(secName(s.id))}"><button type="submit">+ Add</button></form></div>
     </div>`;
@@ -9906,7 +9954,7 @@ function viewList(p, h) {
     ${t.lines ? "" : `<div class="empty-state"><h3>The list is empty</h3><p>Open Add Gear to pick items from ${esc(h.name)}'s catalog, or type items into any section below.</p><button class="btn primary" type="button" data-act="tab" data-tab="add">Add Gear</button></div>`}
     <p class="empty" id="lqNone" hidden>Nothing on the list matches. Try another word.</p>
     <div id="listSecs">${sections}</div>
-    <div class="section"><button class="add-head big" type="button" data-act="new-section">+ New section</button></div>
+    ${byCat(p) ? "" : `<div class="section"><button class="add-head big" type="button" data-act="new-section">+ New section</button></div>`}
   </section>`;
 }
 /* the Camera List after a + or −: only the lines that changed are drawn again, with their section's count and the totals,
@@ -10061,7 +10109,7 @@ function exportRows(id, l) {
 function listText(p, o = {}) {
   const by = linesBySection(p);
   const out = [docTitle(p).toUpperCase() + (o.noVer ? "" : ` · VERSION ${docVer(p)} · ${verStamp()}`), ...headerLines(p), ""];
-  for (const s of allSections()) {
+  for (const s of allSections(p)) {
     if (!by[s.id].length) continue;
     out.push(secName(s.id).toUpperCase());
     for (const [id, l] of by[s.id]) for (const r of exportRows(id, l)) {
@@ -10076,7 +10124,7 @@ function listText(p, o = {}) {
 function csvText(p) {
   const q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
   const by = linesBySection(p), rows = [["Section", "Qty", "Item", "Note", "Sub-items", "SKU", "Brand", "Catalog category", "Catalog subcategory"]];
-  for (const s of allSections()) for (const [id, l] of by[s.id]) for (const r of exportRows(id, l))
+  for (const s of allSections(p)) for (const [id, l] of by[s.id]) for (const r of exportRows(id, l))
     rows.push([secName(s.id), r.qty, r.name, r.extra.join("; "), r.kids.join("; "), r.sku, l.brand || "", l.cat || "", l.sub || ""]);
   return "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n") + "\r\n";
 }
@@ -10240,7 +10288,7 @@ function docArrange(parts, one, band, plan) {   // one(part): a section across t
 function exportHtmlClean(p, o = {}) {
   const by = linesBySection(p), sku = skuOn();
   const parts = [];
-  for (const s of allSections()) {
+  for (const s of allSections(p)) {
     const rows = by[s.id].flatMap(([id, l]) => exportRows(id, l));
     if (!rows.length) continue;
     parts.push({ id: s.id, col: s.column, html: `<div class="cl-sec" data-sec="${esc(s.id)}"><div class="cl-sh">${esc(secName(s.id))}</div>` + rows.map(r => `<div class="cl-r" data-break><span class="cl-q">${r.qty === "" ? "" : r.qty + " x"}</span><div class="cl-n"><b>${esc(r.name)}</b>${r.kids.map(t => `<div class="cl-k">${esc(t)}</div>`).join("")}${r.extra.map(t => `<div class="cl-x">${esc(t)}</div>`).join("")}</div>${sku ? `<span class="cl-s">${esc(r.sku).replace(/\//g, "/<wbr>")}</span>` : ""}</div>`).join("") + `</div>` });
@@ -10329,7 +10377,7 @@ function docxXmlClean(p) {
     // every row but a section's last keeps with the next: Word moves a section that doesn't fit to the next page whole
     x += table(sku ? [Q, N, S] : [Q, N], rows.map((r, ri) => { const keep = col || rows.length > 32 ? ri === 0 : ri < rows.length - 1; /* a section longer than about a page isn't held together (Word would push it whole to a new page and leave this one empty) */ return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(Q, para(wRun(r.qty === "" ? "" : r.qty + " x", { b: true, sz: z(19) }), { keep }))}${cell(N, para(wRun(r.name, { b: true, sz: z(19) }), { keep }) + r.kids.map(t => para(wRun(t, { sz: z(17) }), { keep })).join("") + r.extra.map(t => para(wRun(t, { i: true, color: "555555", sz: z(17) }), { keep })).join(""))}${sku ? cell(S, para(wRun(r.sku, { color: "777777", sz: z(15), mono: true }), { right: true })) : ""}</w:tr>`; }), tw);
     return x; };
-  const parts = allSections().map(s => ({ id: s.id, col: s.column, rows: by[s.id].flatMap(([id, l]) => exportRows(id, l)) })).filter(x => x.rows.length);
+  const parts = allSections(p).map(s => ({ id: s.id, col: s.column, rows: by[s.id].flatMap(([id, l]) => exportRows(id, l)) })).filter(x => x.rows.length);
   const cellOf = (w, xml) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr>${xml}<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p></w:tc>`;
   const band = (L, R) => `<w:tbl><w:tblPr><w:tblW w:w="${W_TEXT}" w:type="dxa"/>${noBorders}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${HALF}"/><w:gridCol w:w="${GAP}"/><w:gridCol w:w="${HALF}"/></w:tblGrid><w:tr>${cellOf(HALF, L.map(x => secXml(x, x.rows, HALF)).join(""))}${cellOf(GAP, "")}${cellOf(HALF, R.map(x => secXml(x, x.rows, HALF)).join(""))}</w:tr></w:tbl>`;
   const plan = docCols() === "two" ? flowPlan(p) : null;
@@ -10349,7 +10397,7 @@ function docxXmlTable(p) {
   const para = (runs, o = {}) => `<w:p><w:pPr><w:spacing w:before="0" w:after="${o.after ?? 60}"/>${o.center ? '<w:jc w:val="center"/>' : ""}</w:pPr>${runs}</w:p>`;
   const W = { lbl: 1420, qty: 400, item: 2680 };
   const by = linesBySection(p);
-  const side = col => { const rows = []; for (const s of allSections().filter(s => s.column === col)) { let first = true; for (const [id, l] of by[s.id]) for (const er of exportRows(id, l)) { rows.push({ sec: secName(s.id), fill: secFill(s.id), first, er }); first = false; } } return rows; };
+  const side = col => { const rows = []; for (const s of allSections(p).filter(s => s.column === col)) { let first = true; for (const [id, l] of by[s.id]) for (const er of exportRows(id, l)) { rows.push({ sec: secName(s.id), fill: secFill(s.id), first, er }); first = false; } } return rows; };
   const L = side("L"), R = side("R"), n = Math.max(L.length, R.length);
   const cell = (w, content, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.vmerge === "restart" ? '<w:vMerge w:val="restart"/>' : o.vmerge === "cont" ? "<w:vMerge/>" : ""}${o.shade ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.shade}"/>` : ""}<w:vAlign w:val="top"/></w:tcPr>${content || para("", { after: 0 })}</w:tc>`;
   const half = row => {
@@ -10427,7 +10475,7 @@ async function buildDocx(p) {
 /* PDF: the same two-column layout, drawn as HTML and paged at row boundaries */
 function exportHtmlTable(p) {
   const by = linesBySection(p);
-  const side = col => { const rows = []; for (const s of allSections().filter(s => s.column === col)) { const rs = []; for (const [id, l] of by[s.id]) for (const er of exportRows(id, l)) rs.push(er); rs.forEach((er, i) => rows.push({ sec: secName(s.id), fill: secFill(s.id), span: i === 0 ? rs.length : 0, er })); } return rows; };
+  const side = col => { const rows = []; for (const s of allSections(p).filter(s => s.column === col)) { const rs = []; for (const [id, l] of by[s.id]) for (const er of exportRows(id, l)) rs.push(er); rs.forEach((er, i) => rows.push({ sec: secName(s.id), fill: secFill(s.id), span: i === 0 ? rs.length : 0, er })); } return rows; };
   const L = side("L"), R = side("R"), n = Math.max(L.length, R.length);
   const cellsFor = row => {
     if (!row) return `<td class="lb"></td><td></td><td></td>`;
@@ -11262,7 +11310,7 @@ document.addEventListener("click", e => {
     }
     case "sec-all": {
       const open = b.dataset.open === "1";
-      for (const s of allSections()) { if (open) app.open.delete("secx/" + s.id); else app.open.add("secx/" + s.id); }
+      for (const s of allSections(cur())) { if (open) app.open.delete("secx/" + s.id); else app.open.add("secx/" + s.id); }
       rerenderKeepScroll(); break;
     }
     /* catalog: all subcategories of one category; every category and subcategory */
@@ -11285,7 +11333,7 @@ document.addEventListener("click", e => {
       Object.assign(c, { custom: true, added: Date.now(), sku: l.sku || (e0 && e0.it.sku) || "", brand: l.brand || "", auto: 0, url: l.url || (e0 && e0.it.url) || "" });
       delete c.autoWhy; delete c.orig; delete c.pos;
       (c.children || []).forEach(k => { k.id = uid("k"); });
-      p.items[nid] = c; moveLine(p, nid, l.section, id, true);
+      p.items[nid] = c; moveLine(p, nid, lineSec(p, id, l), id, true);
       app.editing = nid; touch(p); rerenderKeepScroll(); document.getElementById("en-" + nid)?.select();
       toast("Duplicated. Rename the copy if you like.");
       break;
@@ -12028,7 +12076,7 @@ document.addEventListener("submit", e => {
     if (p) { Object.assign(p, fields); toast("Details saved"); }
     else if (src) { p = copyProduction(src, fields); delete p.unit2; if (p.mainOf) { delete p.mainOf; p.unit = ""; } app.productions.push(p); app.tab = "list"; toast(`Made ${p.name} with ${totals(p).lines} items`); }
     else {
-      p = newProduction(fields); app.productions.push(p); app.tab = "add";
+      p = newProduction({ ...fields, byCat: true }); app.productions.push(p); app.tab = "add";   // a new list is laid out by the catalog's categories
       const sl = v.startList && savedLists().find(x => x.id === v.startList);
       if (sl) { if (sl.houseId === p.houseId) { const r = applySavedList(p, sl, 1, "add"); app.tab = "list"; toast(`Started from “${sl.name}” · ${r.n} items`); } else toast(`“${sl.name}” is for another rental house, so the list starts empty.`); }
     }
@@ -12140,13 +12188,13 @@ document.addEventListener("submit", e => {
 /* ---------- drag to move: catalog items onto headings, gear list lines within and between sections ---------- */
 function moveLine(p, id, sec, ref, after) {
   const l = p.items[id];
-  if (!l || !allSections().some(s => s.id === sec)) return false;
-  const from = l.section;
+  if (!l || !allSections(p).some(s => s.id === sec)) return false;
+  const from = lineSec(p, id, l);
   const rows = (linesBySection(p)[sec] || []).map(([i]) => i).filter(i => i !== id);
   let at = ref ? rows.indexOf(ref) : -1;
   at = at < 0 ? rows.length : at + (after ? 1 : 0);
   rows.splice(at, 0, id);
-  l.section = sec;
+  l.section = sec; if (byCat(p) && from !== sec) l.secSet = true;   // a list by categories: a line dragged to another category stays there
   rows.forEach((i, n) => { p.items[i].pos = n; });
   touch(p);
   return from !== sec;
@@ -12224,7 +12272,7 @@ function dragTarget(x, y) {
   if (drag.kind === "sec") {
     const sc = el.closest("#listSecs .section[data-sec]"); if (!sc) return null;
     if (sc.dataset.sec === drag.id) return { el: sc, self: true };
-    const r = sc.getBoundingClientRect(), col = (allSections().find(x => x.id === sc.dataset.sec) || {}).column || "L";
+    const r = sc.getBoundingClientRect(), col = (allSections(cur()).find(x => x.id === sc.dataset.sec) || {}).column || "L";
     return { el: sc, ref: sc.dataset.sec, after: y > r.top + r.height / 2, col };
   }
   const line = el.closest("[data-line]");
@@ -12478,7 +12526,7 @@ function endDrag(drop) {
       if (splitKey(id)[0] + "/" + splitKey(id)[1] !== t.sub && to) toast(`Moved to ${to.name}`);
     }
   } else if (kind === "sec") {
-    if (moveSection(id, t.ref, t.after, t.col)) {
+    if (moveSection(id, t.ref, t.after, t.col, p)) {
       rerenderKeepScroll();
       const el = document.querySelector(`#listSecs [data-sec="${CSS.escape(id)}"]`), bar = document.querySelector(".bar");
       if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().height : 0) - 12));
@@ -12692,9 +12740,9 @@ document.addEventListener("keydown", e => {
   const hd = e.target.closest && e.target.closest('[data-drag="sec"]');
   if (!hd || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
   e.preventDefault();
-  const AS = allSections(), i = AS.findIndex(s => s.id === hd.dataset.id), up = e.key === "ArrowUp", nb = AS[up ? i - 1 : i + 1];
+  const AS = allSections(cur()), i = AS.findIndex(s => s.id === hd.dataset.id), up = e.key === "ArrowUp", nb = AS[up ? i - 1 : i + 1];
   if (i < 0 || !nb) return;
-  if (moveSection(hd.dataset.id, nb.id, !up, nb.column)) { rerenderKeepScroll(); document.querySelector(`[data-drag="sec"][data-id="${CSS.escape(hd.dataset.id)}"]`)?.focus(); }
+  if (moveSection(hd.dataset.id, nb.id, !up, nb.column, cur())) { rerenderKeepScroll(); document.querySelector(`[data-drag="sec"][data-id="${CSS.escape(hd.dataset.id)}"]`)?.focus(); }
 });
 /* keyboard: arrow keys on a line's handle move it up or down, across sections at the ends */
 document.addEventListener("keydown", e => {
@@ -12703,10 +12751,10 @@ document.addEventListener("keydown", e => {
   e.preventDefault();
   const p = cur(), id = hd.dataset.id, l = p && p.items[id];
   if (!l) return;
-  const by = linesBySection(p), ids = by[l.section].map(([i]) => i), i = ids.indexOf(id), up = e.key === "ArrowUp";
-  const AS = allSections(), si = AS.findIndex(s => s.id === l.section);
-  if (up && i > 0) moveLine(p, id, l.section, ids[i - 1], false);
-  else if (!up && i < ids.length - 1) moveLine(p, id, l.section, ids[i + 1], true);
+  const by = linesBySection(p), ls = Object.keys(by).find(k => by[k].some(([x]) => x === id)) || l.section, ids = by[ls].map(([i]) => i), i = ids.indexOf(id), up = e.key === "ArrowUp";
+  const AS = allSections(p), si = AS.findIndex(s => s.id === ls);
+  if (up && i > 0) moveLine(p, id, ls, ids[i - 1], false);
+  else if (!up && i < ids.length - 1) moveLine(p, id, ls, ids[i + 1], true);
   else if (up && si > 0) moveLine(p, id, AS[si - 1].id, null);
   else if (!up && si < AS.length - 1) { const nx = AS[si + 1].id, first = by[nx][0]; moveLine(p, id, nx, first ? first[0] : null, false); }
   else return;
