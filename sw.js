@@ -1,5 +1,5 @@
 /* AC Cam List service worker: opens offline, picks up new versions on the next visit. */
-const CACHE = 'accam-202612021718';
+const CACHE = 'accam-202612021723';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192-v5.png', 'icons/icon-512-v5.png', 'icons/favicon-32-v5.png'];
 // fonts, the Firebase library and the Word/PDF helpers: one address is always the same file, so they're kept across versions
 const LIBS = 'accam-libs-1';
