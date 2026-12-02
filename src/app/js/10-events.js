@@ -776,7 +776,7 @@ document.addEventListener("change", e => {
     const f = t.form, isNew = t.value === "__new";
     f.elements.name.hidden = !isNew;
     const col = document.getElementById("nh-color"); if (col) col.hidden = !isNew;
-    f.elements.sub.placeholder = isNew ? "Optional: leave empty for none" : "";
+    f.elements.sub.placeholder = "Optional: leave empty for none";
     if (isNew) f.elements.name.focus(); else f.elements.sub.focus();
     return;
   }
@@ -932,8 +932,14 @@ document.addEventListener("submit", e => {
         [cid, skey] = ensureCategory(h, name, sub, sectionByName(h, [sub, name]));
         const nc = h.categories.find(c => c.id === cid); if (nc && !existed) setCatColor(nc, pickedColor(f));
       } else {
-        if (!sub) { f.elements.sub.focus(); return; }
-        cid = v.cat; skey = ensureSub(h, cid, sub, sectionByName(h, [sub, h.categories.find(c => c.id === cid)?.name], cid));
+        cid = v.cat;
+        if (!sub) {   // a subcategory isn't needed: the category opens, ready for items and folders (Ofir, 2.12)
+          app.open.add(cid); if (app.cat !== "all") app.cat = cid;
+          closeModal(); rerenderKeepScroll();
+          document.querySelector(`#tree details.cat[data-k="${CSS.escape(cid)}"]`)?.scrollIntoView({ block: "start" }); window.scrollBy(0, -barH() - 8);
+          toast(`${h.categories.find(c => c.id === cid)?.name || ""} is open: drag items onto it, or add a folder in it.`); return;
+        }
+        skey = ensureSub(h, cid, sub, sectionByName(h, [sub, h.categories.find(c => c.id === cid)?.name], cid));
       }
       const sObj = subByKey(h, skey), c = sObj ? catOfSub(h, sObj) : null;
       app.open.add(cid); app.open.add(skey);
