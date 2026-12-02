@@ -21,7 +21,7 @@ function ndPicker(p, id) {
 function ndCount() {
   const m = document.querySelector(".nd-sheet"); if (!m) return;
   const n = m.querySelectorAll('.nd-d[aria-pressed="true"]').length, ok = m.querySelector('[data-act="nd-ok"]'), had = !!m.querySelector('[data-act="nd-rm"]');
-  if (ok) { ok.textContent = n ? (had ? `Save · ${n} filter${n === 1 ? "" : "s"}` : `Add ${n} filter${n === 1 ? "" : "s"} to the list`) : had ? "Remove from the list" : "Choose filters"; ok.disabled = !n && !had; }
+  if (ok) { ok.textContent = n ? (had ? `Save · ${n} filter${n === 1 ? "" : "s"}` : `Add ${n} filter${n === 1 ? "" : "s"} to the list`) : "Choose filters"; ok.disabled = !n; }   // none picked: the red Remove is the one way off the list, not a second Remove
 }
 /* the list's line for a set: one line, its densities after the name ("Tiffen NDF 4X5.6 Set (0.3, 0.6, 0.9)") */
 function ndApply(p, id, nd) {
@@ -827,7 +827,7 @@ function finderHtml(p, h) {
   const kinds = `<option value=""${sel("kind", "")}>Any lens (${all.length})</option>` + KINDS.map(([grp, opts]) => `<optgroup label="${grp}">${opts.map(([k, label, fn]) => { const n = count(fn); return n || finList(s.kind).includes(k) ? `<option value="${k}" data-full="${esc(label)}"${sel("kind", k)}>${esc(short(label))} (${n})</option>` : ""; }).join("")}</optgroup>`).join("");
   const mounts = `<option value=""${sel("mount", "")}>Any mount</option>` + MOUNTS.map(([k, label]) => { const n = count(sp => sp.mounts.includes(k)); return n || finList(s.mount).includes(k) ? `<option value="${k}"${sel("mount", k)}>${esc(label)} (${n})</option>` : ""; }).join("");
   const bn = new Map(); for (const [, e] of all) bn.set(e.it.brand || "Generic", (bn.get(e.it.brand || "Generic") || 0) + 1);
-  const brandOpts = `<option value=""${sel("brand", "")}>Any manufacturer</option>` + [...bn.entries()].sort((a, b) => brandSort(a[0], b[0])).map(([b, n]) => `<option value="${esc(b)}"${sel("brand", b)}>${esc(b)} (${n})</option>`).join("");
+  const brandOpts = `<option value=""${sel("brand", "")}>Any</option>` + [...bn.entries()].sort((a, b) => brandSort(a[0], b[0])).map(([b, n]) => `<option value="${esc(b)}"${sel("brand", b)}>${esc(b)} (${n})</option>`).join("");
   const covs = [["", "Any format"], ["S16", "S16 and up"], ["S35", "S35 and up"], ["FF", "FF and up"], ["LF", "Large format"]].map(([k, label]) => `<option value="${k}"${sel("cov", k)}>${label}</option>`).join("");
   return `<div class="pad finder" style="--tape: ${lens ? catTape(lens) : "var(--pal-amber)"}">
     <div class="f-head"><div><h3 class="f-title">${tapeIcon("lenses")}Find a lens</h3><p class="hint">Your focal length opens first. Shorter lenses sit above it on the ruler, longer ones below.</p></div>
