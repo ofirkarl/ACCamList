@@ -15,6 +15,7 @@ CATALOG = [
             "SONY VENICE HFR (Hi Speed) E/PL-Mount", "SONY BURANO 8K Digital Motion Picture Camera",
             "SONY PMW-F55", "SONY PMW-F5 4K", "SONY PXW-FX9", "SONY PXW-FX6", "SONY PXW-FS7 II",
             "SONY PXW-FS7", "SONY PXW-FS5 II", "SONY ILME-FX3", "SONY ILME-FX30", "SONY ILME-FX2",
+            ("SONY FX5 Cinema Camera", "Sony FX5 Cinema Camera"),
             "SONY PMW-F3", "SONY NEX-FS700",
             "RED EPIC-W HELIUM 8K", "RED KOMODO 6K RF/EF/PL-Mount", "RED KOMODO Monochrome 6K RF/EF/PL-Mount",
             "RED EPIC DRAGON 6K",
@@ -34,7 +35,7 @@ CATALOG = [
         ("high_speed", "High Speed", [
             "VISION RESEARCH PHANTOM FLEX 4K", "VISION RESEARCH Phantom MIRO M320S", "FREEFLY WAVE - 2TB",
         ]),
-        ("film", "פילם", ["ARRI ARRIFLEX 416 Plus"]),
+        ("film", "פילם", ["ARRI ARRIFLEX 416 Plus", ("ARRI ARRIFLEX 435 ES PL-mount", "ARRI Arriflex 435 ES PL-mount"), ("ARRI ARRIFLEX 16 SR3 Advanced", "ARRI Arriflex 16 SR3 Advanced")]),
         ("mirrorless", "Mirrorless / DSLR", [
             "SONY A7 IV Mirrorless Camera", "SONY ALPHA A7 MARK III", "SONY ALPHA A7S MARK III",
             "SONY ALPHA A7S MARK II", "SONY ALPHA A7S", "SONY ZV-1 Digital Camera",
@@ -64,6 +65,7 @@ CATALOG = [
         ("action_360", "אקשן / 360 / תלת־ממד", [
             "GOPRO HERO13 Black", "GOPRO HERO 12 Black", "GOPRO HERO 11 Black", "GOPRO HERO 10 Black",
             "GOPRO HERO 9 Black", "GOPRO HERO7 Black", "GOPRO HERO6 Black", "GOPRO MISSION 1 PRO",
+            ("GOPRO MISSION 1 PRO ILS", "GoPro MISSION 1 PRO ILS"),
             "DJI Osmo Action 5 Pro", "INSTA360 Ace Pro2 8K Action Camera", "INSTA360 Ace Pro Action Camera",
             "INSTA360 ONE RS 1-Inch 360 Edition", "INSTA360 ONE R 4K Edition",
             "INSTA360 X5-8K", ("INSTA360 X3 Action Camera", "INSTA360 INSTA360 X3 Action Camera"),
@@ -101,6 +103,7 @@ CATALOG = [
         ("cine_primes", "פריים קולנוע בודדות", [
             "ARRI Signature Prime T1.8/15mm LPL-Mount", "ARRI Signature Prime T1.8/95mm LPL-Mount",
             "ARRI Signature Prime T1.8/125mm LPL-Mount",
+            ("THYPOCH Simera-C 16mm T1.9 FF E-mount", "Thypoch Simera-C 16mm T1.9 FF E-mount"), ("THYPOCH Simera-C 100mm T1.9 FF E-mount", "Thypoch Simera-C 100mm T1.9 FF E-mount"),
             "ZEISS Supreme Prime Radiance 21mm T1.5 Lens (ARRI PL, Feet)",
             "ZEISS Supreme Prime Radiance 29mm T1.5 Lens (ARRI PL, Feet)",
             "ZEISS Supreme Prime Radiance 40mm T1.5 Lens (ARRI PL, Feet)",
@@ -157,6 +160,7 @@ CATALOG = [
             "DZOFilm Pictor 12-25mm T2.8 Super35 PL/EF Mount", "DZOFilm Pictor 14-30mm T2.8 Super35 PL/EF Mount",
             "DZOFilm Pictor 20-55mm T2.8 Super35 PL/EF Mount", "DZOFilm Pictor 50-125mm T2.8 Super35 PL/EF Mount",
             "DZOFilm 10-24mm T2.9 MFT Parfocal Cine Lens", "DZOFilm 20-70mm T2.9 MFT Parfocal Cine Lens",
+            ("DZOFilm Arles Zoom 25-75mm T2.6 FF PL-mount", "DZOFILM Arles Zoom 25-75mm T2.6 FF PL-mount"), ("DZOFilm Arles Zoom 65-180mm T2.6 FF PL-mount", "DZOFILM Arles Zoom 65-180mm T2.6 FF PL-mount"),
         ]),
         ("anamorphic", "אנמורפיות", [
             "COOKE S6i ANAMORPHIC T2.3 Lens set", "COOKE S6i Anamorphic T2.3/25mm",
@@ -192,9 +196,11 @@ CATALOG = [
             "LENSBABY BabyLens kit PL/EF Mount", "CANON EF 45mm f/2.8 Tilt-Shift Lens",
             "CANON EF 90mm f/2.8 Tilt-Shift Lens", "SAMYANG EF 24mm f/3.5 Tilt-Shift Lens",
             "TTARTISAN GFX 17mm f/4 Tilt-Shift Lens",
+            "P+S TECHNIK SKATER Scope Compact Snorkel Lens System",
         ]),
         ("e_mount", "E Mount (סטילס)", [
             "SONY FE 14mm f/1.8 FF GM E-Mount", "SONY FE 20mm f/1.8 G Lens", "SONY FE 24mm f/1.4 FF E-Mount",
+            ("SONY FE GM FF E-Mount Prime Lenses", "SONY FE GM FF E-Mount PRIME LENSES"),
             "SONY E-Mount FE 28mm f/2", "SONY FE 35mm f/1.4 GM Lens E-Mount", "SONY FE 35mm f/1.8 Lens E-Mount",
             "SONY FE 50mm f/1.8 Lens E-Mount", "SONY Prime 50mm F1.2 FE GM E-Mount",
             "SONY FE 85mm f/1.4 GM Lens E-Mount", "SONY FE 85mm f/1.8 Lens E-Mount",
@@ -217,6 +223,7 @@ CATALOG = [
         ]),
         ("ef_mount", "EF Mount (סטילס)", [
             "CANON EF 16-35mm f/2.8L II USM", "CANON EF-S 17-55mm f/2.8 IS USM", "CANON EF 24-70mm f/2.8L II USM",
+            "CANON EF 16-35mm f/2.8L III USM",
             "CANON EF 24-105mm f/4L IS USM", "CANON EF 24-105mm f/4L IS II USM",
             "CANON EF 70-200mm f/2.8L IS II USM", "CANON EF 70-200mm f/2.8L IS III USM",
             "CANON EF 100mm f/2.8L macro IS USM", "CANON Tele Prime EF 300mm f/2.8L",
@@ -244,6 +251,7 @@ CATALOG = [
             "PANASONIC Lumix S 24mm f/1.8 Lens", "PANASONIC Lumix S 35mm f/1.8 Lens", "PANASONIC Lumix S 20-60mm f/3.5-5.6 Lens",
             "Lumix S PRO 24-70mm f/2.8 L-Mount", ("FUJINON GF 55mm f/1.7 R WR", "FUJINON Fujinon GF 55mm f/1.7 R WR"),
             "FUJIFILM Fujinon GF 45-100mm f/4 R LM OIS WR", "DJI 17-28mm F3.0 LENS",
+            ("FUJINON GF 23mm F4 R LM WR", "FUJINON Fujinon GF 23mm F4 R LM WR"),
         ]),
         ("b4", "2/3 B4 (ברודקאסט)", [
             "CANON HJ11x4.7B HD Wide Cine Zoom Lens", "CANON HJ14ex4.3B-IRSE HD Wide Lens",
@@ -264,6 +272,7 @@ CATALOG = [
             "WOODEN CAMERA LPL to Sony E-Mount Adapter", "WOODEN CAMERA PL Lens Mount Adapter for Micro 4/3",
             "MTF PL to Micro 4/3 Lens Mount Adapter", "Sigma PL-Mount to L-Mount Mount Adapter",
             "Simmod LPL to L-Mount Adapter", "KipperTie PL to RF-Mount Adapter with integrated ND",
+            "DZOFilm PL to RF-Mount Adapter", ("NISI PL to G-Mount Lens Adapter", "NISI PL TO G-MOUNT LENS Adapter"),
             "METABONES Canon EF to E-Mount Mark IV Lens Mount Adapter",
             "METABONES Canon EF to E-Mount Lens Adapter Speed Booster", "KIPON Canon EF to Sony FZ Lens Mount Adapter",
             "OPTITEK Canon EF to Sony FZ Electronic Lens Mount Adapter",
@@ -298,12 +307,14 @@ CATALOG = [
             "DIGITALFOTO HI-HAT 150mm Mitchell Flat Base",
             "MANFROTTO MVM500A Monopod with 500 Series Head", "MANFROTTO 559B Video Monopod",
             "Vinten Pro Ped OB Pedestal", "SACHTLER Vario Pedestal 2-75",
+            "Vinten Osprey Plus Pedestal System with Integrated Manual Pump", "Vinten ENG Studio Dolly Spreader", "MANFROTTO Monopod Belt Pouch",
         ]),
         ("monitors", "מוניטורים ו־EVF", [
             "SmallHD Cine 24″ 4K High Bright Pro Monitor", "SmallHD Cine 13″ 4K High-Bright Monitor",
             "SmallHD 1303 HDR 13", "SmallHD ULTRA 10 Bolt 6 RX 750 Monitor (V-Mount)",
             "SmallHD ULTRA 7 Bolt 6 RX 1500 Monitor", "SmallHD Ultra 7 UHD 4K On-Camera Touchscreen Monitor",
             "SmallHD ULTRA 5 Bolt 6 TX 750 Monitor", "SmallHD Cine 7 Monitor with Bolt 6 750 RX",
+            "SmallHD Cine 7 Touchscreen On-Camera Monitor with ARRI Control Kit", "SmallHD FOCUS 7 Daylight-Viewable 7\" Monitor with Bolt 500 Receiver",
             "SmallHD 702 Touch 7″ Monitor with Bolt 6 750 RX", "SmallHD 702 Touch 7″ with Bolt 4K Receiver",
             "SmallHD 703 UltraBright",
             "Portkeys BM7 II DS 7″ High-Bright Monitor", "Portkeys 7″ BM7 2100nit", "Portkeys BM5IV 5.5″ 2000nit",
@@ -378,6 +389,7 @@ CATALOG = [
             "TIFFEN NDG S.E VER 4X5.6 -0.3", "TIFFEN NDG S.E VER 4X5.6 -0.6", "TIFFEN NDG S.E VER 4X5.6 -0.9",
             "NISI Variable ND 4X5.6 6MM", "NISI Variable ND 4X5.6 12MM",
             "TIFFEN Pola 4X5.6", "TIFFEN Ultra Pola 4X5.6",
+            ("SCHNEIDER Hollywood Black Magic 4X5.6 – 1/8", "Schneider 4 x 5.65\" Hollywood Black Magic 1/8 Filter"), ("SCHNEIDER Hollywood Black Magic 4X5.6 – 1/4", "Schneider 4 x 5.65\" Hollywood Black Magic 1/4 Filter"), ("SCHNEIDER Hollywood Black Magic 4X5.6 – 1/2", "Schneider 4 x 5.65\" Hollywood Black Magic 1/2 Filter"), ("SCHNEIDER Hollywood Black Magic 4X5.6 – 1", "Schneider 4 x 5.65\" Hollywood Black Magic 1 Filter"), ("SCHNEIDER Hollywood Black Magic 4X5.6 – 2", "Schneider 4 x 5.65\" Hollywood Black Magic 2 Filter"),
             "TIFFEN Pro-mist 4X5.6 – 1/8", "TIFFEN Pro-mist 4X5.6 – 1/4", "TIFFEN Pro-mist 4X5.6 – 1/2",
             "TIFFEN Pro-mist 4X5.6 – 1",
             "TIFFEN B.Pro-mist 4X5.6 -1/8", "TIFFEN B.Pro-mist 4X5.6 -1/4", "TIFFEN B.Pro-mist 4X5.6 -1/2",
@@ -415,6 +427,7 @@ CATALOG = [
             "TIFFEN Pola – 77mm", "TIFFEN Pola – 72mm", "VAXIS 95mm Polarizing Filter",
             "TIFFEN 72mm Digital HT (High Transmission) Circular Polarizing Filter",
             "TIFFEN 67mm Digital HT (High Transmission) Circular Polarizing Filter",
+            ("TIFFEN 49mm Polarizing Filter", "Tiffen 49mm Polarizing Filter"), ("TIFFEN 52mm Polarizing Filter", "Tiffen 52mm Polarizing Filter"), ("TIFFEN 58mm Polarizing Filter", "Tiffen 58mm Polarizing Filter"), ("TIFFEN 67mm Polarizing Filter", "Tiffen 67mm Polarizing Filter"), ("SCHNEIDER Hollywood Black Magic 82mm – 1/8", "Schneider 82mm Hollywood Black Magic 1/8 Filter"), ("SCHNEIDER Hollywood Black Magic 82mm – 1/4", "Schneider 82mm Hollywood Black Magic 1/4 Filter"),
             "TIFFEN Variable ND 82mm", "TIFFEN Variable ND 77mm", "TIFFEN Variable ND 72mm", "TIFFEN Variable ND 67mm",
             "TIFFEN Variable ND 62mm", "TIFFEN Variable ND 58mm", "TIFFEN Variable ND 49mm", "TIFFEN Variable ND 43mm",
             "Urth 86mm ND2-32 Variable ND Lens Filter", "Urth 86mm ND64-1000 Variable ND Lens Filter",
@@ -438,6 +451,7 @@ CATALOG = [
         ]),
         ("follow_focus", "פולו פוקוס ובקרת עדשות", [
             "ARRI WIRELESS COMPACT UNIT WCU-4", "ARRI WIRELESS COMPACT UNIT WCU-3", "ARRI Hi-5 Hand Unit",
+            "DJI 3-Channel Follow Focus Controller",
             "ARRI Operator Control Unit OCU-1", "ARRI ZMU-4 Zoom Control Set", "ARRI Radio Interface Adapter RIA-1",
             "ARRI UMC-4 LDS Universal Motor Controller", "ARRI SMC-1 Single Motor Controller",
             "ARRI Cforce Plus Motor", "ARRI Cforce Mini Motor", "ARRI Cforce Mini RF Motor", "ARRI CLM-4 Motor",
@@ -503,6 +517,7 @@ CATALOG = [
             "BLACKMAGIC DESIGN Web Presenter", "BLACKMAGIC DESIGN Multiview 16",
             "BLACKMAGIC DESIGN Smart Videohub 12X12", "BLACKMAGIC DESIGN Smart Videohub 20X20",
             "BLACKMAGIC DESIGN Smart Videohub 40X40", "BLACKMAGIC DESIGN Videohub 40×40 12G Compact",
+            ("BLACKMAGIC DESIGN Videohub 80×80 12G", "Blackmagic Design Videohub 80×80 12G"), ("BLACKMAGIC DESIGN ATEM 1 M/E Production Studio 4K", "Blackmagic Design ATEM 1 M/E Production Studio 4K"), ("BLACKMAGIC DESIGN Mini Converter SDI Distribution", "Blackmagic Design Mini Converter SDI Distribution"), ("OCEAN MATRIX HDMI 4X1 Multi-Viewer OMX-13HMHM0001", "HDMI 4X1 Multi-Viewer OMX-13HMHM0001"), "DECIMATOR DESIGN DMON-12S",
             "BLACKMAGIC DESIGN Videohub Smart control Pro", "BLACKMAGIC DESIGN Videohub Master Control",
             "AVMATRIX 16-Channel 3G-SDI Multiviewer and Switcher", "FEELWORLD L2 PLUS Video Mixer Switcher with 5.5″ LCD Touch Screen",
             "FOR.A HVS-300HS HD/SD Video Switcher", "SONY MCX-500 Streaming/Recording Switcher",
@@ -511,9 +526,11 @@ CATALOG = [
             "UTOPIA VGA to Compozit converter", "UTOPIA Compozit to VGA converter", "ATOMOS Connect 4K",
             "Elgato Stream Deck MK2", "SONY CCU RM-B150", "Remote Control Unit RCU-4",
             "UTOPIA BNC Cable", "UTOPIA HDMI Cable",
+            ("TOPX 30m HDMI Active Cable", "TopX 30m HDMI Active Cable"), ("TOPX 40m HDMI Active Cable", "TopX 40m HDMI Active Cable"), ("TOPX 75m HDMI Active Cable Pulley", "TopX 75m HDMI Active Cable Pulley"), "UTOPIA 150m Optic Fiber Pulley", "UTOPIA 400m Optic Fiber Pulley", "UTOPIA Triax Cable Pulley",
         ]),
         ("rigs_stabilizers", "מכתופים ומייצבים", [
             "ARRI Shoulder Set S-4", "ARRI Bridge Plate BP-8", "ARRI Compact Bridge Plate CBP-5 for ALEXA 35 (19mm)",
+            "ARRI ALEXA 35 Lightweight Expansion Set", ("READY RIG GS + ProArm", "READY RIG READY-RIG GS + PROARM"), ("GLIDE GEAR SNC100 Snorricam DSLR Vest Harness", "Glide Gear SNC100 Snorricam DSLR Vest Harness"),
             "ARRI Vertical Format Set for ALEXA 35", "ARRI Vertical Format Set for ALEXA Mini", "ARRI Vertical Viewfinder Adapter",
             "ARRI LS-10 Lens Support for 15mm Studio Bridge Plate", "ARRI LS-11 Lightweight Lens Support for 15mm",
             "SHAPE 15mm Lens Support", "SHAPE Lens Support for Studio Bridge Plate (19mm)", "VOCAS 15mm General Lens Support",
@@ -558,6 +575,7 @@ CATALOG = [
             "FXLION Mini Skypower 48V Dual V-Mount Battery DC 500W Output Adapter", "FXLION MEGA BATTERY PLUS – 48V/24V/15",
             "FXLION BM-HV200 B-Mount Battery – 28.8V / 196Wh", "FXLION BM-HV300 B-Mount Battery – 28.8V / 293Wh",
             "CITYTEK 160Wh Gold Mount", "FXLION ATTO ONE – Battery Pack",
+            ("FXLION Cool Black 14.4V V-Mount Battery (302Wh)", "FXLion Cool Black 14.4V Battery"), ("FXLION FX-HP265S 14.8V V-Mount Battery (18Ah, 265Wh)", "FXLion FX-HP265S 14.8V Lithium-Ion V-Mount Battery (18Ah, 265Wh)"), ("FXLION BP-U98C (Sony BP-U)", "SONY FXLion BP-U98C"), ("FXLION BP-U Battery", "FXLion BP-U Battery"),
             "Tilta Mini PD V-Mount Battery Plate", "ARRI Dual Battery Plate for SkyPanel S30, S60 and S120",
             "UTOPIA A7s D-Tap BATTERY ADAPTOR",
             # camera batteries
@@ -574,6 +592,7 @@ CATALOG = [
             # chargers
             "SONY BC-U1", "SONY BC-QM1", "SONY AC-VL1", "SWIT D-3004S", "SWIT SC-302S",
             "FXLION 4CH B-Mount Charger", "FXLION MINI 2-ch V mount charger FX-M2S", "FXLION 26V Fast Charger 1CH PL-7115-B01",
+            "Tilta Portable Charging Station for NP-FZ100",
             "CANON CA-930", "CANON LC-E6", "PANASONIC VW-AD20", "PANASONIC DE-A20", "GOPRO AADBD-001",
             "GOPRO HERO13 Black Dual Charger", "GOPRO Wall Charger", "UTOPIA Gel Battery Charger",
             "MEAN WELL 24V Battery Charger", "APUTURE 2-Bay Battery Power Station (V-Mount)",
@@ -599,6 +618,7 @@ CATALOG = [
             "Digital 256GB UHS-II SDXC Memory Card", "SANDISK 64GB SD Card", "SANDISK 32GB SD Card",
             "LEXAR 64GB SD Card", "LEXAR 32GB CF Card", "LEXAR 32GB MicroSD Card", "LEXAR SD/CF Card Reader",
             "HYPER CFast/SD/MicroSD to USB-C Card Reader", "DJI PROSSD 1TB", "T-CREATE P31 External SSD 2TB",
+            "SAMSUNG 512GB 850 PRO SSD",
             "BLACKMAGIC DESIGN HyperDeck Studio Mini", "SONY J-30SDI Compact Betacam Series Player",
             "SONY HVR-M35E", "SONY HVR-M15E", "SONY HVR-M10E", "JVC BR-HD50E",
         ]),
@@ -610,6 +630,7 @@ CATALOG = [
         ]),
         ("general", "אביזרים כלליים", [
             "UTOPIA Clapper", "UTOPIA TS-C Digital Clapper", "DENECKE SB-3 Syncbox Time-Code Generator", "DENECKE GR-1 TC",
+            "SONY RM-30BP Wired Remote Controller", ("SPUDBUD MAX Ver.2", "SpudBud MAX Ver.2"), "Tilta Mini Articulating Arm", "UTOPIA Electric 360° Rotating Display Stand", ("UTOPIA Ceramic Plates Bulletproof Vest", "Ceramic Plates Bulletproof Vest"), ("Tilta TV Crew Ballistic Tactical Helmet", "Tilta Tv Crew Ballistic Tactical Helmet"),
             "ARRI Director's Viewfinder w/ PL Mount",
             "Harrison Pup Film Changing Tent", "DIGITALFOTO ICEMAN External Cooler System for Select Cameras",
             "SONY XLR-K3M Dual-Channel Digital XLR Audio Adapter Kit", "HAHNEL Giga T Pro", "UTOPIA UT Arm",

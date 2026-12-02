@@ -1510,8 +1510,9 @@ ok(!A.qHit("ARRI Alexa Mini", "alxea mini") && A.qHit("ARRI Alexa Mini", "alexx 
 
 // --- folders inside folders, as deep as wanted
 { const U = A.houseById("utopia"), saved = JSON.parse(JSON.stringify(A.app.settings.catalog || {})), S = A.GSEP;
+  const nSony = A.subByKey(U, "camera/cinema").items.filter(x => A.grpOf(x, A.subByKey(U, "camera/cinema")) === "Sony").length;
   let k = A.placeGroup(U, "camera/cinema/Sony", "camera/cinema", { into: "ARRI" });
-  ok(k === "camera/cinema/ARRI" + S + "Sony" && A.subByKey(U, "camera/cinema").items.filter(x => A.grpOf(x, A.subByKey(U, "camera/cinema")) === "ARRI" + S + "Sony").length === 17, "a folder dropped into another: inside it, with its items");
+  ok(k === "camera/cinema/ARRI" + S + "Sony" && A.subByKey(U, "camera/cinema").items.filter(x => A.grpOf(x, A.subByKey(U, "camera/cinema")) === "ARRI" + S + "Sony").length === nSony && nSony > 0, "a folder dropped into another: inside it, with its items");
   k = A.placeGroup(U, "camera/cinema/RED", "camera/cinema", { into: "ARRI" + S + "Sony" });
   ok(k === "camera/cinema/ARRI" + S + "Sony" + S + "RED", "…and a folder into that one: three deep");
   A.placeGroup(U, "camera/cinema/ARRI" + S + "Sony", "camera/high_speed", { into: "", ref: null });

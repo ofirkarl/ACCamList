@@ -275,7 +275,7 @@ SENSOR_LABEL = {"FF": "Full frame", "LF": "Large format", "S35": "Super 35", "S1
                 "MF": "Medium format", "2/3": '2/3" (B4)', "fixed": "Fixed lens", "APS-C": "APS-C / Super 35"}
 CAMERAS = [  # (pattern, sensor, film)
     (r"ALEXA MINI LF", "LF"), (r"ALEXA 35", "S35"), (r"ALEXA MINI", "S35"), (r"AMIRA|ALEXA PLUS|ALEXA EV", "S35"),
-    (r"ARRIFLEX 416", "S16"), (r"VENICE|BURANO|Rialto", "FF"), (r"FX30", "S35"), (r"FX9|FX6|FX3|ILME-FX2|FR7", "FF"),
+    (r"ARRIFLEX 416|ARRIFLEX 16 SR", "S16"), (r"ARRIFLEX 435", "S35"), (r"VENICE|BURANO|Rialto", "FF"), (r"FX30", "S35"), (r"FX9|FX6|FX3|ILME-FX2|FR7", "FF"),
     (r"FS7|FS5|PMW-F55|PMW-F5\b|PMW-F3|FS700", "S35"), (r"HELIUM|KOMODO|DRAGON", "S35"), (r"VARICAM|EVA1", "S35"),
     (r"C500 Mark II|C400|EOS C80", "FF"), (r"C300|C70\b", "S35"), (r"URSA MINI PRO", "S35"), (r"PYXIS (12K|6K)", "FF"),
     (r"Pocket Cinema Camera 4K", "MFT"), (r"Pocket Cinema Camera 6K", "S35"), (r"Micro Cinema Camera|Micro Studio Camera", "S16"),
@@ -533,14 +533,14 @@ FUNC_GROUPS = {
         (r"clapper|\bslate|time-?code|\btc\b|syncbox|denecke", "Slates & Timecode"),
         (r"macbook|ipad|laptop|vostro|tablet", "Laptops & Tablets"),
         (r"gopro|go pro|osmo action|insta360", "GoPro & Action Cams"),
-        (r"remote control unit|\brcu-|giga t|motion control|\bbolt\b|rotating platform|motori[sz]ed", "Remotes & Motion Control"),
+        (r"remote control unit|\brcu-|giga t|motion control|\bbolt\b|rotating platform|rotating display|\brm-30bp\b|motori[sz]ed", "Remotes & Motion Control"),
         (r"\bcart\b|magliner|dolly", "Carts"),
     ], "On-set Tools"),
     "rigs_stabilizers": (["Gimbals", "Gimbal Accessories", "Easyrig & Support Vests", "Steadicam", "Shoulder & Handheld", "Bridge Plates & Lens Supports", "Vertical Format", "Other Rigs"], [
         (r"vertical", "Vertical Format"),
         (r"bridge plate|\bc?bp-\d|lens support|\bls-1\d", "Bridge Plates & Lens Supports"),
         (r"for (dji )?(rs|ronin)\b|for ronin|gimbal control wheels|\bmimic\b|4d flex", "Gimbal Accessories"),
-        (r"easy ?rig|flowcine|serene|stabil\b|mantis|armor man|flota|ready rig|puppeteer|gravity one", "Easyrig & Support Vests"),
+        (r"easy ?rig|flowcine|serene|stabil\b|mantis|armor man|flota|ready rig|snorricam|puppeteer|gravity one", "Easyrig & Support Vests"),
         (r"steadicam|glidecam", "Steadicam"),
         (r"ronin|\bmovi\b|maxima|\brs ?\d", "Gimbals"),
         (r"shoulder|hand ?grip|handle|eng rig|fig rig|dslr rig|cinesaddle|steady bag|helmet|hermit|\bs-4\b", "Shoulder & Handheld"),
@@ -555,7 +555,7 @@ FUNC_GROUPS = {
         (r"high hat|hi-?hat", "Hi-Hats"),
         (r"\bbaby\b", "Baby Legs"),
         (r"with .*\blegs\b|tripod with|\bkit\b|compact advanced|secced|sachtler ace|\bsvt\d", "Tripod Kits"),
-        (r"\blegs\b|\btripod\b", "Tripod Legs"),
+        (r"\blegs\b|\btripod\b|spreader", "Tripod Legs"),
         (r"arri head|geared|arrihead", "Geared Heads"),
     ], "Fluid Heads"),
     "underwater": (["Cinema Camera Housings", "Mirrorless Housings", "Action Cam Housings"], [
