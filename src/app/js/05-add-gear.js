@@ -1264,7 +1264,6 @@ function catDialogSync(changed) {
   if (gs.value === "__new" && changed === "g") f.elements.gnew.focus();
 }
 function newHeadDialog(kind, h, cid) {
-  const secs = optList(allSections().map(s => [s.id, secName(s.id)]), "accessories");
   const body = kind === "section"
     ? `<h3 class="plain">New Camera List section</h3>
       <div class="row2"><div class="field"><label for="nh-name">Section name</label><input id="nh-name" name="name" maxlength="60" required placeholder=""></div>
@@ -1274,9 +1273,8 @@ function newHeadDialog(kind, h, cid) {
       <div class="field"><label for="nh-cat">Category</label><select id="nh-cat" name="cat">${catOptions(h, cid || "__new")}</select>
         <input id="nh-name" name="name" maxlength="60" placeholder="New category name" aria-label="New category name" ${cid ? "hidden" : ""}></div>
       <div id="nh-color" ${cid ? "hidden" : ""}>${swatchField({ id: "__new", custom: true }, "nh-col")}</div>
-      <div class="row2"><div class="field"><label for="nh-sub">Subcategory</label><input id="nh-sub" name="sub" maxlength="60" placeholder="${cid ? "" : "Optional: leave empty for none"}"></div>
-      <div class="field"><label for="nh-sec">Camera List section</label><select id="nh-sec" name="section">${secs}</select></div></div>
-      <p class="hint">Then drag items onto it, or pick it in an item's Edit.</p>`;
+      <div class="field"><label for="nh-sub">Subcategory</label><input id="nh-sub" name="sub" maxlength="60" placeholder="${cid ? "" : "Optional: leave empty for none"}"></div>
+      <p class="hint">Then drag items onto it, or pick it in an item's Edit. It shows on the Camera List under its category's name.</p>`;
   showModal(`<form class="form dialog" id="newHeadForm" data-kind="${kind === "section" ? "section" : "cat"}" autocomplete="off">${body}
     <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="submit">Add</button></div></form>`);
   document.getElementById(kind === "section" || !cid ? "nh-name" : "nh-sub")?.focus();
@@ -1284,11 +1282,9 @@ function newHeadDialog(kind, h, cid) {
 function folderDialog(h, parent) {
   const inCat = !parent.includes("/");
   const pg = splitKey(parent)[2], where = inCat ? h.categories.find(c => c.id === parent)?.name : pg ? headLabel(h, parent, pg) : subByKey(h, parent)?.name;
-  const secs = inCat ? optList(allSections().map(s => [s.id, secName(s.id)]), typicalSection(h, parent, "_", "accessories")) : "";
   showModal(`<form class="form dialog" id="folderForm" data-parent="${esc(parent)}" autocomplete="off">
     <h3 class="plain">New folder in ${esc(where || "")}</h3>
     <div class="field"><label for="fd-name">Folder name</label><input id="fd-name" name="name" maxlength="60" required placeholder=""></div>
-    ${inCat ? `<div class="field"><label for="fd-sec">Camera List section for its items</label><select id="fd-sec" name="section">${secs}</select></div>` : ""}
     <p class="hint">${inCat ? "It shows as a subcategory" : "It shows as a group"} in ${esc(where || "")}. Drag items into it.</p>
     <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="submit">Add folder</button></div>
   </form>`);

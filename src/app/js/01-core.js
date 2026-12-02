@@ -1132,6 +1132,18 @@ const secName = id => (app.settings.sections || {})[id] || (String(id).startsWit
    and a category added there (Power, Display...) shows on the list too. Each line sits in its item's category (it follows the
    item when it moves in the catalog), unless the user dragged it to another; lines typed in by name sit in Other. Older lists keep
    the fixed sections of the Word layout (Ofir, 2.12) */
+/* the fixed list section a new category or subcategory's items go to on an older list: the one its name says (Power, Display,
+   Lenses...), else the one its category's items mostly go to, else Camera Accessories. No picker: the name is the place (Ofir, 2.12) */
+function sectionByName(h, names, cid) {
+  for (const n of names.filter(Boolean)) {
+    const k = norm(n);
+    const s = SECTIONS.concat(app.settings.customSections || []).find(x => { const a = norm(secName(x.id)), b = norm(x.name); return k === a || k === b || k === a + "s" || k + "s" === a || k === b + "s" || k + "s" === b; });
+    if (s) return s.id;
+    const syn = [[/monitor|display|viewfinder/, "display"], [/power|batter|charger/, "power"], [/tripod|head|support|legs/, "support"], [/lens/, "lens"], [/filter|nd\b|diffus/, "filters"], [/media|card|ssd|drive/, "media"], [/grip/, "grip"], [/camera$|cameras/, "camera"]].find(([re]) => re.test(k));
+    if (syn) return syn[1];
+  }
+  return cid ? typicalSection(h, cid, "_", "accessories") : "accessories";
+}
 const byCat = p => { const m = p && (typeof mainOf === "function" ? mainOf(p) : p); return !!(m && m.byCat); };
 const CAT_OTHER = "c:_other";
 function catSecName(id) {
@@ -1165,7 +1177,7 @@ function secCatOf(hid, sec) {
 }
 function catSections(p) {
   const h = houseById(p.houseId), used = new Set(Object.entries(p.items || {}).map(([id, l]) => lineSec(p, id, l)));
-  const cs = (h ? h.categories : []).filter(c => catCount(c) || used.has("c:" + c.id)), half = Math.ceil(cs.length / 2);
+  const cs = (h ? h.categories : []).filter(c => catCount(c) || used.has("c:" + c.id) || customDef(h, c.id)), half = Math.ceil(cs.length / 2);
   // in the catalog's order: its first half in the page's left column, the rest in the right (dragging a section changes that)
   const out = cs.map((c, i) => ({ id: "c:" + c.id, name: c.name, column: i < half ? "L" : "R", cat: c.id }));
   out.push({ id: CAT_OTHER, name: "Other", column: "R", cat: "_other" });

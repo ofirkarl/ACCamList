@@ -445,6 +445,7 @@ document.addEventListener("click", e => {
     /* editing the catalog and headings */
     case "cat-editmode": app.editCat = !app.editCat; rerenderKeepScroll(); break;
     case "sel-clear": selClear(); break;
+    case "list-bycat": { const m = mainOf(p); if (!m) break; m.byCat = true; touch(m); rerenderKeepScroll(); undoable("Laid out", "by Add Gear's categories", () => { delete m.byCat; touch(m); rerenderKeepScroll(); }); break; }
     case "cat-edit": catEditDialog(houseById(p.houseId), id); break;
     case "note": noteDialog(id); break;
     case "note-clear": setNote(id, ""); closeModal(); rerenderKeepScroll(); toast("Note deleted"); break;
@@ -928,11 +929,11 @@ document.addEventListener("submit", e => {
       if (v.cat === "__new") {
         if (!name) { f.elements.name.focus(); return; }
         const existed = h.categories.some(c => norm(c.name) === norm(name));
-        [cid, skey] = ensureCategory(h, name, sub, v.section);
+        [cid, skey] = ensureCategory(h, name, sub, sectionByName(h, [sub, name]));
         const nc = h.categories.find(c => c.id === cid); if (nc && !existed) setCatColor(nc, pickedColor(f));
       } else {
         if (!sub) { f.elements.sub.focus(); return; }
-        cid = v.cat; skey = ensureSub(h, cid, sub, v.section);
+        cid = v.cat; skey = ensureSub(h, cid, sub, sectionByName(h, [sub, h.categories.find(c => c.id === cid)?.name], cid));
       }
       const sObj = subByKey(h, skey), c = sObj ? catOfSub(h, sObj) : null;
       app.open.add(cid); app.open.add(skey);
@@ -985,7 +986,7 @@ document.addEventListener("submit", e => {
     const p = cur(), h = p && houseById(p.houseId), name = (f.elements.name.value || "").trim();
     if (!h) return;
     if (!name) { f.elements.name.focus(); return; }
-    const parent = f.dataset.parent, key = addFolder(h, parent, name, f.elements.section ? f.elements.section.value : undefined);
+    const parent = f.dataset.parent, key = addFolder(h, parent, name, parent.includes("/") ? undefined : sectionByName(h, [name, h.categories.find(c => c.id === parent)?.name], parent));
     if (!key) return;
     if (parent.includes("/")) { const [pc, ps] = splitKey(parent); app.open.add(pc); app.open.add(pc + "/" + ps); app.open.add(parent); app.open.add(key); }
     else { app.open.add(parent); app.open.add(key); }
