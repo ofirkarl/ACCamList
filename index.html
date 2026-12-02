@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v5.png">
 <script src="config.js"></script>
 <script>
-window.AC_BUILD = "202612021726";
+window.AC_BUILD = "202612021735";
 /* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -1844,6 +1844,13 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
    the category heading (color tile, name 15px, count, chevron), a sub-heading band in small capitals, and rows of the same height */
 #tree > details.cat > summary { padding-block: 7px; gap: 10px; }
 #tree .cat-title { font-size: 15px; font-weight: 700; letter-spacing: -.01em; gap: 10px; line-height: 1.2; }
+/* a category's heading always fits its row: the name takes what's left and wraps (a long word breaks with a hyphen) before the
+   counts and the arrow on the right are pushed out of the panel (large text on a phone) */
+#tree details.cat > summary > .cat-title { flex: 1 1 auto; min-width: 0; }
+#tree .cat-title > .cat-nm { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+#tree .cat-nm > .nm-tools { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin-inline-start: 6px; white-space: nowrap; }
+#tree .cat-nm > .nm-tools:empty { display: none; }   /* the pencil and the open-all arrow follow the name, like a subcategory's, and wrap with it */
+#tree details.cat > summary > .sumr { flex: none; }
 /* double arrows: all subcategories of an open category, right after its name */
 #tree .cat-all { flex: none; width: 28px; height: 28px; margin-block: -6px; margin-inline-start: -4px; display: grid; place-items: center; color: var(--muted); border-radius: 8px; }
 #tree .cat-all svg { width: 16px; height: 16px; }
@@ -6980,7 +6987,7 @@ function treeHtml(p, h) {
     const nSel = selCount(p, e => e.c.id === c.id && e.h.id === h.id);
     const open = searching || app.cat === c.id || app.open.has(c.id);
     const addSub = ed ? `<div class="add-row"><button class="add-head" type="button" data-act="new-item" data-k="${esc(c.direct.key)}">+ New item in ${esc(c.name)}</button><button class="add-head" type="button" data-act="new-folder" data-k="${esc(c.id)}">+ New folder in ${esc(c.name)}</button></div>` : "";
-    out.push(`<details class="cat" data-k="${esc(c.id)}"${dz(c.direct.key)} style="--tape: ${catTape(c)}" ${open ? "open" : ""}><summary${dz(c.direct.key)}><span class="cat-title">${ed ? `<button class="handle" type="button" data-drag="ccat" data-id="${esc(c.id)}" data-label="${esc(c.name)}" aria-label="Move ${esc(c.name)}: drag, or use the arrow keys">${GRIP}</button>` : ""}${tapeIcon(c.id, c.name)}${esc(c.name)}${pen(c.id, c.name)}${!searching && subs.length >= 2 ? `<button class="iconbtn all-tog cat-all deep-all" type="button" data-act="deep-all" data-open="1" aria-label="Open all of ${esc(c.name)}" title="Open all">${UNFOLD_ICON}</button>` : ""}</span><span class="sumr">${selBadge(nSel, c.id)}<span class="cnt">${cn}</span>${CHEV}</span></summary><div class="cat-body">${direct}${subs.map((x, i) => x + dUl(dlb.get(subKeys[i]))).join("")}${addSub}</div></details>`);
+    out.push(`<details class="cat" data-k="${esc(c.id)}"${dz(c.direct.key)} style="--tape: ${catTape(c)}" ${open ? "open" : ""}><summary${dz(c.direct.key)}><span class="cat-title">${ed ? `<button class="handle" type="button" data-drag="ccat" data-id="${esc(c.id)}" data-label="${esc(c.name)}" aria-label="Move ${esc(c.name)}: drag, or use the arrow keys">${GRIP}</button>` : ""}${tapeIcon(c.id, c.name)}<span class="cat-nm" lang="en">${esc(c.name)}<span class="nm-tools">${pen(c.id, c.name)}${!searching && subs.length >= 2 ? `<button class="iconbtn all-tog cat-all deep-all" type="button" data-act="deep-all" data-open="1" aria-label="Open all of ${esc(c.name)}" title="Open all">${UNFOLD_ICON}</button>` : ""}</span></span></span><span class="sumr">${selBadge(nSel, c.id)}<span class="cnt">${cn}</span>${CHEV}</span></summary><div class="cat-body">${direct}${subs.map((x, i) => x + dUl(dlb.get(subKeys[i]))).join("")}${addSub}</div></details>`);
   }
   if (ed && !searching) out.push(`<button class="add-head big" type="button" data-act="new-cat">+ Add category or subcategory</button>`);
   const lq = searching ? parseLensQuery(app.q) : null;
