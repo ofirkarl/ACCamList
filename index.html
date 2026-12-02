@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v5.png">
 <script src="config.js"></script>
 <script>
-window.AC_BUILD = "202612021803";
+window.AC_BUILD = "202612021809";
 /* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -2678,6 +2678,9 @@ input.ok-pad.ok-rtl { padding-inline-start: 30px !important; }
 #selBar .sel-n { white-space: nowrap; }
 #selBar .btn { min-height: 40px; flex: none; }
 body.is-dragging #selBar { display: none; }
+/* an older list: one tap lays it out by Add Gear's categories */
+.bycat-ask { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin: 0 0 12px; }
+.bycat-ask .btn { min-height: 40px; }
 /* the trash that floats up while something is dragged: let go on it to delete */
 #dragTrash { position: fixed; left: 50%; z-index: 60; display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 22px; box-sizing: border-box; border: 2px solid var(--danger); border-radius: 32px; background: var(--surface); color: var(--danger); font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 10px 28px -12px rgba(0, 0, 0, .45); pointer-events: none; opacity: 0; transform: translate(-50%, 16px) scale(.9); transition: opacity .2s ease, transform .2s ease, background-color .15s ease, color .15s ease; }
 #dragTrash svg { width: 24px; height: 24px; }
@@ -4371,6 +4374,18 @@ const secName = id => (app.settings.sections || {})[id] || (String(id).startsWit
    and a category added there (Power, Display...) shows on the list too. Each line sits in its item's category (it follows the
    item when it moves in the catalog), unless the user dragged it to another; lines typed in by name sit in Other. Older lists keep
    the fixed sections of the Word layout (Ofir, 2.12) */
+/* the fixed list section a new category or subcategory's items go to on an older list: the one its name says (Power, Display,
+   Lenses...), else the one its category's items mostly go to, else Camera Accessories. No picker: the name is the place (Ofir, 2.12) */
+function sectionByName(h, names, cid) {
+  for (const n of names.filter(Boolean)) {
+    const k = norm(n);
+    const s = SECTIONS.concat(app.settings.customSections || []).find(x => { const a = norm(secName(x.id)), b = norm(x.name); return k === a || k === b || k === a + "s" || k + "s" === a || k === b + "s" || k + "s" === b; });
+    if (s) return s.id;
+    const syn = [[/monitor|display|viewfinder/, "display"], [/power|batter|charger/, "power"], [/tripod|head|support|legs/, "support"], [/lens/, "lens"], [/filter|nd\b|diffus/, "filters"], [/media|card|ssd|drive/, "media"], [/grip/, "grip"], [/camera$|cameras/, "camera"]].find(([re]) => re.test(k));
+    if (syn) return syn[1];
+  }
+  return cid ? typicalSection(h, cid, "_", "accessories") : "accessories";
+}
 const byCat = p => { const m = p && (typeof mainOf === "function" ? mainOf(p) : p); return !!(m && m.byCat); };
 const CAT_OTHER = "c:_other";
 function catSecName(id) {
@@ -4404,7 +4419,7 @@ function secCatOf(hid, sec) {
 }
 function catSections(p) {
   const h = houseById(p.houseId), used = new Set(Object.entries(p.items || {}).map(([id, l]) => lineSec(p, id, l)));
-  const cs = (h ? h.categories : []).filter(c => catCount(c) || used.has("c:" + c.id)), half = Math.ceil(cs.length / 2);
+  const cs = (h ? h.categories : []).filter(c => catCount(c) || used.has("c:" + c.id) || customDef(h, c.id)), half = Math.ceil(cs.length / 2);
   // in the catalog's order: its first half in the page's left column, the rest in the right (dragging a section changes that)
   const out = cs.map((c, i) => ({ id: "c:" + c.id, name: c.name, column: i < half ? "L" : "R", cat: c.id }));
   out.push({ id: CAT_OTHER, name: "Other", column: "R", cat: "_other" });
@@ -7989,7 +8004,6 @@ function catDialogSync(changed) {
   if (gs.value === "__new" && changed === "g") f.elements.gnew.focus();
 }
 function newHeadDialog(kind, h, cid) {
-  const secs = optList(allSections().map(s => [s.id, secName(s.id)]), "accessories");
   const body = kind === "section"
     ? `<h3 class="plain">New Camera List section</h3>
       <div class="row2"><div class="field"><label for="nh-name">Section name</label><input id="nh-name" name="name" maxlength="60" required placeholder=""></div>
@@ -7999,9 +8013,8 @@ function newHeadDialog(kind, h, cid) {
       <div class="field"><label for="nh-cat">Category</label><select id="nh-cat" name="cat">${catOptions(h, cid || "__new")}</select>
         <input id="nh-name" name="name" maxlength="60" placeholder="New category name" aria-label="New category name" ${cid ? "hidden" : ""}></div>
       <div id="nh-color" ${cid ? "hidden" : ""}>${swatchField({ id: "__new", custom: true }, "nh-col")}</div>
-      <div class="row2"><div class="field"><label for="nh-sub">Subcategory</label><input id="nh-sub" name="sub" maxlength="60" placeholder="${cid ? "" : "Optional: leave empty for none"}"></div>
-      <div class="field"><label for="nh-sec">Camera List section</label><select id="nh-sec" name="section">${secs}</select></div></div>
-      <p class="hint">Then drag items onto it, or pick it in an item's Edit.</p>`;
+      <div class="field"><label for="nh-sub">Subcategory</label><input id="nh-sub" name="sub" maxlength="60" placeholder="${cid ? "" : "Optional: leave empty for none"}"></div>
+      <p class="hint">Then drag items onto it, or pick it in an item's Edit. It shows on the Camera List under its category's name.</p>`;
   showModal(`<form class="form dialog" id="newHeadForm" data-kind="${kind === "section" ? "section" : "cat"}" autocomplete="off">${body}
     <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="submit">Add</button></div></form>`);
   document.getElementById(kind === "section" || !cid ? "nh-name" : "nh-sub")?.focus();
@@ -8009,11 +8022,9 @@ function newHeadDialog(kind, h, cid) {
 function folderDialog(h, parent) {
   const inCat = !parent.includes("/");
   const pg = splitKey(parent)[2], where = inCat ? h.categories.find(c => c.id === parent)?.name : pg ? headLabel(h, parent, pg) : subByKey(h, parent)?.name;
-  const secs = inCat ? optList(allSections().map(s => [s.id, secName(s.id)]), typicalSection(h, parent, "_", "accessories")) : "";
   showModal(`<form class="form dialog" id="folderForm" data-parent="${esc(parent)}" autocomplete="off">
     <h3 class="plain">New folder in ${esc(where || "")}</h3>
     <div class="field"><label for="fd-name">Folder name</label><input id="fd-name" name="name" maxlength="60" required placeholder=""></div>
-    ${inCat ? `<div class="field"><label for="fd-sec">Camera List section for its items</label><select id="fd-sec" name="section">${secs}</select></div>` : ""}
     <p class="hint">${inCat ? "It shows as a subcategory" : "It shows as a group"} in ${esc(where || "")}. Drag items into it.</p>
     <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="submit">Add folder</button></div>
   </form>`);
@@ -9949,6 +9960,7 @@ function viewList(p, h) {
       ${t.lines ? allBtn("sec-all", anyOpen) : ""}<button class="btn icon-btn lt-ico" type="button" data-act="cpf-open" aria-label="Copy from another list" title="Copy from another list">${COPY_ICON}</button>${t.lines ? `<button class="btn icon-btn lt-ico" type="button" data-act="list-save" aria-label="Save as a list in Favorites" title="Save as a list">${LIST_ICON}</button><button class="btn icon-btn lt-ico clear-list" type="button" data-act="reset-gear" id="resetBtn" aria-label="Clear list" title="Clear list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg></button>` : ""}</div>
     ${!t.lines && ou && Object.keys(ou.items || {}).length ? `<button class="btn ghost sm u2-pull" type="button" data-act="cpf-open" data-from="${esc(ou.id)}">${COPY_ICON}<span>Copy from ${ou.mainOf ? "2nd Unit" : "Main Unit"}</span></button>` : ""}
     <div id="copyFallback"></div>
+    ${byCat(p) ? "" : `<div class="bycat-ask"><span class="hint">This list uses the old fixed sections.</span><button class="btn sm" type="button" data-act="list-bycat">Use Add Gear's categories</button></div>`}
     ${covBoxHtml(p, issues)}
     ${clashes.map(i => `<div class="warnbox" role="alert"><b>Doesn't work together</b><p>${clashPair(i)}${i.r.why ? ` · ${esc(i.r.why)}` : ""}</p>${clashActs(i, false)}</div>`).join("")}
     ${t.lines ? "" : `<div class="empty-state"><h3>The list is empty</h3><p>Open Add Gear to pick items from ${esc(h.name)}'s catalog, or type items into any section below.</p><button class="btn primary" type="button" data-act="tab" data-tab="add">Add Gear</button></div>`}
@@ -11472,6 +11484,7 @@ document.addEventListener("click", e => {
     /* editing the catalog and headings */
     case "cat-editmode": app.editCat = !app.editCat; rerenderKeepScroll(); break;
     case "sel-clear": selClear(); break;
+    case "list-bycat": { const m = mainOf(p); if (!m) break; m.byCat = true; touch(m); rerenderKeepScroll(); undoable("Laid out", "by Add Gear's categories", () => { delete m.byCat; touch(m); rerenderKeepScroll(); }); break; }
     case "cat-edit": catEditDialog(houseById(p.houseId), id); break;
     case "note": noteDialog(id); break;
     case "note-clear": setNote(id, ""); closeModal(); rerenderKeepScroll(); toast("Note deleted"); break;
@@ -11955,11 +11968,11 @@ document.addEventListener("submit", e => {
       if (v.cat === "__new") {
         if (!name) { f.elements.name.focus(); return; }
         const existed = h.categories.some(c => norm(c.name) === norm(name));
-        [cid, skey] = ensureCategory(h, name, sub, v.section);
+        [cid, skey] = ensureCategory(h, name, sub, sectionByName(h, [sub, name]));
         const nc = h.categories.find(c => c.id === cid); if (nc && !existed) setCatColor(nc, pickedColor(f));
       } else {
         if (!sub) { f.elements.sub.focus(); return; }
-        cid = v.cat; skey = ensureSub(h, cid, sub, v.section);
+        cid = v.cat; skey = ensureSub(h, cid, sub, sectionByName(h, [sub, h.categories.find(c => c.id === cid)?.name], cid));
       }
       const sObj = subByKey(h, skey), c = sObj ? catOfSub(h, sObj) : null;
       app.open.add(cid); app.open.add(skey);
@@ -12012,7 +12025,7 @@ document.addEventListener("submit", e => {
     const p = cur(), h = p && houseById(p.houseId), name = (f.elements.name.value || "").trim();
     if (!h) return;
     if (!name) { f.elements.name.focus(); return; }
-    const parent = f.dataset.parent, key = addFolder(h, parent, name, f.elements.section ? f.elements.section.value : undefined);
+    const parent = f.dataset.parent, key = addFolder(h, parent, name, parent.includes("/") ? undefined : sectionByName(h, [name, h.categories.find(c => c.id === parent)?.name], parent));
     if (!key) return;
     if (parent.includes("/")) { const [pc, ps] = splitKey(parent); app.open.add(pc); app.open.add(pc + "/" + ps); app.open.add(parent); app.open.add(key); }
     else { app.open.add(parent); app.open.add(key); }
