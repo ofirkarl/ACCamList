@@ -1662,6 +1662,13 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
    the category heading (color tile, name 15px, count, chevron), a sub-heading band in small capitals, and rows of the same height */
 #tree > details.cat > summary { padding-block: 7px; gap: 10px; }
 #tree .cat-title { font-size: 15px; font-weight: 700; letter-spacing: -.01em; gap: 10px; line-height: 1.2; }
+/* a category's heading always fits its row: the name takes what's left and wraps (a long word breaks with a hyphen) before the
+   counts and the arrow on the right are pushed out of the panel (large text on a phone) */
+#tree details.cat > summary > .cat-title { flex: 1 1 auto; min-width: 0; }
+#tree .cat-title > .cat-nm { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+#tree .cat-nm > .nm-tools { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin-inline-start: 6px; white-space: nowrap; }
+#tree .cat-nm > .nm-tools:empty { display: none; }   /* the pencil and the open-all arrow follow the name, like a subcategory's, and wrap with it */
+#tree details.cat > summary > .sumr { flex: none; }
 /* double arrows: all subcategories of an open category, right after its name */
 #tree .cat-all { flex: none; width: 28px; height: 28px; margin-block: -6px; margin-inline-start: -4px; display: grid; place-items: center; color: var(--muted); border-radius: 8px; }
 #tree .cat-all svg { width: 16px; height: 16px; }
