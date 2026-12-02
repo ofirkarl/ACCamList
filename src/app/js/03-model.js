@@ -808,7 +808,7 @@ function closeModal() {
    an open line, selecting several, then up a screen. On the productions screen it leaves the app. */
 const NAV = { on: false, guard: false, skip: false };
 try { NAV.on = !!window.AC_CONFIG && !!window.history && typeof history.pushState === "function"; } catch (e) {}
-const navDeep = () => !!(document.getElementById("modal") || document.getElementById("preview") || app.sel || !["home", "welcome"].includes(app.view));
+const navDeep = () => !!(document.getElementById("modal") || document.getElementById("preview") || app.sel || selMode.on || !["home", "welcome"].includes(app.view));
 function navSync() {
   if (!NAV.on || NAV.skip) return;
   const deep = navDeep();
@@ -847,6 +847,7 @@ function stepBack() {
   if (app.view === "production" && app.tab === "add" && fin().on) { fin().on = false; render(); return; }
   if (app.view === "production" && app.editing) { app.editing = null; rerenderKeepScroll(); return; }
   if (app.sel) { app.sel = null; render(); return; }
+  if (selMode.on) { selDone(); return; }   // picking catalog items: Back ends it, like Done
   if (app.view !== "home") histPop();
 }
 window.addEventListener("popstate", () => {

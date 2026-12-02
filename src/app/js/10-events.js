@@ -445,6 +445,7 @@ document.addEventListener("click", e => {
     /* editing the catalog and headings */
     case "cat-editmode": app.editCat = !app.editCat; rerenderKeepScroll(); break;
     case "sel-clear": selClear(); break;
+    case "sel-done": selDone(); break;
     case "list-bycat": { const m = mainOf(p); if (!m) break; m.byCat = true; touch(m); rerenderKeepScroll(); undoable("Laid out", "by Add Gear's categories", () => { delete m.byCat; touch(m); rerenderKeepScroll(); }); break; }
     case "cat-edit": catEditDialog(houseById(p.houseId), id); break;
     case "note": noteDialog(id); break;

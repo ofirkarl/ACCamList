@@ -450,22 +450,26 @@ function trashDrop(p, kind, id, brand, multi) {
   applyCatalog(); touchSettings(); rerenderKeepScroll();
   undoable("Deleted", name, () => { all[h.id] = snap; app.settings.notes = notes; applyCatalog(); touchSettings(); rerenderKeepScroll(); });
 }
-/* picking several catalog items in Edit mode: a long press picks one; then a tap picks or unpicks; dragging any picked item
-   moves them all (to a heading, a folder, or the trash). A small bar above the tab bar counts them and clears them */
-const catSel = new Set();
+/* picking several catalog items in Edit mode: a long press picks one and starts picking; then a tap picks or unpicks; dragging
+   any picked item moves them all (to a heading, a folder, or the trash). A small bar above the tab bar counts them: Clear unpicks
+   them all, Done ends picking. Picking stays on with nothing picked until Done (Ofir, 2.12) */
+const catSel = new Set();   // selMode (picking on or off) is in 01-core.js: Back reads it
 function selClear() { catSel.clear(); selPaint(); }
+function selDone() { selMode.on = false; catSel.clear(); selPaint(); }
 function selPaint() {
   const p = cur(), on = app.view === "production" && app.tab === "add" && app.editCat && p;
-  if (!on) catSel.clear();
+  if (!on) { catSel.clear(); selMode.on = false; }
   else for (const x of [...catSel]) { const e = ITEM.get(x); if (!e || e.h.id !== p.houseId) catSel.delete(x); }
+  if (catSel.size) selMode.on = true;
   document.querySelectorAll("#tree li.item.edit").forEach(r => r.classList.toggle("picked", catSel.has(r.dataset.row)));
   let b = document.getElementById("selBar");
-  if (!catSel.size) { if (b) b.remove(); return; }
+  if (!selMode.on) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement("div"); b.id = "selBar"; b.setAttribute("role", "status"); document.body.appendChild(b); }
-  b.innerHTML = `<span class="sel-n"><b>${catSel.size}</b> selected · drag one to move all</span><button class="btn sm" type="button" data-act="sel-clear">Clear</button>`;
+  b.innerHTML = selBarHtml();
 }
+const selBarHtml = () => `<span class="sel-n"><b>${catSel.size}</b> selected · ${catSel.size ? "drag one to move all" : "tap items to pick"}</span>${catSel.size ? `<button class="btn sm" type="button" data-act="sel-clear">Clear</button>` : ""}<button class="btn sm primary" type="button" data-act="sel-done">Done</button>`;
 document.addEventListener("click", e => {   // while picking, a tap on an item's row picks or unpicks it
-  if (!catSel.size || !app.editCat || (press.fired && Date.now() - press.fired < 1500)) return;   // the click that ends the long press itself
+  if (!selMode.on || !app.editCat || (press.fired && Date.now() - press.fired < 1500)) return;   // the click that ends the long press itself
   const row = e.target.closest && e.target.closest("#tree li.item.edit[data-row]");
   if (!row || e.target.closest("button, a, input, [data-drag]")) return;
   e.preventDefault(); e.stopPropagation();
