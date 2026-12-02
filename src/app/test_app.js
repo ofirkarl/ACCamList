@@ -875,7 +875,7 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
   const v = A.viewProduction();
   ok(/ph-stack/.test(v) && /data-act="back" aria-label="Back"/.test(v) && /ph-co" dir="auto">Keshet/.test(v) && /class="ph-st soon">Prep in/.test(v), "the top: back, Export, the name, company and status under it");
   ok(/class="pdates1"/.test(v) && /Shoot 20–25 Nov/.test(v) && !/pd1-m">/.test(v) && /Prep 18 Nov/.test(v) && !/class="pdates two"|class="ph-status/.test(v), "shoot and prep on one slim row");
-  ok(/placeholder="Search 1 item"/.test(v) && /data-act="sec-all" data-open="0" aria-label="Close all"/.test(v) && /data-act="list-save" aria-label="Save as a list/.test(v) && !/class="btn save-list"|summary-line/.test(v), "search with Close all, Save as a list and Clear beside it; no big Save button");
+  ok(/placeholder="Search list"/.test(v) && /data-act="sec-all" data-open="0" aria-label="Close all"/.test(v) && /data-act="list-save" aria-label="Save as a list/.test(v) && !/class="btn save-list"|summary-line/.test(v), "search with Close all, Save as a list and Clear beside it; no big Save button");
   q.shootStart = q.shootEnd = q.prep = ""; ok(/pdates1 ph-add/.test(A.viewProduction()), "no dates: Add dates in the same row");
   A.app.view = "home"; }
 // --- the lens finder opens with the focal length empty
@@ -1697,3 +1697,5 @@ ok(A.skuPack(["FIL-N53","FIL-N56","FIL-N510"]) === "FIL-N5\u00a03/6/10" && A.sku
   ok(c && A.allSections(p).some(s => s.id === "c:" + c.id), "a category added by hand shows on a new list even before it has items");
   ok(A.sectionByName(h, ["Power"]) === "power" && A.sectionByName(h, ["Monitors"]) === "display" && A.sectionByName(h, ["Lenses"]) === "lens" && A.sectionByName(h, ["Odds"]) === "accessories", "a new category's section on older lists comes from its name");
   A.app.settings.catalog.fitussi = JSON.parse(keep); A.applyCatalog(); A.app.productions = A.app.productions.filter(x => x !== p); }
+{ A.app.cat = "no-such-category"; A.app.q = ""; const t = A.treeHtml(p, A.houseById("utopia")); A.app.cat = "all";
+  ok(/Nothing in this category yet/.test(t) && !/matches ""/.test(t), "an empty category with no search says so, not 'matches \"\"'"); }
