@@ -83,7 +83,7 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
 - Utopia rental-form PDFs hold other people's personal data. Never commit them; this repo is public.
 - Don't send his email or other personal details to outside services without asking.
 
-## Open items (as of 30.11.2026)
+## Open items (as of 2.12.2026)
 
 - Close focus still missing (30.11 research filled Canon RF, the rest of Sony FE, Panasonic S, Fuji XF/GF, DJI DL, misc Laowa, Canon S16 zooms, Kowa, part of SLR Magic; see `close_focus/sources.md`, "Left out on purpose"):
   - modern: Sirui anamorphics, SLR Magic Cine and APO MicroPrime (no maker or rental-house figure: left empty, Ofir 30.11), Veydra 25/35/85, Sony CineAlta 4K primes, Laowa Nanomorph 50-100, Atlas DJI 15mm, Thypoch Simera-C 16, DZOFilm Pictor, NiSi Athena 18/40, Blazar;
@@ -93,6 +93,10 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
 - Front diameter: photo lenses have none on purpose. Still missing for cine: Kowa (houses differ: 74 / 80 mm), Laowa cine (Laowa gives only the barrel size), Sirui, SLR Magic Cine (non-APO), vintage and rehoused sets.
 - Coverage (lenses with a focal length, 30.11): Diff-e-rent close focus 281/394, front 127; Utopia 231/289, front 106; Fitussi 41/51, front 24.
 - Diff-e-rent: 12 items not found on its site (possibly removed). 18 sets have no lens breakdown.
+- Forms from mail (the Apps Script in `tools/mail-forms.gs`, same code as `MAIL_GS` in `src/app/js/13-notes-forms.js`; installed and working since 2.12, admin only):
+  - The signed copy of a form ("חתום - אוטופיה - טופס השכרה …pdf") comes from Ofir's own address, so `from:utopiacam.com` skips it. Offered fix, not decided: also take mail from himself with "טופס השכרה" in the file name, filed as a new version of the same form.
+  - The 30.11 form (700/377521) is older than the script's start date and may not have come in: not checked.
+  - Forms from mail for every user (each forwarding to an app-owned Gmail box): cancelled by Ofir (2.12). Don't build it.
 - Older items:
   - First-time landing / info page (favorites per house; SKUs are Utopia only).
 - A redesign was paused on 17.11; it's still at stage 1, round 2. He wants a quiet, professional look, not gimmicky.
