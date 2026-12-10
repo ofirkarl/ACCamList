@@ -374,7 +374,7 @@ async function camPdf(p) {
     const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-12000px;top:0;background:#fff"; host.innerHTML = camTableHtml(p, bw); document.body.appendChild(host);
     try {
       try { await document.fonts.ready; } catch (e) {}
-      const node = host.firstElementChild, cv = await window.html2canvas(node, { scale: 2.5, backgroundColor: "#ffffff" });
+      const node = host.firstElementChild, cv = await h2c(node, { scale: 2.5, backgroundColor: "#ffffff" });
       const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "landscape" });
       let w = 277, h = w * node.offsetHeight / node.offsetWidth; if (h > 190) { w = w * 190 / h; h = 190; }
       pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", (297 - w) / 2, 10, w, h);
@@ -393,7 +393,7 @@ async function camPdf(p) {
     const cuts = () => { pdf.setDrawColor(190); pdf.setLineWidth(0.2); pdf.setLineDashPattern([1.5, 1.5], 0); pdf.line(W, 0, W, 297); for (let r = 1; r < rows; r++) pdf.line(0, H * r, 210, H * r); pdf.setLineDashPattern([], 0); };
     for (let i = 0; i < nodes.length; i++) {
       if (i % per === 0) { if (i) pdf.addPage(); cuts(); }
-      const cv = await window.html2canvas(nodes[i], { scale: 3, backgroundColor: "#ffffff" });
+      const cv = await h2c(nodes[i], { scale: 3, backgroundColor: "#ffffff" });
       const j = i % per, ch = hs[i], x = (j % 2) * W + (W - cw) / 2, y = Math.floor(j / 2) * H + (H - ch) / 2;
       pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", x, y, cw, ch);
     }

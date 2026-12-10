@@ -793,6 +793,25 @@ async function pdfLibs() {
     if (!window[g]) throw new Error("libs");
   }
 }
+/* html2canvas (1.4.1) can't read the newer CSS colors (color(srgb …), oklch, lab…) that newer Chrome reports for color-mix and the like
+   (Ofir's phone, 10.12): in the copy it draws, each such color is turned into plain rgb first */
+const H2C_COLOR = /\b(color|oklch|oklab|lch|lab|hwb)\(/i;
+const H2C_PROPS = ["color", "background-color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color", "outline-color", "text-decoration-color", "column-rule-color", "caret-color", "fill", "stroke", "-webkit-text-stroke-color", "-webkit-text-fill-color"];
+function h2cRgb(v, cx) {   // a color the canvas can draw, read back as rgba
+  try { cx.clearRect(0, 0, 1, 1); cx.fillStyle = "#000"; cx.fillStyle = v; cx.fillRect(0, 0, 1, 1); const [r, g, b, a] = cx.getImageData(0, 0, 1, 1).data; return `rgba(${r}, ${g}, ${b}, ${Math.round(a / 255 * 1000) / 1000})`; }
+  catch (e) { return "rgba(0, 0, 0, 0)"; }
+}
+function h2cPlainColors(root) {
+  const win = root.ownerDocument.defaultView || window, cv = root.ownerDocument.createElement("canvas"); cv.width = cv.height = 1;
+  const cx = cv.getContext("2d", { willReadFrequently: true }); if (!cx) return;
+  for (const el of [root, ...root.querySelectorAll("*")]) {
+    const cs = win.getComputedStyle(el);
+    for (const k of H2C_PROPS) { const v = cs.getPropertyValue(k); if (v && H2C_COLOR.test(v)) el.style.setProperty(k, h2cRgb(v, cx), "important"); }
+    for (const k of ["box-shadow", "text-shadow", "background-image"]) { const v = cs.getPropertyValue(k); if (v && H2C_COLOR.test(v)) el.style.setProperty(k, "none", "important"); }
+  }
+}
+/* every PDF's drawing goes through here */
+const h2c = (node, opts) => window.html2canvas(node, { ...opts, onclone: (doc, el) => h2cPlainColors(el || doc.body) });
 /* a lens or camera card PDF that couldn't be made: the helpers didn't load (the network), or the drawing failed (and why) */
 const pdfMadeFail = err => toast(err && err.message === "libs" ? "The PDF tools didn't load. Check the connection and try again." : `The PDF couldn't be made${err && err.message ? ` (${String(err.message).slice(0, 80)})` : ""}. Try again.`);
 // the first PDF needs the helpers from the internet; after that they're kept on the phone
@@ -914,7 +933,7 @@ async function buildPdf1(p, into) {
     const PAGE_PX = 1123, TOP = 40, BOTTOM = clean ? PG_BOTTOM : 44, headH = head ? head.firstElementChild.offsetHeight : 0, credit = clean ? await creditImage().catch(() => null) : null;
     const bodyTop = clean ? TOP + headH + 10 : TOP, USABLE = PAGE_PX - bodyTop - BOTTOM, H = node.scrollHeight;
     const SCALE = Math.min(2, Math.sqrt(14e6 / (794 * Math.max(H, 1))));  // stay under mobile canvas limits
-    const canvas = await window.html2canvas(node, { scale: SCALE, backgroundColor: "#ffffff" });
+    const canvas = await h2c(node, { scale: SCALE, backgroundColor: "#ffffff" });
     const ends = pageEnds(node, USABLE);
     const pdf = into || new window.jspdf.jsPDF({ unit: "pt", format: "a4" });
     const pw = pdf.internal.pageSize.getWidth(), k = pw / 794, n = ends.length, logo = docLogoFor(p), lb = logoBox(logo);
@@ -933,7 +952,7 @@ async function buildPdf1(p, into) {
       if (behind) putLogo();   // in the margins, where no part of the page is drawn over it
       if (head) {
         head.firstElementChild.innerHTML = cleanTitleHtml(p, `Page ${i + 1} of ${n}`, stamp);
-        const hc = await window.html2canvas(head.firstElementChild, { scale: 2, backgroundColor: "#ffffff" });
+        const hc = await h2c(head.firstElementChild, { scale: 2, backgroundColor: "#ffffff" });
         under(hc, TOP, 2);
         pdf.addImage(hc.toDataURL("image/jpeg", 0.92), "JPEG", 0, TOP * k, pw, head.firstElementChild.offsetHeight * k);
       }

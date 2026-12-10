@@ -341,7 +341,7 @@ async function lcPdf(p) {
   try {
     try { await document.fonts.ready; } catch (e) {}
     const node = host.firstElementChild, W = node.offsetWidth / 4, H = node.offsetHeight / 4;  // drawn at 4 px a mm (times its size)
-    const cv = await window.html2canvas(node, { scale: 2.5, backgroundColor: "#ffffff" });
+    const cv = await h2c(node, { scale: 2.5, backgroundColor: "#ffffff" });
     const pdf = new window.jspdf.jsPDF({ unit: "mm", format: [W, H], orientation: W > H ? "landscape" : "portrait" });
     pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, W, H);
     return pdf.output("blob");
