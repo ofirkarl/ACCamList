@@ -292,6 +292,21 @@
   "note": "Leitz M 0.8 data sheet",
   "check": "maker"
  },
+ "zeiss-super-speed-tls": {
+  "src": "Ofir, on the Fitussi set (field check, 10.12.2026)",
+  "mod": {
+   "18": "10\"",
+   "25": "10\"",
+   "28": "11\"",
+   "35": "1'2\"",
+   "40": "10\"",
+   "50": "2'4\"",
+   "85": "3'",
+   "100": "2'"
+  },
+  "note": "Fitussi's TLS-rehoused set: High Speeds as zeiss-super-speed; Standard Speeds 28, 40, 100 as marked on the set.",
+  "check": "Ofir, on the lens"
+ },
  "zeiss-super-speed": {
   "src": "https://lemac.com.au/Rentals/ZeissMKIIIT13SuperSpeeds.aspx + https://www.camaleonrental.com/gb/zeiss-lenses-hire/zeiss-super-speed-t13-mkiii + https://metrofilm.co.nz/equipment/13/primes-zeiss-high-speed-lens-set/ + https://www.keslowcamera.com/gear/zeiss-super-speed-primes/ + https://www.abelcine.com/rent/lenses-accessories/cine-lenses/zeiss-super-speed-lenses",
   "mod": {

@@ -20,7 +20,7 @@ RX = [
  ('zeiss-supreme-radiance', r'supreme (prime )?radiance'),
  ('zeiss-cp3', r'\bcp\.?3\b'), ('zeiss-cp2-superspeed', r'compact prime super speed'), ('zeiss-cp2', r'\bcp\.?2\b|compact prime'),
  ('zeiss-nano-prime', r'nano prime'), ('zeiss-lwz3', r'\blwz\.?3\b'), ('zeiss-cz2', r'\bcz\.?2\b|compact zoom'),
- ('zeiss-super-speed', r'^zeiss high speed'),
+ ('zeiss-super-speed-tls', r'^zeiss high speed.*\btls\b'), ('zeiss-super-speed', r'^zeiss high speed'),
  ('cooke-anamorphic-i', r'^cooke (s6i )?anamorphic'), ('cooke-sp3', r'^cooke sp3'), ('cooke-panchro-ff', r'^cooke panchro ?\/ ?i\b|panchro\/i classic'), ('cooke-s4i', r'^cooke s4'),
  ('leitz-summilux-c', r'summilux[- ]c\b'), ('leitz-summicron-c', r'summicron[- ]c\b'), ('leica-m08', r'\bm 0\.8\b'),
  ('angenieux-optimo', r'^angenieux optimo'), ('angenieux-ez', r'^angenieux\b'),

@@ -1126,7 +1126,7 @@ ok(!A.qHit("ARRI Alexa Mini", "alxea mini") && A.qHit("ARRI Alexa Mini", "alexx 
   const a35 = find("utopia", /^ARRI Alexa 35$/), fx9 = find("utopia", /^Sony PXW-FX9$/i), hi5 = find("utopia", /^ARRI Hi-5 Hand Unit$/), ctrl5 = find("utopia", /^Teradek CTRL.5 Hand Unit$/), bolt = find("utopia", /^Teradek Bolt 6 LT 750 3G-SDI\/HDMI Wireless Video Set$/);
   const made = [], mk = f => { const x = A.newProduction({ houseId: "utopia", ...f }); A.app.productions.push(x); made.push(x); return x; };
   const m = mk({ name: "Units" }); m.updatedAt = Date.now() + 5e6;
-  const q = mk({ name: "Units", unit: "2nd Unit", mainOf: m.id, shootStart: "2026-12-02", shootEnd: "2026-12-03" }); m.unit2 = q.id; m.unit = "Main Unit";
+  const q = mk({ name: "Units", unit: "2nd Unit", mainOf: m.id, shootStart: "2099-12-02", shootEnd: "2099-12-03" }); m.unit2 = q.id; m.unit = "Main Unit";
   A.setQty(m, a35, 2); A.setQty(m, hi5, 2); A.setQty(m, bolt, 1); m.items[bolt].tx = 2; A.setQty(q, fx9, 1); A.setQty(q, ctrl5, 1);
   A.app.settings.camList = m.id; A.app.view = "cams";
   const cs = A.camsOf(m);
@@ -1135,7 +1135,7 @@ ok(!A.qHit("ARRI Alexa Mini", "alxea mini") && A.qHit("ARRI Alexa Mini", "alexx 
   A.app.camK = cs[0].k; A.app.camU = undefined; A.app.camFold = true; const h = A.viewCams(); A.app.camFold = false;
   ok(/class="seg cam-useg"/.test(h) && /data-act="cam-u" data-v="" aria-pressed="true">Main Unit<i class=""[^>]*>2<\/i>/.test(h) && /aria-pressed="false">2nd Unit<i class=""[^>]*>1<\/i>/.test(h) && (h.match(/class="cam-chip( on)?"/g) || []).length === 2 && /<b>Main Unit<\/b> 2 cameras · 2 wireless video · 2 focus/.test(h) && /<b>2nd Unit<\/b> 1 camera · 0 wireless video · 1 focus/.test(h), "the page: a tab for each unit (its cameras' number), the letters of the unit shown, and what each unit's list holds");
   A.app.camU = true; const h2 = A.viewCams(); ok(A.camSel(m) === cs[2] && /data-act="cam-add" data-u="2"/.test(h2) && (h2.match(/class="cam-chip( on)?"/g) || []).length === 1, "the 2nd Unit's tab: its letters, its camera shown, + adds to it"); A.app.camU = undefined;
-  ok(/2nd Unit · 2–3 Dec 2026/.test(A.camCardHtml(m, cs[2])) && /Main Unit/.test(A.camCardHtml(m, cs[0])) && /<th class="ct-lc">Unit<\/th>/.test(A.camTableHtml(m)) && A.camOrdered(m).map(c => c.L).join("") === "ABC", "the card says its unit and that unit's dates; the table has a Unit row");
+  ok(/2nd Unit · 2–3 Dec 2099/.test(A.camCardHtml(m, cs[2])) && /Main Unit/.test(A.camCardHtml(m, cs[0])) && /<th class="ct-lc">Unit<\/th>/.test(A.camTableHtml(m)) && A.camOrdered(m).map(c => c.L).join("") === "ABC", "the card says its unit and that unit's dates; the table has a Unit row");
   cs[2].u2 = undefined; delete cs[2].u2; ok(A.camOrdered(m)[2] === cs[2] && !/2nd Unit ·/.test(A.camCardHtml(m, cs[2])), "a camera moved to the Main Unit"); cs[2].u2 = 1;
   // a 2nd Unit with nothing on its list: what is known comes in, and the 2nd Unit's row waits for its cameras
   q.items = {}; delete m.cams; delete m.camsSeen; delete m.camsAuto; const cs1 = A.camsOf(m);
@@ -1194,6 +1194,8 @@ ok(!A.qHit("ARRI Alexa Mini", "alxea mini") && A.qHit("ARRI Alexa Mini", "alexx 
   const md = e => e ? A.lensMod(e.it, A.lensSpec(e.it, e.s.id)) : undefined;
   const g1 = md(L("utopia", /^Sony E-Mount 24-70mm f\/2\.8 GM$/)), g2 = md(L("utopia", /^Sony FE 24-70mm f\/2\.8 GM II/));
   ok(g1 === undefined || (g1 && g2 && g1.one === "1'3\"" && g2.one === "8\"–1'"), "a version in the name picks its own close focus (24-70 GM 1'3\", GM II 8\"–1')");
+  { const tls = md(L("fitussi", /High Speed MKIII \+ S\.S TLS/)), hs = md(L("utopia", /High Speed Prime T1\.3 Lens Set/i));
+    ok(tls && tls.per[28] === "11\"" && tls.per[40] === "10\"" && tls.per[100] === "2'" && tls.per[50] === "2'4\"" && hs && hs.per[50] === "2'4\"" && !hs.per[28], "Fitussi's TLS High Speed set: its Standard Speeds 28, 40, 100 too (Ofir, on the lenses, 10.12); other High Speed sets as before"); }
   const af = L("utopia", /^Samyang E-Mount 35mm F\/2\.8 AF/); ok(!af || md(af).one === "1'2\"", "the Samyang AF 35 f/2.8: its own figure (0.35 m), not the cine 35's"); }
 
 // --- Lens card: the list's lenses with their close focus, three layouts
