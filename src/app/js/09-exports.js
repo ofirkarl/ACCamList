@@ -767,11 +767,11 @@ function fitDates() {
     if (b.scrollWidth > b.clientWidth + 1 || [...b.querySelectorAll(".pd1-t")].some(t => t.scrollWidth > t.clientWidth + 1)) b.classList.add("tight"); });
 }
 window.addEventListener("resize", domSoon);
-/* the PDF helpers, from the CDN with their fingerprints (integrity): a changed file is refused. Loaded with CORS, so the service
-   worker can keep them for offline use */
+/* the PDF helpers, with their fingerprints (integrity): a changed file is refused. From the site itself (lib/, kept on the phone by the
+   service worker with the app), so a network that blocks the CDN doesn't stop a PDF; the CDN only when the site's copy can't be had */
 const CDN = "https://cdnjs.cloudflare.com/ajax/libs/";
-const PDF_LIBS = [["html2canvas", "html2canvas/1.4.1/html2canvas.min.js", "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H"],
-  ["jspdf", "jspdf/2.5.1/jspdf.umd.min.js", "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk"]];
+const PDF_LIBS = [["html2canvas", "html2canvas/1.4.1/html2canvas.min.js", "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H", "lib/html2canvas-1.4.1.min.js"],
+  ["jspdf", "jspdf/2.5.1/jspdf.umd.min.js", "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk", "lib/jspdf-2.5.1.umd.min.js"]];
 function loadScript(src, integrity) { return new Promise((res, rej) => { const s = document.createElement("script"); if (integrity) { s.integrity = integrity; s.crossOrigin = "anonymous"; } s.src = src; s.onload = res; s.onerror = () => { s.remove(); rej(new Error("offline")); }; document.head.appendChild(s); }); }
 // a file the phone can share (WhatsApp, Mail…): the File, or null where sharing files isn't possible
 function shareable(blob, name, type) {
@@ -787,7 +787,14 @@ async function pdfOut(blob, name, share) {
   }
   if (await saveFile(name, blob)) { buzz("done"); toast("PDF saved. Print it at actual size."); }
 }
-async function pdfLibs() { for (const [g, path, sri] of PDF_LIBS) if (!window[g]) await loadScript(CDN + path, sri); }
+async function pdfLibs() {
+  for (const [g, path, sri, own] of PDF_LIBS) if (!window[g]) {
+    try { await loadScript(own, sri); } catch (e) { try { await loadScript(CDN + path, sri); } catch (e2) { throw new Error("libs"); } }
+    if (!window[g]) throw new Error("libs");
+  }
+}
+/* a lens or camera card PDF that couldn't be made: the helpers didn't load (the network), or the drawing failed (and why) */
+const pdfMadeFail = err => toast(err && err.message === "libs" ? "The PDF tools didn't load. Check the connection and try again." : `The PDF couldn't be made${err && err.message ? ` (${String(err.message).slice(0, 80)})` : ""}. Try again.`);
 // the first PDF needs the helpers from the internet; after that they're kept on the phone
 const pdfFail = () => toast(typeof navigator !== "undefined" && navigator.onLine === false ? "The first PDF needs an internet connection. Word and Text work offline." : "The PDF couldn't be built here. Use Word or Text.");
 /* where the pages end. A page ends between sections: a section that won't fit in what's left of the page starts the next one,

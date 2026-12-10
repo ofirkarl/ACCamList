@@ -351,7 +351,7 @@ async function lcPdfGo(b, share) {
   const p = lcCur(); if (!p) return;
   const key = lcPdfKey(p), was = b.textContent;
   let blob = lcPdfMade && lcPdfMade.key === key ? lcPdfMade.blob : null;
-  if (!blob) { b.disabled = true; b.textContent = "Making the PDF…"; try { blob = await lcPdf(p); lcPdfMade = { key, blob }; } catch (err) { console.warn(err); toast("The PDF couldn't be made. Check the connection and try again."); b.disabled = false; b.textContent = was; return; } b.disabled = false; b.textContent = was; }
+  if (!blob) { b.disabled = true; b.textContent = "Making the PDF…"; try { blob = await lcPdf(p); lcPdfMade = { key, blob }; } catch (err) { console.warn(err); pdfMadeFail(err); b.disabled = false; b.textContent = was; return; } b.disabled = false; b.textContent = was; }
   const nm = (p.name || "").replace(/[\\/:*?"<>|]+/g, " ").trim(), name = (nm ? `${nm} - Lens Cards` : "Lens Cards") + ".pdf";
   await pdfOut(blob, name, share);
 }

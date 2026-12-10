@@ -404,7 +404,7 @@ async function camPdf(p) {
 async function camPdfGo(b, share) {
   const p = cur(), key = camPdfKey(p), was = b.textContent;
   let blob = camPdfMade && camPdfMade.key === key ? camPdfMade.blob : null;
-  if (!blob) { b.disabled = true; b.textContent = "Making the PDF…"; try { blob = await camPdf(p); camPdfMade = { key, blob }; } catch (err) { console.warn(err); toast("The PDF couldn't be made. Check the connection and try again."); b.disabled = false; b.textContent = was; return; } b.disabled = false; b.textContent = was; }
+  if (!blob) { b.disabled = true; b.textContent = "Making the PDF…"; try { blob = await camPdf(p); camPdfMade = { key, blob }; } catch (err) { console.warn(err); pdfMadeFail(err); b.disabled = false; b.textContent = was; return; } b.disabled = false; b.textContent = was; }
   const what = camPrintOpts().what === "table" ? "Camera table" : "Camera cards";
   const nm = camProdName(p).replace(/[\\/:*?"<>|]+/g, " ").trim(), name = (nm ? `${nm} - ${what}` : what) + ".pdf";
   await pdfOut(blob, name, share);

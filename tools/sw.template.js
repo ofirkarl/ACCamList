@@ -5,7 +5,8 @@ const SHELL = ['./', 'index.html', 'config.js', '__CATALOG__', 'manifest.webmani
 // fonts, the Firebase library and the Word/PDF helpers: one address is always the same file, so they're kept across versions
 const LIBS = 'accam-libs-1';
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
-const PRELOAD = [CDN + 'jszip/3.10.1/jszip.min.js', CDN + 'html2canvas/1.4.1/html2canvas.min.js', CDN + 'jspdf/2.5.1/jspdf.umd.min.js'];
+// the PDF helpers come from the site itself (lib/, named by version); the CDN's copies stay as the app's second choice
+const PRELOAD = [CDN + 'jszip/3.10.1/jszip.min.js', 'lib/html2canvas-1.4.1.min.js', 'lib/jspdf-2.5.1.umd.min.js', CDN + 'html2canvas/1.4.1/html2canvas.min.js', CDN + 'jspdf/2.5.1/jspdf.umd.min.js'];
 // how long the app waits for the network before it opens the copy on the phone (a weak signal on set)
 const WAIT_MS = 2000;
 
