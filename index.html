@@ -17,7 +17,7 @@
 <script src="config.js"></script>
 <script src="catalog-9520fb3ccc.js"></script>
 <script>
-window.AC_BUILD = "202612022201";
+window.AC_BUILD = "202612100628";
 /* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -7130,6 +7130,7 @@ const LENS_MOD = [
   ["zeiss-nano-prime", /nano prime/i, {"18": "10\"", "24": "1'2\"", "35": "1'6\"", "50": "1'8\"", "75": "2'6\"", "100": "3'3\""}],
   ["zeiss-lwz3", /\blwz\.?3\b/i, {"21-100": "2'8\""}],
   ["zeiss-cz2", /\bcz\.?2\b|compact zoom/i, {"15-30": "1'10\"", "28-80": "2'8\"", "70-200": "5'"}],
+  ["zeiss-super-speed-tls", /^zeiss high speed.*\btls\b/i, {"18": "10\"", "25": "10\"", "28": "11\"", "35": "1'2\"", "40": "10\"", "50": "2'4\"", "85": "3'", "100": "2'"}],
   ["zeiss-super-speed", /^zeiss high speed/i, {"18": "10\"", "25": "10\"", "35": "1'2\"", "50": "2'4\"", "85": "3'"}],
   ["cooke-anamorphic-i", /^cooke (s6i )?anamorphic/i, {"25": "2'9\"", "32": "2'9\"", "40": "2'9\"", "50": "2'9\"", "65": "1'6\"", "75": "3'3\"", "100": "3'8\"", "135": "4'8\"", "180": "6'6\"", "300": "10'"}],
   ["cooke-sp3", /^cooke sp3/i, {"25": "10\"", "32": "1'1\"", "50": "1'8\"", "75": "3'", "100": "3'", "18": "10\""}],
@@ -9184,7 +9185,7 @@ async function lcPdfGo(b, share) {
   const p = lcCur(); if (!p) return;
   const key = lcPdfKey(p), was = b.textContent;
   let blob = lcPdfMade && lcPdfMade.key === key ? lcPdfMade.blob : null;
-  if (!blob) { b.disabled = true; b.textContent = "Making the PDF…"; try { blob = await lcPdf(p); lcPdfMade = { key, blob }; } catch (err) { console.warn(err); toast("The PDF couldn't be made. Check the connection and try again."); b.disabled = false; b.textContent = was; return; } b.disabled = false; b.textContent = was; }
+  if (!blob) { b.disabled = true; b.textContent = "Making the PDF…"; try { blob = await lcPdf(p); lcPdfMade = { key, blob }; } catch (err) { console.warn(err); pdfMadeFail(err); b.disabled = false; b.textContent = was; return; } b.disabled = false; b.textContent = was; }
   const nm = (p.name || "").replace(/[\\/:*?"<>|]+/g, " ").trim(), name = (nm ? `${nm} - Lens Cards` : "Lens Cards") + ".pdf";
   await pdfOut(blob, name, share);
 }
@@ -9903,7 +9904,7 @@ async function camPdf(p) {
 async function camPdfGo(b, share) {
   const p = cur(), key = camPdfKey(p), was = b.textContent;
   let blob = camPdfMade && camPdfMade.key === key ? camPdfMade.blob : null;
-  if (!blob) { b.disabled = true; b.textContent = "Making the PDF…"; try { blob = await camPdf(p); camPdfMade = { key, blob }; } catch (err) { console.warn(err); toast("The PDF couldn't be made. Check the connection and try again."); b.disabled = false; b.textContent = was; return; } b.disabled = false; b.textContent = was; }
+  if (!blob) { b.disabled = true; b.textContent = "Making the PDF…"; try { blob = await camPdf(p); camPdfMade = { key, blob }; } catch (err) { console.warn(err); pdfMadeFail(err); b.disabled = false; b.textContent = was; return; } b.disabled = false; b.textContent = was; }
   const what = camPrintOpts().what === "table" ? "Camera table" : "Camera cards";
   const nm = camProdName(p).replace(/[\\/:*?"<>|]+/g, " ").trim(), name = (nm ? `${nm} - ${what}` : what) + ".pdf";
   await pdfOut(blob, name, share);
@@ -10841,11 +10842,11 @@ function fitDates() {
     if (b.scrollWidth > b.clientWidth + 1 || [...b.querySelectorAll(".pd1-t")].some(t => t.scrollWidth > t.clientWidth + 1)) b.classList.add("tight"); });
 }
 window.addEventListener("resize", domSoon);
-/* the PDF helpers, from the CDN with their fingerprints (integrity): a changed file is refused. Loaded with CORS, so the service
-   worker can keep them for offline use */
+/* the PDF helpers, with their fingerprints (integrity): a changed file is refused. From the site itself (lib/, kept on the phone by the
+   service worker with the app), so a network that blocks the CDN doesn't stop a PDF; the CDN only when the site's copy can't be had */
 const CDN = "https://cdnjs.cloudflare.com/ajax/libs/";
-const PDF_LIBS = [["html2canvas", "html2canvas/1.4.1/html2canvas.min.js", "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H"],
-  ["jspdf", "jspdf/2.5.1/jspdf.umd.min.js", "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk"]];
+const PDF_LIBS = [["html2canvas", "html2canvas/1.4.1/html2canvas.min.js", "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H", "lib/html2canvas-1.4.1.min.js"],
+  ["jspdf", "jspdf/2.5.1/jspdf.umd.min.js", "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk", "lib/jspdf-2.5.1.umd.min.js"]];
 function loadScript(src, integrity) { return new Promise((res, rej) => { const s = document.createElement("script"); if (integrity) { s.integrity = integrity; s.crossOrigin = "anonymous"; } s.src = src; s.onload = res; s.onerror = () => { s.remove(); rej(new Error("offline")); }; document.head.appendChild(s); }); }
 // a file the phone can share (WhatsApp, Mail…): the File, or null where sharing files isn't possible
 function shareable(blob, name, type) {
@@ -10861,7 +10862,14 @@ async function pdfOut(blob, name, share) {
   }
   if (await saveFile(name, blob)) { buzz("done"); toast("PDF saved. Print it at actual size."); }
 }
-async function pdfLibs() { for (const [g, path, sri] of PDF_LIBS) if (!window[g]) await loadScript(CDN + path, sri); }
+async function pdfLibs() {
+  for (const [g, path, sri, own] of PDF_LIBS) if (!window[g]) {
+    try { await loadScript(own, sri); } catch (e) { try { await loadScript(CDN + path, sri); } catch (e2) { throw new Error("libs"); } }
+    if (!window[g]) throw new Error("libs");
+  }
+}
+/* a lens or camera card PDF that couldn't be made: the helpers didn't load (the network), or the drawing failed (and why) */
+const pdfMadeFail = err => toast(err && err.message === "libs" ? "The PDF tools didn't load. Check the connection and try again." : `The PDF couldn't be made${err && err.message ? ` (${String(err.message).slice(0, 80)})` : ""}. Try again.`);
 // the first PDF needs the helpers from the internet; after that they're kept on the phone
 const pdfFail = () => toast(typeof navigator !== "undefined" && navigator.onLine === false ? "The first PDF needs an internet connection. Word and Text work offline." : "The PDF couldn't be built here. Use Word or Text.");
 /* where the pages end. A page ends between sections: a section that won't fit in what's left of the page starts the next one,
