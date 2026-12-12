@@ -27,7 +27,7 @@ public class AboutActivity extends Activity {
         body.setPadding(0, pad / 2, 0, pad / 2);
         Button open = new Button(this);
         open.setText(R.string.open_app);
-        open.setOnClickListener(v -> { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://ofirkarl.github.io/ACCamList/"))); finish(); });
+        open.setOnClickListener(v -> { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://accamlist.ofiwan.com/"))); finish(); });
         box.addView(title); box.addView(body); box.addView(open);
         box.setGravity(Gravity.START);
         setContentView(box);

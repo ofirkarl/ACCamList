@@ -842,7 +842,7 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
 
 // --- Word files on Android go through the helper app
 { const u = A.helperUrl("Camera list - X v2.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "Camera list – X", "Hi,\nAttached", "UEsDBA+/=");
-  ok(/^intent:\/\/send#Intent;scheme=accamlist;package=com\.ofirkarl\.accamlist\.send;/.test(u) && /S\.data=UEsDBA%2B%2F%3D;/.test(u) && /S\.text=Hi%2C%0AAttached;/.test(u) && /S\.browser_fallback_url=https%3A%2F%2Fofirkarl\.github\.io%2FACCamList%2F%23send-app;end$/.test(u), "the helper link carries the file, its name and the message");
+  ok(/^intent:\/\/send#Intent;scheme=accamlist;package=com\.ofirkarl\.accamlist\.send;/.test(u) && /S\.data=UEsDBA%2B%2F%3D;/.test(u) && /S\.text=Hi%2C%0AAttached;/.test(u) && /S\.browser_fallback_url=https%3A%2F%2Faccamlist\.ofiwan\.com%2F%23send-app;end$/.test(u), "the helper link carries the file, its name and the message");
   ok(!A.useHelper("docx"), "the helper is off until it's switched on, on an Android phone"); }
 
 // --- memory for typed text

@@ -6,7 +6,7 @@ The owner is Ofir, a 1st AC (focus puller). He writes in Hebrew. Always talk to 
 ## What the app is
 
 A PWA for camera assistants. You pick a rental house (Utopia, Fitussi, Diff-e-rent), build a gear list from that house's catalog, and export it to Word, PDF or CSV.
-- Live site: https://ofirkarl.github.io/ACCamList/ (GitHub Pages, built from this repo).
+- Live site: https://accamlist.ofiwan.com/ (GitHub Pages, built from this repo; DNS in Cloudflare: CNAME `accamlist` → `ofirkarl.github.io`, DNS only; the domain is in Firebase Authorized domains). The old address, ofirkarl.github.io/ACCamList, redirects there. Until the move, the old address shows "AC Cam List is moving" to people not signed in (`moveDue` in `04-views.js`); remove it once the move is done.
 - Firebase project `ac-cam-list` (Firestore with anonymous or Google sign-in). The admin is Ofir: his account is listed under `admins/` in Firestore, and `isAdmin()` in `tools/firestore.rules` checks it.
 - The UI is in English. List names are mostly Hebrew (RTL, right-aligned, never cut).
 

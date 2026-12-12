@@ -567,7 +567,7 @@ function savedVer(p, sent) {
   paperRedraw(p);
 }
 /* the app itself, to send to someone */
-const APP_URL = "https://ofirkarl.github.io/ACCamList/";
+const APP_URL = "https://accamlist.ofiwan.com/";
 /* Word files on Android: Chrome won't put them in the share menu, so a small helper app (AC Cam List Send) does.
    The file goes to it in an intent:// link; it opens the share menu with the file attached. Whether it's installed is per phone. */
 const SEND_PKG = "com.ofirkarl.accamlist.send";

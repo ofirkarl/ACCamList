@@ -4,7 +4,7 @@
 
 ## מבנה
 
-- `index.html`, `sw.js`, `manifest.webmanifest`, `icons/`: האתר עצמו (GitHub Pages: https://ofirkarl.github.io/ACCamList/).
+- `index.html`, `sw.js`, `manifest.webmanifest`, `icons/`: האתר עצמו (GitHub Pages: https://accamlist.ofiwan.com/).
 - `config.js`: החיבור ל-Firebase. כל עוד `firebase` הוא `null`, הכול נשמר רק בדפדפן.
 - `src/`: קוד המקור (ראו `src/README.md`).
 - `tools/standalone.js`: מה שמחליף את Claude מחוץ לו: Firebase (Firestore והתחברות אנונימית או עם Google), והורדת קבצים.
