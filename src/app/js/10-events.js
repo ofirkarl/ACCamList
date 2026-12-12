@@ -570,6 +570,7 @@ document.addEventListener("click", e => {
       const sel = document.getElementById("pk-" + k + "-i"); if (sel) { sel.value = b.dataset.id; sel.dispatchEvent(new Event("change", { bubbles: true })); }
       break; }
     case "lab-open": labShow(); break;
+    case "move-off": moveCard.off = true; rerenderKeepScroll(); break;
     case "home-auth-off": app.settings.signInHint = "off"; touchSettings(); rerenderKeepScroll(); break;
     case "look": lookPick(b.dataset.v); break;
     case "mail-copy": { const t = b.dataset.v === "json" ? MAIL_MANIFEST : MAIL_GS; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(b.dataset.v === "json" ? "Settings copied" : "Code copied"), () => toast("Couldn't copy. Open tools/mail-forms.gs in the app's GitHub.")); break; }

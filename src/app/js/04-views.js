@@ -88,12 +88,18 @@ function wlAuthHtml() {
       <button class="btn wl-in" type="button" data-act="acct-in">Continue with Google</button>
       <span class="hint wl-why">Keeps your lists in your Google account: safe, and on every phone you sign in on. Already have lists there? They come right back.</span>`;
 }
+/* the move to its own address: on the old one (github.io), someone not signed in sees a card that asks to sign in with Google,
+   since lists kept without an account can't follow to the new address. Its × hides it until the app is opened again. */
+const NEW_HOST = "accamlist.ofiwan.com", moveCard = { off: false };
+const moveDue = (host = (typeof location !== "undefined" ? location.hostname : "")) => /\.github\.io$/.test(host || "");
 /* the home page, for someone not signed in: in the first-list card, Google as the other way in; with lists already, a small card
    that offers to keep them in the account (closed for good with its ×) */
 function homeAuthHtml(empty) {
   const a = window.AC_AUTH, u = a && a.user ? a.user() : null; if (!a || u) return "";
   if (empty) return `<div class="wl-or" aria-hidden="true"><span>or</span></div><button class="btn wl-in" type="button" data-act="acct-in">Continue with Google</button>
       <span class="hint wl-why">Already have lists in your Google account? They come right back. New here? Your lists will be kept safe, on every phone.</span>`;
+  if (moveDue()) return moveCard.off ? "" : `<div class="home-auth move"><div><b>AC Cam List is moving</b><span>Soon at ${NEW_HOST}. Sign in with Google to take your lists with you. Without it, they stay here.</span></div>
+    <button class="btn primary sm" type="button" data-act="acct-in">Sign in</button><button class="iconbtn" type="button" data-act="move-off" aria-label="Later">×</button></div>`;
   if (app.settings.signInHint === "off") return "";
   return `<div class="home-auth"><div><b>Keep your lists safe</b><span>Sign in with Google: your lists are kept in your account, on every phone.</span></div>
     <button class="btn primary sm" type="button" data-act="acct-in">Sign in</button><button class="iconbtn" type="button" data-act="home-auth-off" aria-label="Not now">×</button></div>`;
