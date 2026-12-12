@@ -97,6 +97,7 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
   - The signed copy of a form ("חתום - אוטופיה - טופס השכרה …pdf") comes from Ofir's own address, so `from:utopiacam.com` skips it. Offered fix, not decided: also take mail from himself with "טופס השכרה" in the file name, filed as a new version of the same form.
   - The 30.11 form (700/377521) is older than the script's start date and may not have come in: not checked.
   - Forms from mail for every user (each forwarding to an app-owned Gmail box): cancelled by Ofir (2.12). Don't build it.
+- The move to accamlist.ofiwan.com (13.12): someone who used the app without signing in with Google lost sight of their lists (a new address is a new anonymous account). The lists are still in Firestore under `users/<old anonymous uid>/docs`. If someone asks, help them get them back (Ofir, 13.12): find the old uid by the list names or the last-active time, then copy those docs into `users/<their new uid>/docs`, after they sign in with Google on the new address.
 - Older items:
   - First-time landing / info page (favorites per house; SKUs are Utopia only).
 - A redesign was paused on 17.11; it's still at stage 1, round 2. He wants a quiet, professional look, not gimmicky.
