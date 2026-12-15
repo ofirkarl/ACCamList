@@ -172,7 +172,7 @@ const FX9 = [{ n: "XAVC-I 4K", t: "M24", m: withV(FX9_4K, 297) },
    X-OCN: bits a pixel from Sony's rates for FF 5K 3:2 (4992 × 3328: LT 721, C1 537, C2 429 Mbps at 23.98p; LT 1,801 at 59.94p),
    the same for the other areas (the 16:9 and 17:9 heights worked out from the width).
    XAVC by imager mode: UHD from FF 5K / FFc 4.5K 16:9 (to 119.88p), DCI 4K from the 17:9 modes (S-I, to 59.94p), HD from FF 5K / S35 3.2K */
-const FX5_XOCN = [["FF 5K 3:2", 4992, 3328, 60], ["FF 5K 17:9", 4992, 2640, 60], ["FF 5K 16:9", 4992, 2808, 60], ["FFc 3.8K 16:9", 3840, 2160, 60]];
+const FX5_XOCN = [["FF 5K 3:2 Open Gate", 4992, 3328, 60], ["FF 5K 17:9", 4992, 2640, 60], ["FF 5K 16:9", 4992, 2808, 60], ["FFc 3.8K 16:9", 3840, 2160, 60]];
 const FX5_UHD = f => [FX9M("FF 5K 16:9", "UHD", 3840, 2160, f), FX9M("FFc 4.5K 16:9", "UHD", 3840, 2160, f)];
 const FX5_DCI = [FX9M("FF 5K 17:9", "DCI 4K", 4096, 2160, 60), FX9M("FFc 4.5K 17:9", "DCI 4K", 4096, 2160, 60)];
 const FX5_HD = f => [FX9M("FF 5K 16:9", "HD", 1920, 1080, f), FX9M("S35 3.2K 16:9", "HD", 1920, 1080, f)];
