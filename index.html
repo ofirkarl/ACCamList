@@ -17,7 +17,7 @@
 <script src="config.js"></script>
 <script src="catalog-9520fb3ccc.js"></script>
 <script>
-window.AC_BUILD = "202612152158";
+window.AC_BUILD = "202612152206";
 /* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -1475,6 +1475,10 @@ body.kb-up .navbar { transform: translateY(110%); }
 .mc-mode button { min-height: var(--h-tab); padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-size: var(--fs-lg); font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s, color .15s; }
 
 .mc-opt.wrap .t-a { white-space: normal; overflow-wrap: anywhere; }
+/* a codec: its name, and its sampling on a second line, small and muted */
+.mc-opt.samp { flex-direction: column; align-items: stretch; gap: 2px; padding-block: 8px; }
+.mc-opt.samp .t-a { white-space: normal; overflow-wrap: break-word; }
+.mc-opt.samp .t-b { max-width: 100%; white-space: normal; font-size: var(--fs-sm); line-height: 16px; }
 /* the camera search, at the top of the camera list */
 .mc-search { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; height: 44px; margin: 0 0 4px; padding: 0 12px; border-radius: var(--r-md); background: var(--sunken); color: var(--muted); }
 .mc-search svg { flex: none; width: 18px; height: 18px; }
@@ -8657,7 +8661,10 @@ function mediaCamHtml(p, id) {
   const panel = k => {
     if (open !== k) return "";
     let body = "";
-    if (k === "codec") body = r.prof.map(x => opt(k, x.n, x === c, esc(x.n))).join("");
+    if (k === "codec") body = r.prof.map(x => {  // the codec's name, and under it its sampling, small and muted
+      const m = x.n.match(/^(.*?)\s*\(([^()]*)\)$/);
+      return m ? opt(k, x.n, x === c, esc(m[1]), esc(m[2])).replace('class="mc-opt', 'class="mc-opt samp') : opt(k, x.n, x === c, esc(x.n));
+    }).join("");
     else if (k === "fps") body = `<div class="mc-chips">${REC_FPS.filter(f => !md || f <= md[3]).map(f => opt(k, f, l.rec.fps === f, fpsLabel(f))).join("")}</div>`;
     else if (k === "mode" && outOnly) body = parts.map(x => opt(k, x.m[0], x === now, esc(x.sensor), px(x))).join("");
     else if (k === "sensor") {  // only the sensor areas, one line each
