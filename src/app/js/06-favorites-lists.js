@@ -554,7 +554,10 @@ function mediaCamHtml(p, id) {
   const panel = k => {
     if (open !== k) return "";
     let body = "";
-    if (k === "codec") body = r.prof.map(x => opt(k, x.n, x === c, esc(x.n))).join("");
+    if (k === "codec") body = r.prof.map(x => {  // the codec's name, and under it its sampling, small and muted
+      const m = x.n.match(/^(.*?)\s*\(([^()]*)\)$/);
+      return m ? opt(k, x.n, x === c, esc(m[1]), esc(m[2])).replace('class="mc-opt', 'class="mc-opt samp') : opt(k, x.n, x === c, esc(x.n));
+    }).join("");
     else if (k === "fps") body = `<div class="mc-chips">${REC_FPS.filter(f => !md || f <= md[3]).map(f => opt(k, f, l.rec.fps === f, fpsLabel(f))).join("")}</div>`;
     else if (k === "mode" && outOnly) body = parts.map(x => opt(k, x.m[0], x === now, esc(x.sensor), px(x))).join("");
     else if (k === "sensor") {  // only the sensor areas, one line each

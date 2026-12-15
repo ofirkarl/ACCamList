@@ -1735,3 +1735,6 @@ ok(A.skuPack(["FIL-N53","FIL-N56","FIL-N510"]) === "FIL-N5\u00a03/6/10" && A.sku
   A.app.settings.catalog.fitussi = JSON.parse(keep); A.applyCatalog(); A.app.productions = A.app.productions.filter(x => x !== p); }
 { A.app.cat = "no-such-category"; A.app.q = ""; const t = A.treeHtml(p, A.houseById("utopia")); A.app.cat = "all";
   ok(/Nothing in this category yet/.test(t) && !/matches ""/.test(t), "an empty category with no search says so, not 'matches \"\"'"); }
+{ const pz = A.newProduction({ name: "Z", houseId: "different" }); A.app.productions.push(pz); const fx = [...A.ITEM].find(([, x]) => x.h.id === "different" && /\bFX5\b/.test(x.it.name))[0];
+  A.setQty(pz, fx, 1); A.setMcOpen({ id: fx, k: "codec" }); const h = A.mediaCamHtml(pz, fx); A.setMcOpen(null); A.app.productions = A.app.productions.filter(x => x !== pz);
+  ok(/class="mc-opt samp[^"]*"[^>]*><span class="t-a">XAVC HS-L 422 4K Mid \/ Low<\/span><span class="t-b">4:2:2 10-bit<\/span>/.test(h) && /<span class="t-a">X-OCN LT<\/span><\/button>/.test(h), "the Codec list: the codec's name, and its sampling on a line of its own under it"); }
