@@ -128,11 +128,21 @@ ok(/Coverage warning/.test(A.viewList(p, A.houseById("utopia"))), "warning shown
   { const fx = "Sony FX5 Cinema Camera", xo = A.REC.fx5.find(x => x.n === "X-OCN LT"), md = xo.m.find(x => x[0] === "FF 5K 3:2 Open Gate"), lt = A.recRate(xo, md, 23.976) * 8 / 1e6;
     ok(A.recProfile(fx) === A.REC.fx5 && A.recProfile("Sony FX5 Full-Frame Cinema Camera") === A.REC.fx5 && Math.round(rate(fx, "XAVC S-I 4K (4:2:2 10-bit)", "FF 5K 17:9 → DCI 4K", 59.94)) === 600
       && rate(fx, "XAVC HS-L 422 4K High (4:2:2 10-bit)", "FFc 4.5K 16:9 → UHD", 119.88) === 280 && Math.abs(lt - 721) < 2 && Math.abs(A.recRate(xo, md, 59.94) * 8 / 1e6 - 1801) < 5, "the FX5's formats, by Sony (S-I 4K 59.94p 600 Mbps, HS-L 422 120p 280, X-OCN LT 5K 3:2 721 Mbps at 23.98p, 1,801 at 59.94p)"); }
-  { const pend = new Set(JSON.parse(fs.readFileSync(require("path").join(__dirname, "../catalog/rec_pending.json"), "utf8")).pending), cams = new Set();
+  { const rp = JSON.parse(fs.readFileSync(require("path").join(__dirname, "../catalog/rec_pending.json"), "utf8")), pend = new Set([...rp.pending, ...Object.keys(rp.noRecording)]), cams = new Set();
     for (const [, e] of A.ITEM) if (e.it.camera && !e.it.camera.film) cams.add(e.it.name);
     const fresh = [...cams].filter(n => !A.recProfile(n) && !pend.has(n)), stale = [...pend].filter(n => !cams.has(n) || A.recProfile(n));
     ok(!fresh.length, "every camera in the catalogs has its recording formats for the Media calculator, or is in rec_pending.json" + (fresh.length ? ": new: " + fresh.join(", ") : ""));
     ok(!stale.length, "rec_pending.json lists only cameras still in a catalog with no formats" + (stale.length ? ": take out: " + stale.join(", ") : "")); }
+  { const near = (name, codec, mode, fps, want) => Math.abs(rate(name, codec, mode, fps) - want) <= Math.max(1, want * 0.002);
+    ok(near("Sony a7 V Mirrorless Camera", "XAVC S-I 4K (4:2:2 10-bit)", "UHD", 59.94, 600) && near("Sony PXW-X400", "XAVC-I HD", "HD", 59.94, 233) && near("Fujifilm X-H2S Digital Cinema Camera", "H.265 All-Intra 720 Mbps (4:2:2 10-bit)", "4K DCI 17:9 high speed", 119.88, 720)
+      && near("Fuji X-T30 II Digital Cinema Camera", "H.264 Long GOP 200 Mbps", "HD 16:9 high speed", 240, 200), "Sony and Fujifilm bodies at the makers' rates (a7 V S-I 4K 60p 600, PXW-X400 XAVC-I HD 60p 233, X-H2S H.265 720, X-T30 II 200)");
+    ok(near("Panasonic Lumix S1II", "H.264 ALL-Intra 4K (4:2:2 10-bit)", "Full frame → C4K", 59.94, 800) && near("Panasonic Lumix GH6", "H.265 5.8K / 5.7K / 4.4K LongGOP (4:2:0 10-bit)", "Four Thirds 17:9 → 5.7K", 50, 300)
+      && near("Panasonic AG-CX350 4K Camcorder", "HEVC LongGOP 4K (4:2:0 10-bit)", "UHD", 50, 200) && near("Panasonic TM900", "AVCHD HX 9 Mbps", "HD", 29.97, 9), "Panasonic at Panasonic's rates (S1II ALL-I C4K 60p 800, GH6 5.7K 50p 300, CX350 HEVC 50p 200, TM900 HX 9)");
+    ok(near("Canon C50 Cinema Camera", "Cinema RAW Light HQ", "FF 7K", 25, 2420) && near("Canon EOS C300 Mark III Cinema Camera", "XF-AVC Intra 4K (4:2:2 10-bit)", "Super 35 → 4K DCI", 59.94, 810)
+      && near("Canon EOS R6 Mark II Digital Camera", "IPB (Standard) HD (4:2:0 8-bit)", "Full frame → HD", 180, 180) && A.recProfile("Canon EOS R8 Mirrorless Camera") === A.REC.r6ii
+      && A.recProfile("Canon EOS C300 Mark III Cinema Camera") !== A.REC.c300 && A.recProfile("Canon EOS R5 Mark II Mirrorless Camera") === A.REC.r5ii, "Canon at Canon's rates (C50 RAW HQ 7K 25p 2420, C300 III Intra 4K 60p 810, R6 II HD 180p 180; the R8 as the R6 II)");
+    const vr = A.REC.vraptor.find(x => x.n === "REDCODE MQ"), vm = vr.m.find(x => x[0] === "8K 17:9");
+    ok(Math.abs(A.recRate(vr, vm, 24) / 1e6 - 312) < 3, "RED V-Raptor 8K VV at RED's own write speed (REDCODE MQ 8K 24p ≈ 298 MB/s + 5%)"); }
   ok(A.recProfile("Fujifilm Gfx Eterna 55 Cinema Camera G-Mount").some(x => /^H\.265 All-Intra 720 Mbps/.test(x.n)), "the Eterna's H.265 bit rates");
   ok(rate("Panasonic Lumix DC-GH5S Mirrorless Micro Four Thirds Digital Camera", "LongGOP 4K (4:2:0 8-bit)", "Four Thirds → UHD", 60) === 150 && rate("Panasonic AU-EVA1", "ALL-I 2K / HD (4:2:2 10-bit)", "Super 35 5.7K → HD", 25) === 100, "Panasonic bit rates by frame rate (GH5S 4K 8-bit 60p 150, EVA1 HD ALL-I 25p 100)");
   ok(A.recKey("Sony NEX-FS700") === "fs700" && A.recKey("Sony PXW-FS7 II") === "fs7" && A.recKey("Sony FR7 Cinema Line PTZ Camera") === "fx6" && A.recKey("Sony PMW-F5 4K") === "f5" && A.recKey("Sony PMW-F55") === "f55", "the FS700 records AVCHD (not the FS7's XAVC); the FR7 as the FX6; F5 and F55 apart");
@@ -1107,7 +1117,7 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
   ok(/Super 16/.test(v.sensor) && /12\.3 × 6\.9/.test(v.sensorMm), "C70 HD 120p: the Super 16 crop");
   // every camera whose formats name only the file has something concrete to show
   const miss = []; for (const [id, e] of A.ITEM) { const prof = A.recProfile(e.it.name); if (!prof) continue; for (const cd of prof) for (const m of cd.m) { const key = m[0].split(" → ")[0]; if (!cd.m.every(x => /^(UHD|4K DCI|HD|C4K|2K)$/.test(x[0]))) continue; const sc = A.camScanOf(e, cd, key, Math.min(25, m[3] || 25)); if (!sc || !sc.length) miss.push(e.it.name + " · " + cd.n + " · " + key); } }
-  ok(!miss.length, "every file-only format has its sensor coverage" + (miss.length ? ": missing " + [...new Set(miss)].slice(0, 6).join("; ") : ""));
+  ok(!miss.length, "every file-only format has its sensor coverage" + (miss.length ? ": missing " + [...new Set(miss)].slice(0, 60).join("; ") : ""));
   Object.assign(c, keep); A.app.settings.camList = keepList; }
 const ITEM_NAME = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
 // --- Media whose size the catalog doesn't give (Fitussi's "CFast Card"): its size is chosen, then the recording time shows
