@@ -77,6 +77,10 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
   - Grip only for the items he picked.
 - A camera on the list suggests its cards. When the house lists no card for that camera, the app adds a generic card with a size (`CARD_SIZE` in `src/app/js/01-core.js`) and a "Not listed in …" note.
 - Firebase rules changes need his explicit OK first.
+- Every camera that comes into a catalog gets its recording formats for the Media calculator, every time (Ofir, 15.12):
+  - codecs, modes, frame rates and bit rates in `REC` / `REC_OF` in `src/app/js/03-model.js`, from the maker's own figures (spec page, help guide, record-time table), with a test;
+  - if that can't be done now, the camera goes into `src/catalog/rec_pending.json` and he is told;
+  - the test fails on a camera in neither, so a catalog update can't publish without this check.
 
 ## Privacy
 
@@ -98,6 +102,7 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
   - The 30.11 form (700/377521) is older than the script's start date and may not have come in: not checked.
   - Forms from mail for every user (each forwarding to an app-owned Gmail box): cancelled by Ofir (2.12). Don't build it.
 - The move to accamlist.ofiwan.com (13.12): someone who used the app without signing in with Google lost sight of their lists (a new address is a new anonymous account). The lists are still in Firestore under `users/<old anonymous uid>/docs`. If someone asks, help them get them back (Ofir, 13.12): find the old uid by the list names or the last-active time, then copy those docs into `users/<their new uid>/docs`, after they sign in with Google on the new address.
+- Media calculator (15.12): 102 cameras already in the catalogs have no recording formats (`src/catalog/rec_pending.json`). Among them cinema and photo bodies worth doing (Canon C50, C300 Mark III, R5 / R5 II, RED V-Raptor 8K VV, Panasonic S1II, S5 / S5 IIX, GH6, Fujifilm X-H2S, GFX100S, Sony a7 V / a7R V), and many that may not need it (GoPro, Insta360, camcorders, PTZ, broadcast).
 - Older items:
   - First-time landing / info page (favorites per house; SKUs are Utopia only).
 - A redesign was paused on 17.11; it's still at stage 1, round 2. He wants a quiet, professional look, not gimmicky.

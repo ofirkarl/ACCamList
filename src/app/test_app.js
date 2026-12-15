@@ -128,6 +128,11 @@ ok(/Coverage warning/.test(A.viewList(p, A.houseById("utopia"))), "warning shown
   { const fx = "Sony FX5 Cinema Camera", xo = A.REC.fx5.find(x => x.n === "X-OCN LT"), md = xo.m.find(x => x[0] === "FF 5K 3:2"), min = A.cardBytes("CFexpress Type A 960GB") / A.recRate(xo, md, 23.976) / 60;
     ok(A.recProfile(fx) === A.REC.fx5 && A.recProfile("Sony FX5 Full-Frame Cinema Camera") === A.REC.fx5 && Math.round(rate(fx, "XAVC S-I 4K (4:2:2 10-bit)", "FF 5K 17:9 → DCI 4K", 59.94)) === 600
       && rate(fx, "XAVC HS-L 422 4K High (4:2:2 10-bit)", "FFc 4.5K 16:9 → UHD", 119.88) === 280 && Math.abs(min - 174) < 1, "the FX5's formats, by Sony's help guide (S-I 4K 59.94p 600 Mbps, HS-L 422 120p 280, X-OCN LT 5K 3:2 on 960 GB ≈ 174 min)"); }
+  { const pend = new Set(JSON.parse(fs.readFileSync(require("path").join(__dirname, "../catalog/rec_pending.json"), "utf8")).pending), cams = new Set();
+    for (const [, e] of A.ITEM) if (e.it.camera && !e.it.camera.film) cams.add(e.it.name);
+    const fresh = [...cams].filter(n => !A.recProfile(n) && !pend.has(n)), stale = [...pend].filter(n => !cams.has(n) || A.recProfile(n));
+    ok(!fresh.length, "every camera in the catalogs has its recording formats for the Media calculator, or is in rec_pending.json" + (fresh.length ? ": new: " + fresh.join(", ") : ""));
+    ok(!stale.length, "rec_pending.json lists only cameras still in a catalog with no formats" + (stale.length ? ": take out: " + stale.join(", ") : "")); }
   ok(A.recProfile("Fujifilm Gfx Eterna 55 Cinema Camera G-Mount").some(x => /^H\.265 All-Intra 720 Mbps/.test(x.n)), "the Eterna's H.265 bit rates");
   ok(rate("Panasonic Lumix DC-GH5S Mirrorless Micro Four Thirds Digital Camera", "LongGOP 4K (4:2:0 8-bit)", "Four Thirds → UHD", 60) === 150 && rate("Panasonic AU-EVA1", "ALL-I 2K / HD (4:2:2 10-bit)", "Super 35 5.7K → HD", 25) === 100, "Panasonic bit rates by frame rate (GH5S 4K 8-bit 60p 150, EVA1 HD ALL-I 25p 100)");
   ok(A.recKey("Sony NEX-FS700") === "fs700" && A.recKey("Sony PXW-FS7 II") === "fs7" && A.recKey("Sony FR7 Cinema Line PTZ Camera") === "fx6" && A.recKey("Sony PMW-F5 4K") === "f5" && A.recKey("Sony PMW-F55") === "f55", "the FS700 records AVCHD (not the FS7's XAVC); the FR7 as the FX6; F5 and F55 apart");
