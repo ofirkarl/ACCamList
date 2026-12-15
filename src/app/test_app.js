@@ -125,9 +125,9 @@ ok(/Coverage warning/.test(A.viewList(p, A.houseById("utopia"))), "warning shown
 // --- recording data for more cameras: the Fujifilms, Panasonics, older Sonys; the FS700 isn't an FS7
 { const rate = (name, codec, mode, fps) => { const pf = A.recProfile(name), cd = pf.find(x => x.n === codec), md = cd.m.find(x => x[0] === mode); return A.recRate(cd, md, fps) * 8 / 1e6; };
   ok(Math.abs(rate("Fujifilm Gfx Eterna 55 Cinema Camera G-Mount", "ProRes 422 HQ", "8K 17:9", 24) - 3004) < 10 && Math.abs(rate("Fujifilm Gfx 100II Medium Format G-Mount", "ProRes 422 HQ", "8K 16:9", 29.97) - 3520) < 10, "Fujifilm ProRes at Fujifilm's own rates (8K DCI 24p HQ ≈ 3004 Mbps, 8K 16:9 29.97p ≈ 3520)");
-  { const fx = "Sony FX5 Cinema Camera", xo = A.REC.fx5.find(x => x.n === "X-OCN LT"), md = xo.m.find(x => x[0] === "FF 5K 3:2"), min = A.cardBytes("CFexpress Type A 960GB") / A.recRate(xo, md, 23.976) / 60;
+  { const fx = "Sony FX5 Cinema Camera", xo = A.REC.fx5.find(x => x.n === "X-OCN LT"), md = xo.m.find(x => x[0] === "FF 5K 3:2"), lt = A.recRate(xo, md, 23.976) * 8 / 1e6;
     ok(A.recProfile(fx) === A.REC.fx5 && A.recProfile("Sony FX5 Full-Frame Cinema Camera") === A.REC.fx5 && Math.round(rate(fx, "XAVC S-I 4K (4:2:2 10-bit)", "FF 5K 17:9 → DCI 4K", 59.94)) === 600
-      && rate(fx, "XAVC HS-L 422 4K High (4:2:2 10-bit)", "FFc 4.5K 16:9 → UHD", 119.88) === 280 && Math.abs(min - 174) < 1, "the FX5's formats, by Sony's help guide (S-I 4K 59.94p 600 Mbps, HS-L 422 120p 280, X-OCN LT 5K 3:2 on 960 GB ≈ 174 min)"); }
+      && rate(fx, "XAVC HS-L 422 4K High (4:2:2 10-bit)", "FFc 4.5K 16:9 → UHD", 119.88) === 280 && Math.abs(lt - 721) < 2 && Math.abs(A.recRate(xo, md, 59.94) * 8 / 1e6 - 1801) < 5, "the FX5's formats, by Sony (S-I 4K 59.94p 600 Mbps, HS-L 422 120p 280, X-OCN LT 5K 3:2 721 Mbps at 23.98p, 1,801 at 59.94p)"); }
   { const pend = new Set(JSON.parse(fs.readFileSync(require("path").join(__dirname, "../catalog/rec_pending.json"), "utf8")).pending), cams = new Set();
     for (const [, e] of A.ITEM) if (e.it.camera && !e.it.camera.film) cams.add(e.it.name);
     const fresh = [...cams].filter(n => !A.recProfile(n) && !pend.has(n)), stale = [...pend].filter(n => !cams.has(n) || A.recProfile(n));
