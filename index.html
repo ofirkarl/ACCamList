@@ -17,7 +17,7 @@
 <script src="config.js"></script>
 <script src="catalog-9520fb3ccc.js"></script>
 <script>
-window.AC_BUILD = "202612152208";
+window.AC_BUILD = "202612152231";
 /* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -4992,8 +4992,309 @@ const F3 = [{ n: "XDCAM EX HQ 35 Mbps", t: "Mfix", m: withV(at(S35, [["HD", 1920
 const FS700 = [{ n: "AVCHD PS 28 Mbps", t: "Mfix", m: withV(at(S35, [["HD", 1920, 1080, 60]]), fixM(28)) }, { n: "AVCHD FX 24 Mbps", t: "Mfix", m: withV(at(S35, [["HD", 1920, 1080, 30]]), fixM(24)) }, { n: "AVCHD FH 17 Mbps", t: "Mfix", m: withV(at(S35, [["HD", 1920, 1080, 30]]), fixM(17)) }];
 /* Blackmagic Micro Cinema Camera: HD to SD; ProRes, and CinemaDNG RAW 3:1 (12-bit over 3: calculated) */
 const MICRO = [{ n: "CinemaDNG RAW 3:1", t: "bpp", v: 4, m: at("Super 16", [["HD", 1920, 1080, 30]]) }, ...pr(["ProRes 422 HQ", "ProRes 422", "ProRes 422 LT", "ProRes 422 Proxy"], at("Super 16", [["HD", 1920, 1080, 60]]))];
+/* Sony a7 V and a7R V, by their Help Guides' Record Setting tables (helpguide.sony.net/ilc/2540, /ilc/2230). UHD and HD only (no DCI).
+   Bands: 24 = 23.98p (NTSC only), 30 = 29.97/25p, 60 = 59.94/50p, 120 = 119.88/100p (the a7 V's 4K 120p; the a7R V's 4K stops at 60p) */
+const A7_HS = f => [{ n: "XAVC HS 422 4K High (4:2:2 10-bit)", t: "Mfix", m: [m(UHD, f, [[24, 100], [60, 200], [120, 280]])] },
+  { n: "XAVC HS 422 4K Low (4:2:2 10-bit)", t: "Mfix", m: [m(UHD, f, [[24, 50], [60, 100], [120, 280]])] },
+  { n: "XAVC HS 420 4K High (4:2:0 10-bit)", t: "Mfix", m: [m(UHD, f, [[24, 100], [60, 150], [120, 200]])] },
+  { n: "XAVC HS 420 4K Mid (4:2:0 10-bit)", t: "Mfix", m: [m(UHD, f, [[24, 50], [60, 75], [120, 200]])] },
+  { n: "XAVC HS 420 4K Low (4:2:0 10-bit)", t: "Mfix", m: [m(UHD, f, [[24, 30], [60, 45], [120, 200]])] }];
+const A7_S = f => [{ n: "XAVC S-I 4K (4:2:2 10-bit)", t: "M24", m: [m(UHD, 60, 240)] }, { n: "XAVC S-I HD (4:2:2 10-bit)", t: "M24", m: [m(HD, 60, 89)] },
+  { n: "XAVC S 422 4K (4:2:2 10-bit)", t: "Mfix", m: [m(UHD, f, [[24, 100], [30, 140], [60, 200], [120, 280]])] },
+  { n: "XAVC S 420 4K High (4:2:0 8-bit)", t: "Mfix", m: [m(UHD, f, [[30, 100], [60, 150], [120, 200]])] },
+  { n: "XAVC S 420 4K Low (4:2:0 8-bit)", t: "Mfix", m: [m(UHD, f, [[30, 60], [60, 150], [120, 200]])] },
+  { n: "XAVC S 422 HD (4:2:2 10-bit)", t: "Mfix", m: [m(HD, 60, [[999, 50]])] },
+  { n: "XAVC S 420 HD High (4:2:0 8-bit)", t: "Mfix", m: [m(HD, 120, [[60, 50], [120, 100]])] },
+  { n: "XAVC S 420 HD Low (4:2:0 8-bit)", t: "Mfix", m: [m(HD, 120, [[30, 16], [60, 25], [120, 60]])] }];
+/* Sony camcorders (Sony Japan's spec sheets and catalogs, the PXW-Z90's operating guide). Each quality is one bit rate (Mbps) at every
+   frame rate; 1080 interlaced (59.94i / 50i) counts as 30 / 25 frames */
+const HD720 = ["720p", 1280, 720], HD1440 = ["HD 1440", 1440, 1080], SD480 = ["SD 480i", 720, 480], SD486 = ["SD 486i", 720, 486], SD576 = ["SD 576i", 720, 576];
+const mf = (n, mbps, modes) => ({ n, t: "Mfix", m: modes.map(x => [...x, [[999, mbps]]]) });
+const XAVCL_HD = f => [mf("XAVC-L HD 50", 50, [m(HD, f), m(HD720, 60)]), mf("XAVC-L HD 35", 35, [m(HD, f)]), mf("XAVC-L HD 25", 25, [m(HD, 30)])];
+const HD422_50 = (hd720 = true) => mf("MPEG HD422 50 Mbps", 50, [m(HD, 30), ...(hd720 ? [m(HD720, 60)] : [])]);
+const HD420_35 = mf("MPEG HD420 HQ 35 Mbps", 35, [m(HD, 30), m(HD1440, 30), m(HD720, 60)]);
+const IMX = r => r.map(x => mf(`MPEG IMX ${x} Mbps`, x, [m(SD486, 30), m(SD576, 25)]));
+const DVCAM = mf("DVCAM 25 Mbps", 25, [m(SD480, 30), m(SD576, 25)]);
+const XAVCL_4K = r => r.map(x => mf(`XAVC-L 4K ${x} Mbps`, x, [m(UHD, 30)]));
+/* Fujifilm X series and GFX100S (fujifilm-x.com spec pages): H.265 / H.264 at each bit rate the camera offers, at the sizes it records it;
+   the high-speed modes (X-H2S 4K 120p, FHD 240p) take only the higher rates. H.265 is 4:2:2 or 4:2:0 10-bit at the same rates */
+const FX_4K = f => [["4K DCI 17:9", 4096, 2160, f], ["4K UHD 16:9", 3840, 2160, f]], FX_HD = [["2K 17:9", 2048, 1080, 60], ["HD 16:9", 1920, 1080, 60]];
+const FX_4KHS = [["4K DCI 17:9 high speed", 4096, 2160, 120], ["4K UHD 16:9 high speed", 3840, 2160, 120]], FX_HDHS = [["2K 17:9 high speed", 2048, 1080, 240], ["HD 16:9 high speed", 1920, 1080, 240]];
+const FX_62_32 = [["6.2K 3:2", 6240, 4160, 30]], FX_62_169 = [["6.2K 16:9", 6240, 3510, 30]], FX_HQ = [["4K DCI HQ 17:9", 4096, 2160, 30], ["4K UHD HQ 16:9", 3840, 2160, 30]];
+/* rows [name, Mbps, modes] */
+const fujiX = rows => rows.map(([n, v, modes]) => mf(n, v, modes));
+const fujiXT = (six, hq) => { const a = [...six, ...hq, ...FX_4K(60), ...FX_HD], b = [...hq, ...FX_4K(60), ...FX_HD];
+  return fujiX([["H.265 All-Intra 360 Mbps (4:2:2 10-bit)", 360, [...a, ...FX_HDHS]], ["H.265 Long GOP 360 Mbps (4:2:2 10-bit)", 360, [...a, ...FX_HDHS]], ["H.265 Long GOP 200 Mbps (4:2:2 10-bit)", 200, [...a, ...FX_HDHS]],
+    ["H.265 Long GOP 100 Mbps (4:2:2 10-bit)", 100, a], ["H.265 Long GOP 50 Mbps (4:2:2 10-bit)", 50, a],
+    ["H.264 All-Intra 360 Mbps (4:2:0 8-bit)", 360, [...b, ...FX_HDHS]], ["H.264 Long GOP 360 Mbps (4:2:0 8-bit)", 360, [...b, ...FX_HDHS]], ["H.264 Long GOP 200 Mbps (4:2:0 8-bit)", 200, [...b, ...FX_HDHS]],
+    ["H.264 Long GOP 100 Mbps (4:2:0 8-bit)", 100, b], ["H.264 Long GOP 50 Mbps (4:2:0 8-bit)", 50, b]]); };
+const XH2S_A = [...FX_62_32, ...FX_4K(60), ...FX_HD], XH2S_AHS = [...XH2S_A, ...FX_4KHS, ...FX_HDHS], XH2S_B = [...FX_4K(60), ...FX_HD];
+const XH2S = [...FUJI_PR(["ProRes 422 HQ", "ProRes 422", "ProRes 422 LT"]).map(x => ({ ...x, m: XH2S_A })),
+  ...fujiX([["H.265 All-Intra 720 Mbps (4:2:2 10-bit)", 720, XH2S_AHS], ["H.265 All-Intra 360 Mbps (4:2:2 10-bit)", 360, XH2S_AHS],
+    ["H.265 Long GOP 720 Mbps (4:2:2 10-bit)", 720, XH2S_AHS], ["H.265 Long GOP 360 Mbps (4:2:2 10-bit)", 360, XH2S_AHS], ["H.265 Long GOP 200 Mbps (4:2:2 10-bit)", 200, XH2S_AHS],
+    ["H.265 Long GOP 100 Mbps (4:2:2 10-bit)", 100, XH2S_A], ["H.265 Long GOP 50 Mbps (4:2:2 10-bit)", 50, XH2S_A],
+    ["H.264 All-Intra 360 Mbps (4:2:0 8-bit)", 360, [...XH2S_B, ...FX_HDHS]], ["H.264 Long GOP 360 Mbps (4:2:0 8-bit)", 360, [...XH2S_B, ...FX_HDHS]], ["H.264 Long GOP 200 Mbps (4:2:0 8-bit)", 200, [...XH2S_B, ...FX_HDHS]],
+    ["H.264 Long GOP 100 Mbps (4:2:0 8-bit)", 100, XH2S_B], ["H.264 Long GOP 50 Mbps (4:2:0 8-bit)", 50, XH2S_B]])];
+const GFX100S = fujiX([["All-Intra 400 Mbps", 400, FX_4K(30)], ["All-Intra 200 Mbps", 200, FX_HD], ["Long GOP 400 Mbps", 400, FX_4K(30)],
+  ["Long GOP 200 Mbps", 200, [...FX_4K(30), ...FX_HD]], ["Long GOP 100 Mbps", 100, [...FX_4K(30), ...FX_HD]], ["Long GOP 50 Mbps", 50, FX_HD]]);
+const XT30II = fujiX([["H.264 Long GOP 200 Mbps", 200, [...FX_4K(30), ...FX_HD, ["HD 16:9 high speed", 1920, 1080, 240]]], ["H.264 Long GOP 100 Mbps", 100, [...FX_4K(30), ...FX_HD]], ["H.264 Long GOP 50 Mbps", 50, FX_HD]]);
+/* Panasonic LUMIX, newer (Panasonic's spec sheets on help.na.panasonic.com and the S5 / G9 operating instructions): every [Rec Quality]
+   with its bit rate, by frame rate (Mfix bands). ProRes and ProRes RAW at Panasonic's own figures (Mbps at 23.98p, growing with the frame rate).
+   Where a camera writes a format only to an external USB-SSD (S5IIX, G9II), the comment says so. Proxies and Slow & Quick left out */
+const lxQ = (n, modes, v) => ({ n, t: "Mfix", m: withV(modes, v) });
+const lxP = (n, rows) => ({ n, t: "M24", m: rows.map(([sn, out, w, h, f, v]) => [...LX(sn, out, w, h, f), v]) });
+const LXB = { hevc4k: [[30, 150], [60, 200], [120, 300]], alli4k: [[30, 400], [60, 800]], lg4224k: [[30, 150], [60, 200]], lg4204k: [[30, 100], [60, 150]],
+  allihd: [[60, 200], [120, 400], [240, 800]], lghd: [[60, 100], [120, 150], [240, 200]], hd8: [[30, 25], [60, 50]],
+  mp4h265: [[30, 72], [60, 100]], mp4hd: [[24, 24], [30, 20], [60, 28]] };
+// S1II: Full frame, APS-C (3.3K) and Pixel/Pixel (ProRes RAW) image areas
+const S1M2_4K = f => [...at("Full frame", [["C4K", 4096, 2160, f], ["Cs4K 2.4:1", 4096, 1728, f], ["UHD", 3840, 2160, f]]), LX("APS-C", "3.3K 4:3", 3328, 2496, f)];
+const S1M2_HD = f => at("Full frame", [["HD", 1920, 1080, f]]);
+const S1M2 = [lxQ("H.265 6K / 5.9K / 5.8K / 5.1K / 4.8K LongGOP (4:2:0 10-bit)", [LX("Full frame 3:2", "6K", 5952, 3968, 30), LX("Full frame 2.4:1", "6K", 5952, 2512, 60), LX("Full frame 16:9", "5.9K", 5888, 3312, 60),
+    LX("Full frame 17:9", "5.8K", 5760, 3040, 60), LX("Full frame 3:2", "5.1K", 5088, 3392, 60), LX("Full frame 4:3", "4.8K", 4800, 3600, 60)], [[30, 200], [60, 300]]),
+  lxQ("H.265 4K LongGOP (4:2:0 10-bit)", S1M2_4K(120), LXB.hevc4k),
+  lxQ("H.264 ALL-Intra 4K (4:2:2 10-bit)", S1M2_4K(60), LXB.alli4k),
+  lxQ("H.264 ALL-Intra 4K 600 Mbps, 48p to 60p (4:2:2 10-bit)", S1M2_4K(60), fixM(600)),
+  lxQ("H.264 LongGOP 4K (4:2:2 10-bit)", S1M2_4K(60), LXB.lg4224k),
+  lxQ("H.264 LongGOP 4K (4:2:0 8-bit)", S1M2_4K(60).slice(0, 3), LXB.lg4204k),
+  lxQ("H.264 ALL-Intra HD (4:2:2 10-bit)", S1M2_HD(240), LXB.allihd),
+  lxQ("H.264 LongGOP HD (4:2:2 10-bit)", S1M2_HD(240), LXB.lghd),
+  lxQ("H.265 LongGOP HD (4:2:0 10-bit)", S1M2_HD(240), LXB.lghd),
+  lxQ("H.264 LongGOP HD (4:2:0 8-bit)", S1M2_HD(60), LXB.hd8),
+  lxQ("MP4 H.265 4K (4:2:0 10-bit)", at("Full frame", [["UHD", 3840, 2160, 60]]), LXB.mp4h265),
+  lxQ("MP4 H.264 4K 100 Mbps (4:2:0 8-bit)", at("Full frame", [["UHD", 3840, 2160, 30]]), fixM(100)),
+  lxQ("MP4 H.264 HD (4:2:0 8-bit)", S1M2_HD(60), LXB.mp4hd),
+  lxP("ProRes 422 HQ", [["Full frame", "5.8K", 5760, 3040, 30, 1500], ["Full frame", "4.8K", 4800, 3600, 30, 1500], ["Full frame", "C4K", 4096, 2160, 60, 778], ["Full frame", "Cs4K 2.4:1", 4096, 1728, 60, 622],
+    ["Full frame", "UHD", 3840, 2160, 60, 729], ["APS-C", "3.3K 4:3", 3328, 2496, 60, 730], ["Full frame", "HD", 1920, 1080, 120, 181]]),
+  lxP("ProRes 422", [["Full frame", "5.8K", 5760, 3040, 30, 1000], ["Full frame", "4.8K", 4800, 3600, 30, 1000], ["Full frame", "C4K", 4096, 2160, 60, 519], ["Full frame", "Cs4K 2.4:1", 4096, 1728, 60, 415],
+    ["Full frame", "UHD", 3840, 2160, 60, 486], ["APS-C", "3.3K 4:3", 3328, 2496, 60, 487], ["Full frame", "HD", 1920, 1080, 120, 121]]),
+  lxP("ProRes RAW HQ", [["Pixel/Pixel", "5.8K", 5760, 3040, 30, 3400], ["Pixel/Pixel", "C4K", 4096, 2160, 60, 1700]]),
+  lxP("ProRes RAW", [["Pixel/Pixel", "5.8K", 5760, 3040, 30, 2200], ["Pixel/Pixel", "C4K", 4096, 2160, 60, 1100]])];
+// S5IIX: full frame 4K to 30p, APS-C 4K to 60p. External USB-SSD only: ALL-Intra 800 Mbps, and ProRes at 5.8K / C4K / 3.3K (ProRes HD goes to the card)
+const S5X_4K = [...at("Full frame", [["C4K", 4096, 2160, 30], ["UHD", 3840, 2160, 30]]), ...at("APS-C", [["C4K", 4096, 2160, 60], ["UHD", 3840, 2160, 60], ["3.3K 4:3", 3328, 2496, 50]])];
+const S5X_HD = [...at("Full frame", [["HD", 1920, 1080, 120]]), ...at("APS-C", [["HD", 1920, 1080, 120]])];
+const S5M2X = [lxQ("H.265 6K / 5.9K LongGOP 200 Mbps (4:2:0 10-bit)", [LX("Full frame 3:2", "6K", 5952, 3968, 30), LX("Full frame 17:9", "6K", 5952, 3136, 30), LX("Full frame 16:9", "5.9K", 5888, 3312, 30)], fixM(200)),
+  lxQ("H.265 4K LongGOP (4:2:0 10-bit)", S5X_4K, LXB.lg4224k),
+  lxQ("H.264 ALL-Intra 4K (4:2:2 10-bit)", S5X_4K, LXB.alli4k),
+  lxQ("H.264 ALL-Intra 4K 600 Mbps, 48p to 60p (4:2:2 10-bit)", S5X_4K.slice(2), fixM(600)),
+  lxQ("H.264 LongGOP 4K (4:2:2 10-bit)", S5X_4K, LXB.lg4224k),
+  lxQ("H.264 ALL-Intra HD (4:2:2 10-bit)", S5X_HD, LXB.allihd),
+  lxQ("H.264 LongGOP HD (4:2:2 10-bit)", S5X_HD, LXB.lghd),
+  lxQ("H.265 LongGOP HD (4:2:0 10-bit)", S5X_HD, LXB.lghd),
+  lxQ("MP4 H.265 4K (4:2:0 10-bit)", [LX("Full frame", "UHD", 3840, 2160, 30), LX("APS-C", "UHD", 3840, 2160, 60)], LXB.mp4h265),
+  lxQ("MP4 H.264 4K 100 Mbps (4:2:0 8-bit)", at("Full frame", [["UHD", 3840, 2160, 30]]), fixM(100)),
+  lxQ("MP4 H.264 HD (4:2:0 8-bit)", at("Full frame", [["HD", 1920, 1080, 60]]), LXB.mp4hd),
+  lxP("ProRes 422 HQ", [["Full frame", "5.8K", 5776, 3056, 30, 1600], ["Full frame", "C4K", 4096, 2160, 30, 778], ["APS-C", "C4K", 4096, 2160, 60, 778], ["APS-C", "3.3K 4:3", 3328, 2496, 50, 730], ["Full frame", "HD", 1920, 1080, 60, 181]]),
+  lxP("ProRes 422", [["Full frame", "5.8K", 5776, 3056, 30, 1000], ["Full frame", "C4K", 4096, 2160, 30, 519], ["APS-C", "C4K", 4096, 2160, 60, 519], ["APS-C", "3.3K 4:3", 3328, 2496, 50, 487], ["Full frame", "HD", 1920, 1080, 60, 121]])];
+// S5 (operating instructions, firmware 2.3): 4K 60p / 50p only in APS-C; anamorphic 4K-A to 30p (59.94 Hz) / 50p (50 Hz)
+const S5 = [lxQ("H.265 LongGOP 4K 200 Mbps (4:2:0 10-bit)", [LX("APS-C", "UHD", 3840, 2160, 60), LX("Anamorphic 4:3", "4K-A", 3328, 2496, 50)], fixM(200)),
+  lxQ("H.264 LongGOP 4K 150 Mbps (4:2:2 10-bit)", [LX("Full frame", "UHD", 3840, 2160, 30), LX("Anamorphic 4:3", "4K-A", 3328, 2496, 30)], fixM(150)),
+  lxQ("H.264 LongGOP 4K (4:2:0 8-bit)", [LX("Full frame", "UHD", 3840, 2160, 30), LX("APS-C", "UHD", 3840, 2160, 60), LX("Anamorphic 4:3", "4K-A", 3328, 2496, 50)], LXB.lg4204k),
+  lxQ("H.264 LongGOP HD 100 Mbps (4:2:2 10-bit)", at("Full frame", [["HD", 1920, 1080, 60]]), fixM(100)),
+  lxQ("H.264 LongGOP HD 100 Mbps (4:2:0 8-bit)", at("Full frame", [["HD", 1920, 1080, 60]]), fixM(100)),
+  lxQ("MP4 H.265 4K (4:2:0 10-bit)", [LX("Full frame", "UHD", 3840, 2160, 30), LX("APS-C", "UHD", 3840, 2160, 60)], LXB.mp4h265),
+  lxQ("MP4 H.264 4K 100 Mbps (4:2:0 8-bit)", at("Full frame", [["UHD", 3840, 2160, 30]]), fixM(100)),
+  lxQ("MP4 H.264 HD (4:2:0 8-bit)", at("Full frame", [["HD", 1920, 1080, 60]]), LXB.mp4hd)];
+// GH6 (spec sheet as published: ProRes in 5.7K only) and G9II (ProRes also C4K and HD; ALL-Intra 800 Mbps and ProRes 5.7K / C4K: external USB-SSD only)
+const GH6_4K = f => at("Four Thirds", [["C4K", 4096, 2160, f], ["UHD", 3840, 2160, f]]), GH6_HD = f => at("Four Thirds", [["HD", 1920, 1080, f]]);
+const GH6V = [{ n: "H.265 5.8K / 5.7K / 4.4K LongGOP (4:2:0 10-bit)", t: "Mfix", m: [[...LX("Four Thirds 4:3", "5.8K", 5760, 4320, 30), fixM(200)], [...LX("Four Thirds 17:9", "5.7K", 5728, 3024, 60), [[30, 200], [60, 300]]], [...LX("Four Thirds 4:3", "4.4K", 4352, 3264, 60), fixM(300)]] },
+  lxQ("H.265 4K LongGOP (4:2:0 10-bit)", GH6_4K(120), LXB.hevc4k),
+  lxQ("H.264 ALL-Intra 4K (4:2:2 10-bit)", GH6_4K(60), LXB.alli4k),
+  lxQ("H.264 ALL-Intra 4K 600 Mbps, 48p to 60p (4:2:2 10-bit)", GH6_4K(60), fixM(600)),
+  lxQ("H.264 LongGOP 4K (4:2:2 10-bit)", GH6_4K(60), LXB.lg4224k),
+  lxQ("H.264 ALL-Intra HD (4:2:2 10-bit)", GH6_HD(240), LXB.allihd),
+  lxQ("H.264 LongGOP HD (4:2:2 10-bit)", GH6_HD(240), LXB.lghd),
+  lxQ("H.265 LongGOP HD (4:2:0 10-bit)", GH6_HD(240), LXB.lghd),
+  lxQ("MP4 H.265 4K (4:2:0 10-bit)", at("Four Thirds", [["UHD", 3840, 2160, 60]]), LXB.mp4h265),
+  lxQ("MP4 H.264 4K 100 Mbps (4:2:0 8-bit)", at("Four Thirds", [["UHD", 3840, 2160, 30]]), fixM(100)),
+  lxQ("MP4 H.264 HD (4:2:0 8-bit)", GH6_HD(60), LXB.mp4hd)];
+const GH6 = [...GH6V, lxP("ProRes 422 HQ", [["Four Thirds 17:9", "5.7K", 5728, 3024, 30, 1500]]), lxP("ProRes 422", [["Four Thirds 17:9", "5.7K", 5728, 3024, 30, 1000]])];
+const G9M2 = [...GH6V, lxP("ProRes 422 HQ", [["Four Thirds 17:9", "5.7K", 5728, 3024, 30, 1500], ["Four Thirds", "C4K", 4096, 2160, 60, 778], ["Four Thirds", "HD", 1920, 1080, 60, 181]]),
+  lxP("ProRes 422", [["Four Thirds 17:9", "5.7K", 5728, 3024, 30, 1000], ["Four Thirds", "C4K", 4096, 2160, 60, 519], ["Four Thirds", "HD", 1920, 1080, 60, 121]])];
+// GH5 II: H.265 4K at 60p / 50p only; anamorphic 6K-A H.265 to 30p
+const GH5M2 = [{ n: "H.265 LongGOP 200 Mbps (4:2:0 10-bit)", t: "Mfix", m: withV([...at("Four Thirds", [["C4K", 4096, 2160, 60], ["UHD", 3840, 2160, 60]]), LX("Four Thirds anamorphic 4:3", "6K-A", 4992, 3744, 30)], fixM(200)) },
+  lxQ("H.264 ALL-Intra 4K 400 Mbps (4:2:2 10-bit)", MFT4K(30), fixM(400)),
+  lxQ("H.264 LongGOP 4K 150 Mbps (4:2:2 10-bit)", MFT4K(30), fixM(150)),
+  lxQ("H.264 LongGOP 4K (4:2:0 8-bit)", MFT4K(60), LXB.lg4204k),
+  lxQ("H.264 ALL-Intra HD 200 Mbps (4:2:2 10-bit)", GH6_HD(60), fixM(200)),
+  lxQ("H.264 LongGOP HD 100 Mbps (4:2:2 10-bit)", GH6_HD(60), fixM(100)),
+  lxQ("H.264 LongGOP HD 100 Mbps (4:2:0 8-bit)", GH6_HD(60), fixM(100)),
+  lxQ("MP4 H.265 4K (4:2:0 10-bit)", at("Four Thirds", [["UHD", 3840, 2160, 60]]), LXB.mp4h265),
+  lxQ("MP4 H.264 4K 100 Mbps (4:2:0 8-bit)", at("Four Thirds", [["UHD", 3840, 2160, 30]]), fixM(100)),
+  lxQ("MP4 H.264 HD (4:2:0 8-bit)", GH6_HD(60), LXB.mp4hd)];
+// G9 (operating instructions: MP4 / AVCHD at launch; MOV and MP4 HEVC from firmware 2.0). UHD only, no C4K
+const G9 = [lxQ("H.264 MP4 / MOV 4K (4:2:0 8-bit)", at("Four Thirds", [["UHD", 3840, 2160, 60]]), LXB.lg4204k),
+  lxQ("MOV H.264 4K 150 Mbps (4:2:2 10-bit)", at("Four Thirds", [["UHD", 3840, 2160, 30]]), fixM(150)),
+  lxQ("MOV H.264 HD 100 Mbps (4:2:2 10-bit)", GH6_HD(60), fixM(100)),
+  lxQ("MOV H.264 HD 100 Mbps (4:2:0 8-bit)", GH6_HD(60), fixM(100)),
+  lxQ("MP4 HEVC 4K 72 Mbps (4:2:0 10-bit)", at("Four Thirds", [["UHD", 3840, 2160, 30]]), fixM(72)),
+  lxQ("MP4 H.264 HD (4:2:0 8-bit)", GH6_HD(60), [[30, 20], [60, 28]]),
+  lxQ("AVCHD HD", GH6_HD(60), [[30, 24], [60, 28]])];
+/* Panasonic camcorders (Panasonic's spec sheets and brochures). No sensor-area choice: the modes are the file sizes */
+// AG-CX350 (brochure ag-cx350_cat_en_16): MOV HEVC / AVC, AVCHD, P2 MXF. AVC-Intra100 and AVC-LongG25 double at 59.94p / 50p (Panasonic's note)
+const CX350 = [{ n: "HEVC LongGOP 4K (4:2:0 10-bit)", t: "Mfix", m: [m(UHD, 60, [[30, 150], [60, 200]])] }, { n: "HEVC LongGOP 100M 4K (4:2:0 10-bit)", t: "Mfix", m: [m(UHD, 60, fixM(100))] },
+  { n: "422ALL-I 400M 4K (4:2:2 10-bit)", t: "Mfix", m: [m(UHD, 30, fixM(400))] }, { n: "422LongGOP 150M 4K (4:2:2 10-bit)", t: "Mfix", m: [m(UHD, 30, fixM(150))] },
+  { n: "420LongGOP 4K (4:2:0 8-bit)", t: "Mfix", m: [m(UHD, 60, LXB.lg4204k)] },
+  { n: "422ALL-I HD (4:2:2 10-bit)", t: "Mfix", m: [m(HD, 60, [[30, 100], [60, 200]])] }, { n: "422LongGOP HD (4:2:2 10-bit)", t: "Mfix", m: [m(HD, 60, [[30, 50], [60, 100]])] },
+  { n: "AVCHD PH / PS", t: "Mfix", m: [m(HD, 60, [[24, 21], [60, 25]])] },
+  { n: "P2 AVC-Intra422 / AVC-Intra200 (4:2:2 10-bit)", t: "Mfix", m: [m(HD, 60, fixM(200))] }, { n: "P2 AVC-Intra100 (4:2:2 10-bit)", t: "Mfix", m: [m(HD, 60, [[30, 100], [60, 200]])] },
+  { n: "P2 AVC-LongG50 (4:2:2 10-bit)", t: "Mfix", m: [m(HD, 30, fixM(50))] }, { n: "P2 AVC-LongG25 (4:2:2 10-bit)", t: "Mfix", m: [m(HD, 60, [[30, 25], [60, 50]])] }];
+// AG-UX180 and AG-DVX200 (their brochures' recording-format tables): 4:2:0 8-bit; DCI 4K at 24.00p only
+const AGUX = [{ n: "LongGOP 4K 100 Mbps (4:2:0 8-bit)", t: "Mfix", m: [m(DCI, 24, fixM(100))] }, { n: "LongGOP UHD (4:2:0 8-bit)", t: "Mfix", m: [m(UHD, 60, LXB.lg4204k)] },
+  { n: "ALL-Intra HD 200 Mbps (4:2:0 8-bit)", t: "Mfix", m: [m(HD, 60, fixM(200))] }, { n: "LongGOP HD (4:2:0 8-bit)", t: "Mfix", m: [m(HD, 60, [[30, 50], [60, 100]])] },
+  { n: "AVCHD PH / PS", t: "Mfix", m: [m(HD, 60, [[24, 21], [60, 25]])] }, { n: "AVCHD HA 17 Mbps", t: "Mfix", m: [m(HD, 30, fixM(17))] }];
+// AJ-PX270 (spec sheet): P2 AVC-ULTRA; the bit rate is the format's name, doubled at 1080/59.94p / 50p as Panasonic's AG-CX350 table gives it
+const P720 = ["720p", 1280, 720];
+const PX270 = [{ n: "AVC-Intra200 (4:2:2 10-bit)", t: "Mfix", m: [m(HD, 30, fixM(200)), m(P720, 60, fixM(200))] }, { n: "AVC-Intra100 (4:2:2 10-bit)", t: "Mfix", m: [m(HD, 60, [[30, 100], [60, 200]]), m(P720, 60, fixM(100))] },
+  { n: "AVC-Intra50 (4:2:0 10-bit)", t: "Mfix", m: [m(["1080 (1440 wide)", 1440, 1080], 30, fixM(50)), m(["720 (960 wide)", 960, 720], 60, fixM(50))] },
+  { n: "AVC-LongG50 (4:2:2 10-bit)", t: "Mfix", m: [m(HD, 30, fixM(50)), m(P720, 60, fixM(50))] }, { n: "AVC-LongG25 (4:2:2 10-bit)", t: "Mfix", m: [m(HD, 60, [[30, 25], [60, 50]]), m(P720, 60, fixM(25))] },
+  { n: "AVC-LongG12 (4:2:0 8-bit)", t: "Mfix", m: [m(HD, 60, [[30, 12], [60, 24]]), m(P720, 60, fixM(12))] }];
+// AG-HPX500 (brochure): P2 DVCPRO HD, 100 Mbps, 8-bit 4:2:2 (1080 recorded 1280 wide, 720 recorded 960 wide)
+const HPX500 = [{ n: "DVCPRO HD 100 Mbps (4:2:2 8-bit)", t: "Mfix", m: [m(["1080", 1280, 1080], 30, fixM(100)), m(["720", 960, 720], 60, fixM(100))] }];
+// AVCCAM (brochures): AG-AC160 and AG-HMC154 (50 Hz only), AG-3DA1 (one card per eye, PH on each)
+const AC160 = [{ n: "AVCHD PH 21 Mbps", t: "Mfix", m: [m(HD, 30, fixM(21)), m(P720, 60, fixM(21))] }, { n: "AVCHD HA 17 Mbps", t: "Mfix", m: [m(HD, 30, fixM(17))] },
+  { n: "AVCHD HE 6 Mbps", t: "Mfix", m: [m(["1440 x 1080", 1440, 1080], 30, fixM(6))] }, { n: "AVCHD PM 8 Mbps", t: "Mfix", m: [m(P720, 24, fixM(8))] }];
+const HMC154 = [{ n: "AVCHD PH 21 Mbps", t: "Mfix", m: [m(HD, 25, fixM(21)), m(P720, 50, fixM(21))] }, { n: "AVCHD HA 17 Mbps", t: "Mfix", m: [m(HD, 25, fixM(17))] },
+  { n: "AVCHD HG 13 Mbps", t: "Mfix", m: [m(HD, 25, fixM(13))] }, { n: "AVCHD HE 6 Mbps", t: "Mfix", m: [m(["1440 x 1080", 1440, 1080], 25, fixM(6))] }];
+const DA1 = [{ n: "AVCHD PH 21 Mbps, each eye on its own card", t: "Mfix", m: [m(HD, 30, fixM(21)), m(P720, 60, fixM(21))] }];
+// Consumer camcorders (help.na.panasonic.com spec pages): MP4 / iFrame (H.264 4:2:0 8-bit) and AVCHD
+const AVCHD5 = [{ n: "AVCHD 1080/60p 28 Mbps", t: "Mfix", m: [m(HD, 60, fixM(28))] }, ...[["PH", 24], ["HA", 17], ["HG", 13], ["HE", 5]].map(([q, v]) => ({ n: `AVCHD ${q} ${v} Mbps`, t: "Mfix", m: [m(HD, 30, fixM(v))] }))];
+const MP4HD = [{ n: "MP4 1080 28 Mbps", t: "Mfix", m: [m(HD, 60, fixM(28))] }, { n: "MP4 720 9 Mbps", t: "Mfix", m: [m(P720, 30, fixM(9))] }];
+const IFRAME = [{ n: "iFrame 28 Mbps", t: "Mfix", m: [m(["960 x 540", 960, 540], 30, fixM(28))] }];
+const PCAM4K = [{ n: "MP4 4K 72 Mbps", t: "Mfix", m: [m(UHD, 30, fixM(72))] }, { n: "MP4 1080 50 Mbps", t: "Mfix", m: [m(HD, 60, fixM(50))] }, ...MP4HD, ...AVCHD5];
+const PCAMFHD = [{ n: "MP4 1080 50 Mbps", t: "Mfix", m: [m(HD, 60, fixM(50))] }, ...MP4HD, ...AVCHD5, ...IFRAME];
+const TM900 = [{ n: "AVCHD 1080/60p 28 Mbps", t: "Mfix", m: [m(HD, 60, fixM(28))] }, ...[["HA", 17], ["HG", 13], ["HX", 9], ["HE", 5]].map(([q, v]) => ({ n: `AVCHD ${q} ${v} Mbps`, t: "Mfix", m: [m(HD, 30, fixM(v))] })), ...IFRAME];
+// AW-UE70 PTZ (spec sheet): MP4 to its microSD card
+const UE70 = [{ n: "MP4 4K 72 Mbps", t: "Mfix", m: [m(UHD, 30, fixM(72))] }, { n: "MP4 1080 28 Mbps", t: "Mfix", m: [m(HD, 60, fixM(28))] },
+  { n: "MP4 1080 15 Mbps", t: "Mfix", m: [m(HD, 30, fixM(15))] }, { n: "MP4 720 15 Mbps", t: "Mfix", m: [m(P720, 60, fixM(15))] }];
+const mfx = (n, modes, v) => ({ n, t: "Mfix", m: withV(modes, v) });
+/* Canon EOS C50, by Canon's EOS C50 Advanced User Guide (VIDEO edition), the bit-rate tables per frame rate.
+   Cinema RAW Light: Mbps at 25P. XF-AVC (MXF) and XF-AVC S (MP4) share their YCC422 10-bit rates.
+   XF-AVC Intra 4K comes in three rates, named here by their 59.94P / 29.97P / 23.98P figures. Slow & Fast records at the
+   project frame rate, so the modes stop at 60 */
+const C50_4K = [...at("Full frame", [["4K DCI", 4096, 2160, 60], ["UHD", 3840, 2160, 60]]), ...at("Super 35", [["4K DCI", 4096, 2160, 60], ["UHD", 3840, 2160, 60]])];
+const C50_HD = [...at("Full frame", [["2K", 2048, 1080, 60], ["HD", 1920, 1080, 60]]), ...at("Super 35", [["2K", 2048, 1080, 60], ["HD", 1920, 1080, 60]]), ...at("Super 16", [["2K", 2048, 1080, 60], ["HD", 1920, 1080, 60]])];
+const C50_7K = [LX("Full frame 3:2", "7K", 6912, 4608, 30)];
+const C50 = [...crm([["FF 3:2 7K", 6960, 4640, 30, [976, 1510, 0]], ["FF 7K", 6960, 3672, 60, [773, 1190, 2420], 30], ["S35 5K", 5036, 2656, 60, [406, 624, 1270], 30], ["S16 2.5K", 2524, 1332, 60, [103, 158, 321]]]),
+  mfx("XF-AVC Intra 4K 1200/600/480 Mbps (4:2:2 10-bit)", C50_4K, [[24, 480], [25, 500], [30, 600], [50, 1000], [60, 1200]]),
+  mfx("XF-AVC Intra 4K 900/450/360 Mbps (4:2:2 10-bit)", C50_4K, [[24, 360], [25, 375], [30, 450], [50, 750], [60, 900]]),
+  mfx("XF-AVC Intra 4K 600/300/240 Mbps (4:2:2 10-bit)", C50_4K, [[24, 240], [25, 250], [30, 300], [50, 500], [60, 600]]),
+  mfx("XF-AVC Long GOP 4K (4:2:2 10-bit)", C50_4K, [[30, 150], [60, 250]]),
+  mfx("XF-AVC Intra 2K / HD (4:2:2 10-bit)", C50_HD, [[24, 120], [25, 125], [30, 150], [50, 250], [60, 300]]),
+  mfx("XF-AVC Long GOP 2K / HD (4:2:2 10-bit)", C50_HD, [[999, 50]]),
+  mfx("XF-HEVC S Intra 7K 1730 Mbps, 24P only (4:2:2 10-bit)", [LX("Full frame 3:2", "7K", 6912, 4608, 24)], [[999, 1730]]),
+  mfx("XF-HEVC S Intra 7K 1620/1350/1300 Mbps (4:2:2 10-bit)", C50_7K, [[24, 1300], [25, 1350], [30, 1620]]),
+  mfx("XF-HEVC S Intra 7K 1080/900/864 Mbps (4:2:2 10-bit)", C50_7K, [[24, 864], [25, 900], [30, 1080]]),
+  mfx("XF-HEVC S Long GOP 7K (4:2:2 10-bit)", C50_7K, [[999, 486]]),
+  mfx("XF-HEVC S Long GOP 4K (4:2:2 10-bit)", C50_4K, [[30, 135], [60, 225]]),
+  mfx("XF-HEVC S Long GOP 2K / HD (4:2:2 10-bit)", C50_HD, [[999, 50]]),
+  mfx("XF-HEVC S Long GOP 7K (4:2:0 10-bit)", C50_7K, [[999, 360]]),
+  mfx("XF-HEVC S Long GOP 4K (4:2:0 10-bit)", C50_4K, [[30, 100], [60, 150]]),
+  mfx("XF-HEVC S Long GOP 2K / HD (4:2:0 10-bit)", C50_HD, [[999, 35]]),
+  mfx("XF-AVC S Long GOP 4K (4:2:0 8-bit)", C50_4K, [[30, 100], [60, 150]]),
+  mfx("XF-AVC S Long GOP 2K / HD (4:2:0 8-bit)", C50_HD, [[999, 35]])];
+/* Canon EOS C300 Mark III, by Canon's spec sheet (canon.jp): Cinema RAW Light 1 Gbps at 4K (Super 35), 250 Mbps at 2K (Super 16 crop),
+   at every frame rate; XF-AVC fixed rates by frame-rate band. Slow & Fast (4K to 120, 2K to 180) records at the project frame rate */
+const C3_4K = at("Super 35", [["4K DCI", 4096, 2160, 60], ["UHD", 3840, 2160, 60]]);
+const C3_HD = [...at("Super 35", [["2K", 2048, 1080, 60], ["HD", 1920, 1080, 60]]), ...at("Super 16", [["2K", 2048, 1080, 60], ["HD", 1920, 1080, 60]])];
+const C300III = [mfx("Cinema RAW Light", [["S35 4K", 4096, 2160, 60]], [[999, 1000]]), mfx("Cinema RAW Light 2K", [["S16 2K", 2048, 1080, 60]], [[999, 250]]),
+  mfx("XF-AVC Intra 4K (4:2:2 10-bit)", C3_4K, [[30, 410], [60, 810]]), mfx("XF-AVC Intra 2K / HD (4:2:2 10-bit)", C3_HD, [[30, 160], [60, 310]]),
+  mfx("XF-AVC Long GOP 4K (4:2:2 10-bit)", C3_4K, [[30, 160], [60, 260]]), mfx("XF-AVC Long GOP 2K / HD (4:2:2 10-bit)", C3_HD, [[999, 50]])];
+/* Canon EOS R5, by Canon's EOS R5 manual (Specifications: movie bit rate). Canon Log / HDR PQ off: 4:2:0 8-bit; on: 4:2:2 10-bit.
+   4K Fine is read from the 8K sensor area (to 30p); 4K to 120p is ALL-I only */
+const R5_8K = [["8K DCI", 8192, 4320, 30], ["8K UHD", 7680, 4320, 30]];
+const R5_4K = f => [LX("Full frame 8K", "4K DCI Fine", 4096, 2160, 30), LX("Full frame 8K", "UHD Fine", 3840, 2160, 30), LX("Full frame", "4K DCI", 4096, 2160, f), LX("Full frame", "UHD", 3840, 2160, f)];
+const R5_HD = f => [LX("Full frame", "HD", 1920, 1080, f)];
+const R5 = [mfx("RAW 8K", [R5_8K[0]], [[999, 2600]]), mfx("RAW (Light) 8K", [R5_8K[0]], [[24, 1350], [30, 1700]]),
+  ...[["", "4:2:0 8-bit", [470, 230], [[30, 470], [60, 940], [120, 1880]], [[30, 120], [60, 230]], [[30, 60], [60, 120]], [[30, 90], [60, 180], [120, 360]], [[30, 30], [60, 60]], [[30, 12], [60, 35]]],
+    [" Canon Log / HDR PQ", "4:2:2 10-bit", [680, 340], [[30, 470], [60, 1000], [120, 1880]], [[30, 170], [60, 340]], [[30, 85], [60, 170]], [[30, 135], [60, 230], [120, 470]], [[30, 45], [60, 90]], [[30, 28], [60, 50]]]]
+    .flatMap(([lg, cs, k8, ai4, ipb4, lt4, aiHd, ipbHd, ltHd]) => [
+      mfx(`ALL-I 8K${lg} (${cs})`, R5_8K, [[999, 1300]]), mfx(`IPB 8K${lg} (${cs})`, R5_8K, [[999, k8[0]]]), mfx(`IPB (Light) 8K${lg} (${cs})`, R5_8K, [[999, k8[1]]]),
+      mfx(`ALL-I 4K${lg} (${cs})`, R5_4K(120), ai4), mfx(`IPB 4K${lg} (${cs})`, R5_4K(60), ipb4), mfx(`IPB (Light) 4K${lg} (${cs})`, R5_4K(60), lt4),
+      mfx(`ALL-I HD${lg} (${cs})`, R5_HD(120), aiHd), mfx(`IPB HD${lg} (${cs})`, R5_HD(60), ipbHd), mfx(`IPB (Light) HD${lg} (${cs})`, R5_HD(60), ltHd)])];
+/* Canon EOS R5 Mark II, by Canon's EOS R5 Mark II manual (Specifications: video bit rate per frame rate).
+   4K / 2K / HD Fine to 59.94p (4K Fine to 29.97p), Normal to 119.88p (4K) and 239.76p (2K / HD); 8K High Quality Intra at 24p only */
+const R52_8K = f => [LX("Full frame", "8K DCI", 8192, 4320, f), LX("Full frame", "8K UHD", 7680, 4320, f)];
+const R52_4K = (f, fine = 30) => [LX("Full frame", "4K DCI Fine", 4096, 2160, fine), LX("Full frame", "UHD Fine", 3840, 2160, fine), LX("Full frame", "4K DCI", 4096, 2160, f), LX("Full frame", "UHD", 3840, 2160, f)];
+const R52_HD = [LX("Full frame", "2K DCI Fine", 2048, 1080, 60), LX("Full frame", "HD Fine", 1920, 1080, 60), LX("Full frame", "2K DCI", 2048, 1080, 240), LX("Full frame", "HD", 1920, 1080, 240)];
+const R5II = [mfx("RAW (Standard) 8K", [["RAW 8K", 8192, 4320, 30]], [[999, 2600]]), mfx("RAW (Light) 8K", [["RAW 8K", 8192, 4320, 60]], [[24, 1340], [25, 1400], [30, 1670], [60, 2600]]),
+  mfx("RAW (Standard) 4K SRAW", [["SRAW 4K", 4096, 2160, 60]], [[23.98, 740], [24, 750], [25, 780], [30, 930], [50, 1550], [60, 1860]]),
+  mfx("RAW (Light) 4K SRAW", [["SRAW 4K", 4096, 2160, 60]], [[24, 330], [25, 350], [30, 420], [50, 700], [60, 840]]),
+  mfx("XF-HEVC S High Quality Intra 8K (4:2:2 10-bit)", R52_8K(24), [[999, 1920]]),
+  mfx("XF-HEVC S Standard Intra 8K (4:2:2 10-bit)", R52_8K(30), [[24, 1440], [25, 1500], [30, 1800]]),
+  mfx("XF-HEVC S Light Intra 8K (4:2:2 10-bit)", R52_8K(30), [[24, 960], [25, 1000], [30, 1200]]),
+  mfx("XF-HEVC S Standard Long GOP 8K (4:2:2 10-bit)", R52_8K(30), [[999, 540]]),
+  mfx("XF-HEVC S Standard Long GOP 8K (4:2:0 10-bit)", R52_8K(30), [[999, 400]]),
+  mfx("XF-AVC S High Quality Intra 4K (4:2:2 10-bit)", R52_4K(60), [[24, 480], [25, 500], [30, 600], [50, 1000], [60, 1200]]),
+  mfx("XF-AVC S Standard Intra 4K (4:2:2 10-bit)", R52_4K(120), [[24, 360], [25, 375], [30, 450], [50, 750], [60, 900], [100, 1500], [120, 1800]]),
+  mfx("XF-AVC S Light Intra 4K (4:2:2 10-bit)", R52_4K(120), [[24, 240], [25, 250], [30, 300], [50, 500], [60, 600], [100, 1000], [120, 1200]]),
+  mfx("XF-AVC S Standard Long GOP 4K (4:2:2 10-bit)", R52_4K(120), [[30, 150], [60, 250], [120, 500]]),
+  mfx("XF-HEVC S Standard Long GOP 4K (4:2:2 10-bit)", R52_4K(120), [[30, 135], [60, 225], [120, 450]]),
+  mfx("XF-HEVC S Standard Long GOP 4K (4:2:0 10-bit)", R52_4K(120), [[30, 100], [60, 150], [120, 300]]),
+  mfx("XF-AVC S Standard Long GOP 4K (4:2:0 8-bit)", R52_4K(120), [[30, 100], [60, 150], [120, 300]]),
+  mfx("XF-AVC S Standard Intra 2K / HD (4:2:2 10-bit)", R52_HD, [[24, 120], [25, 125], [30, 150], [50, 250], [60, 300], [100, 500], [120, 600], [200, 1000], [240, 1200]]),
+  mfx("XF-AVC S Standard Long GOP 2K / HD (4:2:2 10-bit)", R52_HD, [[60, 50], [120, 100], [240, 200]]),
+  mfx("XF-HEVC S Standard Long GOP 2K / HD (4:2:2 10-bit)", R52_HD, [[60, 50], [120, 100], [240, 200]]),
+  mfx("XF-HEVC S Standard Long GOP 2K / HD (4:2:0 10-bit)", R52_HD, [[60, 35], [120, 70], [240, 140]]),
+  mfx("XF-AVC S Standard Long GOP 2K / HD (4:2:0 8-bit)", R52_HD, [[60, 35], [120, 70], [240, 140]])];
+/* Canon EOS R6 Mark II, R8, R7, R10, R50 (Canon's manuals, Specifications: movie bit rate). IPB only (ALL-I is for time-lapse).
+   Canon Log / HDR PQ off: 4:2:0 8-bit; on (Canon Log on the R6 II, R8, R7): 4:2:2 10-bit; R10 / R50 HDR PQ: 10-bit (sampling not stated) */
+const CIPB = (modes4k, modesHd, hd, tag = ["", " Canon Log / HDR PQ"], cs = ["4:2:0 8-bit", "4:2:2 10-bit"]) => [
+  [[[30, 120], [60, 230]], [[30, 60], [60, 120]], [[30, 30], [60, 60], [120, 120], [180, 180]], [[30, 12], [60, 35], [120, 70], [180, 105]]],
+  [[[30, 170], [60, 340]], [[30, 85], [60, 170]], [[30, 45], [60, 90], [120, 180], [180, 270]], [[30, 28], [60, 50], [120, 100], [180, 150]]]]
+  .flatMap(([s4, l4, sHd, lHd], i) => [mfx(`IPB (Standard) 4K${tag[i]} (${cs[i]})`, modes4k, s4), mfx(`IPB (Light) 4K${tag[i]} (${cs[i]})`, modes4k, l4),
+    mfx(`IPB (Standard) HD${tag[i]} (${cs[i]})`, modesHd, sHd.filter(b => b[0] <= hd)), mfx(`IPB (Light) HD${tag[i]} (${cs[i]})`, modesHd, lHd.filter(b => b[0] <= hd))]);
+const R6II = CIPB([LX("Full frame", "UHD", 3840, 2160, 60), LX("Crop", "UHD", 3840, 2160, 60)], [LX("Full frame", "HD", 1920, 1080, 180), LX("Crop", "HD", 1920, 1080, 60)], 180);
+const R7 = CIPB([LX("APS-C 7K", "UHD Fine", 3840, 2160, 30), LX("APS-C", "UHD", 3840, 2160, 60), LX("Crop", "UHD", 3840, 2160, 60)], [LX("APS-C", "HD", 1920, 1080, 120)], 120);
+const R10 = CIPB([LX("APS-C", "UHD", 3840, 2160, 30), LX("Crop", "UHD", 3840, 2160, 60)], [LX("APS-C", "HD", 1920, 1080, 120)], 120, ["", " HDR PQ"], ["4:2:0 8-bit", "10-bit"]);
+const R50 = CIPB([LX("APS-C", "UHD", 3840, 2160, 30)], [LX("APS-C", "HD", 1920, 1080, 120)], 120, ["", " HDR PQ"], ["4:2:0 8-bit", "10-bit"]);
+/* Canon EOS R50 V, by Canon's manual: XF-HEVC S / XF-AVC S, Standard Long GOP. 4K to 29.97p (full width), 4K Crop to 59.94p, HD to 119.88p */
+const R50V_4K = [LX("APS-C", "UHD", 3840, 2160, 30), LX("Crop", "UHD", 3840, 2160, 60)], R50V_HD = [LX("APS-C", "HD", 1920, 1080, 120)];
+const R50V = [mfx("XF-HEVC S Long GOP 4K (4:2:2 10-bit)", R50V_4K, [[30, 135], [60, 225]]), mfx("XF-HEVC S Long GOP 4K (4:2:0 10-bit)", R50V_4K, [[30, 100], [60, 150]]),
+  mfx("XF-AVC S Long GOP 4K (4:2:2 10-bit)", R50V_4K, [[30, 150], [60, 250]]), mfx("XF-AVC S Long GOP 4K (4:2:0 8-bit)", R50V_4K, [[30, 100], [60, 150]]),
+  mfx("XF-HEVC S Long GOP HD (4:2:2 10-bit)", R50V_HD, [[60, 50], [120, 100]]), mfx("XF-HEVC S Long GOP HD (4:2:0 10-bit)", R50V_HD, [[60, 35], [120, 70]]),
+  mfx("XF-AVC S Long GOP HD (4:2:2 10-bit)", R50V_HD, [[60, 50], [120, 100]]), mfx("XF-AVC S Long GOP HD (4:2:0 8-bit)", R50V_HD, [[60, 35], [120, 70]])];
+/* Canon EOS 5D Mark II and EOS 7D (the "D7 PL-Mount" at Utopia: a 7D with a PL mount), H.264 MOV to CF cards.
+   Canon gives 330 MB/min for Full HD and 720p, 165 MB/min for 640 x 480: 44 and 22 Mbps */
+const EOS5D2 = [mfx("H.264 MOV Full HD", [["Full HD", 1920, 1080, 30]], [[999, 44]]), mfx("H.264 MOV SD", [["SD 640 x 480", 640, 480, 30]], [[999, 22]])];
+const EOS7D = [mfx("H.264 MOV Full HD", [["Full HD", 1920, 1080, 30]], [[999, 44]]), mfx("H.264 MOV HD 720p", [["HD 720p", 1280, 720, 60]], [[999, 44]]), mfx("H.264 MOV SD", [["SD 640 x 480", 640, 480, 60]], [[999, 22]])];
+/* RED V-RAPTOR 8K VV (DSMC3), by RED's recording-time tool (tools-20250813.json: 14-bit, REDCODE HQ 3.5 / MQ 5 / LQ 8 / ELQ 11 at least,
+   held to 800 MB/s on CFexpress) and its operation guide (ProRes to 4K 17:9, 4K / UHD / 2K / HD, up to 120 fps) */
+const VRAPTOR = [["8K 17:9", 8192, 4320, 120], ["8K 2.4:1", 8192, 3456, 150], ["8K 16:9", 7680, 4320, 120], ["8K 6:5 (2x)", 5184, 4320, 120], ["7K 17:9", 7168, 3780, 140], ["6K 17:9", 6144, 3240, 160], ["6K 2.4:1", 6144, 2592, 200],
+  ["5K 17:9", 5120, 2700, 192], ["4K 17:9", 4096, 2160, 240], ["4K 16:9", 3840, 2160, 240], ["2K 17:9", 2048, 1080, 480]];
+const VRAPTOR_REC = [...redQ([["HQ", 3.5], ["MQ", 5], ["LQ", 8], ["ELQ", 11]], VRAPTOR).map(c => ({ ...c, out: 800e6 })),
+  ...pr(["ProRes 4444 XQ", "ProRes 4444", "ProRes 422 HQ", "ProRes 422", "ProRes 422 LT"], [m(DCI, 120), m(UHD, 120), ["2K", 2048, 1080, 120], m(HD, 120)])];
+/* Phantom (Vision Research data sheets). Flex4K: Cine RAW to CineMag IV is 10-bit packed (2 TB: 120 min of 4096 x 2160 at 24 fps, 22 min of
+   4096 x 2304 at 120), ProRes 422 HQ 2.5x smaller (55 min at 4096 x 2304, 120 fps; to 136 fps on CineMag IV PRO).
+   Miro M320S: records to RAM (3 / 6 / 12 GB, 12-bit), saved to CineFlash (60 / 120 / 240 GB); the modes go to the camera's top speed */
+const FLEX4K = [{ n: "Phantom Cine RAW (CineMag IV)", t: "bpp", v: 10, m: [["4K 16:9 4096 x 2304", 4096, 2304, 120], ["4K DCI", 4096, 2160, 120]] },
+  { n: "ProRes 422 HQ (CineMag IV PRO)", t: "bpp", v: 4, m: [["4K 16:9 4096 x 2304", 4096, 2304, 136], ["2K 16:9 2048 x 1152", 2048, 1152, 136]] }];
+const MIRO320S = [{ n: "Phantom Cine RAW", t: "bpp", v: 12, m: [["1920 x 1200", 1920, 1200, 1380], ["HD 1920 x 1080", 1920, 1080, 1530], ["1280 x 720", 1280, 720, 3200]] }];
 const REC = {
   ...REC_ARRI,
+  c50: C50, c300iii: C300III, r5: R5, r5ii: R5II, r6ii: R6II, r7: R7, r10: R10, r50: R50, r50v: R50V,
+  eos5d2: EOS5D2, eos7d: EOS7D, vraptor: VRAPTOR_REC, flex4k: FLEX4K, miro320s: MIRO320S,
+  a7v: [...A7_HS(120), ...A7_S(120)],
+  a7rv: [mf("XAVC HS 8K 400 Mbps (4:2:0 10-bit)", 400, [["8K", 7680, 4320, 25]]), mf("XAVC HS 8K 200 Mbps (4:2:0 10-bit)", 200, [["8K", 7680, 4320, 25]]), ...A7_HS(60), ...A7_S(60)],
+  zv1: [mf("XAVC S 4K 100 Mbps", 100, [m(UHD, 30)]), mf("XAVC S 4K 60 Mbps", 60, [m(UHD, 30)]), { n: "XAVC S HD High", t: "Mfix", m: [m(HD, 120, [[60, 50], [120, 100]])] },
+    { n: "XAVC S HD Low", t: "Mfix", m: [m(HD, 120, [[30, 16], [60, 25], [120, 60]])] }, mf("AVCHD FX 24 Mbps", 24, [m(HD, 30)]), mf("AVCHD FH 17 Mbps", 17, [m(HD, 30)])],
+  pxwx400: [{ n: "XAVC-I HD", t: "Mfix", m: [m(HD, 60, [[30, 112], [60, 233]]), m(HD720, 60, [[999, 112]])] }, ...XAVCL_HD(60), HD422_50(), HD420_35, ...IMX([50]), DVCAM],
+  pmw400: [mf("XAVC-I HD", 112, [m(HD, 30), m(HD720, 60)]), ...XAVCL_HD(30), HD422_50(), HD420_35, mf("MPEG HD420 SP 25 Mbps", 25, [m(HD1440, 30)]), ...IMX([50]), DVCAM],
+  pdwf800: [HD422_50(false), mf("MPEG HD420 HQ 35 Mbps", 35, [m(HD1440, 30)]), mf("MPEG HD420 SP 25 Mbps", 25, [m(HD1440, 30)]), ...IMX([50, 40, 30]), DVCAM],
+  pdw700: [HD422_50(false), mf("MPEG HD420 HQ 35 Mbps", 35, [m(HD1440, 30)]), mf("MPEG HD420 SP 25 Mbps", 25, [m(HD1440, 30)])],
+  dsr450: [DVCAM],
+  pxwx180: [{ n: "XAVC-I HD", t: "Mfix", m: [m(HD, 30, [[24, 89], [30, 111]]), m(HD720, 60, [[999, 111]])] }, ...XAVCL_HD(60), HD422_50(), HD420_35,
+    mf("AVCHD PS 28 Mbps", 28, [m(HD, 60)]), mf("AVCHD FX 24 Mbps", 24, [m(HD, 30), m(HD720, 60)]), DVCAM],
+  pmw100: [HD422_50(), HD420_35, mf("MPEG HD420 SP 25 Mbps", 25, [m(HD1440, 30)]), DVCAM],
+  pxwx70: [...XAVCL_4K([60]), ...XAVCL_HD(60), HD422_50(false), mf("AVCHD PS 28 Mbps", 28, [m(HD, 60)]), mf("AVCHD FX 24 Mbps", 24, [m(HD, 30), m(HD720, 60)]),
+    mf("AVCHD FH 17 Mbps", 17, [m(HD, 30), m(HD720, 60)]), mf("AVCHD HQ 9 Mbps", 9, [m(HD720, 60)]), mf("DV 25 Mbps", 25, [m(SD480, 30), m(SD576, 25)])],
+  pxwz90: [...XAVCL_4K([100, 60]), ...XAVCL_HD(60), HD422_50(), HD420_35, mf("AVCHD PS 28 Mbps", 28, [m(HD, 60)]), mf("AVCHD FX 24 Mbps", 24, [m(HD, 30)]),
+    mf("AVCHD FH 17 Mbps", 17, [m(HD, 30)]), mf("AVCHD HQ 9 Mbps", 9, [m(HD720, 60)]), mf("AVCHD LP 5 Mbps", 5, [m(HD1440, 30)])],
+  pxwz150: [...XAVCL_4K([100, 60]), ...XAVCL_HD(60), HD422_50(), HD420_35, mf("AVCHD PS 28 Mbps", 28, [m(HD, 60)]), mf("AVCHD FX 24 Mbps", 24, [m(HD, 30), m(HD720, 60)]),
+    mf("AVCHD FH 17 Mbps", 17, [m(HD, 30), m(HD720, 60)]), mf("AVCHD HQ 9 Mbps", 9, [m(HD720, 60)])],
+  xh2s: XH2S, xt5: fujiXT(FX_62_169, FX_HQ), xs20: fujiXT(FX_62_32, []), gfx100s: GFX100S, xt30ii: XT30II,
+  s1m2: S1M2, s5m2x: S5M2X, s5: S5, gh6: GH6, g9m2: G9M2, gh5m2: GH5M2, g9: G9,
+  cx350: CX350, agux: AGUX, px270: PX270, hpx500: HPX500, ac160: AC160, hmc154: HMC154, ag3da1: DA1,
+  pcam4k: PCAM4K, pcam4ki: [...PCAM4K, ...IFRAME], pcamfhd: PCAMFHD, hcv180: [...MP4HD, ...AVCHD5, ...IFRAME], hcv720: [...AVCHD5, ...IFRAME], tm900: TM900, ue70: UE70,
   venice: [...xocn(["X-OCN XT", "X-OCN ST", "X-OCN LT"], VENICE6K), ...pr(["ProRes 4444", "ProRes 422 HQ", "ProRes 422"], [HD]), { n: "XAVC-I Class 480 4K", t: "M24", m: [m(DCI, 60, 476), m(UHD, 60, 476)] }, ...XAVC_I(60, 120).slice(0, 1)],
   venice2: [...xocn(["X-OCN XT", "X-OCN ST", "X-OCN LT"], VENICE8K), ...pr(["ProRes 4444", "ProRes 422 HQ"], [DCI, UHD, HD]), { n: "XAVC-I Class 480 4K", t: "M24", m: [m(DCI, 60, 476), m(UHD, 60, 476)] }, ...XAVC_I(60, 120).slice(0, 1)],
   burano: [...xocn(["X-OCN ST", "X-OCN LT"], BURANO), ...XAVC_I(120, 240), ...XAVC_L],
@@ -5026,14 +5327,27 @@ const REC_NOTE = { komodo: { "6K 2:1": "calculated", "6K 16:9": "calculated", "4
   dragon: { "6K 2.4:1": "calculated", "6K 16:9": "calculated", "6K 6:5": "calculated", "5K 2.4:1": "calculated", "4K 16:9": "calculated" },
   ronin4d: { "6K": "size not published" },
   fx5: { "FF 5K 17:9": "calculated", "FF 5K 16:9": "calculated" },
+  pdwf800: { "HD 1440": "size not published" }, pdw700: { "HD 1440": "size not published" },
+  hpx500: { "1080": "size not published", "720": "size not published" },
   microcinema: { "Super 16 → HD": "RAW: calculated" } };
 /* which recording profile a camera from the catalog uses, by its name */
-const REC_OF = [[/alexa 35 (xtreme|extreme)/i, "alexa35xtreme"], [/alexa 35/i, "alexa35"], [/alexa mini lf/i, "miniLF"], [/alexa mini/i, "mini"], [/amira/i, "amira"], [/alexa (plus|ev|classic|xt\b)/i, "alexaClassic"],
+const REC_OF = [
+  [/\bc50\b/i, "c50"], [/c300 mark ?(iii|3)\b/i, "c300iii"],
+  [/eos r5 mark ii\b/i, "r5ii"], [/\beos r5\b(?! mark)/i, "r5"], [/eos r6 mark ii\b|eos r8\b(?! mark)/i, "r6ii"], [/eos r7\b/i, "r7"], [/eos r10\b/i, "r10"], [/eos r50 v\b/i, "r50v"], [/eos r50\b/i, "r50"],
+  [/5d mark ii\b/i, "eos5d2"], [/canon d7 pl|eos 7d\b(?! mark)/i, "eos7d"],
+  [/v-raptor 8k vv/i, "vraptor"], [/phantom flex ?4k/i, "flex4k"], [/miro m320s/i, "miro320s"],
+  [/a7r ?v\b|a7r ?m5|ilce-7rm5/i, "a7rv"], [/a7 ?v\b|a7m5|ilce-7m5/i, "a7v"], [/\bzv-1\b(?! ?(ii|m2)\b)/i, "zv1"],
+  [/pxw-x400/i, "pxwx400"], [/pmw-400/i, "pmw400"], [/pdw-f?800\b/i, "pdwf800"], [/pdw-700\b/i, "pdw700"], [/dsr-450/i, "dsr450"],
+  [/pxw-x180/i, "pxwx180"], [/pmw-100\b/i, "pmw100"], [/pxw-x70\b/i, "pxwx70"], [/pxw-z90/i, "pxwz90"], [/pxw-z150/i, "pxwz150"],
+  [/x-h2s\b/i, "xh2s"], [/x-t50?\b/i, "xt5"], [/x-s20\b/i, "xs20"], [/gfx ?100 ?s\b(?! ?ii)/i, "gfx100s"], [/x-t30 ?ii\b/i, "xt30ii"],[/alexa 35 (xtreme|extreme)/i, "alexa35xtreme"], [/alexa 35/i, "alexa35"], [/alexa mini lf/i, "miniLF"], [/alexa mini/i, "mini"], [/amira/i, "amira"], [/alexa (plus|ev|classic|xt\b)/i, "alexaClassic"],
   [/venice 2/i, "venice2"], [/venice/i, "venice"], [/burano/i, "burano"], [/fx9/i, "fx9"], [/\bfx5\b/i, "fx5"], [/fx6|\bfr7\b/i, "fx6"], [/fs700/i, "fs700"], [/fs7(?!\d)/i, "fs7"], [/fs5/i, "fs5"],
   [/pmw-f55/i, "f55"], [/pmw-f5\b/i, "f5"], [/pmw-f3\b/i, "f3"],
   [/gfx eterna/i, "eterna"], [/gfx ?100 ?ii/i, "gfx100ii"], [/varicam lt/i, "varicamlt"], [/varicam 35/i, "varicam35"], [/\beva1\b/i, "eva1"],
   [/\bb?s1h\b/i, "s1h"], [/\bbgh1\b/i, "bgh1"], [/gh5s/i, "gh5s"], [/micro cinema camera/i, "microcinema"],
   [/a7 iv|a7iv/i, "sonySI4K"], [/fx3|fx30|fx2\b|a7s (mark )?iii|a7s3/i, "sonySI"], [/a7s (mark )?ii\b|alpha a7s$|a7 (mark )?iii|alpha a7 mark iii/i, "sonyS"],
+  [/lumix s1 ?ii\b/i, "s1m2"], [/\bs5 ?iix\b/i, "s5m2x"], [/(panasonic|lumix) s5$/i, "s5"], [/\bgh6\b/i, "gh6"], [/\bg9 ?ii\b/i, "g9m2"], [/\bgh5 ?ii\b/i, "gh5m2"], [/\bdc-g9\b/i, "g9"],
+  [/ag-cx350/i, "cx350"], [/ag-ux180|dvx-?200/i, "agux"], [/aj-px270/i, "px270"], [/ag-hpx500/i, "hpx500"], [/ag-ac160/i, "ac160"], [/ag-hmc154/i, "hmc154"], [/ag-3da1/i, "ag3da1"],
+  [/hc-(wxf1|vx1|vx3)\b/i, "pcam4k"], [/hc-vx870/i, "pcam4ki"], [/hc-(w850|v785)\b/i, "pcamfhd"], [/hc-v180\b/i, "hcv180"], [/hc-v720\b/i, "hcv720"], [/\btm900\b/i, "tm900"], [/aw-ue70\b/i, "ue70"],
   [/komodo/i, "komodo"], [/helium/i, "helium"], [/dragon/i, "dragon"],
   [/c400/i, "c400"], [/c500 mark ii/i, "c500"], [/c80\b/i, "c80"], [/c70\b/i, "c70"], [/c300 mark ii\b/i, "c300ii"], [/c300\b(?! mark ?(iii|3)\b)/i, "c300"],
   [/pyxis 6k/i, "pyxis6k"], [/pyxis 12k/i, "pyxis12k"], [/ursa mini pro 12k/i, "ursa12k"], [/ursa mini pro 4\.6k/i, "ursa46"], [/pocket cinema camera 4k/i, "pocket4k"], [/pocket cinema camera 6k/i, "pocket6k"],
@@ -5047,7 +5361,7 @@ function recRate(c, md, fps) {
     case "bpp": return px * c.v / 8 * fps;
     case "pr": return px * (px <= 2.5e6 ? c.v[0] : c.v[1]) / 8 * fps;
     case "braw": return ((px * 1.5 / c.v[0] + px * 1.5 / c.v[1]) / 2 + 4000) * fps + 288000;
-    case "red": { const raw = px * 14 / 8 * fps, out = /^REDCODE \d/.test(c.n) ? 300e6 : 280e6; return Math.min(raw / c.v, out) * 1.05; }
+    case "red": { const raw = px * 14 / 8 * fps, out = c.out || (/^REDCODE \d/.test(c.n) ? 300e6 : 280e6); return Math.min(raw / c.v, out) * 1.05; }
     case "M25": return v * 1e6 / 8 * fps / 25;
     case "M24": return v * 1e6 / 8 * fps / 23.976;
     case "Mfix": { const band = v.find(b => fps <= b[0]) || v[v.length - 1]; return band[1] * 1e6 / 8; }
@@ -5069,6 +5383,9 @@ function csOf(codec, cam) {
   if (/RAW/.test(n)) return "RAW · 12-bit";
   if (/ProRes 4444/.test(n)) return "4:4:4 · 12-bit";
   if (/ProRes/.test(n)) return "4:2:2 · 10-bit";
+  if (/^MPEG IMX/.test(n)) return "4:2:2 · 8-bit";
+  if (/MPEG HD420/.test(n)) return "4:2:0 · 8-bit";
+  if (/^(MP4 \d|iFrame|H\.264 MOV|DVCAM|DV |XAVC S 4K \d|All-Intra \d|Long GOP \d|H\.264 Long GOP \d+ Mbps$)/.test(n)) return "";   // not stated by the maker
   if (/XAVC-L 4K|XAVC-L HD (35|25)|XAVC S 4K$|XAVC S HD/.test(n)) return "4:2:0 · 8-bit";
   { const cs = /\((4:[024]:[024]) (\d+)-bit\)/.exec(n); if (cs) return `${cs[1]} · ${cs[2]}-bit`; }   // a codec that says it in its name
   if (/AVCHD|XDCAM EX|MPEG HD422/.test(n)) return /HD422/.test(n) ? "4:2:2 · 8-bit" : "4:2:0 · 8-bit";
@@ -8529,6 +8846,11 @@ const SCANS = [
     ["Full Frame", "HD", "≈35.6 × 20.0", 0, 0, "the whole width, scaled"], ["Super 35", "HD", "≈23.7 × 13.4", 0, 0, "1.5x crop"]]],
   [/\bFX2\b|A7 IV\b/i, [["Full Frame", "4K DCI|UHD", "≈35.9 × 20.2", 30, 0, "7K read, scaled"], ["Super 35", "4K DCI|UHD", "≈23.9 × 13.5", 0, 0, "1.5x crop, 4.6K read; the only choice above 30 fps"],
     ["Full Frame", "HD", "≈35.9 × 20.2", 0, 0, "scaled"], ["Super 35", "HD", "≈23.9 × 13.5", 0, 0, "1.5x crop"]]],
+  [/\bA7 ?V\b|ILCE-7M5\b/i, [["Full Frame", "UHD", "≈35.9 × 20.2", 0, 0, "7K read, scaled; at 50/60p only with 4K angle of view Priority On"],
+    ["Full Frame, narrowed", "UHD", "", 60, 31, "4K angle of view Priority Off at 50/60p; Sony gives no size"],
+    ["Super 35", "UHD", "≈23.9 × 13.5", 0, 0, "1.5x crop; the only choice above 60 fps"],
+    ["Super 35, narrowed", "UHD", "", 0, 61, "4K angle of view Priority Off at 100/120p; Sony gives no size"],
+    ["Full Frame", "HD", "≈35.9 × 20.2", 0, 0, "scaled"], ["Super 35", "HD", "≈23.9 × 13.5", 0, 0, "1.5x crop"]]],
   [/A7S (Mark )?II\b/i, [["Full Frame", "UHD", "≈35.6 × 20.0", 0, 0, "the whole width"], ["Full Frame", "HD", "≈35.6 × 20.0", 60, 0, "scaled"],
     ["Super 35", "HD", "≈23.3 × 13.1", 60, 0, "1.5x crop"], ["2.2x crop", "HD", "≈16.1 × 9.1", 0, 61, "above 60 fps"]]],
   [/A7S\b(?!\s*(Mark|II))/i, [["Full Frame", "UHD|HD", "≈35.6 × 20.0", 0, 0, "the whole width"], ["Super 35", "UHD|HD", "≈23.3 × 13.1", 0, 0, "1.5x crop"]]],
@@ -8563,6 +8885,13 @@ const SCANS = [
   [/Pocket Cinema Camera 6K/i, [["Super 35, full", "6K", "23.10 × 12.99"], ["Full width", "6K 2.4:1", "≈23.10 × 9.63"], ["Window", "5.7K 17:9", "≈21.6 × 11.4"],
     ["Scaled from 5.7K", "4K DCI", "≈21.6 × 11.4"], ["Window", "3.7K 6:5 anamorphic", "≈14.0 × 11.7"], ["Window (≈S16)", "2.8K 17:9", "≈10.8 × 5.7"],
     ["Scaled from 6K", "UHD", "23.10 × 12.99"], ["Scaled from 6K", "HD", "23.10 × 12.99", 60], ["2.8K window, scaled", "HD", "≈10.8 × 5.7", 0, 61, "above 60 fps"]]],
+  [/\bZV-1\b(?!\s*(II|M2)\b)/i, [["1.0-type, 1.09x crop", "UHD", "≈12.1 × 6.8", 0, 0, "full pixel readout, ≈1.7x the 4K pixels, scaled"],
+    ["1.0-type", "HD", "", 0, 0, "Sony gives no size"]]],
+  [/AG-CX350/i, [["1.0-type", "UHD|HD", "≈12.9 × 7.3", 0, 0, "the same angle in UHD and FHD"]]],
+  [/AG-UX180/i, [["1.0-type, full width", "4K DCI", "≈13.2 × 7.0", 0, 0, "17:9"], ["1.0-type", "UHD|HD", "≈12.5 × 7.0", 0, 0, "16:9, a little narrower than 4K DCI"]]],
+  [/DVX-?200/i, [["Four Thirds", "4K DCI", "≈15.6 × 8.2", 0, 0, ""], ["Four Thirds", "UHD", "≈15.1 × 8.5", 30, 0, ""],
+    ["Four Thirds, UHD 50/60p crop", "UHD", "≈12.4 × 7.0", 0, 31, "50/60p: a smaller window"],
+    ["Four Thirds", "HD", "≈16.5 × 9.3", 0, 0, "the widest mode"]]],
   [/Alexa (Plus|EV)/i, [["16:9", "16:9", "23.76 × 13.37"], ["4:3", "4:3", "23.76 × 17.82"]]],
   [/Venice(?!\s*2)/i, [["4K 17:9, scaled", "HD", "24.3 × 12.8"], ["3.8K 16:9, scaled", "HD", "≈22.8 × 12.8"], ["4K 17:9", "4K DCI", "24.3 × 12.8", 60],
     ["6K 17:9, scaled", "4K DCI", "36.0 × 19.0", 30, 0, "Full Frame licence"], ["3.8K 16:9", "UHD", "≈22.8 × 12.8", 60], ["5.7K 16:9, scaled", "UHD", "≈33.8 × 19.0", 30, 0, "Full Frame licence"]]]];
