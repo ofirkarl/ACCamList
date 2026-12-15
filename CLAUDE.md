@@ -64,6 +64,7 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
   - One color per element role.
   - No grey panels.
   - Active and info-only elements look clearly different.
+- Nothing jumps (an iron rule, Ofir 16.12): opening or closing something, or changing a setting anywhere in the app, must not move what's around it. A tile that holds a changing value keeps the height of its tallest possible value (the Media calculator lays the other values under it unseen: `.t-v.vs`). Check every graphic change or addition for this at phone width with large text before pushing.
 - Graphic changes: show him a preview before applying. Use a 4-up at phone width: current version plus 3 options. He can't open image attachments, so put previews somewhere he can open, such as a web page.
 - Utopia's NDs stay grouped by size, not by density, and its "Round & Variable" folder stays one folder (Ofir, 30.11).
 - Multicam "All" merges cameras only within a unit. With Both, one document holds the Main Unit and then the 2nd Unit from a new page, each with its own cameras merged (Ofir, 30.11).

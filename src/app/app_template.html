@@ -1246,6 +1246,13 @@ body.kb-up .navbar { transform: translateY(110%); }
 .mc-tile.on .t-x, .mc-card.on .t-x { color: var(--accent); }
 .mc-tile .t-v .t-b { display: block; font-size: var(--fs-md); line-height: 18px; font-weight: 400; color: var(--muted); }
 .mc-tile .t-v { display: block; min-width: 0; font-size: var(--fs-lg); line-height: 20px; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+/* a tile's value over its other possible values, unseen: the tile is as tall as its tallest value, so changing a setting moves nothing */
+.mc-tile .t-v.vs { display: grid; }
+.mc-tile .t-v.vs > span { grid-area: 1 / 1; min-width: 0; }
+.mc-tile .t-v.vs > span[aria-hidden] { visibility: hidden; }
+.mc-tile .t-l.vs { display: grid; }
+.mc-tile .t-l.vs > span { grid-area: 1 / 1; }
+.mc-tile .t-l.vs > span[aria-hidden] { visibility: hidden; }
 .mc-inp .t-v { display: flex; align-items: baseline; gap: 6px; }
 .mc-inp input { flex: 1 1 auto; width: 0; min-width: 0; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: var(--fs-lg); font-weight: 500; outline: none; -moz-appearance: textfield; }
 .mc-inp input::-webkit-outer-spin-button, .mc-inp input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -2214,6 +2221,7 @@ body { overflow-x: clip; }
 /* active and passive, told apart everywhere: what you can tap is a white tile, framed and lifted, with a chevron in the action
    color when it opens a choice; what only reports a value is bare text, no frame */
 .mc-tile.tap, .mc-card > .mc-tile { position: relative; padding-inline-end: 30px; }
+.mc-tile.info.as-tap { padding-inline-end: 30px; border: 1px solid transparent; }  /* File resolution: a menu on some areas, so it keeps a menu's width on all */
 .mc-tile.tap, .mc-card { box-shadow: 0 1px 2px rgba(24,23,29,.06), 0 6px 14px -10px rgba(24,23,29,.3); }
 .mc-tile.tap::after, .mc-card > .mc-tile::after { content: ""; position: absolute; inset-inline-end: 10px; top: 50%; width: 16px; height: 16px; margin-top: -8px; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E") center/contain no-repeat; }
 .mc-tile.mc-inp::after { content: none; }

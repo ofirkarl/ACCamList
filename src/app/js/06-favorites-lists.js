@@ -552,10 +552,11 @@ function mediaCamHtml(p, id) {
   const fit = cardChoices(e, mcHouseOf(p, e)), choices = fit.length ? fit : allCards(mcHouseOf(p, e)), card = l.rec.card, r = recResult(l, e), onList = free ? F.n : card && p.items[card] ? lineQty(p.items[card]) : 0;
   const c = r.c, md = r.md, u = esc(key), open = mcOpen && mcOpen.id === key ? mcOpen.k : "";
   const cardName = card ? ITEM.get(card)?.it.name || "" : "", sizeUnknown = card && !!mediaSizesOf(card);
-  const lab = (label, x) => `<span class="t-l"><span>${label}</span>${x ? `<span class="t-x">${x}</span>` : ""}</span>`;
-  const val = a => `<span class="t-v">${a}</span>`;
-  const tap = (k, label, a, x) => `<button type="button" class="mc-tile tap${open === k ? " on" : ""}" data-act="mc-open" data-id="${u}" data-k="${k}" aria-expanded="${open === k}">${lab(label, x)}${val(a)}</button>`;
-  const info = (label, a, x) => `<div class="mc-tile info">${lab(label, x)}${val(a)}</div>`;
+  const lab = (label, x) => Array.isArray(x) ? `<span class="t-l vs"><span>${label}</span>${x.map(g => `<span aria-hidden="true">${g}</span>`).join("")}</span>` : `<span class="t-l"><span>${label}</span>${x ? `<span class="t-x">${x}</span>` : ""}</span>`;  // x: a note, or other labels the tile may take, laid under it unseen
+  // a value, with the tile's other possible values laid under it unseen, so the tile keeps the height of its tallest one and nothing jumps when a setting changes
+  const val = (a, all) => all && all.length > 1 ? `<span class="t-v vs"><span>${a}</span>${[...new Set(all)].map(g => `<span aria-hidden="true">${g}</span>`).join("")}</span>` : `<span class="t-v">${a}</span>`;
+  const tap = (k, label, a, all, labs) => `<button type="button" class="mc-tile tap${open === k ? " on" : ""}" data-act="mc-open" data-id="${u}" data-k="${k}" aria-expanded="${open === k}">${lab(label, labs)}${val(a, all)}</button>`;
+  const info = (label, a, all) => `<div class="mc-tile info">${lab(label)}${val(a, all)}</div>`;
   const opt = (k, v, on, a, b) => `<button type="button" class="mc-opt${on ? " on" : ""}" data-act="mc-pick" data-id="${u}" data-k="${k}" data-v="${esc(String(v))}" aria-pressed="${on}"><span class="t-a">${a}</span>${b ? `<span class="t-b">${b}</span>` : ""}</button>`;
   const grp = t => `<div class="mc-grp">${esc(t)}</div>`;
   const px = x => x.m[1] ? `${x.m[1]}×${x.m[2]}` : "", notes = REC_NOTE[recKey(e.it.name)] || {}, note = x => notes[x.m[0]] || "";
@@ -590,19 +591,23 @@ function mediaCamHtml(p, id) {
   let set = "";
   if (r.prof && c) {
     // Format with what it records; the sensor area with the file it makes; the frame rate with the bit rate it comes to
-    set += pair(tap("codec", "Codec", esc(c.n)), info("Color sampling", r.cs ? esc(r.cs) : "–"), "codec");
+    const cname = n => n.replace(/\s*\([^()]*\)$/, ""), csAll = r.prof.map(x => esc(csOf(x.n, recKey(e.it.name)) || "–"));  // the sampling has its own tile
+    set += pair(tap("codec", "Codec", esc(cname(c.n)), r.prof.map(x => esc(cname(x.n)))), info("Color sampling", r.cs ? esc(r.cs) : "–", csAll), "codec");
     // the recording resolution: its size, and after it the file's name (UHD, 2K…) or a note on a size the maker doesn't give
     const rr = x => { const t = x.out ? esc(x.out) : note(x); return px(x) + (t ? ` <span class="t-b">${t}</span>` : ""); };
-    if (now) set += outOnly ? pair(tap("mode", "Resolution", esc(now.sensor)), info("File resolution", px(now)), "mode")
-      : pair(tap("sensor", "Sensor coverage", esc(sensorText(now.sensor))), parts.filter(x => x.sensor === now.sensor).length > 1 ? tap("mode", "File resolution", rr(now)) : info("File resolution", rr(now)), "sensor", "mode");
-    set += pair(tap("fps", "Frame rate", `${fpsLabel(l.rec.fps)} fps`), info("Bit rate", mbps ? `${Math.round(mbps).toLocaleString("en-US")} Mbps` : "–"), "fps");
+    // every codec's areas and files, so the row keeps its height when the codec changes too; File resolution as wide as a menu tile either way
+    const every = r.prof.flatMap(x => x.m.map(m => ({ m, ...modeParts(m[0]) }))), rrAll = every.map(rr);
+    const labs = r.prof.some(x => x.m.every(m => { const q = modeParts(m[0]); return !q.out && OUT_ONLY.test(q.sensor); }) !== outOnly) ? [outOnly ? "Sensor coverage" : "Resolution"] : null;  // codecs of both kinds: the tile keeps the taller label's height
+    if (now) set += outOnly ? pair(tap("mode", "Resolution", esc(now.sensor), every.map(x => esc(x.sensor)), labs), info("File resolution", px(now), every.map(px)), "mode")
+      : pair(tap("sensor", "Sensor coverage", esc(sensorText(now.sensor)), every.map(x => esc(sensorText(x.sensor))), labs), parts.filter(x => x.sensor === now.sensor).length > 1 ? tap("mode", "File resolution", rr(now), rrAll) : info("File resolution", rr(now), rrAll).replace('class="mc-tile info"', 'class="mc-tile info as-tap"'), "sensor", "mode");
+    set += pair(tap("fps", "Frame rate", `${fpsLabel(l.rec.fps)} fps`, REC_FPS.map(f => `${fpsLabel(f)} fps`)), info("Bit rate", mbps ? `${Math.round(mbps).toLocaleString("en-US")} Mbps` : "–"), "fps");
   } else set += `<div class="mc-pair one"><label class="mc-tile tap mc-inp"><span class="t-l">Bit rate</span><span class="t-v"><input type="number" inputmode="decimal" min="1" max="20000" placeholder="0" data-rec="mbps" data-id="${u}" value="${l.rec.mbps || ""}"><i>Mbps</i></span></label></div>`;
   // the card, how many of it, and what they come to
   let media = "";
   if (!choices.length) media = pair(info("Media", `Not in ${esc(houseById(mcHouseOf(p, e))?.name || "the")} catalog`));
   else {
     const [ca, cb] = card ? splitTail(cardLabel(cardName, e.it.name)) : ["Choose", ""];
-    media = `<div class="mc-card${open === "card" ? " on" : ""}"><button type="button" class="mc-tile" data-act="mc-open" data-id="${u}" data-k="card" aria-expanded="${open === "card"}">${lab("Media")}${val(esc(ca) + (cb ? ` <span class="t-b">${esc(cb)}</span>` : ""))}</button>${card ? `<span class="mc-step"><button type="button" data-act="mq" data-id="${u}" data-d="-1" aria-label="One card less"${onList ? "" : " disabled"}>−</button><b>${onList}</b><button type="button" data-act="mq" data-id="${u}" data-d="1" aria-label="One card more">+</button></span>` : ""}</div>${panel("card")}`;
+    media = `<div class="mc-card${open === "card" ? " on" : ""}"><button type="button" class="mc-tile" data-act="mc-open" data-id="${u}" data-k="card" aria-expanded="${open === "card"}">${lab("Media")}${val(esc(ca) + (cb ? ` <span class="t-b">${esc(cb)}</span>` : ""), choices.map(x => { const [a, b] = splitTail(cardLabel(x.name, e.it.name)); return esc(a) + (b ? ` <span class="t-b">${esc(b)}</span>` : ""); }))}</button>${card ? `<span class="mc-step"><button type="button" data-act="mq" data-id="${u}" data-d="-1" aria-label="One card less"${onList ? "" : " disabled"}>−</button><b>${onList}</b><button type="button" data-act="mq" data-id="${u}" data-d="1" aria-label="One card more">+</button></span>` : `<span class="mc-step" aria-hidden="true" style="visibility:hidden"><button type="button" tabindex="-1">−</button><b>0</b><button type="button" tabindex="-1">+</button></span>`}</div>${panel("card")}`;
     if (sizeUnknown) media += pair(tap("gb", "Media size", l.rec.gb ? (l.rec.gb >= 1000 ? l.rec.gb / 1000 + "TB" : l.rec.gb + "GB") : "Choose"), "", "gb");
   }
   const total = onList && r.per ? fmtDur(r.per * onList) : "–";
