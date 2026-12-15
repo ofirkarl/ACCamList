@@ -545,7 +545,7 @@ function mediaCamHtml(p, id) {
   const info = (label, a, x) => `<div class="mc-tile info">${lab(label, x)}${val(a)}</div>`;
   const opt = (k, v, on, a, b) => `<button type="button" class="mc-opt${on ? " on" : ""}" data-act="mc-pick" data-id="${u}" data-k="${k}" data-v="${esc(String(v))}" aria-pressed="${on}"><span class="t-a">${a}</span>${b ? `<span class="t-b">${b}</span>` : ""}</button>`;
   const grp = t => `<div class="mc-grp">${esc(t)}</div>`;
-  const px = x => `${x.m[1]}×${x.m[2]}`, notes = REC_NOTE[recKey(e.it.name)] || {}, note = x => notes[x.m[0]] || "";
+  const px = x => x.m[1] ? `${x.m[1]}×${x.m[2]}` : "", notes = REC_NOTE[recKey(e.it.name)] || {}, note = x => notes[x.m[0]] || "";
   const parts = (c ? c.m : []).map(x => ({ m: x, ...modeParts(x[0]) })), now = parts.find(x => x.m === md) || parts[0];
   const kOf = sn => (sn.match(/\b\d+(?:\.\d+)?K\b/) || [""])[0];
   const outOnly = parts.length && parts.every(x => !x.out && OUT_ONLY.test(x.sensor));

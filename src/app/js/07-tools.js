@@ -611,7 +611,7 @@ function camVals(p, c) {
     const pt = modeParts(r.md[0]), parts = r.c.m.map(x => modeParts(x[0]));
     v.outOnly = parts.every(x => !x.out && OUT_ONLY.test(x.sensor));
     v.multi = !v.outOnly && parts.filter(x => x.sensor === pt.sensor).length > 1;  // this sensor area makes more than one file
-    v.codec = r.c.n; v.px = `${r.md[1]}×${r.md[2]}`; v.fps = c.rec.fps;
+    v.codec = r.c.n; v.px = r.md[1] ? `${r.md[1]}×${r.md[2]}` : ""; v.fps = c.rec.fps;
     v.sensor = v.outOnly ? c.sensorT || "" : sensorText(pt.sensor);
     v.fileA = v.outOnly ? pt.sensor : pt.out || (pt.sensor.match(/\b\d+(?:\.\d+)?K\b/) || [""])[0];
     v.modes = r.c.m.length;

@@ -168,6 +168,26 @@ const FX9 = [{ n: "XAVC-I 4K", t: "M24", m: withV(FX9_4K, 297) },
   { n: "XAVC-L HD 35", t: "Mfix", m: withV(FX9_HD({ ff: 120, s35: 120, s16: 120 }, 120), [[60, 52], [120, 104]]) },
   { n: "XAVC-L HD 25", t: "Mfix", m: withV(FX9_HD(null, 30), [[30, 39]]) },
   { n: "MPEG HD422", t: "Mfix", m: withV(FX9_HD(null, 30), [[30, 73]]) }];
+/* Sony FX5, by Sony's FX5 Help Guide (helpguide.sony.net/ilc/2630): the bit-rate table per project frame rate and quality, and the
+   recording-time table (960 GB CFexpress Type A). X-OCN: bytes a frame from that table's 23.98p times (Sony gives no size in pixels).
+   XAVC by imager mode: UHD from FF 5K / FFc 4.5K 16:9 (to 119.88p), DCI 4K from the 17:9 modes (S-I, to 59.94p), HD from FF 5K / S35 3.2K */
+const FX5_XOCN = [["FF 5K 3:2", 0, 0, 60, [3605138, 2703853, 2170567]], ["FF 5K 17:9", 0, 0, 60, [2877495, 2148267, 1728083]], ["FF 5K 16:9", 0, 0, 60, [3059971, 2289394, 1839572]], ["FFc 3.8K 16:9", 0, 0, 60, [1839572, 1381705, 1116181]]];
+const FX5_UHD = f => [FX9M("FF 5K 16:9", "UHD", 3840, 2160, f), FX9M("FFc 4.5K 16:9", "UHD", 3840, 2160, f)];
+const FX5_DCI = [FX9M("FF 5K 17:9", "DCI 4K", 4096, 2160, 60), FX9M("FFc 4.5K 17:9", "DCI 4K", 4096, 2160, 60)];
+const FX5_HD = f => [FX9M("FF 5K 16:9", "HD", 1920, 1080, f), FX9M("S35 3.2K 16:9", "HD", 1920, 1080, f)];
+const FX5 = [...["X-OCN LT", "X-OCN C1", "X-OCN C2"].map((n, i) => ({ n, t: "B", m: FX5_XOCN.map(x => [x[0], x[1], x[2], x[3], x[4][i]]) })),
+  { n: "XAVC S-I 4K (4:2:2 10-bit)", t: "M24", m: [...withV(FX5_DCI, 240), ...withV(FX5_UHD(60), 240)] },
+  { n: "XAVC S-I HD (4:2:2 10-bit)", t: "M24", m: withV(FX5_HD(60), 89) },
+  { n: "XAVC HS-L 422 4K High (4:2:2 10-bit)", t: "Mfix", m: withV(FX5_UHD(120), [[24, 100], [60, 200], [120, 280]]) },
+  { n: "XAVC HS-L 422 4K Mid / Low (4:2:2 10-bit)", t: "Mfix", m: withV(FX5_UHD(120), [[24, 50], [60, 100], [120, 280]]) },
+  { n: "XAVC HS-L 420 4K High (4:2:0 10-bit)", t: "Mfix", m: withV(FX5_UHD(120), [[24, 100], [60, 150], [120, 200]]) },
+  { n: "XAVC HS-L 420 4K Mid (4:2:0 10-bit)", t: "Mfix", m: withV(FX5_UHD(120), [[24, 50], [60, 75], [120, 200]]) },
+  { n: "XAVC HS-L 420 4K Low (4:2:0 10-bit)", t: "Mfix", m: withV(FX5_UHD(120), [[24, 30], [60, 45], [120, 200]]) },
+  { n: "XAVC S-L 422 4K (4:2:2 10-bit)", t: "Mfix", m: withV(FX5_UHD(120), [[24, 100], [30, 140], [60, 200], [120, 280]]) },
+  { n: "XAVC S-L 422 HD (4:2:2 10-bit)", t: "Mfix", m: withV(FX5_HD(60), [[999, 50]]) },
+  { n: "XAVC S-L 420 4K High (4:2:0 8-bit)", t: "Mfix", m: withV(FX5_UHD(120), [[30, 100], [60, 150], [120, 200]]) },
+  { n: "XAVC S-L 420 4K Mid / Low (4:2:0 8-bit)", t: "Mfix", m: withV(FX5_UHD(120), [[30, 60], [60, 150], [120, 200]]) },
+  { n: "XAVC S-L 420 HD (4:2:0 8-bit)", t: "Mfix", m: withV(FX5_HD(120), [[60, 50], [120, 100]]) }];
 /* RED */
 const KOMODO = [["6K 17:9", 6144, 3240, 40], ["6K 2.4:1", 6144, 2592, 50], ["6K 2:1", 6144, 3072, 40], ["6K 16:9", 5760, 3240, 40], ["5K 17:9", 5120, 2700, 48], ["4K 17:9", 4096, 2160, 60], ["4K 16:9", 3840, 2160, 60], ["2K 17:9", 2048, 1080, 120]];
 const HELIUM = [["8K FF", 8192, 4320, 60], ["8K 2.4:1", 8192, 3456, 75], ["8K 16:9", 7680, 4320, 60], ["8K 6:5", 5184, 4320, 60], ["7K FF", 7168, 3780, 60], ["6K FF", 6144, 3240, 75], ["6K 2.4:1", 6144, 2592, 100], ["6K 16:9", 5760, 3240, 75], ["5K FF", 5120, 2700, 96], ["4K FF", 4096, 2160, 120], ["4K 16:9", 3840, 2160, 120]];
@@ -239,7 +259,7 @@ const REC = {
   venice: [...xocn(["X-OCN XT", "X-OCN ST", "X-OCN LT"], VENICE6K), ...pr(["ProRes 4444", "ProRes 422 HQ", "ProRes 422"], [HD]), { n: "XAVC-I Class 480 4K", t: "M24", m: [m(DCI, 60, 476), m(UHD, 60, 476)] }, ...XAVC_I(60, 120).slice(0, 1)],
   venice2: [...xocn(["X-OCN XT", "X-OCN ST", "X-OCN LT"], VENICE8K), ...pr(["ProRes 4444", "ProRes 422 HQ"], [DCI, UHD, HD]), { n: "XAVC-I Class 480 4K", t: "M24", m: [m(DCI, 60, 476), m(UHD, 60, 476)] }, ...XAVC_I(60, 120).slice(0, 1)],
   burano: [...xocn(["X-OCN ST", "X-OCN LT"], BURANO), ...XAVC_I(120, 240), ...XAVC_L],
-  fx9: FX9, fx6: [...XAVC_I(120, 240), ...XAVC_L], fs7: [...XAVC_I(60, 180), ...XAVC_L],
+  fx9: FX9, fx5: FX5, fx6: [...XAVC_I(120, 240), ...XAVC_L], fs7: [...XAVC_I(60, 180), ...XAVC_L],
   fs5: [{ n: "XAVC-L 4K", t: "Mfix", m: [m(UHD, 30, [[30, 100]])] }, { n: "XAVC-L HD", t: "Mfix", m: [m(HD, 60, [[60, 50]])] }],
   sonySI: XAVC_S(true), sonySI4K: XAVC_S(true, false), sonyS: XAVC_S(false),
   komodo: redQ([["HQ", 2], ["MQ", 5], ["LQ", 8]], KOMODO),
@@ -267,10 +287,11 @@ const REC_NOTE = { komodo: { "6K 2:1": "calculated", "6K 16:9": "calculated", "4
   helium: { "8K 16:9": "calculated", "8K 6:5": "calculated", "6K 16:9": "calculated", "4K 16:9": "calculated" },
   dragon: { "6K 2.4:1": "calculated", "6K 16:9": "calculated", "6K 6:5": "calculated", "5K 2.4:1": "calculated", "4K 16:9": "calculated" },
   ronin4d: { "6K": "size not published" },
+  fx5: { "FF 5K 3:2": "size not published", "FF 5K 17:9": "size not published", "FF 5K 16:9": "size not published", "FFc 3.8K 16:9": "size not published" },
   microcinema: { "Super 16 → HD": "RAW: calculated" } };
 /* which recording profile a camera from the catalog uses, by its name */
 const REC_OF = [[/alexa 35 (xtreme|extreme)/i, "alexa35xtreme"], [/alexa 35/i, "alexa35"], [/alexa mini lf/i, "miniLF"], [/alexa mini/i, "mini"], [/amira/i, "amira"], [/alexa (plus|ev|classic|xt\b)/i, "alexaClassic"],
-  [/venice 2/i, "venice2"], [/venice/i, "venice"], [/burano/i, "burano"], [/fx9/i, "fx9"], [/fx6|\bfr7\b/i, "fx6"], [/fs700/i, "fs700"], [/fs7(?!\d)/i, "fs7"], [/fs5/i, "fs5"],
+  [/venice 2/i, "venice2"], [/venice/i, "venice"], [/burano/i, "burano"], [/fx9/i, "fx9"], [/\bfx5\b/i, "fx5"], [/fx6|\bfr7\b/i, "fx6"], [/fs700/i, "fs700"], [/fs7(?!\d)/i, "fs7"], [/fs5/i, "fs5"],
   [/pmw-f55/i, "f55"], [/pmw-f5\b/i, "f5"], [/pmw-f3\b/i, "f3"],
   [/gfx eterna/i, "eterna"], [/gfx ?100 ?ii/i, "gfx100ii"], [/varicam lt/i, "varicamlt"], [/varicam 35/i, "varicam35"], [/\beva1\b/i, "eva1"],
   [/\bb?s1h\b/i, "s1h"], [/\bbgh1\b/i, "bgh1"], [/gh5s/i, "gh5s"], [/micro cinema camera/i, "microcinema"],
