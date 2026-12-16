@@ -136,6 +136,10 @@ document.addEventListener("click", e => {
     case "archive": closeModal(); app.sel = null; app.view = "archive"; render(); window.scrollTo(0, 0); break;
     case "mcalc": closeModal(); mcOpen = null; app.view = "mcalc"; render(); window.scrollTo(0, 0); break;
     case "tools": closePreview(); closeModal(); app.view = "tools"; render(); window.scrollTo(0, 0); break;
+    case "help": closePreview(); closeModal(); app.view = "help"; render(); window.scrollTo(0, 0); break;
+    case "ios-help": iosSheet(); break;
+    case "ios-done": app.settings.iosHint = b.dataset.v === "added" ? "added" : "later"; touchSettings(); closeModal(); break;
+    case "ios-copy": { const u = location.origin + location.pathname; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("Address copied. Paste it in Safari."), () => toast(u)); break; }
     case "favs": closeModal(); app.view = "favs"; app.openList = null; app.fq = ""; render(); window.scrollTo(0, 0); break;
     case "fav-house": if (app.settings.favHouse !== b.dataset.house) { app.settings.favHouse = b.dataset.house; touchSettings(); app.openList = null; render(); } break;
     case "list-start": {  // a saved list, outside a production: a new production of its rental house, started from it

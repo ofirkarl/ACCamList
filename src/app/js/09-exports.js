@@ -623,6 +623,9 @@ async function importLists(file) {
 }
 const TRASH_SM = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>`;
 const SAVE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>`;
+const EXPORT_ICON = LOAD_ICON, IMPORT_ICON = SAVE_ICON;   // a file going out of the app points up, one coming in points down (Ofir, 16.12)
+/* when a rental house's catalog was last updated: its site's scrape, or a shared catalog published after it */
+const catUpdated = h => { const at = [h.scraped_at, SHARED[h.id] && SHARED[h.id].at].filter(Boolean).map(x => new Date(x)).filter(d => !isNaN(d)).sort((a, b) => b - a)[0]; return at ? `${at.getDate()}.${at.getMonth() + 1}.${at.getFullYear()}` : "–"; };
 const COPY_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V4H4v13h4"/></svg>`;
 const WA_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.3 18.8z"/><path d="M9 9.5c0 3 2.5 5.500 5.500 5.500l1-1.500-2-1-.8.8c-.8-.3-1.700-1.200-2-2l.8-.8-1-2z"/></svg>`;
 const MAIL_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>`;

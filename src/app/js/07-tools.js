@@ -15,6 +15,55 @@ function viewTools() {
     </section>`;
 }
 
+/* ---------- How it works: the "?" on the start page. Every tool in a line or two; a row with a place to go opens it (Ofir, 16.12) ---------- */
+Object.assign(TAPE_ICONS, { phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>', send: '<path d="M4 12 20 4l-4.5 16-3.8-6.7z"/><path d="M11.7 13.3 20 4"/>' });
+const HELP_ROWS = [
+  ["new", "list", "Lists", "Create a list, pick the rental house, and add gear from its catalog with a quantity. Press and hold a production to duplicate or delete it."],
+  ["", "send", "Send the list", "In a list, Send makes a Word file, a PDF or a text, ready for mail or WhatsApp."],
+  ["catalogs", "book", "Catalogs", "Each rental house's catalog, to look through without a list."],
+  ["favs", "star", "Favorites", "Your usual items, per rental house. One tap adds them to a list."],
+  ["notes", "note", "Notes", "A to-do list and a notepad, for a production or on their own."],
+  ["mcalc", "card", "Media calculator", "How long a card records, per camera, codec and frame rate."],
+  ["cams", "idcard", "Multicam management", "Each camera's setup on one page, and its card."],
+  ["lensfind", "lens", "Find a lens", "Type a focal length: the house's lenses closest to it, with stop and close focus."],
+  ["prep", "list", "Prep Checklist", "On prep day: check each item, your to-dos and notes."],
+  ["lenscard", "file", "Lens Cards", "Your list's lenses and their close focus, to print."],
+  ["rules-open", "box", "Packages", "Items that come in together: add one, the rest come with it."],
+];
+function viewHelp() {
+  const row = ([act, icon, t, s]) => act
+    ? `<button class="tool-row" type="button" data-act="${act}"${act === "rules-open" ? ` data-to="pkg"` : ""}>${tile(icon, "hs-i")}<span class="tl-t"><b>${t}</b><span>${s}</span></span>${CHEV_R}</button>`
+    : `<div class="tool-row info">${tile(icon, "hs-i")}<span class="tl-t"><b>${t}</b><span>${s}</span></span><span></span></div>`;
+  const ios = iosBrowser() ? row(["ios-help", "phone", "Put it on your iPhone", "Add AC Cam List to your Home Screen, from Safari."]) : "";
+  return `${pageHead("How it works")}
+    <section class="pad tools-list">
+      ${ios}${HELP_ROWS.map(row).join("")}
+      <p class="hint help-foot">Signed in with Google, your lists are kept in your account. Not signed in: Settings → My lists → Export keeps a copy.</p>
+    </section>`;
+}
+/* iPhone and iPad in a browser (not the Home Screen app): how to add it to the Home Screen. Shown once, on the start page; "I've added it" or
+   "Not now" is kept in the settings (an account keeps it too). Never in the app opened from its icon (Ofir, 16.12) */
+const iosDevice = () => typeof navigator !== "undefined" && (/iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+const iosStandalone = () => typeof navigator !== "undefined" && (navigator.standalone === true || !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches));
+const iosBrowser = () => iosDevice() && !iosStandalone();
+const iosNotSafari = () => /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|WhatsApp|Line\//.test(navigator.userAgent || "");
+const IOS_SHARE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>`;
+const IOS_ADD = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
+function iosSheet() {
+  const other = iosNotSafari();
+  showModal(`<div class="sheet ios-sheet"><h3 class="plain">Put AC Cam List on your iPhone</h3>
+    <p class="hint">It opens like an app, full screen, and your lists stay on the phone.</p>
+    ${other ? `<p class="ios-other">This page is open in another app. Copy its address and open it in Safari first.</p><div><button class="btn" type="button" data-act="ios-copy">${COPY_ICON}<span>Copy the address</span></button></div>` : ""}
+    <ol class="ios-steps"><li><span class="n">1</span><span>Tap <b>Share</b> ${IOS_SHARE} at the bottom of Safari.</span></li>
+      <li><span class="n">2</span><span>Tap <b>Add to Home Screen</b> ${IOS_ADD}. Scroll down if you don't see it.</span></li>
+      <li><span class="n">3</span><span>Tap <b>Add</b>. From now on, open AC Cam List from its icon.</span></li></ol>
+    <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="ios-done" data-v="later">Not now</button><button class="btn primary" type="button" data-act="ios-done" data-v="added">I've added it</button></div></div>`);
+}
+function iosMaybe() {
+  if (app.view !== "home" || !iosBrowser() || app.settings.iosHint || document.getElementById("modal")) return;
+  setTimeout(() => { if (app.view === "home" && !app.settings.iosHint && !document.getElementById("modal")) iosSheet(); }, 400);
+}
+
 /* ---------- Prep Checklist: for a production's prep day. Three tabs:
    Gear: the list's gear, a check by each item once it's gone over and found right, and a note by any item that needs attention;
    To-do: a checklist of the user's own, ticked off line by line;

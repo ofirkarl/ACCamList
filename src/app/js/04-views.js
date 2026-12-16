@@ -20,6 +20,7 @@ function render() {
   else if (app.view === "mcalc" && cur()) v.innerHTML = viewMcalc();
   else if (app.view === "lensfind" && cur()) v.innerHTML = viewLensFind();
   else if (app.view === "tools") v.innerHTML = viewTools();
+  else if (app.view === "help") v.innerHTML = viewHelp();
   else if (app.view === "prep") v.innerHTML = viewPrep();
   else if (app.view === "notes") v.innerHTML = viewNotes();
   else if (app.view === "admin" && app.isAdmin) v.innerHTML = viewAdmin();
@@ -37,13 +38,14 @@ function render() {
   const hp = app.view === "form" ? document.getElementById("housePick") : null;
   houseTheme((app.view === "production" || app.view === "browse" || app.view === "mcalc" || app.view === "lensfind" || app.view === "favs" || app.view === "lenscard" || ((app.view === "cams" || app.view === "camprint") && cur() && !cur().browse)) && cur() ? cur().houseId : hp ? hp.dataset.value : "");
   document.body.classList?.toggle("finder-on", app.view === "production" && app.tab === "add" && fin().on);
-  document.body.classList?.toggle("in-prod", ["production", "archive", "mcalc", "browse", "rules", "lensfind", "tools", "favs", "cams", "camprint", "lenscard", "prep"].includes(app.view));
+  document.body.classList?.toggle("in-prod", ["production", "archive", "mcalc", "browse", "rules", "lensfind", "tools", "help", "favs", "cams", "camprint", "lenscard", "prep"].includes(app.view));
   if (app.view === "production" && app.tab === "list") applyListFilter();
   if ((app.view === "production" && app.tab === "fav") || app.view === "favs") applyFavFilter();
   histTrack(); hist.last = pageSnap();
   uiSave(); navSync();
   document.querySelectorAll(".tx-pop:not(#txPop)").forEach(el => el.remove());
   lookApply();   // the user's colors (they may just have come from the account)
+  iosMaybe();   // an iPhone in Safari: how to put the app on the Home Screen, once
   if (lookUi.open && app.view !== "settings" && app.view !== "admin") { lookKeep(); look = null; lookUi.open = false; labDraw(); }   // leaving Settings closes the colors panel (what was set is kept)   // a drawer still sliding shut doesn't linger over a page drawn anew
   txSync();   // a wireless set's open drawer follows its counter, or goes with it
   barWatch(); selPaint();
@@ -688,16 +690,15 @@ function viewSettings() {
         <span class="hint">Filled in on every new production. You can still change them on each one. <b id="meSaved" class="me-saved" hidden>✓ Saved</b></span></form></div>
     ${lookPickerHtml()}
     ${app.settings.noCardAsk ? `<div class="set-group"><h3>Cards after a camera</h3><div class="cat-tools"><span class="hint">Off: adding a camera doesn't suggest its cards.</span><button class="btn sm" type="button" data-act="card-ask">Turn on</button></div></div>` : ""}
-    ${(() => { const rows = HOUSES.map(h => { const n = hiddenItems(h).length; return n ? `<div class="cat-tools"><b>${esc(h.name)}</b><button class="btn sm" type="button" data-act="removed-list" data-house="${h.id}">Removed items (${n})</button></div>` : ""; }).join("");
-      const maker = !window.AC_STATS || app.isAdmin;   // the catalog file is the maker's tool; a user keeps only their removed items
-      return maker ? `${sharedHtml()}<div class="set-group"><h3>Catalog</h3>${rows}<div class="cat-io"><button class="btn" type="button" data-act="cat-export">${SAVE_ICON}<span>Save my catalog as a file</span></button>
-        <label class="btn"><input type="file" accept=".json,application/json" data-catimport="1" hidden>${LOAD_ICON}<span>Load a catalog file</span></label></div>
-      <span class="hint">A catalog file holds its order, names, colors and the items added. Loading one replaces your catalog; your lists stay as they are. Edit the catalog with the pencil in Add Gear.</span></div>`
-        : rows ? `<div class="set-group"><h3>Catalog</h3>${rows}</div>` : ""; })()}
+    ${(() => { const rows = `<div class="cat-dates">${HOUSES.map(h => `<b>${esc(h.name)}</b><span>Updated</span><span class="cd-d">${esc(catUpdated(h))}</span>`).join("")}</div>`;
+      const maker = !window.AC_STATS || app.isAdmin;   // the catalog file is the maker's tool
+      return `${maker ? sharedHtml() : ""}<div class="set-group"><h3>Catalog</h3>${rows}${maker ? `<div class="cat-io two"><button class="btn" type="button" data-act="cat-export">${EXPORT_ICON}<span>Export</span></button>
+        <label class="btn"><input type="file" accept=".json,application/json" data-catimport="1" hidden>${IMPORT_ICON}<span>Import</span></label></div>
+      <span class="hint">A catalog file holds its order, names, colors and the items added. Import replaces your catalog; your lists stay as they are.</span>` : ""}</div>`; })()}
     <div class="set-group"><h3>My lists</h3>
-      <div class="cat-io"><button class="btn" type="button" data-act="lists-export">${SAVE_ICON}<span>Save all my lists as a file</span></button>
-        <label class="btn"><input type="file" accept=".json,application/json" data-listsimport="1" hidden>${LOAD_ICON}<span>Load lists from a file</span></label></div>
-      <span class="hint">A backup of every production and its gear. Loading one adds its lists to yours; a list you already have is replaced only by a newer copy.</span></div>
+      <div class="cat-io two"><button class="btn" type="button" data-act="lists-export">${EXPORT_ICON}<span>Export</span></button>
+        <label class="btn"><input type="file" accept=".json,application/json" data-listsimport="1" hidden>${IMPORT_ICON}<span>Import</span></label></div>
+      <span class="hint">All your lists in one file, to keep or to pass on. Import adds them to yours.</span></div>
     <div class="set-group"><h3>Documents</h3>
       <label class="check"><input type="checkbox" name="exportSku" ${skuOn() ? "checked" : ""}> Show SKU (<bdi lang="he">מק"ט</bdi>) next to each item</label>
       <span class="hint">For Utopia lists only: their SKUs show in the Word, PDF and text you send.</span></div>

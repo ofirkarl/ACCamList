@@ -665,7 +665,7 @@ details.more > summary::-webkit-details-marker { display: none; }
 .topbar { position: relative; justify-content: center; align-items: center; }
 .topbar .top-right { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-40%); }
 .save-state { display: none; }
-.save-state.offline { display: block; position: absolute; right: 44px; top: 50%; transform: translateY(-50%); white-space: nowrap; color: var(--warn); font-size: var(--fs-xs); }
+.save-state.offline { display: block; position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); top: 100%; text-align: center; color: var(--warn); font-size: var(--fs-xs); pointer-events: none; }  /* under the bar, over the gap below it: it moves nothing */
 
 .prod-head .ph-name { text-align: center; }
 
@@ -1089,6 +1089,23 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 
 .cat-io { display: flex; flex-wrap: wrap; gap: 8px; }
 .cat-io label.btn { cursor: pointer; }
+/* How it works: a row with nowhere to go is plain text, no frame, no arrow */
+.tool-row.info { background: none; border-color: transparent; box-shadow: none; cursor: default; }
+.help-foot { margin: 0; }
+/* iPhone: the Home Screen steps */
+.ios-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ios-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; font-size: var(--fs-lg); line-height: 1.4; }
+.ios-steps li svg { vertical-align: -3px; color: var(--accent); }
+.ios-steps .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: var(--fs-md); }
+.ios-sheet { display: grid; gap: 14px; }
+.ios-sheet .hint, .ios-other { margin: 0; }
+.cat-io.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cat-io.two .btn { justify-content: center; }
+/* Settings → Catalog: each house, and when its catalog was last updated; the words and dates in even columns */
+.cat-dates { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 8px 8px; }
+.cat-dates > b { min-width: 0; overflow-wrap: break-word; }
+.cat-dates > span { color: var(--muted); }
+.cat-dates > .cd-d { font-variant-numeric: tabular-nums; }
 /* nothing moves for people who asked their phone for less motion */
 @media (prefers-reduced-motion: reduce) {
   .modal, .modal-card, .toast, .bump, .pop { animation: none !important; }
@@ -1371,7 +1388,7 @@ body.kb-room.kb-room-top .app { padding-bottom: 70vh; }
 /* the production's name, and its company under it */
 .topbar .top-left { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); top: 50%; transform: translateY(-40%); display: flex; align-items: center; gap: 6px; }
 .topbar .top-left .theme-btn svg { width: 18px; height: 18px; }
-.topbar .top-right .save-state:empty { display: none; }
+.topbar .save-state:empty { display: none; }
 /* Your details: filled in once, then folded to one line */
 .me-group { gap: 0; }
 .me-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); color: var(--fg); font: inherit; text-align: start; cursor: pointer; }
@@ -3049,7 +3066,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
   <div class="topbar pad">
     <div class="brandmark">AC Cam <span>List</span></div>
     <div class="top-left"><button class="iconbtn theme-btn" id="themeBtn" type="button" data-act="theme" aria-label="Theme"></button><button class="iconbtn theme-btn" id="shareBtn" type="button" data-act="share-app" aria-label="Share AC Cam List" title="Share AC Cam List"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg></button></div>
-    <div class="top-right"><div class="save-state" id="saveState" aria-live="polite"></div><button class="iconbtn theme-btn" id="setBtn" type="button" data-act="settings" aria-label="Settings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div class="save-state" id="saveState" aria-live="polite"></div><div class="top-right"><button class="iconbtn theme-btn" id="helpBtn" type="button" data-act="help" aria-label="How it works" title="How it works"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4"/><path d="M12 17.6h.01"/></svg></button><button class="iconbtn theme-btn" id="setBtn" type="button" data-act="settings" aria-label="Settings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </div>
   <main id="view"></main>
 </div>
