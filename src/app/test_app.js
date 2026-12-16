@@ -1758,3 +1758,7 @@ ok(A.skuPack(["FIL-N53","FIL-N56","FIL-N510"]) === "FIL-N5\u00a03/6/10" && A.sku
   ok(/<div class="cat-dates">/.test(st) && /<b>Utopia<\/b><span>Updated<\/span><span class="cd-d">1\.11\.2026<\/span>/.test(st) && /<b>Diff-e-rent<\/b><span>Updated<\/span><span class="cd-d">26\.11\.2026<\/span>/.test(st) && !/Removed items/.test(st), "Settings → Catalog: each rental house with the date its catalog was last updated, no Removed items");
   A.app.view = "help"; const h = A.viewHelp(); A.app.view = "home";
   ok(/How it works/.test(h) && ["new", "catalogs", "favs", "notes", "mcalc", "cams", "lensfind", "prep", "lenscard", "rules-open"].every(a => h.includes(`data-act="${a}"`)) && /<div class="tool-row info">/.test(h) && !/ios-help/.test(h), "How it works: every tool in a line or two, each opening its tool; Send is text only; no iPhone row off an iPhone"); }
+{ const h = A.houseById("utopia"), id = [...A.ITEM].find(([, x]) => x.h.id === "utopia")[0]; A.catEdits("utopia").hidden[id] = true; A.applyCatalog();
+  const mk = A.viewSettings(); const was = global.window.AC_STATS, adm = A.app.isAdmin; global.window.AC_STATS = { uid: "u" }; A.app.isAdmin = false; const user = A.viewSettings(); global.window.AC_STATS = was; A.app.isAdmin = adm;
+  A.restoreCatItem(h, id);
+  ok(/data-act="removed-list" data-house="utopia">Utopia: removed items \(\d+\)/.test(mk) && !/removed-list/.test(user), "Removed items, to bring catalog items back: in the maker's Settings only, never a user's"); }
