@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-9520fb3ccc.js"></script>
 <script>
-window.AC_BUILD = "202612171909";
+window.AC_BUILD = "202612171927";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -3294,6 +3294,18 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .nt-ed:focus { border-color: var(--accent); box-shadow: var(--soft-lift), 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
 .nt-ed { --nt-rule: 1.6em; line-height: var(--nt-rule); padding-top: 0; border-color: var(--soft-edge); box-shadow: var(--soft-lift); border-radius: 12px;
   background: color-mix(in srgb, var(--accent) 5%, #fff) repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--nt-rule) - 1px), color-mix(in srgb, var(--accent) 12%, transparent) calc(var(--nt-rule) - 1px), color-mix(in srgb, var(--accent) 12%, transparent) var(--nt-rule)) local; }
+/* Add Gear and the Camera List with no frames (option D, Ofir 17.12): each category is one white sheet from edge to edge;
+   its subcategories and makers keep their tinted bands, square, with no card around them. */
+#tree { padding-inline: 0; }
+#tree details.cat { border-radius: 0; border-inline: 0; box-shadow: none; padding: 8px 0 0; }
+#tree details.cat > summary { padding-inline: 16px; }
+#tree details.cat .cat-body { padding-bottom: 0; }
+#tree details.sub { border-radius: 0; border: 0; box-shadow: none; margin: 0; }
+#listSecs { margin-inline: -16px; }
+#listSecs .section { border-radius: 0; border-inline: 0; box-shadow: none; padding: 8px 0 0; }
+#listSecs .section > :not(.sec-body) { padding-inline: 16px; }
+#listSecs .lines { border-radius: 0; border-inline: 0; border-bottom: 0; box-shadow: none; }
+#listSecs .sec-body > :not(.lines) { margin-inline: 12px; }   /* the "Add to …" row and hints keep off the edges */
 </style>
 </head>
 <body>
