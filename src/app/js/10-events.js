@@ -1,6 +1,18 @@
 /* ---------- events ---------- */
 function kidRef(p, ref) { const [lid, kid] = ref.split("|"); const l = p.items[lid]; const c = l && (l.children || []).find(k => k.id === kid); return { l, c }; }
-function rerenderKeepScroll() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+function rerenderKeepScroll() { const y = window.scrollY, h0 = docH(); render(); const lost = h0 - docH(); if (lost > 0) holdHeight(lost); window.scrollTo(0, y); trimSpacer(); }
+/* closing a heading near the end of the page: the page gets shorter than where it is scrolled to and the browser pulls it all
+   down (audit 17.12). A spacer at the very bottom holds the lost height, so the heading stays under the finger; it melts away
+   as the page is scrolled back up. */
+const docH = () => typeof document !== "undefined" && document.documentElement ? document.documentElement.scrollHeight : 0;
+function keepSpacer() { let s = document.getElementById("keepSpacer"); if (!s) { s = document.createElement("div"); s.id = "keepSpacer"; s.setAttribute("aria-hidden", "true"); document.body.appendChild(s); } return s; }
+function holdHeight(px) { if (!(px > 0) || typeof document === "undefined" || !document.body || !document.body.appendChild) return; const s = keepSpacer(); if (!s.style) return; s.style.height = ((parseFloat(s.style.height) || 0) + px) + "px"; }
+function trimSpacer() {
+  if (typeof document === "undefined" || !document.getElementById) return; const s = document.getElementById("keepSpacer"); if (!s || !s.style) return;
+  const h = parseFloat(s.style.height) || 0; if (!h) return;
+  const base = docH() - h, need = window.scrollY + window.innerHeight - base; s.style.height = Math.max(0, Math.min(h, Math.ceil(need))) + "px";
+}
+if (typeof addEventListener === "function") addEventListener("scroll", () => trimSpacer(), { passive: true });
 /* press and hold (a production card): a menu instead of opening it */
 const lp = { t: 0, h: 0, x: 0, y: 0, el: null, fired: false };
 /* how it feels: a moment into the press the card sinks a little, as it is held; when the menu comes it springs back, with one soft tick */
@@ -710,8 +722,12 @@ document.addEventListener("click", e => {
   }
 });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "bq") { e.preventDefault(); document.querySelector("#bpList li:not([hidden]) button")?.click(); return; } if (e.key === "Enter" && e.target && e.target.id === "pc-add") { e.preventDefault(); pcAdd(); return; } if (e.key === "Enter" && e.target && e.target.id === "nt-add") { e.preventDefault(); ntTodoAdd(); return; } if (e.key === "Enter" && e.target && (e.target.id === "lc-add" || e.target.id === "lc-addcf")) { e.preventDefault(); document.querySelector('[data-act="lc-add"]')?.click(); return; } if (e.key !== "Escape") return; if (document.getElementById("modal")) closeModal(); else closePreview(); });
+document.addEventListener("click", e => {
+  const sm = e.target && e.target.closest && e.target.closest("summary"), d = sm && sm.parentElement;
+  if (d && d.open && d.matches && d.matches("details") && !e.target.closest("button, a, input")) holdHeight(d.offsetHeight - sm.offsetHeight);
+}, true);
 document.addEventListener("toggle", e => {
-  subBackInView(e.target);
+  subBackInView(e.target); trimSpacer();
   const k = e.target && e.target.dataset && e.target.dataset.k;
   if (!k || app.q.trim()) return;
   if (e.target.open) app.open.add(k); else app.open.delete(k);

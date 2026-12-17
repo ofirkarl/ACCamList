@@ -3112,6 +3112,68 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 #listSecs .section > :not(.sec-body) { padding-inline: 16px; }
 #listSecs .lines { border-radius: 0; border-inline: 0; border-bottom: 0; box-shadow: none; }
 #listSecs .sec-body > :not(.lines) { margin-inline: 12px; }   /* the "Add to …" row and hints keep off the edges */
+/* ---------- the UI audit, 17.12: nothing jumps, nothing cut, 44px targets ---------- */
+/* "Open all" when there's nothing to open: unseen, its place kept, so Search never grows */
+.search-row .tree-all.gone { visibility: hidden; pointer-events: none; }
+/* the spacer that holds a closed heading under the finger */
+#keepSpacer { width: 1px; pointer-events: none; }
+/* a production's name in the "Which production" picker wraps, never cut (Hebrew names) */
+.nsel-btn .ns-a { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.nsel-btn .ns-a { line-height: 1.35; }
+.nsel-btn { min-height: calc(2.7em + 20px); }   /* two lines held, so picking a production with a longer name moves nothing below */
+/* Add Gear rows: + Add, the star and the globe reach 44px; the tools sit above the name so the globe's whole box is the globe */
+.item .add, .f-card .add { position: relative; }
+.item .add::after, .f-card .add::after { content: ""; position: absolute; inset: -5px 0; }
+.item > .info > .tools { position: relative; z-index: 1; }
+.item > .info > .tools > :is(.star, .ext) { position: relative; width: 36px; }
+.item > .info > .tools > .ext::after { content: ""; position: absolute; inset: -8px -4px; }
+.item > .info > .tools > .star { font-size: 22px; }
+.item > .info > .tools > .star::after { inset: -8px -4px; }
+#tree details > summary { min-height: 44px; box-sizing: border-box; }
+.mfr-head { min-height: 44px; box-sizing: border-box; align-items: center; padding-top: 0; padding-bottom: 0; }
+.mfr-head .mfr-name { min-height: 44px; display: inline-flex; align-items: center; }
+/* the spacer that keeps the name off + Add grows with the text */
+.ctl-sp { width: 104px; height: max(34px, 1.9em); }
+/* the Camera List row's tools and counter: 44px tall areas that don't overlap */
+.line .l-right { row-gap: 10px; }
+.line .l-right > .tools > :is(.ext, .ext-gap, .iconbtn, .x) { width: 36px; height: 32px; }
+.line .l-right > .tools > :is(.ext, .iconbtn, .x)::after { inset: -7px 0 -5px; }
+.line .l-right > .l-bottom .stepper > button:first-child::after { inset: -5px 0 -9px -8px; }
+.line .l-right > .l-bottom .stepper > button:last-child::after { inset: -5px -10px -9px 0; }
+.line .l-right > .l-bottom .stepper > .st-n::after { inset: -5px 0 -9px; }
+.handle.sec-grip::after { inset: -7px -11px; }
+.cov-ok { width: 44px; height: 44px; margin: -9px -8px -9px -10px; }
+.cal-day { min-height: 44px; }
+/* the house buttons: one line each, whatever the text size */
+/* (the form's own rule sets the size, so this one has to be as specific; the name fits the button's own width, measured) */
+#prodForm .house-opt { container-type: inline-size; }
+#prodForm .house-opt b { white-space: nowrap; font-size: min(var(--fs-lg), calc(100cqi / 6.6)); }
+#prodForm .house-opt span { white-space: nowrap; font-size: min(var(--fs-sm), calc(100cqi / 8.6)); }   /* the count stays smaller than the name */
+/* Preview's send row: WhatsApp fits */
+.pv-go .btn span { font-size: clamp(9.5px, 2.8vw, 12px); overflow: visible; text-overflow: clip; letter-spacing: -.01em; }
+/* the cards dialog: Don't ask again on its own line, Not now and Add cards one row of two */
+.card-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.card-acts > .grow { display: none; }
+.card-acts > [data-act=card-noask] { grid-column: 1 / -1; justify-self: start; }
+.card-acts > .btn:not(.ghost) { justify-content: center; }
+.card-acts > [data-act=modal-close]:last-child { grid-column: 1 / -1; }
+/* Lens Cards: the size never changes the stepper's width */
+#lc-size { flex: none; min-width: 13ch; font-variant-numeric: tabular-nums; }
+/* Multicam: the codec on two lines, always (so a long one is never cut and the card never grows); the fields 44px to tap */
+.cr-pick[data-k="codec"] { height: 44px; align-items: flex-start; }
+.cr-pick[data-k="codec"] .cr-pv { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.cr-in, .cam-row.dual > .cr-in { height: 44px; margin-block: -10px; padding-block: 10px; }
+/* Control room: the figures on one line, an even grid, Lists now 44px */
+.ad-grid > div, .ad-grid > .ad-go { grid-template-rows: minmax(2.5em, auto) auto; align-content: start; }
+.ad-grid > div > span, .ad-grid > .ad-go > span { align-self: end; }
+.ad-grid > .ad-go { min-height: 44px; }
+.ad-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ad-stats > .ad-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ad-stat { align-content: start; }
+/* Camera List lens tables: tighter on a narrow phone, so all columns show */
+@media (max-width: 380px) { .lt { font-size: var(--fs-sm); } .lt > span { padding-inline: 2px; } }
+/* Prep's progress: grows by transform, not width */
+.pc-prog i { width: 100%; transform-origin: 0 50%; transition: transform .35s ease; }
 </style>
 
 <div class="app">

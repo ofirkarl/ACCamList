@@ -1298,7 +1298,7 @@ function cardPicker(p, camId) {
     <h3 class="plain">Cards for the ${esc(shortName(e.it.name))}</h3>
     <p class="hint">It records on ${esc(groups.map(g => g[0]).join(" and "))}. Pick how many of each card from ${esc(e.h.name)}.</p>
     ${groups.map(([t, cs]) => `<div class="card-grp"><span class="lbl">${esc(t)}</span>${cs.length ? `<ul class="pick-list">${cs.map(row).join("")}</ul>` : `<p class="hint">${esc(e.h.name)}'s catalog has no ${esc(t)}. Add one by hand in Add Gear.</p>`}</div>`).join("")}
-    <div class="modal-actions"><button class="btn ghost sm" type="button" data-act="card-noask">Don't ask again</button><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Not now</button>${groups.some(g => g[1].length) ? `<button class="btn primary" type="submit">Add cards</button>` : ""}</div>
+    <div class="modal-actions card-acts"><button class="btn ghost sm" type="button" data-act="card-noask">Don't ask again</button><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Not now</button>${groups.some(g => g[1].length) ? `<button class="btn primary" type="submit">Add cards</button>` : ""}</div>
   </form>`);
 }
 

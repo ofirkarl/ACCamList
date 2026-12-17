@@ -181,7 +181,7 @@ function viewPrep() {
     if (!c.n) body = `<p class="hint">No gear on this list yet. Add it in the list, and it comes here to be checked.</p>`;
     else {
       const hide = !!app.settings.pcHide, att = !!app.pcAtt;
-      body = `<div class="pc-bar"><div class="pc-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${c.n}" aria-valuenow="${c.ok}" aria-label="Gear checked"><i style="width:${Math.round(c.ok / c.n * 100)}%"></i></div>
+      body = `<div class="pc-bar"><div class="pc-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${c.n}" aria-valuenow="${c.ok}" aria-label="Gear checked"><i style="transform:scaleX(${(c.ok / c.n).toFixed(3)})"></i></div>
         <span class="pc-cnt"><b class="num" id="pcOk">${c.ok}</b> of <span class="num">${c.n}</span> checked${c.att ? ` · <button class="pc-attn" type="button" data-act="pc-att">${c.att} to look at</button>` : ""}</span>
         <button class="iconbtn sm" type="button" data-act="pc-hide" aria-pressed="${hide}" aria-label="${hide ? "Show checked items" : "Hide checked items"}" title="${hide ? "Show checked" : "Hide checked"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${hide ? PC_EYE_OFF : PC_EYE}</svg></button>
         <button class="iconbtn sm pc-attf" type="button" data-act="pc-att" aria-pressed="${att}" aria-label="${att ? "Show all the gear" : "Only the items with a note"}" title="${att ? "Show all" : "Only items with a note"}"${c.att || att ? "" : " disabled"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.2"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button></div>
@@ -213,7 +213,7 @@ function pcToggle(id) {
   const row = document.querySelector(`.pc-row[data-pcrow="${CSS.escape(id)}"]`), on = !!d.ok[id];
   if (row) { row.classList.toggle("ok", on); row.querySelector(".pc-main")?.setAttribute("aria-checked", String(on)); if (on) replay(row.querySelector(".pc-ck"), "pop"); }
   const c = pcCount(p), bar = document.querySelector(".pc-prog");
-  if (bar) { bar.setAttribute("aria-valuenow", c.ok); bar.firstElementChild.style.width = (c.n ? Math.round(c.ok / c.n * 100) : 0) + "%"; }
+  if (bar) { bar.setAttribute("aria-valuenow", c.ok); bar.firstElementChild.style.transform = `scaleX(${c.n ? (c.ok / c.n).toFixed(3) : 0})`; }
   const ok = document.getElementById("pcOk"); if (ok) ok.textContent = c.ok;
   const tabN = document.querySelector('.pc-tabs [data-v="gear"] .num'); if (tabN) tabN.textContent = `${c.ok}/${c.n}`;
   const sec = row && row.closest(".pc-sec"), sn = sec && sec.querySelector("[data-pcsec]");

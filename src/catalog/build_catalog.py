@@ -329,7 +329,7 @@ def with_variants(item):
 
 
 def build(houses):
-    data = {"app": "AC Cam List", "schema_version": 4,
+    data = {"app": "AC CamList", "schema_version": 4,
             "sections": [{"id": i, "name": n, "column": c} for i, n, c in SECTIONS],
             "rental_houses": []}
     rows = []

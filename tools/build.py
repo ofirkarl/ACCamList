@@ -66,7 +66,7 @@ rep('<title>AC CamList</title>\n<meta name="claude:viewport-fit-sides" content="
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v5.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-v5.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v6.png">
 <script src="config.js"></script>
 <script src="''' + CAT + '''"></script>
 <script>

@@ -141,7 +141,10 @@ function allTogSync() {
     const t = (allOpen ? "Close all" : "Open all"); b.title = t; b.setAttribute("aria-label", t + (what ? " of " + what : "")); };
   document.querySelectorAll("#tree .deep-all").forEach(b => { const d = b.closest("details"); set(b, !!d && deepOpen(d, false), b.getAttribute("aria-label").replace(/^(Open|Close) all of /, "")); });
   const tree = document.getElementById("tree"), top = document.querySelector(".tree-all");
-  if (top && tree) { top.hidden = tree.querySelectorAll("details[data-k]").length < 2 || !!app.q.trim(); set(top, deepOpen(tree, true), ""); }
+  if (top && tree) {   // not needed: unseen but still in its place, so the search beside it never grows and nothing moves (audit 17.12)
+    const off = tree.querySelectorAll("details[data-k]").length < 2 || !!app.q.trim();
+    top.hidden = false; top.classList.toggle("gone", off); top.tabIndex = off ? -1 : 0; if (off) top.setAttribute("aria-hidden", "true"); else top.removeAttribute("aria-hidden");
+    set(top, deepOpen(tree, true), ""); }
 }
 /* everything under a heading, down to the last folder and manufacturer: open? (the heading itself too, for the whole catalog) */
 function deepOpen(root, self) {
