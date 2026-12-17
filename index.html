@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-9520fb3ccc.js"></script>
 <script>
-window.AC_BUILD = "202612171756";
+window.AC_BUILD = "202612171810";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -2531,6 +2531,11 @@ body { overflow-x: clip; }
 .ad-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .ad-grid > div { display: grid; gap: 2px; min-width: 0; }
 .ad-grid b { font-size: var(--fs-lg); font-weight: 600; }
+/* Lists now opens the user's lists: the same cell, same size, told apart by the accent and an underline (Ofir, 17.12) */
+.ad-grid > a.ad-go { display: grid; gap: 2px; min-width: 0; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.ad-grid > a.ad-go span, .ad-grid > a.ad-go b { color: var(--accent); }
+.ad-grid > a.ad-go b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; justify-self: start; }
+.ad-grid > a.ad-go:active b { opacity: .7; }
 /* App colors: the swatches in Settings, and the Custom panel over the page */
 .look-sw { display: grid; grid-template-columns: repeat(9, minmax(0, 40px)); justify-content: space-between; gap: 6px; padding: 4px 4px 2px; }
 .look-dot { position: relative; width: 100%; height: auto; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); cursor: pointer; }
@@ -13605,6 +13610,8 @@ function fmtSeen(t) {
   const days = Math.round((t0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
   return days <= 0 ? `today ${hm}` : days === 1 ? `yesterday ${hm}` : `${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(d.getFullYear() !== t0.getFullYear() ? { year: "numeric" } : {}) })} ${hm}`;
 }
+// a user's lists, in the Firebase console (the maker owns the project; the database rules keep everyone else's lists from the app itself)
+const adListsUrl = uid => `https://console.firebase.google.com/project/ac-cam-list/firestore/databases/-default-/data/~2Fusers~2F${encodeURIComponent(String(uid))}~2Fdocs`;
 const adSel = () => Array.isArray(app.settings.adminSel) ? app.settings.adminSel : [];
 // every user's lenses to complete, once each (by house and name), with how many have it
 function adLenses(rows) {
@@ -13633,7 +13640,7 @@ function viewAdmin() {
     ${us.length ? us.map(({ u, s }) => `<div class="ad-user${picked.has(u.uid) ? " on" : ""}"><div class="ad-top"><button class="ad-ck" type="button" data-act="ad-sel" data-id="${esc(u.uid || "")}" role="checkbox" aria-checked="${picked.has(u.uid)}" aria-label="Count ${esc(u.name || u.account || "this user")} in the summary">${PC_CK}</button>
         <span class="ad-who"><b class="ad-nm" dir="auto">${esc(u.name || u.account || "No name")}</b>${u.account && u.name && u.account !== u.name ? `<span class="ad-sub" dir="auto">${esc(u.account)}</span>` : ""}</span></div>
       <div class="ad-meta">${u.uid === window.AC_STATS.uid ? `<span class="ad-tag">you</span>` : ""}<span class="ad-tag${u.signedIn ? " on" : ""}">${u.signedIn ? "signed in" : "no account"}</span><span class="ad-last${Date.now() - s.last < AD_NOW ? " now" : ""}">${fmtSeen(s.last)}</span></div>
-      <div class="ad-grid">${cell("Lists now", adNum(u.lists))}${cell("Lists made", s.made)}${cell("Exports", s.exports)}${cell("Shared the app", s.shares ? `${s.shares}×` : "no")}${cell("Time in the app", fmtMins(s.mins))}${cell("Days used", s.days)}</div>
+      <div class="ad-grid">${u.uid ? `<a class="ad-go" href="${esc(adListsUrl(u.uid))}" target="_blank" rel="noopener" aria-label="Open ${esc(u.name || u.account || "this user")}'s lists in the Firebase console"><span>Lists now</span><b class="num">${adNum(u.lists)}</b></a>` : cell("Lists now", adNum(u.lists))}${cell("Lists made", s.made)}${cell("Exports", s.exports)}${cell("Shared the app", s.shares ? `${s.shares}×` : "no")}${cell("Time in the app", fmtMins(s.mins))}${cell("Days used", s.days)}</div>
       ${s.errs ? `<div class="ad-err"><b>${s.errs} error${s.errs === 1 ? "" : "s"}</b> · last ${fmtAgo(s.err && s.err.t)}${s.err && s.err.view ? ` on ${esc(s.err.view)}` : ""}${s.err ? `<code dir="ltr">${esc(s.err.m)}</code>` : ""}</div>` : ""}
       <div class="ad-sub">Since ${s.first ? new Date(s.first).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "?"}${s.devs > 1 ? ` · ${s.devs} devices` : ""}${s.ver ? ` · version ${esc(s.ver)}` : ""}</div></div>`).join("") : `<p class="hint">No one has reported yet. Numbers arrive once each user opens the updated app with a connection.</p>`}
     ${(() => { const L = adLenses(d); return L.length ? `<div class="set-group ad-lens"><h3 class="look-h"><span>Lenses to complete</span><button class="btn sm" type="button" data-act="ad-lens-copy">${COPY_ICON}<span>Copy</span></button></h3>
