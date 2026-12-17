@@ -183,7 +183,7 @@ function adminLoad() {
 function adUserLoad() {
   const U = app.adUser, S = window.AC_STATS; if (!U || !S || !S.lists) return;
   S.lists(U.uid).then(ls => { if (app.adUser === U) U.lists = ls; }, e => { if (app.adUser === U) U.lists = "error"; })
-    .then(() => { if (app.view === "aduser" || app.view === "adlist") rerenderKeepScroll(); });
+    .then(() => { if (app.view === "aduser") rerenderKeepScroll(); });
 }
 const adCopy = p => JSON.parse(JSON.stringify(p));   // what's shown is a copy: nothing on these pages can change or save their list
 function viewAdUser() {
@@ -200,11 +200,28 @@ function viewAdUser() {
       <div class="ad-grid">${cell("Items", totals(p).lines)}${cell("Shoot", dates(p))}<div><span>1st AC</span><b class="ad-ac" dir="auto">${esc(p.ac || "–")}</b></div></div></button>`; }).join("")
       : `<p class="hint">No lists in this account.</p>`}</section>`;
 }
-function viewAdList() {
-  const U = app.adUser, p = Array.isArray(U.lists) && U.lists.find(x => x.id === U.open);
-  if (!p) return `${pageHead("List", "")}<section class="pad"><p class="hint">This list isn't here any more.</p></section>`;
-  let t = ""; try { t = listText(adCopy(p), { noVer: true }); } catch (e) { t = "This list couldn't be shown."; }
-  return `${pageHead("List", `<span dir="auto">${esc(U.name || "No name")}</span>`)}<section class="pad ad"><div class="ad-user"><pre class="ad-txt" dir="auto">${esc(t)}</pre></div></section>`;
+/* one of their lists as its document (the Word file's look), read-only: no edit or send buttons, no logo (theirs isn't here,
+   and yours isn't theirs), and a copy, so nothing on it changes or saves their list (Ofir, 17.12) */
+function adPreview(id) {
+  const U = app.adUser, p0 = U && Array.isArray(U.lists) && U.lists.find(x => x.id === id); if (!p0) return;
+  const p = adCopy(p0); p.logoOff = true; delete p.mainOf;
+  let doc = ""; try { doc = exportHtml(p); } catch (e) { toast("This list couldn't be shown."); return; }
+  closePreview(true);
+  const o = document.createElement("div");
+  o.className = "preview adv"; o.id = "preview"; o._adp = p;
+  o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Document preview");
+  o.innerHTML = `<div class="pv-bar"><b>Preview<span class="pv-pages" id="pvPages"></span></b><span class="hint" dir="auto">${esc(p.name || "Untitled")} · ${esc(U.name || "No name")}</span>
+      <button class="x" type="button" data-act="preview-close" aria-label="Close preview">×</button></div>
+    <div class="pv-scroll"><div class="pv-fit"><div class="pv-paper">${doc}</div></div></div>`;
+  document.body.appendChild(o); document.body.style.overflow = "hidden";
+  adFit(); o.querySelector(".x").focus(); navSync();
+}
+function adFit() {
+  const o = document.getElementById("preview"); if (!o) return;
+  const sc = o.querySelector(".pv-scroll"), fit = o.querySelector(".pv-fit"), paper = o.querySelector(".pv-paper"), k = Math.min(1, (sc.clientWidth - 24) / 794);
+  paper.style.transform = `scale(${k})`; paper.style.setProperty("--pvk", String(1 / k));
+  fit.style.width = 794 * k + "px"; fit.style.height = paper.offsetHeight * k + "px";
+  try { pvPages(o._adp); } catch (e) {}
 }
 function viewAdmin() {
   const head = pageHead("Control room", "", `<button class="iconbtn" type="button" data-act="admin-reload" aria-label="Load again" title="Load again">↻</button>`), d = app.adminData;
