@@ -3088,6 +3088,15 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .cpf-src.cpf-sub { margin-inline-start: 20px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-block: 8px; }
 .cpf-src.cpf-sub b { font-weight: 600; }
 .cpf-src b { text-align: left; }
+/* The production page's fields and every Notes box: soft (option A, Ofir 17.12). The fields sit in a very light tint of the action
+   color with no outline; the Notes box takes the same tint, with faint ruled lines like a notebook page. Focus still shows the outline. */
+#prodForm input:not([type=hidden]):not([type=checkbox]), #prodForm select, #prodForm .date-btn, #prodForm .me-head, #prodForm .u2, .nt-pane .pc-addrow .lc-in {
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface)); border: 1px solid transparent; border-radius: 12px; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 6%, transparent); }
+#prodForm input:not([type=hidden]):not([type=checkbox]):focus, .nt-pane .pc-addrow .lc-in:focus, #prodForm select:focus, #prodForm .date-btn:focus-visible, #prodForm .me-head:focus-visible { border-color: var(--accent); }
+#prodForm .field > label, #prodForm .field > .lbl { color: color-mix(in srgb, var(--fg) 72%, var(--surface)); font-weight: 600; }
+.nt-grp { background: transparent; }
+.nt-ed { --nt-rule: 1.6em; line-height: var(--nt-rule); padding-top: 0; border-color: transparent; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 5%, #fff) repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--nt-rule) - 1px), color-mix(in srgb, var(--accent) 12%, transparent) calc(var(--nt-rule) - 1px), color-mix(in srgb, var(--accent) 12%, transparent) var(--nt-rule)) local; }
 </style>
 
 <div class="app">
