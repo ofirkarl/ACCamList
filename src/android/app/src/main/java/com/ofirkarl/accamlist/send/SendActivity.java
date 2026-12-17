@@ -40,10 +40,14 @@ public class SendActivity extends Activity {
             if (text != null) send.putExtra(Intent.EXTRA_TEXT, text);
             send.setClipData(ClipData.newRawUri(name, uri));
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            String app = in.getStringExtra("app");  // "whatsapp": straight to WhatsApp, to pick the chat there
+            String app = in.getStringExtra("app");  // "whatsapp": straight to WhatsApp, to pick the chat there; "mail": mail apps only
             if ("whatsapp".equals(app)) {
-                send.setPackage("com.whatsapp");
-                try { startActivity(send); finish(); return; } catch (ActivityNotFoundException e) { send.setPackage(null); }
+                for (String pkg : new String[] { "com.whatsapp", "com.whatsapp.w4b" }) {
+                    send.setPackage(pkg);
+                    try { startActivity(send); finish(); return; } catch (ActivityNotFoundException e) { send.setPackage(null); }
+                }
+            } else if ("mail".equals(app)) {
+                send.setSelector(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")));  // the menu shows only apps that send mail
             }
             Intent chooser = Intent.createChooser(send, name);
             chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
