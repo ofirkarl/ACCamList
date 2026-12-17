@@ -569,7 +569,7 @@ function calHtml() {
   let sum, tip, any;
   if (prep) {
     any = !!cal.prep; sum = cal.prep ? `${cal.one ? "" : "Prep "}<b>${esc(fmtShort(cal.prep))}</b> · ${WEEKDAYS[weekday(cal.prep)]}` : cal.one ? "No date yet" : "No prep day yet";
-    tip = cal.one ? "Tap the day." : cal.start ? "Tap the prep day. The shoot days show faintly." : "Tap the prep day.";
+    tip = cal.one ? "Tap the day." : cal.start ? "Tap the prep day, then the shoot days. The shoot days show faintly." : "Tap the prep day, then the shoot days.";
   } else {
     const count = cal.start ? countShootDays(cal.start, end || cal.start, cal.days) : 0, r = shootTrim(cal.start, end || cal.start, cal.days);
     const range = r.a ? cal.pick ? fmtRuns(shootOn(r.a, r.b, cal.days)) : r.b !== r.a ? `${fmtShort(r.a)} – ${fmtShort(r.b)}` : fmtShort(r.a) : "";
@@ -601,7 +601,9 @@ function calClear() {
 }
 function calPick(s) {
   { const n = new Date(); if (s < isoDate(n.getFullYear(), n.getMonth() + 1, n.getDate())) return; }   // a day gone by can't be picked
-  if (cal.mode === "prep") { cal.prep = cal.prep === s ? "" : s; calRefresh(s); return; }
+  if (cal.mode === "prep" && cal.one) { cal.prep = cal.prep === s ? "" : s; calRefresh(s); return; }
+  // the production's prep day: one tap keeps it and goes straight on to the shoot days (Ofir, 17.12)
+  if (cal.mode === "prep") { cal.prep = s; const t = cal.target; calDone(); calOpen("shoot", t); return; }
   if (cal.pick) {   // day by day: the day on or off; the range runs from the first day picked to the last, every other day in it off
     const on = new Set(cal.start ? shootOn(cal.start, cal.stage === "done" ? cal.end || cal.start : cal.start, cal.days) : []);
     if (on.has(s)) on.delete(s); else on.add(s);
