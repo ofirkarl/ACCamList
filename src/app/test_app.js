@@ -920,6 +920,10 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
   delete store["accam-send-helper"]; document.referrer = "android-app://com.ofirkarl.accamlist.send/"; A.inAppCheck(); document.referrer = "";
   ok(sg0 && store["accam-send-helper"] === "1" && A.hasAndroidApp() && !/sendAppGroup/.test(A.viewSettings()), "opened from the Android app: Word goes through it, and Settings doesn't offer to get it");
   delete store["accam-send-helper"]; delete store["accam-android-app"];
+  { const U = A.houseById("utopia"), cam = [...A.ITEM].find(([id, e]) => e.h === U && /^ARRI Alexa 35$/.test(e.it.name)), cx = [...A.ITEM].find(([id, e]) => e.h === U && /Codex Compact Drive 1TB/.test(e.it.name));
+    const s0 = cx[1].s; cx[1].s = { ...s0, id: "ux-moved" };   // the catalog's own edit: the drive moved to a folder of its own
+    const g = A.cardsFor(A.newProduction({ houseId: "utopia" }), cam[1]); cx[1].s = s0;
+    ok(g.length === 1 && g[0][1].some(x => x === cx[1]), "Alexa 35 cards: Utopia's Codex drives are found after being moved in the catalog"); }
   { const L = A.newProduction({ name: "סרט קצר", houseId: "utopia", ac: "Noa" }), U2 = A.newProduction({ name: "x", houseId: "utopia" }); U2.mainOf = L.id;
     A.app.adUser = { uid: "u9", name: "", lists: [L, U2], open: L.id }; const before = A.app.productions.length;
     const h = A.viewAdUser();
