@@ -168,8 +168,6 @@ function fmtSeen(t) {
   const days = Math.round((t0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
   return days <= 0 ? `today ${hm}` : days === 1 ? `yesterday ${hm}` : `${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(d.getFullYear() !== t0.getFullYear() ? { year: "numeric" } : {}) })} ${hm}`;
 }
-// a user's lists, in the Firebase console (the maker owns the project; the database rules keep everyone else's lists from the app itself)
-const adListsUrl = uid => `https://console.firebase.google.com/project/ac-cam-list/firestore/databases/-default-/data/~2Fusers~2F${encodeURIComponent(String(uid))}~2Fdocs`;
 const adSel = () => Array.isArray(app.settings.adminSel) ? app.settings.adminSel : [];
 // every user's lenses to complete, once each (by house and name), with how many have it
 function adLenses(rows) {
@@ -180,6 +178,33 @@ function adLenses(rows) {
 function adminLoad() {
   const S = window.AC_STATS; if (!S) return;
   S.list().then(rows => { app.adminData = rows; }, () => { app.adminData = "error"; }).then(() => { if (app.view === "admin") rerenderKeepScroll(); });
+}
+/* one user's lists (the Control room's Lists now), read-only: kept apart from your own lists (app.adUser), never saved anywhere */
+function adUserLoad() {
+  const U = app.adUser, S = window.AC_STATS; if (!U || !S || !S.lists) return;
+  S.lists(U.uid).then(ls => { if (app.adUser === U) U.lists = ls; }, e => { if (app.adUser === U) U.lists = "error"; })
+    .then(() => { if (app.view === "aduser" || app.view === "adlist") rerenderKeepScroll(); });
+}
+const adCopy = p => JSON.parse(JSON.stringify(p));   // what's shown is a copy: nothing on these pages can change or save their list
+function viewAdUser() {
+  const U = app.adUser, head = pageHead("Lists", `<span dir="auto">${esc(U.name || "No name")}</span>`);
+  if (!U.lists) return `${head}<section class="pad"><p class="hint">Loading…</p></section>`;
+  if (U.lists === "error") return `${head}<section class="pad"><p class="hint warn">These lists couldn't be read. Check the connection, and that the database rules with the maker's read are published.</p></section>`;
+  const ls = U.lists.filter(p => p && !p.mainOf).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const cell = (l, v) => `<div><span>${l}</span><b class="num">${v}</b></div>`;
+  const dates = p => p.shootStart ? fmtDoc(p.shootStart) : "–";   // the first shoot day: one line, so every card is the same height
+  return `${head}<section class="pad ad">
+    ${ls.length ? ls.map(p => { const h = houseById(p.houseId); return `<button class="ad-user ad-pl" type="button" data-act="ad-list" data-id="${esc(p.id)}">
+      <b class="ad-nm" dir="auto">${esc(p.name || "Untitled")}</b>
+      <div class="ad-meta"><span class="ad-tag ad-house" style="--hc:var(--house-${esc(p.houseId || "")}, var(--accent))">${esc(h ? h.name.split(" ")[0] : p.houseId || "–")}</span><span class="ad-last">${fmtSeen(p.updatedAt || 0)}</span></div>
+      <div class="ad-grid">${cell("Items", totals(p).lines)}${cell("Shoot", dates(p))}<div><span>1st AC</span><b class="ad-ac" dir="auto">${esc(p.ac || "–")}</b></div></div></button>`; }).join("")
+      : `<p class="hint">No lists in this account.</p>`}</section>`;
+}
+function viewAdList() {
+  const U = app.adUser, p = Array.isArray(U.lists) && U.lists.find(x => x.id === U.open);
+  if (!p) return `${pageHead("List", "")}<section class="pad"><p class="hint">This list isn't here any more.</p></section>`;
+  let t = ""; try { t = listText(adCopy(p), { noVer: true }); } catch (e) { t = "This list couldn't be shown."; }
+  return `${pageHead("List", `<span dir="auto">${esc(U.name || "No name")}</span>`)}<section class="pad ad"><div class="ad-user"><pre class="ad-txt" dir="auto">${esc(t)}</pre></div></section>`;
 }
 function viewAdmin() {
   const head = pageHead("Control room", "", `<button class="iconbtn" type="button" data-act="admin-reload" aria-label="Load again" title="Load again">↻</button>`), d = app.adminData;
@@ -198,7 +223,7 @@ function viewAdmin() {
     ${us.length ? us.map(({ u, s }) => `<div class="ad-user${picked.has(u.uid) ? " on" : ""}"><div class="ad-top"><button class="ad-ck" type="button" data-act="ad-sel" data-id="${esc(u.uid || "")}" role="checkbox" aria-checked="${picked.has(u.uid)}" aria-label="Count ${esc(u.name || u.account || "this user")} in the summary">${PC_CK}</button>
         <span class="ad-who"><b class="ad-nm" dir="auto">${esc(u.name || u.account || "No name")}</b>${u.account && u.name && u.account !== u.name ? `<span class="ad-sub" dir="auto">${esc(u.account)}</span>` : ""}</span></div>
       <div class="ad-meta">${u.uid === window.AC_STATS.uid ? `<span class="ad-tag">you</span>` : ""}<span class="ad-tag${u.signedIn ? " on" : ""}">${u.signedIn ? "signed in" : "no account"}</span><span class="ad-last${Date.now() - s.last < AD_NOW ? " now" : ""}">${fmtSeen(s.last)}</span></div>
-      <div class="ad-grid">${u.uid ? `<a class="ad-go" href="${esc(adListsUrl(u.uid))}" target="_blank" rel="noopener" aria-label="Open ${esc(u.name || u.account || "this user")}'s lists in the Firebase console"><span>Lists now</span><b class="num">${adNum(u.lists)}</b></a>` : cell("Lists now", adNum(u.lists))}${cell("Lists made", s.made)}${cell("Exports", s.exports)}${cell("Shared the app", s.shares ? `${s.shares}×` : "no")}${cell("Time in the app", fmtMins(s.mins))}${cell("Days used", s.days)}</div>
+      <div class="ad-grid">${u.uid ? `<button class="ad-go" type="button" data-act="ad-lists" data-id="${esc(u.uid)}" data-name="${esc(u.name || u.account || "")}" aria-label="Open ${esc(u.name || u.account || "this user")}'s lists"><span>Lists now</span><b class="num">${adNum(u.lists)}</b></button>` : cell("Lists now", adNum(u.lists))}${cell("Lists made", s.made)}${cell("Exports", s.exports)}${cell("Shared the app", s.shares ? `${s.shares}×` : "no")}${cell("Time in the app", fmtMins(s.mins))}${cell("Days used", s.days)}</div>
       ${s.errs ? `<div class="ad-err"><b>${s.errs} error${s.errs === 1 ? "" : "s"}</b> · last ${fmtAgo(s.err && s.err.t)}${s.err && s.err.view ? ` on ${esc(s.err.view)}` : ""}${s.err ? `<code dir="ltr">${esc(s.err.m)}</code>` : ""}</div>` : ""}
       <div class="ad-sub">Since ${s.first ? new Date(s.first).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "?"}${s.devs > 1 ? ` · ${s.devs} devices` : ""}${s.ver ? ` · version ${esc(s.ver)}` : ""}</div></div>`).join("") : `<p class="hint">No one has reported yet. Numbers arrive once each user opens the updated app with a connection.</p>`}
     ${(() => { const L = adLenses(d); return L.length ? `<div class="set-group ad-lens"><h3 class="look-h"><span>Lenses to complete</span><button class="btn sm" type="button" data-act="ad-lens-copy">${COPY_ICON}<span>Copy</span></button></h3>

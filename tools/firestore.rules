@@ -8,6 +8,8 @@ service cloud.firestore {
     // each person reads and writes only their own lists and settings
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+      // the maker (admins/) may read anyone's lists, never write them: the Control room's page of a user's lists (Ofir's OK, 17.12)
+      allow read: if isAdmin();
     }
     // how much the app is used: each account writes its own numbers; only the maker reads everyone's.
     // What is written is checked (review 30.11): only the app's own fields, numbers as numbers, text short, one device at a time.

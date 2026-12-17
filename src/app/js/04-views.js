@@ -24,6 +24,8 @@ function render() {
   else if (app.view === "prep") v.innerHTML = viewPrep();
   else if (app.view === "notes") v.innerHTML = viewNotes();
   else if (app.view === "admin" && app.isAdmin) v.innerHTML = viewAdmin();
+  else if (app.view === "aduser" && app.isAdmin && app.adUser) v.innerHTML = viewAdUser();
+  else if (app.view === "adlist" && app.isAdmin && app.adUser) v.innerHTML = viewAdList();
   else if (app.view === "favs" && cur()) v.innerHTML = viewFavsSolo();
   else if (app.view === "cams" && cur()) v.innerHTML = viewCams();
   else if (app.view === "camprint" && cur()) v.innerHTML = viewCamPrint();
