@@ -17,7 +17,7 @@ android {
             ks = new File(System.getenv("RUNNER_TEMP") ?: buildDir.path, "release-key.p12")
             ks.bytes = java.util.Base64.getMimeDecoder().decode(System.getenv("KEYSTORE_B64"))
         }
-        println "Signing key: ${ks.length()} bytes, starts " + ks.bytes.take(3).collect { String.format("%02x", it & 0xff) }.join(" ")
+        println "Signing key: ${ks.length()} bytes, starts " + ks.bytes.toList().take(3).collect { String.format("%02x", it & 0xff) }.join(" ")
         signingConfigs {
             release {
                 storeFile ks
