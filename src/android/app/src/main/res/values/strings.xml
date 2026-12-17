@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AC Cam List</string>
-    <string name="failed">The file couldn\'t be opened for sending. Try again from AC Cam List.</string>
+    <string name="app_name">AC CamList</string>
+    <string name="failed">The file couldn\'t be opened for sending. Try again from AC CamList.</string>
     <!-- the site that vouches for this app (it lists this app's signing key in /.well-known/assetlinks.json) -->
     <string name="asset_statements">[{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "web", "site": "https://accamlist.ofiwan.com"}}]</string>
 </resources>

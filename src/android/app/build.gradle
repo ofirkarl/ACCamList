@@ -33,6 +33,6 @@ android {
 }
 
 dependencies {
-    // the app itself: AC Cam List in a full-screen Chrome tab (Trusted Web Activity), verified by the site's /.well-known/assetlinks.json
+    // the app itself: AC CamList in a full-screen Chrome tab (Trusted Web Activity), verified by the site's /.well-known/assetlinks.json
     implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
 }

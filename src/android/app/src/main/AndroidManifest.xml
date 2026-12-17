@@ -5,7 +5,7 @@
         <package android:name="com.whatsapp.w4b" />
     </queries>
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:supportsRtl="true">
-        <!-- AC Cam List hands a file over with an intent:// link; this opens the share menu with the file attached, then closes -->
+        <!-- AC CamList hands a file over with an intent:// link; this opens the share menu with the file attached, then closes -->
         <activity android:name=".SendActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:excludeFromRecents="true" android:noHistory="true" android:launchMode="singleTask" android:taskAffinity="">
             <intent-filter>
@@ -15,7 +15,7 @@
                 <data android:scheme="accamlist" android:host="send" />
             </intent-filter>
         </activity>
-        <!-- the app: AC Cam List full screen in Chrome (a Trusted Web Activity); links to the site open here too -->
+        <!-- the app: AC CamList full screen in Chrome (a Trusted Web Activity); links to the site open here too -->
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
         <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true" android:label="@string/app_name"
             android:theme="@style/Launch">

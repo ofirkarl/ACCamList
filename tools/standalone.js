@@ -1,4 +1,4 @@
-/* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
+/* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
 (function () {

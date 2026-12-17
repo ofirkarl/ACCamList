@@ -593,14 +593,14 @@ document.addEventListener("click", e => {
     case "cov-show": { const q = cur(); if (q) { app.covShow = app.covShow === q.id ? null : q.id; rerenderKeepScroll(); } break; }
     case "admin-reload": app.adminData = null; render(); adminLoad(); break;
     case "ad-sel": { const sel = new Set(adSel()), k = b.dataset.id; if (!k) break; if (sel.has(k)) sel.delete(k); else sel.add(k); app.settings.adminSel = [...sel]; touchSettings(); buzz(sel.has(k) ? "tick" : "tap"); rerenderKeepScroll(); break; }
-    case "ad-lens-copy": { const L = adLenses(app.adminData), t = "Lenses to complete (AC Cam List):\n" + L.map(x => `- ${(houseById(x.h) || {}).name || x.h} · ${x.n} · missing: ${x.m}`).join("\n");
+    case "ad-lens-copy": { const L = adLenses(app.adminData), t = "Lenses to complete (AC CamList):\n" + L.map(x => `- ${(houseById(x.h) || {}).name || x.h} · ${x.n} · missing: ${x.m}`).join("\n");
       (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(`${L.length} lens${L.length === 1 ? "" : "es"} copied: paste them into a chat with Claude`), () => toast("Copying didn't work here")); break; }
     case "ad-all": { const all = (Array.isArray(app.adminData) ? app.adminData : []).map(u => u.uid).filter(Boolean); app.settings.adminSel = all; touchSettings(); buzz("tick"); rerenderKeepScroll(); break; }
     case "ad-clear": app.settings.adminSel = []; touchSettings(); rerenderKeepScroll(); break;
     case "lists-export": {
       const d = new Date(), two = n => String(n).padStart(2, "0");
-      const data = { app: "AC Cam List", kind: "lists", savedAt: d.toISOString(), productions: JSON.parse(JSON.stringify(app.productions, (k, v) => k === "_w" ? undefined : v)) };
-      saveFile(`AC Cam List lists ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify(data)).then(ok => { if (ok) toast(`${app.productions.length} list${app.productions.length === 1 ? "" : "s"} saved to your Downloads`); });
+      const data = { app: "AC CamList", kind: "lists", savedAt: d.toISOString(), productions: JSON.parse(JSON.stringify(app.productions, (k, v) => k === "_w" ? undefined : v)) };
+      saveFile(`AC CamList lists ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify(data)).then(ok => { if (ok) toast(`${app.productions.length} list${app.productions.length === 1 ? "" : "s"} saved to your Downloads`); });
       break;
     }
     case "lists-import-go": {
@@ -647,7 +647,7 @@ document.addEventListener("click", e => {
     case "cat-export": {  // the same shape as the app's built-in starting catalog
       const d = new Date(), two = n => String(n).padStart(2, "0");
       const data = { catalog: app.settings.catalog || {}, closedBrands: app.settings.closedBrands || {}, catColors: app.settings.catColors || {}, savedAt: d.toISOString() };
-      saveFile(`AC Cam List catalog ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify(data)).then(ok => { if (ok) toast("Catalog saved to your Downloads"); });
+      saveFile(`AC CamList catalog ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify(data)).then(ok => { if (ok) toast("Catalog saved to your Downloads"); });
       break;
     }
     case "notice-close": { const n = document.getElementById("notice"); if (n) { n.classList.remove("in"); n.hidden = true; } break; }

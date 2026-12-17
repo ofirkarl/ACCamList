@@ -1,6 +1,6 @@
-/* AC Cam List · rental forms from your mail
+/* AC CamList · rental forms from your mail
    Every 10 minutes this looks in your Gmail for new mail from Utopia with a rental form (a PDF whose name has "טופס") and
-   puts the form in your AC Cam List account. The app files it into its production the next time it opens (or right away,
+   puts the form in your AC CamList account. The app files it into its production the next time it opens (or right away,
    if it's open). It runs in your own Google account and only reads mail; nothing is sent anywhere else.
    To start it: choose "setup" in the bar above and press ▶ Run, then allow it (Advanced → Go to ...). That's all. */
 
@@ -16,7 +16,7 @@ function setup() {
   if (!P.getProperty("since")) P.setProperty("since", String(Math.floor(Date.now() / 1000) - 3 * 86400));   // the last 3 days too
   P.deleteProperty("uid");
   const n = check();
-  Logger.log("Ready. Your AC Cam List account: " + uid_() + ". Forms brought in now: " + n + ". From now on every 10 minutes.");
+  Logger.log("Ready. Your AC CamList account: " + uid_() + ". Forms brought in now: " + n + ". From now on every 10 minutes.");
 }
 
 function check() {

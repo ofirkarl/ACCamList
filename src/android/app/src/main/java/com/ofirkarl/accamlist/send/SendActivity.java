@@ -11,7 +11,7 @@ import android.widget.Toast;
 import java.io.File;
 import java.io.FileOutputStream;
 
-/** Takes the file AC Cam List hands over (name, type, message, the file itself in base64) and opens the share menu with it attached. */
+/** Takes the file AC CamList hands over (name, type, message, the file itself in base64) and opens the share menu with it attached. */
 public class SendActivity extends Activity {
     static final String AUTHORITY = "com.ofirkarl.accamlist.send.files";
 

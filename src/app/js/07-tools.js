@@ -34,7 +34,7 @@ function viewHelp() {
   const row = ([act, icon, t, s]) => act
     ? `<button class="tool-row" type="button" data-act="${act}"${act === "rules-open" ? ` data-to="pkg"` : ""}>${tile(icon, "hs-i")}<span class="tl-t"><b>${t}</b><span>${s}</span></span>${CHEV_R}</button>`
     : `<div class="tool-row info">${tile(icon, "hs-i")}<span class="tl-t"><b>${t}</b><span>${s}</span></span><span></span></div>`;
-  const ios = iosBrowser() ? row(["ios-help", "phone", "Put it on your iPhone", "Add AC Cam List to your Home Screen, from Safari."]) : "";
+  const ios = iosBrowser() ? row(["ios-help", "phone", "Put it on your iPhone", "Add AC CamList to your Home Screen, from Safari."]) : "";
   return `${pageHead("How it works")}
     <section class="pad tools-list">
       ${ios}${HELP_ROWS.map(row).join("")}
@@ -51,12 +51,12 @@ const IOS_SHARE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" s
 const IOS_ADD = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
 function iosSheet() {
   const other = iosNotSafari();
-  showModal(`<div class="sheet ios-sheet"><h3 class="plain">Put AC Cam List on your iPhone</h3>
+  showModal(`<div class="sheet ios-sheet"><h3 class="plain">Put AC CamList on your iPhone</h3>
     <p class="hint">It opens like an app, full screen, and your lists stay on the phone.</p>
     ${other ? `<p class="ios-other">This page is open in another app. Copy its address and open it in Safari first.</p><div><button class="btn" type="button" data-act="ios-copy">${COPY_ICON}<span>Copy the address</span></button></div>` : ""}
     <ol class="ios-steps"><li><span class="n">1</span><span>Tap <b>Share</b> ${IOS_SHARE} at the bottom of Safari.</span></li>
       <li><span class="n">2</span><span>Tap <b>Add to Home Screen</b> ${IOS_ADD}. Scroll down if you don't see it.</span></li>
-      <li><span class="n">3</span><span>Tap <b>Add</b>. From now on, open AC Cam List from its icon.</span></li></ol>
+      <li><span class="n">3</span><span>Tap <b>Add</b>. From now on, open AC CamList from its icon.</span></li></ol>
     <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="ios-done" data-v="later">Not now</button><button class="btn primary" type="button" data-act="ios-done" data-v="added">I've added it</button></div></div>`);
 }
 function iosMaybe() {

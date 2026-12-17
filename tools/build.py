@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the standalone AC Cam List web app (PWA) from the Claude artifact source.
+"""Build the standalone AC CamList web app (PWA) from the Claude artifact source.
 
 The artifact keeps its data with Claude. The standalone build answers the same calls
 (tools/standalone.js): Firebase (Firestore + anonymous / Google sign-in) when config.js
@@ -42,27 +42,27 @@ s = s[:i] + 'window.AC_DATA' + s[j:]
 cat_js = 'window.AC_DATA = JSON.parse(' + json.dumps(cat.replace('<\\/', '</'), ensure_ascii=False) + ');\n'
 
 # ---------- a real page with install metadata ----------
-rep('<title>AC Cam List</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n', '''<!doctype html>
+rep('<title>AC CamList</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n', '''<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>AC Cam List</title>
+<title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://accamlist.ofiwan.com/">
-<meta property="og:title" content="AC Cam List">
+<meta property="og:title" content="AC CamList">
 <meta property="og:description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
 <meta property="og:image" content="https://accamlist.ofiwan.com/icons/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AC Cam List">
+<meta property="og:image:alt" content="AC CamList">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f4f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f0f14" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="AC Cam List">
+<meta name="apple-mobile-web-app-title" content="AC CamList">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v5.png">

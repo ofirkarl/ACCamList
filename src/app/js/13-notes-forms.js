@@ -322,7 +322,7 @@ function rfParse(pages) {
 }
 
 /* ---------- Rental forms: the house's own form for the gear that actually went out (Utopia sends it as a PDF, by WhatsApp or mail,
-   once prep is done). It comes in by Share (from WhatsApp or the mail app, to AC Cam List) or from the production's Forms sheet; the app
+   once prep is done). It comes in by Share (from WhatsApp or the mail app, to AC CamList) or from the production's Forms sheet; the app
    reads its head when it can (rental no., project, date out) to know which production it belongs to, and keeps it there as it is:
    the file in this browser and, in pieces, in the account; what it read of it with the production ---------- */
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/";
@@ -477,9 +477,9 @@ async function rfFile(p, f, bytes) {
   if (!f.up) try { if (await rfUp(f, bytes)) touch(p); } catch (e) { /* the account can't be reached now: it goes up later (rfSyncUp) */ }
 }
 
-const MAIL_GS = String.raw`/* AC Cam List · rental forms from your mail
+const MAIL_GS = String.raw`/* AC CamList · rental forms from your mail
    Every 10 minutes this looks in your Gmail for new mail from Utopia with a rental form (a PDF whose name has "טופס") and
-   puts the form in your AC Cam List account. The app files it into its production the next time it opens (or right away,
+   puts the form in your AC CamList account. The app files it into its production the next time it opens (or right away,
    if it's open). It runs in your own Google account and only reads mail; nothing is sent anywhere else.
    To start it: choose "setup" in the bar above and press ▶ Run, then allow it (Advanced → Go to ...). That's all. */
 
@@ -495,7 +495,7 @@ function setup() {
   if (!P.getProperty("since")) P.setProperty("since", String(Math.floor(Date.now() / 1000) - 3 * 86400));   // the last 3 days too
   P.deleteProperty("uid");
   const n = check();
-  Logger.log("Ready. Your AC Cam List account: " + uid_() + ". Forms brought in now: " + n + ". From now on every 10 minutes.");
+  Logger.log("Ready. Your AC CamList account: " + uid_() + ". Forms brought in now: " + n + ". From now on every 10 minutes.");
 }
 
 function check() {
@@ -605,7 +605,7 @@ function rfList(p) {
   const fs = formsOf(p), V = rfVersions(p);
   const row = (f, n, latest) => { const L = rfFormLine(f), vt = n ? `Version ${V.ver.get(f)}${latest ? " · Latest" : ""}` : ""; return `<div class="rf-row${n && !latest ? " old" : ""}"><button type="button" class="rf-open" data-act="rf-open" data-id="${esc(f.id)}" aria-label="Open the form ${esc(L.t)}${vt ? ", " + vt : ""}"><span class="rf-ic">${RF_ICON}</span><span class="rf-ct">${vt ? `<i class="rf-v${latest ? " on" : ""}">${vt}</i>` : ""}<b>${esc(L.t)}</b><span>${esc(L.s)}</span></span></button><button class="iconbtn" type="button" data-act="rf-share" data-id="${esc(f.id)}" aria-label="Share the form" title="Share">${SHARE_ICON}</button><button class="iconbtn rf-del" type="button" data-act="rf-del" data-id="${esc(f.id)}" aria-label="Delete the form" title="Delete">${TRASH_ICON}</button></div>`; };
   showModal(`<div class="sheet rf-sheet"><div class="cs-head"><h3 class="plain">Rental forms</h3><button class="iconbtn cs-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>
-    ${fs.length ? V.lists.map(l => `<div class="rf-rows">${row(l[0], l.length > 1, true)}${l.length > 1 ? `<span class="rf-vh">Earlier versions</span>${l.slice(1).map(f => row(f, true, false)).join("")}` : ""}</div>`).join("") : `<p class="hint">The rental house's form for the gear that went out. Share it to AC Cam List from WhatsApp or your mail, or add it here.</p>`}
+    ${fs.length ? V.lists.map(l => `<div class="rf-rows">${row(l[0], l.length > 1, true)}${l.length > 1 ? `<span class="rf-vh">Earlier versions</span>${l.slice(1).map(f => row(f, true, false)).join("")}` : ""}</div>`).join("") : `<p class="hint">The rental house's form for the gear that went out. Share it to AC CamList from WhatsApp or your mail, or add it here.</p>`}
     <label class="btn rf-add"><input type="file" accept="application/pdf,.pdf,image/*" data-rfimport="${esc(p.id)}" hidden>+ Add a form</label></div>`);
 }
 
@@ -765,7 +765,7 @@ function rfDelete(p, f) {
   if (app.view === "production") rerenderKeepScroll();
 }
 
-/* Share → AC Cam List: the service worker keeps the shared files for a moment and opens the app with ?shared; they're taken here */
+/* Share → AC CamList: the service worker keeps the shared files for a moment and opens the app with ?shared; they're taken here */
 async function rfTakeShared() {
   if (typeof location === "undefined" || !/[?&]shared=/.test(location.search) || typeof caches === "undefined") return;
   try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}

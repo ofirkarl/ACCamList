@@ -100,7 +100,7 @@ function homeAuthHtml(empty) {
   const a = window.AC_AUTH, u = a && a.user ? a.user() : null; if (!a || u) return "";
   if (empty) return `<div class="wl-or" aria-hidden="true"><span>or</span></div><button class="btn wl-in" type="button" data-act="acct-in">Continue with Google</button>
       <span class="hint wl-why">Already have lists in your Google account? They come right back. New here? Your lists will be kept safe, on every phone.</span>`;
-  if (moveDue()) return moveCard.off ? "" : `<div class="home-auth move"><div><b>AC Cam List is moving</b><span>Soon at ${NEW_HOST}. Sign in with Google to take your lists with you. Without it, they stay here.</span></div>
+  if (moveDue()) return moveCard.off ? "" : `<div class="home-auth move"><div><b>AC CamList is moving</b><span>Soon at ${NEW_HOST}. Sign in with Google to take your lists with you. Without it, they stay here.</span></div>
     <button class="btn primary sm" type="button" data-act="acct-in">Sign in</button><button class="iconbtn" type="button" data-act="move-off" aria-label="Later">×</button></div>`;
   if (app.settings.signInHint === "off") return "";
   return `<div class="home-auth"><div><b>Keep your lists safe</b><span>Sign in with Google: your lists are kept in your account, on every phone.</span></div>
@@ -115,7 +115,7 @@ function viewWelcome() {
   const a = window.AC_AUTH, u = a && a.user ? a.user() : null, name = (app.settings.me || {}).name || (u && u.name) || "";
   return `<section class="welcome">
     <div class="wl-bars" aria-hidden="true"><div class="wl-top">${[1, 2, 3, 4, 5, 6].map(n => `<i style="--c:var(--b${n});--i:${n - 1}"></i>`).join("")}</div><div class="wl-low">${[6, 5, 4, 3, 2, 1].map((n, i) => `<i style="--c:var(--b${n});--i:${i}"></i>`).join("")}</div></div>
-    <div class="wl-text"><h1 class="wl-title">AC Cam List</h1>
+    <div class="wl-text"><h1 class="wl-title">AC CamList</h1>
     <p class="wl-lead">Camera gear lists from the rental house catalog, ready to send.</p></div>
     <ol class="wl-steps">${WELCOME_STEPS.map(([k, t, s], i) => `<li style="--tape:var(--tape-${k});--i:${i}"><span class="wl-n">${i + 1}</span><span><b>${t}</b><small>${s}</small></span></li>`).join("")}</ol>
     <form class="wl-form" id="welcomeForm" autocomplete="off">
@@ -712,14 +712,14 @@ function viewSettings() {
     ${app.isAdmin ? `<div class="set-group" id="mailForms"><h3>Forms from mail</h3>
       <p class="hint" style="margin:0">Utopia's rental forms that reach your Gmail come into the app by themselves, each into its production. A small script in your own Google account does it. To set it up, once, on a computer:</p>
       <ol class="mf-steps">
-        <li><a class="btn sm" href="https://script.new" target="_blank" rel="noopener">Open a new Apps Script</a> and name it AC Cam List.</li>
+        <li><a class="btn sm" href="https://script.new" target="_blank" rel="noopener">Open a new Apps Script</a> and name it AC CamList.</li>
         <li>Delete what's there and paste the code. <button class="btn sm" type="button" data-act="mail-copy" data-v="gs">Copy the code</button></li>
         <li>In Project Settings (⚙), tick "Show appsscript.json". Back in the editor, open appsscript.json, delete what's there and paste the settings. <button class="btn sm" type="button" data-act="mail-copy" data-v="json">Copy the settings</button></li>
-        <li>Pick <b>setup</b> at the top and press ▶ Run. Allow it: Advanced → Go to AC Cam List.</li>
+        <li>Pick <b>setup</b> at the top and press ▶ Run. Allow it: Advanced → Go to AC CamList.</li>
       </ol>
       <p class="hint" style="margin:0">${app.settings.mailAt ? `Last form by mail: ${esc(new Date(app.settings.mailAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}.` : "No form has come by mail yet."}</p></div>` : ""}
     ${(isAndroid() || helperOn()) && !hasAndroidApp() ? `<div class="set-group" id="sendAppGroup"><h3>Word files on Android</h3>
-      <p class="hint" style="margin:0">Android won't attach a Word file from the website by itself. The AC Cam List app for Android does: tap Send, and the share menu opens with the Word file attached, for WhatsApp, Gmail or any other app. Your lists come with you.</p>
+      <p class="hint" style="margin:0">Android won't attach a Word file from the website by itself. The AC CamList app for Android does: tap Send, and the share menu opens with the Word file attached, for WhatsApp, Gmail or any other app. Your lists come with you.</p>
       ${app.helperMissing ? `<p class="hint warn">The Android app isn't on this phone yet. Get it below.</p>` : ""}
       <div><a class="btn" href="${HELPER_APK}" rel="noopener">${SAVE_ICON}<span>Get the Android app</span></a></div>
       <label class="check"><input type="checkbox" name="helperOn" ${helperOn() ? "checked" : ""}> The Android app is installed on this phone</label>

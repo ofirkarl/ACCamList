@@ -70,6 +70,8 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
 - Multicam "All" merges cameras only within a unit. With Both, one document holds the Main Unit and then the 2nd Unit from a new page, each with its own cameras merged (Ofir, 30.11).
 - Camera List sections: a list made from 2.12.2026 on (`byCat` on the production) is laid out by its house's catalog categories, as in Add Gear (names, order, a new category like Power shows there too; a line follows its item's category unless dragged elsewhere; typed-in lines go to Other). Older lists keep the 10 fixed Word sections until "Use Add Gear's categories" is tapped on them (Ofir, 2.12). Categories added by hand show even when empty. No "Camera List section" picker when adding a category, subcategory or folder: the name is the place (`sectionByName` for older lists). See `allSections(p)` / `lineSec` in `01-core.js`.
 - Favorites belong to one rental house and can't be mixed.
+- The app is written **AC CamList** (Ofir, 17.12). Some images still show the old "AC Cam List" spelling: the icons and the og-image.
+- The Android app downloads from accamlist.ofiwan.com/download/ (`download/index.html` sends you on to the latest release).
 - The house is written **Diff-e-rent**.
   - Its catalog is items owned by people, so it's eclectic.
   - ND filters are grouped by density, not by sets.

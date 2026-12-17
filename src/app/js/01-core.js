@@ -16,7 +16,7 @@ function errNote(e, where) {
   const rec = { t: Date.now(), m, w: String(where || "").slice(0, 120), view, v: (typeof window !== "undefined" && window.AC_BUILD) || "" };
   try { const list = JSON.parse(localStorage.getItem(LS_ERR) || "[]"); list.push(rec); localStorage.setItem(LS_ERR, JSON.stringify(list.slice(-20))); } catch (_) {}
   try { stats.errs = (stats.errs || 0) + 1; stats.err = { t: rec.t, m, view }; statsDirty = true; } catch (_) {}   // counted for the Control room (once the counters exist)
-  if (typeof console !== "undefined") console.error("[AC Cam List]", m, where || "");
+  if (typeof console !== "undefined") console.error("[AC CamList]", m, where || "");
   if (rec.t - errLast < 15000 || typeof document === "undefined" || !document.body || !document.createElement) return;   // one note at a time
   errLast = rec.t; errShow();
 }
