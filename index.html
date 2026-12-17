@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC Cam List</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://accamlist.ofiwan.com/">
+<meta property="og:title" content="AC Cam List">
+<meta property="og:description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
+<meta property="og:image" content="https://accamlist.ofiwan.com/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AC Cam List">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f4f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f0f14" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-9520fb3ccc.js"></script>
 <script>
-window.AC_BUILD = "202612170200";
+window.AC_BUILD = "202612171141";
 /* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -11163,7 +11172,8 @@ function helperUrl(name, mime, subject, text, b64) {
   return `intent://send#Intent;scheme=accamlist;package=${SEND_PKG};S.name=${e(name)};S.mime=${e(mime)};S.subject=${e(subject)};S.text=${e(text)};S.data=${e(b64)};S.browser_fallback_url=${e(APP_URL + "#send-app")};end`;
 }
 async function shareApp() { statCount("shares");
-  const data = { title: "AC Cam List", text: "Camera equipment lists for camera assistants: pick the rental house, build the list, send it.", url: APP_URL };
+  // the link alone: WhatsApp and the like show the title, description and logo card from the page itself, so a text here said it twice (Ofir, 17.12)
+  const data = { title: "AC Cam List", url: APP_URL };
   try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(APP_URL); toast("Link to the app copied"); } catch (e) { toast(APP_URL); }
 }
