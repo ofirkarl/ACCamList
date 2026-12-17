@@ -49,6 +49,15 @@ rep('<title>AC Cam List</title>\n<meta name="claude:viewport-fit-sides" content=
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC Cam List</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://accamlist.ofiwan.com/">
+<meta property="og:title" content="AC Cam List">
+<meta property="og:description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
+<meta property="og:image" content="https://accamlist.ofiwan.com/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AC Cam List">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f4f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f0f14" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">

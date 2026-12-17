@@ -583,7 +583,8 @@ function helperUrl(name, mime, subject, text, b64) {
   return `intent://send#Intent;scheme=accamlist;package=${SEND_PKG};S.name=${e(name)};S.mime=${e(mime)};S.subject=${e(subject)};S.text=${e(text)};S.data=${e(b64)};S.browser_fallback_url=${e(APP_URL + "#send-app")};end`;
 }
 async function shareApp() { statCount("shares");
-  const data = { title: "AC Cam List", text: "Camera equipment lists for camera assistants: pick the rental house, build the list, send it.", url: APP_URL };
+  // the link alone: WhatsApp and the like show the title, description and logo card from the page itself, so a text here said it twice (Ofir, 17.12)
+  const data = { title: "AC Cam List", url: APP_URL };
   try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(APP_URL); toast("Link to the app copied"); } catch (e) { toast(APP_URL); }
 }
