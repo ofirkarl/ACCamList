@@ -22,11 +22,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v5.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-v5.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v6.png">
 <script src="config.js"></script>
-<script src="catalog-9520fb3ccc.js"></script>
+<script src="catalog-9f001c3bb1.js"></script>
 <script>
-window.AC_BUILD = "202612171927";
+window.AC_BUILD = "202612172116";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -3306,6 +3306,68 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 #listSecs .section > :not(.sec-body) { padding-inline: 16px; }
 #listSecs .lines { border-radius: 0; border-inline: 0; border-bottom: 0; box-shadow: none; }
 #listSecs .sec-body > :not(.lines) { margin-inline: 12px; }   /* the "Add to …" row and hints keep off the edges */
+/* ---------- the UI audit, 17.12: nothing jumps, nothing cut, 44px targets ---------- */
+/* "Open all" when there's nothing to open: unseen, its place kept, so Search never grows */
+.search-row .tree-all.gone { visibility: hidden; pointer-events: none; }
+/* the spacer that holds a closed heading under the finger */
+#keepSpacer { width: 1px; pointer-events: none; }
+/* a production's name in the "Which production" picker wraps, never cut (Hebrew names) */
+.nsel-btn .ns-a { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.nsel-btn .ns-a { line-height: 1.35; }
+.nsel-btn { min-height: calc(2.7em + 20px); }   /* two lines held, so picking a production with a longer name moves nothing below */
+/* Add Gear rows: + Add, the star and the globe reach 44px; the tools sit above the name so the globe's whole box is the globe */
+.item .add, .f-card .add { position: relative; }
+.item .add::after, .f-card .add::after { content: ""; position: absolute; inset: -5px 0; }
+.item > .info > .tools { position: relative; z-index: 1; }
+.item > .info > .tools > :is(.star, .ext) { position: relative; width: 36px; }
+.item > .info > .tools > .ext::after { content: ""; position: absolute; inset: -8px -4px; }
+.item > .info > .tools > .star { font-size: 22px; }
+.item > .info > .tools > .star::after { inset: -8px -4px; }
+#tree details > summary { min-height: 44px; box-sizing: border-box; }
+.mfr-head { min-height: 44px; box-sizing: border-box; align-items: center; padding-top: 0; padding-bottom: 0; }
+.mfr-head .mfr-name { min-height: 44px; display: inline-flex; align-items: center; }
+/* the spacer that keeps the name off + Add grows with the text */
+.ctl-sp { width: 104px; height: max(34px, 1.9em); }
+/* the Camera List row's tools and counter: 44px tall areas that don't overlap */
+.line .l-right { row-gap: 10px; }
+.line .l-right > .tools > :is(.ext, .ext-gap, .iconbtn, .x) { width: 36px; height: 32px; }
+.line .l-right > .tools > :is(.ext, .iconbtn, .x)::after { inset: -7px 0 -5px; }
+.line .l-right > .l-bottom .stepper > button:first-child::after { inset: -5px 0 -9px -8px; }
+.line .l-right > .l-bottom .stepper > button:last-child::after { inset: -5px -10px -9px 0; }
+.line .l-right > .l-bottom .stepper > .st-n::after { inset: -5px 0 -9px; }
+.handle.sec-grip::after { inset: -7px -11px; }
+.cov-ok { width: 44px; height: 44px; margin: -9px -8px -9px -10px; }
+.cal-day { min-height: 44px; }
+/* the house buttons: one line each, whatever the text size */
+/* (the form's own rule sets the size, so this one has to be as specific; the name fits the button's own width, measured) */
+#prodForm .house-opt { container-type: inline-size; }
+#prodForm .house-opt b { white-space: nowrap; font-size: min(var(--fs-lg), calc(100cqi / 6.6)); }
+#prodForm .house-opt span { white-space: nowrap; font-size: min(var(--fs-sm), calc(100cqi / 8.6)); }   /* the count stays smaller than the name */
+/* Preview's send row: WhatsApp fits */
+.pv-go .btn span { font-size: clamp(9.5px, 2.8vw, 12px); overflow: visible; text-overflow: clip; letter-spacing: -.01em; }
+/* the cards dialog: Don't ask again on its own line, Not now and Add cards one row of two */
+.card-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.card-acts > .grow { display: none; }
+.card-acts > [data-act=card-noask] { grid-column: 1 / -1; justify-self: start; }
+.card-acts > .btn:not(.ghost) { justify-content: center; }
+.card-acts > [data-act=modal-close]:last-child { grid-column: 1 / -1; }
+/* Lens Cards: the size never changes the stepper's width */
+#lc-size { flex: none; min-width: 13ch; font-variant-numeric: tabular-nums; }
+/* Multicam: the codec on two lines, always (so a long one is never cut and the card never grows); the fields 44px to tap */
+.cr-pick[data-k="codec"] { height: 44px; align-items: flex-start; }
+.cr-pick[data-k="codec"] .cr-pv { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.cr-in, .cam-row.dual > .cr-in { height: 44px; margin-block: -10px; padding-block: 10px; }
+/* Control room: the figures on one line, an even grid, Lists now 44px */
+.ad-grid > div, .ad-grid > .ad-go { grid-template-rows: minmax(2.5em, auto) auto; align-content: start; }
+.ad-grid > div > span, .ad-grid > .ad-go > span { align-self: end; }
+.ad-grid > .ad-go { min-height: 44px; }
+.ad-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ad-stats > .ad-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ad-stat { align-content: start; }
+/* Camera List lens tables: tighter on a narrow phone, so all columns show */
+@media (max-width: 380px) { .lt { font-size: var(--fs-sm); } .lt > span { padding-inline: 2px; } }
+/* Prep's progress: grows by transform, not width */
+.pc-prog i { width: 100%; transform-origin: 0 50%; transition: transform .35s ease; }
 </style>
 </head>
 <body>
@@ -6123,7 +6185,7 @@ function cardPicker(p, camId) {
     <h3 class="plain">Cards for the ${esc(shortName(e.it.name))}</h3>
     <p class="hint">It records on ${esc(groups.map(g => g[0]).join(" and "))}. Pick how many of each card from ${esc(e.h.name)}.</p>
     ${groups.map(([t, cs]) => `<div class="card-grp"><span class="lbl">${esc(t)}</span>${cs.length ? `<ul class="pick-list">${cs.map(row).join("")}</ul>` : `<p class="hint">${esc(e.h.name)}'s catalog has no ${esc(t)}. Add one by hand in Add Gear.</p>`}</div>`).join("")}
-    <div class="modal-actions"><button class="btn ghost sm" type="button" data-act="card-noask">Don't ask again</button><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Not now</button>${groups.some(g => g[1].length) ? `<button class="btn primary" type="submit">Add cards</button>` : ""}</div>
+    <div class="modal-actions card-acts"><button class="btn ghost sm" type="button" data-act="card-noask">Don't ask again</button><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Not now</button>${groups.some(g => g[1].length) ? `<button class="btn primary" type="submit">Add cards</button>` : ""}</div>
   </form>`);
 }
 
@@ -7382,7 +7444,10 @@ function allTogSync() {
     const t = (allOpen ? "Close all" : "Open all"); b.title = t; b.setAttribute("aria-label", t + (what ? " of " + what : "")); };
   document.querySelectorAll("#tree .deep-all").forEach(b => { const d = b.closest("details"); set(b, !!d && deepOpen(d, false), b.getAttribute("aria-label").replace(/^(Open|Close) all of /, "")); });
   const tree = document.getElementById("tree"), top = document.querySelector(".tree-all");
-  if (top && tree) { top.hidden = tree.querySelectorAll("details[data-k]").length < 2 || !!app.q.trim(); set(top, deepOpen(tree, true), ""); }
+  if (top && tree) {   // not needed: unseen but still in its place, so the search beside it never grows and nothing moves (audit 17.12)
+    const off = tree.querySelectorAll("details[data-k]").length < 2 || !!app.q.trim();
+    top.hidden = false; top.classList.toggle("gone", off); top.tabIndex = off ? -1 : 0; if (off) top.setAttribute("aria-hidden", "true"); else top.removeAttribute("aria-hidden");
+    set(top, deepOpen(tree, true), ""); }
 }
 /* everything under a heading, down to the last folder and manufacturer: open? (the heading itself too, for the whole catalog) */
 function deepOpen(root, self) {
@@ -9538,7 +9603,7 @@ function viewPrep() {
     if (!c.n) body = `<p class="hint">No gear on this list yet. Add it in the list, and it comes here to be checked.</p>`;
     else {
       const hide = !!app.settings.pcHide, att = !!app.pcAtt;
-      body = `<div class="pc-bar"><div class="pc-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${c.n}" aria-valuenow="${c.ok}" aria-label="Gear checked"><i style="width:${Math.round(c.ok / c.n * 100)}%"></i></div>
+      body = `<div class="pc-bar"><div class="pc-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${c.n}" aria-valuenow="${c.ok}" aria-label="Gear checked"><i style="transform:scaleX(${(c.ok / c.n).toFixed(3)})"></i></div>
         <span class="pc-cnt"><b class="num" id="pcOk">${c.ok}</b> of <span class="num">${c.n}</span> checked${c.att ? ` · <button class="pc-attn" type="button" data-act="pc-att">${c.att} to look at</button>` : ""}</span>
         <button class="iconbtn sm" type="button" data-act="pc-hide" aria-pressed="${hide}" aria-label="${hide ? "Show checked items" : "Hide checked items"}" title="${hide ? "Show checked" : "Hide checked"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${hide ? PC_EYE_OFF : PC_EYE}</svg></button>
         <button class="iconbtn sm pc-attf" type="button" data-act="pc-att" aria-pressed="${att}" aria-label="${att ? "Show all the gear" : "Only the items with a note"}" title="${att ? "Show all" : "Only items with a note"}"${c.att || att ? "" : " disabled"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.2"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button></div>
@@ -9570,7 +9635,7 @@ function pcToggle(id) {
   const row = document.querySelector(`.pc-row[data-pcrow="${CSS.escape(id)}"]`), on = !!d.ok[id];
   if (row) { row.classList.toggle("ok", on); row.querySelector(".pc-main")?.setAttribute("aria-checked", String(on)); if (on) replay(row.querySelector(".pc-ck"), "pop"); }
   const c = pcCount(p), bar = document.querySelector(".pc-prog");
-  if (bar) { bar.setAttribute("aria-valuenow", c.ok); bar.firstElementChild.style.width = (c.n ? Math.round(c.ok / c.n * 100) : 0) + "%"; }
+  if (bar) { bar.setAttribute("aria-valuenow", c.ok); bar.firstElementChild.style.transform = `scaleX(${c.n ? (c.ok / c.n).toFixed(3) : 0})`; }
   const ok = document.getElementById("pcOk"); if (ok) ok.textContent = c.ok;
   const tabN = document.querySelector('.pc-tabs [data-v="gear"] .num'); if (tabN) tabN.textContent = `${c.ok}/${c.n}`;
   const sec = row && row.closest(".pc-sec"), sn = sec && sec.querySelector("[data-pcsec]");
@@ -11703,7 +11768,19 @@ function copyText(text, done) {
 
 /* ---------- events ---------- */
 function kidRef(p, ref) { const [lid, kid] = ref.split("|"); const l = p.items[lid]; const c = l && (l.children || []).find(k => k.id === kid); return { l, c }; }
-function rerenderKeepScroll() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+function rerenderKeepScroll() { const y = window.scrollY, h0 = docH(); render(); const lost = h0 - docH(); if (lost > 0) holdHeight(lost); window.scrollTo(0, y); trimSpacer(); }
+/* closing a heading near the end of the page: the page gets shorter than where it is scrolled to and the browser pulls it all
+   down (audit 17.12). A spacer at the very bottom holds the lost height, so the heading stays under the finger; it melts away
+   as the page is scrolled back up. */
+const docH = () => typeof document !== "undefined" && document.documentElement ? document.documentElement.scrollHeight : 0;
+function keepSpacer() { let s = document.getElementById("keepSpacer"); if (!s) { s = document.createElement("div"); s.id = "keepSpacer"; s.setAttribute("aria-hidden", "true"); document.body.appendChild(s); } return s; }
+function holdHeight(px) { if (!(px > 0) || typeof document === "undefined" || !document.body || !document.body.appendChild) return; const s = keepSpacer(); if (!s.style) return; s.style.height = ((parseFloat(s.style.height) || 0) + px) + "px"; }
+function trimSpacer() {
+  if (typeof document === "undefined" || !document.getElementById) return; const s = document.getElementById("keepSpacer"); if (!s || !s.style) return;
+  const h = parseFloat(s.style.height) || 0; if (!h) return;
+  const base = docH() - h, need = window.scrollY + window.innerHeight - base; s.style.height = Math.max(0, Math.min(h, Math.ceil(need))) + "px";
+}
+if (typeof addEventListener === "function") addEventListener("scroll", () => trimSpacer(), { passive: true });
 /* press and hold (a production card): a menu instead of opening it */
 const lp = { t: 0, h: 0, x: 0, y: 0, el: null, fired: false };
 /* how it feels: a moment into the press the card sinks a little, as it is held; when the menu comes it springs back, with one soft tick */
@@ -12413,8 +12490,12 @@ document.addEventListener("click", e => {
   }
 });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "bq") { e.preventDefault(); document.querySelector("#bpList li:not([hidden]) button")?.click(); return; } if (e.key === "Enter" && e.target && e.target.id === "pc-add") { e.preventDefault(); pcAdd(); return; } if (e.key === "Enter" && e.target && e.target.id === "nt-add") { e.preventDefault(); ntTodoAdd(); return; } if (e.key === "Enter" && e.target && (e.target.id === "lc-add" || e.target.id === "lc-addcf")) { e.preventDefault(); document.querySelector('[data-act="lc-add"]')?.click(); return; } if (e.key !== "Escape") return; if (document.getElementById("modal")) closeModal(); else closePreview(); });
+document.addEventListener("click", e => {
+  const sm = e.target && e.target.closest && e.target.closest("summary"), d = sm && sm.parentElement;
+  if (d && d.open && d.matches && d.matches("details") && !e.target.closest("button, a, input")) holdHeight(d.offsetHeight - sm.offsetHeight);
+}, true);
 document.addEventListener("toggle", e => {
-  subBackInView(e.target);
+  subBackInView(e.target); trimSpacer();
   const k = e.target && e.target.dataset && e.target.dataset.k;
   if (!k || app.q.trim()) return;
   if (e.target.open) app.open.add(k); else app.open.delete(k);
