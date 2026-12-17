@@ -17,7 +17,7 @@
 <script src="config.js"></script>
 <script src="catalog-9520fb3ccc.js"></script>
 <script>
-window.AC_BUILD = "202612160021";
+window.AC_BUILD = "202612170200";
 /* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -5017,6 +5017,45 @@ const F3 = [{ n: "XDCAM EX HQ 35 Mbps", t: "Mfix", m: withV(at(S35, [["HD", 1920
 const FS700 = [{ n: "AVCHD PS 28 Mbps", t: "Mfix", m: withV(at(S35, [["HD", 1920, 1080, 60]]), fixM(28)) }, { n: "AVCHD FX 24 Mbps", t: "Mfix", m: withV(at(S35, [["HD", 1920, 1080, 30]]), fixM(24)) }, { n: "AVCHD FH 17 Mbps", t: "Mfix", m: withV(at(S35, [["HD", 1920, 1080, 30]]), fixM(17)) }];
 /* Blackmagic Micro Cinema Camera: HD to SD; ProRes, and CinemaDNG RAW 3:1 (12-bit over 3: calculated) */
 const MICRO = [{ n: "CinemaDNG RAW 3:1", t: "bpp", v: 4, m: at("Super 16", [["HD", 1920, 1080, 30]]) }, ...pr(["ProRes 422 HQ", "ProRes 422", "ProRes 422 LT", "ProRes 422 Proxy"], at("Super 16", [["HD", 1920, 1080, 60]]))];
+/* GoPro (GoPro's support articles). HERO9-11: the Standard / High / 10-bit H.265 (and H.264) bit rate per mode, as GoPro lists them.
+   HERO12 / HERO13 / MISSION 1: GoPro gives a variable bit rate and only the camera's maximum (HERO12/13 120 Mbps; MISSION 1 Max 240,
+   High up to 160); the rest is calculated from GoPro's own SD-card recording-time tables, scaled so the fullest mode = the stated maximum */
+const GP_H264_9_10 = [{ n: "H.264 Standard", t: "Mfix", m: [["16:9 4K", 3840, 2160, 30, fixM(60)], ["16:9 2.7K", 2704, 1520, 60, fixM(60)], ["16:9 1080p", 1920, 1080, 120, [[60, 45], [120, 60]]]] },
+  { n: "H.264 High", t: "Mfix", m: [["16:9 4K", 3840, 2160, 30, fixM(100)], ["16:9 2.7K", 2704, 1520, 60, fixM(100)], ["16:9 1080p", 1920, 1080, 120, [[60, 60], [120, 78]]]] }];
+const GOPRO9 = [{ n: "H.265 Standard", t: "Mfix", m: [["16:9 5K", 5120, 2880, 30, fixM(60)], ["16:9 4K", 3840, 2160, 60, fixM(60)], ["16:9 2.7K", 2704, 1520, 120, fixM(60)], ["16:9 1080p", 1920, 1080, 240, [[120, 45], [240, 60]]],
+    ["4:3 4K", 4000, 3000, 30, fixM(60)], ["4:3 2.7K", 2704, 2028, 60, fixM(60)], ["4:3 1440p", 1920, 1440, 120, [[60, 45], [120, 60]]]] },
+  { n: "H.265 High", t: "Mfix", m: [["16:9 5K", 5120, 2880, 30, fixM(100)], ["16:9 4K", 3840, 2160, 60, fixM(100)], ["16:9 2.7K", 2704, 1520, 120, fixM(100)], ["16:9 1080p", 1920, 1080, 240, [[120, 60], [240, 78]]],
+    ["4:3 4K", 4000, 3000, 30, fixM(100)], ["4:3 2.7K", 2704, 2028, 60, fixM(100)], ["4:3 1440p", 1920, 1440, 120, [[60, 60], [120, 78]]]] }, ...GP_H264_9_10];
+const GOPRO10 = [{ n: "H.265 Standard", t: "Mfix", m: [["16:9 5.3K", 5312, 2988, 60, fixM(60)], ["16:9 4K", 3840, 2160, 120, fixM(60)], ["16:9 2.7K", 2704, 1520, 240, fixM(60)], ["16:9 1080p", 1920, 1080, 240, [[120, 45], [240, 60]]],
+    ["4:3 5K", 5120, 3840, 30, fixM(60)], ["4:3 4K", 4000, 3000, 60, fixM(60)], ["4:3 2.7K", 2704, 2028, 120, fixM(60)]] },
+  { n: "H.265 High", t: "Mfix", m: [["16:9 5.3K", 5312, 2988, 60, fixM(100)], ["16:9 4K", 3840, 2160, 120, fixM(100)], ["16:9 2.7K", 2704, 1520, 240, fixM(100)], ["16:9 1080p", 1920, 1080, 240, [[120, 60], [240, 78]]],
+    ["4:3 5K", 5120, 3840, 30, fixM(100)], ["4:3 4K", 4000, 3000, 60, fixM(100)], ["4:3 2.7K", 2704, 2028, 120, fixM(100)]] }, ...GP_H264_9_10];
+const gopro11 = mini => [{ n: "H.265 Standard (4:2:0 8-bit)", t: "Mfix", m: [["16:9 5.3K", 5312, 2988, 60, fixM(60)], ["16:9 4K", 3840, 2160, 120, [[30, 45], [120, 60]]], ["16:9 2.7K", 2704, 1520, 240, [[60, 45], [240, 60]]], ["16:9 1080p", 1920, 1080, 240, [[120, 45], [240, 60]]],
+    ["4:3 5.3K", 5120, 3984, 30, fixM(60)], ["4:3 4K", 4000, 3000, 60, fixM(60)], ["4:3 2.7K", 2704, 2028, 120, fixM(60)], ["8:7 5.3K", 5312, 4648, 30, fixM(60)], ["8:7 4K", 3840, 3360, 60, fixM(60)]] },
+  { n: "H.265 High (4:2:0 8-bit)", t: "Mfix", m: [["16:9 5.3K", 5312, 2988, 60, [[30, 100], [60, 120]]], ["16:9 4K", 3840, 2160, 120, [[60, 100], [120, 120]]], ["16:9 2.7K", 2704, 1520, 240, fixM(100)], ["16:9 1080p", 1920, 1080, 240, [[120, 60], [240, 78]]],
+    ["4:3 5.3K", 5120, 3984, 30, fixM(120)], ["4:3 4K", 4000, 3000, 60, [[30, 100], [60, 120]]], ["4:3 2.7K", 2704, 2028, 120, fixM(100)], ["8:7 5.3K", 5312, 4648, 30, fixM(120)], ["8:7 4K", 3840, 3360, 60, fixM(120)]] },
+  { n: "H.265 10-bit (4:2:0 10-bit)", t: "Mfix", m: [["16:9 5.3K", 5312, 2988, 60, fixM(120)], ["16:9 4K", 3840, 2160, mini ? 120 : 60, fixM(120)], ["8:7 5.3K", 5312, 4648, 30, fixM(120)], ["8:7 4K", 3840, 3360, 60, fixM(120)]] }];
+const GOPRO12 = [{ n: "H.265 High", t: "Mfix", m: [["16:9 5.3K", 5312, 2988, 60, [[24, 99], [30, 117], [60, 119]]], ["16:9 4K", 3840, 2160, 120, [[24, 75], [30, 89], [60, 119], [120, 120]]], ["16:9 2.7K", 2704, 1520, 240, fixM(120)],
+    ["16:9 1080p", 1920, 1080, 240, [[24, 36], [30, 41], [60, 66], [120, 92], [240, 115]]], ["4:3 2.7K", 2704, 2028, 120, [[60, 109], [120, 120]]], ["8:7 5.3K", 5312, 4648, 30, [[24, 99], [30, 117]]], ["8:7 4K", 3840, 3360, 60, [[24, 89], [30, 113], [60, 119]]]] },
+  { n: "H.265 Standard", t: "Mfix", m: [["16:9 5.3K", 5312, 2988, 60, [[24, 51], [30, 56], [60, 62]]], ["16:9 4K", 3840, 2160, 120, [[24, 32], [30, 36], [60, 52], [120, 77]]], ["16:9 2.7K", 2704, 1520, 240, fixM(77)],
+    ["16:9 1080p", 1920, 1080, 240, [[30, 22], [60, 33], [120, 49], [240, 63]]], ["4:3 2.7K", 2704, 2028, 120, [[60, 43], [120, 63]]], ["8:7 5.3K", 5312, 4648, 30, fixM(60)], ["8:7 4K", 3840, 3360, 60, [[24, 41], [30, 46], [60, 62]]]] }];
+const GOPRO13 = [{ n: "H.265 High", t: "Mfix", m: [["16:9 5.3K", 5312, 2988, 60, [[30, 118], [60, 119]]], ["16:9 4K", 3840, 2160, 120, [[24, 74], [30, 89], [60, 119], [120, 120]]], ["4:3 2.7K", 2704, 2028, 120, fixM(120)],
+    ["8:7 5.3K", 5312, 4648, 30, fixM(118)], ["8:7 4K", 3840, 3360, 60, [[24, 104], [30, 118], [60, 119]]]] },
+  { n: "H.265 Standard", t: "Mfix", m: [["16:9 5.3K", 5312, 2988, 60, [[24, 50], [30, 55], [60, 61]]], ["16:9 4K", 3840, 2160, 120, [[24, 31], [30, 45], [60, 56], [120, 77]]], ["16:9 2.7K", 2704, 1520, 240, fixM(72)],
+    ["16:9 1080p", 1920, 1080, 240, [[30, 21], [60, 32], [120, 48], [240, 66]]], ["4:3 2.7K", 2704, 2028, 120, fixM(62)], ["8:7 5.3K", 5312, 4648, 30, fixM(60)], ["8:7 4K", 3840, 3360, 60, [[24, 41], [30, 45], [60, 61]]]] }];
+const M1_MAX = [["16:9 8K", 7680, 4320, 60], ["16:9 4K", 3840, 2160, 240], ["16:9 1080p (480p only)", 1920, 1080, 480], ["4:3 8K Open Gate", 7680, 5760, 30], ["4:3 4K", 4000, 3000, 120], ["4:3 1440p (480p only)", 1920, 1440, 480]];
+const M1_ALL = [["16:9 8K", 7680, 4320, 60], ["16:9 4K", 3840, 2160, 240], ["16:9 1080p", 1920, 1080, 480], ["4:3 8K Open Gate", 7680, 5760, 30], ["4:3 4K", 4000, 3000, 120], ["4:3 1440p", 1920, 1440, 480]];
+const MISSION1PRO = [{ n: "H.265 Max 240 Mbps", t: "Mfix", m: withV(M1_MAX, fixM(240)) }, { n: "H.265 High (up to 160 Mbps)", t: "Mfix", m: withV(M1_ALL, fixM(160)) },
+  { n: "H.265 Standard", t: "Mfix", m: [[...M1_ALL[0], [[30, 87], [60, 107]]], [...M1_ALL[1], [[30, 48], [60, 60], [240, 80]]], [...M1_ALL[2], [[30, 25], [60, 34], [120, 51], [240, 69], [480, 80]]],
+    [...M1_ALL[3], fixM(87)], [...M1_ALL[4], [[24, 44], [30, 48], [60, 60], [120, 80]]], [...M1_ALL[5], [[30, 25], [60, 40], [120, 56], [240, 74], [480, 80]]]] }];
+/* DJI and Insta360 (the makers' spec pages): one maximum bit rate for the camera, used for every mode */
+const maxRate = (n, mbps, modes) => [{ n, t: "Mfix", m: withV(modes, fixM(mbps)) }];
+const INSTA_X5 = [["360 8K", 7680, 3840, 30], ["360 5.7K", 5760, 2880, 60], ["360 4K", 3840, 1920, 120], ["Single lens 4K", 3840, 2160, 60], ["Single lens 2.7K", 2720, 1536, 60], ["Single lens 1080p", 1920, 1080, 120]];
+const INSTA_X4 = [["360 8K", 7680, 3840, 30], ["360 5.7K", 5760, 2880, 60], ["360 4K", 3840, 1920, 100], ["Single lens 4K", 3840, 2160, 60], ["Single lens 2.7K", 2720, 1536, 60], ["Single lens 1080p", 1920, 1080, 60]];
+const INSTA_X3 = [["360 5.7K", 5760, 2880, 30], ["360 4K", 3840, 1920, 60], ["Single lens 4K", 3840, 2160, 30], ["Single lens 3.6K", 3584, 2016, 60], ["Single lens 2.7K", 2720, 1530, 60], ["Single lens 1080p", 1920, 1088, 60]];
+const ACE_PRO2 = [["8K 16:9", 7680, 4320, 30], ["8K 2.35:1", 7680, 3272, 30], ["4K 4:3", 3840, 2880, 60], ["4K 16:9", 3840, 2160, 120], ["4K 2.35:1", 3840, 1632, 120], ["2.7K 4:3", 2688, 2016, 60], ["2.7K 16:9", 2688, 1520, 120], ["1440p 4:3", 1920, 1440, 60], ["1080p 16:9", 1920, 1080, 240]];
+const ACE_PRO = [["8K 16:9", 7680, 4320, 24], ["8K 2.35:1", 7680, 3272, 24], ["4K 4:3", 4032, 3024, 60], ["4K 16:9", 3840, 2160, 120], ["2.7K 4:3", 2688, 2016, 60], ["2.7K 16:9", 2688, 1520, 120], ["1440p 4:3", 1920, 1440, 60], ["1080p 16:9", 1920, 1080, 240]];
+const PRO2 = [["8K 3D", 7680, 7680, 30], ["8K 2D", 7680, 3840, 60], ["6K 2D / 3D", 6400, 6400, 60], ["4K 2D / 3D binning", 3840, 3840, 120]];
 /* Sony a7 V and a7R V, by their Help Guides' Record Setting tables (helpguide.sony.net/ilc/2540, /ilc/2230). UHD and HD only (no DCI).
    Bands: 24 = 23.98p (NTSC only), 30 = 29.97/25p, 60 = 59.94/50p, 120 = 119.88/100p (the a7 V's 4K 120p; the a7R V's 4K stops at 60p) */
 const A7_HS = f => [{ n: "XAVC HS 422 4K High (4:2:2 10-bit)", t: "Mfix", m: [m(UHD, f, [[24, 100], [60, 200], [120, 280]])] },
@@ -5296,6 +5335,18 @@ const FLEX4K = [{ n: "Phantom Cine RAW (CineMag IV)", t: "bpp", v: 10, m: [["4K 
 const MIRO320S = [{ n: "Phantom Cine RAW", t: "bpp", v: 12, m: [["1920 x 1200", 1920, 1200, 1380], ["HD 1920 x 1080", 1920, 1080, 1530], ["1280 x 720", 1280, 720, 3200]] }];
 const REC = {
   ...REC_ARRI,
+  gopro13: GOPRO13, gopro12: GOPRO12, gopro11: gopro11(false), gopro11mini: gopro11(true), gopro10: GOPRO10, gopro9: GOPRO9, mission1pro: MISSION1PRO,
+  osmoPocket: maxRate("H.264 (max 100 Mbps)", 100, [["4K UHD", 3840, 2160, 60], ["2.7K", 2720, 1530, 60], ["FHD", 1920, 1080, 120]]),
+  osmoPocket3: maxRate("H.264 / HEVC (max 130 Mbps)", 130, [["4K 16:9", 3840, 2160, 120], ["2.7K 16:9", 2688, 1512, 120], ["1080p 16:9", 1920, 1080, 240], ["3K 1:1", 3072, 3072, 60], ["3K 9:16", 1728, 3072, 60]]),
+  osmoPocket4: maxRate("HEVC (max 180 Mbps)", 180, [["4K 16:9", 3840, 2160, 240], ["1080p 16:9", 1920, 1080, 240], ["3K 9:16", 1728, 3072, 60]]),
+  osmoAction5pro: maxRate("HEVC (max 120 Mbps)", 120, [["4K 4:3", 3840, 2880, 120], ["4K 16:9", 3840, 2160, 120], ["2.7K 4:3", 2688, 2016, 120], ["2.7K 16:9", 2688, 1512, 120], ["1080p 16:9", 1920, 1080, 240]]),
+  osmo360ii: maxRate("HEVC (max 220 Mbps)", 220, [["360 8K", 7680, 3840, 120], ["360 6K", 6000, 3000, 60], ["360 4K slow motion", 3840, 1920, 240], ["Single lens 4K 4:3", 3840, 2880, 120], ["Single lens 4K 16:9", 3840, 2160, 120],
+    ["Single lens 4K 1:1", 3840, 3840, 60], ["Single lens 2.7K 4:3", 2688, 2016, 120], ["Single lens 2.7K 16:9", 2688, 1512, 120]]),
+  acePro2: maxRate("H.264 / H.265 (max 180 Mbps)", 180, ACE_PRO2), acePro: maxRate("H.264 / H.265 (max 170 Mbps)", 170, ACE_PRO),
+  instaX5: maxRate("H.264 / H.265 (max 180 Mbps)", 180, INSTA_X5), instaX4: maxRate("H.264 / H.265 (max 200 Mbps)", 200, INSTA_X4), instaX3: maxRate("H.264 (max 120 Mbps)", 120, INSTA_X3),
+  oneRS1in360: maxRate("360 video, INSV (max 120 Mbps)", 120, [["360 6K (30p)", 5888, 2944, 30], ["360 6K (25 / 24p)", 6144, 3072, 25], ["360 4K", 3840, 1920, 30], ["360 3K", 3040, 1520, 50]]),
+  oneR4K: maxRate("4K Wide Angle mod (100 Mbps)", 100, [["4K 4:3", 4000, 3000, 30], ["4K 16:9", 3840, 2160, 60], ["2.7K", 2720, 1530, 100], ["1080p", 1920, 1080, 200]]),
+  pro2: maxRate("H.264, per lens (each lens on its own microSD, up to 120 Mbps)", 120, PRO2),
   c50: C50, c300iii: C300III, r5: R5, r5ii: R5II, r6ii: R6II, r7: R7, r10: R10, r50: R50, r50v: R50V,
   eos5d2: EOS5D2, eos7d: EOS7D, vraptor: VRAPTOR_REC, flex4k: FLEX4K, miro320s: MIRO320S,
   a7v: [...A7_HS(120), ...A7_S(120)],
@@ -5354,9 +5405,15 @@ const REC_NOTE = { komodo: { "6K 2:1": "calculated", "6K 16:9": "calculated", "4
   fx5: { "FF 5K 17:9": "calculated", "FF 5K 16:9": "calculated" },
   pdwf800: { "HD 1440": "size not published" }, pdw700: { "HD 1440": "size not published" },
   hpx500: { "1080": "size not published", "720": "size not published" },
+  pro2: { "8K 3D": "size not published", "8K 2D": "size not published", "6K 2D / 3D": "size not published", "4K 2D / 3D binning": "size not published" },
   microcinema: { "Super 16 → HD": "RAW: calculated" } };
 /* which recording profile a camera from the catalog uses, by its name */
 const REC_OF = [
+  [/gopro hero ?13 black$|^gopro 13$/i, "gopro13"], [/gopro hero ?12 black$/i, "gopro12"], [/gopro hero ?11 black mini$/i, "gopro11mini"], [/gopro hero ?11( black)?$/i, "gopro11"],
+  [/gopro hero ?10 black$/i, "gopro10"], [/gopro hero ?9 black$/i, "gopro9"], [/gopro mission 1 pro( ils)?$/i, "mission1pro"],
+  [/osmo pocket gimbal$/i, "osmoPocket"], [/osmo pocket 3 (creator combo|gimbal camera)$/i, "osmoPocket3"], [/osmo pocket 4 gimbal camera$/i, "osmoPocket4"], [/osmo action 5 pro$/i, "osmoAction5pro"], [/osmo 360 ii\b/i, "osmo360ii"],
+  [/insta360 ace pro ?2\b/i, "acePro2"], [/insta360 ace pro( action camera)?$/i, "acePro"], [/insta360 x5(-8k$| 360)/i, "instaX5"], [/insta360 x4 360/i, "instaX4"], [/insta360 x3 action camera$/i, "instaX3"],
+  [/insta360 one rs 1-inch( 360 edition)?$/i, "oneRS1in360"], [/insta360 one r 4k edition$/i, "oneR4K"], [/insta360 pro ii spherical/i, "pro2"],
   [/\bc50\b/i, "c50"], [/c300 mark ?(iii|3)\b/i, "c300iii"],
   [/eos r5 mark ii\b/i, "r5ii"], [/\beos r5\b(?! mark)/i, "r5"], [/eos r6 mark ii\b|eos r8\b(?! mark)/i, "r6ii"], [/eos r7\b/i, "r7"], [/eos r10\b/i, "r10"], [/eos r50 v\b/i, "r50v"], [/eos r50\b/i, "r50"],
   [/5d mark ii\b/i, "eos5d2"], [/canon d7 pl|eos 7d\b(?! mark)/i, "eos7d"],
@@ -5413,6 +5470,7 @@ function csOf(codec, cam) {
   if (/^(MP4 \d|iFrame|H\.264 MOV|DVCAM|DV |XAVC S 4K \d|All-Intra \d|Long GOP \d|H\.264 Long GOP \d+ Mbps$)/.test(n)) return "";   // not stated by the maker
   if (/XAVC-L 4K|XAVC-L HD (35|25)|XAVC S 4K$|XAVC S HD/.test(n)) return "4:2:0 · 8-bit";
   { const cs = /\((4:[024]:[024]) (\d+)-bit\)/.exec(n); if (cs) return `${cs[1]} · ${cs[2]}-bit`; }   // a codec that says it in its name
+  if (/^(H\.26[45]|HEVC)( \/ (H\.265|HEVC))?( Standard| High| Max|,| \(max)|^360 video|^4K Wide Angle mod/.test(n)) return "";   // action and 360 cameras: not stated by the maker
   if (/AVCHD|XDCAM EX|MPEG HD422/.test(n)) return /HD422/.test(n) ? "4:2:2 · 8-bit" : "4:2:0 · 8-bit";
   if (/H\.26[45]|LongGOP|Long GOP|ALL-I|All-Intra/.test(n) && !/ProRes/.test(n)) return "4:2:0 · 10-bit";
   if (/MPEG-2|MPEG HD422/.test(n)) return "4:2:2 · 8-bit";
