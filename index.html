@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-9520fb3ccc.js"></script>
 <script>
-window.AC_BUILD = "202612171903";
+window.AC_BUILD = "202612171909";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -6097,7 +6097,8 @@ function motorPicker(p, hostId) {
 function cardsFor(p, e) {
   const types = (e.it.camera && !e.it.camera.film && e.it.camera.media) || []; if (!types.length) return [];
   const out = [];
-  for (const t of types) { const cs = []; for (const x of ITEM.values()) if (x.h === e.h && x.s.id === "media" && grpOf(x.it, x.s) === t) cs.push(x); out.push([t, cs.sort((a, b) => capGB(a.it.name) - capGB(b.it.name) || a.ord - b.ord)]); }
+  // by the card's own kind, wherever the catalog has moved it since (Ofir 17.12: Utopia's Codex drives, moved to a folder of his own, weren't found)
+  for (const t of types) { const cs = []; for (const [id, x] of ITEM) if (x.h === e.h && (cardKind(id, x) === t || (x.s.id === "media" && grpOf(x.it, x.s) === t))) cs.push(x); out.push([t, cs.sort((a, b) => capGB(a.it.name) - capGB(b.it.name) || a.ord - b.ord)]); }
   return out;
 }
 function cardPicker(p, camId) {
@@ -6110,7 +6111,7 @@ function cardPicker(p, camId) {
     <h3 class="plain">Cards for the ${esc(shortName(e.it.name))}</h3>
     <p class="hint">It records on ${esc(groups.map(g => g[0]).join(" and "))}. Pick how many of each card from ${esc(e.h.name)}.</p>
     ${groups.map(([t, cs]) => `<div class="card-grp"><span class="lbl">${esc(t)}</span>${cs.length ? `<ul class="pick-list">${cs.map(row).join("")}</ul>` : `<p class="hint">${esc(e.h.name)}'s catalog has no ${esc(t)}. Add one by hand in Add Gear.</p>`}</div>`).join("")}
-    <div class="modal-actions"><button class="btn ghost sm" type="button" data-act="card-noask">Don't ask again</button><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Not now</button><button class="btn primary" type="submit">Add cards</button></div>
+    <div class="modal-actions"><button class="btn ghost sm" type="button" data-act="card-noask">Don't ask again</button><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Not now</button>${groups.some(g => g[1].length) ? `<button class="btn primary" type="submit">Add cards</button>` : ""}</div>
   </form>`);
 }
 
