@@ -718,11 +718,11 @@ function viewSettings() {
         <li>Pick <b>setup</b> at the top and press ▶ Run. Allow it: Advanced → Go to AC Cam List.</li>
       </ol>
       <p class="hint" style="margin:0">${app.settings.mailAt ? `Last form by mail: ${esc(new Date(app.settings.mailAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}.` : "No form has come by mail yet."}</p></div>` : ""}
-    ${isAndroid() || helperOn() ? `<div class="set-group" id="sendAppGroup"><h3>Word files on Android</h3>
-      <p class="hint" style="margin:0">Android won't attach a Word file from the app by itself. A small helper app does it: tap Send, and the share menu opens with the Word file attached, for WhatsApp, Gmail or any other app.</p>
-      ${app.helperMissing ? `<p class="hint warn">The helper app isn't on this phone yet. Get it below, then switch it on.</p>` : ""}
-      <div><a class="btn" href="${HELPER_APK}" rel="noopener">${SAVE_ICON}<span>Get the helper app</span></a></div>
-      <label class="check"><input type="checkbox" name="helperOn" ${helperOn() ? "checked" : ""}> The helper app is installed on this phone</label>
+    ${(isAndroid() || helperOn()) && !hasAndroidApp() ? `<div class="set-group" id="sendAppGroup"><h3>Word files on Android</h3>
+      <p class="hint" style="margin:0">Android won't attach a Word file from the website by itself. The AC Cam List app for Android does: tap Send, and the share menu opens with the Word file attached, for WhatsApp, Gmail or any other app. Your lists come with you.</p>
+      ${app.helperMissing ? `<p class="hint warn">The Android app isn't on this phone yet. Get it below.</p>` : ""}
+      <div><a class="btn" href="${HELPER_APK}" rel="noopener">${SAVE_ICON}<span>Get the Android app</span></a></div>
+      <label class="check"><input type="checkbox" name="helperOn" ${helperOn() ? "checked" : ""}> The Android app is installed on this phone</label>
       <span class="hint">Once downloaded, open the file to install it. Android asks once to allow installs from your browser.</span></div>` : ""}
   </section>`;
 }

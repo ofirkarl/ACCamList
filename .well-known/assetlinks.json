@@ -1,0 +1,4 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": { "namespace": "android_app", "package_name": "com.ofirkarl.accamlist.send", "sha256_cert_fingerprints": ["C0:16:B9:41:B9:95:F5:8F:70:9F:2C:04:A4:77:99:BA:5F:A1:4A:3C:2D:4D:55:DA:2B:B0:69:64:88:A4:15:A0"] }
+}]

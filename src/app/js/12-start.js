@@ -15,7 +15,13 @@ unitRepair();
   const ui = lsGet(LS_UI, {}), recent = ui.at && Date.now() - ui.at < RESUME_MS;
   if (recent && ui.view === "production" && app.productions.some(p => p.id === ui.pid)) { app.view = "production"; app.pid = ui.pid; app.tab = ["add", "fav", "list", "media"].includes(ui.tab) ? ui.tab : "add"; }
   else if (needsWelcome()) app.view = "welcome";
+  inAppCheck();
   sendAppBack(false);
+}
+/* opened from the Android app (a Trusted Web Activity: Chrome gives it as the referrer): the Word helper is inside it */
+function inAppCheck() {
+  if (typeof document === "undefined" || !/^android-app:\/\/com\.ofirkarl\.accamlist\.send/.test(document.referrer || "")) return;
+  setHelper(true); try { localStorage.setItem(LS_APP, "1"); } catch (e) {}
 }
 /* back from a Send the helper app didn't pick up (Chrome opens #send-app instead): it isn't installed here, so Settings shows where to get it */
 function sendAppBack(draw) {

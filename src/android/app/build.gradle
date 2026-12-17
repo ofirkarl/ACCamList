@@ -15,6 +15,7 @@ android {
             release {
                 storeFile file(System.getenv("KEYSTORE_FILE"))
                 storePassword System.getenv("KEYSTORE_PASS")
+                storeType "pkcs12"
                 keyAlias "send"
                 keyPassword System.getenv("KEYSTORE_PASS")
             }
@@ -22,4 +23,9 @@ android {
         buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    // the app itself: AC Cam List in a full-screen Chrome tab (Trusted Web Activity), verified by the site's /.well-known/assetlinks.json
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
 }
