@@ -1,0 +1,29 @@
+package com.ofirkarl.accamlist.send;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.ImageView;
+import com.google.androidbrowserhelper.trusted.LauncherActivity;
+
+/** Opening the app: the logo on white for a second and a half, then the site in Chrome. The launch screen Chrome keeps
+ *  is the same picture in the same place, so nothing moves; it fades out once the site has drawn (Ofir, 17.12). */
+public class LaunchActivity extends LauncherActivity {
+    static final long HOLD_MS = 1500;
+
+    @Override
+    protected boolean shouldLaunchImmediately() { return false; }
+
+    @Override
+    protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        if (isFinishing()) return;
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.ic_fg);
+        logo.setScaleType(ImageView.ScaleType.CENTER);
+        logo.setBackgroundColor(Color.WHITE);
+        setContentView(logo);
+        new Handler(Looper.getMainLooper()).postDelayed(() -> { if (!isFinishing()) launchTwa(); }, HOLD_MS);
+    }
+}
