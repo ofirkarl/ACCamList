@@ -232,7 +232,13 @@ document.addEventListener("click", e => {
       const ins = document.querySelectorAll(".cam-notes .cr-nt"); ins[ins.length - 1]?.focus(); break; }
     case "cam-note-del": { const c = camSel(p); if (!c || !c.notes) break; const i = Number(b.dataset.i), n = c.notes[i]; c.notes.splice(i, 1); camSave(p); rerenderKeepScroll();
       if (n && ((n.t || "").trim() || (n.v || "").trim())) undoable("Removed", "the note", () => { c.notes.splice(Math.min(i, c.notes.length), 0, n); camSave(p); rerenderKeepScroll(); }); break; }
-    case "lensfind": closeModal(); fin().more = {}; app.view = "lensfind"; render(); window.scrollTo(0, 0); break;
+    case "lensfind": closeModal(); fin().more = {}; lf.cur = null; lf.pv = null; app.view = "lensfind"; window.scrollTo(0, 0); render(); break;
+    /* Find a lens: Filter opens and closes its sheet over the list; a lens opens its card; a word ticks and unticks */
+    case "lf-filter": if (document.getElementById("lfDrop")) lfClose(); else lfOpen(); break;
+    case "lf-lens": { lf.pv = id; lfPaint(); const x = lfLenses(houseById(cur().houseId)).find(y => y.id === id); if (x) { lf.drive = "list"; lf.cur = lfMarkOf([...document.querySelectorAll("#lfTrack .lf-tk")].map(t => +t.dataset.mm), x.k); lfGoRuler(lf.cur, true); setTimeout(() => { lf.drive = null; }, 900); } lfSheet(id); break; }
+    case "lf-w": { const s = fin(), k = b.dataset.k, v = b.dataset.val, a = finList(s[k]), i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); s[k] = a.join("|"); s.more = {}; lf.pv = null; lfPaint(); lfRefocus(); break; }
+    case "lf-reset": { const s = fin(); Object.assign(s, { t: "", kind: "", mount: "", brand: "", cov: "", cfOn: false, more: {} }); lf.pv = null; lfPaint(); lfRefocus(); break; }
+    case "lf-clearlens": lf.pv = null; lfPaint(); break;
     case "lens-house": if (app.settings.lensHouse !== b.dataset.house) { app.settings.lensHouse = b.dataset.house; touchSettings(); fin().more = {}; render(); } break;
     case "catalogs": { const hid = houseById(app.settings.catHouse) ? app.settings.catHouse : HOUSES[0].id; app.browseP = { id: "browse", browse: true, name: "", houseId: hid, items: {} }; app.view = "browse"; app.tab = "add"; app.q = ""; app.cat = "all"; render(); window.scrollTo(0, 0); break; }
     case "arch-toggle": app.archOpen = !app.archOpen; rerenderKeepScroll(); break;

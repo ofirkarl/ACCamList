@@ -9,6 +9,7 @@ function render() {
   if (ntPending) ntFlush();   // the notepad's last words, kept before the page is drawn again
   if (hist.last && !hist.popping) hist.last.scroll = window.scrollY;  // where this page was, before it's drawn again
   const v = document.getElementById("view");
+  document.getElementById("lfDrop")?.remove();   // Find a lens's filters close with any new page
   if (app.view === "welcome" && !needsWelcome()) app.view = "home";
   if (app.view === "welcome") v.innerHTML = viewWelcome();
   else if (app.view === "form") v.innerHTML = viewForm();
@@ -18,7 +19,7 @@ function render() {
   else if (app.view === "browse" && cur()) v.innerHTML = viewBrowse();
   else if (app.view === "archive") v.innerHTML = viewHome(true);
   else if (app.view === "mcalc" && cur()) v.innerHTML = viewMcalc();
-  else if (app.view === "lensfind" && cur()) v.innerHTML = viewLensFind();
+  else if (app.view === "lensfind" && cur()) { v.innerHTML = viewLensFind(); lfInit(); }
   else if (app.view === "tools") v.innerHTML = viewTools();
   else if (app.view === "help") v.innerHTML = viewHelp();
   else if (app.view === "prep") v.innerHTML = viewPrep();
@@ -192,12 +193,6 @@ function viewBrowse() {
 }
 /* Find a lens on its own, from the start page: one rental house's lenses at a time, to look up (nothing is added) */
 function lensSolo() { const hid = houseById(app.settings.lensHouse) ? app.settings.lensHouse : HOUSES[0].id; if (!app.lensP || app.lensP.houseId !== hid) app.lensP = { id: "lens", browse: true, name: "", houseId: hid, items: {} }; return app.lensP; }
-function viewLensFind() {
-  const p = cur(), h = houseById(p.houseId);
-  return `${pageHead("Find a lens", `<span>Your focal length first · shorter above it, longer below</span>`)}
-    <section class="pad solo-house">${houseSeg("lens-house", h.id)}</section>
-    <div class="tabpane lens-solo">${finderHtml(p, h)}</div>`;
-}
 /* the Media Calculator: which list it works on (or none: any camera), then the cameras */
 function viewMcalc() {
   const p = cur(), h = houseById(p.houseId), id = mcListId();

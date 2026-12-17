@@ -61,9 +61,10 @@ const HELP = [
       "The camera + at the top of a production adds a camera.",
       "Each camera's operator, focus puller, codec, media, video and focus channels.",
       "<b>Compare</b> marks a channel used twice. <b>Create cards</b> to print."], [["cams", "Open Multicam"]]],
-    ["lens", "lens", "Find a lens", "A focal length and what's around it", [
-      "Your focal length first; shorter above, longer below.",
-      "Filter by stop, type, maker, mount, coverage and close focus. Tick several to compare."], [["lensfind", "Open Find a lens"]]],
+    ["lens", "lens", "Find a lens", "Slide the ruler through the house's lenses", [
+      "Slide the focal ruler and the list runs with it; the lens in the middle grows a little.",
+      "<b>Filter</b>, above the list: slide the stop, coverage and close-focus scales; tick lens types, mounts and makers. The orange numbers say how many lenses each choice leaves.",
+      "Tap a lens for its full card. <b>Compare</b> puts several side by side."], [["lensfind", "Open Find a lens"]]],
     ["prep", "list", "Prep Checklist", "Tick the gear on prep day", [
       "Opens on the production whose prep is nearest.",
       "Tick each item, with a note on what needs attention. Your own to-dos and notes too."], [["prep", "Open Prep Checklist"]]],

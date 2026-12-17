@@ -13,7 +13,7 @@ A PWA for camera assistants. You pick a rental house (Utopia, Fitussi, Diff-e-re
 ## Layout
 
 See `src/README.md`. In short:
-- `src/app/js/`: the app code, in 14 files joined in name order at build time (`01-core.js` … `14-shared-catalog.js`: storage and sync in `02`, views in `04`, Add Gear in `05`, exports in `09`, the tap handler in `10-events.js`). `app_template.html`: the page and its CSS.
+- `src/app/js/`: the app code, in 15 files joined in name order at build time (`01-core.js` … `15-lens-find.js`, the Find a lens page: storage and sync in `02`, views in `04`, Add Gear in `05`, exports in `09`, the tap handler in `10-events.js`). `app_template.html`: the page and its CSS.
 - `src/catalog/`: the catalogs.
   - `build_catalog.py`: Fitussi, shared rules, `VARIANTS` (one site item split into several lines, e.g. card sizes).
   - `utopia_data.py`, `different_data.py`: the other two houses.

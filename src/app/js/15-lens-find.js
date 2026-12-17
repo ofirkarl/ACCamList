@@ -1,0 +1,193 @@
+/* ---------- Find a lens, the page (from the start page and More tools): option 3, Ofir 17.12 ----------
+   The focal ruler is the search: slide it and the list (every lens of the house, by focal length) runs with it; the mark at the
+   centre grows like under a magnifier, and each mark passed gives a soft tick. One word, Filter, just above the list, opens
+   the filters over the list: stop, coverage and close focus as sliding scales like the ruler (the mark under the orange index
+   is the choice, the number under each mark how many lenses it leaves), lens type, mount and maker as words to underline.
+   A tapped lens opens its full card from below; nothing on the page moves. The finder inside Add Gear is the older one. */
+const LF_MARKS0 = [4, 6, 8, 10, 12, 14, 16, 18, 21, 24, 25, 28, 32, 35, 40, 50, 65, 75, 85, 100, 135, 150, 200, 300, 600];
+const LF_STOPS = [1.3, 1.5, 1.8, 2, 2.8, 4];
+const LF_COVS = [["", "Any"], ["S16", "S16"], ["S35", "S35"], ["FF", "FF"], ["LF", "LF"]];
+const LF_CFS = [6, 9, 12, 18, 24, 36, 60];
+const LF_KINDS = [["sph", "Spherical"], ["sph-prime", "Spherical primes"], ["sph-zoom", "Spherical zooms"], ["ana", "Anamorphic"], ["ana-prime", "Anamorphic primes"], ["ana-zoom", "Anamorphic zooms"], ["probe", "Probe"], ["macro", "Macro"], ["tilt", "Tilt & shift"], ["fisheye", "Fisheye"]];
+const lf = { cur: null, drive: null, pv: null, tR: 0, tL: 0 };
+const lfK = sp => sp.zoom ? sp.zoom[0] : sp.zooms ? sp.zooms[0][0] : sp.focals && sp.focals[0];
+function lfLenses(h) { return houseLenses(h).map(([id, e, sp]) => ({ id, e, sp, k: lfK(sp) })).filter(x => x.k > 0).sort((a, b) => a.k - b.k || (a.e.it.name > b.e.it.name ? 1 : a.e.it.name < b.e.it.name ? -1 : 0)); }
+const lfMarks = L => LF_MARKS0.filter((m, i, a) => L.some(x => x.k >= m && (i === a.length - 1 || x.k < a[i + 1])));
+const lfMarkOf = (M, k) => { let g = M[0]; for (const m of M) if (m <= k) g = m; return g; };
+/* the filters: the stop this fast or faster; any of the lens types, mounts and makers ticked; covering at least; close focus up to */
+function lfPass(s, x) {
+  const sp = x.sp, T = numIn(s.t) > 0 ? numIn(s.t) : null;
+  if (T && !(sp.stop && sp.stop[0] <= T + 0.05)) return false;
+  const ks = finList(s.kind); if (ks.length && !ks.some(k => kindTest(k)(sp))) return false;
+  const ms = finList(s.mount); if (ms.length && !ms.some(m => sp.mounts.includes(m))) return false;
+  const bs = finList(s.brand); if (bs.length && !bs.includes(x.e.it.brand || "Generic")) return false;
+  if (s.cov && !((COVER[sp.cov] ?? -1) >= COVER[s.cov])) return false;
+  return !cfOut(s, x.e.it, sp, null);
+}
+const lfN = s => (numIn(s.t) > 0 ? 1 : 0) + finList(s.kind).length + finList(s.mount).length + finList(s.brand).length + (s.cov ? 1 : 0) + (s.cfOn ? 1 : 0);
+const lfFl = sp => sp.zoom ? `${fmtN(sp.zoom[0])}–${fmtN(sp.zoom[1])}` : sp.zooms ? `${fmtN(sp.zooms[0][0])}–${fmtN(sp.zooms[sp.zooms.length - 1][1])}` : sp.focals.length > 1 ? `${fmtN(sp.focals[0])}–${fmtN(sp.focals[sp.focals.length - 1])}` : fmtN(sp.focals[0]);
+function lfRowHtml(x) {
+  const sp = x.sp, it = x.e.it, md = lensMod(it, sp), fd = frontOf(it, sp);
+  const meta = [sp.cov, sp.mounts.filter(m => m !== "Other").join("/"), sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "", md && md.one ? "CF " + modText(md) : "", fd && fd.fr && fd.fr.one ? "Ø" + fd.fr.one : ""].filter(Boolean);
+  return `<button type="button" class="lf-row" data-act="lf-lens" data-id="${esc(x.id)}"><span class="l1"><span class="nm" dir="auto">${esc(lensShortName(it, sp))}</span><span class="st num">${esc(sp.label || "–")}</span></span><span class="l2"><span class="f num">${lfFl(sp)}mm</span>${meta.length ? " · " + esc(meta.join(" · ")) : ""}</span></button>`;
+}
+function viewLensFind() {
+  const p = cur(), h = houseById(p.houseId), L = lfLenses(h), M = lfMarks(L);
+  let rows = "", last = null;
+  for (const x of L) { const g = lfMarkOf(M, x.k); if (g !== last) { rows += `<div class="lf-gh" data-g="${g}"><span><span class="num">${g}</span> mm and up</span><span class="num" data-gn></span></div>`; last = g; } rows += lfRowHtml(x); }
+  const tabs = `<div class="lf-tabs" role="group" aria-label="Rental house">${HOUSES.map(x => `<button type="button" data-act="lens-house" data-house="${esc(x.id)}" aria-pressed="${x.id === h.id}">${esc(x.name.split(" ")[0])}</button>`).join("")}</div>`;
+  const ruler = `<div class="lf-ruler"><div class="lf-track" id="lfTrack" aria-label="Focal length: slide to run through the lenses"><span class="pad"></span>${M.map(m => `<button type="button" class="lf-tk" data-mm="${m}" aria-label="${m} millimetres"><span>${m}</span><b></b><b></b><i></i></button>`).join("")}<span class="pad"></span></div><span class="lf-idx" aria-hidden="true"></span></div>`;
+  const bar = `<div class="lf-fbar"><span class="lf-cnt num" id="lfCnt"></span><button type="button" class="lf-flt" data-act="lf-filter" aria-expanded="false"><span class="w">Filter</span><span class="n num" id="lfFn"></span>${CHEV}</button></div>`;
+  return `${pageHead("Find a lens")}
+    <section class="lf-page">${tabs}<div class="lf-stick" id="lfStick">${ruler}${bar}</div>
+      <div class="lf-list" id="fRes">${rows}<p class="lf-none" hidden>No lens at ${esc(h.name)} fits these filters.</p></div>${cmpBarHtml()}</section>`;
+}
+/* the list follows the filters: rows hidden, each band's count, the total, Filter's mark */
+function lfPaint() {
+  const p = cur(), list = document.getElementById("fRes"); if (!p || !list || app.view !== "lensfind") return;
+  const s = fin(), byId = new Map(lfLenses(houseById(p.houseId)).map(x => [x.id, x]));
+  let shown = 0;
+  list.querySelectorAll(".lf-row").forEach(r => { const x = byId.get(r.dataset.id), ok = !!x && lfPass(s, x); r.hidden = !ok; if (ok) shown++; r.classList.toggle("sel", r.dataset.id === lf.pv); });
+  list.querySelectorAll(".lf-gh").forEach(g => { let n = 0, e = g.nextElementSibling; while (e && e.classList.contains("lf-row")) { if (!e.hidden) n++; e = e.nextElementSibling; } g.hidden = !n; g.querySelector("[data-gn]").textContent = n; });
+  list.querySelector(".lf-none").hidden = !!shown;
+  const n = lfN(s), c = document.getElementById("lfCnt"), fn = document.getElementById("lfFn"), fb = document.querySelector(".lf-flt");
+  if (c) c.textContent = `${shown} lens${shown === 1 ? "" : "es"}`;
+  if (fn) fn.textContent = n ? shown : "";
+  if (fb) { fb.classList.toggle("on", !!n); fb.setAttribute("aria-expanded", String(!!document.getElementById("lfDrop"))); }
+  lf.shown = shown;
+  if (document.getElementById("lfDrop")) lfRefresh();
+}
+/* ---------- the ruler and the list, each moving the other ---------- */
+const lfStickH = () => { const s = document.getElementById("lfStick"); return s ? s.getBoundingClientRect().height : 0; };
+function lfLens() {
+  const tr = document.getElementById("lfTrack"); if (!tr) return null;
+  const mid = tr.scrollLeft + tr.clientWidth / 2; let best = null, bd = 1e9;
+  tr.querySelectorAll(".lf-tk").forEach(t => { const d = Math.abs(t.offsetLeft + t.offsetWidth / 2 - mid), k = Math.max(0, 1 - d / 90), e = k * k * (3 - 2 * k), sp = t.firstElementChild;
+    sp.style.transform = `scale(${(1 + 0.75 * e).toFixed(3)})`; sp.style.opacity = (0.42 + 0.58 * e).toFixed(2); t.classList.toggle("c", e > 0.85);
+    t.lastElementChild.style.transform = `scaleY(${(1 + 1.2 * e).toFixed(2)})`; if (d < bd) { bd = d; best = t; } });
+  return best ? +best.dataset.mm : null;
+}
+function lfGoRuler(mm, smooth) { const tr = document.getElementById("lfTrack"), t = tr && tr.querySelector(`.lf-tk[data-mm="${mm}"]`); if (t) tr.scrollTo({ left: t.offsetLeft + t.offsetWidth / 2 - tr.clientWidth / 2, behavior: smooth ? "smooth" : "auto" }); }
+function lfGoList(mm) {
+  const hs = [...document.querySelectorAll("#fRes .lf-gh")].filter(g => !g.hidden); if (!hs.length) return;
+  const g = hs.find(x => +x.dataset.g >= mm) || hs[hs.length - 1];
+  window.scrollTo(0, Math.max(0, window.scrollY + g.getBoundingClientRect().top - lfStickH() - (parseFloat(getComputedStyle(document.getElementById("lfStick")).top) || 0)));
+}
+function lfNow() {
+  const edge = (document.getElementById("lfStick")?.getBoundingClientRect().bottom || 0) + 2; let g = null;
+  for (const h of document.querySelectorAll("#fRes .lf-gh")) { if (h.hidden) continue; if (h.getBoundingClientRect().top <= edge) g = h; else break; }
+  return g ? +g.dataset.g : null;
+}
+/* the row in the middle of what shows grows a little, like under a magnifier (the words, not the row: nothing reaches the edge) */
+function lfMag() {
+  const top = document.getElementById("lfStick")?.getBoundingClientRect().bottom || 0, mid = (top + window.innerHeight) / 2;
+  document.querySelectorAll("#fRes .lf-row").forEach(r => { if (r.hidden) return; const b = r.getBoundingClientRect(), ps = r._p || (r._p = [r.querySelector(".nm"), r.querySelector(".l2"), r.querySelector(".st")]);
+    if (b.bottom < top - 60 || b.top > window.innerHeight + 60) { if (r._z) { ps.forEach(q => q.style.transform = ""); r.style.boxShadow = ""; r._z = 0; } return; }
+    const k = Math.max(0, 1 - Math.abs(b.top + b.height / 2 - mid) / 120), e = k * k * (3 - 2 * k), z = e > 0.01 ? `scale(${(1 + 0.07 * e).toFixed(3)})` : "";
+    ps.forEach(q => q.style.transform = z); r.style.boxShadow = e > 0.05 ? `inset 0 0 0 999px color-mix(in srgb, var(--accent) ${(4 * e).toFixed(1)}%, transparent)` : ""; r._z = e; });
+}
+let lfRaf = 0;
+if (typeof addEventListener === "function") addEventListener("scroll", () => {
+  if (lfRaf || app.view !== "lensfind") return;
+  lfRaf = requestAnimationFrame(() => { lfRaf = 0; lfMag(); if (lf.drive === "ruler") return;
+    const mm = lfNow(); if (mm != null && mm !== lf.cur) { lf.drive = "list"; lf.cur = mm; lfGoRuler(mm, false); }
+    clearTimeout(lf.tL); lf.tL = setTimeout(() => { if (lf.drive === "list") lf.drive = null; }, 160); });
+}, { passive: true });
+function lfInit() {
+  const tr = document.getElementById("lfTrack"); if (!tr) return;
+  lfPaint();
+  let raf = 0;
+  tr.addEventListener("scroll", () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const mm = lfLens();
+    if (mm != null && mm !== lf.cur) { lf.cur = mm; if (lf.drive !== "list") { buzz("tick"); lf.drive = "ruler"; lfGoList(mm); } }
+    clearTimeout(lf.tR); lf.tR = setTimeout(() => { if (lf.drive === "ruler") lf.drive = null; }, 160); }); }, { passive: true });
+  tr.addEventListener("click", e => { const t = e.target.closest(".lf-tk"); if (t) { lf.drive = null; lfGoRuler(+t.dataset.mm, true); } });
+  let x0 = null, s0 = 0;   // a mouse drags it too; a finger slides it natively
+  tr.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; x0 = e.clientX; s0 = tr.scrollLeft; tr.style.scrollSnapType = "none"; tr.setPointerCapture(e.pointerId); });
+  tr.addEventListener("pointermove", e => { if (x0 != null) tr.scrollLeft = s0 - (e.clientX - x0); });
+  const up = () => { if (x0 == null) return; x0 = null; tr.style.scrollSnapType = ""; const mm = lfLens(); if (mm != null) lfGoRuler(mm, true); };
+  tr.addEventListener("pointerup", up); tr.addEventListener("pointercancel", up);
+  // where it opens: where it was, or (coming in) a focal length picked at random, so the list is never empty
+  const marks = [...tr.querySelectorAll(".lf-tk")].map(t => +t.dataset.mm), pick = [18, 21, 25, 35, 50, 65, 75, 85, 100].filter(m => marks.includes(m));
+  const start = lf.cur != null && marks.includes(lf.cur) ? lf.cur : (pick.length ? pick[Math.floor(Math.random() * pick.length)] : marks[0]);
+  requestAnimationFrame(() => { lf.drive = "ruler"; lf.cur = start; lfGoRuler(start, false); lfGoList(start); lfLens(); setTimeout(() => { lf.drive = null; lfMag(); }, 80); });
+}
+/* ---------- Filter: over the list, from the bar ---------- */
+const lfCur = (s, k) => k === "t" ? (LF_STOPS.find(v => Math.abs(v - numIn(s.t)) < 0.01) != null ? String(LF_STOPS.find(v => Math.abs(v - numIn(s.t)) < 0.01)) : "") : k === "cov" ? (s.cov || "") : (s.cfOn && LF_CFS.includes(s.cfIn) ? String(s.cfIn) : "");
+function lfSet(k, v) { const s = fin(); if (k === "t") s.t = v; else if (k === "cov") s.cov = v; else if (k === "cf") { s.cfOn = v !== ""; if (v !== "") s.cfIn = +v; } s.more = {}; }
+const LF_SCALES = () => [["t", "Stop, this fast or faster", [["", "Any"], ...LF_STOPS.map(v => [String(v), "T" + v])]], ["cov", "Covers, and up", LF_COVS], ["cf", "Close focus, up to", [["", "Any"], ...LF_CFS.map(v => [String(v), inTxt(v)])]]];
+function lfOpen() {
+  const p = cur(), h = houseById(p.houseId), L = lfLenses(h), bar = document.querySelector(".lf-fbar"), view = document.getElementById("view"); if (!bar || !view) return;
+  const cnt = (key, fn) => L.filter(fn).length;
+  const words = (k, items) => `<div class="lf-words">${items.filter(([, , n]) => n > 0).map(([v, l, n]) => `<button type="button" class="lf-w" data-act="lf-w" data-k="${k}" data-val="${esc(v)}" aria-pressed="false">${esc(l)}<small class="num">${n}</small></button>`).join("")}</div>`;
+  const kinds = LF_KINDS.map(([v, l]) => [v, l, cnt(v, x => kindTest(v)(x.sp))]);
+  const mounts = MOUNTS.filter(([m]) => m !== "Other").map(([m, l]) => [m, m, cnt(m, x => x.sp.mounts.includes(m)), l]);
+  const bn = new Map(); for (const x of L) { const b = x.e.it.brand || "Generic"; bn.set(b, (bn.get(b) || 0) + 1); }
+  const makers = [...bn.entries()].sort((a, b) => brandSort(a[0], b[0])).map(([b, n]) => [b, b, n]);
+  const d = document.createElement("div"); d.id = "lfDrop"; d.className = "lf-drop"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Filter");
+  const vb = view.getBoundingClientRect(), bb = bar.getBoundingClientRect();
+  d.style.top = bb.bottom + "px"; d.style.left = vb.left + "px"; d.style.width = vb.width + "px";
+  d.innerHTML = `<div class="lf-lensnote" hidden><span class="t"></span><button type="button" class="btn sm" data-act="lf-clearlens">Clear</button></div>` +
+    LF_SCALES().map(([k, hd, items]) => `<div class="lf-sec"><h3>${hd} <b data-hv="${k}"></b></h3><div class="lf-scale" data-k="${k}"><div class="lf-mtrack"><span class="pad"></span>${items.map(([v, l]) => `<button type="button" class="lf-mk" data-val="${esc(v)}" aria-label="${esc(l)}"><span>${esc(l)}</span><em class="num"></em><i></i></button>`).join("")}<span class="pad"></span></div><span class="lf-midx" aria-hidden="true"></span></div></div>`).join("") +
+    `<div class="lf-sec"><h3>Lens type</h3>${words("kind", kinds)}</div><div class="lf-sec"><h3>Mount</h3>${words("mount", mounts)}</div><div class="lf-sec"><h3>Maker</h3>${words("brand", makers)}</div>
+    <div class="lf-df"><button type="button" class="btn" data-act="lf-reset">Reset</button><button type="button" class="btn primary" data-act="lf-filter" id="lfGo"></button></div>`;
+  document.body.appendChild(d);
+  requestAnimationFrame(() => d.classList.add("on"));
+  d.querySelectorAll(".lf-mtrack").forEach(tr => lfWireScale(tr, tr.parentElement.dataset.k));
+  lfPaint(); navSync && navSync();
+}
+function lfClose() { const d = document.getElementById("lfDrop"); if (d) d.remove(); lfPaint(); }
+function lfRefresh() {
+  const d = document.getElementById("lfDrop"), p = cur(); if (!d || !p) return;
+  const s = fin(), L = lfLenses(houseById(p.houseId)), x = lf.pv ? L.find(y => y.id === lf.pv) : null;
+  const count = (k, v) => { const t = { ...s }; if (k === "t") t.t = v; else if (k === "cov") t.cov = v; else { t.cfOn = v !== ""; if (v !== "") t.cfIn = +v; } return L.filter(y => lfPass(t, y)).length; };
+  const lensOn = (k, v) => !!x && (k === "t" ? v !== "" && x.sp.stop && x.sp.stop[0] <= +v + 0.05 && !LF_STOPS.some(q => q < +v && x.sp.stop[0] <= q + 0.05) : k === "cov" ? v === x.sp.cov : k === "kind" ? kindTest(v)(x.sp) : k === "mount" ? x.sp.mounts.includes(v) : k === "brand" ? (x.e.it.brand || "Generic") === v : false);
+  const ln = d.querySelector(".lf-lensnote"); ln.hidden = !x; if (x) ln.querySelector(".t").innerHTML = `<b dir="auto">${esc(lensShortName(x.e.it, x.sp))}</b>, marked below`;
+  d.querySelectorAll(".lf-scale").forEach(sc => { const k = sc.dataset.k;
+    sc.querySelectorAll(".lf-mk").forEach(m => { m.querySelector("em").textContent = count(k, m.dataset.val); m.classList.toggle("lens", lensOn(k, m.dataset.val)); });
+    const cv = lfCur(s, k), lab = [...sc.querySelectorAll(".lf-mk")].find(m => m.dataset.val === cv); d.querySelector(`[data-hv="${k}"]`).textContent = lab ? lab.querySelector("span").textContent : "Any";
+    const tr = sc.querySelector(".lf-mtrack"); if (!tr._drag && tr._val !== cv) lfCenter(tr, cv, false); });
+  d.querySelectorAll(".lf-w").forEach(w => { w.setAttribute("aria-pressed", String(finList(s[w.dataset.k]).includes(w.dataset.val))); w.classList.toggle("lens", lensOn(w.dataset.k, w.dataset.val)); });
+  const go = d.querySelector("#lfGo"); if (go) go.innerHTML = `Show <b class="num">${lf.shown}</b> lens${lf.shown === 1 ? "" : "es"}`;
+}
+function lfCenter(tr, v, smooth) { const m = [...tr.querySelectorAll(".lf-mk")].find(x => x.dataset.val === v); if (!m) return; tr._sync = true; tr._val = v;
+  tr.scrollTo({ left: m.offsetLeft + m.offsetWidth / 2 - tr.clientWidth / 2, behavior: smooth ? "smooth" : "auto" }); clearTimeout(tr._st); tr._st = setTimeout(() => { tr._sync = false; }, smooth ? 450 : 60); lfScaleLens(tr); }
+function lfScaleLens(tr) { const mid = tr.scrollLeft + tr.clientWidth / 2; let best = null, bd = 1e9;
+  tr.querySelectorAll(".lf-mk").forEach(m => { const dd = Math.abs(m.offsetLeft + m.offsetWidth / 2 - mid), k = Math.max(0, 1 - dd / 80), e = k * k * (3 - 2 * k), sp = m.firstElementChild;
+    sp.style.transform = `scale(${(1 + 0.6 * e).toFixed(3)})`; sp.style.opacity = (0.45 + 0.55 * e).toFixed(2); m.classList.toggle("c", e > 0.85);
+    m.lastElementChild.style.transform = `scaleY(${(1 + 1.1 * e).toFixed(2)})`; if (dd < bd) { bd = dd; best = m; } });
+  return best; }
+/* a scale: slide it, and the mark that stops under the index is the choice (a tick at each mark); tap a mark to slide it there */
+function lfWireScale(tr, k) {
+  let raf = 0, last = null, st = 0;
+  tr.addEventListener("scroll", () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const m = lfScaleLens(tr); if (!m) return;
+    if (m !== last) { if (last && !tr._sync) buzz("tick"); last = m; }
+    clearTimeout(st); st = setTimeout(() => { if (tr._sync) return; tr._drag = false; const v = m.dataset.val; if (v !== lfCur(fin(), k)) { tr._val = v; lf.pv = null; lfSet(k, v); lfPaint(); lfRefocus(); } }, 150); }); }, { passive: true });
+  tr.addEventListener("touchstart", () => { tr._drag = true; tr._sync = false; }, { passive: true });
+  tr.addEventListener("click", e => { const m = e.target.closest(".lf-mk"); if (m) { tr._sync = false; tr.scrollTo({ left: m.offsetLeft + m.offsetWidth / 2 - tr.clientWidth / 2, behavior: "smooth" }); } });
+  let x0 = null, s0 = 0;
+  tr.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; tr._drag = true; tr._sync = false; x0 = e.clientX; s0 = tr.scrollLeft; tr.style.scrollSnapType = "none"; tr.setPointerCapture(e.pointerId); });
+  tr.addEventListener("pointermove", e => { if (x0 != null) tr.scrollLeft = s0 - (e.clientX - x0); });
+  const up = () => { if (x0 == null) return; x0 = null; tr.style.scrollSnapType = ""; const m = lfScaleLens(tr); if (m) tr.scrollTo({ left: m.offsetLeft + m.offsetWidth / 2 - tr.clientWidth / 2, behavior: "smooth" }); };
+  tr.addEventListener("pointerup", up); tr.addEventListener("pointercancel", up);
+}
+/* after a filter changes, the list goes back to the focal length on the ruler */
+function lfRefocus() { if (lf.cur == null) return; lf.drive = "ruler"; lfGoList(lf.cur); setTimeout(() => { lf.drive = null; lfMag(); }, 80); }
+/* ---------- a lens's full card, from below ---------- */
+function lfSheet(id) {
+  const p = cur(); if (!p) return; const x = lfLenses(houseById(p.houseId)).find(y => y.id === id); if (!x) return;
+  const it = x.e.it, sp = x.sp, md = lensMod(it, sp), fd = frontOf(it, sp);
+  const per = sp.per && md ? sp.per.map(q => ({ ...q, mod: md.per ? md.per[q.f] || "" : md.one ? modText(md) : "" })) : sp.per;
+  const facts = [
+    ["Focal length", sp.zoom ? `${fmtN(sp.zoom[0])}–${fmtN(sp.zoom[1])}mm zoom` : sp.zooms ? `${sp.zooms.length} zooms, ${fmtN(sp.zooms[0][0])}–${fmtN(sp.zooms[sp.zooms.length - 1][1])}mm` : sp.per ? `${sp.focals.length} lenses, ${fmtN(sp.focals[0])}–${fmtN(sp.focals[sp.focals.length - 1])}mm` : `${fmtN(sp.focals[0])}mm`, "fl"],
+    ["Stop", sp.label ? sp.label + (sp.per ? (sp.zooms ? " (the kit)" : " (the set)") : "") : "", "sp"],
+    ["Covers", COV_LABEL[sp.cov] || sp.cov], ["Mount", sp.mounts.filter(m => m !== "Other").join(", ")],
+    ["Type", [sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "Spherical", sp.probe ? "probe" : sp.tilt ? "tilt and shift" : sp.macro ? "macro" : sp.fisheye ? "fisheye" : ""].filter(Boolean).join(", ")],
+    ["Maker", it.brand || ""], ["Close focus", md ? md.one ? modText(md) : md.per ? "Lens by lens, below" : "" : ""], ["Front diameter", fd ? fd.words : ""]].filter(f => f[1]);
+  const on = finCmp().includes(id), url = safeUrl(it.url);
+  showModal(`<div class="sheet lf-sheet"><div class="lf-sh"><h3 class="plain" dir="auto">${esc(it.name)}</h3><button class="iconbtn lf-x" type="button" data-act="modal-close" aria-label="Close">${XS_ICON}</button></div>
+    <dl class="lf-dl">${facts.map(([k, v, c]) => `<div><dt>${esc(k)}</dt><dd${c ? ` class="${c}"` : ""}>${esc(v)}</dd></div>`).join("")}</dl>
+    ${sp.per ? `<div class="f-set"><span class="f-set-h">${sp.zooms ? "Zoom by zoom" : "Lens by lens"}</span>${perTableHtml(per, null)}</div>` : ""}
+    ${noteOf(id) ? `<p class="inote">${esc(noteOf(id))}</p>` : ""}
+    <div class="lf-acts">${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Product page</a>` : ""}<button type="button" class="btn primary f-cmp" data-act="fin-cmp" data-id="${esc(id)}" aria-pressed="${on}">Compare</button></div></div>`);
+}
+const XS_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
