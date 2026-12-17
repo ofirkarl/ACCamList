@@ -41,6 +41,7 @@ document.addEventListener("click", e => {
     touchSettings(); rerenderKeepScroll();
     return;
   }
+  if (act !== "modal-close" && b.closest && b.closest(".help-sheet")) closeModal();   // a tool's button in How it works: the sheet closes, then the tool opens
   const p = cur();
   switch (act) {
     case "home": closePreview(); closeModal(); app.view = "home"; app.pid = null; app.editing = null; app.dupFrom = null; app.lq = ""; app.fq = ""; render(); window.scrollTo(0, 0); break;
@@ -138,6 +139,7 @@ document.addEventListener("click", e => {
     case "tools": closePreview(); closeModal(); app.view = "tools"; render(); window.scrollTo(0, 0); break;
     case "help": closePreview(); closeModal(); app.view = "help"; render(); window.scrollTo(0, 0); break;
     case "ios-help": iosSheet(); break;
+    case "help-sheet": helpSheet(id); break;
     case "ios-done": app.settings.iosHint = b.dataset.v === "added" ? "added" : "later"; touchSettings(); closeModal(); break;
     case "ios-copy": { const u = location.origin + location.pathname; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("Address copied. Paste it in Safari."), () => toast(u)); break; }
     case "favs": closeModal(); app.view = "favs"; app.openList = null; app.fq = ""; render(); window.scrollTo(0, 0); break;

@@ -1089,9 +1089,25 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 
 .cat-io { display: flex; flex-wrap: wrap; gap: 8px; }
 .cat-io label.btn { cursor: pointer; }
-/* How it works: a row with nowhere to go is plain text, no frame, no arrow */
-.tool-row.info { background: none; border-color: transparent; box-shadow: none; cursor: default; }
-.help-foot { margin: 0; }
+/* How it works: contents, then a section per tool: what it's for, the facts, and a small button to it */
+.help-page { display: grid; gap: 8px; padding-top: 4px; }
+.help-gh { margin: 12px 4px 0; font-size: var(--fs-sm); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.help-gh:first-child { margin-top: 0; }
+.help-rows { display: grid; gap: 8px; }
+.help-sheet { display: grid; gap: 12px; }
+.help-sh { display: flex; align-items: center; gap: 10px; }
+.help-sh h3 { flex: 1; min-width: 0; font-size: var(--fs-2xl); }
+.help-sh .hs-i { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--r-lg); background: var(--accent); color: var(--accent-fg); }
+.help-sh .hs-i svg { width: 21px; height: 21px; }
+.help-sh .icon-btn { height: 44px; border: 0; background: none; color: var(--muted); font-size: 20px; }
+.help-facts { margin: 0; padding-inline-start: 20px; display: grid; gap: 8px; font-size: var(--fs-base); line-height: 1.45; color: var(--fg); }
+.help-facts b { font-weight: 600; }
+.help-dl { margin: 0; display: grid; gap: 4px; font-size: var(--fs-base); line-height: 1.45; }
+.help-dl dt { font-weight: 700; margin-top: 6px; }
+.help-dl dt:first-child { margin-top: 0; }
+.help-dl dd { margin: 0; }
+.help-go { display: flex; flex-wrap: wrap; gap: 8px; }
+.help-go .btn svg { width: 14px; height: 14px; margin-inline-start: 2px; }
 /* iPhone: the Home Screen steps */
 .ios-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .ios-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; font-size: var(--fs-lg); line-height: 1.4; }

@@ -15,31 +15,86 @@ function viewTools() {
     </section>`;
 }
 
-/* ---------- How it works: the "?" on the start page. Every tool in a line or two; a row with a place to go opens it (Ofir, 16.12) ---------- */
+/* ---------- How it works: the "?" on the start page. One row per tool, in four groups; a tap opens a sheet over the page with a few lines
+   and a small button to the tool, so nothing on the page moves (option A, Ofir 17.12) ---------- */
 Object.assign(TAPE_ICONS, { phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>', send: '<path d="M4 12 20 4l-4.5 16-3.8-6.7z"/><path d="M11.7 13.3 20 4"/>' });
-const HELP_ROWS = [
-  ["new", "list", "Lists", "Create a list, pick the rental house, and add gear from its catalog with a quantity. Press and hold a production to duplicate or delete it."],
-  ["", "send", "Send the list", "In a list, Send makes a Word file, a PDF or a text, ready for mail or WhatsApp."],
-  ["catalogs", "book", "Catalogs", "Each rental house's catalog, to look through without a list."],
-  ["favs", "star", "Favorites", "Your usual items, per rental house. One tap adds them to a list."],
-  ["notes", "note", "Notes", "A to-do list and a notepad, for a production or on their own."],
-  ["mcalc", "card", "Media calculator", "How long a card records, per camera, codec and frame rate."],
-  ["cams", "idcard", "Multicam management", "Each camera's setup on one page, and its card."],
-  ["lensfind", "lens", "Find a lens", "Type a focal length: the house's lenses closest to it, with stop and close focus."],
-  ["prep", "list", "Prep Checklist", "On prep day: check each item, your to-dos and notes."],
-  ["lenscard", "file", "Lens Cards", "Your list's lenses and their close focus, to print."],
-  ["rules-open", "box", "Packages", "Items that come in together: add one, the rest come with it."],
+/* each tool: id, icon, title, its line on the row, the sheet's lines (a list, or [term, text] pairs), and its buttons (act, label, extra attributes) */
+const HELP = [
+  ["Your list", [
+    ["prods", "list", "Productions", "One list per job and rental house", [
+      "<b>+ Create list</b>: name, rental house, DP, 1st AC, prep and shoot days. Start empty or from a saved list.",
+      "<b>Add 2nd Unit</b> for its own crew and dates; its list can start as a copy.",
+      "Press and hold a production to edit, duplicate, archive or delete it. A delete can be undone for a few seconds.",
+      "After the last shoot day it moves to the <b>Archive</b> by itself. Nothing is lost."], [["new", "Create list"]]],
+    ["add", "box", "Add Gear", "Search the house's catalog and add", [
+      "Search with any words, or open a category. <b>+ Add</b>, then − and + for the quantity.",
+      "Type a focal length (<b>50mm</b>) to see that lens and the ones around it.",
+      "A camera suggests its cards. A lens that doesn't cover the sensor gets a warning.",
+      "☆ keeps an item in Favorites. Tap a name for a private note."], []],
+    ["camlist", "file", "Camera List", "Arrange and edit the lines", [
+      "Drag a line by its grip, also to another section. Drag a section to reorder.",
+      "The pencil on a line: its name, sub-items, and a note printed after it.",
+      "<b>Add to …</b> at the end of a section types in a line of your own.",
+      "<b>Copy from another list</b>, <b>Save as a list</b>, <b>Clear list</b>."], []],
+    ["send", "send", "Send", "Word, PDF, WhatsApp, Email", [
+      "<b>Preview & export</b> at the top of a production: Word, PDF, Copy, WhatsApp or Email.",
+      "<b>Main Unit</b>, <b>2nd Unit</b> or <b>Both</b>. With several cameras: one, or <b>All</b> added up.",
+      "<b>Edit document</b>: three layouts and your logo.",
+      "Each time a changed list is sent, its version goes up."], []]]],
+  ["Shortcuts", [
+    ["pkg", "box", "Packages", "Comes with · Doesn't work with", [
+      ["Comes with", "Add an item, and the items you set come in with it. Remove it, and they go too."],
+      ["Doesn't work with", "Two items that don't go together, and what to use instead. Adding one asks: swap, or keep both."]],
+      [["rules-open", "Open Packages", ` data-to="pkg"`], ["rules-open", "Open Doesn't work with", ` data-to="clash"`]]],
+    ["favs", "star", "Favorites", "Your usual items and lists", [
+      "☆ any item to keep it here, per rental house.",
+      "<b>Save as a list</b> keeps a whole set of gear; add it to a production in one tap."], [["favs", "Open Favorites"]]],
+    ["cats", "book", "Catalogs", "Look through, and set your order", [
+      "Each rental house's catalog, to look through. Nothing is added from here.",
+      "The pencil sets your own order, names and colors; your lists follow it."], [["catalogs", "Open Catalogs"]]]]],
+  ["Tools", [
+    ["mcalc", "card", "Media calculator", "How long a card records", [
+      "Pick a list, or <b>No list</b> for any camera.",
+      "Codec, resolution and frame rate give the bit rate; the card gives the time.",
+      "<b>+ Add camera to compare</b> puts cameras side by side."], [["mcalc", "Open Media calculator"]]],
+    ["cams", "idcard", "Multicam", "Cameras A to H, channels, cards", [
+      "The camera + at the top of a production adds a camera.",
+      "Each camera's operator, focus puller, codec, media, video and focus channels.",
+      "<b>Compare</b> marks a channel used twice. <b>Create cards</b> to print."], [["cams", "Open Multicam"]]],
+    ["lens", "lens", "Find a lens", "A focal length and what's around it", [
+      "Your focal length first; shorter above, longer below.",
+      "Filter by stop, type, maker, mount, coverage and close focus. Tick several to compare."], [["lensfind", "Open Find a lens"]]],
+    ["prep", "list", "Prep Checklist", "Tick the gear on prep day", [
+      "Opens on the production whose prep is nearest.",
+      "Tick each item, with a note on what needs attention. Your own to-dos and notes too."], [["prep", "Open Prep Checklist"]]],
+    ["lenscard", "file", "Lens Cards", "Close focus cards to print", [
+      "From a list's lenses, or lenses you type in.",
+      "Cards or a table, three designs, six colors. Print the PDF at 100%."], [["lenscard", "Open Lens Cards"]]],
+    ["notes", "note", "Notes and forms", "To-dos, notepad, rental forms", [
+      "<b>Checklist</b> and <b>Notepad</b>, for a production or on their own.",
+      "<b>Rental forms</b>: keep the house's forms, as a PDF or photo, with their versions."], [["notes", "Open Notes"]]]]],
+  ["App", [
+    ["settings", "person", "Settings", "Your details, sign-in, backup", [
+      "Your name and phone go into every new production.",
+      "<b>Sign in</b> with Google to have your lists on every phone.",
+      "Not signed in: <b>Export</b> your lists to a file, <b>Import</b> them back."], [["settings", "Open Settings"]]]]],
 ];
+const helpAll = () => HELP.flatMap(([, rows]) => rows);
 function viewHelp() {
-  const row = ([act, icon, t, s]) => act
-    ? `<button class="tool-row" type="button" data-act="${act}"${act === "rules-open" ? ` data-to="pkg"` : ""}>${tile(icon, "hs-i")}<span class="tl-t"><b>${t}</b><span>${s}</span></span>${CHEV_R}</button>`
-    : `<div class="tool-row info">${tile(icon, "hs-i")}<span class="tl-t"><b>${t}</b><span>${s}</span></span><span></span></div>`;
-  const ios = iosBrowser() ? row(["ios-help", "phone", "Put it on your iPhone", "Add AC CamList to your Home Screen, from Safari."]) : "";
+  const row = ([id, icon, t, sub]) => `<button class="tool-row" type="button" data-act="help-sheet" data-id="${id}">${tile(icon, "hs-i")}<span class="tl-t"><b>${t}</b><span>${sub}</span></span>${CHEV_R}</button>`;
+  const ios = iosBrowser() ? `<button class="tool-row" type="button" data-act="ios-help">${tile("phone", "hs-i")}<span class="tl-t"><b>On your iPhone</b><span>Put it on your Home Screen</span></span>${CHEV_R}</button>` : "";
   return `${pageHead("How it works")}
-    <section class="pad tools-list">
-      ${ios}${HELP_ROWS.map(row).join("")}
-      <p class="hint help-foot">Signed in with Google, your lists are kept in your account. Not signed in: Settings → My lists → Export keeps a copy.</p>
+    <section class="pad help-page">
+      ${HELP.map(([g, rows], i) => `<h3 class="help-gh">${g}</h3><div class="help-rows">${rows.map(row).join("")}${i === HELP.length - 1 ? ios : ""}</div>`).join("")}
     </section>`;
+}
+function helpSheet(id) {
+  const h = helpAll().find(x => x[0] === id); if (!h) return;
+  const [, icon, t, , lines, go] = h;
+  const body = Array.isArray(lines[0]) ? `<dl class="help-dl">${lines.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`
+    : `<ul class="help-facts">${lines.map(f => `<li>${f}</li>`).join("")}</ul>`;
+  showModal(`<div class="sheet help-sheet"><div class="help-sh">${tile(icon, "hs-i")}<h3 class="plain">${t}</h3><button class="icon-btn" type="button" data-act="modal-close" aria-label="Close">✕</button></div>
+    ${body}${go.length ? `<div class="help-go">${go.map(g => `<button class="btn sm" type="button" data-act="${g[0]}"${g[2] || ""}>${g[1]}${CHEV_R}</button>`).join("")}</div>` : ""}</div>`);
 }
 /* iPhone and iPad in a browser (not the Home Screen app): how to add it to the Home Screen. Shown once, on the start page; "I've added it" or
    "Not now" is kept in the settings (an account keeps it too). Never in the app opened from its icon (Ofir, 16.12) */
