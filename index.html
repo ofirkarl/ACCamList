@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-9520fb3ccc.js"></script>
 <script>
-window.AC_BUILD = "202612171820";
+window.AC_BUILD = "202612171841";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -6249,7 +6249,6 @@ function render() {
   else if (app.view === "notes") v.innerHTML = viewNotes();
   else if (app.view === "admin" && app.isAdmin) v.innerHTML = viewAdmin();
   else if (app.view === "aduser" && app.isAdmin && app.adUser) v.innerHTML = viewAdUser();
-  else if (app.view === "adlist" && app.isAdmin && app.adUser) v.innerHTML = viewAdList();
   else if (app.view === "favs" && cur()) v.innerHTML = viewFavsSolo();
   else if (app.view === "cams" && cur()) v.innerHTML = viewCams();
   else if (app.view === "camprint" && cur()) v.innerHTML = viewCamPrint();
@@ -11176,6 +11175,7 @@ function fitPreview() {
   const o = document.getElementById("preview");
   if (!o) return;
   if (o.classList.contains("rfv")) { rfvFit(); return; }
+  if (o.classList.contains("adv")) { adFit(); return; }   // another user's list (Control room): read-only, no logo
   const sc = o.querySelector(".pv-scroll"), fit = o.querySelector(".pv-fit"), paper = o.querySelector(".pv-paper");
   const k = Math.min(1, (sc.clientWidth - 24) / 794);
   paper.style.transform = `scale(${k})`; paper.style.setProperty("--pvk", String(1 / k));   // things on the paper meant for the finger keep their size
@@ -12271,7 +12271,7 @@ document.addEventListener("click", e => {
     case "cov-show": { const q = cur(); if (q) { app.covShow = app.covShow === q.id ? null : q.id; rerenderKeepScroll(); } break; }
     case "admin-reload": app.adminData = null; render(); adminLoad(); break;
     case "ad-lists": app.adUser = { uid: b.dataset.id, name: b.dataset.name || "", lists: null, open: null }; app.view = "aduser"; render(); window.scrollTo(0, 0); adUserLoad(); break;
-    case "ad-list": if (app.adUser) { app.adUser.open = b.dataset.id; app.view = "adlist"; render(); window.scrollTo(0, 0); } break;
+    case "ad-list": adPreview(b.dataset.id); break;
     case "ad-sel": { const sel = new Set(adSel()), k = b.dataset.id; if (!k) break; if (sel.has(k)) sel.delete(k); else sel.add(k); app.settings.adminSel = [...sel]; touchSettings(); buzz(sel.has(k) ? "tick" : "tap"); rerenderKeepScroll(); break; }
     case "ad-lens-copy": { const L = adLenses(app.adminData), t = "Lenses to complete (AC CamList):\n" + L.map(x => `- ${(houseById(x.h) || {}).name || x.h} · ${x.n} · missing: ${x.m}`).join("\n");
       (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(`${L.length} lens${L.length === 1 ? "" : "es"} copied: paste them into a chat with Claude`), () => toast("Copying didn't work here")); break; }
@@ -13638,7 +13638,7 @@ function adminLoad() {
 function adUserLoad() {
   const U = app.adUser, S = window.AC_STATS; if (!U || !S || !S.lists) return;
   S.lists(U.uid).then(ls => { if (app.adUser === U) U.lists = ls; }, e => { if (app.adUser === U) U.lists = "error"; })
-    .then(() => { if (app.view === "aduser" || app.view === "adlist") rerenderKeepScroll(); });
+    .then(() => { if (app.view === "aduser") rerenderKeepScroll(); });
 }
 const adCopy = p => JSON.parse(JSON.stringify(p));   // what's shown is a copy: nothing on these pages can change or save their list
 function viewAdUser() {
@@ -13655,11 +13655,28 @@ function viewAdUser() {
       <div class="ad-grid">${cell("Items", totals(p).lines)}${cell("Shoot", dates(p))}<div><span>1st AC</span><b class="ad-ac" dir="auto">${esc(p.ac || "–")}</b></div></div></button>`; }).join("")
       : `<p class="hint">No lists in this account.</p>`}</section>`;
 }
-function viewAdList() {
-  const U = app.adUser, p = Array.isArray(U.lists) && U.lists.find(x => x.id === U.open);
-  if (!p) return `${pageHead("List", "")}<section class="pad"><p class="hint">This list isn't here any more.</p></section>`;
-  let t = ""; try { t = listText(adCopy(p), { noVer: true }); } catch (e) { t = "This list couldn't be shown."; }
-  return `${pageHead("List", `<span dir="auto">${esc(U.name || "No name")}</span>`)}<section class="pad ad"><div class="ad-user"><pre class="ad-txt" dir="auto">${esc(t)}</pre></div></section>`;
+/* one of their lists as its document (the Word file's look), read-only: no edit or send buttons, no logo (theirs isn't here,
+   and yours isn't theirs), and a copy, so nothing on it changes or saves their list (Ofir, 17.12) */
+function adPreview(id) {
+  const U = app.adUser, p0 = U && Array.isArray(U.lists) && U.lists.find(x => x.id === id); if (!p0) return;
+  const p = adCopy(p0); p.logoOff = true; delete p.mainOf;
+  let doc = ""; try { doc = exportHtml(p); } catch (e) { toast("This list couldn't be shown."); return; }
+  closePreview(true);
+  const o = document.createElement("div");
+  o.className = "preview adv"; o.id = "preview"; o._adp = p;
+  o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Document preview");
+  o.innerHTML = `<div class="pv-bar"><b>Preview<span class="pv-pages" id="pvPages"></span></b><span class="hint" dir="auto">${esc(p.name || "Untitled")} · ${esc(U.name || "No name")}</span>
+      <button class="x" type="button" data-act="preview-close" aria-label="Close preview">×</button></div>
+    <div class="pv-scroll"><div class="pv-fit"><div class="pv-paper">${doc}</div></div></div>`;
+  document.body.appendChild(o); document.body.style.overflow = "hidden";
+  adFit(); o.querySelector(".x").focus(); navSync();
+}
+function adFit() {
+  const o = document.getElementById("preview"); if (!o) return;
+  const sc = o.querySelector(".pv-scroll"), fit = o.querySelector(".pv-fit"), paper = o.querySelector(".pv-paper"), k = Math.min(1, (sc.clientWidth - 24) / 794);
+  paper.style.transform = `scale(${k})`; paper.style.setProperty("--pvk", String(1 / k));
+  fit.style.width = 794 * k + "px"; fit.style.height = paper.offsetHeight * k + "px";
+  try { pvPages(o._adp); } catch (e) {}
 }
 function viewAdmin() {
   const head = pageHead("Control room", "", `<button class="iconbtn" type="button" data-act="admin-reload" aria-label="Load again" title="Load again">↻</button>`), d = app.adminData;
