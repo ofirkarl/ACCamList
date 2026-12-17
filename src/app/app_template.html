@@ -2557,8 +2557,8 @@ body.is-dragging #selBar { display: none; }
 /* ---------- the production form, compact: the two rental houses side by side, the user as the 1st AC in one small card, the notes
    closed until wanted ---------- */
 #prodForm { gap: 10px; }
-#prodForm .house-pick { grid-template-columns: 1fr 1fr; gap: 8px; }
-#prodForm .house-opt { padding: 9px 12px; border-radius: var(--r-ctl); gap: 1px; min-width: 0; }
+#prodForm .house-pick { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 8px; }
+#prodForm .house-opt { padding: 9px 6px; border-radius: var(--r-ctl); gap: 1px; min-width: 0; min-height: 64px; align-content: center; justify-items: center; text-align: center; }
 #prodForm .house-opt b { font-size: var(--fs-lg); overflow-wrap: anywhere; }
 #prodForm .house-opt span { font-size: var(--fs-sm); }
 .ac-field { display: grid; gap: 6px; }
