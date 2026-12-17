@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-9520fb3ccc.js"></script>
 <script>
-window.AC_BUILD = "202612171232";
+window.AC_BUILD = "202612171739";
 /* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -11169,9 +11169,10 @@ const helperOn = () => { try { return localStorage.getItem(LS_HELPER) === "1"; }
 const setHelper = on => { try { if (on) localStorage.setItem(LS_HELPER, "1"); else localStorage.removeItem(LS_HELPER); } catch (e) {} };
 const useHelper = fmt => fmt === "docx" && isAndroid() && helperOn();
 const blobB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob); });
-function helperUrl(name, mime, subject, text, b64) {
+// app: "whatsapp" goes straight to WhatsApp, "mail" offers only mail apps (Ofir 17.12: the two buttons did the same)
+function helperUrl(name, mime, subject, text, b64, app) {
   const e = encodeURIComponent;
-  return `intent://send#Intent;scheme=accamlist;package=${SEND_PKG};S.name=${e(name)};S.mime=${e(mime)};S.subject=${e(subject)};S.text=${e(text)};S.data=${e(b64)};S.browser_fallback_url=${e(APP_URL + "#send-app")};end`;
+  return `intent://send#Intent;scheme=accamlist;package=${SEND_PKG};S.name=${e(name)};S.mime=${e(mime)};S.subject=${e(subject)};S.text=${e(text)};S.data=${e(b64)};${app ? `S.app=${e(app)};` : ""}S.browser_fallback_url=${e(APP_URL + "#send-app")};end`;
 }
 async function shareApp() { statCount("shares");
   // the link alone: WhatsApp and the like show the title, description and logo card from the page itself, so a text here said it twice (Ofir, 17.12)
@@ -11244,10 +11245,11 @@ function getFile(p, fmt) {
   return e.job;
 }
 function sendDialog(p) {
-  const s = { ...SEND_DEFAULT, ...(app.settings.send || {}) };
+  const s = { ...SEND_DEFAULT, ...(app.settings.send || {}) }, word = wordSendable();
+  if (word) s.fmt = "docx";   // where the Word file goes out attached, it's the file: no PDF choice (Ofir, 17.12)
   showModal(`<form class="form dialog" id="sendForm" autocomplete="off">
     <h3 class="plain">Email the list</h3>
-    <div class="field"><span class="lbl" id="sd-fmt">File</span><div class="seg" role="radiogroup" aria-labelledby="sd-fmt">${[["pdf", "PDF"], ["docx", "Word"]].map(([v, t]) => `<label><input type="radio" name="fmt" value="${v}" ${s.fmt === v ? "checked" : ""}><span>${t}</span></label>`).join("")}</div></div>
+    ${word ? `<input type="hidden" name="fmt" value="docx">` : `<div class="field"><span class="lbl" id="sd-fmt">File</span><div class="seg" role="radiogroup" aria-labelledby="sd-fmt">${[["pdf", "PDF"], ["docx", "Word"]].map(([v, t]) => `<label><input type="radio" name="fmt" value="${v}" ${s.fmt === v ? "checked" : ""}><span>${t}</span></label>`).join("")}</div></div>`}
     <div class="field"><label for="sd-subj">Subject</label><input data-sug="subject" id="sd-subj" name="subject" maxlength="200" value="${esc(sendFill(s.subject, p))}"></div>
     <div class="field"><label for="sd-msg">Message</label><textarea id="sd-msg" name="message" rows="6" maxlength="2000" dir="auto" placeholder="Write a message (optional)"></textarea></div>
     <p class="hint send-how" id="sendHow">${sendHowText(s.fmt)}</p>
@@ -11287,7 +11289,9 @@ function sendPrep(p, fmt) {
 /* WhatsApp: one tap. The file is built while the preview is open, so the tap goes straight to the share menu.
    Chrome on Android can't put a Word file in the share menu, so there it goes out as a PDF (or as Word through the helper app).
    A phone opens the share menu only within a few seconds of a tap: a tap while the file is still being built waits that long, then asks for one more tap */
-const waFmt = () => { let f = (app.settings.send && app.settings.send.fmt) || "pdf"; if (f === "docx" && !useHelper("docx") && (isAndroid() || !canShareKind("docx"))) f = "pdf"; return f; };
+// the Word file can go out attached: through the Android app, or straight from the share menu off Android (iPhone)
+const wordSendable = () => useHelper("docx") || (!isAndroid() && canShareKind("docx"));
+const waFmt = () => { if (wordSendable()) return "docx"; let f = (app.settings.send && app.settings.send.fmt) || "pdf"; if (f === "docx" && !useHelper("docx") && (isAndroid() || !canShareKind("docx"))) f = "pdf"; return f; };
 const waSet = txt => { const btn = document.getElementById("waGo"), span = btn && btn.querySelector("span"); if (span) span.textContent = txt; return btn; };
 function waReady(p, fmt) {
   return getFile(p, fmt).then(async b => {
@@ -11300,7 +11304,7 @@ function waPrep(p) { try { waReady(p, waFmt()).catch(() => {}); } catch (e) {} }
 function waGoNow(p, fmt, hit, waited) {
   const name = fileBase(p) + (fmt === "pdf" ? ".pdf" : ".docx");
   waSet("WhatsApp");
-  if (useHelper(fmt)) { location.href = helperUrl(name, SEND_MIME.docx, "", "", hit.b64); commitVer(p); return; }  // AC Cam List Send opens the share menu
+  if (useHelper(fmt)) { location.href = helperUrl(name, SEND_MIME.docx, "", "", hit.b64, "whatsapp"); commitVer(p); return; }  // the Android app hands it to WhatsApp
   const file = shareable(hit.blob, name, SEND_MIME[fmt]);
   if (!file) { saveFile(name, hit.blob).then(ok => { if (ok) { savedVer(p); toast("File saved. Attach it in WhatsApp."); } }); return; }
   navigator.share({ files: [file] }).then(() => savedVer(p, true)).catch(e => {
@@ -11326,7 +11330,7 @@ async function sendNow(p, f) {
   const blob = sendJob.blob; if (!blob) return;
   const name = fileBase(p) + (fmt === "pdf" ? ".pdf" : ".docx");
   if (useHelper(fmt) && sendJob.b64) {  // AC Cam List Send opens the share menu with the Word file attached
-    location.href = helperUrl(name, SEND_MIME.docx, subject, message, sendJob.b64);
+    location.href = helperUrl(name, SEND_MIME.docx, subject, message, sendJob.b64, "mail");
     closeModal(); commitVer(p); toast("Opening the share menu…"); buzz("done");
     return;
   }
