@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-9520fb3ccc.js"></script>
 <script>
-window.AC_BUILD = "202612171748";
+window.AC_BUILD = "202612171755";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -2749,8 +2749,8 @@ body.is-dragging #selBar { display: none; }
 /* ---------- the production form, compact: the two rental houses side by side, the user as the 1st AC in one small card, the notes
    closed until wanted ---------- */
 #prodForm { gap: 10px; }
-#prodForm .house-pick { grid-template-columns: 1fr 1fr; gap: 8px; }
-#prodForm .house-opt { padding: 9px 12px; border-radius: var(--r-ctl); gap: 1px; min-width: 0; }
+#prodForm .house-pick { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 8px; }
+#prodForm .house-opt { padding: 9px 6px; border-radius: var(--r-ctl); gap: 1px; min-width: 0; min-height: 64px; align-content: center; justify-items: center; text-align: center; }
 #prodForm .house-opt b { font-size: var(--fs-lg); overflow-wrap: anywhere; }
 #prodForm .house-opt span { font-size: var(--fs-sm); }
 .ac-field { display: grid; gap: 6px; }
@@ -6622,7 +6622,7 @@ function viewForm() {
   const stale = !!src && !!lastDayOf(src) && dayGap(lastDayOf(src), todayIso()) >= 1, NODATES = { prep: "", shootStart: "", shootEnd: "", days: {}, shootDays: "" };
   const p = editing || (src ? { ...src, name: (src.name || "Production") + " (copy)", ...(stale ? NODATES : {}) } : newProduction({ ac: me.name || "", acPhone: me.phone || "", ...(app.formHouse && houseById(app.formHouse) ? { houseId: app.formHouse } : {}) }));
   const hasItems = (editing || src) && totals(editing || src).lines > 0;
-  const houses = HOUSES.map(h => `<button class="house-opt" type="button" data-act="pick-house" data-house="${h.id}" aria-pressed="${h.id === p.houseId}" style="--hc:var(--house-${esc(h.id)}, var(--accent))" ${hasItems && h.id !== p.houseId ? "disabled" : ""}><b>${esc(h.name)}</b><span><span class="num">${houseCount(h)}</span> items in catalog</span></button>`).join("");
+  const houses = HOUSES.map(h => `<button class="house-opt" type="button" data-act="pick-house" data-house="${h.id}" aria-pressed="${h.id === p.houseId}" style="--hc:var(--house-${esc(h.id)}, var(--accent))" ${hasItems && h.id !== p.houseId ? "disabled" : ""}><b>${esc(h.name.split(" ")[0])}</b><span><span class="num">${houseCount(h)}</span> items</span></button>`).join("");   // three of one size in a row: the short name, as elsewhere (Ofir, 17.12)
   // an old list with a typed-in day count keeps it until its dates are picked again
   const days = p.shootDays && !Object.keys(p.days || {}).length ? null : p.days || {};
   const back = editing ? `data-act="open" data-id="${esc(app.pid && findProd(app.pid) ? app.pid : editing.id)}" data-keep="1"` : `data-act="home" data-id=""`;
