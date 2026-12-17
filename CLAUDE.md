@@ -32,7 +32,7 @@ See `src/README.md`. In short:
 
 ```bash
 bash src/app/build.sh                         # writes src/build/ac-cam-list.html (the code in src/app/js goes into the template here)
-node src/app/test_app.js                      # must be all PASS (643 at the time of writing); add tests for new behavior
+node src/app/test_app.js                      # must be all PASS (667 at the time of writing); add tests for new behavior
 git add <source files> && git commit -m "..." && git push
 ```
 
@@ -103,7 +103,7 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
   - The 30.11 form (700/377521) is older than the script's start date and may not have come in: not checked.
   - Forms from mail for every user (each forwarding to an app-owned Gmail box): cancelled by Ofir (2.12). Don't build it.
 - The move to accamlist.ofiwan.com (13.12): someone who used the app without signing in with Google lost sight of their lists (a new address is a new anonymous account). The lists are still in Firestore under `users/<old anonymous uid>/docs`. If someone asks, help them get them back (Ofir, 13.12): find the old uid by the list names or the last-active time, then copy those docs into `users/<their new uid>/docs`, after they sign in with Google on the new address.
-- Media calculator (15.12): 102 cameras already in the catalogs have no recording formats (`src/catalog/rec_pending.json`). Among them cinema and photo bodies worth doing (Canon C50, C300 Mark III, R5 / R5 II, RED V-Raptor 8K VV, Panasonic S1II, S5 / S5 IIX, GH6, Fujifilm X-H2S, GFX100S, Sony a7 V / a7R V), and many that may not need it (GoPro, Insta360, camcorders, PTZ, broadcast).
+- Media calculator (17.12): every camera in the catalogs has recording formats except 6 in `src/catalog/rec_pending.json`: GoPro HERO5 / 6 / 7 (GoPro publishes no bit rate), Nokia OZO (its spec site is gone), Sony DVW-970P (no Digital Betacam rate from Sony). GoPro HERO12 / 13 and MISSION 1 Standard rates are calculated from GoPro's own card-time tables; DJI and Insta360 use the camera's stated maximum for every mode.
 - Older items:
   - First-time landing / info page (favorites per house; SKUs are Utopia only).
 - A redesign was paused on 17.11; it's still at stage 1, round 2. He wants a quiet, professional look, not gimmicky.

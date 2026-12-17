@@ -141,6 +141,12 @@ ok(/Coverage warning/.test(A.viewList(p, A.houseById("utopia"))), "warning shown
     ok(near("Canon C50 Cinema Camera", "Cinema RAW Light HQ", "FF 7K", 25, 2420) && near("Canon EOS C300 Mark III Cinema Camera", "XF-AVC Intra 4K (4:2:2 10-bit)", "Super 35 → 4K DCI", 59.94, 810)
       && near("Canon EOS R6 Mark II Digital Camera", "IPB (Standard) HD (4:2:0 8-bit)", "Full frame → HD", 180, 180) && A.recProfile("Canon EOS R8 Mirrorless Camera") === A.REC.r6ii
       && A.recProfile("Canon EOS C300 Mark III Cinema Camera") !== A.REC.c300 && A.recProfile("Canon EOS R5 Mark II Mirrorless Camera") === A.REC.r5ii, "Canon at Canon's rates (C50 RAW HQ 7K 25p 2420, C300 III Intra 4K 60p 810, R6 II HD 180p 180; the R8 as the R6 II)");
+    ok(near("GoPro HERO13 Black", "H.265 High", "16:9 4K", 120, 120) && near("GoPro Hero 11 Black", "H.265 High (4:2:0 8-bit)", "16:9 5.3K", 60, 120) && near("GoPro HERO11 Black Mini", "H.265 10-bit (4:2:0 10-bit)", "16:9 4K", 120, 120)
+      && near("GoPro Hero 10 Black", "H.265 High", "16:9 1080p", 240, 78) && near("GoPro Hero 9 Black", "H.264 Standard", "16:9 1080p", 120, 60) && near("GoPro Mission 1 Pro Ils", "H.265 Max 240 Mbps", "16:9 8K", 60, 240)
+      && near("DJI Osmo Pocket 3 Creator Combo", "H.264 / HEVC (max 130 Mbps)", "4K 16:9", 60, 130) && near("DJI Osmo 360 II 8K Action Camera", "HEVC (max 220 Mbps)", "360 8K", 30, 220)
+      && near("Insta360 X4 360° 8K Camera", "H.264 / H.265 (max 200 Mbps)", "360 8K", 30, 200) && near("Insta360 Pro II Spherical Vr 360 8K Camera With FarSight Monitoring", "H.264, per lens (each lens on its own microSD, up to 120 Mbps)", "8K 3D", 30, 120)
+      && A.recProfile("GOPRO Battery for HERO13 Black") == null && A.recProfile("INSTA360 Battery for X5") == null && A.csOf("H.265 High") === "" && A.csOf("H.265 High (4:2:0 8-bit)") === "4:2:0 · 8-bit",
+      "action and 360 cameras at the makers' rates (GoPro per mode, DJI / Insta360 at the camera's maximum); their accessories get no formats; bit depth left blank where the maker doesn't give it");
     const vr = A.REC.vraptor.find(x => x.n === "REDCODE MQ"), vm = vr.m.find(x => x[0] === "8K 17:9");
     ok(Math.abs(A.recRate(vr, vm, 24) / 1e6 - 312) < 3, "RED V-Raptor 8K VV at RED's own write speed (REDCODE MQ 8K 24p ≈ 298 MB/s + 5%)"); }
   ok(A.recProfile("Fujifilm Gfx Eterna 55 Cinema Camera G-Mount").some(x => /^H\.265 All-Intra 720 Mbps/.test(x.n)), "the Eterna's H.265 bit rates");
