@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>AC Cam List</title>
+<title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://accamlist.ofiwan.com/">
-<meta property="og:title" content="AC Cam List">
+<meta property="og:title" content="AC CamList">
 <meta property="og:description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
 <meta property="og:image" content="https://accamlist.ofiwan.com/icons/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AC Cam List">
+<meta property="og:image:alt" content="AC CamList">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f4f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f0f14" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="AC Cam List">
+<meta name="apple-mobile-web-app-title" content="AC CamList">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v5.png">
@@ -26,8 +26,8 @@
 <script src="config.js"></script>
 <script src="catalog-9520fb3ccc.js"></script>
 <script>
-window.AC_BUILD = "202612171739";
-/* AC Cam List outside Claude: the same small surface the app asks Claude for (db, user, downloads),
+window.AC_BUILD = "202612171746";
+/* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
 (function () {
@@ -3258,7 +3258,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 <div class="app">
   <div class="topbar pad">
     <div class="brandmark">AC Cam <span>List</span></div>
-    <div class="top-left"><button class="iconbtn theme-btn" id="themeBtn" type="button" data-act="theme" aria-label="Theme"></button><button class="iconbtn theme-btn" id="shareBtn" type="button" data-act="share-app" aria-label="Share AC Cam List" title="Share AC Cam List"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg></button></div>
+    <div class="top-left"><button class="iconbtn theme-btn" id="themeBtn" type="button" data-act="theme" aria-label="Theme"></button><button class="iconbtn theme-btn" id="shareBtn" type="button" data-act="share-app" aria-label="Share AC CamList" title="Share AC CamList"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg></button></div>
     <div class="save-state" id="saveState" aria-live="polite"></div><div class="top-right"><button class="iconbtn theme-btn" id="helpBtn" type="button" data-act="help" aria-label="How it works" title="How it works"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4"/><path d="M12 17.6h.01"/></svg></button><button class="iconbtn theme-btn" id="setBtn" type="button" data-act="settings" aria-label="Settings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </div>
   <main id="view"></main>
@@ -3286,7 +3286,7 @@ function errNote(e, where) {
   const rec = { t: Date.now(), m, w: String(where || "").slice(0, 120), view, v: (typeof window !== "undefined" && window.AC_BUILD) || "" };
   try { const list = JSON.parse(localStorage.getItem(LS_ERR) || "[]"); list.push(rec); localStorage.setItem(LS_ERR, JSON.stringify(list.slice(-20))); } catch (_) {}
   try { stats.errs = (stats.errs || 0) + 1; stats.err = { t: rec.t, m, view }; statsDirty = true; } catch (_) {}   // counted for the Control room (once the counters exist)
-  if (typeof console !== "undefined") console.error("[AC Cam List]", m, where || "");
+  if (typeof console !== "undefined") console.error("[AC CamList]", m, where || "");
   if (rec.t - errLast < 15000 || typeof document === "undefined" || !document.body || !document.createElement) return;   // one note at a time
   errLast = rec.t; errShow();
 }
@@ -6294,7 +6294,7 @@ function homeAuthHtml(empty) {
   const a = window.AC_AUTH, u = a && a.user ? a.user() : null; if (!a || u) return "";
   if (empty) return `<div class="wl-or" aria-hidden="true"><span>or</span></div><button class="btn wl-in" type="button" data-act="acct-in">Continue with Google</button>
       <span class="hint wl-why">Already have lists in your Google account? They come right back. New here? Your lists will be kept safe, on every phone.</span>`;
-  if (moveDue()) return moveCard.off ? "" : `<div class="home-auth move"><div><b>AC Cam List is moving</b><span>Soon at ${NEW_HOST}. Sign in with Google to take your lists with you. Without it, they stay here.</span></div>
+  if (moveDue()) return moveCard.off ? "" : `<div class="home-auth move"><div><b>AC CamList is moving</b><span>Soon at ${NEW_HOST}. Sign in with Google to take your lists with you. Without it, they stay here.</span></div>
     <button class="btn primary sm" type="button" data-act="acct-in">Sign in</button><button class="iconbtn" type="button" data-act="move-off" aria-label="Later">×</button></div>`;
   if (app.settings.signInHint === "off") return "";
   return `<div class="home-auth"><div><b>Keep your lists safe</b><span>Sign in with Google: your lists are kept in your account, on every phone.</span></div>
@@ -6309,7 +6309,7 @@ function viewWelcome() {
   const a = window.AC_AUTH, u = a && a.user ? a.user() : null, name = (app.settings.me || {}).name || (u && u.name) || "";
   return `<section class="welcome">
     <div class="wl-bars" aria-hidden="true"><div class="wl-top">${[1, 2, 3, 4, 5, 6].map(n => `<i style="--c:var(--b${n});--i:${n - 1}"></i>`).join("")}</div><div class="wl-low">${[6, 5, 4, 3, 2, 1].map((n, i) => `<i style="--c:var(--b${n});--i:${i}"></i>`).join("")}</div></div>
-    <div class="wl-text"><h1 class="wl-title">AC Cam List</h1>
+    <div class="wl-text"><h1 class="wl-title">AC CamList</h1>
     <p class="wl-lead">Camera gear lists from the rental house catalog, ready to send.</p></div>
     <ol class="wl-steps">${WELCOME_STEPS.map(([k, t, s], i) => `<li style="--tape:var(--tape-${k});--i:${i}"><span class="wl-n">${i + 1}</span><span><b>${t}</b><small>${s}</small></span></li>`).join("")}</ol>
     <form class="wl-form" id="welcomeForm" autocomplete="off">
@@ -6906,14 +6906,14 @@ function viewSettings() {
     ${app.isAdmin ? `<div class="set-group" id="mailForms"><h3>Forms from mail</h3>
       <p class="hint" style="margin:0">Utopia's rental forms that reach your Gmail come into the app by themselves, each into its production. A small script in your own Google account does it. To set it up, once, on a computer:</p>
       <ol class="mf-steps">
-        <li><a class="btn sm" href="https://script.new" target="_blank" rel="noopener">Open a new Apps Script</a> and name it AC Cam List.</li>
+        <li><a class="btn sm" href="https://script.new" target="_blank" rel="noopener">Open a new Apps Script</a> and name it AC CamList.</li>
         <li>Delete what's there and paste the code. <button class="btn sm" type="button" data-act="mail-copy" data-v="gs">Copy the code</button></li>
         <li>In Project Settings (⚙), tick "Show appsscript.json". Back in the editor, open appsscript.json, delete what's there and paste the settings. <button class="btn sm" type="button" data-act="mail-copy" data-v="json">Copy the settings</button></li>
-        <li>Pick <b>setup</b> at the top and press ▶ Run. Allow it: Advanced → Go to AC Cam List.</li>
+        <li>Pick <b>setup</b> at the top and press ▶ Run. Allow it: Advanced → Go to AC CamList.</li>
       </ol>
       <p class="hint" style="margin:0">${app.settings.mailAt ? `Last form by mail: ${esc(new Date(app.settings.mailAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}.` : "No form has come by mail yet."}</p></div>` : ""}
     ${(isAndroid() || helperOn()) && !hasAndroidApp() ? `<div class="set-group" id="sendAppGroup"><h3>Word files on Android</h3>
-      <p class="hint" style="margin:0">Android won't attach a Word file from the website by itself. The AC Cam List app for Android does: tap Send, and the share menu opens with the Word file attached, for WhatsApp, Gmail or any other app. Your lists come with you.</p>
+      <p class="hint" style="margin:0">Android won't attach a Word file from the website by itself. The AC CamList app for Android does: tap Send, and the share menu opens with the Word file attached, for WhatsApp, Gmail or any other app. Your lists come with you.</p>
       ${app.helperMissing ? `<p class="hint warn">The Android app isn't on this phone yet. Get it below.</p>` : ""}
       <div><a class="btn" href="${HELPER_APK}" rel="noopener">${SAVE_ICON}<span>Get the Android app</span></a></div>
       <label class="check"><input type="checkbox" name="helperOn" ${helperOn() ? "checked" : ""}> The Android app is installed on this phone</label>
@@ -9333,7 +9333,7 @@ function viewHelp() {
   const row = ([act, icon, t, s]) => act
     ? `<button class="tool-row" type="button" data-act="${act}"${act === "rules-open" ? ` data-to="pkg"` : ""}>${tile(icon, "hs-i")}<span class="tl-t"><b>${t}</b><span>${s}</span></span>${CHEV_R}</button>`
     : `<div class="tool-row info">${tile(icon, "hs-i")}<span class="tl-t"><b>${t}</b><span>${s}</span></span><span></span></div>`;
-  const ios = iosBrowser() ? row(["ios-help", "phone", "Put it on your iPhone", "Add AC Cam List to your Home Screen, from Safari."]) : "";
+  const ios = iosBrowser() ? row(["ios-help", "phone", "Put it on your iPhone", "Add AC CamList to your Home Screen, from Safari."]) : "";
   return `${pageHead("How it works")}
     <section class="pad tools-list">
       ${ios}${HELP_ROWS.map(row).join("")}
@@ -9350,12 +9350,12 @@ const IOS_SHARE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" s
 const IOS_ADD = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
 function iosSheet() {
   const other = iosNotSafari();
-  showModal(`<div class="sheet ios-sheet"><h3 class="plain">Put AC Cam List on your iPhone</h3>
+  showModal(`<div class="sheet ios-sheet"><h3 class="plain">Put AC CamList on your iPhone</h3>
     <p class="hint">It opens like an app, full screen, and your lists stay on the phone.</p>
     ${other ? `<p class="ios-other">This page is open in another app. Copy its address and open it in Safari first.</p><div><button class="btn" type="button" data-act="ios-copy">${COPY_ICON}<span>Copy the address</span></button></div>` : ""}
     <ol class="ios-steps"><li><span class="n">1</span><span>Tap <b>Share</b> ${IOS_SHARE} at the bottom of Safari.</span></li>
       <li><span class="n">2</span><span>Tap <b>Add to Home Screen</b> ${IOS_ADD}. Scroll down if you don't see it.</span></li>
-      <li><span class="n">3</span><span>Tap <b>Add</b>. From now on, open AC Cam List from its icon.</span></li></ol>
+      <li><span class="n">3</span><span>Tap <b>Add</b>. From now on, open AC CamList from its icon.</span></li></ol>
     <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="ios-done" data-v="later">Not now</button><button class="btn primary" type="button" data-act="ios-done" data-v="added">I've added it</button></div></div>`);
 }
 function iosMaybe() {
@@ -10375,7 +10375,7 @@ function camTableHtml(p, bw) {
     <div class="ct-head"><div><div class="ct-title">Camera setup</div>${nm || when ? `<div class="ct-prod">${nm ? `<span dir="auto">${esc(nm)}</span>` : ""}${nm && when ? " · " : ""}${esc(when)}</div>` : ""}</div><div class="ct-n">${list.length} camera${list.length === 1 ? "" : "s"}</div></div>
     <table class="ct"><thead><tr><th class="ct-lc"></th>${list.map((c, i) => `<th style="--c:${bw ? "#18171d" : c.col}"><span class="ct-ring">${esc(c.L)}</span><span class="ct-cam"><span class="ct-mk">${esc(vs[i].mk)}</span><span class="ct-md">${esc(vs[i].md || "—")}</span></span></th>`).join("")}</tr></thead>
     <tbody>${rows.map(([label, f]) => `<tr><th class="ct-lc">${label}</th>${list.map((c, i) => { const r = f(c, vs[i]), [h, x] = Array.isArray(r) ? r : [r, ""]; return `<td${x ? ` class="ct-clash"` : ""}>${h || na}</td>`; }).join("")}</tr>`).join("")}</tbody></table>
-    <div class="ct-foot">AC Cam List · ${esc(made)}</div></div>`;
+    <div class="ct-foot">AC CamList · ${esc(made)}</div></div>`;
 }
 const LAYOUT_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M14 17h6M17 14v6"/></svg>`;
 const camPdfKey = p => { const o = camPrintOpts(); return JSON.stringify(o.what === "table" ? ["table", o.ink, camTableHtml(p, o.ink === "bw")] : [o.size, o.ink, camPrintable(p).map(c => camCardHtml(p, c, o.ink === "bw"))]); };
@@ -10712,7 +10712,7 @@ const toGrey = hex => { const n = parseInt(hex.slice(1), 16), v = Math.round(.29
 const APP_CAM_BW = APP_CAM_SVG.replace(/#[0-9a-f]{6}/gi, toGrey);
 const APP_CAM_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(APP_CAM_BW);
 const CREDIT_BARS = "linear-gradient(90deg," + ["#e5484d", "#f5a524", "#22b45e", "#1e9be8", "#6d5df6", "#d946ef"].map((c, i) => `${toGrey(c)} 0 ${((i + 1) * 100 / 6).toFixed(2)}%`).join(",") + ")";
-const creditHtml = () => `<span style="display:inline-grid;justify-items:center;gap:4px;font-size:8.5px;line-height:1;color:#8a8a8a;white-space:nowrap">Generated by<span style="font:700 10px/1 Rubik,${CLEAN_FONT};color:#1b1b22;padding-bottom:2.5px;background:${CREDIT_BARS} left bottom/100% 1.3px no-repeat">AC Cam List</span><img src="${APP_CAM_URL}" alt="" style="height:${CREDIT_H}px;width:${Math.round(CREDIT_H * 344 / 280)}px;margin-top:1px"></span>`;
+const creditHtml = () => `<span style="display:inline-grid;justify-items:center;gap:4px;font-size:8.5px;line-height:1;color:#8a8a8a;white-space:nowrap">Generated by<span style="font:700 10px/1 Rubik,${CLEAN_FONT};color:#1b1b22;padding-bottom:2.5px;background:${CREDIT_BARS} left bottom/100% 1.3px no-repeat">AC CamList</span><img src="${APP_CAM_URL}" alt="" style="height:${CREDIT_H}px;width:${Math.round(CREDIT_H * 344 / 280)}px;margin-top:1px"></span>`;
 const docLogo = () => { const l = app.settings.docLogo; return l && typeof l.data === "string" && /^data:image\/(png|jpeg);base64,/.test(l.data) && l.w > 0 && l.h > 0 ? l : null; };
 /* the logo can be left off one list's document (a checkbox in the preview), and stays for the others: kept on the main production */
 const logoShown = p => { const m = mainOf(p || cur()); return !(m && m.logoOff); };
@@ -10758,13 +10758,13 @@ function creditImage() {
     const cam = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = APP_CAM_URL; });
     const S = 4, H = CREDIT_H * S, c = document.createElement("canvas"), x = c.getContext("2d");
     const gen = "Generated by", fGen = `400 ${9 * S}px ${CLEAN_FONT}`, fName = `700 ${12 * S}px Rubik, ${CLEAN_FONT}`;
-    x.font = fGen; const wg = x.measureText(gen).width; x.font = fName; const wn = x.measureText("AC Cam List").width;
+    x.font = fGen; const wg = x.measureText(gen).width; x.font = fName; const wn = x.measureText("AC CamList").width;
     const camW = Math.round(H * 344 / 280);   // stacked, centered on each other (the block itself sits at the left): "Generated by", the name with its color bars, the camera
     const W = Math.ceil(Math.max(wg, wn, camW) + 2), yName = 11.5 * S + 9.5 * S, yBar = yName + 2.5 * S, yCam = yBar + 1.3 * S + 5 * S;
     c.width = W; c.height = Math.ceil(yCam + H);
     x.textBaseline = "alphabetic"; x.textAlign = "center";
     x.font = fGen; x.fillStyle = "#8a8a8a"; x.fillText(gen, W / 2, 8.5 * S);
-    x.font = fName; x.fillStyle = "#1b1b22"; x.fillText("AC Cam List", W / 2, yName);
+    x.font = fName; x.fillStyle = "#1b1b22"; x.fillText("AC CamList", W / 2, yName);
     const bars = ["#e5484d", "#f5a524", "#22b45e", "#1e9be8", "#6d5df6", "#d946ef"], bw = wn / 6, tx = (W - wn) / 2;   // the color bars under the name, as in the logo
     bars.forEach((b, i) => { x.fillStyle = toGrey(b); x.fillRect(tx + i * bw, yBar, bw + .5, 1.3 * S); });
     if (cam) x.drawImage(cam, (W - camW) / 2, yCam, camW, H);
@@ -10982,7 +10982,7 @@ async function buildDocx(p) {
     if (credit) {
       z.file("word/media/credit.png", credit.data.split(",")[1], { base64: true });
       z.file("word/_rels/footer1.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${R("rIdCredit", "image", "media/credit.png")}</Relationships>`);
-      z.file("word/footer1.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${W_NS}><w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>${wPic("rIdCredit", 4, credit.w, credit.h, "Generated by AC Cam List")}</w:p></w:ftr>`);
+      z.file("word/footer1.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${W_NS}><w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>${wPic("rIdCredit", 4, credit.w, credit.h, "Generated by AC CamList")}</w:p></w:ftr>`);
       parts.push(["/word/footer1.xml", "footer+xml"]); rels.push(R("rIdFtr", "footer", "footer1.xml"));
       refs += '<w:footerReference w:type="default" r:id="rIdFtr"/><w:footerReference w:type="first" r:id="rIdFtr"/>';
     }
@@ -11157,7 +11157,7 @@ function savedVer(p, sent) {
 }
 /* the app itself, to send to someone */
 const APP_URL = "https://accamlist.ofiwan.com/";
-/* Word files on Android: Chrome won't put them in the share menu, so a small helper app (AC Cam List Send) does.
+/* Word files on Android: Chrome won't put them in the share menu, so a small helper app (AC CamList Send) does.
    The file goes to it in an intent:// link; it opens the share menu with the file attached. Whether it's installed is per phone. */
 const SEND_PKG = "com.ofirkarl.accamlist.send";
 const LS_APP = "accam-android-app";   // this phone has the Android app (it opened the site once)
@@ -11176,7 +11176,7 @@ function helperUrl(name, mime, subject, text, b64, app) {
 }
 async function shareApp() { statCount("shares");
   // the link alone: WhatsApp and the like show the title, description and logo card from the page itself, so a text here said it twice (Ofir, 17.12)
-  const data = { title: "AC Cam List", url: APP_URL };
+  const data = { title: "AC CamList", url: APP_URL };
   try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(APP_URL); toast("Link to the app copied"); } catch (e) { toast(APP_URL); }
 }
@@ -11193,7 +11193,7 @@ const LOAD_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
 async function importCatalog(file) {
   let d = null;
   try { d = JSON.parse(await file.text()); } catch (e) {}
-  if (!d || typeof d.catalog !== "object" || Array.isArray(d.catalog) || !Object.keys(d.catalog).some(hid => houseById(hid))) { toast("That isn't an AC Cam List catalog file."); return; }
+  if (!d || typeof d.catalog !== "object" || Array.isArray(d.catalog) || !Object.keys(d.catalog).some(hid => houseById(hid))) { toast("That isn't an AC CamList catalog file."); return; }
   const houses = Object.keys(d.catalog).filter(hid => houseById(hid)).map(hid => houseById(hid).name).join(" and ");
   const when = d.savedAt && !isNaN(Date.parse(d.savedAt)) ? verStamp(new Date(d.savedAt)) : "";
   pendingCatalog = d;
@@ -11207,7 +11207,7 @@ async function importLists(file) {
   let d = null;
   try { d = JSON.parse(await file.text()); } catch (e) {}
   const ok = d && d.kind === "lists" && Array.isArray(d.productions) && d.productions.every(r => r && typeof r === "object" && typeof r.id === "string" && r.id && r.items && typeof r.items === "object" && !Array.isArray(r.items));
-  if (!ok) { toast("That isn't an AC Cam List lists file."); return; }
+  if (!ok) { toast("That isn't an AC CamList lists file."); return; }
   const have = new Map(app.productions.map(x => [x.id, x])), add = d.productions.filter(r => !have.has(r.id)).length, upd = d.productions.filter(r => have.has(r.id) && (r.updatedAt || 0) > (have.get(r.id).updatedAt || 0)).length;
   const when = d.savedAt && !isNaN(Date.parse(d.savedAt)) ? verStamp(new Date(d.savedAt)) : "";
   pendingLists = d;
@@ -11329,7 +11329,7 @@ async function sendNow(p, f) {
   app.settings.send = { subject: sendUnfill(subject, p), fmt }; touchSettings();
   const blob = sendJob.blob; if (!blob) return;
   const name = fileBase(p) + (fmt === "pdf" ? ".pdf" : ".docx");
-  if (useHelper(fmt) && sendJob.b64) {  // AC Cam List Send opens the share menu with the Word file attached
+  if (useHelper(fmt) && sendJob.b64) {  // AC CamList Send opens the share menu with the Word file attached
     location.href = helperUrl(name, SEND_MIME.docx, subject, message, sendJob.b64, "mail");
     closeModal(); commitVer(p); toast("Opening the share menu…"); buzz("done");
     return;
@@ -12182,14 +12182,14 @@ document.addEventListener("click", e => {
     case "cov-show": { const q = cur(); if (q) { app.covShow = app.covShow === q.id ? null : q.id; rerenderKeepScroll(); } break; }
     case "admin-reload": app.adminData = null; render(); adminLoad(); break;
     case "ad-sel": { const sel = new Set(adSel()), k = b.dataset.id; if (!k) break; if (sel.has(k)) sel.delete(k); else sel.add(k); app.settings.adminSel = [...sel]; touchSettings(); buzz(sel.has(k) ? "tick" : "tap"); rerenderKeepScroll(); break; }
-    case "ad-lens-copy": { const L = adLenses(app.adminData), t = "Lenses to complete (AC Cam List):\n" + L.map(x => `- ${(houseById(x.h) || {}).name || x.h} · ${x.n} · missing: ${x.m}`).join("\n");
+    case "ad-lens-copy": { const L = adLenses(app.adminData), t = "Lenses to complete (AC CamList):\n" + L.map(x => `- ${(houseById(x.h) || {}).name || x.h} · ${x.n} · missing: ${x.m}`).join("\n");
       (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(`${L.length} lens${L.length === 1 ? "" : "es"} copied: paste them into a chat with Claude`), () => toast("Copying didn't work here")); break; }
     case "ad-all": { const all = (Array.isArray(app.adminData) ? app.adminData : []).map(u => u.uid).filter(Boolean); app.settings.adminSel = all; touchSettings(); buzz("tick"); rerenderKeepScroll(); break; }
     case "ad-clear": app.settings.adminSel = []; touchSettings(); rerenderKeepScroll(); break;
     case "lists-export": {
       const d = new Date(), two = n => String(n).padStart(2, "0");
-      const data = { app: "AC Cam List", kind: "lists", savedAt: d.toISOString(), productions: JSON.parse(JSON.stringify(app.productions, (k, v) => k === "_w" ? undefined : v)) };
-      saveFile(`AC Cam List lists ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify(data)).then(ok => { if (ok) toast(`${app.productions.length} list${app.productions.length === 1 ? "" : "s"} saved to your Downloads`); });
+      const data = { app: "AC CamList", kind: "lists", savedAt: d.toISOString(), productions: JSON.parse(JSON.stringify(app.productions, (k, v) => k === "_w" ? undefined : v)) };
+      saveFile(`AC CamList lists ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify(data)).then(ok => { if (ok) toast(`${app.productions.length} list${app.productions.length === 1 ? "" : "s"} saved to your Downloads`); });
       break;
     }
     case "lists-import-go": {
@@ -12236,7 +12236,7 @@ document.addEventListener("click", e => {
     case "cat-export": {  // the same shape as the app's built-in starting catalog
       const d = new Date(), two = n => String(n).padStart(2, "0");
       const data = { catalog: app.settings.catalog || {}, closedBrands: app.settings.closedBrands || {}, catColors: app.settings.catColors || {}, savedAt: d.toISOString() };
-      saveFile(`AC Cam List catalog ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify(data)).then(ok => { if (ok) toast("Catalog saved to your Downloads"); });
+      saveFile(`AC CamList catalog ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify(data)).then(ok => { if (ok) toast("Catalog saved to your Downloads"); });
       break;
     }
     case "notice-close": { const n = document.getElementById("notice"); if (n) { n.classList.remove("in"); n.hidden = true; } break; }
@@ -13893,7 +13893,7 @@ function rfParse(pages) {
 }
 
 /* ---------- Rental forms: the house's own form for the gear that actually went out (Utopia sends it as a PDF, by WhatsApp or mail,
-   once prep is done). It comes in by Share (from WhatsApp or the mail app, to AC Cam List) or from the production's Forms sheet; the app
+   once prep is done). It comes in by Share (from WhatsApp or the mail app, to AC CamList) or from the production's Forms sheet; the app
    reads its head when it can (rental no., project, date out) to know which production it belongs to, and keeps it there as it is:
    the file in this browser and, in pieces, in the account; what it read of it with the production ---------- */
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/";
@@ -14048,9 +14048,9 @@ async function rfFile(p, f, bytes) {
   if (!f.up) try { if (await rfUp(f, bytes)) touch(p); } catch (e) { /* the account can't be reached now: it goes up later (rfSyncUp) */ }
 }
 
-const MAIL_GS = String.raw`/* AC Cam List · rental forms from your mail
+const MAIL_GS = String.raw`/* AC CamList · rental forms from your mail
    Every 10 minutes this looks in your Gmail for new mail from Utopia with a rental form (a PDF whose name has "טופס") and
-   puts the form in your AC Cam List account. The app files it into its production the next time it opens (or right away,
+   puts the form in your AC CamList account. The app files it into its production the next time it opens (or right away,
    if it's open). It runs in your own Google account and only reads mail; nothing is sent anywhere else.
    To start it: choose "setup" in the bar above and press ▶ Run, then allow it (Advanced → Go to ...). That's all. */
 
@@ -14066,7 +14066,7 @@ function setup() {
   if (!P.getProperty("since")) P.setProperty("since", String(Math.floor(Date.now() / 1000) - 3 * 86400));   // the last 3 days too
   P.deleteProperty("uid");
   const n = check();
-  Logger.log("Ready. Your AC Cam List account: " + uid_() + ". Forms brought in now: " + n + ". From now on every 10 minutes.");
+  Logger.log("Ready. Your AC CamList account: " + uid_() + ". Forms brought in now: " + n + ". From now on every 10 minutes.");
 }
 
 function check() {
@@ -14176,7 +14176,7 @@ function rfList(p) {
   const fs = formsOf(p), V = rfVersions(p);
   const row = (f, n, latest) => { const L = rfFormLine(f), vt = n ? `Version ${V.ver.get(f)}${latest ? " · Latest" : ""}` : ""; return `<div class="rf-row${n && !latest ? " old" : ""}"><button type="button" class="rf-open" data-act="rf-open" data-id="${esc(f.id)}" aria-label="Open the form ${esc(L.t)}${vt ? ", " + vt : ""}"><span class="rf-ic">${RF_ICON}</span><span class="rf-ct">${vt ? `<i class="rf-v${latest ? " on" : ""}">${vt}</i>` : ""}<b>${esc(L.t)}</b><span>${esc(L.s)}</span></span></button><button class="iconbtn" type="button" data-act="rf-share" data-id="${esc(f.id)}" aria-label="Share the form" title="Share">${SHARE_ICON}</button><button class="iconbtn rf-del" type="button" data-act="rf-del" data-id="${esc(f.id)}" aria-label="Delete the form" title="Delete">${TRASH_ICON}</button></div>`; };
   showModal(`<div class="sheet rf-sheet"><div class="cs-head"><h3 class="plain">Rental forms</h3><button class="iconbtn cs-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>
-    ${fs.length ? V.lists.map(l => `<div class="rf-rows">${row(l[0], l.length > 1, true)}${l.length > 1 ? `<span class="rf-vh">Earlier versions</span>${l.slice(1).map(f => row(f, true, false)).join("")}` : ""}</div>`).join("") : `<p class="hint">The rental house's form for the gear that went out. Share it to AC Cam List from WhatsApp or your mail, or add it here.</p>`}
+    ${fs.length ? V.lists.map(l => `<div class="rf-rows">${row(l[0], l.length > 1, true)}${l.length > 1 ? `<span class="rf-vh">Earlier versions</span>${l.slice(1).map(f => row(f, true, false)).join("")}` : ""}</div>`).join("") : `<p class="hint">The rental house's form for the gear that went out. Share it to AC CamList from WhatsApp or your mail, or add it here.</p>`}
     <label class="btn rf-add"><input type="file" accept="application/pdf,.pdf,image/*" data-rfimport="${esc(p.id)}" hidden>+ Add a form</label></div>`);
 }
 
@@ -14336,7 +14336,7 @@ function rfDelete(p, f) {
   if (app.view === "production") rerenderKeepScroll();
 }
 
-/* Share → AC Cam List: the service worker keeps the shared files for a moment and opens the app with ?shared; they're taken here */
+/* Share → AC CamList: the service worker keeps the shared files for a moment and opens the app with ?shared; they're taken here */
 async function rfTakeShared() {
   if (typeof location === "undefined" || !/[?&]shared=/.test(location.search) || typeof caches === "undefined") return;
   try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}

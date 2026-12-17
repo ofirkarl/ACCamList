@@ -1,5 +1,5 @@
-/* AC Cam List service worker: opens offline, picks up new versions on the next visit. */
-const CACHE = 'accam-202612171739';
+/* AC CamList service worker: opens offline, picks up new versions on the next visit. */
+const CACHE = 'accam-202612171746';
 // the catalog has its own file, named by its content (tools/build.py)
 const SHELL = ['./', 'index.html', 'config.js', 'catalog-9520fb3ccc.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192-v5.png', 'icons/icon-512-v5.png', 'icons/favicon-32-v5.png'];
 // fonts, the Firebase library and the Word/PDF helpers: one address is always the same file, so they're kept across versions
@@ -25,7 +25,7 @@ self.addEventListener('activate', e => {
 
 const keep = (req, res) => { if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; };
 
-// Share → AC Cam List (a rental form from WhatsApp or the mail app): the files are kept here a moment, and the app opens to take them
+// Share → AC CamList (a rental form from WhatsApp or the mail app): the files are kept here a moment, and the app opens to take them
 const SHARE = 'accam-share';
 async function takeShare(req) {
   try {
