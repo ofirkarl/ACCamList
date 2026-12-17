@@ -11,13 +11,20 @@ android {
     }
     // signed with the app's own key when the build has it (repo secrets ANDROID_KEYSTORE_B64 / _PASS, added 17.12); otherwise a debug key, and Android shows a URL bar
     if (System.getenv("KEYSTORE_PASS")) {
+        // the key is decoded here from the secret itself, skipping line breaks and spaces a paste may add (Windows CRLF broke the workflow's own decode, 17.12)
+        def ks = System.getenv("KEYSTORE_FILE") ? file(System.getenv("KEYSTORE_FILE")) : null
+        if (System.getenv("KEYSTORE_B64")) {
+            ks = new File(System.getenv("RUNNER_TEMP") ?: buildDir.path, "release-key.p12")
+            ks.bytes = java.util.Base64.getMimeDecoder().decode(System.getenv("KEYSTORE_B64"))
+        }
+        println "Signing key: ${ks.length()} bytes, starts " + ks.bytes.take(3).collect { String.format("%02x", it & 0xff) }.join(" ")
         signingConfigs {
             release {
-                storeFile file(System.getenv("KEYSTORE_FILE"))
-                storePassword System.getenv("KEYSTORE_PASS")
+                storeFile ks
+                storePassword System.getenv("KEYSTORE_PASS").trim()
                 storeType "pkcs12"
                 keyAlias "send"
-                keyPassword System.getenv("KEYSTORE_PASS")
+                keyPassword System.getenv("KEYSTORE_PASS").trim()
             }
         }
         buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
