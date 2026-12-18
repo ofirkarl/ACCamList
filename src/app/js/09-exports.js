@@ -574,7 +574,7 @@ const APP_URL = "https://accamlist.ofiwan.com/";
 const SEND_PKG = "com.ofirkarl.accamlist.send";
 const LS_APP = "accam-android-app";   // this phone has the Android app (it opened the site once)
 const hasAndroidApp = () => { try { return localStorage.getItem(LS_APP) === "1"; } catch (e) { return false; } };
-const HELPER_APK = "https://github.com/ofirkarl/ACCamList/releases/latest/download/ac-cam-list-send.apk";
+const HELPER_APK = "https://github.com/ofirkarl/ACCamList/releases/latest/download/AC_CamList.apk";
 const LS_HELPER = "accam-send-helper";
 const isAndroid = () => { try { return /Android/i.test(navigator.userAgent); } catch (e) { return false; } };
 const helperOn = () => { try { return localStorage.getItem(LS_HELPER) === "1"; } catch (e) { return false; } };
