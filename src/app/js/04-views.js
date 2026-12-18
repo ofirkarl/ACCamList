@@ -192,6 +192,8 @@ function viewBrowse() {
     <div class="tabpane browse-pane">${viewCatalog(p, h)}</div>`;
 }
 /* Find a lens on its own, from the start page: one rental house's lenses at a time, to look up (nothing is added) */
+/* Find a lens from Add Gear (a list or a catalog): that list's house, no house tabs, and a lens can be added to the list */
+function lensCtx() { const q = app.lensFrom; return q ? (q.browse ? q : findProd(q.id) || lensSolo()) : lensSolo(); }
 function lensSolo() { const hid = houseById(app.settings.lensHouse) ? app.settings.lensHouse : HOUSES[0].id; if (!app.lensP || app.lensP.houseId !== hid) app.lensP = { id: "lens", browse: true, name: "", houseId: hid, items: {} }; return app.lensP; }
 /* the Media Calculator: which list it works on (or none: any camera), then the cameras */
 function viewMcalc() {

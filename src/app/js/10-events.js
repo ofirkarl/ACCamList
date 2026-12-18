@@ -232,7 +232,7 @@ document.addEventListener("click", e => {
       const ins = document.querySelectorAll(".cam-notes .cr-nt"); ins[ins.length - 1]?.focus(); break; }
     case "cam-note-del": { const c = camSel(p); if (!c || !c.notes) break; const i = Number(b.dataset.i), n = c.notes[i]; c.notes.splice(i, 1); camSave(p); rerenderKeepScroll();
       if (n && ((n.t || "").trim() || (n.v || "").trim())) undoable("Removed", "the note", () => { c.notes.splice(Math.min(i, c.notes.length), 0, n); camSave(p); rerenderKeepScroll(); }); break; }
-    case "lensfind": closeModal(); fin().more = {}; lf.cur = null; lf.pv = null; app.view = "lensfind"; window.scrollTo(0, 0); render(); break;
+    case "lensfind": closeModal(); app.lensFrom = null; fin().more = {}; lf.cur = null; lf.pv = null; app.view = "lensfind"; window.scrollTo(0, 0); render(); break;
     /* Find a lens: Filter opens and closes its sheet over the list; a lens opens its card; a word ticks and unticks */
     case "lf-filter": if (document.getElementById("lfDrop")) lfClose(); else lfOpen(); break;
     case "lf-lens": { lf.pv = id; lfPaint(); const x = lfLenses(houseById(cur().houseId)).find(y => y.id === id); if (x) { lf.drive = "list"; lf.cur = lfMarkOf([...document.querySelectorAll("#lfTrack .lf-tk")].map(t => +t.dataset.mm), x.k); lfGoRuler(lf.cur, true); setTimeout(() => { lf.drive = null; }, 900); } lfSheet(id); break; }
@@ -360,8 +360,12 @@ document.addEventListener("click", e => {
       { const to = SWIPE_TABS.find(([k]) => k === b.dataset.tab), here = swHere(), there = SWIPE_TABS.indexOf(to);
         if (to && here >= 0 && !swCalm() && !app.sel) { swGhost(there > here ? 1 : -1, to); if (sw.ghost) { swMove(0, "none", sw.side); requestAnimationFrame(() => swGo(to, there > here ? 1 : -1)); break; } }
         tabSave(); app.tab = b.dataset.tab; app.editing = null; render(); window.scrollTo(0, tabSaved(app.tab, app.mcMode)); break; }
-    case "fin-open": { const s = fin(); s.on = true; s.more = {}; if (b.dataset.mm) { s.f = b.dataset.mm; s.t = b.dataset.t || ""; s.kind = ""; s.mount = ""; s.cov = ""; s.brand = ""; }
-      render(); const fe = document.querySelector(".finder"); if (fe) window.scrollTo(0, fe.getBoundingClientRect().top + window.scrollY - 8); break; }
+    /* Add Gear's lens button (and its "on a ruler" banner): the one Find a lens page, on this list's house (Ofir, 18.12) */
+    case "fin-open": { const s = fin(); s.more = {}; lf.pv = null; lf.cur = b.dataset.mm ? numIn(b.dataset.mm) || null : null;
+      if (b.dataset.mm) Object.assign(s, { t: b.dataset.t || "", kind: "", mount: "", cov: "", brand: "", cfOn: false });
+      app.lensFrom = p; closeModal(); app.view = "lensfind"; window.scrollTo(0, 0); render(); break; }
+    case "lf-add": { const q = cur(); if (!q || q.browse || !ITEM.has(id)) break; const n = (q.items[id] ? lineQty(q.items[id]) : 0) + 1; setQty(q, id, n); touch(q);
+      b.innerHTML = lfAddTxt(n); buzz("tick"); toast("Added to the list"); break; }
     case "fin-close": fin().on = false; render(); break;
     case "fin-cf": { const s = fin(); s.cfOn = !s.cfOn; s.more = {}; const row = document.querySelector(".finder .f-cf"); if (row) row.outerHTML = cfRowHtml(s); refreshFinder(); break; }
     case "fin-brand": finBrandDialog(); break;

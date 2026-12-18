@@ -3,7 +3,9 @@
    centre grows like under a magnifier, and each mark passed gives a soft tick. One word, Filter, just above the list, opens
    the filters over the list: stop, coverage and close focus as sliding scales like the ruler (the mark under the orange index
    is the choice, the number under each mark how many lenses it leaves), lens type, mount and maker as words to underline.
-   A tapped lens opens its full card from below; nothing on the page moves. The finder inside Add Gear is the older one. */
+   A tapped lens opens its full card from below; nothing on the page moves. Add Gear's lens button opens this same page on the list's
+   house (no house tabs: the same space in their place), and there a lens's card can add it to the list (Ofir, 18.12). The title,
+   the tabs, the ruler and Filter stay pinned at the top together while the list scrolls under them. */
 const LF_MARKS0 = [4, 6, 8, 10, 12, 14, 16, 18, 21, 24, 25, 28, 32, 35, 40, 50, 65, 75, 85, 100, 135, 150, 200, 300, 600];
 const LF_STOPS = [1.3, 1.5, 1.8, 2, 2.8, 4];
 const LF_COVS = [["", "Any"], ["S16", "S16"], ["S35", "S35"], ["FF", "FF"], ["LF", "LF"]];
@@ -35,11 +37,10 @@ function viewLensFind() {
   const p = cur(), h = houseById(p.houseId), L = lfLenses(h), M = lfMarks(L);
   let rows = "", last = null;
   for (const x of L) { const g = lfMarkOf(M, x.k); if (g !== last) { rows += `<div class="lf-gh" data-g="${g}"><span><span class="num">${g}</span> mm and up</span><span class="num" data-gn></span></div>`; last = g; } rows += lfRowHtml(x); }
-  const tabs = `<div class="lf-tabs" role="group" aria-label="Rental house">${HOUSES.map(x => `<button type="button" data-act="lens-house" data-house="${esc(x.id)}" aria-pressed="${x.id === h.id}">${esc(x.name.split(" ")[0])}</button>`).join("")}</div>`;
-  const ruler = `<div class="lf-ruler"><div class="lf-track" id="lfTrack" aria-label="Focal length: slide to run through the lenses"><span class="pad"></span>${M.map(m => `<button type="button" class="lf-tk" data-mm="${m}" aria-label="${m} millimetres"><span>${m}</span><b></b><b></b><i></i></button>`).join("")}<span class="pad"></span></div><span class="lf-idx" aria-hidden="true"></span></div>`;
+  const tabs = app.lensFrom ? `<div class="lf-gap" aria-hidden="true"></div>` : `<div class="lf-tabs" role="group" aria-label="Rental house">${HOUSES.map(x => `<button type="button" data-act="lens-house" data-house="${esc(x.id)}" aria-pressed="${x.id === h.id}">${esc(x.name.split(" ")[0])}</button>`).join("")}</div>`;
+  const ruler = `<div class="lf-ruler"><div class="lf-track" id="lfTrack" aria-label="Focal length: slide to run through the lenses"><span class="pad"></span>${M.map(m => `<button type="button" class="lf-tk" data-mm="${m}" aria-label="${m} millimetres"><span>${m}</span><i></i></button>`).join("")}<span class="pad"></span></div><span class="lf-idx" aria-hidden="true"></span></div>`;
   const bar = `<div class="lf-fbar"><span class="lf-cnt num" id="lfCnt"></span><button type="button" class="lf-flt" data-act="lf-filter" aria-expanded="false"><span class="w">Filter</span><span class="n num" id="lfFn"></span>${CHEV}</button></div>`;
-  return `${pageHead("Find a lens")}
-    <section class="lf-page">${tabs}<div class="lf-stick" id="lfStick">${ruler}${bar}</div>
+  return `<section class="lf-page"><div class="lf-stick" id="lfStick">${pageHead("Find a lens")}${tabs}${ruler}${bar}</div>
       <div class="lf-list" id="fRes">${rows}<p class="lf-none" hidden>No lens at ${esc(h.name)} fits these filters.</p></div>${cmpBarHtml()}</section>`;
 }
 /* the list follows the filters: rows hidden, each band's count, the total, Filter's mark */
@@ -108,7 +109,7 @@ function lfInit() {
   tr.addEventListener("pointerup", up); tr.addEventListener("pointercancel", up);
   // where it opens: where it was, or (coming in) a focal length picked at random, so the list is never empty
   const marks = [...tr.querySelectorAll(".lf-tk")].map(t => +t.dataset.mm), pick = [18, 21, 25, 35, 50, 65, 75, 85, 100].filter(m => marks.includes(m));
-  const start = lf.cur != null && marks.includes(lf.cur) ? lf.cur : (pick.length ? pick[Math.floor(Math.random() * pick.length)] : marks[0]);
+  const start = lf.cur != null && marks.length ? lfMarkOf(marks, lf.cur) : (pick.length ? pick[Math.floor(Math.random() * pick.length)] : marks[0]);
   requestAnimationFrame(() => { lf.drive = "ruler"; lf.cur = start; lfGoRuler(start, false); lfGoList(start); lfLens(); setTimeout(() => { lf.drive = null; lfMag(); }, 80); });
 }
 /* ---------- Filter: over the list, from the bar ---------- */
@@ -183,11 +184,13 @@ function lfSheet(id) {
     ["Covers", COV_LABEL[sp.cov] || sp.cov], ["Mount", sp.mounts.filter(m => m !== "Other").join(", ")],
     ["Type", [sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "Spherical", sp.probe ? "probe" : sp.tilt ? "tilt and shift" : sp.macro ? "macro" : sp.fisheye ? "fisheye" : ""].filter(Boolean).join(", ")],
     ["Maker", it.brand || ""], ["Close focus", md ? md.one ? modText(md) : md.per ? "Lens by lens, below" : "" : ""], ["Front diameter", fd ? fd.words : ""]].filter(f => f[1]);
-  const on = finCmp().includes(id), url = safeUrl(it.url);
+  const on = finCmp().includes(id), url = safeUrl(it.url), lst = !p.browse && app.lensFrom, n = lst && p.items[id] ? lineQty(p.items[id]) : 0;
   showModal(`<div class="sheet lf-sheet"><div class="lf-sh"><h3 class="plain" dir="auto">${esc(it.name)}</h3><button class="iconbtn lf-x" type="button" data-act="modal-close" aria-label="Close">${XS_ICON}</button></div>
     <dl class="lf-dl">${facts.map(([k, v, c]) => `<div><dt>${esc(k)}</dt><dd${c ? ` class="${c}"` : ""}>${esc(v)}</dd></div>`).join("")}</dl>
     ${sp.per ? `<div class="f-set"><span class="f-set-h">${sp.zooms ? "Zoom by zoom" : "Lens by lens"}</span>${perTableHtml(per, null)}</div>` : ""}
     ${noteOf(id) ? `<p class="inote">${esc(noteOf(id))}</p>` : ""}
-    <div class="lf-acts">${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Product page</a>` : ""}<button type="button" class="btn primary f-cmp" data-act="fin-cmp" data-id="${esc(id)}" aria-pressed="${on}">Compare</button></div></div>`);
+    <div class="lf-acts">${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Product page</a>` : ""}<button type="button" class="btn${lst ? "" : " primary"} f-cmp" data-act="fin-cmp" data-id="${esc(id)}" aria-pressed="${on}">Compare</button>
+      ${lst ? `<button type="button" class="btn primary lf-add" data-act="lf-add" data-id="${esc(id)}">${lfAddTxt(n)}</button>` : ""}</div></div>`);
 }
 const XS_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+const lfAddTxt = n => `<span>${n ? `On the list · <b class="num">${n}</b> · Add another` : "Add to the list"}</span>`;

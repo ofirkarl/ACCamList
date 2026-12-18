@@ -3191,7 +3191,8 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lf-tk.c span { color: var(--accent); font-weight: 700; }
 .lf-tk i { position: absolute; left: 50%; bottom: 4px; width: 1px; height: 12px; background: var(--line); transform-origin: 50% 100%; }
 .lf-tk b { position: absolute; bottom: 4px; width: 1px; height: 5px; background: var(--line); }
-.lf-tk b:nth-of-type(1) { left: 25%; } .lf-tk b:nth-of-type(2) { left: 75%; }
+/* option A (Ofir, 18.12): 9 fine ticks between two marks, a middle one a little taller */
+.lf-tk { background: linear-gradient(var(--line), var(--line)) 10% calc(100% - 4px) / 1px 4px no-repeat, linear-gradient(var(--line), var(--line)) 20% calc(100% - 4px) / 1px 4px no-repeat, linear-gradient(var(--line), var(--line)) 30% calc(100% - 4px) / 1px 4px no-repeat, linear-gradient(var(--line), var(--line)) 40% calc(100% - 4px) / 1px 4px no-repeat, linear-gradient(var(--line), var(--line)) 60% calc(100% - 4px) / 1px 4px no-repeat, linear-gradient(var(--line), var(--line)) 70% calc(100% - 4px) / 1px 4px no-repeat, linear-gradient(var(--line), var(--line)) 80% calc(100% - 4px) / 1px 4px no-repeat, linear-gradient(var(--line), var(--line)) 90% calc(100% - 4px) / 1px 4px no-repeat, linear-gradient(var(--line), var(--line)) 0% calc(100% - 4px) / 1px 8px no-repeat; }
 .lf-idx { position: absolute; left: 50%; bottom: 0; width: 3px; height: 22px; margin-left: -1.5px; background: var(--comp); border-radius: 1px; pointer-events: none; }
 .lf-fbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 8px 0 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .lf-cnt { font-size: var(--fs-md); color: var(--muted); white-space: nowrap; }
@@ -3211,6 +3212,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lf-row .st { flex: none; font-size: var(--fs-md); color: var(--lf-ci); transform-origin: 100% 50%; }
 .lf-row .l2 { display: block; margin-top: 2px; font-size: var(--fs-md); color: var(--muted); transform-origin: 0 50%; }
 .lf-row .l2 .f { color: var(--accent); }
+.lf-row .nm, .lf-row .l2 { padding-inline-end: 7%; box-sizing: border-box; }   /* room for the magnifier (scale 1.07): the grown words stay inside the row */
 .lf-row.sel { background: var(--lf-tint2); box-shadow: inset 3px 0 0 var(--accent); }
 .lf-row[hidden], .lf-gh[hidden] { display: none; }
 .lf-none { padding: 32px 16px; text-align: center; color: var(--muted); }
@@ -3260,6 +3262,16 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lf-acts .btn { min-height: 48px; border-radius: 4px; justify-content: center; font-size: var(--fs-lg); font-weight: 600; text-decoration: none; }
 .lf-acts .btn.primary { flex: 1; }
 .lf-acts .f-cmp[aria-pressed="true"]::after { content: " ✓"; }
+/* Ofir 18.12: Compare keeps its words when on (the generic "on" colour lost to the filled button); Add to the list, when it came from a list */
+.lf-acts .btn.primary.f-cmp[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.lf-acts { flex-wrap: wrap; }
+.lf-acts .btn:not(.lf-add) { flex: 1 1 0; }
+.lf-acts .btn.lf-add { flex: 1 1 100%; container-type: inline-size; }
+.lf-acts .lf-add span { white-space: nowrap; font-size: min(var(--fs-lg), calc(100cqi / 17)); }   /* one line at every text size: the button never grows */
+.lf-acts .lf-add b { font-weight: 800; }
+/* the title, the house tabs (or their space) and the ruler with Filter stay pinned together; the list scrolls under them */
+.lf-stick { background: var(--bg); }
+.lf-gap { height: 16px; }   /* no house tabs: the same 16px as at the sides (Ofir, 18.12) */
 @media (prefers-reduced-motion: reduce) { .lf-drop, .lf-flt svg, .lf-flt .w::after { transition: none; } }
 /* Add Gear and the Camera List as one continuous sheet: no gaps between categories or sections, one line between them;
    the Camera List's "Add to …" row with air under it (Ofir, 17.12) */
