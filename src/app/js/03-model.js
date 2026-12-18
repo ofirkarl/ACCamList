@@ -1288,6 +1288,11 @@ function cardsFor(p, e) {
   for (const t of types) { const cs = []; for (const [id, x] of ITEM) if (x.h === e.h && (cardKind(id, x) === t || (x.s.id === "media" && grpOf(x.it, x.s) === t))) cs.push(x); out.push([t, cs.sort((a, b) => capGB(a.it.name) - capGB(b.it.name) || a.ord - b.ord)]); }
   return out;
 }
+/* the camera's package just brought cards for it: no cards question on top (Ofir 18.12, an Alexa 35 package with its Codex drives) */
+function pkgCards(p, camId, changed) {
+  const e = ITEM.get(camId), ok = new Set(cardChoices(e, p.houseId).map(c => c.id));
+  return changed.some(id => p.items[id] && p.items[id].auto > 0 && (ok.has(id) || id.startsWith("auto-card-")));
+}
 function cardPicker(p, camId) {
   if (app.settings.noCardAsk || typeof document === "undefined" || document.getElementById("modal")) return;
   const e = ITEM.get(camId); if (!e || !e.it.camera) return;
@@ -1344,7 +1349,7 @@ function setQty(p, id, qty, field) {
   notifyDefaults(adds);
   // an ARRI hand unit (Hi-5, WCU-4) needs motors: ask which ones
   if (wasNew && p.items[id] && !cov && !clash && MOTOR_HOST.test(ITEM.get(id)?.it.name || "")) motorPicker(p, id);
-  else if (wasNew && p.items[id] && !cov && !clash && !bulkAdd && ITEM.get(id)?.it.camera) cardPicker(p, id);
+  else if (wasNew && p.items[id] && !cov && !clash && !bulkAdd && ITEM.get(id)?.it.camera && !pkgCards(p, id, changed)) cardPicker(p, id);
   if (und && !p.items[id]) undoable("Removed", gone, und);
   else if (wasNew && p.items[id] && !cov && !clash) buzz("add");
   return changed;
