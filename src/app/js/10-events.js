@@ -541,6 +541,8 @@ document.addEventListener("click", e => {
     case "head-reset": setHead(b.dataset.scope, p ? houseById(p.houseId) : null, b.dataset.k, ""); closeModal(); rerenderKeepScroll(); break;
     /* modal */
     case "modal-close": closeModal(); break;
+    case "apk-later": try { localStorage.setItem(LS_APK_LATER, JSON.stringify({ v: +b.dataset.v, at: Date.now() })); } catch (e) {} closeModal(); break;
+    case "apk-update": closeModal(); window.open(APK_URL, "_blank"); break;
     case "modal-undo": {
       closeModal();
       if (p && p.items[id]) { delete p.items[id]; applyDefaults(p); touch(p); }

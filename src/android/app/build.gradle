@@ -8,6 +8,7 @@ android {
         targetSdk 34
         versionCode((System.getenv("VERSION_CODE") ?: "1") as int)
         versionName "1." + (System.getenv("VERSION_CODE") ?: "1")
+        manifestPlaceholders = [apkVersion: (System.getenv("VERSION_CODE") ?: "1")]   // the site is opened with ?apk=<this>, to offer a newer version (Ofir, 18.12)
     }
     // signed with the app's own key when the build has it (repo secrets ANDROID_KEYSTORE_B64 / _PASS, added 17.12); otherwise a debug key, and Android shows a URL bar
     if (System.getenv("KEYSTORE_PASS")) {

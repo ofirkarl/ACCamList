@@ -22,6 +22,22 @@ unitRepair();
 function inAppCheck() {
   if (typeof document === "undefined" || !/^android-app:\/\/com\.ofirkarl\.accamlist\.send/.test(document.referrer || "")) return;
   setHelper(true); try { localStorage.setItem(LS_APP, "1"); } catch (e) {}
+  if (typeof location === "undefined" || typeof fetch !== "function") return;
+  const v = +((/[?&]apk=(\d+)/.exec(location.search || "") || [])[1] || 0);   // the app opens the site with ?apk=<its version>; older ones without (0)
+  setTimeout(() => apkCheck(v), 2500);
+}
+/* the Android app: a newer version on GitHub → "Update needed", Later | Update (option A, Ofir 18.12). Update downloads it, Android asks to install.
+   Later: not again that day */
+const APK_URL = "https://github.com/ofirkarl/ACCamList/releases/latest/download/AC_CamList.apk", LS_APK_LATER = "accam-apk-later";
+const apkLatest = tag => +((/^send-app-(\d+)$/.exec(tag || "") || [])[1] || 0);
+const apkOffer = (have, latest, later, now) => latest > have && !(later && later.v === latest && now - later.at < 864e5);
+const apkSheetHtml = latest => `<div class="sheet"><h3 class="plain">Update needed</h3><p class="hint">Version 1.${latest} is ready. Tap Update, then Install.</p>
+  <div class="modal-actions pair"><button class="btn" type="button" data-act="apk-later" data-v="${latest}">Later</button><button class="btn primary" type="button" data-act="apk-update">Update</button></div></div>`;
+async function apkCheck(have) {
+  let latest = 0;
+  try { const r = await fetch("https://api.github.com/repos/ofirkarl/ACCamList/releases/latest", { cache: "no-store" }); if (r.ok) latest = apkLatest((await r.json()).tag_name); } catch (e) { return; }
+  if (!apkOffer(have, latest, lsGet(LS_APK_LATER, null), Date.now()) || document.getElementById("modal") || typing()) return;
+  showModal(apkSheetHtml(latest));
 }
 /* back from a Send the helper app didn't pick up (Chrome opens #send-app instead): it isn't installed here, so Settings shows where to get it */
 function sendAppBack(draw) {

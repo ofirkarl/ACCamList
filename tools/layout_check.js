@@ -20,6 +20,7 @@ const SCREENS = {
   camlist: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
   camshut: `app.pid = P.id; app.view = "production"; app.tab = "list"; allSections(P).forEach(s => app.open.add("secx/" + s.id)); render();`,
   lensfind: `app.lensFrom = null; app.view = "lensfind"; render();`,
+  apk: `app.view = "home"; render(); showModal(apkSheetHtml(57));`,
   lfdrop: `app.lensFrom = { browse: true, houseId: "different" }; lf.cur = 85; app.view = "lensfind"; render(); lfOpen();`,
   lenslist: `app.pid = P.id; app.lensFrom = P; app.view = "lensfind"; render();`,
   notes: `app.view = "notes"; render();`,
@@ -45,7 +46,7 @@ const BETWEEN = [
 // things of one role that share one height: [screen, selector]
 const SAME = [
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
-  ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"],
+  ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["apk", "#modal .modal-actions.pair .btn"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"],
 ];
 const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement); let s = ':root{'; for (const n of ['2xs','xs','sm','md','base','lg','xl','2xl','3xl','4xl','5xl','6xl','display']) s += '--fs-' + n + ':' + (parseFloat(cs.getPropertyValue('--fs-' + n)) * ${k}).toFixed(1) + 'px;'; const st = document.createElement('style'); st.textContent = s + '}'; document.head.appendChild(st); })()`;
 (async () => {
