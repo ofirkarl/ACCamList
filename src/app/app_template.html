@@ -3243,7 +3243,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lf-sec h3 b { font-family: var(--font-mono); color: var(--accent); font-weight: 600; }
 .lf-scale { position: relative; margin: 2px -16px 0; }
 .lf-scale::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 4px; height: 1px; background: var(--line); }
-.lf-mtrack { position: relative; display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; margin: 0 16px; padding: 6px 0 4px; cursor: grab; touch-action: pan-x;
+.lf-mtrack { position: relative; display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; margin: 0 16px; padding: 6px 0 4px; cursor: grab; touch-action: pan-x pan-y;   /* an up or down swipe on a scale scrolls the filter (Ofir 18.12) */
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
 .lf-mtrack::-webkit-scrollbar { display: none; }
 .lf-mtrack .pad { flex: none; width: 0; }

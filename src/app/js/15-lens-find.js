@@ -165,7 +165,9 @@ function lfWireScale(tr, k) {
   tr.addEventListener("scroll", () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const m = lfScaleLens(tr); if (!m) return;
     if (m !== last) { if (last && !tr._sync) buzz("tick"); last = m; }
     clearTimeout(st); st = setTimeout(() => { if (tr._sync) return; tr._drag = false; const v = m.dataset.val; if (v !== lfCur(fin(), k)) { tr._val = v; lf.pv = null; lfSet(k, v); lfPaint(); lfRefocus(); } }, 150); }); }, { passive: true });
-  tr.addEventListener("touchstart", () => { tr._drag = true; tr._sync = false; }, { passive: true });
+  let tx0 = 0;
+  tr.addEventListener("touchstart", () => { tr._drag = true; tr._sync = false; tx0 = tr.scrollLeft; }, { passive: true });
+  tr.addEventListener("touchend", () => { if (tr.scrollLeft === tx0) tr._drag = false; }, { passive: true });   // a swipe up or down that only passed over the scale
   tr.addEventListener("click", e => { const m = e.target.closest(".lf-mk"); if (m) { tr._sync = false; tr.scrollTo({ left: lfAt(m), behavior: "smooth" }); } });
   let x0 = null, s0 = 0;
   tr.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; tr._drag = true; tr._sync = false; x0 = e.clientX; s0 = tr.scrollLeft; tr.style.scrollSnapType = "none"; tr.setPointerCapture(e.pointerId); });

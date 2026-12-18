@@ -1843,3 +1843,5 @@ ok(/const AC_CARD = n => `<span class="k">1st AC<\/span><b dir="auto">/.test(bui
 ok(/const LF_COVS = \[\["", "Any"\], \["LF", "LF"\], \["FF", "FF"\], \["S35", "S35"\], \["S16", "S16"\]\]/.test(builtHtml) && /\["sph", "All spherical"\]/.test(builtHtml) && /\["ana", "All anamorphic"\]/.test(builtHtml)
   && /const lfAt = m => m\.offsetLeft/.test(builtHtml) && /\.lf-mtrack \{ position: relative;/.test(builtHtml) && /\.lf-mk \{[^}]*scroll-snap-align: start/.test(builtHtml) && /\.lf-words \{ display: grid; grid-template-columns: 1fr;/.test(builtHtml),
   "Find a lens, the filter: the scales read from the left, Covers from the largest sensor, the options one a row (All spherical / All anamorphic)");
+ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventListener\("touchend", \(\) => \{ if \(tr\.scrollLeft === tx0\) tr\._drag = false;/.test(builtHtml),
+  "Find a lens, the filter: a swipe up or down that starts on a scale scrolls the filter (the scales take sideways and up-down)");
