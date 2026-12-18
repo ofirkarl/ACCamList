@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-9f001c3bb1.js"></script>
 <script>
-window.AC_BUILD = "202612181525";
+window.AC_BUILD = "202612181736";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -3445,6 +3445,9 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lf-row .l2 .f { color: var(--accent); }
 .lf-row .nm, .lf-row .l2 { padding-inline-end: 7%; box-sizing: border-box; }   /* room for the magnifier (scale 1.07): the grown words stay inside the row */
 .lf-row.sel { background: var(--lf-tint2); box-shadow: inset 3px 0 0 var(--accent); }
+.lf-row { position: relative; }
+.lf-row.hit::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--comp); }   /* exactly the focal length on the ruler; the others in its band are near (Ofir 18.12) */
+.lf-row.hit .l2 .f { color: var(--comp); }
 .lf-row[hidden], .lf-gh[hidden] { display: none; }
 .lf-none { padding: 32px 16px; text-align: center; color: var(--muted); }
 .lf-drop { position: fixed; z-index: 25; bottom: 0; overflow: auto; overscroll-behavior: contain; background: var(--surface); border-top: 2px solid var(--comp); padding: 4px 16px calc(16px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box;
@@ -3458,7 +3461,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lf-sec h3 b { font-family: var(--font-mono); color: var(--accent); font-weight: 600; }
 .lf-scale { position: relative; margin: 2px -16px 0; }
 .lf-scale::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 4px; height: 1px; background: var(--line); }
-.lf-mtrack { position: relative; display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; margin: 0 16px; padding: 6px 0 4px; cursor: grab; touch-action: pan-x;
+.lf-mtrack { position: relative; display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; margin: 0 16px; padding: 6px 0 4px; cursor: grab; touch-action: pan-x pan-y;   /* an up or down swipe on a scale scrolls the filter (Ofir 18.12) */
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
 .lf-mtrack::-webkit-scrollbar { display: none; }
 .lf-mtrack .pad { flex: none; width: 0; }
@@ -14886,20 +14889,26 @@ function sharedDiff(hid) {
   const put = (k, t) => { n[k]++; if (t) (L[k] = L[k] || []).push(t); };
   const nm = (id, ...ds) => { for (const d of ds) if (d && d.name) return d.name; const x = ITEM.get(id) || {}; return (x.it && x.it.name) || (BITEM.get(id) || {}).name || id; };
   const where = id => { const x = ITEM.get(id); return x ? [x.c && x.c.name, x.s && x.s.name].filter(Boolean).join(" › ") : ""; };
-  const ai = a.items || {}, bi = b.items || {};
-  for (const id of new Set([...Object.keys(ai), ...Object.keys(bi)])) { const x = ai[id] || {}, y = bi[id] || {}; if (sameJ(x, y)) continue;
-    if (x.name !== y.name) put("renamed", `${x.name || (BITEM.get(id) || {}).name || id} → ${nm(id, y)}`);
+  // what changed in one item, in words (Ofir 18.12: "Other changes" alone didn't say what): the fields that differ
+  const FL = { name: "name", brand: "maker", sku: "SKU", url: "link", section: "Camera List section", lens: "lens details", g: "folder", c: "place", s: "place" };
+  const what = (x, y) => [...new Set([...new Set([...Object.keys(x), ...Object.keys(y)])].filter(k => k !== "id" && !sameJ(x[k], y[k])).map(k => FL[k] || k))].join(", ");
+  const one = (id, x, y) => { if (sameJ(x, y)) return;
+    if ((x.name || "") !== (y.name || "")) put("renamed", `${x.name || (BITEM.get(id) || {}).name || id} → ${nm(id, y)}`);
     else if (x.c !== y.c || x.s !== y.s || x.g !== y.g) put("moved", `${nm(id, y)}${where(id) ? ` → ${where(id)}` : ""}`);
-    else put("other", nm(id, y)); }
+    else put("other", `${nm(id, y)}: ${what(x, y)}`); };
+  const ai = a.items || {}, bi = b.items || {};
+  for (const id of new Set([...Object.keys(ai), ...Object.keys(bi)])) one(id, ai[id] || {}, bi[id] || {});
   const an = new Map((a.newItems || []).map(d => [d.id, d])), bn = new Map((b.newItems || []).map(d => [d.id, d]));
-  for (const [id, d] of bn) if (!an.has(id)) put("added", nm(id, d)); else if (!sameJ(an.get(id), d)) put("other", nm(id, d));
+  for (const [id, d] of bn) if (!an.has(id)) put("added", nm(id, d)); else one(id, an.get(id), d);   // an item of his own: renamed, moved or changed, like any other
   for (const [id, d] of an) if (!bn.has(id)) put("removed", nm(id, d));
   for (const id of Object.keys(b.hidden || {})) if (!(a.hidden || {})[id]) put("removed", nm(id));
   for (const id of Object.keys(a.hidden || {})) if (!(b.hidden || {})[id]) put("added", nm(id));
-  const h = houseById(hid), cat = x => { const c = h && (h.categories || []).find(c => c.id === x || c.subcategories.some(s => s.key === x)); return c ? c.name : ""; };
-  for (const k of ["subOrder", "groupOrder", "itemOrder", "brandOrder"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) put("order", cat(String(x).split("|")[0]) || "");
+  const h = houseById(hid), place = x => { const [c, s, g] = String(x).split("|")[0].split("/"), C = h && (h.categories || []).find(q => q.id === c), S = C && s && C.subcategories.find(q => q.key === c + "/" + s);
+    return [C && C.name, S && S.name, g].filter(Boolean).join(" › "); };
+  for (const k of ["subOrder", "groupOrder", "itemOrder", "brandOrder"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) put("order", place(x));
   if (!sameJ(a.catOrder || [], b.catOrder || [])) put("order", "Categories");
-  for (const k of ["heads", "subMoves", "groups", "brandSplit", "flat", "looseAt"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) put("other", cat(String(x).split("|")[0]) || "");
+  const KL = { heads: "heading renamed", subMoves: "subcategory moved", groups: "folders made or removed", brandSplit: "split by maker turned on or off", flat: "folders shown or hidden", looseAt: "where loose items sit" };
+  for (const k of Object.keys(KL)) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) put("other", `${place(x) || x}: ${KL[k]}`);
   for (const k of ["cats", "subs"]) if (!sameJ(a[k] || [], b[k] || [])) put("other", k === "cats" ? "Categories added or removed" : "Subcategories added or removed");
   n.total = n.renamed + n.moved + n.added + n.removed + n.order + n.other;
   n.list = L;
@@ -14917,7 +14926,7 @@ function sharedHtml() {
 }
 function sharedConfirm(hid) {
   const h = houseById(hid), n = sharedDiff(hid);
-  const li = [["renamed", "Renamed"], ["moved", "Moved"], ["added", "Added"], ["removed", "Removed"], ["order", "New order"], ["other", "Other changes (headings, folders)"]].filter(x => n[x[0]]).map(([k, t]) => {
+  const li = [["renamed", "Renamed"], ["moved", "Moved"], ["added", "Added"], ["removed", "Removed"], ["order", "New order"], ["other", "Other changes"]].filter(x => n[x[0]]).map(([k, t]) => {
     const names = [...new Set(n.list[k] || [])];
     return `<li><b>${t} (${n[k]})</b>${names.length ? `<ul>${names.map(x => `<li dir="auto">${esc(x)}</li>`).join("")}</ul>` : ""}</li>`; }).join("");
   showModal(`<div class="sheet"><h3 class="plain">Publish ${esc(h.name)} to everyone?</h3><p class="hint">Every user gets these on their next open:</p><ul class="hint sh-list">${li}</ul>
@@ -14972,15 +14981,16 @@ function lfPass(s, x) {
 }
 const lfN = s => (numIn(s.t) > 0 ? 1 : 0) + finList(s.kind).length + finList(s.mount).length + finList(s.brand).length + (s.cov ? 1 : 0) + (s.cfOn ? 1 : 0);
 const lfFl = sp => sp.zoom ? `${fmtN(sp.zoom[0])}–${fmtN(sp.zoom[1])}` : sp.zooms ? `${fmtN(sp.zooms[0][0])}–${fmtN(sp.zooms[sp.zooms.length - 1][1])}` : sp.focals.length > 1 ? `${fmtN(sp.focals[0])}–${fmtN(sp.focals[sp.focals.length - 1])}` : fmtN(sp.focals[0]);
-function lfRowHtml(x) {
+function lfRowHtml(x, g) {   // g: the ruler mark of its band; a lens that is exactly that focal length carries it (data-hit)
   const sp = x.sp, it = x.e.it, md = lensMod(it, sp), fd = frontOf(it, sp);
   const meta = [sp.cov, sp.mounts.filter(m => m !== "Other").join("/"), sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "", md && md.one ? "CF " + modText(md) : "", fd && fd.fr && fd.fr.one ? "Ø" + fd.fr.one : ""].filter(Boolean);
-  return `<button type="button" class="lf-row" data-act="lf-lens" data-id="${esc(x.id)}"><span class="l1"><span class="nm" dir="auto">${esc(lensShortName(it, sp))}</span><span class="st num">${esc(sp.label || "–")}</span></span><span class="l2"><span class="f num">${lfFl(sp)}mm</span>${meta.length ? " · " + esc(meta.join(" · ")) : ""}</span></button>`;
+  const hit = g != null && (sp.zoom ? sp.zoom[0] <= g && g <= sp.zoom[1] : sp.focals.includes(g));
+  return `<button type="button" class="lf-row" data-act="lf-lens" data-id="${esc(x.id)}"${hit ? ` data-hit="${g}"` : ""}><span class="l1"><span class="nm" dir="auto">${esc(lensShortName(it, sp))}</span><span class="st num">${esc(sp.label || "–")}</span></span><span class="l2"><span class="f num">${lfFl(sp)}mm</span>${meta.length ? " · " + esc(meta.join(" · ")) : ""}</span></button>`;
 }
 function viewLensFind() {
   const p = cur(), h = houseById(p.houseId), L = lfLenses(h), M = lfMarks(L);
   let rows = "", last = null;
-  for (const x of L) { const g = lfMarkOf(M, x.k); if (g !== last) { rows += `<div class="lf-gh" data-g="${g}"><span><span class="num">${g}</span> mm and up</span><span class="num" data-gn></span></div>`; last = g; } rows += lfRowHtml(x); }
+  for (const x of L) { const g = lfMarkOf(M, x.k); if (g !== last) { rows += `<div class="lf-gh" data-g="${g}"><span><span class="num">${g}</span> mm and up</span><span class="num" data-gn></span></div>`; last = g; } rows += lfRowHtml(x, g); }
   const tabs = app.lensFrom ? `<div class="lf-gap" aria-hidden="true"></div>` : `<div class="lf-tabs" role="group" aria-label="Rental house">${HOUSES.map(x => `<button type="button" data-act="lens-house" data-house="${esc(x.id)}" aria-pressed="${x.id === h.id}">${esc(x.name.split(" ")[0])}</button>`).join("")}</div>`;
   const ruler = `<div class="lf-ruler"><div class="lf-track" id="lfTrack" aria-label="Focal length: slide to run through the lenses"><span class="pad"></span>${M.map(m => `<button type="button" class="lf-tk" data-mm="${m}" aria-label="${m} millimetres"><span>${m}</span><i></i></button>`).join("")}<span class="pad"></span></div><span class="lf-idx" aria-hidden="true"></span></div>`;
   const bar = `<div class="lf-fbar"><span class="lf-cnt num" id="lfCnt"></span><button type="button" class="lf-flt" data-act="lf-filter" aria-expanded="false"><span class="w">Filter</span><span class="n num" id="lfFn"></span>${CHEV}</button></div>`;
@@ -15025,8 +15035,9 @@ function lfNow() {
 }
 /* the row in the middle of what shows grows a little, like under a magnifier (the words, not the row: nothing reaches the edge) */
 function lfMag() {
-  const top = document.getElementById("lfStick")?.getBoundingClientRect().bottom || 0, mid = (top + window.innerHeight) / 2;
-  document.querySelectorAll("#fRes .lf-row").forEach(r => { if (r.hidden) return; const b = r.getBoundingClientRect(), ps = r._p || (r._p = [r.querySelector(".nm"), r.querySelector(".l2"), r.querySelector(".st")]);
+  const top = document.getElementById("lfStick")?.getBoundingClientRect().bottom || 0, mid = (top + window.innerHeight) / 2, hc = String(lf.cur);
+  document.querySelectorAll("#fRes .lf-row").forEach(r => { r.classList.toggle("hit", r.dataset.hit === hc);   // exactly the ruler's focal length (Ofir 18.12)
+    if (r.hidden) return; const b = r.getBoundingClientRect(), ps = r._p || (r._p = [r.querySelector(".nm"), r.querySelector(".l2"), r.querySelector(".st")]);
     if (b.bottom < top - 60 || b.top > window.innerHeight + 60) { if (r._z) { ps.forEach(q => q.style.transform = ""); r.style.boxShadow = ""; r._z = 0; } return; }
     const k = Math.max(0, 1 - Math.abs(b.top + b.height / 2 - mid) / 120), e = k * k * (3 - 2 * k), z = e > 0.01 ? `scale(${(1 + 0.07 * e).toFixed(3)})` : "";
     ps.forEach(q => q.style.transform = z); r.style.boxShadow = e > 0.05 ? `inset 0 0 0 999px color-mix(in srgb, var(--accent) ${(4 * e).toFixed(1)}%, transparent)` : ""; r._z = e; });
@@ -15109,7 +15120,9 @@ function lfWireScale(tr, k) {
   tr.addEventListener("scroll", () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const m = lfScaleLens(tr); if (!m) return;
     if (m !== last) { if (last && !tr._sync) buzz("tick"); last = m; }
     clearTimeout(st); st = setTimeout(() => { if (tr._sync) return; tr._drag = false; const v = m.dataset.val; if (v !== lfCur(fin(), k)) { tr._val = v; lf.pv = null; lfSet(k, v); lfPaint(); lfRefocus(); } }, 150); }); }, { passive: true });
-  tr.addEventListener("touchstart", () => { tr._drag = true; tr._sync = false; }, { passive: true });
+  let tx0 = 0;
+  tr.addEventListener("touchstart", () => { tr._drag = true; tr._sync = false; tx0 = tr.scrollLeft; }, { passive: true });
+  tr.addEventListener("touchend", () => { if (tr.scrollLeft === tx0) tr._drag = false; }, { passive: true });   // a swipe up or down that only passed over the scale
   tr.addEventListener("click", e => { const m = e.target.closest(".lf-mk"); if (m) { tr._sync = false; tr.scrollTo({ left: lfAt(m), behavior: "smooth" }); } });
   let x0 = null, s0 = 0;
   tr.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; tr._drag = true; tr._sync = false; x0 = e.clientX; s0 = tr.scrollLeft; tr.style.scrollSnapType = "none"; tr.setPointerCapture(e.pointerId); });
