@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-9f001c3bb1.js"></script>
 <script>
-window.AC_BUILD = "202612181126";
+window.AC_BUILD = "202612181152";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -2816,11 +2816,15 @@ body.is-dragging #selBar { display: none; }
 #prodForm .house-opt { padding: 9px 6px; border-radius: var(--r-ctl); gap: 1px; min-width: 0; min-height: 64px; align-content: center; justify-items: center; text-align: center; }
 #prodForm .house-opt b { font-size: var(--fs-lg); overflow-wrap: anywhere; }
 #prodForm .house-opt span { font-size: var(--fs-sm); }
-.ac-field { display: grid; gap: 6px; }
-.ac-field .me-head { padding: 9px 12px; border-radius: var(--r-xl); box-shadow: var(--frame-shadow); }
-.ac-field .me-av { width: 32px; height: 32px; font-size: var(--fs-base); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
-.ac-field .me-t b { font-size: var(--fs-lg); }
-.ac-field.open .me-head .chev { transform: rotate(180deg); }
+.ac-field { display: grid; gap: 16px; justify-items: center; margin-block: 8px 6px; }   /* 16 from the title, 16 to "Rental house" (with the form's 8 and 10) */
+.ac-field > .ac-edit { justify-self: stretch; }
+/* the 1st AC: a thin rounded frame round "1st AC  Name ⌄", as wide as the name, centred; one line only, up to the page less 10px a side
+   (it may pass the form's own margins), its letters step down to fit a long name (acFit) */
+.ac-head { display: inline-flex; align-items: center; gap: 8px; max-width: calc(100vw - 20px); white-space: nowrap; overflow: hidden; height: 44px; box-sizing: border-box; padding: 6px 16px; border: 1px solid var(--line); border-radius: 22px; background: transparent; color: var(--fg); font: inherit; font-size: var(--fs-base); cursor: pointer; }
+.ac-head .k { flex: none; color: var(--muted); }
+.ac-head b { font-weight: 600; }
+.ac-head .chev { flex: none; color: var(--muted); }
+.ac-field.open .ac-head .chev { transform: rotate(180deg); }
 .nt-bar-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; }
 .nt-grp { display: flex; flex: 3 1 0; min-width: 0; gap: 1px; padding: 1px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
 .nt-grp:last-child { flex-grow: 3; }   /* align, bullets, clear: three like the others */
@@ -4982,7 +4986,7 @@ function meSave(f) {
   const h = document.querySelector(".me-head .me-t b"); if (h) h.textContent = me.name || "Your details";
 }
 if (typeof document !== "undefined" && document.addEventListener) {
-  document.addEventListener("input", e => { const t = e.target; if (t && (t.id === "f-ac" || t.id === "f-acphone")) { const h = document.querySelector(".ac-head"); if (h) h.innerHTML = AC_CARD(document.getElementById("f-ac").value, document.getElementById("f-acphone").value) + CHEV; } });
+  document.addEventListener("input", e => { const t = e.target; if (t && (t.id === "f-ac" || t.id === "f-acphone")) { const h = document.querySelector(".ac-head"); if (h) { h.innerHTML = AC_CARD(document.getElementById("f-ac").value) + CHEV; acFit(); } } });
   document.addEventListener("input", e => { const t = e.target; if (t && t.form && t.form.id === "meForm") { clearTimeout(meT); meT = setTimeout(() => meSave(t.form), 600); } });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { const f = document.getElementById("meForm"); if (f && meT) meSave(f); } });
 }
@@ -6524,6 +6528,7 @@ function render() {
   document.body.classList?.toggle("finder-on", app.view === "production" && app.tab === "add" && fin().on);
   document.body.classList?.toggle("in-prod", ["production", "archive", "mcalc", "browse", "rules", "lensfind", "tools", "help", "favs", "cams", "camprint", "lenscard", "prep"].includes(app.view));
   if (app.view === "production" && app.tab === "list") applyListFilter();
+  if (app.view === "form") acFit();
   if ((app.view === "production" && app.tab === "fav") || app.view === "favs") applyFavFilter();
   histTrack(); hist.last = pageSnap();
   uiSave(); navSync();
@@ -6848,15 +6853,24 @@ function camRemove(p, k) {
   if (p.camKeys.length < 2) { delete p.camKeys; delete p.cams; delete p.cam; }
   touch(p); return gone;
 }
-/* the 1st AC on a production: the user's own details as one small card (like Settings); a tap opens the two fields to change them */
-const AC_CARD = (n, ph) => `<span class="me-av" aria-hidden="true">${esc(((n || "").trim()[0] || "?").toUpperCase())}</span><span class="me-t"><b>${esc(n || "1st AC")}</b><small>${esc(["1st AC", ph].filter(Boolean).join(" · "))}</small></span>`;
+/* the 1st AC on a production: one quiet framed line under the title, the name only (Ofir 18.12); its frame follows the name, centred.
+   A tap opens the name and phone under it; with no name yet they start open */
+const AC_CARD = n => `<span class="k">1st AC</span><b dir="auto">${esc((n || "").trim() || "Add your name")}</b>`;
+/* the 1st AC line only ever widens, never grows taller (Ofir 18.12): one line, at most the page less 10px on each side; a name too
+   long for that steps its letters down until it fits */
+function acFit() {
+  const h = document.querySelector(".ac-head"); if (!h) return;
+  h.style.fontSize = ""; let fs = parseFloat(getComputedStyle(h).fontSize) || 16;
+  while (h.scrollWidth > h.clientWidth + 1 && fs > 9) { fs -= 0.5; h.style.fontSize = fs + "px"; }
+}
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("resize", () => { if (app.view === "form") acFit(); });
 function acCardHtml(ac, ph) {
   const open = !(ac || "").trim();
-  return `<div class="field ac-field${open ? " open" : ""}"><span class="lbl" id="ac-lbl">1st AC</span>
-    <button class="me-head ac-head" type="button" data-act="ac-toggle" aria-expanded="${open}" aria-controls="acEdit" aria-describedby="ac-lbl"${open ? " hidden" : ""}>${AC_CARD(ac, ph)}${CHEV}</button>
+  return `<div class="ac-field${open ? " open" : ""}">
+    <button class="ac-head" type="button" data-act="ac-toggle" aria-expanded="${open}" aria-controls="acEdit">${AC_CARD(ac)}${CHEV}</button>
     <div class="row2 ac-edit" id="acEdit"${open ? "" : " hidden"}>
-      <div class="field"><label for="f-ac">Name</label><input data-sug="ac" id="f-ac" name="ac" dir="auto" value="${esc(ac)}" enterkeyhint="next"></div>
-      <div class="field"><label for="f-acphone">Phone</label><input data-sug="phone" id="f-acphone" name="acPhone" type="tel" inputmode="tel" value="${esc(ph)}"></div></div></div>`;
+      <div class="field"><label for="f-ac">1st AC name</label><input data-sug="ac" id="f-ac" name="ac" dir="auto" value="${esc(ac)}" enterkeyhint="next"></div>
+      <div class="field"><label for="f-acphone">Phone</label><input data-sug="phone" id="f-acphone" name="acPhone" type="tel" inputmode="tel" value="${esc(ph)}" enterkeyhint="next"></div></div></div>`;
 }
 /* ---------- Notes: its own page, from the home screen (Ofir: not in the production's details). Two tabs for a production: Checklist
    (lines to tick off later: a reminder now, the proof it's done once it is; the same list as the Prep Checklist's To-do) and Notepad
@@ -6967,6 +6981,7 @@ function viewForm() {
     <div class="prod-head"><div class="cam-bar in-app"><button class="iconbtn cb-back" type="button" ${back} aria-label="${editing ? "Back to list" : "Productions"}" title="${editing ? "Back to list" : "Productions"}">${BACK_ICON_L}</button><h2>${editing ? "Production details" : src ? "Duplicate production" : "New production"}</h2><span></span></div>
     ${src ? `<p class="hint" style="margin:0">A copy of ${esc(src.name || "the production")} with all ${totals(src).lines} items. Nothing is made until you tap Create.</p>` : ""}</div>
     <form class="form" id="prodForm" autocomplete="off">
+      ${acCardHtml(p.ac, p.acPhone)}
       <div class="field"><span class="lbl" id="house-lbl">Rental house</span><div class="house-pick" id="housePick" role="group" aria-labelledby="house-lbl" data-value="${esc(p.houseId || "")}">${houses}</div>
         <span class="err" id="houseErr" hidden>Pick the rental house this list is for.</span>
         ${hasItems ? `<span class="hint">The rental house is locked while the list has items, since each list uses that house's catalog.</span>` : ""}</div>
@@ -6975,8 +6990,7 @@ function viewForm() {
         <div class="field"><label for="f-company">Production company</label><input data-sug="company" id="f-company" name="company" value="${esc(p.company)}"></div>
       </div>
       ${!editing && !src && savedLists().length ? `<div class="field"><label for="f-start">Start from</label><select id="f-start" name="startList"><option value="">New list</option>${savedLists().map(L => `<option value="${esc(L.id)}">${esc(L.name)} · ${esc((houseById(L.houseId) || {}).name || "")}</option>`).join("")}</select></div>` : ""}
-      <div class="field"><label for="f-dp">DP</label><input data-sug="dp" id="f-dp" name="dp" value="${esc(p.dp)}"></div>
-      ${acCardHtml(p.ac, p.acPhone)}
+      <div class="field"><label for="f-dp">DP</label><input data-sug="dp" id="f-dp" name="dp" value="${esc(p.dp)}" enterkeyhint="next"></div>
       <div class="row-dates">
         <div class="field"><span class="lbl" id="prep-lbl">Prep day</span>
           <button class="date-btn" type="button" data-act="cal-open" data-mode="prep" id="f-prepbtn" aria-labelledby="prep-lbl f-prepbtn">${prepBtnHtml(p.prep)}</button>
@@ -12726,6 +12740,13 @@ document.addEventListener("click", e => {
     }
   }
 });
+// Enter in the production form's DP goes on to the prep day, not to the note below (Ofir, 18.12)
+document.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target || !["f-dp"].includes(e.target.id)) return;
+  e.preventDefault(); e.target.blur(); document.getElementById("f-prepbtn")?.click(); });
+// the phone keyboard's Next can move on by itself, past the date buttons to the next text box: send that on to the prep day too
+document.addEventListener("focusin", e => { const from = e.relatedTarget; if (!from || !["f-dp"].includes(from.id) || !e.target || e.target.closest?.("#acEdit")) return;
+  if (!document.getElementById("prodForm")?.contains(e.target) || !e.target.matches?.("input, textarea, [contenteditable=\"true\"]")) return;
+  e.target.blur?.(); document.getElementById("f-prepbtn")?.click(); });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "bq") { e.preventDefault(); document.querySelector("#bpList li:not([hidden]) button")?.click(); return; } if (e.key === "Enter" && e.target && e.target.id === "pc-add") { e.preventDefault(); pcAdd(); return; } if (e.key === "Enter" && e.target && e.target.id === "nt-add") { e.preventDefault(); ntTodoAdd(); return; } if (e.key === "Enter" && e.target && (e.target.id === "lc-add" || e.target.id === "lc-addcf")) { e.preventDefault(); document.querySelector('[data-act="lc-add"]')?.click(); return; } if (e.key !== "Escape") return; if (document.getElementById("modal")) closeModal(); else closePreview(); });
 document.addEventListener("click", e => {
   const sm = e.target && e.target.closest && e.target.closest("summary"), d = sm && sm.parentElement;
