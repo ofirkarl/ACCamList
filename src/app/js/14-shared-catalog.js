@@ -3,7 +3,7 @@ function sharedSave() { try { localStorage.setItem(LS_SHARED, JSON.stringify(SHA
 async function loadShared() {
   const A = typeof window !== "undefined" && window.AC_SHARED; if (!A) return;
   let all; try { all = await A.all(); } catch (e) { return; }
-  if (!all || typeof all !== "object" || sameJ(all, SHARED)) return;
+  if (!all || typeof all !== "object" || sameV(all, SHARED)) return;
   SHARED = all; sharedSave(); applyCatalog();
   if (!typing() && !document.getElementById("modal")) rerenderKeepScroll();
 }
@@ -20,8 +20,8 @@ function sharedDiff(hid) {
   const where = id => { const x = ITEM.get(id); return x ? [x.c && x.c.name, x.s && x.s.name].filter(Boolean).join(" › ") : ""; };
   // what changed in one item, in words (Ofir 18.12: "Other changes" alone didn't say what): the fields that differ
   const FL = { name: "name", brand: "maker", sku: "SKU", url: "link", section: "Camera List section", lens: "lens details", g: "folder", c: "place", s: "place" };
-  const what = (x, y) => [...new Set([...new Set([...Object.keys(x), ...Object.keys(y)])].filter(k => k !== "id" && !sameJ(x[k], y[k])).map(k => FL[k] || k))].join(", ");
-  const one = (id, x, y) => { if (sameJ(x, y)) return;
+  const what = (x, y) => [...new Set([...new Set([...Object.keys(x), ...Object.keys(y)])].filter(k => k !== "id" && !sameV(x[k], y[k])).map(k => FL[k] || k))].join(", ");
+  const one = (id, x, y) => { if (sameV(x, y)) return;
     if ((x.name || "") !== (y.name || "")) put("renamed", `${x.name || (BITEM.get(id) || {}).name || id} → ${nm(id, y)}`);
     else if (x.c !== y.c || x.s !== y.s || x.g !== y.g) put("moved", `${nm(id, y)}${where(id) ? ` → ${where(id)}` : ""}`);
     else put("other", `${nm(id, y)}: ${what(x, y)}`); };
@@ -34,11 +34,11 @@ function sharedDiff(hid) {
   for (const id of Object.keys(a.hidden || {})) if (!(b.hidden || {})[id]) put("added", nm(id));
   const h = houseById(hid), place = x => { const [c, s, g] = String(x).split("|")[0].split("/"), C = h && (h.categories || []).find(q => q.id === c), S = C && s && C.subcategories.find(q => q.key === c + "/" + s);
     return [C && C.name, S && S.name, g].filter(Boolean).join(" › "); };
-  for (const k of ["subOrder", "groupOrder", "itemOrder", "brandOrder"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) put("order", place(x));
-  if (!sameJ(a.catOrder || [], b.catOrder || [])) put("order", "Categories");
+  for (const k of ["subOrder", "groupOrder", "itemOrder", "brandOrder"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameV((a[k] || {})[x], (b[k] || {})[x])) put("order", place(x));
+  if (!sameV(a.catOrder || [], b.catOrder || [])) put("order", "Categories");
   const KL = { heads: "heading renamed", subMoves: "subcategory moved", groups: "folders made or removed", brandSplit: "split by maker turned on or off", flat: "folders shown or hidden", looseAt: "where loose items sit" };
-  for (const k of Object.keys(KL)) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) put("other", `${place(x) || x}: ${KL[k]}`);
-  for (const k of ["cats", "subs"]) if (!sameJ(a[k] || [], b[k] || [])) put("other", k === "cats" ? "Categories added or removed" : "Subcategories added or removed");
+  for (const k of Object.keys(KL)) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameV((a[k] || {})[x], (b[k] || {})[x])) put("other", `${place(x) || x}: ${KL[k]}`);
+  for (const k of ["cats", "subs"]) if (!sameV(a[k] || [], b[k] || [])) put("other", k === "cats" ? "Categories added or removed" : "Subcategories added or removed");
   n.total = n.renamed + n.moved + n.added + n.removed + n.order + n.other;
   n.list = L;
   return n;

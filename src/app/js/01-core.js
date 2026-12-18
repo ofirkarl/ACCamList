@@ -328,6 +328,10 @@ let SHARED = (() => { try { return JSON.parse(localStorage.getItem(LS_SHARED) ||
 const MERGED = new Map();
 const EDIT_DICTS = ["heads", "subMoves", "subOrder", "groupOrder", "itemOrder", "groups", "brandSplit", "flat", "brandOrder", "hidden", "looseAt"];
 const sameJ = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/* the same data whatever order its keys are in: Firestore gives a map's keys back sorted, so a published layer read back
+   from it lists them in another order than the maker's own edits (Ofir 18.12: 22 "Other changes" with nothing changed) */
+const canonJ = v => Array.isArray(v) ? v.map(canonJ) : v && typeof v === "object" ? Object.keys(v).sort().reduce((o, k) => { if (v[k] !== undefined) o[k] = canonJ(v[k]); return o; }, {}) : v;
+const sameV = (a, b) => JSON.stringify(canonJ(a)) === JSON.stringify(canonJ(b));
 /* the published layer S under the user's U. B is the catalog the user started from (STARTER): what in U is still exactly as it came
    from B the user never touched, so the published value wins there. U's gone{} holds what the user deleted of the published layer */
 function mergeEdits(S, U, B) {
