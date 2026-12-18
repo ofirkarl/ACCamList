@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-9f001c3bb1.js"></script>
 <script>
-window.AC_BUILD = "202612180658";
+window.AC_BUILD = "202612180707";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -11450,7 +11450,7 @@ const APP_URL = "https://accamlist.ofiwan.com/";
 const SEND_PKG = "com.ofirkarl.accamlist.send";
 const LS_APP = "accam-android-app";   // this phone has the Android app (it opened the site once)
 const hasAndroidApp = () => { try { return localStorage.getItem(LS_APP) === "1"; } catch (e) { return false; } };
-const HELPER_APK = "https://github.com/ofirkarl/ACCamList/releases/latest/download/ac-cam-list-send.apk";
+const HELPER_APK = "https://github.com/ofirkarl/ACCamList/releases/latest/download/AC_CamList.apk";
 const LS_HELPER = "accam-send-helper";
 const isAndroid = () => { try { return /Android/i.test(navigator.userAgent); } catch (e) { return false; } };
 const helperOn = () => { try { return localStorage.getItem(LS_HELPER) === "1"; } catch (e) { return false; } };
