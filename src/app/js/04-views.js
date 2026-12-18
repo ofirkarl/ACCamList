@@ -374,7 +374,7 @@ function acCardHtml(ac, ph) {
     <button class="me-head ac-head" type="button" data-act="ac-toggle" aria-expanded="${open}" aria-controls="acEdit" aria-describedby="ac-lbl"${open ? " hidden" : ""}>${AC_CARD(ac, ph)}${CHEV}</button>
     <div class="row2 ac-edit" id="acEdit"${open ? "" : " hidden"}>
       <div class="field"><label for="f-ac">Name</label><input data-sug="ac" id="f-ac" name="ac" dir="auto" value="${esc(ac)}" enterkeyhint="next"></div>
-      <div class="field"><label for="f-acphone">Phone</label><input data-sug="phone" id="f-acphone" name="acPhone" type="tel" inputmode="tel" value="${esc(ph)}"></div></div></div>`;
+      <div class="field"><label for="f-acphone">Phone</label><input data-sug="phone" id="f-acphone" name="acPhone" type="tel" inputmode="tel" value="${esc(ph)}" enterkeyhint="next"></div></div></div>`;
 }
 /* ---------- Notes: its own page, from the home screen (Ofir: not in the production's details). Two tabs for a production: Checklist
    (lines to tick off later: a reminder now, the proof it's done once it is; the same list as the Prep Checklist's To-do) and Notepad
@@ -493,7 +493,7 @@ function viewForm() {
         <div class="field"><label for="f-company">Production company</label><input data-sug="company" id="f-company" name="company" value="${esc(p.company)}"></div>
       </div>
       ${!editing && !src && savedLists().length ? `<div class="field"><label for="f-start">Start from</label><select id="f-start" name="startList"><option value="">New list</option>${savedLists().map(L => `<option value="${esc(L.id)}">${esc(L.name)} · ${esc((houseById(L.houseId) || {}).name || "")}</option>`).join("")}</select></div>` : ""}
-      <div class="field"><label for="f-dp">DP</label><input data-sug="dp" id="f-dp" name="dp" value="${esc(p.dp)}"></div>
+      <div class="field"><label for="f-dp">DP</label><input data-sug="dp" id="f-dp" name="dp" value="${esc(p.dp)}" enterkeyhint="next"></div>
       ${acCardHtml(p.ac, p.acPhone)}
       <div class="row-dates">
         <div class="field"><span class="lbl" id="prep-lbl">Prep day</span>

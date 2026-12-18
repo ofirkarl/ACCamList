@@ -1835,3 +1835,6 @@ ok(A.skuPack(["FIL-N53","FIL-N56","FIL-N510"]) === "FIL-N5\u00a03/6/10" && A.sku
     "the sign-in sheet: Google (not when opened from Continue with email), email, password, Create account, Sign in, Forgot password, one line for what went wrong");
   ok([w, h].every(x => /data-act="acct-google">Continue with Google/.test(x) && /data-act="acct-in" data-mail="1">Continue with email/.test(x)), "the welcome and the first-list card: Continue with Google and Continue with email");
   ok(A.authErr({ code: "auth/invalid-credential" }) === "Wrong email or password." && /already has an account/.test(A.authErr({ code: "auth/email-already-in-use" })) && /6 characters/.test(A.authErr({ code: "auth/weak-password" })) && /isn't turned on/.test(A.authErr({ code: "auth/operation-not-allowed" })), "sign-in errors in words"); }
+{ A.app.formFor = null; A.app.view = "form"; const f = A.viewForm ? A.viewForm() : builtHtml; A.app.view = "home";
+  ok(/id="f-dp"[^>]*enterkeyhint="next"/.test(builtHtml + f) && /\["f-dp", "f-acphone"\]\.includes\(e\.target\.id\)[^]{0,120}f-prepbtn/.test(builtHtml) && /from\.id\)[^]{0,300}f-prepbtn/.test(builtHtml),
+    "the production form: Enter (or the keyboard's Next) in DP goes on to the prep day, not to the note"); }

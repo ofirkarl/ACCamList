@@ -733,6 +733,13 @@ document.addEventListener("click", e => {
     }
   }
 });
+// Enter in the production form's DP (or the 1st AC's phone) goes on to the prep day, not to the note below (Ofir, 18.12)
+document.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target || !["f-dp", "f-acphone"].includes(e.target.id)) return;
+  e.preventDefault(); e.target.blur(); document.getElementById("f-prepbtn")?.click(); });
+// the phone keyboard's Next can move on by itself, past the date buttons to the next text box: send that on to the prep day too
+document.addEventListener("focusin", e => { const from = e.relatedTarget; if (!from || !["f-dp", "f-acphone"].includes(from.id) || !e.target || e.target.closest?.("#acEdit")) return;
+  if (!document.getElementById("prodForm")?.contains(e.target) || !e.target.matches?.("input, textarea, [contenteditable=\"true\"]")) return;
+  e.target.blur?.(); document.getElementById("f-prepbtn")?.click(); });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "bq") { e.preventDefault(); document.querySelector("#bpList li:not([hidden]) button")?.click(); return; } if (e.key === "Enter" && e.target && e.target.id === "pc-add") { e.preventDefault(); pcAdd(); return; } if (e.key === "Enter" && e.target && e.target.id === "nt-add") { e.preventDefault(); ntTodoAdd(); return; } if (e.key === "Enter" && e.target && (e.target.id === "lc-add" || e.target.id === "lc-addcf")) { e.preventDefault(); document.querySelector('[data-act="lc-add"]')?.click(); return; } if (e.key !== "Escape") return; if (document.getElementById("modal")) closeModal(); else closePreview(); });
 document.addEventListener("click", e => {
   const sm = e.target && e.target.closest && e.target.closest("summary"), d = sm && sm.parentElement;
