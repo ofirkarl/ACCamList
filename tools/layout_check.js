@@ -18,6 +18,7 @@ const SCREENS = {
   form: `app.formFor = null; app.view = "form"; render();`,
   addgear: `app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; render();`,
   camlist: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
+  camshut: `app.pid = P.id; app.view = "production"; app.tab = "list"; allSections(P).forEach(s => app.open.add("secx/" + s.id)); render();`,
   lensfind: `app.lensFrom = null; app.view = "lensfind"; render();`,
   lenslist: `app.pid = P.id; app.lensFrom = P; app.view = "lensfind"; render();`,
   notes: `app.view = "notes"; render();`,
@@ -30,6 +31,12 @@ const SCREENS = {
 const SYM = [
   ["camlist", "#listSecs .sec-body > .custom-add", "prev", "#listSecs .section"],
 ];
+// rows that must match from one screen to the next (Ofir 18.12: swiping Add Gear -> Camera List, the rows and the gap under the
+//   tool row must not change): [screen, row selector, icon in the row, tool row]; every screen in ROWS is measured and compared
+const ROWS = [
+  ["addgear", "#tree > details.cat:not([open])", "summary .tape", ".tabpane > .bar.pad"],
+  ["camshut", "#listSecs .section.closed", "h3 .tape", ".tabpane .list-tools"],
+];
 // things of one role that share one height: [screen, selector]
 const SAME = [
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
@@ -38,13 +45,13 @@ const SAME = [
 const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement); let s = ':root{'; for (const n of ['2xs','xs','sm','md','base','lg','xl','2xl','3xl','4xl','5xl','6xl','display']) s += '--fs-' + n + ':' + (parseFloat(cs.getPropertyValue('--fs-' + n)) * ${k}).toFixed(1) + 'px;'; const st = document.createElement('style'); st.textContent = s + '}'; document.head.appendChild(st); })()`;
 (async () => {
   if (!exe) { console.error("no Chrome or Edge found: set CHROME"); process.exit(2); }
-  const b = await chromium.launch({ executablePath: exe }), bad = [];
+  const b = await chromium.launch({ executablePath: exe }), bad = [], rows = {};
   for (const w of WIDTHS) for (const k of SIZES) for (const [name, setup] of Object.entries(SCREENS)) {
     const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true });
     const errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
     await pg.evaluate(BIG(k));
-    const r = await pg.evaluate(async ({ setup, name, SYM, SAME }) => {
+    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS }) => {
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
       app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 60 === 0).forEach(it => setQty(P, it.id, 1));
@@ -70,13 +77,29 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       // one height
       for (const [scr, sel] of SAME) { if (scr !== name) continue; const hs = [...document.querySelectorAll(sel)].filter(vis).map(e => Math.round(e.getBoundingClientRect().height));
         if (hs.length > 1 && Math.max(...hs) - Math.min(...hs) > 1) out.push(`not one height: ${sel} ${[...new Set(hs)].join("/")}px`); }
-      return out;
-    }, { setup, name, SYM, SAME });
-    for (const x of [...new Set(r)]) bad.push(`${name} @${w}px x${k}: ${x}`);
+      // rows: one pitch, the icon in the middle, the same gap under the tool row
+      let rows = null;
+      for (const [scr, sel, ico, bar] of ROWS) { if (scr !== name) continue;
+        const rs = [...document.querySelectorAll(sel)].filter(vis).slice(1, 4), tb = document.querySelector(bar);
+        if (!rs.length || !tb) { out.push(`rows: nothing found for ${rs.length ? bar : sel}`); continue; }
+        const btn = [...tb.querySelectorAll("button, label.search")].filter(vis)[0];
+        rows = { h: rs.map(e => Math.round(e.getBoundingClientRect().height)), gap: Math.round(tb.getBoundingClientRect().bottom - btn.getBoundingClientRect().bottom) };
+        rs.forEach(e => { const a = e.getBoundingClientRect(), i = e.querySelector(ico).getBoundingClientRect(), up = i.top - a.top - parseFloat(getComputedStyle(e).borderTopWidth), dn = a.bottom - parseFloat(getComputedStyle(e).borderBottomWidth) - i.bottom;
+          if (Math.abs(up - dn) > 1) out.push(`row icon not in the middle: ${sel} ${up.toFixed(1)}px above, ${dn.toFixed(1)}px below`); });
+        const top = btn.getBoundingClientRect().top - tb.getBoundingClientRect().top;
+        if (Math.abs(top - rows.gap) > 1) out.push(`tool row not in the middle: ${bar} ${top.toFixed(1)}px above, ${rows.gap}px below`); }
+      return { out, rows };
+    }, { setup, name, SYM, SAME, ROWS });
+    if (r.rows) rows[`@${w}px x${k}`] = Object.assign(rows[`@${w}px x${k}`] || {}, { [name]: r.rows });
+    for (const x of [...new Set(r.out)]) bad.push(`${name} @${w}px x${k}: ${x}`);
     for (const e of errs) bad.push(`${name} @${w}px x${k}: page error ${e}`);
     await pg.close();
   }
   await b.close();
+  for (const [at, m] of Object.entries(rows)) { const [a, c] = ROWS.map(x => m[x[0]]); if (!a || !c) continue;
+    // the one-line rows (the lowest) must match; a long name may wrap on one page and not the other, as the two rows carry different counts
+    if (Math.abs(Math.min(...a.h) - Math.min(...c.h)) > 1) bad.push(`rows ${at}: ${ROWS[0][0]} ${a.h.join("/")}px, ${ROWS[1][0]} ${c.h.join("/")}px`);
+    if (Math.abs(a.gap - c.gap) > 1) bad.push(`tool row ${at}: ${a.gap}px under it on ${ROWS[0][0]}, ${c.gap}px on ${ROWS[1][0]}`); }
   const uniq = [...new Set(bad)];
   console.log(uniq.length ? uniq.join("\n") + `\n\n${uniq.length} problem(s)` : "layout check: all clear");
   process.exit(uniq.length ? 1 : 0);

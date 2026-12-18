@@ -3279,6 +3279,15 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 #tree details.cat + details.cat { border-top: 0; }
 #listSecs .section { margin-bottom: 0; padding-bottom: 16px; }
 #listSecs .section + .section { border-top: 0; }
+/* one row pitch on both pages, its icon in the middle (Ofir 18.12: Add Gear's rows and the Camera List's differed, both off-centre):
+   4px + a 44px head + 4px, the same for a category in Add Gear and a closed section in the Camera List */
+#tree details.cat { padding-block: 4px; }
+#listSecs .section { padding-top: 4px; }
+#listSecs .section.closed { padding-bottom: 4px; }
+#listSecs .section h3 { min-height: 44px; }
+#tree > details.cat > summary { padding-block: 0; min-height: 44px; box-sizing: border-box; }   /* a name on two lines: the same height in both */
+/* Add Gear's bar with only its search row (no chips) sits 16 above and 16 below, as the Camera List's tool row */
+.tabpane > .bar.pad:has(> .search-row:last-child) { padding-bottom: 15px; }   /* + its own 1px: 16 to the first category, measured */
 #listSecs .sec-body > .custom-add { margin: 0; }
 /* the "Add to …" row sits exactly in the middle: 16px from what is above it (the last line, or "Nothing here yet") and 16px from the line below (measured) */
 #listSecs .sec-body { row-gap: 0; }
