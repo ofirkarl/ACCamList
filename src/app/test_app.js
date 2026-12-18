@@ -915,6 +915,10 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
     ok(/type="hidden" name="fmt" value="docx"/.test(d) && !/value="pdf"/.test(d), "with the Android app, Email has no PDF choice: the Word file goes"); }
   delete store["accam-send-helper"]; { const pe = A.newProduction({ name: "E", houseId: "utopia" }); modals.length = 0; A.sendDialog(pe); const d = modals.pop() || "";
     ok(/value="pdf"/.test(d), "an Android browser without the app keeps the PDF choice (it can't attach Word)"); }
+// --- the Android app's Email: the mail apps found one by one (a selector on the share menu showed "No apps can perform this action" on Samsung, Ofir 18.12)
+{ const fs = require("fs"), path = require("path"), and = path.join(__dirname, "..", "android", "app", "src", "main");
+  const j = fs.readFileSync(path.join(and, "java", "com", "ofirkarl", "accamlist", "send", "SendActivity.java"), "utf8"), m = fs.readFileSync(path.join(and, "AndroidManifest.xml"), "utf8");
+  ok(!/setSelector/.test(j) && /queryIntentActivities\(new Intent\(Intent\.ACTION_SENDTO, Uri\.parse\("mailto:"\)\)/.test(j) && /EXTRA_INITIAL_INTENTS/.test(j) && /<intent>\s*<action android:name="android\.intent\.action\.SENDTO" \/>\s*<data android:scheme="mailto" \/>/.test(m), "Android Email: the mail apps are looked up (declared in the manifest), each offered the file; no selector"); }
   store["accam-send-helper"] = "1";
   delete store["accam-send-helper"]; const sg0 = /sendAppGroup/.test(A.viewSettings());
   delete store["accam-send-helper"]; document.referrer = "android-app://com.ofirkarl.accamlist.send/"; A.inAppCheck(); document.referrer = "";

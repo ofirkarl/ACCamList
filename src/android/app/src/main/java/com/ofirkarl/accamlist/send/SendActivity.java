@@ -4,12 +4,16 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Parcelable;
 import android.util.Base64;
 import android.widget.Toast;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Takes the file AC CamList hands over (name, type, message, the file itself in base64) and opens the share menu with it attached. */
 public class SendActivity extends Activity {
@@ -47,7 +51,28 @@ public class SendActivity extends Activity {
                     try { startActivity(send); finish(); return; } catch (ActivityNotFoundException e) { send.setPackage(null); }
                 }
             } else if ("mail".equals(app)) {
-                send.setSelector(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")));  // the menu shows only apps that send mail
+                // mail apps only: the apps that open mailto:, each offered the file itself. (A selector on the share menu
+                // showed "No apps can perform this action" on Samsung, Ofir 18.12.) One mail app opens straight; none: the full menu
+                List<Intent> mail = new ArrayList<>();
+                List<String> seen = new ArrayList<>();
+                for (ResolveInfo r : getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")), 0)) {
+                    String pkg = r.activityInfo.packageName;
+                    if (seen.contains(pkg)) continue;
+                    seen.add(pkg);
+                    Intent t = new Intent(send).setPackage(pkg);
+                    if (!getPackageManager().queryIntentActivities(t, 0).isEmpty()) mail.add(t);
+                }
+                if (mail.size() == 1) {
+                    try { startActivity(mail.get(0)); finish(); return; } catch (ActivityNotFoundException e) { mail.clear(); }
+                }
+                if (mail.size() > 1) {
+                    Intent chooser = Intent.createChooser(mail.remove(0), name);
+                    chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, mail.toArray(new Parcelable[0]));
+                    chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(chooser);
+                    finish();
+                    return;
+                }
             }
             Intent chooser = Intent.createChooser(send, name);
             chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
