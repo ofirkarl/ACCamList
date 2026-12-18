@@ -1,6 +1,6 @@
-# Builds the Android helper (AC Cam List Send) and publishes it as the latest release:
-# https://github.com/ofirkarl/ACCamList/releases/latest/download/ac-cam-list-send.apk
-name: Android helper
+# Builds the AC CamList Android app and publishes it as the latest release:
+# https://github.com/ofirkarl/ACCamList/releases/latest/download/AC_CamList.apk (the old name too, for old links)
+name: Android app
 on:
   push:
     branches: [main]
@@ -26,14 +26,15 @@ jobs:
           if [ -n "$KEYSTORE_PASS" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
             KEYSTORE_FILE="$RUNNER_TEMP/release.jks" gradle -p src/android assembleRelease --no-daemon
-            cp src/android/app/build/outputs/apk/release/app-release.apk ac-cam-list-send.apk
+            cp src/android/app/build/outputs/apk/release/app-release.apk AC_CamList.apk
           else
             # no signing key in the repo yet: a debug-signed build, fine for trying it out
             gradle -p src/android assembleDebug --no-daemon
-            cp src/android/app/build/outputs/apk/debug/app-debug.apk ac-cam-list-send.apk
+            cp src/android/app/build/outputs/apk/debug/app-debug.apk AC_CamList.apk
           fi
       - name: Publish
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           TAG="send-app-${{ github.run_number }}"
-          gh release create "$TAG" ac-cam-list-send.apk --title "AC Cam List Send 1.${{ github.run_number }}" --notes "The Android helper that attaches Word files when AC Cam List sends a list." --latest
+          cp AC_CamList.apk ac-cam-list-send.apk
+          gh release create "$TAG" AC_CamList.apk ac-cam-list-send.apk --title "AC CamList 1.${{ github.run_number }}" --notes "AC CamList for Android." --latest
