@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-9f001c3bb1.js"></script>
 <script>
-window.AC_BUILD = "202612181054";
+window.AC_BUILD = "202612181106";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -57,11 +57,16 @@ window.AC_BUILD = "202612181054";
       try { await AU.getRedirectResult(auth); } catch (e) { redirectErr = e; }
       try { await auth.authStateReady(); } catch (e) {}
       if (!auth.currentUser) await AU.signInAnonymously(auth);
+      // a guest who signs in with Google for the first time: the Google account's full name replaces the name typed as a guest (meFromAccount)
+      var GUEST = 'accam-guest-to-google';
       var docsOf = function (uid) { return F.collection(fs, 'users/' + uid + '/docs'); };
       // a Google account that already has lists elsewhere: bring this device's productions into it (its own settings stay)
       async function adopt(cred) {
         var anon = auth.currentUser, carry = [];
         if (anon && anon.isAnonymous) { var s = await F.getDocs(docsOf(anon.uid)).catch(function () { return null; }); if (s) s.docs.forEach(function (d) { if (d.id !== 'settings') carry.push([d.id, d.data()]); }); }
+        // the Google account already has its own name, phone and settings: they win over the guest's (who disappears from the Control room)
+        if (anon && anon.isAnonymous) await F.deleteDoc(F.doc(fs, 'stats/' + anon.uid)).catch(function () {});
+        try { localStorage.removeItem('accam-settings-v1'); localStorage.removeItem(GUEST); } catch (e) {}
         var r = await AU.signInWithCredential(auth, cred);
         await Promise.all(carry.map(function (x) { return F.setDoc(F.doc(docsOf(r.user.uid), x[0]), x[1], {merge: true}).catch(function () {}); }));
       }
@@ -73,8 +78,11 @@ window.AC_BUILD = "202612181054";
       try { provider.setCustomParameters({prompt: 'select_account'}); } catch (e) {}
       window.AC_AUTH = {
         user: function () { var u = auth.currentUser; return u && !u.isAnonymous ? {name: u.displayName || '', email: u.email || ''} : null; },
+        // once, right after a guest became a Google account here: true (and forgotten)
+        fromGuest: function () { var u = auth.currentUser; try { if (u && !u.isAnonymous && localStorage.getItem(GUEST)) { localStorage.removeItem(GUEST); return true; } } catch (e) {} return false; },
         signIn: async function () {
           var u = auth.currentUser;
+          try { if (u && u.isAnonymous) localStorage.setItem(GUEST, '1'); } catch (e) {}
           try {
             if (standalone && onFbHost) { if (u && u.isAnonymous) await AU.linkWithRedirect(u, provider); else await AU.signInWithRedirect(auth, provider); return; }
             if (u && u.isAnonymous) await AU.linkWithPopup(u, provider); else await AU.signInWithPopup(auth, provider);
@@ -1922,6 +1930,8 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .sh-row .btn { width: 112px; justify-content: center; }
 .sh-undo { border-top: 1px solid var(--line); padding-top: 10px; }
 .sh-list { margin: 0 0 12px; padding-inline-start: 18px; line-height: 1.7; }
+.sh-list ul { margin: 0 0 4px; padding-inline-start: 18px; list-style: disc; }
+.sh-list ul li { overflow-wrap: anywhere; }
 #listSecs .section h3, .sl-open .section h3 { background: none; padding: 0; border-radius: 0; min-height: 30px; font-size: var(--fs-lg); font-weight: 700; letter-spacing: -.01em; color: var(--fg); }
 #listSecs .section h3 > span:first-child, .sl-open .section h3 > span:first-child { gap: 10px; }
 #listSecs .section h3 .tape, .sl-open .section h3 .tape { margin-inline-end: 0; }
@@ -4928,10 +4938,12 @@ async function removeRemote(id) {
   chains.set(id, run);
   await run;
 }
-/* signed in with Google, and no name typed yet: the Google account's name fills it in (once; the user can still change it) */
+/* signed in with Google, and no name typed yet: the Google account's name fills it in (once; the user can still change it).
+   A guest who just signed in with Google: the account's full name replaces the name typed as a guest (the phone stays) */
 function meFromAccount() {
-  const u = window.AC_AUTH && window.AC_AUTH.user ? window.AC_AUTH.user() : null, me = app.settings.me || {};
-  if (!u || !u.name || (me.name || "").trim() || app.settings.meFromGoogle) return;
+  const A = window.AC_AUTH, u = A && A.user ? A.user() : null, me = app.settings.me || {};
+  const guest = !!(A && A.fromGuest && A.fromGuest());
+  if (!u || !u.name || (!guest && ((me.name || "").trim() || app.settings.meFromGoogle))) return;
   app.settings.me = { ...me, name: u.name }; app.settings.meFromGoogle = true; touchSettings();
   if (!typing() && (app.view === "home" || app.view === "settings")) render();
 }
@@ -14770,22 +14782,30 @@ if (typeof window !== "undefined" && window.AC_SHARED) {
   setTimeout(loadShared, 0);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") loadShared(); });
 }
-/* what the maker changed since his last publish of a house: his own edits against the published layer */
+/* what the maker changed since his last publish of a house: his own edits against the published layer. Each change also
+   keeps its item's name (and where it is now), so the Publish dialog can show what will reach everyone, not only how many */
 function sharedDiff(hid) {
-  const a = (SHARED[hid] && SHARED[hid].data) || {}, b = peekEdits(hid), n = { renamed: 0, moved: 0, added: 0, removed: 0, order: 0, other: 0 };
+  const a = (SHARED[hid] && SHARED[hid].data) || {}, b = peekEdits(hid), n = { renamed: 0, moved: 0, added: 0, removed: 0, order: 0, other: 0 }, L = {};
+  const put = (k, t) => { n[k]++; if (t) (L[k] = L[k] || []).push(t); };
+  const nm = (id, ...ds) => { for (const d of ds) if (d && d.name) return d.name; const x = ITEM.get(id) || {}; return (x.it && x.it.name) || (BITEM.get(id) || {}).name || id; };
+  const where = id => { const x = ITEM.get(id); return x ? [x.c && x.c.name, x.s && x.s.name].filter(Boolean).join(" › ") : ""; };
   const ai = a.items || {}, bi = b.items || {};
   for (const id of new Set([...Object.keys(ai), ...Object.keys(bi)])) { const x = ai[id] || {}, y = bi[id] || {}; if (sameJ(x, y)) continue;
-    if (x.name !== y.name) n.renamed++; else if (x.c !== y.c || x.s !== y.s || x.g !== y.g) n.moved++; else n.other++; }
+    if (x.name !== y.name) put("renamed", `${x.name || (BITEM.get(id) || {}).name || id} → ${nm(id, y)}`);
+    else if (x.c !== y.c || x.s !== y.s || x.g !== y.g) put("moved", `${nm(id, y)}${where(id) ? ` → ${where(id)}` : ""}`);
+    else put("other", nm(id, y)); }
   const an = new Map((a.newItems || []).map(d => [d.id, d])), bn = new Map((b.newItems || []).map(d => [d.id, d]));
-  for (const [id, d] of bn) if (!an.has(id)) n.added++; else if (!sameJ(an.get(id), d)) n.other++;
-  for (const id of an.keys()) if (!bn.has(id)) n.removed++;
-  for (const id of Object.keys(b.hidden || {})) if (!(a.hidden || {})[id]) n.removed++;
-  for (const id of Object.keys(a.hidden || {})) if (!(b.hidden || {})[id]) n.added++;
-  for (const k of ["subOrder", "groupOrder", "itemOrder", "brandOrder"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) n.order++;
-  if (!sameJ(a.catOrder || [], b.catOrder || [])) n.order++;
-  for (const k of ["heads", "subMoves", "groups", "brandSplit", "flat", "looseAt"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) n.other++;
-  for (const k of ["cats", "subs"]) if (!sameJ(a[k] || [], b[k] || [])) n.other++;
+  for (const [id, d] of bn) if (!an.has(id)) put("added", nm(id, d)); else if (!sameJ(an.get(id), d)) put("other", nm(id, d));
+  for (const [id, d] of an) if (!bn.has(id)) put("removed", nm(id, d));
+  for (const id of Object.keys(b.hidden || {})) if (!(a.hidden || {})[id]) put("removed", nm(id));
+  for (const id of Object.keys(a.hidden || {})) if (!(b.hidden || {})[id]) put("added", nm(id));
+  const h = houseById(hid), cat = x => { const c = h && (h.categories || []).find(c => c.id === x || c.subcategories.some(s => s.key === x)); return c ? c.name : ""; };
+  for (const k of ["subOrder", "groupOrder", "itemOrder", "brandOrder"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) put("order", cat(String(x).split("|")[0]) || "");
+  if (!sameJ(a.catOrder || [], b.catOrder || [])) put("order", "Categories");
+  for (const k of ["heads", "subMoves", "groups", "brandSplit", "flat", "looseAt"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) put("other", cat(String(x).split("|")[0]) || "");
+  for (const k of ["cats", "subs"]) if (!sameJ(a[k] || [], b[k] || [])) put("other", k === "cats" ? "Categories added or removed" : "Subcategories added or removed");
   n.total = n.renamed + n.moved + n.added + n.removed + n.order + n.other;
+  n.list = L;
   return n;
 }
 const sharedWhen = at => { const d = new Date(at); return isNaN(d) ? "" : `${d.getDate()}.${d.getMonth() + 1} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
@@ -14800,7 +14820,9 @@ function sharedHtml() {
 }
 function sharedConfirm(hid) {
   const h = houseById(hid), n = sharedDiff(hid);
-  const li = [[n.renamed, "renamed"], [n.moved, "moved to another place"], [n.added, "added"], [n.removed, "removed"], [n.order, "new order"], [n.other, "other changes (headings, folders)"]].filter(x => x[0]).map(x => `<li>${x[0]} ${x[1]}</li>`).join("");
+  const li = [["renamed", "Renamed"], ["moved", "Moved"], ["added", "Added"], ["removed", "Removed"], ["order", "New order"], ["other", "Other changes (headings, folders)"]].filter(x => n[x[0]]).map(([k, t]) => {
+    const names = [...new Set(n.list[k] || [])];
+    return `<li><b>${t} (${n[k]})</b>${names.length ? `<ul>${names.map(x => `<li dir="auto">${esc(x)}</li>`).join("")}</ul>` : ""}</li>`; }).join("");
   showModal(`<div class="sheet"><h3 class="plain">Publish ${esc(h.name)} to everyone?</h3><p class="hint">Every user gets these on their next open:</p><ul class="hint sh-list">${li}</ul>
     <p class="hint">A user's own changes stay as they are. You can undo this publish.</p>
     <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="button" data-act="sh-pub-go" data-house="${hid}">Publish</button></div></div>`);
