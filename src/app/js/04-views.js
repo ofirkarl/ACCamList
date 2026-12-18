@@ -42,6 +42,7 @@ function render() {
   document.body.classList?.toggle("finder-on", app.view === "production" && app.tab === "add" && fin().on);
   document.body.classList?.toggle("in-prod", ["production", "archive", "mcalc", "browse", "rules", "lensfind", "tools", "help", "favs", "cams", "camprint", "lenscard", "prep"].includes(app.view));
   if (app.view === "production" && app.tab === "list") applyListFilter();
+  if (app.view === "form") acFit();
   if ((app.view === "production" && app.tab === "fav") || app.view === "favs") applyFavFilter();
   histTrack(); hist.last = pageSnap();
   uiSave(); navSync();
@@ -366,14 +367,23 @@ function camRemove(p, k) {
   if (p.camKeys.length < 2) { delete p.camKeys; delete p.cams; delete p.cam; }
   touch(p); return gone;
 }
-/* the 1st AC on a production: the user's own details as one small card (like Settings); a tap opens the two fields to change them */
-const AC_CARD = (n, ph) => `<span class="me-av" aria-hidden="true">${esc(((n || "").trim()[0] || "?").toUpperCase())}</span><span class="me-t"><b>${esc(n || "1st AC")}</b><small>${esc(["1st AC", ph].filter(Boolean).join(" · "))}</small></span>`;
+/* the 1st AC on a production: one quiet framed line under the title, the name only (Ofir 18.12); its frame follows the name, centred.
+   A tap opens the name and phone under it; with no name yet they start open */
+const AC_CARD = n => `<span class="k">1st AC</span><b dir="auto">${esc((n || "").trim() || "Add your name")}</b>`;
+/* the 1st AC line only ever widens, never grows taller (Ofir 18.12): one line, at most the page less 10px on each side; a name too
+   long for that steps its letters down until it fits */
+function acFit() {
+  const h = document.querySelector(".ac-head"); if (!h) return;
+  h.style.fontSize = ""; let fs = parseFloat(getComputedStyle(h).fontSize) || 16;
+  while (h.scrollWidth > h.clientWidth + 1 && fs > 9) { fs -= 0.5; h.style.fontSize = fs + "px"; }
+}
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("resize", () => { if (app.view === "form") acFit(); });
 function acCardHtml(ac, ph) {
   const open = !(ac || "").trim();
-  return `<div class="field ac-field${open ? " open" : ""}"><span class="lbl" id="ac-lbl">1st AC</span>
-    <button class="me-head ac-head" type="button" data-act="ac-toggle" aria-expanded="${open}" aria-controls="acEdit" aria-describedby="ac-lbl"${open ? " hidden" : ""}>${AC_CARD(ac, ph)}${CHEV}</button>
+  return `<div class="ac-field${open ? " open" : ""}">
+    <button class="ac-head" type="button" data-act="ac-toggle" aria-expanded="${open}" aria-controls="acEdit">${AC_CARD(ac)}${CHEV}</button>
     <div class="row2 ac-edit" id="acEdit"${open ? "" : " hidden"}>
-      <div class="field"><label for="f-ac">Name</label><input data-sug="ac" id="f-ac" name="ac" dir="auto" value="${esc(ac)}" enterkeyhint="next"></div>
+      <div class="field"><label for="f-ac">1st AC name</label><input data-sug="ac" id="f-ac" name="ac" dir="auto" value="${esc(ac)}" enterkeyhint="next"></div>
       <div class="field"><label for="f-acphone">Phone</label><input data-sug="phone" id="f-acphone" name="acPhone" type="tel" inputmode="tel" value="${esc(ph)}" enterkeyhint="next"></div></div></div>`;
 }
 /* ---------- Notes: its own page, from the home screen (Ofir: not in the production's details). Two tabs for a production: Checklist
@@ -485,6 +495,7 @@ function viewForm() {
     <div class="prod-head"><div class="cam-bar in-app"><button class="iconbtn cb-back" type="button" ${back} aria-label="${editing ? "Back to list" : "Productions"}" title="${editing ? "Back to list" : "Productions"}">${BACK_ICON_L}</button><h2>${editing ? "Production details" : src ? "Duplicate production" : "New production"}</h2><span></span></div>
     ${src ? `<p class="hint" style="margin:0">A copy of ${esc(src.name || "the production")} with all ${totals(src).lines} items. Nothing is made until you tap Create.</p>` : ""}</div>
     <form class="form" id="prodForm" autocomplete="off">
+      ${acCardHtml(p.ac, p.acPhone)}
       <div class="field"><span class="lbl" id="house-lbl">Rental house</span><div class="house-pick" id="housePick" role="group" aria-labelledby="house-lbl" data-value="${esc(p.houseId || "")}">${houses}</div>
         <span class="err" id="houseErr" hidden>Pick the rental house this list is for.</span>
         ${hasItems ? `<span class="hint">The rental house is locked while the list has items, since each list uses that house's catalog.</span>` : ""}</div>
@@ -494,7 +505,6 @@ function viewForm() {
       </div>
       ${!editing && !src && savedLists().length ? `<div class="field"><label for="f-start">Start from</label><select id="f-start" name="startList"><option value="">New list</option>${savedLists().map(L => `<option value="${esc(L.id)}">${esc(L.name)} · ${esc((houseById(L.houseId) || {}).name || "")}</option>`).join("")}</select></div>` : ""}
       <div class="field"><label for="f-dp">DP</label><input data-sug="dp" id="f-dp" name="dp" value="${esc(p.dp)}" enterkeyhint="next"></div>
-      ${acCardHtml(p.ac, p.acPhone)}
       <div class="row-dates">
         <div class="field"><span class="lbl" id="prep-lbl">Prep day</span>
           <button class="date-btn" type="button" data-act="cal-open" data-mode="prep" id="f-prepbtn" aria-labelledby="prep-lbl f-prepbtn">${prepBtnHtml(p.prep)}</button>

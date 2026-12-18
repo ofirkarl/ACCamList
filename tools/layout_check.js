@@ -37,6 +37,10 @@ const ROWS = [
   ["addgear", "#tree > details.cat:not([open])", "summary .tape", ".tabpane > .bar.pad"],
   ["camshut", "#listSecs .section.closed", "h3 .tape", ".tabpane .list-tools"],
 ];
+// something with equal space to the thing above and the thing below: [screen, above, it, below]
+const BETWEEN = [
+  ["form", ".prod-head", ".ac-head", ".ac-edit:not([hidden]), #house-lbl"],   // open (no name yet): the same 16 to the name field
+];
 // things of one role that share one height: [screen, selector]
 const SAME = [
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
@@ -51,7 +55,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     const errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
     await pg.evaluate(BIG(k));
-    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS }) => {
+    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN }) => {
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
       app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 60 === 0).forEach(it => setQty(P, it.id, 1));
@@ -74,6 +78,9 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         document.querySelectorAll(sel).forEach(el => { if (!vis(el)) return; const a = el.getBoundingClientRect(), prev = el.previousElementSibling, par = el.closest(parentSel);
           if (!prev || !par) return; const top = a.top - prev.getBoundingClientRect().bottom, pb = par.getBoundingClientRect(), bottom = pb.bottom - parseFloat(getComputedStyle(par).borderBottomWidth) - a.bottom;
           if (Math.abs(top - bottom) > 1) out.push(`not in the middle: ${sel} has ${top.toFixed(1)}px above and ${bottom.toFixed(1)}px below`); }); }
+      for (const [scr, up, sel, dn] of BETWEEN) { if (scr !== name) continue; const [u, m, d] = [up, sel, dn].map(q => document.querySelector(q));
+        if (!u || !m || !d) { out.push(`between: nothing found for ${sel}`); continue; } const t = m.getBoundingClientRect().top - u.getBoundingClientRect().bottom, b2 = d.getBoundingClientRect().top - m.getBoundingClientRect().bottom;
+        if (Math.abs(t - b2) > 1) out.push(`not in the middle: ${sel} has ${t.toFixed(1)}px above and ${b2.toFixed(1)}px below`); }
       // one height
       for (const [scr, sel] of SAME) { if (scr !== name) continue; const hs = [...document.querySelectorAll(sel)].filter(vis).map(e => Math.round(e.getBoundingClientRect().height));
         if (hs.length > 1 && Math.max(...hs) - Math.min(...hs) > 1) out.push(`not one height: ${sel} ${[...new Set(hs)].join("/")}px`); }
@@ -89,7 +96,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         const top = btn.getBoundingClientRect().top - tb.getBoundingClientRect().top;
         if (Math.abs(top - rows.gap) > 1) out.push(`tool row not in the middle: ${bar} ${top.toFixed(1)}px above, ${rows.gap}px below`); }
       return { out, rows };
-    }, { setup, name, SYM, SAME, ROWS });
+    }, { setup, name, SYM, SAME, ROWS, BETWEEN });
     if (r.rows) rows[`@${w}px x${k}`] = Object.assign(rows[`@${w}px x${k}`] || {}, { [name]: r.rows });
     for (const x of [...new Set(r.out)]) bad.push(`${name} @${w}px x${k}: ${x}`);
     for (const e of errs) bad.push(`${name} @${w}px x${k}: page error ${e}`);

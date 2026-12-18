@@ -2601,11 +2601,15 @@ body.is-dragging #selBar { display: none; }
 #prodForm .house-opt { padding: 9px 6px; border-radius: var(--r-ctl); gap: 1px; min-width: 0; min-height: 64px; align-content: center; justify-items: center; text-align: center; }
 #prodForm .house-opt b { font-size: var(--fs-lg); overflow-wrap: anywhere; }
 #prodForm .house-opt span { font-size: var(--fs-sm); }
-.ac-field { display: grid; gap: 6px; }
-.ac-field .me-head { padding: 9px 12px; border-radius: var(--r-xl); box-shadow: var(--frame-shadow); }
-.ac-field .me-av { width: 32px; height: 32px; font-size: var(--fs-base); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
-.ac-field .me-t b { font-size: var(--fs-lg); }
-.ac-field.open .me-head .chev { transform: rotate(180deg); }
+.ac-field { display: grid; gap: 16px; justify-items: center; margin-block: 8px 6px; }   /* 16 from the title, 16 to "Rental house" (with the form's 8 and 10) */
+.ac-field > .ac-edit { justify-self: stretch; }
+/* the 1st AC: a thin rounded frame round "1st AC  Name ⌄", as wide as the name, centred; one line only, up to the page less 10px a side
+   (it may pass the form's own margins), its letters step down to fit a long name (acFit) */
+.ac-head { display: inline-flex; align-items: center; gap: 8px; max-width: calc(100vw - 20px); white-space: nowrap; overflow: hidden; height: 44px; box-sizing: border-box; padding: 6px 16px; border: 1px solid var(--line); border-radius: 22px; background: transparent; color: var(--fg); font: inherit; font-size: var(--fs-base); cursor: pointer; }
+.ac-head .k { flex: none; color: var(--muted); }
+.ac-head b { font-weight: 600; }
+.ac-head .chev { flex: none; color: var(--muted); }
+.ac-field.open .ac-head .chev { transform: rotate(180deg); }
 .nt-bar-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; }
 .nt-grp { display: flex; flex: 3 1 0; min-width: 0; gap: 1px; padding: 1px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
 .nt-grp:last-child { flex-grow: 3; }   /* align, bullets, clear: three like the others */

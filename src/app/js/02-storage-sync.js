@@ -186,7 +186,7 @@ function meSave(f) {
   const h = document.querySelector(".me-head .me-t b"); if (h) h.textContent = me.name || "Your details";
 }
 if (typeof document !== "undefined" && document.addEventListener) {
-  document.addEventListener("input", e => { const t = e.target; if (t && (t.id === "f-ac" || t.id === "f-acphone")) { const h = document.querySelector(".ac-head"); if (h) h.innerHTML = AC_CARD(document.getElementById("f-ac").value, document.getElementById("f-acphone").value) + CHEV; } });
+  document.addEventListener("input", e => { const t = e.target; if (t && (t.id === "f-ac" || t.id === "f-acphone")) { const h = document.querySelector(".ac-head"); if (h) { h.innerHTML = AC_CARD(document.getElementById("f-ac").value) + CHEV; acFit(); } } });
   document.addEventListener("input", e => { const t = e.target; if (t && t.form && t.form.id === "meForm") { clearTimeout(meT); meT = setTimeout(() => meSave(t.form), 600); } });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { const f = document.getElementById("meForm"); if (f && meT) meSave(f); } });
 }
