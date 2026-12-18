@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-9f001c3bb1.js"></script>
 <script>
-window.AC_BUILD = "202612172125";
+window.AC_BUILD = "202612180658";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -3455,6 +3455,24 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lf-acts .btn.primary { flex: 1; }
 .lf-acts .f-cmp[aria-pressed="true"]::after { content: " ✓"; }
 @media (prefers-reduced-motion: reduce) { .lf-drop, .lf-flt svg, .lf-flt .w::after { transition: none; } }
+/* Add Gear and the Camera List as one continuous sheet: no gaps between categories or sections, one line between them;
+   the Camera List's "Add to …" row with air under it (Ofir, 17.12) */
+#tree details.cat { margin-bottom: 0; }
+#tree details.cat + details.cat { border-top: 0; }
+#listSecs .section { margin-bottom: 0; padding-bottom: 16px; }
+#listSecs .section + .section { border-top: 0; }
+#listSecs .sec-body > .custom-add { margin: 0; }
+/* the "Add to …" row sits exactly in the middle: 16px from what is above it (the last line, or "Nothing here yet") and 16px from the line below (measured) */
+#listSecs .sec-body { row-gap: 0; }
+#listSecs .sec-body > .lines + .custom-add, #listSecs .sec-body > .section-empty + .custom-add { margin-top: 16px; }
+#listSecs .sec-body > .section-empty { margin-block: 0; padding-bottom: 0; }
+/* found by tools/layout_check.js (17.12): rows of one list share one height; tile and toolbar letters fit their buttons at any text size */
+.tools-list, .help-rows { grid-auto-rows: 1fr; }
+.hs-btn { container-type: inline-size; }
+.hs-btn .hs-t { font-size: min(var(--fs-2xs), calc(100cqi / 7.4)); line-height: 1.2; }
+.nt-btn { container-type: inline-size; }
+.nt-a1 { font-size: min(var(--fs-xs), 36cqi); } .nt-a2 { font-size: min(var(--fs-lg), 54cqi); } .nt-a3 { font-size: min(var(--fs-4xl), 78cqi); }   /* three sizes that stay apart */
+.nt-ff { font-size: min(var(--fs-lg), 42cqi); } b.nt-gl, u.nt-gl { font-size: min(var(--fs-xl), 64cqi); } .nt-it { font-size: min(var(--fs-2xl), 70cqi); }
 </style>
 </head>
 <body>
@@ -6419,7 +6437,7 @@ function render() {
   else if (app.view === "mcalc" && cur()) v.innerHTML = viewMcalc();
   else if (app.view === "lensfind" && cur()) { v.innerHTML = viewLensFind(); lfInit(); }
   else if (app.view === "tools") v.innerHTML = viewTools();
-  else if (app.view === "help") v.innerHTML = viewHelp();
+  else if (app.view === "help") { v.innerHTML = viewHelp(); helpEven(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (app.view === "help") helpEven(); }); }
   else if (app.view === "prep") v.innerHTML = viewPrep();
   else if (app.view === "notes") v.innerHTML = viewNotes();
   else if (app.view === "admin" && app.isAdmin) v.innerHTML = viewAdmin();
@@ -7505,6 +7523,8 @@ function rowHtml(p, it, q, extra) {
 /* ----- Add Gear: the rental house catalog ----- */
 function viewCatalog(p, h) {
   if (fin().on) return finderHtml(p, h);
+  // no category row (Ofir, 18.12): the categories are the list itself; the row stays only while editing, where a dragged item is carried to another category over it
+  if (!app.editCat && app.cat !== "all") app.cat = "all";
   const chips = [`<button class="chip" type="button" data-act="chip" data-cat="all" aria-pressed="${app.cat === "all"}">All <span class="num">${houseCount(h)}</span></button>`]
     .concat(h.categories.filter(c => app.editCat || catCount(c)).map(c => `<button class="chip" type="button" data-act="chip" data-cat="${c.id}" aria-pressed="${app.cat === c.id}" style="--tape: ${catTape(c)}"><span class="dot"></span>${esc(c.name)} <span class="num">${catCount(c)}</span></button>`)).join("");
   return `<div class="bar pad">
@@ -7512,7 +7532,7 @@ function viewCatalog(p, h) {
       <input data-sug="search" id="q" type="search" placeholder="Search ${esc(h.name)}" autocomplete="off" value="${esc(app.q)}"></label>
       <button class="btn icon-btn spec-btn" type="button" data-act="fin-open" aria-label="Lens search: find a lens by focal length and stop" title="Lens search">${LENS_ICON}</button>
       <button class="btn icon-btn${app.editCat ? " primary" : ""}" type="button" data-act="cat-editmode" aria-pressed="${app.editCat}" aria-label="${app.editCat ? "Done editing the catalog" : "Edit the catalog"}" title="${app.editCat ? "Done editing" : "Edit the catalog"}">${PEN_ICON}</button><button class="btn icon-btn tree-all" type="button" data-act="tree-all" data-open="1" aria-label="Open all" title="Open all"${app.q.trim() ? " hidden" : ""}>${UNFOLD_ICON}</button></div>
-      <div class="chips bleed" role="toolbar" aria-label="Filter by category">${chips}</div>
+      ${app.editCat ? `<div class="chips bleed" role="toolbar" aria-label="Filter by category">${chips}</div>` : ""}
       ${app.editCat ? `<p class="hint ed-note">The order you set here is also the order in your lists and in the document.</p>` : ""}
     </div>
 
@@ -9585,6 +9605,12 @@ const HELP = [
       "Not signed in: <b>Export</b> your lists to a file, <b>Import</b> them back."], [["settings", "Open Settings"]]]]],
 ];
 const helpAll = () => HELP.flatMap(([, rows]) => rows);
+/* every row of How it works one height, across its four groups: the tallest one's (found by tools/layout_check.js, 17.12) */
+function helpEven() {
+  if (typeof document === "undefined" || !document.querySelectorAll) return; const rows = [...document.querySelectorAll(".help-page .tool-row")]; if (!rows.length) return;
+  rows.forEach(r => r.style.minHeight = ""); const h = Math.max(...rows.map(r => r.getBoundingClientRect().height)); rows.forEach(r => r.style.minHeight = Math.ceil(h) + "px");
+}
+if (typeof addEventListener === "function") addEventListener("resize", () => { if (app.view === "help") helpEven(); });
 function viewHelp() {
   const row = ([id, icon, t, sub]) => `<button class="tool-row" type="button" data-act="help-sheet" data-id="${id}">${tile(icon, "hs-i")}<span class="tl-t"><b>${t}</b><span>${sub}</span></span>${CHEV_R}</button>`;
   const ios = iosBrowser() ? `<button class="tool-row" type="button" data-act="ios-help">${tile("phone", "hs-i")}<span class="tl-t"><b>On your iPhone</b><span>Put it on your Home Screen</span></span>${CHEV_R}</button>` : "";
