@@ -3289,10 +3289,20 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 /* Add Gear's bar with only its search row (no chips) sits 16 above and 16 below, as the Camera List's tool row */
 .tabpane > .bar.pad:has(> .search-row:last-child) { padding-bottom: 15px; }   /* + its own 1px: 16 to the first category, measured */
 #listSecs .sec-body > .custom-add { margin: 0; }
-/* the "Add to …" row sits exactly in the middle: 16px from what is above it (the last line, or "Nothing here yet") and 16px from the line below (measured) */
+/* the "Add to …" row is the list's last row: right under the last line (or "Nothing here yet"), down to the section's line (Ofir 18.12) */
 #listSecs .sec-body { row-gap: 0; }
-#listSecs .sec-body > .lines + .custom-add, #listSecs .sec-body > .section-empty + .custom-add { margin-top: 16px; }
-#listSecs .sec-body > .section-empty { margin-block: 0; padding-bottom: 0; }
+/* the "Add to …" row as the list's last row (Ofir 18.12: less height): a dashed line above it, on the section's own fill, no frames;
+   tap it and type in place; "+ Add" shows only once there is text, in the same 44px, so nothing moves */
+#listSecs .sec-body > .custom-add { margin-top: 0; flex-wrap: nowrap; gap: 0; align-items: center; border-top: 1px dashed var(--line); }
+#listSecs .section:not(.closed) { padding-bottom: 0; }
+#listSecs .custom-add input { flex: 1 1 auto; height: 44px; box-sizing: border-box; border: 0; border-radius: 0; background: none; padding: 0 8px 0 var(--add-indent, 34px); font-weight: 500; }
+#listSecs .custom-add input::placeholder { color: var(--accent); opacity: 1; }
+#listSecs .custom-add input:focus { outline: none; }
+#listSecs .custom-add input:focus::placeholder { opacity: .45; }
+#listSecs .custom-add:focus-within { box-shadow: inset 0 -2px 0 var(--accent); }
+#listSecs .custom-add button { flex: none; height: 44px; box-sizing: border-box; border: 0; padding: 0 16px; }
+#listSecs .custom-add:has(input:placeholder-shown) button { display: none; }
+#listSecs .sec-body > .section-empty { margin-block: 0; padding: 6px 0 12px 22px; }   /* 12 under the head (with its 6px gap), 12 to the dashed line; in line with "+ Add to" */
 /* found by tools/layout_check.js (17.12): rows of one list share one height; tile and toolbar letters fit their buttons at any text size */
 .tools-list, .help-rows { grid-auto-rows: 1fr; }
 .hs-btn { container-type: inline-size; }
