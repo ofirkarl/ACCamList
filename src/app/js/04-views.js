@@ -87,10 +87,11 @@ const WELCOME_STEPS = [["camera", "Pick the rental house", "Utopia, Fitussi or D
    ready (filled into its place, so it never interrupts typing); signed in, it says with which account */
 function wlAuthHtml() {
   const a = window.AC_AUTH, u = a && a.user ? a.user() : null; if (!a) return "";
-  if (u) return `<p class="hint wl-who">Signed in with Google${u.name ? ` as <b dir="auto">${esc(u.name)}</b>` : ""}. Your lists are kept in your account.</p>`;
+  if (u) return `<p class="hint wl-who">Signed in${u.name || u.email ? ` as <b dir="auto">${esc(u.name || u.email)}</b>` : ""}. Your lists are kept in your account.</p>`;
   return `<div class="wl-or" aria-hidden="true"><span>or</span></div>
-      <button class="btn wl-in" type="button" data-act="acct-in">Continue with Google</button>
-      <span class="hint wl-why">Keeps your lists in your Google account: safe, and on every phone you sign in on. Already have lists there? They come right back.</span>`;
+      <button class="btn wl-in" type="button" data-act="acct-google">Continue with Google</button>
+      <button class="btn wl-in" type="button" data-act="acct-in" data-mail="1">Continue with email</button>
+      <span class="hint wl-why">Keeps your lists in your account: safe, and on every phone you sign in on. Already have lists there? They come right back.</span>`;
 }
 /* the move to its own address: on the old one (github.io), someone not signed in sees a card that asks to sign in with Google,
    since lists kept without an account can't follow to the new address. Its × hides it until the app is opened again. */
@@ -100,12 +101,12 @@ const moveDue = (host = (typeof location !== "undefined" ? location.hostname : "
    that offers to keep them in the account (closed for good with its ×) */
 function homeAuthHtml(empty) {
   const a = window.AC_AUTH, u = a && a.user ? a.user() : null; if (!a || u) return "";
-  if (empty) return `<div class="wl-or" aria-hidden="true"><span>or</span></div><button class="btn wl-in" type="button" data-act="acct-in">Continue with Google</button>
-      <span class="hint wl-why">Already have lists in your Google account? They come right back. New here? Your lists will be kept safe, on every phone.</span>`;
+  if (empty) return `<div class="wl-or" aria-hidden="true"><span>or</span></div><button class="btn wl-in" type="button" data-act="acct-google">Continue with Google</button><button class="btn wl-in" type="button" data-act="acct-in" data-mail="1">Continue with email</button>
+      <span class="hint wl-why">Already have lists in your account? They come right back. New here? Your lists will be kept safe, on every phone.</span>`;
   if (moveDue()) return moveCard.off ? "" : `<div class="home-auth move"><div><b>AC CamList is moving</b><span>Soon at ${NEW_HOST}. Sign in with Google to take your lists with you. Without it, they stay here.</span></div>
     <button class="btn primary sm" type="button" data-act="acct-in">Sign in</button><button class="iconbtn" type="button" data-act="move-off" aria-label="Later">×</button></div>`;
   if (app.settings.signInHint === "off") return "";
-  return `<div class="home-auth"><div><b>Keep your lists safe</b><span>Sign in with Google: your lists are kept in your account, on every phone.</span></div>
+  return `<div class="home-auth"><div><b>Keep your lists safe</b><span>Sign in: your lists are kept in your account, on every phone.</span></div>
     <button class="btn primary sm" type="button" data-act="acct-in">Sign in</button><button class="iconbtn" type="button" data-act="home-auth-off" aria-label="Not now">×</button></div>`;
 }
 function wlAuthFill() {
@@ -256,13 +257,60 @@ function startDuplicate(id) {
   app.sel = null; app.dupFrom = m.id; app.formFor = null; app.view = "form"; render(); window.scrollTo(0, 0);
   document.getElementById("f-name")?.select();
 }
+/* signing in (Ofir, 18.12): Google, or an email and a password, for an account without Google. One sheet for both:
+   Sign in to an account that exists, Create account for a new one, and a reset mail for a forgotten password */
+function authSheetHtml(google = true, say = "") {
+  return `<div class="sheet auth-sheet"><h3 class="plain">Sign in</h3>
+    <p class="hint">Your lists are kept in your account, on every phone you sign in on.</p>
+    ${google ? `<button class="btn wl-in" type="button" data-act="acct-google">Continue with Google</button>
+    <div class="wl-or" aria-hidden="true"><span>or</span></div>` : ""}
+    <form id="authForm" class="auth-form" novalidate>
+      <div class="field"><label for="au-mail">Email</label><input id="au-mail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" dir="ltr"></div>
+      <div class="field"><label for="au-pw">Password</label><input id="au-pw" name="pw" type="password" autocomplete="current-password" minlength="6" maxlength="100" dir="ltr"></div>
+      <p class="hint auth-say" id="authSay" aria-live="polite">${esc(say || "At least 6 characters.")}</p>
+      <div class="auth-go"><button class="btn" type="submit" name="go" value="up">Create account</button><button class="btn primary" type="submit" name="go" value="in">Sign in</button></div>
+      <button class="btn ghost sm auth-forgot" type="button" data-act="acct-forgot">Forgot password?</button>
+    </form></div>`;
+}
+function authSheet(google = true) { showModal(authSheetHtml(google)); const m = document.getElementById("au-mail"); if (m && !matchMedia("(pointer: coarse)").matches) m.focus(); }
+function authSayIt(t, bad) { const el = document.getElementById("authSay"); if (el) { el.textContent = t; el.classList.toggle("bad", !!bad); } }
+/* what went wrong, in words: Firebase's codes */
+function authErr(e) {
+  const c = (e && e.code) || "";
+  if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return "Wrong email or password.";
+  if (/email-already-in-use|credential-already-in-use/.test(c)) return "This email already has an account. Tap Sign in.";
+  if (/weak-password/.test(c)) return "The password needs at least 6 characters.";
+  if (/invalid-email|missing-email/.test(c)) return "That email doesn't look right.";
+  if (/too-many-requests/.test(c)) return "Too many tries. Wait a few minutes, or reset the password.";
+  if (/network/.test(c)) return "No internet connection. Try again when you're online.";
+  if (/operation-not-allowed/.test(c)) return "Sign-in with a password isn't turned on yet.";
+  return "Sign-in didn't go through. Try again.";
+}
+async function authEmail(f, how) {
+  const a = window.AC_AUTH; if (!a || !a.emailIn) return;
+  const email = f.elements.email.value.trim(), pw = f.elements.pw.value;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { authSayIt("That email doesn't look right.", true); f.elements.email.focus(); return; }
+  if (pw.length < 6) { authSayIt("The password needs at least 6 characters.", true); f.elements.pw.focus(); return; }
+  for (const b of f.querySelectorAll("button")) b.disabled = true;
+  authSayIt(how === "up" ? "Creating your account…" : "Signing in…");
+  try { await (how === "up" ? a.emailUp(email, pw) : a.emailIn(email, pw)); }
+  catch (e) { console.warn(e); authSayIt(authErr(e), true); for (const b of f.querySelectorAll("button")) b.disabled = false; }
+}
+async function authForgot() {
+  const a = window.AC_AUTH, f = document.getElementById("authForm"); if (!a || !a.reset || !f) return;
+  const email = f.elements.email.value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { authSayIt("Type your email above, then tap Forgot password.", true); f.elements.email.focus(); return; }
+  try { await a.reset(email); authSayIt(`A link to set a new password is on its way to ${email}.`); }
+  catch (e) { authSayIt(authErr(e), true); }
+}
+function authGoogle() { const a = window.AC_AUTH; if (a) a.signIn().catch(err => { console.warn(err); toast("Sign-in didn't go through. Try again."); }); }
 /* the standalone app's account line: who is signed in, or why to sign in (inside Claude there is nothing to show) */
 /* the account, as one button in the corner of Settings: Sign out, or Sign in once signed out */
 function accountHtml() {
   const a = window.AC_AUTH; if (!a) return "";
   const u = a.user();
   return u ? `<button class="btn sm" type="button" data-act="acct-out" title="${esc("Signed in as " + (u.name || u.email || "you"))}">Sign out</button>`
-    : `<button class="btn sm" type="button" data-act="acct-in" title="Sign in with Google to keep your lists on every device">Sign in</button>`;
+    : `<button class="btn sm" type="button" data-act="acct-in" title="Sign in to keep your lists on every device">Sign in</button>`;
 }
 
 const findProd = id => id ? app.productions.find(p => p.id === id) || null : null;

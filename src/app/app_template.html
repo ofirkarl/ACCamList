@@ -2398,6 +2398,16 @@ body { overflow-x: clip; }
 /* the welcome: "or", then Continue with Google */
 #wlAuth { display: grid; gap: 8px; }
 #wlAuth:empty { display: none; }
+.auth-sheet { display: flex; flex-direction: column; gap: 12px; }
+.auth-sheet h3, .auth-sheet > p { margin: 0; }
+.auth-form { display: flex; flex-direction: column; gap: 10px; }
+.auth-form .field { margin: 0; }
+.auth-say { margin: 0; min-height: 2.8em; }
+.auth-say.bad { color: var(--danger, #c0392b); }
+.auth-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.auth-go .btn { min-height: 48px; justify-content: center; text-align: center; }
+.auth-forgot { align-self: center; min-height: 44px; }
+.wl-in + .wl-in { margin-top: 8px; }
 .wl-or { display: flex; align-items: center; gap: 10px; margin-top: 4px; color: var(--muted); font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: .08em; }
 .wl-or::before, .wl-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .wl-in { min-height: 50px; font-size: var(--fs-xl); font-weight: 600; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--line)); color: var(--accent); }

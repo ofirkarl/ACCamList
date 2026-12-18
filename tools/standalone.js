@@ -64,6 +64,19 @@
           }
           location.reload();
         },
+        // email and password (Ofir, 18.12): an account without Google. A guest who makes one keeps everything (the same account,
+        // linked); a guest who signs in to one brings this phone's lists into it, and that account's own name and settings win
+        emailUp: async function (email, pw) {
+          var u = auth.currentUser, cred = AU.EmailAuthProvider.credential(email, pw);
+          if (u && u.isAnonymous) await AU.linkWithCredential(u, cred); else await AU.createUserWithEmailAndPassword(auth, email, pw);
+          location.reload();
+        },
+        emailIn: async function (email, pw) {
+          var u = auth.currentUser;
+          if (u && u.isAnonymous) await adopt(AU.EmailAuthProvider.credential(email, pw)); else await AU.signInWithEmailAndPassword(auth, email, pw);
+          location.reload();
+        },
+        reset: function (email) { return AU.sendPasswordResetEmail(auth, email); },
         signOut: async function () {
           await AU.signOut(auth);
           try { ['accam-productions-v1', 'accam-settings-v1'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}

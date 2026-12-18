@@ -59,7 +59,9 @@ document.addEventListener("click", e => {
     case "home": closePreview(); closeModal(); app.view = "home"; app.pid = null; app.editing = null; app.dupFrom = null; app.lq = ""; app.fq = ""; render(); window.scrollTo(0, 0); break;
     case "settings": if (app.view === "settings") { histPop(); break; } /* a second tap closes it: back to where you were */ closePreview(); closeModal(); app.setFrom = null; app.view = "settings"; app.adminSay = ""; render(); window.scrollTo(0, 0); adminCheck(false); break;
     case "theme": cycleTheme(); break;
-    case "acct-in": if (window.AC_AUTH) window.AC_AUTH.signIn().catch(err => { console.warn(err); toast("Sign-in didn't go through. Try again."); }); break;
+    case "acct-in": if (window.AC_AUTH) { if (window.AC_AUTH.emailIn) authSheet(!b.dataset.mail); else authGoogle(); } break;
+    case "acct-google": authGoogle(); break;
+    case "acct-forgot": authForgot(); break;
     case "acct-out": if (!window.AC_AUTH) break;
       // signing out clears this phone's copy: not while a change is still on its way to the account
       if (dirty.size || timers.size) { for (const x of [...timers.keys()]) { clearTimeout(timers.get(x)); flush(x); } toast("Some changes haven't reached your account yet. Connect to the internet, then sign out again."); break; }
@@ -921,6 +923,7 @@ document.addEventListener("submit", e => {
     if (c && n) { c.id = ""; c.name = n; c.rec = {}; camSave(p); }
     closeModal(); rerenderKeepScroll(); return;
   }
+  if (f.id === "authForm") { authEmail(f, e.submitter && e.submitter.value === "up" ? "up" : "in"); return; }
   if (f.id === "welcomeForm") {
     const nm = f.elements.name.value.trim().slice(0, 80);
     app.settings.me = { ...(app.settings.me || {}), name: nm }; app.settings.welcomed = true; touchSettings();
