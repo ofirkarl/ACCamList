@@ -3243,21 +3243,23 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lf-sec h3 b { font-family: var(--font-mono); color: var(--accent); font-weight: 600; }
 .lf-scale { position: relative; margin: 2px -16px 0; }
 .lf-scale::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 4px; height: 1px; background: var(--line); }
-.lf-mtrack { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; margin: 0 16px; padding: 6px 0 4px; cursor: grab; touch-action: pan-x;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+.lf-mtrack { position: relative; display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; margin: 0 16px; padding: 6px 0 4px; cursor: grab; touch-action: pan-x;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
 .lf-mtrack::-webkit-scrollbar { display: none; }
-.lf-mtrack .pad { flex: none; width: calc(50% - max(32px, var(--fs-base) * 2.1)); }
-.lf-mk { flex: none; width: max(64px, var(--fs-base) * 4.2); height: 84px; scroll-snap-align: center; position: relative; border: 0; background: none; padding: 0; cursor: pointer; color: var(--fg); }
+.lf-mtrack .pad { flex: none; width: 0; }
+.lf-mtrack .pad:last-child { width: calc(100% - max(64px, var(--fs-base) * 4.2)); }   /* so the last mark can come to the left too */
+.lf-mk { flex: none; width: max(64px, var(--fs-base) * 4.2); height: 84px; scroll-snap-align: start; position: relative; border: 0; background: none; padding: 0; cursor: pointer; color: var(--fg); }
 .lf-mk span { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-family: var(--font-mono); font-size: var(--fs-base); transform-origin: 50% 100%; will-change: transform; white-space: nowrap; }
 .lf-mk.c span { color: var(--accent); font-weight: 700; }
 .lf-mk.lens span { text-decoration: underline dashed var(--comp) 2px; text-underline-offset: 5px; }
 .lf-mk em { position: absolute; left: 0; right: 0; top: 48px; text-align: center; font-size: var(--fs-sm); font-style: normal; font-weight: 600; color: var(--lf-ci); }
 .lf-mk i { position: absolute; left: 50%; bottom: 2px; width: 1px; height: 9px; background: var(--line); transform-origin: 50% 100%; }
-.lf-midx { position: absolute; left: 50%; bottom: 4px; width: 3px; height: 20px; margin-left: -1.5px; background: var(--comp); border-radius: 1px; pointer-events: none; z-index: 1; }
-.lf-words { display: flex; flex-wrap: wrap; gap: 0 4px; padding: 2px 0; }
-.lf-w { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; border: 0; background: none; font: inherit; font-size: var(--fs-lg); color: var(--fg); cursor: pointer; white-space: nowrap;
+.lf-midx { position: absolute; left: calc(16px + max(64px, var(--fs-base) * 4.2) / 2); bottom: 4px; width: 3px; height: 20px; margin-left: -1.5px; background: var(--comp); border-radius: 1px; pointer-events: none; z-index: 1; }
+.lf-words { display: grid; grid-template-columns: 1fr; padding: 2px 0; }   /* one option a row, a thin line between (Ofir 18.12) */
+.lf-w { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 4px; min-width: 0; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent); background: none; font: inherit; font-size: var(--fs-lg); line-height: 1.2; text-align: start; color: var(--fg); cursor: pointer; white-space: normal;
   text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 6px; text-decoration-thickness: 2px; }
-.lf-w small { display: inline-grid; place-items: center; min-width: 26px; height: 20px; padding: 0 4px; border-radius: 3px; background: color-mix(in srgb, var(--comp) 16%, var(--surface)); font-size: var(--fs-sm); font-weight: 600; color: var(--lf-ci); }
+.lf-w:last-child { border-bottom: 0; }
+.lf-w small { flex: none; display: inline-grid; place-items: center; min-width: 26px; height: 20px; padding: 0 4px; border-radius: 3px; background: color-mix(in srgb, var(--comp) 16%, var(--surface)); font-size: var(--fs-sm); font-weight: 600; color: var(--lf-ci); }
 .lf-w[aria-pressed="true"] { color: var(--accent); font-weight: 600; text-decoration-color: var(--comp); }
 .lf-w[aria-pressed="true"] small { background: var(--accent); color: var(--accent-fg); }
 .lf-w.lens { color: var(--accent); text-decoration: underline dashed var(--comp) 2px; }

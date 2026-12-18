@@ -20,6 +20,7 @@ const SCREENS = {
   camlist: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
   camshut: `app.pid = P.id; app.view = "production"; app.tab = "list"; allSections(P).forEach(s => app.open.add("secx/" + s.id)); render();`,
   lensfind: `app.lensFrom = null; app.view = "lensfind"; render();`,
+  lfdrop: `app.lensFrom = { browse: true, houseId: "different" }; lf.cur = 85; app.view = "lensfind"; render(); lfOpen();`,
   lenslist: `app.pid = P.id; app.lensFrom = P; app.view = "lensfind"; render();`,
   notes: `app.view = "notes"; render();`,
   settings: `app.view = "settings"; render();`,
@@ -44,7 +45,7 @@ const BETWEEN = [
 // things of one role that share one height: [screen, selector]
 const SAME = [
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
-  ["lensfind", ".lf-tabs button"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"],
+  ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"],
 ];
 const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement); let s = ':root{'; for (const n of ['2xs','xs','sm','md','base','lg','xl','2xl','3xl','4xl','5xl','6xl','display']) s += '--fs-' + n + ':' + (parseFloat(cs.getPropertyValue('--fs-' + n)) * ${k}).toFixed(1) + 'px;'; const st = document.createElement('style'); st.textContent = s + '}'; document.head.appendChild(st); })()`;
 (async () => {
@@ -65,7 +66,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       const out = [], vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
       if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`page scrolls sideways (${document.documentElement.scrollWidth}px)`);
       // text inside its own box
-      const holders = document.querySelectorAll("#view button, #view a.btn, #view .chip, #view .tok, #view [role=tab], #view .house-opt, #view .lf-row, #view .nsel-btn, #view label.f-field");
+      const holders = document.querySelectorAll("#view button, #view a.btn, #view .chip, #view .tok, #view [role=tab], #view .house-opt, #view .lf-row, #view .nsel-btn, #view label.f-field, #lfDrop .lf-w");
       let n = 0;
       for (const h of holders) { if (!vis(h) || n > 400 || h.matches(IGNORE)) continue; n++;
         const hb = h.getBoundingClientRect(), cs = getComputedStyle(h), L = hb.left + parseFloat(cs.borderLeftWidth), R = hb.right - parseFloat(cs.borderRightWidth);
@@ -81,6 +82,11 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       for (const [scr, up, sel, dn] of BETWEEN) { if (scr !== name) continue; const [u, m, d] = [up, sel, dn].map(q => document.querySelector(q));
         if (!u || !m || !d) { out.push(`between: nothing found for ${sel}`); continue; } const t = m.getBoundingClientRect().top - u.getBoundingClientRect().bottom, b2 = d.getBoundingClientRect().top - m.getBoundingClientRect().bottom;
         if (Math.abs(t - b2) > 1) out.push(`not in the middle: ${sel} has ${t.toFixed(1)}px above and ${b2.toFixed(1)}px below`); }
+      // the filter's scales read from the left (Ofir 18.12): the first mark starts under the section's title, the reading mark on its middle
+      if (name === "lfdrop") document.querySelectorAll("#lfDrop .lf-scale").forEach(sc => { const tr = sc.querySelector(".lf-mtrack"), m0 = tr.querySelector(".lf-mk"), ix = sc.querySelector(".lf-midx").getBoundingClientRect(), h3 = sc.parentElement.querySelector("h3").getBoundingClientRect();
+        tr.scrollLeft = 0; const a = m0.getBoundingClientRect(), mid = (ix.left + ix.right) / 2;
+        if (Math.abs(a.left - h3.left) > 1) out.push(`scale not at the left: ${sc.dataset.k} starts ${(a.left - h3.left).toFixed(1)}px off the title`);
+        if (Math.abs(mid - (a.left + a.right) / 2) > 1) out.push(`reading mark off its mark: ${sc.dataset.k} ${(mid - (a.left + a.right) / 2).toFixed(1)}px`); });
       // one height
       for (const [scr, sel] of SAME) { if (scr !== name) continue; const hs = [...document.querySelectorAll(sel)].filter(vis).map(e => Math.round(e.getBoundingClientRect().height));
         if (hs.length > 1 && Math.max(...hs) - Math.min(...hs) > 1) out.push(`not one height: ${sel} ${[...new Set(hs)].join("/")}px`); }

@@ -8,9 +8,9 @@
    the tabs, the ruler and Filter stay pinned at the top together while the list scrolls under them. */
 const LF_MARKS0 = [4, 6, 8, 10, 12, 14, 16, 18, 21, 24, 25, 28, 32, 35, 40, 50, 65, 75, 85, 100, 135, 150, 200, 300, 600];
 const LF_STOPS = [1.3, 1.5, 1.8, 2, 2.8, 4];
-const LF_COVS = [["", "Any"], ["S16", "S16"], ["S35", "S35"], ["FF", "FF"], ["LF", "LF"]];
+const LF_COVS = [["", "Any"], ["LF", "LF"], ["FF", "FF"], ["S35", "S35"], ["S16", "S16"]];   // the largest sensor first (Ofir 18.12)
 const LF_CFS = [6, 9, 12, 18, 24, 36, 60];
-const LF_KINDS = [["sph", "Spherical"], ["sph-prime", "Spherical primes"], ["sph-zoom", "Spherical zooms"], ["ana", "Anamorphic"], ["ana-prime", "Anamorphic primes"], ["ana-zoom", "Anamorphic zooms"], ["probe", "Probe"], ["macro", "Macro"], ["tilt", "Tilt & shift"], ["fisheye", "Fisheye"]];
+const LF_KINDS = [["sph", "All spherical"], ["sph-prime", "Spherical primes"], ["sph-zoom", "Spherical zooms"], ["ana", "All anamorphic"], ["ana-prime", "Anamorphic primes"], ["ana-zoom", "Anamorphic zooms"], ["probe", "Probe"], ["macro", "Macro"], ["tilt", "Tilt & shift"], ["fisheye", "Fisheye"]];
 const lf = { cur: null, drive: null, pv: null, tR: 0, tL: 0 };
 const lfK = sp => sp.zoom ? sp.zoom[0] : sp.zooms ? sp.zooms[0][0] : sp.focals && sp.focals[0];
 function lfLenses(h) { return houseLenses(h).map(([id, e, sp]) => ({ id, e, sp, k: lfK(sp) })).filter(x => x.k > 0).sort((a, b) => a.k - b.k || (a.e.it.name > b.e.it.name ? 1 : a.e.it.name < b.e.it.name ? -1 : 0)); }
@@ -150,10 +150,12 @@ function lfRefresh() {
   d.querySelectorAll(".lf-w").forEach(w => { w.setAttribute("aria-pressed", String(finList(s[w.dataset.k]).includes(w.dataset.val))); w.classList.toggle("lens", lensOn(w.dataset.k, w.dataset.val)); });
   const go = d.querySelector("#lfGo"); if (go) go.innerHTML = `Show <b class="num">${lf.shown}</b> lens${lf.shown === 1 ? "" : "es"}`;
 }
+/* the scales read from the left (Ofir 18.12): the reading mark sits on the first mark, under the section's title; a mark is chosen by sliding it there */
+const lfAt = m => m.offsetLeft;   // the track is the marks' offsetParent, its first pad is empty
 function lfCenter(tr, v, smooth) { const m = [...tr.querySelectorAll(".lf-mk")].find(x => x.dataset.val === v); if (!m) return; tr._sync = true; tr._val = v;
-  tr.scrollTo({ left: m.offsetLeft + m.offsetWidth / 2 - tr.clientWidth / 2, behavior: smooth ? "smooth" : "auto" }); clearTimeout(tr._st); tr._st = setTimeout(() => { tr._sync = false; }, smooth ? 450 : 60); lfScaleLens(tr); }
-function lfScaleLens(tr) { const mid = tr.scrollLeft + tr.clientWidth / 2; let best = null, bd = 1e9;
-  tr.querySelectorAll(".lf-mk").forEach(m => { const dd = Math.abs(m.offsetLeft + m.offsetWidth / 2 - mid), k = Math.max(0, 1 - dd / 80), e = k * k * (3 - 2 * k), sp = m.firstElementChild;
+  tr.scrollTo({ left: lfAt(m), behavior: smooth ? "smooth" : "auto" }); clearTimeout(tr._st); tr._st = setTimeout(() => { tr._sync = false; }, smooth ? 450 : 60); lfScaleLens(tr); }
+function lfScaleLens(tr) { const at = tr.scrollLeft; let best = null, bd = 1e9;
+  tr.querySelectorAll(".lf-mk").forEach(m => { const dd = Math.abs(lfAt(m) - at), k = Math.max(0, 1 - dd / 80), e = k * k * (3 - 2 * k), sp = m.firstElementChild;
     sp.style.transform = `scale(${(1 + 0.6 * e).toFixed(3)})`; sp.style.opacity = (0.45 + 0.55 * e).toFixed(2); m.classList.toggle("c", e > 0.85);
     m.lastElementChild.style.transform = `scaleY(${(1 + 1.1 * e).toFixed(2)})`; if (dd < bd) { bd = dd; best = m; } });
   return best; }
@@ -164,11 +166,11 @@ function lfWireScale(tr, k) {
     if (m !== last) { if (last && !tr._sync) buzz("tick"); last = m; }
     clearTimeout(st); st = setTimeout(() => { if (tr._sync) return; tr._drag = false; const v = m.dataset.val; if (v !== lfCur(fin(), k)) { tr._val = v; lf.pv = null; lfSet(k, v); lfPaint(); lfRefocus(); } }, 150); }); }, { passive: true });
   tr.addEventListener("touchstart", () => { tr._drag = true; tr._sync = false; }, { passive: true });
-  tr.addEventListener("click", e => { const m = e.target.closest(".lf-mk"); if (m) { tr._sync = false; tr.scrollTo({ left: m.offsetLeft + m.offsetWidth / 2 - tr.clientWidth / 2, behavior: "smooth" }); } });
+  tr.addEventListener("click", e => { const m = e.target.closest(".lf-mk"); if (m) { tr._sync = false; tr.scrollTo({ left: lfAt(m), behavior: "smooth" }); } });
   let x0 = null, s0 = 0;
   tr.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; tr._drag = true; tr._sync = false; x0 = e.clientX; s0 = tr.scrollLeft; tr.style.scrollSnapType = "none"; tr.setPointerCapture(e.pointerId); });
   tr.addEventListener("pointermove", e => { if (x0 != null) tr.scrollLeft = s0 - (e.clientX - x0); });
-  const up = () => { if (x0 == null) return; x0 = null; tr.style.scrollSnapType = ""; const m = lfScaleLens(tr); if (m) tr.scrollTo({ left: m.offsetLeft + m.offsetWidth / 2 - tr.clientWidth / 2, behavior: "smooth" }); };
+  const up = () => { if (x0 == null) return; x0 = null; tr.style.scrollSnapType = ""; const m = lfScaleLens(tr); if (m) tr.scrollTo({ left: lfAt(m), behavior: "smooth" }); };
   tr.addEventListener("pointerup", up); tr.addEventListener("pointercancel", up);
 }
 /* after a filter changes, the list goes back to the focal length on the ruler */
