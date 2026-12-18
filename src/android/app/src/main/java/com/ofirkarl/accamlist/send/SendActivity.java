@@ -4,10 +4,10 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Parcelable;
 import android.util.Base64;
 import android.widget.Toast;
 import java.io.File;
@@ -51,27 +51,22 @@ public class SendActivity extends Activity {
                     try { startActivity(send); finish(); return; } catch (ActivityNotFoundException e) { send.setPackage(null); }
                 }
             } else if ("mail".equals(app)) {
-                // mail apps only: the apps that open mailto:, each offered the file itself. (A selector on the share menu
-                // showed "No apps can perform this action" on Samsung, Ofir 18.12.) One mail app opens straight; none: the full menu
-                List<Intent> mail = new ArrayList<>();
-                List<String> seen = new ArrayList<>();
-                for (ResolveInfo r : getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")), 0)) {
+                // straight into the mail app, no menu (Ofir 18.12): the default one (picked with "Always" for mail links);
+                // with no default, Gmail, then Outlook, then the first mail app found. None: the full share menu
+                Intent mailto = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"));
+                List<String> mail = new ArrayList<>();
+                for (ResolveInfo r : getPackageManager().queryIntentActivities(mailto, 0)) {
                     String pkg = r.activityInfo.packageName;
-                    if (seen.contains(pkg)) continue;
-                    seen.add(pkg);
                     Intent t = new Intent(send).setPackage(pkg);
-                    if (!getPackageManager().queryIntentActivities(t, 0).isEmpty()) mail.add(t);
+                    if (!mail.contains(pkg) && !getPackageManager().queryIntentActivities(t, 0).isEmpty()) mail.add(pkg);
                 }
-                if (mail.size() == 1) {
-                    try { startActivity(mail.get(0)); finish(); return; } catch (ActivityNotFoundException e) { mail.clear(); }
-                }
-                if (mail.size() > 1) {
-                    Intent chooser = Intent.createChooser(mail.remove(0), name);
-                    chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, mail.toArray(new Parcelable[0]));
-                    chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    startActivity(chooser);
-                    finish();
-                    return;
+                ResolveInfo def = getPackageManager().resolveActivity(mailto, PackageManager.MATCH_DEFAULT_ONLY);
+                List<String> order = new ArrayList<>();
+                if (def != null && def.activityInfo != null && mail.contains(def.activityInfo.packageName)) order.add(def.activityInfo.packageName);   // the system's chooser isn't in the list
+                for (String pkg : new String[] { "com.google.android.gm", "com.microsoft.office.outlook" }) if (mail.contains(pkg)) order.add(pkg);
+                order.addAll(mail);
+                for (String pkg : order) {
+                    try { startActivity(new Intent(send).setPackage(pkg)); finish(); return; } catch (ActivityNotFoundException e) { /* the next one */ }
                 }
             }
             Intent chooser = Intent.createChooser(send, name);
