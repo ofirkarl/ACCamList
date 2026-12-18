@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-9f001c3bb1.js"></script>
 <script>
-window.AC_BUILD = "202612181752";
+window.AC_BUILD = "202612182025";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -3892,6 +3892,10 @@ let SHARED = (() => { try { return JSON.parse(localStorage.getItem(LS_SHARED) ||
 const MERGED = new Map();
 const EDIT_DICTS = ["heads", "subMoves", "subOrder", "groupOrder", "itemOrder", "groups", "brandSplit", "flat", "brandOrder", "hidden", "looseAt"];
 const sameJ = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/* the same data whatever order its keys are in: Firestore gives a map's keys back sorted, so a published layer read back
+   from it lists them in another order than the maker's own edits (Ofir 18.12: 22 "Other changes" with nothing changed) */
+const canonJ = v => Array.isArray(v) ? v.map(canonJ) : v && typeof v === "object" ? Object.keys(v).sort().reduce((o, k) => { if (v[k] !== undefined) o[k] = canonJ(v[k]); return o; }, {}) : v;
+const sameV = (a, b) => JSON.stringify(canonJ(a)) === JSON.stringify(canonJ(b));
 /* the published layer S under the user's U. B is the catalog the user started from (STARTER): what in U is still exactly as it came
    from B the user never touched, so the published value wins there. U's gone{} holds what the user deleted of the published layer */
 function mergeEdits(S, U, B) {
@@ -14874,7 +14878,7 @@ function sharedSave() { try { localStorage.setItem(LS_SHARED, JSON.stringify(SHA
 async function loadShared() {
   const A = typeof window !== "undefined" && window.AC_SHARED; if (!A) return;
   let all; try { all = await A.all(); } catch (e) { return; }
-  if (!all || typeof all !== "object" || sameJ(all, SHARED)) return;
+  if (!all || typeof all !== "object" || sameV(all, SHARED)) return;
   SHARED = all; sharedSave(); applyCatalog();
   if (!typing() && !document.getElementById("modal")) rerenderKeepScroll();
 }
@@ -14891,8 +14895,8 @@ function sharedDiff(hid) {
   const where = id => { const x = ITEM.get(id); return x ? [x.c && x.c.name, x.s && x.s.name].filter(Boolean).join(" › ") : ""; };
   // what changed in one item, in words (Ofir 18.12: "Other changes" alone didn't say what): the fields that differ
   const FL = { name: "name", brand: "maker", sku: "SKU", url: "link", section: "Camera List section", lens: "lens details", g: "folder", c: "place", s: "place" };
-  const what = (x, y) => [...new Set([...new Set([...Object.keys(x), ...Object.keys(y)])].filter(k => k !== "id" && !sameJ(x[k], y[k])).map(k => FL[k] || k))].join(", ");
-  const one = (id, x, y) => { if (sameJ(x, y)) return;
+  const what = (x, y) => [...new Set([...new Set([...Object.keys(x), ...Object.keys(y)])].filter(k => k !== "id" && !sameV(x[k], y[k])).map(k => FL[k] || k))].join(", ");
+  const one = (id, x, y) => { if (sameV(x, y)) return;
     if ((x.name || "") !== (y.name || "")) put("renamed", `${x.name || (BITEM.get(id) || {}).name || id} → ${nm(id, y)}`);
     else if (x.c !== y.c || x.s !== y.s || x.g !== y.g) put("moved", `${nm(id, y)}${where(id) ? ` → ${where(id)}` : ""}`);
     else put("other", `${nm(id, y)}: ${what(x, y)}`); };
@@ -14905,11 +14909,11 @@ function sharedDiff(hid) {
   for (const id of Object.keys(a.hidden || {})) if (!(b.hidden || {})[id]) put("added", nm(id));
   const h = houseById(hid), place = x => { const [c, s, g] = String(x).split("|")[0].split("/"), C = h && (h.categories || []).find(q => q.id === c), S = C && s && C.subcategories.find(q => q.key === c + "/" + s);
     return [C && C.name, S && S.name, g].filter(Boolean).join(" › "); };
-  for (const k of ["subOrder", "groupOrder", "itemOrder", "brandOrder"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) put("order", place(x));
-  if (!sameJ(a.catOrder || [], b.catOrder || [])) put("order", "Categories");
+  for (const k of ["subOrder", "groupOrder", "itemOrder", "brandOrder"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameV((a[k] || {})[x], (b[k] || {})[x])) put("order", place(x));
+  if (!sameV(a.catOrder || [], b.catOrder || [])) put("order", "Categories");
   const KL = { heads: "heading renamed", subMoves: "subcategory moved", groups: "folders made or removed", brandSplit: "split by maker turned on or off", flat: "folders shown or hidden", looseAt: "where loose items sit" };
-  for (const k of Object.keys(KL)) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) put("other", `${place(x) || x}: ${KL[k]}`);
-  for (const k of ["cats", "subs"]) if (!sameJ(a[k] || [], b[k] || [])) put("other", k === "cats" ? "Categories added or removed" : "Subcategories added or removed");
+  for (const k of Object.keys(KL)) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameV((a[k] || {})[x], (b[k] || {})[x])) put("other", `${place(x) || x}: ${KL[k]}`);
+  for (const k of ["cats", "subs"]) if (!sameV(a[k] || [], b[k] || [])) put("other", k === "cats" ? "Categories added or removed" : "Subcategories added or removed");
   n.total = n.renamed + n.moved + n.added + n.removed + n.order + n.other;
   n.list = L;
   return n;
