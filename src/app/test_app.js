@@ -1845,3 +1845,14 @@ ok(/const LF_COVS = \[\["", "Any"\], \["LF", "LF"\], \["FF", "FF"\], \["S35", "S
   "Find a lens, the filter: the scales read from the left, Covers from the largest sensor, the options one a row (All spherical / All anamorphic)");
 ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventListener\("touchend", \(\) => \{ if \(tr\.scrollLeft === tx0\) tr\._drag = false;/.test(builtHtml),
   "Find a lens, the filter: a swipe up or down that starts on a scale scrolls the filter (the scales take sideways and up-down)");
+{ // Publish (Ofir 18.12): "Other changes" says what changed in each item (maker, SKU, section…)
+  const id = [...A.ITEM].filter(([, x]) => x.h.id === "utopia" && !x.it.own)[3][0], nm = A.ITEM.get(id).it.name, keep = JSON.stringify(A.app.settings.catalog.utopia || {});
+  A.catEdits("utopia").items[id] = { ...(A.catEdits("utopia").items[id] || {}), brand: "Test Maker", sku: "T-1" }; A.applyCatalog();
+  const n = A.sharedDiff("utopia");
+  A.app.settings.catalog.utopia = JSON.parse(keep); A.applyCatalog();
+  ok((n.list.other || []).some(x => x === `${nm}: maker, SKU`), "Publish: Other changes says what changed in each item (here: maker, SKU)"); }
+{ const p = A.newProduction({ name: "T", houseId: "different" }); A.app.productions.push(p); A.app.pid = p.id; A.app.lensFrom = p; A.app.view = "lensfind";
+  const v = A.viewLensFind(); A.app.productions.pop(); A.app.view = "home"; A.app.lensFrom = null;
+  const hits = [...v.matchAll(/data-hit="(\d+)">[^]*?<span class="f num">([^<]+)mm/g)];
+  ok(hits.length > 10 && hits.every(([, g, f]) => f.split("–").length === 2 ? +f.split("–")[0] <= +g && +g <= +f.split("–")[1] : +f === +g) && /\.lf-row\.hit::before \{[^}]*background: var\(--comp\)/.test(builtHtml) && /classList\.toggle\("hit", r\.dataset\.hit === hc\)/.test(builtHtml),
+    "Find a lens: a lens exactly at the ruler's focal length gets an orange bar at its edge and its focal length in orange; the rest of the band (near) stays as it is"); }

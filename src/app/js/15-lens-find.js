@@ -28,15 +28,16 @@ function lfPass(s, x) {
 }
 const lfN = s => (numIn(s.t) > 0 ? 1 : 0) + finList(s.kind).length + finList(s.mount).length + finList(s.brand).length + (s.cov ? 1 : 0) + (s.cfOn ? 1 : 0);
 const lfFl = sp => sp.zoom ? `${fmtN(sp.zoom[0])}–${fmtN(sp.zoom[1])}` : sp.zooms ? `${fmtN(sp.zooms[0][0])}–${fmtN(sp.zooms[sp.zooms.length - 1][1])}` : sp.focals.length > 1 ? `${fmtN(sp.focals[0])}–${fmtN(sp.focals[sp.focals.length - 1])}` : fmtN(sp.focals[0]);
-function lfRowHtml(x) {
+function lfRowHtml(x, g) {   // g: the ruler mark of its band; a lens that is exactly that focal length carries it (data-hit)
   const sp = x.sp, it = x.e.it, md = lensMod(it, sp), fd = frontOf(it, sp);
   const meta = [sp.cov, sp.mounts.filter(m => m !== "Other").join("/"), sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "", md && md.one ? "CF " + modText(md) : "", fd && fd.fr && fd.fr.one ? "Ø" + fd.fr.one : ""].filter(Boolean);
-  return `<button type="button" class="lf-row" data-act="lf-lens" data-id="${esc(x.id)}"><span class="l1"><span class="nm" dir="auto">${esc(lensShortName(it, sp))}</span><span class="st num">${esc(sp.label || "–")}</span></span><span class="l2"><span class="f num">${lfFl(sp)}mm</span>${meta.length ? " · " + esc(meta.join(" · ")) : ""}</span></button>`;
+  const hit = g != null && (sp.zoom ? sp.zoom[0] <= g && g <= sp.zoom[1] : sp.focals.includes(g));
+  return `<button type="button" class="lf-row" data-act="lf-lens" data-id="${esc(x.id)}"${hit ? ` data-hit="${g}"` : ""}><span class="l1"><span class="nm" dir="auto">${esc(lensShortName(it, sp))}</span><span class="st num">${esc(sp.label || "–")}</span></span><span class="l2"><span class="f num">${lfFl(sp)}mm</span>${meta.length ? " · " + esc(meta.join(" · ")) : ""}</span></button>`;
 }
 function viewLensFind() {
   const p = cur(), h = houseById(p.houseId), L = lfLenses(h), M = lfMarks(L);
   let rows = "", last = null;
-  for (const x of L) { const g = lfMarkOf(M, x.k); if (g !== last) { rows += `<div class="lf-gh" data-g="${g}"><span><span class="num">${g}</span> mm and up</span><span class="num" data-gn></span></div>`; last = g; } rows += lfRowHtml(x); }
+  for (const x of L) { const g = lfMarkOf(M, x.k); if (g !== last) { rows += `<div class="lf-gh" data-g="${g}"><span><span class="num">${g}</span> mm and up</span><span class="num" data-gn></span></div>`; last = g; } rows += lfRowHtml(x, g); }
   const tabs = app.lensFrom ? `<div class="lf-gap" aria-hidden="true"></div>` : `<div class="lf-tabs" role="group" aria-label="Rental house">${HOUSES.map(x => `<button type="button" data-act="lens-house" data-house="${esc(x.id)}" aria-pressed="${x.id === h.id}">${esc(x.name.split(" ")[0])}</button>`).join("")}</div>`;
   const ruler = `<div class="lf-ruler"><div class="lf-track" id="lfTrack" aria-label="Focal length: slide to run through the lenses"><span class="pad"></span>${M.map(m => `<button type="button" class="lf-tk" data-mm="${m}" aria-label="${m} millimetres"><span>${m}</span><i></i></button>`).join("")}<span class="pad"></span></div><span class="lf-idx" aria-hidden="true"></span></div>`;
   const bar = `<div class="lf-fbar"><span class="lf-cnt num" id="lfCnt"></span><button type="button" class="lf-flt" data-act="lf-filter" aria-expanded="false"><span class="w">Filter</span><span class="n num" id="lfFn"></span>${CHEV}</button></div>`;
@@ -81,8 +82,9 @@ function lfNow() {
 }
 /* the row in the middle of what shows grows a little, like under a magnifier (the words, not the row: nothing reaches the edge) */
 function lfMag() {
-  const top = document.getElementById("lfStick")?.getBoundingClientRect().bottom || 0, mid = (top + window.innerHeight) / 2;
-  document.querySelectorAll("#fRes .lf-row").forEach(r => { if (r.hidden) return; const b = r.getBoundingClientRect(), ps = r._p || (r._p = [r.querySelector(".nm"), r.querySelector(".l2"), r.querySelector(".st")]);
+  const top = document.getElementById("lfStick")?.getBoundingClientRect().bottom || 0, mid = (top + window.innerHeight) / 2, hc = String(lf.cur);
+  document.querySelectorAll("#fRes .lf-row").forEach(r => { r.classList.toggle("hit", r.dataset.hit === hc);   // exactly the ruler's focal length (Ofir 18.12)
+    if (r.hidden) return; const b = r.getBoundingClientRect(), ps = r._p || (r._p = [r.querySelector(".nm"), r.querySelector(".l2"), r.querySelector(".st")]);
     if (b.bottom < top - 60 || b.top > window.innerHeight + 60) { if (r._z) { ps.forEach(q => q.style.transform = ""); r.style.boxShadow = ""; r._z = 0; } return; }
     const k = Math.max(0, 1 - Math.abs(b.top + b.height / 2 - mid) / 120), e = k * k * (3 - 2 * k), z = e > 0.01 ? `scale(${(1 + 0.07 * e).toFixed(3)})` : "";
     ps.forEach(q => q.style.transform = z); r.style.boxShadow = e > 0.05 ? `inset 0 0 0 999px color-mix(in srgb, var(--accent) ${(4 * e).toFixed(1)}%, transparent)` : ""; r._z = e; });

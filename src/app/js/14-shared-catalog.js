@@ -18,20 +18,26 @@ function sharedDiff(hid) {
   const put = (k, t) => { n[k]++; if (t) (L[k] = L[k] || []).push(t); };
   const nm = (id, ...ds) => { for (const d of ds) if (d && d.name) return d.name; const x = ITEM.get(id) || {}; return (x.it && x.it.name) || (BITEM.get(id) || {}).name || id; };
   const where = id => { const x = ITEM.get(id); return x ? [x.c && x.c.name, x.s && x.s.name].filter(Boolean).join(" › ") : ""; };
-  const ai = a.items || {}, bi = b.items || {};
-  for (const id of new Set([...Object.keys(ai), ...Object.keys(bi)])) { const x = ai[id] || {}, y = bi[id] || {}; if (sameJ(x, y)) continue;
-    if (x.name !== y.name) put("renamed", `${x.name || (BITEM.get(id) || {}).name || id} → ${nm(id, y)}`);
+  // what changed in one item, in words (Ofir 18.12: "Other changes" alone didn't say what): the fields that differ
+  const FL = { name: "name", brand: "maker", sku: "SKU", url: "link", section: "Camera List section", lens: "lens details", g: "folder", c: "place", s: "place" };
+  const what = (x, y) => [...new Set([...new Set([...Object.keys(x), ...Object.keys(y)])].filter(k => k !== "id" && !sameJ(x[k], y[k])).map(k => FL[k] || k))].join(", ");
+  const one = (id, x, y) => { if (sameJ(x, y)) return;
+    if ((x.name || "") !== (y.name || "")) put("renamed", `${x.name || (BITEM.get(id) || {}).name || id} → ${nm(id, y)}`);
     else if (x.c !== y.c || x.s !== y.s || x.g !== y.g) put("moved", `${nm(id, y)}${where(id) ? ` → ${where(id)}` : ""}`);
-    else put("other", nm(id, y)); }
+    else put("other", `${nm(id, y)}: ${what(x, y)}`); };
+  const ai = a.items || {}, bi = b.items || {};
+  for (const id of new Set([...Object.keys(ai), ...Object.keys(bi)])) one(id, ai[id] || {}, bi[id] || {});
   const an = new Map((a.newItems || []).map(d => [d.id, d])), bn = new Map((b.newItems || []).map(d => [d.id, d]));
-  for (const [id, d] of bn) if (!an.has(id)) put("added", nm(id, d)); else if (!sameJ(an.get(id), d)) put("other", nm(id, d));
+  for (const [id, d] of bn) if (!an.has(id)) put("added", nm(id, d)); else one(id, an.get(id), d);   // an item of his own: renamed, moved or changed, like any other
   for (const [id, d] of an) if (!bn.has(id)) put("removed", nm(id, d));
   for (const id of Object.keys(b.hidden || {})) if (!(a.hidden || {})[id]) put("removed", nm(id));
   for (const id of Object.keys(a.hidden || {})) if (!(b.hidden || {})[id]) put("added", nm(id));
-  const h = houseById(hid), cat = x => { const c = h && (h.categories || []).find(c => c.id === x || c.subcategories.some(s => s.key === x)); return c ? c.name : ""; };
-  for (const k of ["subOrder", "groupOrder", "itemOrder", "brandOrder"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) put("order", cat(String(x).split("|")[0]) || "");
+  const h = houseById(hid), place = x => { const [c, s, g] = String(x).split("|")[0].split("/"), C = h && (h.categories || []).find(q => q.id === c), S = C && s && C.subcategories.find(q => q.key === c + "/" + s);
+    return [C && C.name, S && S.name, g].filter(Boolean).join(" › "); };
+  for (const k of ["subOrder", "groupOrder", "itemOrder", "brandOrder"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) put("order", place(x));
   if (!sameJ(a.catOrder || [], b.catOrder || [])) put("order", "Categories");
-  for (const k of ["heads", "subMoves", "groups", "brandSplit", "flat", "looseAt"]) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) put("other", cat(String(x).split("|")[0]) || "");
+  const KL = { heads: "heading renamed", subMoves: "subcategory moved", groups: "folders made or removed", brandSplit: "split by maker turned on or off", flat: "folders shown or hidden", looseAt: "where loose items sit" };
+  for (const k of Object.keys(KL)) for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) if (!sameJ((a[k] || {})[x], (b[k] || {})[x])) put("other", `${place(x) || x}: ${KL[k]}`);
   for (const k of ["cats", "subs"]) if (!sameJ(a[k] || [], b[k] || [])) put("other", k === "cats" ? "Categories added or removed" : "Subcategories added or removed");
   n.total = n.renamed + n.moved + n.added + n.removed + n.order + n.other;
   n.list = L;
@@ -49,7 +55,7 @@ function sharedHtml() {
 }
 function sharedConfirm(hid) {
   const h = houseById(hid), n = sharedDiff(hid);
-  const li = [["renamed", "Renamed"], ["moved", "Moved"], ["added", "Added"], ["removed", "Removed"], ["order", "New order"], ["other", "Other changes (headings, folders)"]].filter(x => n[x[0]]).map(([k, t]) => {
+  const li = [["renamed", "Renamed"], ["moved", "Moved"], ["added", "Added"], ["removed", "Removed"], ["order", "New order"], ["other", "Other changes"]].filter(x => n[x[0]]).map(([k, t]) => {
     const names = [...new Set(n.list[k] || [])];
     return `<li><b>${t} (${n[k]})</b>${names.length ? `<ul>${names.map(x => `<li dir="auto">${esc(x)}</li>`).join("")}</ul>` : ""}</li>`; }).join("");
   showModal(`<div class="sheet"><h3 class="plain">Publish ${esc(h.name)} to everyone?</h3><p class="hint">Every user gets these on their next open:</p><ul class="hint sh-list">${li}</ul>
