@@ -165,10 +165,12 @@ async function removeRemote(id) {
   chains.set(id, run);
   await run;
 }
-/* signed in with Google, and no name typed yet: the Google account's name fills it in (once; the user can still change it) */
+/* signed in with Google, and no name typed yet: the Google account's name fills it in (once; the user can still change it).
+   A guest who just signed in with Google: the account's full name replaces the name typed as a guest (the phone stays) */
 function meFromAccount() {
-  const u = window.AC_AUTH && window.AC_AUTH.user ? window.AC_AUTH.user() : null, me = app.settings.me || {};
-  if (!u || !u.name || (me.name || "").trim() || app.settings.meFromGoogle) return;
+  const A = window.AC_AUTH, u = A && A.user ? A.user() : null, me = app.settings.me || {};
+  const guest = !!(A && A.fromGuest && A.fromGuest());
+  if (!u || !u.name || (!guest && ((me.name || "").trim() || app.settings.meFromGoogle))) return;
   app.settings.me = { ...me, name: u.name }; app.settings.meFromGoogle = true; touchSettings();
   if (!typing() && (app.view === "home" || app.view === "settings")) render();
 }

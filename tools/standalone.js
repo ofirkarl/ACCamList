@@ -28,11 +28,16 @@
       try { await AU.getRedirectResult(auth); } catch (e) { redirectErr = e; }
       try { await auth.authStateReady(); } catch (e) {}
       if (!auth.currentUser) await AU.signInAnonymously(auth);
+      // a guest who signs in with Google for the first time: the Google account's full name replaces the name typed as a guest (meFromAccount)
+      var GUEST = 'accam-guest-to-google';
       var docsOf = function (uid) { return F.collection(fs, 'users/' + uid + '/docs'); };
       // a Google account that already has lists elsewhere: bring this device's productions into it (its own settings stay)
       async function adopt(cred) {
         var anon = auth.currentUser, carry = [];
         if (anon && anon.isAnonymous) { var s = await F.getDocs(docsOf(anon.uid)).catch(function () { return null; }); if (s) s.docs.forEach(function (d) { if (d.id !== 'settings') carry.push([d.id, d.data()]); }); }
+        // the Google account already has its own name, phone and settings: they win over the guest's (who disappears from the Control room)
+        if (anon && anon.isAnonymous) await F.deleteDoc(F.doc(fs, 'stats/' + anon.uid)).catch(function () {});
+        try { localStorage.removeItem('accam-settings-v1'); localStorage.removeItem(GUEST); } catch (e) {}
         var r = await AU.signInWithCredential(auth, cred);
         await Promise.all(carry.map(function (x) { return F.setDoc(F.doc(docsOf(r.user.uid), x[0]), x[1], {merge: true}).catch(function () {}); }));
       }
@@ -44,8 +49,11 @@
       try { provider.setCustomParameters({prompt: 'select_account'}); } catch (e) {}
       window.AC_AUTH = {
         user: function () { var u = auth.currentUser; return u && !u.isAnonymous ? {name: u.displayName || '', email: u.email || ''} : null; },
+        // once, right after a guest became a Google account here: true (and forgotten)
+        fromGuest: function () { var u = auth.currentUser; try { if (u && !u.isAnonymous && localStorage.getItem(GUEST)) { localStorage.removeItem(GUEST); return true; } } catch (e) {} return false; },
         signIn: async function () {
           var u = auth.currentUser;
+          try { if (u && u.isAnonymous) localStorage.setItem(GUEST, '1'); } catch (e) {}
           try {
             if (standalone && onFbHost) { if (u && u.isAnonymous) await AU.linkWithRedirect(u, provider); else await AU.signInWithRedirect(auth, provider); return; }
             if (u && u.isAnonymous) await AU.linkWithPopup(u, provider); else await AU.signInWithPopup(auth, provider);
