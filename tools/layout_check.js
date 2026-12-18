@@ -1,0 +1,82 @@
+// The layout check: run before every push of a visual change (Ofir, 17.12: "nothing off-centre, nothing asymmetric, nothing cut,
+// nothing jumps"). It opens the built page in a real browser at phone widths and text sizes, and measures:
+//   1. the page never scrolls sideways;
+//   2. every text in a button, a chip, a tab or a row keeps its ink inside its own box (not just "one line");
+//   3. what should sit in the middle does: equal space above and below, equal space left and right (SYM below);
+//   4. what should match does: siblings of one role share one height (SAME below).
+// Usage:  node tools/layout_check.js [src/build/ac-cam-list.html]
+// Needs playwright-core (npm i playwright-core, or NODE_PATH to a folder that has it) and Chrome or Edge (CHROME=path to override).
+const path = require("path"), fs = require("fs");
+let chromium; try { ({ chromium } = require("playwright-core")); } catch (e) { console.error("playwright-core is not installed: npm i playwright-core (or set NODE_PATH)"); process.exit(2); }
+const PAGE = path.resolve(process.argv[2] || path.join(__dirname, "../src/build/ac-cam-list.html"));
+const BROWSERS = [process.env.CHROME, "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].filter(Boolean);
+const exe = BROWSERS.find(p => { try { return fs.existsSync(p); } catch (e) { return false; } });
+const WIDTHS = [400, 360, 320], SIZES = [1, 1.3, 1.5];
+// the screens, each set up in the page (a production with a few items, the views by name)
+const SCREENS = {
+  home: `app.view = "home"; render();`,
+  form: `app.formFor = null; app.view = "form"; render();`,
+  addgear: `app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; render();`,
+  camlist: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
+  lensfind: `app.view = "lensfind"; render();`,
+  notes: `app.view = "notes"; render();`,
+  settings: `app.view = "settings"; render();`,
+  help: `app.view = "help"; render();`,
+  tools: `app.view = "tools"; render();`,
+};
+// things that sit in the middle of their space: [screen, selector, what is above it, what is below it]
+//   "prev" = the element before it; "parentEnd" = the inner bottom edge of its parent section
+const SYM = [
+  ["camlist", "#listSecs .sec-body > .custom-add", "prev", "#listSecs .section"],
+];
+// things of one role that share one height: [screen, selector]
+const SAME = [
+  ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
+  ["lensfind", ".lf-tabs button"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"],
+];
+const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement); let s = ':root{'; for (const n of ['2xs','xs','sm','md','base','lg','xl','2xl','3xl','4xl','5xl','6xl','display']) s += '--fs-' + n + ':' + (parseFloat(cs.getPropertyValue('--fs-' + n)) * ${k}).toFixed(1) + 'px;'; const st = document.createElement('style'); st.textContent = s + '}'; document.head.appendChild(st); })()`;
+(async () => {
+  if (!exe) { console.error("no Chrome or Edge found: set CHROME"); process.exit(2); }
+  const b = await chromium.launch({ executablePath: exe }), bad = [];
+  for (const w of WIDTHS) for (const k of SIZES) for (const [name, setup] of Object.entries(SCREENS)) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true });
+    const errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
+    await pg.evaluate(BIG(k));
+    const r = await pg.evaluate(async ({ setup, name, SYM, SAME }) => {
+      app.settings.welcomed = true; closeModal();
+      const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
+      app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 60 === 0).forEach(it => setQty(P, it.id, 1));
+      eval(setup); closeModal(); window.scrollTo(0, 0);
+      await (document.fonts ? document.fonts.ready : Promise.resolve()); await new Promise(r => setTimeout(r, 120));
+      const IGNORE = ".ph-camb";   // the camera button's + badge sits on its corner on purpose
+      const out = [], vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
+      if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`page scrolls sideways (${document.documentElement.scrollWidth}px)`);
+      // text inside its own box
+      const holders = document.querySelectorAll("#view button, #view a.btn, #view .chip, #view .tok, #view [role=tab], #view .house-opt, #view .lf-row, #view .nsel-btn, #view label.f-field");
+      let n = 0;
+      for (const h of holders) { if (!vis(h) || n > 400 || h.matches(IGNORE)) continue; n++;
+        const hb = h.getBoundingClientRect(), cs = getComputedStyle(h), L = hb.left + parseFloat(cs.borderLeftWidth), R = hb.right - parseFloat(cs.borderRightWidth);
+        const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let t;
+        while ((t = walker.nextNode())) { if (!t.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(t); const tb = rg.getBoundingClientRect(); if (!tb.width) continue;
+          const el = t.parentElement, ecs = getComputedStyle(el), cut = el.scrollWidth > el.clientWidth + 1 && ecs.overflow !== "visible" && ecs.textOverflow === "ellipsis";
+          if (tb.left < L - 0.5 || tb.right > R + 0.5 || cut) { out.push(`text out of its box: "${t.textContent.trim().slice(0, 28)}" in ${h.className || h.tagName}`); break; } } }
+      // in the middle
+      for (const [scr, sel, above, parentSel] of SYM) { if (scr !== name) continue;
+        document.querySelectorAll(sel).forEach(el => { if (!vis(el)) return; const a = el.getBoundingClientRect(), prev = el.previousElementSibling, par = el.closest(parentSel);
+          if (!prev || !par) return; const top = a.top - prev.getBoundingClientRect().bottom, pb = par.getBoundingClientRect(), bottom = pb.bottom - parseFloat(getComputedStyle(par).borderBottomWidth) - a.bottom;
+          if (Math.abs(top - bottom) > 1) out.push(`not in the middle: ${sel} has ${top.toFixed(1)}px above and ${bottom.toFixed(1)}px below`); }); }
+      // one height
+      for (const [scr, sel] of SAME) { if (scr !== name) continue; const hs = [...document.querySelectorAll(sel)].filter(vis).map(e => Math.round(e.getBoundingClientRect().height));
+        if (hs.length > 1 && Math.max(...hs) - Math.min(...hs) > 1) out.push(`not one height: ${sel} ${[...new Set(hs)].join("/")}px`); }
+      return out;
+    }, { setup, name, SYM, SAME });
+    for (const x of [...new Set(r)]) bad.push(`${name} @${w}px x${k}: ${x}`);
+    for (const e of errs) bad.push(`${name} @${w}px x${k}: page error ${e}`);
+    await pg.close();
+  }
+  await b.close();
+  const uniq = [...new Set(bad)];
+  console.log(uniq.length ? uniq.join("\n") + `\n\n${uniq.length} problem(s)` : "layout check: all clear");
+  process.exit(uniq.length ? 1 : 0);
+})();

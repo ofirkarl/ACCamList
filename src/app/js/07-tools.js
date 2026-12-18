@@ -81,6 +81,12 @@ const HELP = [
       "Not signed in: <b>Export</b> your lists to a file, <b>Import</b> them back."], [["settings", "Open Settings"]]]]],
 ];
 const helpAll = () => HELP.flatMap(([, rows]) => rows);
+/* every row of How it works one height, across its four groups: the tallest one's (found by tools/layout_check.js, 17.12) */
+function helpEven() {
+  if (typeof document === "undefined" || !document.querySelectorAll) return; const rows = [...document.querySelectorAll(".help-page .tool-row")]; if (!rows.length) return;
+  rows.forEach(r => r.style.minHeight = ""); const h = Math.max(...rows.map(r => r.getBoundingClientRect().height)); rows.forEach(r => r.style.minHeight = Math.ceil(h) + "px");
+}
+if (typeof addEventListener === "function") addEventListener("resize", () => { if (app.view === "help") helpEven(); });
 function viewHelp() {
   const row = ([id, icon, t, sub]) => `<button class="tool-row" type="button" data-act="help-sheet" data-id="${id}">${tile(icon, "hs-i")}<span class="tl-t"><b>${t}</b><span>${sub}</span></span>${CHEV_R}</button>`;
   const ios = iosBrowser() ? `<button class="tool-row" type="button" data-act="ios-help">${tile("phone", "hs-i")}<span class="tl-t"><b>On your iPhone</b><span>Put it on your Home Screen</span></span>${CHEV_R}</button>` : "";

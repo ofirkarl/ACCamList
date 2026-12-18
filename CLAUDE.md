@@ -33,6 +33,7 @@ See `src/README.md`. In short:
 ```bash
 bash src/app/build.sh                         # writes src/build/ac-cam-list.html (the code in src/app/js goes into the template here)
 node src/app/test_app.js                      # must be all PASS (667 at the time of writing); add tests for new behavior
+node tools/layout_check.js                    # every visual change: must say "all clear" (needs playwright-core and Chrome/Edge)
 git add <source files> && git commit -m "..." && git push
 ```
 
@@ -64,6 +65,7 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
   - One color per element role.
   - No grey panels.
   - Active and info-only elements look clearly different.
+- Centred and symmetric, measured (Ofir 17.12): what sits between two things has equal space above and below, equal left and right; items of one role share one height; every text keeps its ink inside its own box. `tools/layout_check.js` measures this on every screen at 400/360/320px and text x1/x1.3/x1.5; add a SYM or SAME line to it for anything new that must sit in the middle or match. Run it before every push of a visual change; look at the "after" pictures too.
 - Nothing jumps (an iron rule, Ofir 16.12): opening or closing something, or changing a setting anywhere in the app, must not move what's around it. A tile that holds a changing value keeps the height of its tallest possible value (the Media calculator lays the other values under it unseen: `.t-v.vs`). Check every graphic change or addition for this at phone width with large text before pushing.
 - Graphic changes: show him a preview before applying. Use a 4-up at phone width: current version plus 3 options. He can't open image attachments, so put previews somewhere he can open, such as a web page.
 - Utopia's NDs stay grouped by size, not by density, and its "Round & Variable" folder stays one folder (Ofir, 30.11).

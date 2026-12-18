@@ -21,7 +21,7 @@ function render() {
   else if (app.view === "mcalc" && cur()) v.innerHTML = viewMcalc();
   else if (app.view === "lensfind" && cur()) { v.innerHTML = viewLensFind(); lfInit(); }
   else if (app.view === "tools") v.innerHTML = viewTools();
-  else if (app.view === "help") v.innerHTML = viewHelp();
+  else if (app.view === "help") { v.innerHTML = viewHelp(); helpEven(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (app.view === "help") helpEven(); }); }
   else if (app.view === "prep") v.innerHTML = viewPrep();
   else if (app.view === "notes") v.innerHTML = viewNotes();
   else if (app.view === "admin" && app.isAdmin) v.innerHTML = viewAdmin();

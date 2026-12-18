@@ -3261,6 +3261,24 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lf-acts .btn.primary { flex: 1; }
 .lf-acts .f-cmp[aria-pressed="true"]::after { content: " ✓"; }
 @media (prefers-reduced-motion: reduce) { .lf-drop, .lf-flt svg, .lf-flt .w::after { transition: none; } }
+/* Add Gear and the Camera List as one continuous sheet: no gaps between categories or sections, one line between them;
+   the Camera List's "Add to …" row with air under it (Ofir, 17.12) */
+#tree details.cat { margin-bottom: 0; }
+#tree details.cat + details.cat { border-top: 0; }
+#listSecs .section { margin-bottom: 0; padding-bottom: 16px; }
+#listSecs .section + .section { border-top: 0; }
+#listSecs .sec-body > .custom-add { margin: 0; }
+/* the "Add to …" row sits exactly in the middle: 16px from what is above it (the last line, or "Nothing here yet") and 16px from the line below (measured) */
+#listSecs .sec-body { row-gap: 0; }
+#listSecs .sec-body > .lines + .custom-add, #listSecs .sec-body > .section-empty + .custom-add { margin-top: 16px; }
+#listSecs .sec-body > .section-empty { margin-block: 0; padding-bottom: 0; }
+/* found by tools/layout_check.js (17.12): rows of one list share one height; tile and toolbar letters fit their buttons at any text size */
+.tools-list, .help-rows { grid-auto-rows: 1fr; }
+.hs-btn { container-type: inline-size; }
+.hs-btn .hs-t { font-size: min(var(--fs-2xs), calc(100cqi / 7.4)); line-height: 1.2; }
+.nt-btn { container-type: inline-size; }
+.nt-a1 { font-size: min(var(--fs-xs), 36cqi); } .nt-a2 { font-size: min(var(--fs-lg), 54cqi); } .nt-a3 { font-size: min(var(--fs-4xl), 78cqi); }   /* three sizes that stay apart */
+.nt-ff { font-size: min(var(--fs-lg), 42cqi); } b.nt-gl, u.nt-gl { font-size: min(var(--fs-xl), 64cqi); } .nt-it { font-size: min(var(--fs-2xl), 70cqi); }
 </style>
 
 <div class="app">

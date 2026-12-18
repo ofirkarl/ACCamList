@@ -20,8 +20,8 @@ public class LaunchActivity extends LauncherActivity {
         super.onCreate(saved);
         if (isFinishing()) return;
         ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.ic_fg);
-        logo.setScaleType(ImageView.ScaleType.CENTER);
+        logo.setImageResource(R.drawable.splash_logo);   // the logo about two and a half times the icon's size (Ofir, 17.12)
+        logo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);   // shrinks only on a narrow screen
         logo.setBackgroundColor(Color.WHITE);
         setContentView(logo);
         new Handler(Looper.getMainLooper()).postDelayed(() -> { if (!isFinishing()) launchTwa(); }, HOLD_MS);
