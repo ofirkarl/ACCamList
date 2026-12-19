@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-9f001c3bb1.js"></script>
 <script>
-window.AC_BUILD = "202612182101";
+window.AC_BUILD = "202612191343";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -3515,6 +3515,9 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 #tree details.cat + details.cat { border-top: 0; }
 #listSecs .section { margin-bottom: 0; padding-bottom: 16px; }
 #listSecs .section + .section { border-top: 0; }
+/* what sits over the sections (the empty list's card, a warning, the checked notes, the old-sections note): one 16px rhythm,
+   16 under the tool row, 16 between them, 16 to the first section; nothing sits on the sections (Ofir 19.12) */
+section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask) { margin-top: 0; margin-bottom: 16px; }
 /* one row pitch on both pages, its icon in the middle (Ofir 18.12: Add Gear's rows and the Camera List's differed, both off-centre):
    4px + a 44px head + 4px, the same for a category in Add Gear and a closed section in the Camera List */
 #tree details.cat { padding-block: 4px; }
