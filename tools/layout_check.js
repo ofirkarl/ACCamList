@@ -4,7 +4,9 @@
 //   2. every text in a button, a chip, a tab or a row keeps its ink inside its own box (not just "one line");
 //   3. what should sit in the middle does: equal space above and below, equal space left and right (SYM below);
 //   4. what should match does: siblings of one role share one height (SAME below);
-//   5. blocks stacked in a column keep one rhythm: the same space between every two, none sitting on the next (STACK below).
+//   5. blocks stacked in a column keep one rhythm: the same space between every two, none sitting on the next (STACK below);
+//   6. on every screen, no framed block sits on a framed block of another kind (Ofir 19.12: the empty list's card sat on the
+//      first section). Blocks of one kind may touch: that is a sheet (the sections, the categories, the rows of a list).
 // Usage:  node tools/layout_check.js [src/build/ac-cam-list.html]
 // Needs playwright-core (npm i playwright-core, or NODE_PATH to a folder that has it) and Chrome or Edge (CHROME=path to override).
 const path = require("path"), fs = require("fs");
@@ -24,6 +26,16 @@ const SCREENS = {
   camstack: `Object.keys(P.items).forEach(k => delete P.items[k]); P.byCat = false; const all = [...ITEM.keys()], cam = all.filter(id => { const c = ITEM.get(id).it.camera; return c && c.lensCheck && COV_RANK[c.sensor] === 4; }), len = all.filter(id => { const l = ITEM.get(id).it.lens; return l && COV_RANK[l.coverage] === 3; });
     if (cam.length && len.length > 1) { setQty(P, cam[0], 1); setQty(P, len[0], 1); setQty(P, len[1], 1); const i = coverageIssues(P)[0]; if (i) { P.covOk = { [covKey(i.cam.id, i.lenses[0].id)]: true }; } }
     app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
+  homeempty: `app.productions.length = 0; app.view = "home"; render();`,
+  favs: `app.pid = P.id; app.view = "production"; app.tab = "fav"; render();`,
+  addnone: `app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; app.q = "zzqqxx"; render();`,
+  prep: `app.pid = P.id; app.view = "prep"; render();`,
+  mcalc: `app.pid = P.id; app.view = "mcalc"; render();`,
+  cams: `app.pid = P.id; app.view = "cams"; render();`,
+  lenscard: `app.pid = P.id; app.view = "lenscard"; render();`,
+  archive: `app.view = "archive"; render();`,
+  rules: `app.view = "rules"; render();`,
+  browse: `app.view = "browse"; render();`,
   camshut: `app.pid = P.id; app.view = "production"; app.tab = "list"; allSections(P).forEach(s => app.open.add("secx/" + s.id)); render();`,
   lensfind: `app.lensFrom = null; app.view = "lensfind"; render();`,
   apk: `app.view = "home"; render(); showModal(apkSheetHtml(57));`,
@@ -113,6 +125,23 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         if (bs.length < 3) { out.push(`stack: only ${bs.length} block(s) in ${col}`); continue; }
         for (let i = 1; i < bs.length; i++) { const g = seen(bs[i]).top - seen(bs[i - 1]).bottom;
           if (Math.abs(g - gap) > 1) out.push(`not one rhythm: ${(bs[i - 1].className || bs[i - 1].id).split(" ")[0]} -> ${(bs[i].className || bs[i].id).split(" ")[0]} ${g.toFixed(1)}px, should be ${gap}px`); } }
+      // nothing framed sits on a framed block of another kind
+      const edge = (el, side) => { const c = getComputedStyle(el); return parseFloat(c["border" + side + "Width"]) > 0 && c["border" + side + "Style"] !== "none" || !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor) || c.boxShadow !== "none"; };
+      const kind = el => el.id === "listSecs" ? "section" : (el.classList[0] || el.tagName);
+      const flow = el => { const c = getComputedStyle(el); return vis(el) && !/absolute|fixed|sticky/.test(c.position) && c.display !== "contents"; };
+      // the frame you see at the top of a block: itself, or its first framed child (a wrapper with no frame of its own)
+      const topOf = el => { for (let e = el, i = 0; e && i < 4; e = [...e.children].find(flow), i++) if (edge(e, "Top")) return e; return null; };
+      const botOf = el => { for (let e = el, i = 0; e && i < 4; e = [...e.children].filter(flow).pop(), i++) if (edge(e, "Bottom")) return e; return null; };
+      // only blocks that stand on their own: inside a framed card or list, rows and their headings touch on purpose
+      const inFrame = el => { for (let e = el; e && e.id !== "view" && e.id !== "modal"; e = e.parentElement) if (edge(e, "Top") && edge(e, "Bottom") || !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(e).backgroundColor)) return true; return false; };
+      for (const par of document.querySelectorAll("#view *, #modal *")) { if (!vis(par) || par.children.length < 2 || inFrame(par)) continue;
+        const ks = [...par.children].filter(flow);
+        for (let i = 1; i < ks.length; i++) { const a = ks[i - 1], z = ks[i]; if (kind(a) === kind(z)) continue;
+          const A = botOf(a), Z = topOf(z); if (!A || !Z || kind(A) === kind(Z)) continue;
+          if (A.getAttribute("aria-expanded") === "true" && A.getAttribute("aria-controls") && z.id === A.getAttribute("aria-controls")) continue;   // an open header and its panel: one card
+          const ra = A.getBoundingClientRect(), rz = Z.getBoundingClientRect();
+          if (Math.min(ra.right, rz.right) - Math.max(ra.left, rz.left) < 24) continue;   // side by side, not one above the other
+          const g = rz.top - ra.bottom; if (g > -1.5 && g < 4) out.push(`sits on the next block: ${kind(A)} on ${kind(Z)} (${g.toFixed(1)}px)`); } }
       // one height
       for (const [scr, sel] of SAME) { if (scr !== name) continue; const hs = [...document.querySelectorAll(sel)].filter(vis).map(e => Math.round(e.getBoundingClientRect().height));
         if (hs.length > 1 && Math.max(...hs) - Math.min(...hs) > 1) out.push(`not one height: ${sel} ${[...new Set(hs)].join("/")}px`); }
