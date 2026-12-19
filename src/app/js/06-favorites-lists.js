@@ -463,6 +463,13 @@ const SCANS = [
     ["Scaled from 6K", "UHD", "23.10 × 12.99"], ["Scaled from 6K", "HD", "23.10 × 12.99", 60], ["2.8K window, scaled", "HD", "≈10.8 × 5.7", 0, 61, "above 60 fps"]]],
   [/\bZV-1\b(?!\s*(II|M2)\b)/i, [["1.0-type, 1.09x crop", "UHD", "≈12.1 × 6.8", 0, 0, "full pixel readout, ≈1.7x the 4K pixels, scaled"],
     ["1.0-type", "HD", "", 0, 0, "Sony gives no size"]]],
+  // AG's cameras (19.12): the sensor each records from; no size where the maker gives none
+  [/5D Mark IV\b/i, [["Full Frame, 1.74x crop", "4K DCI", "", 0, 0, "a 4096 × 2160 window of the sensor"], ["Full Frame", "HD", "36 × 24 sensor", 0, 0, "the whole width, scaled"]]],
+  [/C100 Mark II\b/i, [["Super 35", "HD", "24.6 × 13.8", 0, 0, "the whole sensor, scaled"]]],
+  [/AG-CX10\b/i, [["1/2.5-type", "UHD|HD", "", 0, 0, "Panasonic gives no size"]]],
+  [/HC-V800\b/i, [["1/2.3-type", "HD", "", 0, 0, "Panasonic gives no size"]]], [/HC-X920\b/i, [["1/2.3-type, 3MOS", "HD", "", 0, 0, "Panasonic gives no size"]]],
+  [/HDC-HS300\b/i, [["1/4.1-type, 3MOS", "HD", "", 0, 0, "Panasonic gives no size"]]],
+  [/ZV-1 ?(II|M2)\b/i, [["1.0-type", "UHD|HD", "", 0, 0, "Sony gives no size"]]],
   [/AG-CX350/i, [["1.0-type", "UHD|HD", "≈12.9 × 7.3", 0, 0, "the same angle in UHD and FHD"]]],
   [/AG-UX180/i, [["1.0-type, full width", "4K DCI", "≈13.2 × 7.0", 0, 0, "17:9"], ["1.0-type", "UHD|HD", "≈12.5 × 7.0", 0, 0, "16:9, a little narrower than 4K DCI"]]],
   [/DVX-?200/i, [["Four Thirds", "4K DCI", "≈15.6 × 8.2", 0, 0, ""], ["Four Thirds", "UHD", "≈15.1 × 8.5", 30, 0, ""],

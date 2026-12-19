@@ -468,6 +468,21 @@ const TM900 = [{ n: "AVCHD 1080/60p 28 Mbps", t: "Mfix", m: [m(HD, 60, fixM(28))
 // AW-UE70 PTZ (spec sheet): MP4 to its microSD card
 const UE70 = [{ n: "MP4 4K 72 Mbps", t: "Mfix", m: [m(UHD, 30, fixM(72))] }, { n: "MP4 1080 28 Mbps", t: "Mfix", m: [m(HD, 60, fixM(28))] },
   { n: "MP4 1080 15 Mbps", t: "Mfix", m: [m(HD, 30, fixM(15))] }, { n: "MP4 720 15 Mbps", t: "Mfix", m: [m(P720, 60, fixM(15))] }];
+/* AG's cameras (19.12), by the bit-rate table Ofir gave: the formats and Mbps he listed. The HC-VX981 and HC-VXF1 are Panasonic
+   4K camcorders of the HC-WXF1 line: its profile (pcam4k) starts at the 72 Mbps 4K his table gives. The PV-500 button camera has no
+   published bit rate: 160 minutes of 1080p on a 16 GB card, about 13.3 Mbps */
+const EOS5D4 = [mf("MOV Motion JPEG 4K 500 Mbps (4:2:2 8-bit)", 500, [m(DCI, 30)]), mf("MOV ALL-I 1080 180 Mbps", 180, [m(HD, 60)]),
+  { n: "MP4 IPB 1080", t: "Mfix", m: [m(HD, 60, [[30, 30], [60, 60]])] }];
+const C100II = [{ n: "MP4 1080 35 Mbps", t: "Mfix", m: [m(HD, 60, fixM(35))] }, mf("MP4 1080 24 Mbps", 24, [m(HD, 30)]), mf("MP4 1080 17 Mbps", 17, [m(HD, 30)]),
+  { n: "AVCHD 1080 28 Mbps", t: "Mfix", m: [m(HD, 60, fixM(28))] }, mf("AVCHD 1080 24 Mbps", 24, [m(HD, 30)]), mf("AVCHD 1080 17 Mbps", 17, [m(HD, 30)])];
+const CX10 = [{ n: "HEVC LongGOP UHD 200 Mbps (4:2:0 10-bit)", t: "Mfix", m: [m(UHD, 60, fixM(200))] }];
+const HCV800 = [{ n: "MP4 1080 50 Mbps", t: "Mfix", m: [m(HD, 60, fixM(50))] }, { n: "AVCHD 1080/50p 28 Mbps", t: "Mfix", m: [m(HD, 60, fixM(28))] },
+  mf("AVCHD PH 24 Mbps", 24, [m(HD, 30)]), mf("AVCHD HA 17 Mbps", 17, [m(HD, 30)])];
+const HS300 = [mf("AVCHD HA 17 Mbps", 17, [m(HD, 30)])];
+const X920 = [{ n: "AVCHD / MP4 1080/60p 28 Mbps", t: "Mfix", m: [m(HD, 60, fixM(28))] }];
+const XR520 = [mf("AVCHD FH 16 Mbps", 16, [m(HD, 30)]), mf("AVCHD HQ 9 Mbps", 9, [m(HD1440, 30)]), mf("AVCHD SP 7 Mbps", 7, [m(HD1440, 30)]), mf("AVCHD LP 5 Mbps", 5, [m(HD1440, 30)])];
+const OSMO1 = maxRate("H.264 (max 60 Mbps)", 60, [["4K UHD", 3840, 2160, 30], ["FHD", 1920, 1080, 120]]);
+const PV500 = maxRate("H.264 (about 13.3 Mbps)", 13.3, [["1080p", 1920, 1080, 30]]);
 const mfx = (n, modes, v) => ({ n, t: "Mfix", m: withV(modes, v) });
 /* Canon EOS C50, by Canon's EOS C50 Advanced User Guide (VIDEO edition), the bit-rate tables per frame rate.
    Cinema RAW Light: Mbps at 25P. XF-AVC (MXF) and XF-AVC S (MP4) share their YCC422 10-bit rates.
@@ -586,6 +601,7 @@ const REC = {
   oneR4K: maxRate("4K Wide Angle mod (100 Mbps)", 100, [["4K 4:3", 4000, 3000, 30], ["4K 16:9", 3840, 2160, 60], ["2.7K", 2720, 1530, 100], ["1080p", 1920, 1080, 200]]),
   pro2: maxRate("H.264, per lens (each lens on its own microSD, up to 120 Mbps)", 120, PRO2),
   c50: C50, c300iii: C300III, r5: R5, r5ii: R5II, r6ii: R6II, r7: R7, r10: R10, r50: R50, r50v: R50V,
+  eos5d4: EOS5D4, c100ii: C100II, cx10: CX10, hcv800: HCV800, hs300: HS300, x920: X920, xr520: XR520, osmo1: OSMO1, pv500: PV500,
   eos5d2: EOS5D2, eos7d: EOS7D, vraptor: VRAPTOR_REC, flex4k: FLEX4K, miro320s: MIRO320S,
   a7v: [...A7_HS(120), ...A7_S(120)],
   a7rv: [mf("XAVC HS 8K 400 Mbps (4:2:0 10-bit)", 400, [["8K", 7680, 4320, 25]]), mf("XAVC HS 8K 200 Mbps (4:2:0 10-bit)", 200, [["8K", 7680, 4320, 25]]), ...A7_HS(60), ...A7_S(60)],
@@ -646,6 +662,7 @@ const REC_NOTE = { komodo: { "6K 2:1": "calculated", "6K 16:9": "calculated", "4
   pro2: { "8K 3D": "size not published", "8K 2D": "size not published", "6K 2D / 3D": "size not published", "4K 2D / 3D binning": "size not published" },
   microcinema: { "Super 16 → HD": "RAW: calculated" } };
 /* which recording profile a camera from the catalog uses, by its name */
+REC.zv1ii = REC.zv1.slice(0, 4);   // the ZV-1 II: the ZV-1's XAVC S without AVCHD (Ofir's table, 19.12: 4K 100 / 60 Mbps, FHD)
 const REC_OF = [
   [/gopro hero ?13 black$|^gopro 13$/i, "gopro13"], [/gopro hero ?12 black$/i, "gopro12"], [/gopro hero ?11 black mini$/i, "gopro11mini"], [/gopro hero ?11( black)?$/i, "gopro11"],
   [/gopro hero ?10 black$/i, "gopro10"], [/gopro hero ?9 black$/i, "gopro9"], [/gopro mission 1 pro( ils)?$/i, "mission1pro"],
@@ -654,6 +671,8 @@ const REC_OF = [
   [/insta360 one rs 1-inch( 360 edition)?$/i, "oneRS1in360"], [/insta360 one r 4k edition$/i, "oneR4K"], [/insta360 pro ii spherical/i, "pro2"],
   [/\bc50\b/i, "c50"], [/c300 mark ?(iii|3)\b/i, "c300iii"],
   [/eos r5 mark ii\b/i, "r5ii"], [/\beos r5\b(?! mark)/i, "r5"], [/eos r6 mark ii\b|eos r8\b(?! mark)/i, "r6ii"], [/eos r7\b/i, "r7"], [/eos r10\b/i, "r10"], [/eos r50 v\b/i, "r50v"], [/eos r50\b/i, "r50"],
+  [/5d mark iv\b/i, "eos5d4"], [/c100 mark ii\b/i, "c100ii"], [/ag-cx10\b/i, "cx10"], [/hc-v800\b/i, "hcv800"], [/hdc-hs300\b/i, "hs300"], [/hc-x920\b/i, "x920"],
+  [/hc-(vx981|vxf1)/i, "pcam4k"], [/hdr-xr520/i, "xr520"], [/\bzv-1 ?(ii|m2)\b/i, "zv1ii"], [/^dji osmo$/i, "osmo1"], [/dji pocket 2\b/i, "osmoPocket"], [/pv-500/i, "pv500"],
   [/5d mark ii\b/i, "eos5d2"], [/canon d7 pl|eos 7d\b(?! mark)/i, "eos7d"],
   [/v-raptor 8k vv/i, "vraptor"], [/phantom flex ?4k/i, "flex4k"], [/miro m320s/i, "miro320s"],
   [/a7r ?v\b|a7r ?m5|ilce-7rm5/i, "a7rv"], [/a7 ?v\b|a7m5|ilce-7m5/i, "a7v"], [/\bzv-1\b(?! ?(ii|m2)\b)/i, "zv1"],

@@ -128,6 +128,12 @@ ok(/Coverage warning/.test(A.viewList(p, A.houseById("utopia"))), "warning shown
   { const fx = "Sony FX5 Cinema Camera", xo = A.REC.fx5.find(x => x.n === "X-OCN LT"), md = xo.m.find(x => x[0] === "FF 5K 3:2 Open Gate"), lt = A.recRate(xo, md, 23.976) * 8 / 1e6;
     ok(A.recProfile(fx) === A.REC.fx5 && A.recProfile("Sony FX5 Full-Frame Cinema Camera") === A.REC.fx5 && Math.round(rate(fx, "XAVC S-I 4K (4:2:2 10-bit)", "FF 5K 17:9 → DCI 4K", 59.94)) === 600
       && rate(fx, "XAVC HS-L 422 4K High (4:2:2 10-bit)", "FFc 4.5K 16:9 → UHD", 119.88) === 280 && Math.abs(lt - 721) < 2 && Math.abs(A.recRate(xo, md, 59.94) * 8 / 1e6 - 1801) < 5, "the FX5's formats, by Sony (S-I 4K 59.94p 600 Mbps, HS-L 422 120p 280, X-OCN LT 5K 3:2 721 Mbps at 23.98p, 1,801 at 59.94p)"); }
+  { const top = n => Math.max(...A.recProfile(n).flatMap(c => c.m.map(md => A.recRate(c, md, md[3]) * 8 / 1e6)));
+    ok(top("Canon EOS 5D Mark IV DSLR Camera") === 500 && top("Canon EOS C100 Mark II") === 35 && top("Panasonic AG-CX10 4K Camcorder") === 200 && top("Panasonic HC-V800 Full HD Camcorder") === 50
+      && top("Panasonic HDC-HS300 120GB Full HD Camcorder") === 17 && top("Panasonic HC-X920 3MOS Ultrafine Full HD Camcorder (Pal)") === 28 && top("Panasonic HC-VX981K 4K Ultra HD Camcorder") === 72
+      && top("Panasonic HC-VXF1 4K UHD Camcorder") === 72 && top("Sony HDR-XR520VE Handycam") === 16 && top("Sony ZV-1 II Digital Camera") === 100 && top("DJI Osmo") === 60
+      && top("DJI Pocket 2 Gimbal Camera") === 100 && Math.abs(top("PV-500 Evo 2U – Button Spy HD Camera(1080P)") - 13.3) < 0.01 && !A.recProfile("Sony ZV-1 II Digital Camera").some(c => /AVCHD/.test(c.n)),
+      "AG's 13 cameras at the top rates of Ofir's table (19.12): 5D IV 500, C100 II 35, CX10 200, HC-V800 50, HS300 17, X920 28, VX981 / VXF1 72, XR520 16, ZV-1 II 100 (no AVCHD), Osmo 60, Pocket 2 100, PV-500 ≈13.3"); }
   { const rp = JSON.parse(fs.readFileSync(require("path").join(__dirname, "../catalog/rec_pending.json"), "utf8")), pend = new Set([...rp.pending, ...Object.keys(rp.noRecording)]), cams = new Set();
     for (const [, e] of A.ITEM) if (e.it.camera && !e.it.camera.film) cams.add(e.it.name);
     const fresh = [...cams].filter(n => !A.recProfile(n) && !pend.has(n)), stale = [...pend].filter(n => !cams.has(n) || A.recProfile(n));
