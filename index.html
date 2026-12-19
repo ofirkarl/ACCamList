@@ -24,9 +24,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v5.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v6.png">
 <script src="config.js"></script>
-<script src="catalog-9f001c3bb1.js"></script>
+<script src="catalog-44d96c4d0f.js"></script>
 <script>
-window.AC_BUILD = "202612191412";
+window.AC_BUILD = "202612191542";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -270,7 +270,7 @@ window.AC_BUILD = "202612191412";
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   --ease: cubic-bezier(.2, .8, .2, 1);
   /* the rental houses' own colors (their dot and name) and the home page's status colors */
-  --house-utopia: #cc4f0a; --house-fitussi: #7e3af2; --house-different: #0b7a55;
+  --house-utopia: #cc4f0a; --house-fitussi: #7e3af2; --house-different: #0b7a55; --house-ag: #1d4ed8;
   --b1: #e5484d; --b2: #f5a524; --b3: #22b45e; --b4: #1e9be8; --b5: #4f46e5; --b6: #d946ef;
   /* one type scale: every font size is one of these */
   --fs-2xs: 10px; --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-base: 14px; --fs-lg: 15px; --fs-xl: 16px; --fs-2xl: 17px; --fs-3xl: 18px; --fs-4xl: 20px; --fs-5xl: 22px; --fs-6xl: 24px; --fs-display: 28px;
@@ -291,7 +291,7 @@ window.AC_BUILD = "202612191412";
   --bars: linear-gradient(90deg, #c8c8c8 0 14.29%, #d4d400 0 28.57%, #00cfcf 0 42.86%, #00c800 0 57.14%, #d000d0 0 71.43%, #d81c1c 0 85.71%, #3a3aff 0);
   --seg-track: #16161c; --seg-on: #2c2c38;
   --sf: #6bb6d6; --sf-ink: #a5d5ea; --sf-tint: color-mix(in srgb, #6bb6d6 9%, var(--surface)); --sf-line: color-mix(in srgb, #6bb6d6 26%, var(--line)); --sf-on: color-mix(in srgb, #6bb6d6 18%, var(--surface));
-  --house-utopia: #ff9a5c; --house-fitussi: #b39dff; --house-different: #5fd4a0;
+  --house-utopia: #ff9a5c; --house-fitussi: #b39dff; --house-different: #5fd4a0; --house-ag: #7ea6ff;
   --b1: #f2696d; --b2: #f7ba4d; --b3: #4ade80; --b4: #4cc2f1; --b5: #8b87ff; --b6: #e879f9;
   --bars-bg: .11;
   color-scheme: dark;
@@ -1362,6 +1362,7 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 .pc-house[data-house="utopia"] { --hc: var(--house-utopia); }
 .pc-house[data-house="fitussi"] { --hc: var(--house-fitussi); }
 .pc-house[data-house="different"] { --hc: var(--house-different); }
+.pc-house[data-house="ag"] { --hc: var(--house-ag); }
 
 /* ---- the first open: color bars, what the app does, your name ---- */
 body.welcome-on { margin: 0; }
@@ -2700,6 +2701,7 @@ button, a, label, summary, [data-act], [data-lp] { -webkit-tap-highlight-color: 
 html[data-house="utopia"] body.form-on { --hc: var(--house-utopia); }
 html[data-house="fitussi"] body.form-on { --hc: var(--house-fitussi); }
 html[data-house="different"] body.form-on { --hc: var(--house-different); }
+html[data-house="ag"] body.form-on { --hc: var(--house-ag); }
 html[data-house] body.form-on { --accent: var(--hc); --accent-fg: #fff; --accent-soft: color-mix(in srgb, var(--hc) 10%, var(--surface));
   --sf: var(--hc); --sf-ink: color-mix(in srgb, var(--hc) 72%, #000); --sf-tint: color-mix(in srgb, var(--hc) 7%, var(--surface)); --sf-line: color-mix(in srgb, var(--hc) 30%, var(--line)); --sf-on: color-mix(in srgb, var(--hc) 15%, var(--surface));
   --bg: color-mix(in srgb, var(--hc) 7%, #f8f7f4); }
@@ -2812,7 +2814,7 @@ body.is-dragging #selBar { display: none; }
 /* ---------- the production form, compact: the two rental houses side by side, the user as the 1st AC in one small card, the notes
    closed until wanted ---------- */
 #prodForm { gap: 10px; }
-#prodForm .house-pick { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 8px; }
+#prodForm .house-pick { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 8px; }
 #prodForm .house-opt { padding: 9px 6px; border-radius: var(--r-ctl); gap: 1px; min-width: 0; min-height: 64px; align-content: center; justify-items: center; text-align: center; }
 #prodForm .house-opt b { font-size: var(--fs-lg); overflow-wrap: anywhere; }
 #prodForm .house-opt span { font-size: var(--fs-sm); }
@@ -6586,7 +6588,7 @@ function greetHtml() {
   return `<div class="greet${app.justWelcomed ? " hello" : ""}"><p class="gr-date">${esc(date)}</p><h2 class="page gr-hi">${text}</h2></div>`;
 }
 /* the first open: what the app does, and your name for the lists */
-const WELCOME_STEPS = [["camera", "Pick the rental house", "Utopia, Fitussi or Diff-e-rent, with its whole catalog"], ["lenses", "Add the gear", "Search, tap, set how many"], ["camera_accessories", "Send the list", "As a PDF or a Word file"]];
+const WELCOME_STEPS = [["camera", "Pick the rental house", "Utopia, Fitussi, Diff-e-rent or AG, with its whole catalog"], ["lenses", "Add the gear", "Search, tap, set how many"], ["camera_accessories", "Send the list", "As a PDF or a Word file"]];
 /* the welcome's Google sign-in: a clear second way in, beside typing a name. It appears as soon as the installed app's sign-in is
    ready (filled into its place, so it never interrupts typing); signed in, it says with which account */
 function wlAuthHtml() {
@@ -6987,7 +6989,7 @@ function viewForm() {
   const stale = !!src && !!lastDayOf(src) && dayGap(lastDayOf(src), todayIso()) >= 1, NODATES = { prep: "", shootStart: "", shootEnd: "", days: {}, shootDays: "" };
   const p = editing || (src ? { ...src, name: (src.name || "Production") + " (copy)", ...(stale ? NODATES : {}) } : newProduction({ ac: me.name || "", acPhone: me.phone || "", ...(app.formHouse && houseById(app.formHouse) ? { houseId: app.formHouse } : {}) }));
   const hasItems = (editing || src) && totals(editing || src).lines > 0;
-  const houses = HOUSES.map(h => `<button class="house-opt" type="button" data-act="pick-house" data-house="${h.id}" aria-pressed="${h.id === p.houseId}" style="--hc:var(--house-${esc(h.id)}, var(--accent))" ${hasItems && h.id !== p.houseId ? "disabled" : ""}><b>${esc(h.name.split(" ")[0])}</b><span><span class="num">${houseCount(h)}</span> items</span></button>`).join("");   // three of one size in a row: the short name, as elsewhere (Ofir, 17.12)
+  const houses = HOUSES.map(h => `<button class="house-opt" type="button" data-act="pick-house" data-house="${h.id}" aria-pressed="${h.id === p.houseId}" style="--hc:var(--house-${esc(h.id)}, var(--accent))" ${hasItems && h.id !== p.houseId ? "disabled" : ""}><b>${esc(h.name.split(" ")[0])}</b><span><span class="num">${houseCount(h)}</span> items</span></button>`).join("");   // four of one size, two by two in a row: the short name, as elsewhere (Ofir, 17.12)
   // an old list with a typed-in day count keeps it until its dates are picked again
   const days = p.shootDays && !Object.keys(p.days || {}).length ? null : p.days || {};
   const back = editing ? `data-act="open" data-id="${esc(app.pid && findProd(app.pid) ? app.pid : editing.id)}" data-keep="1"` : `data-act="home" data-id=""`;
