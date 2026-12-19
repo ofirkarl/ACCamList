@@ -24,9 +24,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v5.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v6.png">
 <script src="config.js"></script>
-<script src="catalog-44d96c4d0f.js"></script>
+<script src="catalog-0a7245a6d9.js"></script>
 <script>
-window.AC_BUILD = "202612191550";
+window.AC_BUILD = "202612191607";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -270,7 +270,7 @@ window.AC_BUILD = "202612191550";
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   --ease: cubic-bezier(.2, .8, .2, 1);
   /* the rental houses' own colors (their dot and name) and the home page's status colors */
-  --house-utopia: #cc4f0a; --house-fitussi: #7e3af2; --house-different: #0b7a55; --house-ag: #1d4ed8;
+  --house-utopia: #cc4f0a; --house-fitussi: #7e3af2; --house-different: #0b7a55; --house-ag: #1d4ed8; --house-glikson: #c8102e;
   --b1: #e5484d; --b2: #f5a524; --b3: #22b45e; --b4: #1e9be8; --b5: #4f46e5; --b6: #d946ef;
   /* one type scale: every font size is one of these */
   --fs-2xs: 10px; --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-base: 14px; --fs-lg: 15px; --fs-xl: 16px; --fs-2xl: 17px; --fs-3xl: 18px; --fs-4xl: 20px; --fs-5xl: 22px; --fs-6xl: 24px; --fs-display: 28px;
@@ -291,7 +291,7 @@ window.AC_BUILD = "202612191550";
   --bars: linear-gradient(90deg, #c8c8c8 0 14.29%, #d4d400 0 28.57%, #00cfcf 0 42.86%, #00c800 0 57.14%, #d000d0 0 71.43%, #d81c1c 0 85.71%, #3a3aff 0);
   --seg-track: #16161c; --seg-on: #2c2c38;
   --sf: #6bb6d6; --sf-ink: #a5d5ea; --sf-tint: color-mix(in srgb, #6bb6d6 9%, var(--surface)); --sf-line: color-mix(in srgb, #6bb6d6 26%, var(--line)); --sf-on: color-mix(in srgb, #6bb6d6 18%, var(--surface));
-  --house-utopia: #ff9a5c; --house-fitussi: #b39dff; --house-different: #5fd4a0; --house-ag: #7ea6ff;
+  --house-utopia: #ff9a5c; --house-fitussi: #b39dff; --house-different: #5fd4a0; --house-ag: #7ea6ff; --house-glikson: #ff7a85;
   --b1: #f2696d; --b2: #f7ba4d; --b3: #4ade80; --b4: #4cc2f1; --b5: #8b87ff; --b6: #e879f9;
   --bars-bg: .11;
   color-scheme: dark;
@@ -1363,6 +1363,7 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 .pc-house[data-house="fitussi"] { --hc: var(--house-fitussi); }
 .pc-house[data-house="different"] { --hc: var(--house-different); }
 .pc-house[data-house="ag"] { --hc: var(--house-ag); }
+.pc-house[data-house="glikson"] { --hc: var(--house-glikson); }
 
 /* ---- the first open: color bars, what the app does, your name ---- */
 body.welcome-on { margin: 0; }
@@ -1897,7 +1898,10 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .modal-actions.pair .btn { justify-content: center; }
 /* the Media Calculator on its own: which rental house's cameras */
 .mc-solo { padding-top: 6px; padding-bottom: 4px; }
-.house-seg { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+.house-seg { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); }
+/* two to a row; an odd last one sits in the middle, the same size (five houses, 19.12) */
+#prodForm .house-pick > .house-opt, .house-seg > button { grid-column: span 2; }
+#prodForm .house-pick > .house-opt:last-child:nth-child(odd), .house-seg > button:last-child:nth-child(odd) { grid-column: 2 / span 2; }
 .house-seg button { text-align: center; }
 .solo-house { padding-top: 6px; padding-bottom: 4px; }
 /* a page without an Export button: the title gets the room */
@@ -2702,6 +2706,7 @@ html[data-house="utopia"] body.form-on { --hc: var(--house-utopia); }
 html[data-house="fitussi"] body.form-on { --hc: var(--house-fitussi); }
 html[data-house="different"] body.form-on { --hc: var(--house-different); }
 html[data-house="ag"] body.form-on { --hc: var(--house-ag); }
+html[data-house="glikson"] body.form-on { --hc: var(--house-glikson); }
 html[data-house] body.form-on { --accent: var(--hc); --accent-fg: #fff; --accent-soft: color-mix(in srgb, var(--hc) 10%, var(--surface));
   --sf: var(--hc); --sf-ink: color-mix(in srgb, var(--hc) 72%, #000); --sf-tint: color-mix(in srgb, var(--hc) 7%, var(--surface)); --sf-line: color-mix(in srgb, var(--hc) 30%, var(--line)); --sf-on: color-mix(in srgb, var(--hc) 15%, var(--surface));
   --bg: color-mix(in srgb, var(--hc) 7%, #f8f7f4); }
@@ -2814,7 +2819,7 @@ body.is-dragging #selBar { display: none; }
 /* ---------- the production form, compact: the two rental houses side by side, the user as the 1st AC in one small card, the notes
    closed until wanted ---------- */
 #prodForm { gap: 10px; }
-#prodForm .house-pick { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 8px; }
+#prodForm .house-pick { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 8px; }
 #prodForm .house-opt { padding: 9px 6px; border-radius: var(--r-ctl); gap: 1px; min-width: 0; min-height: 64px; align-content: center; justify-items: center; text-align: center; }
 #prodForm .house-opt b { font-size: var(--fs-lg); overflow-wrap: anywhere; }
 #prodForm .house-opt span { font-size: var(--fs-sm); }
@@ -5649,6 +5654,10 @@ const R50V = [mfx("XF-HEVC S Long GOP 4K (4:2:2 10-bit)", R50V_4K, [[30, 135], [
 /* Canon EOS 5D Mark II and EOS 7D (the "D7 PL-Mount" at Utopia: a 7D with a PL mount), H.264 MOV to CF cards.
    Canon gives 330 MB/min for Full HD and 720p, 165 MB/min for 640 x 480: 44 and 22 Mbps */
 const EOS5D2 = [mfx("H.264 MOV Full HD", [["Full HD", 1920, 1080, 30]], [[999, 44]]), mfx("H.264 MOV SD", [["SD 640 x 480", 640, 480, 30]], [[999, 22]])];
+/* Canon EOS 5D Mark III (its instruction manual, file size per minute): ALL-I 685 MB/min and IPB 235 MB/min at 1080 30/25/24p,
+   ALL-I 610 and IPB 205 MB/min at 720 60/50p */
+const EOS5D3 = [mfx("H.264 MOV ALL-I Full HD", [["Full HD", 1920, 1080, 30]], [[999, 91.3]]), mfx("H.264 MOV IPB Full HD", [["Full HD", 1920, 1080, 30]], [[999, 31.3]]),
+  mfx("H.264 MOV ALL-I HD 720p", [["HD 720p", 1280, 720, 60]], [[999, 81.3]]), mfx("H.264 MOV IPB HD 720p", [["HD 720p", 1280, 720, 60]], [[999, 27.3]])];
 const EOS7D = [mfx("H.264 MOV Full HD", [["Full HD", 1920, 1080, 30]], [[999, 44]]), mfx("H.264 MOV HD 720p", [["HD 720p", 1280, 720, 60]], [[999, 44]]), mfx("H.264 MOV SD", [["SD 640 x 480", 640, 480, 60]], [[999, 22]])];
 /* RED V-RAPTOR 8K VV (DSMC3), by RED's recording-time tool (tools-20250813.json: 14-bit, REDCODE HQ 3.5 / MQ 5 / LQ 8 / ELQ 11 at least,
    held to 800 MB/s on CFexpress) and its operation guide (ProRes to 4K 17:9, 4K / UHD / 2K / HD, up to 120 fps) */
@@ -5678,7 +5687,7 @@ const REC = {
   pro2: maxRate("H.264, per lens (each lens on its own microSD, up to 120 Mbps)", 120, PRO2),
   c50: C50, c300iii: C300III, r5: R5, r5ii: R5II, r6ii: R6II, r7: R7, r10: R10, r50: R50, r50v: R50V,
   eos5d4: EOS5D4, c100ii: C100II, cx10: CX10, hcv800: HCV800, hs300: HS300, x920: X920, xr520: XR520, osmo1: OSMO1, pv500: PV500,
-  eos5d2: EOS5D2, eos7d: EOS7D, vraptor: VRAPTOR_REC, flex4k: FLEX4K, miro320s: MIRO320S,
+  eos5d2: EOS5D2, eos5d3: EOS5D3, eos7d: EOS7D, vraptor: VRAPTOR_REC, flex4k: FLEX4K, miro320s: MIRO320S,
   a7v: [...A7_HS(120), ...A7_S(120)],
   a7rv: [mf("XAVC HS 8K 400 Mbps (4:2:0 10-bit)", 400, [["8K", 7680, 4320, 25]]), mf("XAVC HS 8K 200 Mbps (4:2:0 10-bit)", 200, [["8K", 7680, 4320, 25]]), ...A7_HS(60), ...A7_S(60)],
   zv1: [mf("XAVC S 4K 100 Mbps", 100, [m(UHD, 30)]), mf("XAVC S 4K 60 Mbps", 60, [m(UHD, 30)]), { n: "XAVC S HD High", t: "Mfix", m: [m(HD, 120, [[60, 50], [120, 100]])] },
@@ -5740,14 +5749,14 @@ const REC_NOTE = { komodo: { "6K 2:1": "calculated", "6K 16:9": "calculated", "4
 /* which recording profile a camera from the catalog uses, by its name */
 REC.zv1ii = REC.zv1.slice(0, 4);   // the ZV-1 II: the ZV-1's XAVC S without AVCHD (Ofir's table, 19.12: 4K 100 / 60 Mbps, FHD)
 const REC_OF = [
-  [/gopro hero ?13 black$|^gopro 13$/i, "gopro13"], [/gopro hero ?12 black$/i, "gopro12"], [/gopro hero ?11 black mini$/i, "gopro11mini"], [/gopro hero ?11( black)?$/i, "gopro11"],
+  [/gopro hero ?13 black$|^gopro 13$/i, "gopro13"], [/gopro hero ?12( black)?$/i, "gopro12"], [/gopro hero ?11 black mini$/i, "gopro11mini"], [/gopro hero ?11( black)?$/i, "gopro11"],
   [/gopro hero ?10 black$/i, "gopro10"], [/gopro hero ?9 black$/i, "gopro9"], [/gopro mission 1 pro( ils)?$/i, "mission1pro"],
   [/osmo pocket gimbal$/i, "osmoPocket"], [/osmo pocket 3 (creator combo|gimbal camera)$/i, "osmoPocket3"], [/osmo pocket 4 gimbal camera$/i, "osmoPocket4"], [/osmo action 5 pro$/i, "osmoAction5pro"], [/osmo 360 ii\b/i, "osmo360ii"],
   [/insta360 ace pro ?2\b/i, "acePro2"], [/insta360 ace pro( action camera)?$/i, "acePro"], [/insta360 x5(-8k$| 360)/i, "instaX5"], [/insta360 x4 360/i, "instaX4"], [/insta360 x3 action camera$/i, "instaX3"],
   [/insta360 one rs 1-inch( 360 edition)?$/i, "oneRS1in360"], [/insta360 one r 4k edition$/i, "oneR4K"], [/insta360 pro ii spherical/i, "pro2"],
   [/\bc50\b/i, "c50"], [/c300 mark ?(iii|3)\b/i, "c300iii"],
   [/eos r5 mark ii\b/i, "r5ii"], [/\beos r5\b(?! mark)/i, "r5"], [/eos r6 mark ii\b|eos r8\b(?! mark)/i, "r6ii"], [/eos r7\b/i, "r7"], [/eos r10\b/i, "r10"], [/eos r50 v\b/i, "r50v"], [/eos r50\b/i, "r50"],
-  [/5d mark iv\b/i, "eos5d4"], [/c100 mark ii\b/i, "c100ii"], [/ag-cx10\b/i, "cx10"], [/hc-v800\b/i, "hcv800"], [/hdc-hs300\b/i, "hs300"], [/hc-x920\b/i, "x920"],
+  [/5d mark iv\b/i, "eos5d4"], [/5d mark iii\b/i, "eos5d3"], [/c100 mark ii\b/i, "c100ii"], [/ag-cx10\b/i, "cx10"], [/hc-v800\b/i, "hcv800"], [/hdc-hs300\b/i, "hs300"], [/hc-x920\b/i, "x920"],
   [/hc-(vx981|vxf1)/i, "pcam4k"], [/hdr-xr520/i, "xr520"], [/\bzv-1 ?(ii|m2)\b/i, "zv1ii"], [/^dji osmo$/i, "osmo1"], [/dji pocket 2\b/i, "osmoPocket"], [/pv-500/i, "pv500"],
   [/5d mark ii\b/i, "eos5d2"], [/canon d7 pl|eos 7d\b(?! mark)/i, "eos7d"],
   [/v-raptor 8k vv/i, "vraptor"], [/phantom flex ?4k/i, "flex4k"], [/miro m320s/i, "miro320s"],
@@ -5765,7 +5774,7 @@ const REC_OF = [
   [/hc-(wxf1|vx1|vx3)\b/i, "pcam4k"], [/hc-vx870/i, "pcam4ki"], [/hc-(w850|v785)\b/i, "pcamfhd"], [/hc-v180\b/i, "hcv180"], [/hc-v720\b/i, "hcv720"], [/\btm900\b/i, "tm900"], [/aw-ue70\b/i, "ue70"],
   [/komodo/i, "komodo"], [/helium/i, "helium"], [/dragon/i, "dragon"],
   [/c400/i, "c400"], [/c500 mark ii/i, "c500"], [/c80\b/i, "c80"], [/c70\b/i, "c70"], [/c300 mark ii\b/i, "c300ii"], [/c300\b(?! mark ?(iii|3)\b)/i, "c300"],
-  [/pyxis 6k/i, "pyxis6k"], [/pyxis 12k/i, "pyxis12k"], [/ursa mini pro 12k/i, "ursa12k"], [/ursa mini pro 4\.6k/i, "ursa46"], [/pocket cinema camera 4k/i, "pocket4k"], [/pocket cinema camera 6k/i, "pocket6k"],
+  [/pyxis 6k/i, "pyxis6k"], [/pyxis 12k/i, "pyxis12k"], [/ursa mini pro 12k/i, "ursa12k"], [/ursa mini pro 4\.6k/i, "ursa46"], [/pocket (cinema camera )?4k/i, "pocket4k"], [/pocket (cinema camera )?6k/i, "pocket6k"],
   [/ronin 4d/i, "ronin4d"]];
 const recProfile = name => { const hit = REC_OF.find(([re]) => re.test(name || "")); return hit ? REC[hit[1]] || null : null; };
 /* bytes a second for one codec and mode at a frame rate */
@@ -6607,7 +6616,7 @@ function greetHtml() {
   return `<div class="greet${app.justWelcomed ? " hello" : ""}"><p class="gr-date">${esc(date)}</p><h2 class="page gr-hi">${text}</h2></div>`;
 }
 /* the first open: what the app does, and your name for the lists */
-const WELCOME_STEPS = [["camera", "Pick the rental house", "Utopia, Fitussi, Diff-e-rent or AG, with its whole catalog"], ["lenses", "Add the gear", "Search, tap, set how many"], ["camera_accessories", "Send the list", "As a PDF or a Word file"]];
+const WELCOME_STEPS = [["camera", "Pick the rental house", "Utopia, Fitussi, Diff-e-rent, AG or Glikson, with its whole catalog"], ["lenses", "Add the gear", "Search, tap, set how many"], ["camera_accessories", "Send the list", "As a PDF or a Word file"]];
 /* the welcome's Google sign-in: a clear second way in, beside typing a name. It appears as soon as the installed app's sign-in is
    ready (filled into its place, so it never interrupts typing); signed in, it says with which account */
 function wlAuthHtml() {
@@ -7008,7 +7017,7 @@ function viewForm() {
   const stale = !!src && !!lastDayOf(src) && dayGap(lastDayOf(src), todayIso()) >= 1, NODATES = { prep: "", shootStart: "", shootEnd: "", days: {}, shootDays: "" };
   const p = editing || (src ? { ...src, name: (src.name || "Production") + " (copy)", ...(stale ? NODATES : {}) } : newProduction({ ac: me.name || "", acPhone: me.phone || "", ...(app.formHouse && houseById(app.formHouse) ? { houseId: app.formHouse } : {}) }));
   const hasItems = (editing || src) && totals(editing || src).lines > 0;
-  const houses = HOUSES.map(h => `<button class="house-opt" type="button" data-act="pick-house" data-house="${h.id}" aria-pressed="${h.id === p.houseId}" style="--hc:var(--house-${esc(h.id)}, var(--accent))" ${hasItems && h.id !== p.houseId ? "disabled" : ""}><b>${esc(h.name.split(" ")[0])}</b><span><span class="num">${houseCount(h)}</span> items</span></button>`).join("");   // four of one size, two by two in a row: the short name, as elsewhere (Ofir, 17.12)
+  const houses = HOUSES.map(h => `<button class="house-opt" type="button" data-act="pick-house" data-house="${h.id}" aria-pressed="${h.id === p.houseId}" style="--hc:var(--house-${esc(h.id)}, var(--accent))" ${hasItems && h.id !== p.houseId ? "disabled" : ""}><b>${esc(h.name.split(" ")[0])}</b><span><span class="num">${houseCount(h)}</span> items</span></button>`).join("");   // all of one size, two to a row in a row: the short name, as elsewhere (Ofir, 17.12)
   // an old list with a typed-in day count keeps it until its dates are picked again
   const days = p.shootDays && !Object.keys(p.days || {}).length ? null : p.days || {};
   const back = editing ? `data-act="open" data-id="${esc(app.pid && findProd(app.pid) ? app.pid : editing.id)}" data-keep="1"` : `data-act="home" data-id=""`;
@@ -9453,7 +9462,7 @@ const mcCamList = (p, F, fid) => `<div class="mc-panel mc-cams"><label class="mc
 /* the same camera at both rental houses under different names: one key, so the camera lists show it once */
 const CAM_SAME = [[/^sony (ilme-)?fx3$/i, "fx3"], [/^sony venice( 6k)?$/i, "venice"], [/^dji ronin 4d\b/i, "ronin4d"], [/^gopro hero ?black ?7$|^gopro hero7 black$/i, "gopro7"], [/^arri alexa 35( production set.*)?$/i, "alexa35"]];
 /* one camera model however a rental house writes it: "Sony FX6 Full-Frame Cinema Camera", "SONY PXW-FX6", "SONY PXW FX6" */
-const camModelBase = n => n.trim().replace(/\s+(full-frame |digital |s35 )*(cinema |mirrorless |digital |box |action )*camera$/i, "").replace(/^sony (pxw|ilme)[- ]?/i, "Sony ").replace(/^canon (eos )?/i, "Canon ");
+const camModelBase = n => n.trim().replace(/\s+(full-frame |digital |s35 )*(cinema |mirrorless |digital |box |action )*camera$/i, "").replace(/\s+full-frame$/i, "").replace(/^sony (pxw|ilme)[- ]?/i, "Sony ").replace(/^canon (eos )?/i, "Canon ");
 const camModelKey = n => { const b = camModelBase(n); for (const [re, k] of CAM_SAME) if (re.test(b)) return "=" + k; return qKey(b); };
 const mcFreeCams = houseId => { const seen = new Set();
   return [...ITEM.keys()].filter(k => { const x = ITEM.get(k); if (!(houseId === "any" || x.h.id === houseId) || !hasRec(x) || /\bfor\b/i.test(x.it.name)) return false; const n = camModelKey(x.it.name); if (seen.has(n)) return false; seen.add(n); return true; }).sort((a, b) => ITEM.get(a).it.name.localeCompare(ITEM.get(b).it.name)); };
