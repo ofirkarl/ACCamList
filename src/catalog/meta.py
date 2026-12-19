@@ -274,11 +274,11 @@ def is_txrx(sub_id, n):
 SENSOR_LABEL = {"FF": "Full frame", "LF": "Large format", "S35": "Super 35", "S16": "Super 16", "MFT": "Micro Four Thirds",
                 "MF": "Medium format", "2/3": '2/3" (B4)', "fixed": "Fixed lens", "APS-C": "APS-C / Super 35"}
 CAMERAS = [  # (pattern, sensor, film)
-    (r"ALEXA MINI LF", "LF"), (r"ALEXA 35", "S35"), (r"ALEXA MINI", "S35"), (r"AMIRA|ALEXA PLUS|ALEXA EV", "S35"),
+    (r"ALEXA MINI LF", "LF"), (r"ALEXA 35", "S35"), (r"ALEXA MINI", "S35"), (r"AMIRA|ALEXA PLUS|ALEXA EV|ALEXA Classic", "S35"),
     (r"ARRIFLEX 416|ARRIFLEX 16 SR", "S16"), (r"ARRIFLEX 435", "S35"), (r"VENICE|BURANO|Rialto", "FF"), (r"FX30", "S35"), (r"FX9|FX6|FX3|ILME-FX2|FR7", "FF"),
     (r"FS7|FS5|PMW-F55|PMW-F5\b|PMW-F3|FS700", "S35"), (r"HELIUM|KOMODO|DRAGON", "S35"), (r"VARICAM|EVA1", "S35"),
     (r"C500 Mark II|C400|EOS C80", "FF"), (r"C300|C70\b", "S35"), (r"URSA MINI PRO", "S35"), (r"PYXIS (12K|6K)", "FF"),
-    (r"Pocket Cinema Camera 4K", "MFT"), (r"Pocket Cinema Camera 6K", "S35"), (r"Micro Cinema Camera|Micro Studio Camera", "S16"),
+    (r"Pocket (Cinema Camera )?4K", "MFT"), (r"Pocket (Cinema Camera )?6K", "S35"), (r"Micro Cinema Camera|Micro Studio Camera", "S16"),
     (r"GFX", "MF"), (r"Ronin 4D", "FF"), (r"BGH1|GH5S", "MFT"), (r"BS1H|S1H", "FF"), (r"A7S|A7 |A7$|ALPHA A7", "FF"),
     (r"5D MARK", "FF"), (r"CANON D7", "APS-C"), (r"PHANTOM FLEX|MIRO M320", "S35"),
     (r"PXW-X400|PMW-400|PDW-[78]00|DVW-970|HSC-300|AG-HPX500|DSR-450", "2/3"),
@@ -288,22 +288,22 @@ CAMERAS = [  # (pattern, sensor, film)
     (r"V-Raptor 8K VV", "LF"), (r"\bFX5\b|\bC50\b|\bC80\b|\bS1 ?II|\bS5\b|\bS5 ?IIx?\b|EOS R5|EOS R6|EOS R8\b|\ba7R ?V\b", "FF"),
     (r"X-H2S|X-T50|X-T5\b|X-S20|X-T30|EOS R50|EOS R7\b|EOS R10\b", "APS-C"), (r"\bGH6\b|\bGH5 II\b|\bG9\b|DC-G9|\bG9 II\b", "MFT"),
     # AG's cameras (19.12)
-    (r"C100 Mark II", "S35"), (r"AG-CX10|HDC-HS|HDR-XR|DJI Pocket 2|Spy HD Camera", "fixed"),
+    (r"C100 Mark II", "S35"), (r"AG-CX10|HDC-HS|HDR-XR|DJI Pocket 2|Spy HD Camera|PXW-X160|Sony NX30", "fixed"),
 ]
 
 
 CAMERA_MEDIA = [  # (pattern, preferred card types in order)
-    (r"ALEXA MINI LF|ALEXA 35", ["Codex Compact Drive"]), (r"ALEXA MINI|AMIRA", ["CFast 2.0"]), (r"ALEXA PLUS|ALEXA EV", ["SxS"]),
+    (r"ALEXA MINI LF|ALEXA 35", ["Codex Compact Drive"]), (r"ALEXA MINI|AMIRA", ["CFast 2.0"]), (r"ALEXA PLUS|ALEXA EV|ALEXA Classic", ["SxS"]),
     (r"VENICE|Rialto", ["AXS", "SxS"]), (r"BURANO", ["CFexpress Type B"]), (r"FX9", ["XQD", "CFexpress Type B"]),
     (r"FX6|FX3|FX30|\bFX5\b|ILME-FX2|A7S MARK III|A7 IV|\bFR7\b", ["CFexpress Type A", "SD"]), (r"FS7(?!\d)", ["XQD"]), (r"FS5|FS700|EVA1|C70|EOS C80|BGH1|BS1H|S1H|GH5S|ALPHA A7|A7S|ZV-1", ["SD"]),
     (r"PMW-F55|PMW-F5\b|PMW-F3", ["SxS", "AXS"]), (r"HELIUM|DRAGON", ["RED Mini-Mag"]), (r"KOMODO", ["CFast 2.0"]),
     (r"VARICAM|AG-HPX500", ["P2 / expressP2"]), (r"C300 Mark II", ["CFast 2.0"]), (r"EOS C300", ["CF"]),
-    (r"C500 Mark II|C400", ["CFexpress Type B"]), (r"URSA MINI PRO|Pocket Cinema", ["CFast 2.0", "SD"]), (r"Micro Cinema", ["SD"]),
+    (r"C500 Mark II|C400", ["CFexpress Type B"]), (r"URSA MINI PRO|Pocket Cinema|Blackmagic Pocket", ["CFast 2.0", "SD"]), (r"Micro Cinema", ["SD"]),
     (r"PYXIS|GFX", ["CFexpress Type B"]), (r"Ronin 4D", ["DJI PROSSD", "CFexpress Type B", "SSD"]), (r"5D MARK|CANON D7", ["CF"]),
     (r"PXW-X400|PMW-400", ["SxS"]), (r"PMW-100", ["SxS", "SD"]),
     (r"PXW-X180|PXW-X70|Z90|Z150|CX350|PX270|UX180|DVX-200|AC160|HMC154|TM900|HC-", ["SD"]),
     (r"GOPRO|GoPro|INSTA360|Osmo|MISSION 1", ["microSD"]),
-    (r"C100 Mark II|AG-CX10|HDC-HS", ["SD"]), (r"DJI Pocket 2|Spy HD Camera", ["microSD"]),
+    (r"C100 Mark II|AG-CX10|HDC-HS|PXW-X160|Sony NX30|\bA7 III\b", ["SD"]), (r"DJI Pocket 2|Spy HD Camera", ["microSD"]),
     (r"V-Raptor", ["CFexpress Type B"]), (r"\bC50\b|EOS R5|X-H2S|\bS1 ?II|\bGH6\b", ["CFexpress Type B", "SD"]), (r"\ba7R ?V\b", ["CFexpress Type A", "SD"]),
     (r"\bC80\b|\bS5|EOS R6|EOS R8\b|EOS R7\b|EOS R10\b|EOS R50|X-T50|X-T5\b|X-S20|X-T30|\bG9|\bGH5 II\b", ["SD"]),
 ]
@@ -383,6 +383,11 @@ SETS = {  # normalized original name -> focal lengths, stop, coverage, squeeze, 
         "Sigma T1.5 Cine FF High-Speed Art Prime 6-Lens Set (PL, Feet)": dict(f=S(24, 35, 40, 50, 85, 135), t="T1.5", c="FF", fd="95"),
         "Fujinon MK18-55 & MK50-135 T2.9 Cine-Style Lens Kit (E-Mount)": dict(f=["18-55", "50-135"], t="T2.9", c="S35", fd="85"),
         "DZOFilm Catta Ace FF 35-80 & 70-135mm T2.9 Zoom Lens Bundle (PL/EF)": dict(f=["35-80", "70-135"], t="T2.9", c="FF"),
+    },
+    "glikson": {  # from each set's page on arielglikson.com (19.12.26); CP.3 stop from ZEISS. Lomo, XEEN, Leica M0.8 and Atlas Mercury: the page doesn't list the lenses
+        "Zeiss CP.3 21/35/50/85 mm (Full Frame - EF Mount)": dict(f=S(21, 35, 50, 85), t="T2.1", c="FF"),
+        "Cooke Mini S4i Set T2.8 (Super 35 - PL Mount)": dict(f=S(18, 25, 32, 50, 75, 100), t="T2.8", c="S35"),
+        "Zeiss Super Speed Mark ll T1.3 (Super 35 - PL Mount)": dict(f=S(18, 25, 35, 50, 85), t="T1.3", c="S35"),
     },
     "different": {  # from each set's page on diff-e-rent.com (26.11.26); sets whose page doesn't list the lenses are left out
         "DZOFILM Vespid FF Lens set of 7 (PL mount)": dict(f=["25", "35", "50", "75", "90 macro", "100", "125"], t="T2.1–T2.8", c="FF"),

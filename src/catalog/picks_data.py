@@ -74,9 +74,12 @@ ADD = {
 }
 
 
-# AG (19.12.2026): from its sound department only timecode gear and microphones that mount on a camera (Ofir)
+# AG (19.12.2026): from its sound department only timecode gear and XLR gun mics that mount on a camera (Ofir)
 import ag_data as _ag
 ADD["ag"] = [(*SOUND, "sound_" + sid, sn, items) for sid, sn, items in _ag.SOUND]
+# Glikson (19.12.2026): the same; from its sound department only its XLR gun mics (Ofir), its timecode slate
+import glikson_data as _gl
+ADD["glikson"] = [(*SOUND, "sound_" + sid, sn, items) for sid, sn, items in _gl.SOUND]
 
 
 def add_picks(house_id, catalog):

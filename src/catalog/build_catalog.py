@@ -226,7 +226,7 @@ SUB_SECTION = {
     # Grip and Sound (picked from the houses' grip and sound departments, 26.11.2026)
     "camera_mounting": "grip", "camera_movement": "grip", "stands": "grip", "clamps": "grip", "boxes": "grip",
     "sound_wireless": "accessories", "sound_recorders": "accessories", "sound_speakers": "accessories",
-    # AG (19.12.2026): all of its grip, its timecode gear and on-camera microphones
+    # AG and Glikson (19.12.2026): all of their grip, their timecode gear and XLR gun mics; Glikson's Nikon F lenses
     "fabrics_frames": "grip", "backgrounds": "grip", "hanging": "grip", "carts": "aks",
     "sound_timecode": "accessories", "sound_camera_mics": "accessories",
 }
@@ -361,10 +361,10 @@ def build(houses):
                     if iid in ND_SET_DENSITIES:
                         display += f" ({ND_SET_DENSITIES[iid]})"
                     item = {"id": iid, "name": display, "brand": brand_of(name), "section": section_of(cat_id, sub_id, name)}
-                    if house["id"] in ("different", "ag"):  # names that often start with a size or a type, not the maker
+                    if house["id"] in ("different", "ag", "glikson"):  # names that often start with a size or a type, not the maker
                         import different_data as _dd, ag_data as _ag
                         from brands import GENERIC as _G
-                        item["brand"] = (_ag if house["id"] == "ag" else _dd).maker(name, item["brand"], _G)
+                        item["brand"] = (_dd if house["id"] == "different" else _ag).maker(name, item["brand"], _G)
                     if site_name != display:
                         item["site_name"] = site_name
                     lm = lens_meta(house["id"], cat_id, sub_id, name)
@@ -442,12 +442,12 @@ def build(houses):
 if __name__ == "__main__":
     import sys, os
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import utopia_data, different_data, ag_data
+    import utopia_data, different_data, ag_data, glikson_data
     from picks_data import add_picks
     out = sys.argv[1]
     # a house's own sound department stays out: only the sound items the user picked go in
     prep = lambda h, cat: (h, regroup_media(regroup_filters(add_picks(h["id"], [c for c in cat if c[0] != "sound"]))))
-    data, rows = build([prep(HOUSE, CATALOG), prep(utopia_data.HOUSE, utopia_data.CATALOG), prep(different_data.HOUSE, different_data.CATALOG), prep(ag_data.HOUSE, ag_data.CATALOG)])
+    data, rows = build([prep(HOUSE, CATALOG), prep(utopia_data.HOUSE, utopia_data.CATALOG), prep(different_data.HOUSE, different_data.CATALOG), prep(ag_data.HOUSE, ag_data.CATALOG), prep(glikson_data.HOUSE, glikson_data.CATALOG)])
     with open(f"{out}/ac_cam_list_inventory.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     with open(f"{out}/ac_cam_list_inventory.csv", "w", encoding="utf-8-sig", newline="") as f:

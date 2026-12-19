@@ -541,7 +541,7 @@ const mcCamList = (p, F, fid) => `<div class="mc-panel mc-cams"><label class="mc
 /* the same camera at both rental houses under different names: one key, so the camera lists show it once */
 const CAM_SAME = [[/^sony (ilme-)?fx3$/i, "fx3"], [/^sony venice( 6k)?$/i, "venice"], [/^dji ronin 4d\b/i, "ronin4d"], [/^gopro hero ?black ?7$|^gopro hero7 black$/i, "gopro7"], [/^arri alexa 35( production set.*)?$/i, "alexa35"]];
 /* one camera model however a rental house writes it: "Sony FX6 Full-Frame Cinema Camera", "SONY PXW-FX6", "SONY PXW FX6" */
-const camModelBase = n => n.trim().replace(/\s+(full-frame |digital |s35 )*(cinema |mirrorless |digital |box |action )*camera$/i, "").replace(/^sony (pxw|ilme)[- ]?/i, "Sony ").replace(/^canon (eos )?/i, "Canon ");
+const camModelBase = n => n.trim().replace(/\s+(full-frame |digital |s35 )*(cinema |mirrorless |digital |box |action )*camera$/i, "").replace(/\s+full-frame$/i, "").replace(/^sony (pxw|ilme)[- ]?/i, "Sony ").replace(/^canon (eos )?/i, "Canon ");
 const camModelKey = n => { const b = camModelBase(n); for (const [re, k] of CAM_SAME) if (re.test(b)) return "=" + k; return qKey(b); };
 const mcFreeCams = houseId => { const seen = new Set();
   return [...ITEM.keys()].filter(k => { const x = ITEM.get(k); if (!(houseId === "any" || x.h.id === houseId) || !hasRec(x) || /\bfor\b/i.test(x.it.name)) return false; const n = camModelKey(x.it.name); if (seen.has(n)) return false; seen.add(n); return true; }).sort((a, b) => ITEM.get(a).it.name.localeCompare(ITEM.get(b).it.name)); };

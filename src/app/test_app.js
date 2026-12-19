@@ -1339,6 +1339,14 @@ ok(!A.qHit("ARRI Alexa Mini", "alxea mini") && A.qHit("ARRI Alexa Mini", "alexx 
   ok(sub("camera_accessories", "monitors").items.some(i => /Monitor Tray/i.test(i.name)) && !all(g).some(i => /^Key Features/i.test(i.name)) && all(g).some(i => i.brand === "Matthews") && !all(g).some(i => /Apple Box/.test(i.name) && i.brand === "Apple"), "AG: the monitor tray in Monitors (Ofir, 19.12), the broken name left out, makers read right (an apple box isn't Apple's)");
   const ls = sub("lenses", "cine_sets").items.find(i => /Cooke SP3/.test(i.name));
   ok(ls && ls.lens && ls.lens.count === 6 && ls.lens.stop === "T2.4", "AG: its lens sets with their lenses and stop (Cooke SP3: 6 lenses, T2.4)"); }
+// --- Glikson (19.12): house #5, as AG: camera, lenses, accessories, all of grip; its timecode slate and intercom; no mics (Ofir's answers)
+{ const g = A.houseById("glikson"), all = h => h.categories.flatMap(c => c.subcategories.flatMap(s => s.items)), sub = (c, s) => ((g.categories.find(x => x.id === c) || {}).subcategories || []).find(x => x.id === s);
+  const snd = g && g.categories.find(c => c.id === "sound");
+  ok(g && g.name === "Glikson" && all(g).length > 350 && all(g).every(i => /^https:\/\/www\.arielglikson\.com\/product-page\//.test(i.url || "") || i.generic), "Glikson: its catalog, every item with its page on arielglikson.com");
+  ok(snd && snd.subcategories.map(s => s.id).join() === "sound_timecode" && !all(g).some(i => /MKE 600|ATR897|WASP 300|RODE DSLR/i.test(i.name)), "Glikson: from sound only its timecode slate; the mics left out (Ofir, 19.12)");
+  ok(sub("camera_accessories", "intercoms").items.some(i => /Synco X-Talk/i.test(i.name)) && sub("lenses", "nikon_f").name === "Nikon F Mount (Stills)" && sub("lenses", "nikon_f").items.length === 2, "Glikson: the intercom in Intercoms, the Tokina Nikon F zooms in a folder of their own (Ofir, 19.12)");
+  const ss = sub("lenses", "cine_sets").items.find(i => /Super Speed/.test(i.name)), ag = A.houseById("ag");
+  ok(ss && ss.lens && ss.lens.count === 5 && ss.lens.stop === "T1.3" && !all(ag).some(i => /ECM-NV1|Beachtek/i.test(i.name)), "Glikson's Super Speeds: 5 lenses, T1.3; AG's gun mics are XLR only (no Sony shoe mic, no XLR adapter box)"); }
 // --- Different (26.11): its catalog, and the grip and sound items picked at every house; a Grip the user made holds the catalog's Grip
 { const d = A.houseById("different"), u = A.houseById("utopia"), all = h => h.categories.flatMap(c => c.subcategories.flatMap(s => s.items));
   ok(d && all(d).length > 1000 && d.categories.some(c => c.id === "sound") && all(d).some(i => /Zeiss Ultra Prime 50mm/i.test(i.name)) && all(d).some(i => /Hollyland LARK MAX/i.test(i.name)), "Different: its camera department and lenses, and its picked sound");

@@ -1,4 +1,4 @@
-# AG (agcampro.com): its camera department, lenses, camera accessories and grip, plus its timecode gear and on-camera microphones
+# AG (agcampro.com): its camera department, lenses, camera accessories and grip, plus its timecode gear and XLR gun mics
 # (Ofir, 19.12.2026: camera and all of grip; from sound only mics that mount on a camera and timecode generators). Read from the site 19.12.2026.
 HOUSE = {"id": "ag", "name": "AG", "website": "https://agcampro.com/", "scraped_at": "2026-12-19"}
 
@@ -820,7 +820,7 @@ CATALOG = [
     ]),
 ]
 
-# timecode and on-camera microphones go in through picks_data.py (a house's own sound department stays out)
+# timecode and XLR gun mics go in through picks_data.py (a house's own sound department stays out)
 SOUND = [
     ("timecode", "Timecode", [
         'Sony VMC-BNCM1 Timecode Cable For FX3 & A7Siii',
@@ -833,16 +833,14 @@ SOUND = [
         'Tentacle Sync 3.5mm TRS to Multi Interface Timecode Cable for Sony FX3/FX30 (7.9")',
         'Denecke TS-C Compact Timecode Slate',
     ]),
-    ("camera_mics", "On-camera Microphones", [
+    ("camera_mics", "Shotgun Microphones (XLR)", [
         'Panasonic AG-MC200G Unidirectional Microphone',
         'Audio-Technica AT875R Short Shotgun Microphone',
         'E-Image PM-510 Directional Professional Shotgun Microphone',
         'E-Image PM-500 Hypercardioid Shotgun Microphone',
         'Sennheiser MKE 600 Shotgun Microphone',
-        'Beachtek DXA-SLR ULTRA – 2-Channel Active XLR Adapter',
         'DPA Microphones 4097 CORE Micro Shotgun Microphone',
         'Sony XLR-K2M XLR Adapter Kit with Microphone',
-        'Sony ECM-NV1 Short On Camera Condenser Microphone',
     ]),
 ]
 
@@ -865,7 +863,7 @@ MAKERS = [
 
 def maker(name, fallback, generic):
     import re, different_data
-    n = re.sub(r"Apple Box|iPad", "", name)  # an apple box and an iPad prompter are not Apple's
+    n = re.sub(r"Apple Box|iPad", "", name, flags=re.I)  # an apple box and an iPad prompter are not Apple's
     both = MAKERS + different_data.MAKERS
     for key, brand in both:  # the maker at the start of the name first
         if re.match(re.escape(key.strip()) + r"(?![a-z])", n, re.I if key not in ("RED", "Red ") else 0):

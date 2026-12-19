@@ -573,6 +573,10 @@ const R50V = [mfx("XF-HEVC S Long GOP 4K (4:2:2 10-bit)", R50V_4K, [[30, 135], [
 /* Canon EOS 5D Mark II and EOS 7D (the "D7 PL-Mount" at Utopia: a 7D with a PL mount), H.264 MOV to CF cards.
    Canon gives 330 MB/min for Full HD and 720p, 165 MB/min for 640 x 480: 44 and 22 Mbps */
 const EOS5D2 = [mfx("H.264 MOV Full HD", [["Full HD", 1920, 1080, 30]], [[999, 44]]), mfx("H.264 MOV SD", [["SD 640 x 480", 640, 480, 30]], [[999, 22]])];
+/* Canon EOS 5D Mark III (its instruction manual, file size per minute): ALL-I 685 MB/min and IPB 235 MB/min at 1080 30/25/24p,
+   ALL-I 610 and IPB 205 MB/min at 720 60/50p */
+const EOS5D3 = [mfx("H.264 MOV ALL-I Full HD", [["Full HD", 1920, 1080, 30]], [[999, 91.3]]), mfx("H.264 MOV IPB Full HD", [["Full HD", 1920, 1080, 30]], [[999, 31.3]]),
+  mfx("H.264 MOV ALL-I HD 720p", [["HD 720p", 1280, 720, 60]], [[999, 81.3]]), mfx("H.264 MOV IPB HD 720p", [["HD 720p", 1280, 720, 60]], [[999, 27.3]])];
 const EOS7D = [mfx("H.264 MOV Full HD", [["Full HD", 1920, 1080, 30]], [[999, 44]]), mfx("H.264 MOV HD 720p", [["HD 720p", 1280, 720, 60]], [[999, 44]]), mfx("H.264 MOV SD", [["SD 640 x 480", 640, 480, 60]], [[999, 22]])];
 /* RED V-RAPTOR 8K VV (DSMC3), by RED's recording-time tool (tools-20250813.json: 14-bit, REDCODE HQ 3.5 / MQ 5 / LQ 8 / ELQ 11 at least,
    held to 800 MB/s on CFexpress) and its operation guide (ProRes to 4K 17:9, 4K / UHD / 2K / HD, up to 120 fps) */
@@ -602,7 +606,7 @@ const REC = {
   pro2: maxRate("H.264, per lens (each lens on its own microSD, up to 120 Mbps)", 120, PRO2),
   c50: C50, c300iii: C300III, r5: R5, r5ii: R5II, r6ii: R6II, r7: R7, r10: R10, r50: R50, r50v: R50V,
   eos5d4: EOS5D4, c100ii: C100II, cx10: CX10, hcv800: HCV800, hs300: HS300, x920: X920, xr520: XR520, osmo1: OSMO1, pv500: PV500,
-  eos5d2: EOS5D2, eos7d: EOS7D, vraptor: VRAPTOR_REC, flex4k: FLEX4K, miro320s: MIRO320S,
+  eos5d2: EOS5D2, eos5d3: EOS5D3, eos7d: EOS7D, vraptor: VRAPTOR_REC, flex4k: FLEX4K, miro320s: MIRO320S,
   a7v: [...A7_HS(120), ...A7_S(120)],
   a7rv: [mf("XAVC HS 8K 400 Mbps (4:2:0 10-bit)", 400, [["8K", 7680, 4320, 25]]), mf("XAVC HS 8K 200 Mbps (4:2:0 10-bit)", 200, [["8K", 7680, 4320, 25]]), ...A7_HS(60), ...A7_S(60)],
   zv1: [mf("XAVC S 4K 100 Mbps", 100, [m(UHD, 30)]), mf("XAVC S 4K 60 Mbps", 60, [m(UHD, 30)]), { n: "XAVC S HD High", t: "Mfix", m: [m(HD, 120, [[60, 50], [120, 100]])] },
@@ -664,14 +668,14 @@ const REC_NOTE = { komodo: { "6K 2:1": "calculated", "6K 16:9": "calculated", "4
 /* which recording profile a camera from the catalog uses, by its name */
 REC.zv1ii = REC.zv1.slice(0, 4);   // the ZV-1 II: the ZV-1's XAVC S without AVCHD (Ofir's table, 19.12: 4K 100 / 60 Mbps, FHD)
 const REC_OF = [
-  [/gopro hero ?13 black$|^gopro 13$/i, "gopro13"], [/gopro hero ?12 black$/i, "gopro12"], [/gopro hero ?11 black mini$/i, "gopro11mini"], [/gopro hero ?11( black)?$/i, "gopro11"],
+  [/gopro hero ?13 black$|^gopro 13$/i, "gopro13"], [/gopro hero ?12( black)?$/i, "gopro12"], [/gopro hero ?11 black mini$/i, "gopro11mini"], [/gopro hero ?11( black)?$/i, "gopro11"],
   [/gopro hero ?10 black$/i, "gopro10"], [/gopro hero ?9 black$/i, "gopro9"], [/gopro mission 1 pro( ils)?$/i, "mission1pro"],
   [/osmo pocket gimbal$/i, "osmoPocket"], [/osmo pocket 3 (creator combo|gimbal camera)$/i, "osmoPocket3"], [/osmo pocket 4 gimbal camera$/i, "osmoPocket4"], [/osmo action 5 pro$/i, "osmoAction5pro"], [/osmo 360 ii\b/i, "osmo360ii"],
   [/insta360 ace pro ?2\b/i, "acePro2"], [/insta360 ace pro( action camera)?$/i, "acePro"], [/insta360 x5(-8k$| 360)/i, "instaX5"], [/insta360 x4 360/i, "instaX4"], [/insta360 x3 action camera$/i, "instaX3"],
   [/insta360 one rs 1-inch( 360 edition)?$/i, "oneRS1in360"], [/insta360 one r 4k edition$/i, "oneR4K"], [/insta360 pro ii spherical/i, "pro2"],
   [/\bc50\b/i, "c50"], [/c300 mark ?(iii|3)\b/i, "c300iii"],
   [/eos r5 mark ii\b/i, "r5ii"], [/\beos r5\b(?! mark)/i, "r5"], [/eos r6 mark ii\b|eos r8\b(?! mark)/i, "r6ii"], [/eos r7\b/i, "r7"], [/eos r10\b/i, "r10"], [/eos r50 v\b/i, "r50v"], [/eos r50\b/i, "r50"],
-  [/5d mark iv\b/i, "eos5d4"], [/c100 mark ii\b/i, "c100ii"], [/ag-cx10\b/i, "cx10"], [/hc-v800\b/i, "hcv800"], [/hdc-hs300\b/i, "hs300"], [/hc-x920\b/i, "x920"],
+  [/5d mark iv\b/i, "eos5d4"], [/5d mark iii\b/i, "eos5d3"], [/c100 mark ii\b/i, "c100ii"], [/ag-cx10\b/i, "cx10"], [/hc-v800\b/i, "hcv800"], [/hdc-hs300\b/i, "hs300"], [/hc-x920\b/i, "x920"],
   [/hc-(vx981|vxf1)/i, "pcam4k"], [/hdr-xr520/i, "xr520"], [/\bzv-1 ?(ii|m2)\b/i, "zv1ii"], [/^dji osmo$/i, "osmo1"], [/dji pocket 2\b/i, "osmoPocket"], [/pv-500/i, "pv500"],
   [/5d mark ii\b/i, "eos5d2"], [/canon d7 pl|eos 7d\b(?! mark)/i, "eos7d"],
   [/v-raptor 8k vv/i, "vraptor"], [/phantom flex ?4k/i, "flex4k"], [/miro m320s/i, "miro320s"],
@@ -689,7 +693,7 @@ const REC_OF = [
   [/hc-(wxf1|vx1|vx3)\b/i, "pcam4k"], [/hc-vx870/i, "pcam4ki"], [/hc-(w850|v785)\b/i, "pcamfhd"], [/hc-v180\b/i, "hcv180"], [/hc-v720\b/i, "hcv720"], [/\btm900\b/i, "tm900"], [/aw-ue70\b/i, "ue70"],
   [/komodo/i, "komodo"], [/helium/i, "helium"], [/dragon/i, "dragon"],
   [/c400/i, "c400"], [/c500 mark ii/i, "c500"], [/c80\b/i, "c80"], [/c70\b/i, "c70"], [/c300 mark ii\b/i, "c300ii"], [/c300\b(?! mark ?(iii|3)\b)/i, "c300"],
-  [/pyxis 6k/i, "pyxis6k"], [/pyxis 12k/i, "pyxis12k"], [/ursa mini pro 12k/i, "ursa12k"], [/ursa mini pro 4\.6k/i, "ursa46"], [/pocket cinema camera 4k/i, "pocket4k"], [/pocket cinema camera 6k/i, "pocket6k"],
+  [/pyxis 6k/i, "pyxis6k"], [/pyxis 12k/i, "pyxis12k"], [/ursa mini pro 12k/i, "ursa12k"], [/ursa mini pro 4\.6k/i, "ursa46"], [/pocket (cinema camera )?4k/i, "pocket4k"], [/pocket (cinema camera )?6k/i, "pocket6k"],
   [/ronin 4d/i, "ronin4d"]];
 const recProfile = name => { const hit = REC_OF.find(([re]) => re.test(name || "")); return hit ? REC[hit[1]] || null : null; };
 /* bytes a second for one codec and mode at a frame rate */
