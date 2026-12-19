@@ -6,7 +6,20 @@
   "GoPro Hero Black 5",
   "GoPro Hero Black 7",
   "Nokia Ozo 3D 360",
-  "Sony DVW-970P"
+  "Sony DVW-970P",
+  "Canon EOS 5D Mark IV DSLR Camera",
+  "Canon EOS C100 Mark II",
+  "Panasonic AG-CX10 4K Camcorder",
+  "Panasonic HC-V800 Full HD Camcorder",
+  "Panasonic HDC-HS300 120GB Full HD Camcorder",
+  "Panasonic HC-X920 3MOS Ultrafine Full HD Camcorder (Pal)",
+  "Panasonic HC-VX981K 4K Ultra HD Camcorder",
+  "Panasonic HC-VXF1 4K UHD Camcorder",
+  "Sony HDR-XR520VE Handycam",
+  "Sony ZV-1 II Digital Camera",
+  "DJI Osmo",
+  "DJI Pocket 2 Gimbal Camera",
+  "PV-500 Evo 2U – Button Spy HD Camera(1080P)"
  ],
  "noRecording": {
   "Sony HSC-300R Digital Triax Broadcast Camera": "System camera: outputs over triax to a CCU, no recording (sony.jp/system-camera/products/HSC-300R)",

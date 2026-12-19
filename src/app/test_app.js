@@ -1325,6 +1325,14 @@ ok(!A.qHit("ARRI Alexa Mini", "alxea mini") && A.qHit("ARRI Alexa Mini", "alexx 
   ok((v.match(/data-act="lc-k" data-v="-?1"/g) || []).length === 2 && (v.match(/data-act="lc-zoom" data-v="-?1"/g) || []).length === 2 && /id="lc-zl"[^>]*>1×</.test(v) && /data-act="lc-zoom" data-v="-1"[^>]*disabled/.test(v) && /class="lc-bar"/.test(v) && /data-act="lc-k1"[^>]*hidden/.test(v) && !/Actual size/.test(v), "under the card: its size with − +, back to the first size only once changed; the preview's zoom in steps, from 1×");
   A.app.productions.splice(A.app.productions.indexOf(m), 1); A.app.view = "home"; }
 
+// --- AG (19.12): house #4: camera, lenses, accessories and all of grip; from sound only timecode and on-camera mics; a product page for every item
+{ const g = A.houseById("ag"), all = h => h.categories.flatMap(c => c.subcategories.flatMap(s => s.items)), sub = (c, s) => ((g.categories.find(x => x.id === c) || {}).subcategories || []).find(x => x.id === s);
+  const snd = g && g.categories.find(c => c.id === "sound");
+  ok(g && g.name === "AG" && all(g).length > 700 && all(g).every(i => /^https:\/\/agcampro\.com\//.test(i.url || "") || i.generic), "AG: its catalog, every item with its page on agcampro.com (the generic cards the app adds aside)");
+  ok(snd && snd.subcategories.map(s => s.id).join() === "sound_timecode,sound_camera_mics" && sub("grip", "fabrics_frames").items.length > 50, "AG: from sound only Timecode and On-camera Microphones; all of grip (fabrics and frames too)");
+  ok(sub("camera_accessories", "monitors").items.some(i => /Monitor Tray/i.test(i.name)) && !all(g).some(i => /^Key Features/i.test(i.name)) && all(g).some(i => i.brand === "Matthews") && !all(g).some(i => /Apple Box/.test(i.name) && i.brand === "Apple"), "AG: the monitor tray in Monitors (Ofir, 19.12), the broken name left out, makers read right (an apple box isn't Apple's)");
+  const ls = sub("lenses", "cine_sets").items.find(i => /Cooke SP3/.test(i.name));
+  ok(ls && ls.lens && ls.lens.count === 6 && ls.lens.stop === "T2.4", "AG: its lens sets with their lenses and stop (Cooke SP3: 6 lenses, T2.4)"); }
 // --- Different (26.11): its catalog, and the grip and sound items picked at every house; a Grip the user made holds the catalog's Grip
 { const d = A.houseById("different"), u = A.houseById("utopia"), all = h => h.categories.flatMap(c => c.subcategories.flatMap(s => s.items));
   ok(d && all(d).length > 1000 && d.categories.some(c => c.id === "sound") && all(d).some(i => /Zeiss Ultra Prime 50mm/i.test(i.name)) && all(d).some(i => /Hollyland LARK MAX/i.test(i.name)), "Different: its camera department and lenses, and its picked sound");

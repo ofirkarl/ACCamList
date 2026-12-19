@@ -287,6 +287,8 @@ CAMERAS = [  # (pattern, sensor, film)
     # the stills and newer cinema cameras of Different's list (26.11)
     (r"V-Raptor 8K VV", "LF"), (r"\bFX5\b|\bC50\b|\bC80\b|\bS1 ?II|\bS5\b|\bS5 ?IIx?\b|EOS R5|EOS R6|EOS R8\b|\ba7R ?V\b", "FF"),
     (r"X-H2S|X-T50|X-T5\b|X-S20|X-T30|EOS R50|EOS R7\b|EOS R10\b", "APS-C"), (r"\bGH6\b|\bGH5 II\b|\bG9\b|DC-G9|\bG9 II\b", "MFT"),
+    # AG's cameras (19.12)
+    (r"C100 Mark II", "S35"), (r"AG-CX10|HDC-HS|HDR-XR|DJI Pocket 2|Spy HD Camera", "fixed"),
 ]
 
 
@@ -301,6 +303,7 @@ CAMERA_MEDIA = [  # (pattern, preferred card types in order)
     (r"PXW-X400|PMW-400", ["SxS"]), (r"PMW-100", ["SxS", "SD"]),
     (r"PXW-X180|PXW-X70|Z90|Z150|CX350|PX270|UX180|DVX-200|AC160|HMC154|TM900|HC-", ["SD"]),
     (r"GOPRO|GoPro|INSTA360|Osmo|MISSION 1", ["microSD"]),
+    (r"C100 Mark II|AG-CX10|HDC-HS", ["SD"]), (r"DJI Pocket 2|Spy HD Camera", ["microSD"]),
     (r"V-Raptor", ["CFexpress Type B"]), (r"\bC50\b|EOS R5|X-H2S|\bS1 ?II|\bGH6\b", ["CFexpress Type B", "SD"]), (r"\ba7R ?V\b", ["CFexpress Type A", "SD"]),
     (r"\bC80\b|\bS5|EOS R6|EOS R8\b|EOS R7\b|EOS R10\b|EOS R50|X-T50|X-T5\b|X-S20|X-T30|\bG9|\bGH5 II\b", ["SD"]),
 ]
@@ -371,6 +374,15 @@ SETS = {  # normalized original name -> focal lengths, stop, coverage, squeeze, 
         "TOKINA SET OF 7 Prime Vista - 18, 25, 35, 50, 85, 105, 135mm/ All T1.5 FF PL-Mount": dict(f=S(18, 25, 35, 50, 85, 105, 135), t="T1.5", c="FF"),
         "TOKINA SET OF 4 Prime Vista - 21, 29, 40, 65mm/ All T1.5 FF PL-Mount": dict(f=S(21, 29, 40, 65), t="T1.5", c="FF"),
         "LAOWA Venus Optics Ranger Full Frame Cine PL SET": dict(f=["16-30", "28-75", "75-180"], t="T2.9", c="FF"),
+    },
+    "ag": {  # from each set's page on agcampro.com (19.12.26); CP.3 stop from ZEISS
+        "Cooke SP3 Full-Frame 6-Lens Prime Set (Sony E)": dict(f=S(18, 25, 32, 50, 75, 100), t="T2.4", c="FF"),
+        "ZEISS High Speed Prime T1.3 Lens set": dict(f=S(18, 25, 35, 50, 85), t="T1.3", c="S35", fd="80"),
+        "ZEISS CP.3 5-Lens Set (Canon EF Mount)": dict(f=S(25, 35, 50, 85, 135), t="T2.1", c="FF"),
+        "DZOFilm Arles FF/VV Prime Cine 5-Lens Set (ARRI PL)": dict(f=S(25, 35, 50, 75, 100), t="T1.4", c="FF", fd="95"),
+        "Sigma T1.5 Cine FF High-Speed Art Prime 6-Lens Set (PL, Feet)": dict(f=S(24, 35, 40, 50, 85, 135), t="T1.5", c="FF", fd="95"),
+        "Fujinon MK18-55 & MK50-135 T2.9 Cine-Style Lens Kit (E-Mount)": dict(f=["18-55", "50-135"], t="T2.9", c="S35", fd="85"),
+        "DZOFilm Catta Ace FF 35-80 & 70-135mm T2.9 Zoom Lens Bundle (PL/EF)": dict(f=["35-80", "70-135"], t="T2.9", c="FF"),
     },
     "different": {  # from each set's page on diff-e-rent.com (26.11.26); sets whose page doesn't list the lenses are left out
         "DZOFILM Vespid FF Lens set of 7 (PL mount)": dict(f=["25", "35", "50", "75", "90 macro", "100", "125"], t="T2.1–T2.8", c="FF"),

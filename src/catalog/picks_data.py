@@ -74,6 +74,11 @@ ADD = {
 }
 
 
+# AG (19.12.2026): from its sound department only timecode gear and microphones that mount on a camera (Ofir)
+import ag_data as _ag
+ADD["ag"] = [(*SOUND, "sound_" + sid, sn, items) for sid, sn, items in _ag.SOUND]
+
+
 def add_picks(house_id, catalog):
     """The picked items put into a house's catalog: into their category and subcategory, or new ones at the end."""
     cats = [(c, n, [(s, sn, list(items)) for s, sn, items in subs]) for c, n, subs in catalog]
