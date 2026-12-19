@@ -3,7 +3,8 @@
 //   1. the page never scrolls sideways;
 //   2. every text in a button, a chip, a tab or a row keeps its ink inside its own box (not just "one line");
 //   3. what should sit in the middle does: equal space above and below, equal space left and right (SYM below);
-//   4. what should match does: siblings of one role share one height (SAME below).
+//   4. what should match does: siblings of one role share one height (SAME below);
+//   5. blocks stacked in a column keep one rhythm: the same space between every two, none sitting on the next (STACK below).
 // Usage:  node tools/layout_check.js [src/build/ac-cam-list.html]
 // Needs playwright-core (npm i playwright-core, or NODE_PATH to a folder that has it) and Chrome or Edge (CHROME=path to override).
 const path = require("path"), fs = require("fs");
@@ -18,6 +19,11 @@ const SCREENS = {
   form: `app.formFor = null; app.view = "form"; render();`,
   addgear: `app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; render();`,
   camlist: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
+  camempty: `Object.keys(P.items).forEach(k => delete P.items[k]); app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
+  // an empty list with everything that can sit over its sections: a coverage warning, checked notes, the old-sections note
+  camstack: `Object.keys(P.items).forEach(k => delete P.items[k]); P.byCat = false; const all = [...ITEM.keys()], cam = all.filter(id => { const c = ITEM.get(id).it.camera; return c && c.lensCheck && COV_RANK[c.sensor] === 4; }), len = all.filter(id => { const l = ITEM.get(id).it.lens; return l && COV_RANK[l.coverage] === 3; });
+    if (cam.length && len.length > 1) { setQty(P, cam[0], 1); setQty(P, len[0], 1); setQty(P, len[1], 1); const i = coverageIssues(P)[0]; if (i) { P.covOk = { [covKey(i.cam.id, i.lenses[0].id)]: true }; } }
+    app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
   camshut: `app.pid = P.id; app.view = "production"; app.tab = "list"; allSections(P).forEach(s => app.open.add("secx/" + s.id)); render();`,
   lensfind: `app.lensFrom = null; app.view = "lensfind"; render();`,
   apk: `app.view = "home"; render(); showModal(apkSheetHtml(57));`,
@@ -43,6 +49,12 @@ const ROWS = [
 const BETWEEN = [
   ["form", ".prod-head", ".ac-head", ".ac-edit:not([hidden]), #house-lbl"],   // open (no name yet): the same 16 to the name field
 ];
+// blocks stacked in a column: [screen, column, its blocks, the space]; each block is measured by what you see of it (its frame,
+//   or for a frameless block the frames inside it, such as the search box in the tool row); every gap must be the same
+const STACK = [
+  ["camempty", "section.pad:has(> #listSecs)", ":scope > .list-tools, :scope > .empty-state, :scope > #listSecs", 16],
+  ["camstack", "section.pad:has(> #listSecs)", ":scope > .list-tools, :scope > .bycat-ask, :scope > .warnbox, :scope > .cov-done, :scope > #listSecs", 16],
+];
 // things of one role that share one height: [screen, selector]
 const SAME = [
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
@@ -57,7 +69,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     const errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
     await pg.evaluate(BIG(k));
-    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN }) => {
+    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK }) => {
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
       app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 60 === 0).forEach(it => setQty(P, it.id, 1));
@@ -88,6 +100,19 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         tr.scrollLeft = 0; const a = m0.getBoundingClientRect(), mid = (ix.left + ix.right) / 2;
         if (Math.abs(a.left - h3.left) > 1) out.push(`scale not at the left: ${sc.dataset.k} starts ${(a.left - h3.left).toFixed(1)}px off the title`);
         if (Math.abs(mid - (a.left + a.right) / 2) > 1) out.push(`reading mark off its mark: ${sc.dataset.k} ${(mid - (a.left + a.right) / 2).toFixed(1)}px`); });
+      // one rhythm down a column
+      const framed = el => { const c = getComputedStyle(el); return parseFloat(c.borderTopWidth) > 0 || parseFloat(c.borderBottomWidth) > 0 || !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor); };
+      // what you see of a block: its frame; a block with no frame and no words of its own (the tool row) by the frames inside it
+      const seen = el => { if (framed(el) || [...el.querySelectorAll("*")].some(d => vis(d) && [...d.childNodes].some(x => x.nodeType === 3 && x.textContent.trim()))) return el.getBoundingClientRect();
+        let t = Infinity, b = -Infinity;
+        for (const d of el.querySelectorAll("*")) if (vis(d) && framed(d)) { const q = d.getBoundingClientRect(); t = Math.min(t, q.top); b = Math.max(b, q.bottom); }
+        return t < b ? { top: t, bottom: b } : el.getBoundingClientRect(); };
+      for (const [scr, col, sel, gap] of STACK) { if (scr !== name) continue; const c = document.querySelector(col);
+        if (!c) { out.push(`stack: nothing found for ${col}`); continue; }
+        const bs = [...c.querySelectorAll(sel)].filter(vis);
+        if (bs.length < 3) { out.push(`stack: only ${bs.length} block(s) in ${col}`); continue; }
+        for (let i = 1; i < bs.length; i++) { const g = seen(bs[i]).top - seen(bs[i - 1]).bottom;
+          if (Math.abs(g - gap) > 1) out.push(`not one rhythm: ${(bs[i - 1].className || bs[i - 1].id).split(" ")[0]} -> ${(bs[i].className || bs[i].id).split(" ")[0]} ${g.toFixed(1)}px, should be ${gap}px`); } }
       // one height
       for (const [scr, sel] of SAME) { if (scr !== name) continue; const hs = [...document.querySelectorAll(sel)].filter(vis).map(e => Math.round(e.getBoundingClientRect().height));
         if (hs.length > 1 && Math.max(...hs) - Math.min(...hs) > 1) out.push(`not one height: ${sel} ${[...new Set(hs)].join("/")}px`); }
@@ -103,7 +128,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         const top = btn.getBoundingClientRect().top - tb.getBoundingClientRect().top;
         if (Math.abs(top - rows.gap) > 1) out.push(`tool row not in the middle: ${bar} ${top.toFixed(1)}px above, ${rows.gap}px below`); }
       return { out, rows };
-    }, { setup, name, SYM, SAME, ROWS, BETWEEN });
+    }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK });
     if (r.rows) rows[`@${w}px x${k}`] = Object.assign(rows[`@${w}px x${k}`] || {}, { [name]: r.rows });
     for (const x of [...new Set(r.out)]) bad.push(`${name} @${w}px x${k}: ${x}`);
     for (const e of errs) bad.push(`${name} @${w}px x${k}: page error ${e}`);
