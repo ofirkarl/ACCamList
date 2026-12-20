@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-0a7245a6d9.js"></script>
 <script>
-window.AC_BUILD = "202612201550";
+window.AC_BUILD = "202612201552";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -11873,11 +11873,19 @@ function helperUrl(name, mime, subject, text, b64, app) {
   const e = encodeURIComponent;
   return `intent://send#Intent;scheme=accamlist;package=${SEND_PKG};S.name=${e(name)};S.mime=${e(mime)};S.subject=${e(subject)};S.text=${e(text)};S.data=${e(b64)};${app ? `S.app=${e(app)};` : ""}S.browser_fallback_url=${e(APP_URL + "#send-app")};end`;
 }
+const APP_BLURB = "AC CamList: camera equipment lists for camera assistants. Pick the rental house, build the list, export to Word or PDF.";
+const onPhone = () => typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+/* the invite: on a phone the link alone (WhatsApp and the like show the page's own title, description and logo card, so a text said it
+   twice, Ofir 17.12); on a computer the share or the copied text carries the description and the logo too, since a mail or a desktop
+   app often shows no card for a bare link (Ofir 20.12) */
 async function shareApp() { statCount("shares");
-  // the link alone: WhatsApp and the like show the title, description and logo card from the page itself, so a text here said it twice (Ofir, 17.12)
-  const data = { title: "AC CamList", url: APP_URL };
+  const phone = onPhone(), data = phone ? { title: "AC CamList", url: APP_URL } : { title: "AC CamList", text: APP_BLURB, url: APP_URL };
+  if (!phone && navigator.share) {   // the logo as a picture with it, where the computer can share files
+    try { const r = await fetch("icons/og-image.png"); if (r.ok) { const f = new File([await r.blob()], "AC-CamList.png", { type: "image/png" }); if (navigator.canShare && navigator.canShare({ ...data, files: [f] })) data.files = [f]; } } catch (e) {}
+  }
   try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(APP_URL); toast("Link to the app copied"); } catch (e) { toast(APP_URL); }
+  const txt = phone ? APP_URL : `${APP_BLURB}\n${APP_URL}`;
+  try { await navigator.clipboard.writeText(txt); toast(phone ? "Link to the app copied" : "Invitation copied: paste it in a message"); } catch (e) { toast(APP_URL); }
 }
 // the preview, or a form open in the app (which goes back to its forms, unless something else is opening in its place)
 function closePreview(quiet) {
