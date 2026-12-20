@@ -67,7 +67,8 @@ function camFormHtml(p, c) {
   const caret = `<svg class="cr-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>`;
   const cPick = (kk, label, val, sub) => ({ l: label.replace(/(\S+)$/, `<span class="nw">$1${caret}</span>`),   // the caret keeps to its last word when a label wraps
      h: `<button type="button" class="cr-pick" data-act="cam-pick" data-k="${kk}" aria-label="${esc(label)}"><span class="cr-pv">${val || `<span class="cr-ph">Choose</span>`}</span></button>`, sub });
-  const cIn = (f, label, val, ph, more, cls) => ({ l: label, h: inp(f, val, ph, more, cls) });
+  // a typed value: its label read out by a screen reader too, not only shown beside it (launch audit V15)
+  const cIn = (f, label, val, ph, more, cls) => ({ l: label, h: inp(f, val, ph, `aria-label="${esc(String(label).replace(/<[^>]*>/g, "").trim())}" ${more || ""}`, cls) });
   const cInfo = (label, val, sub) => ({ l: label, h: `<span class="cr-pv cr-info">${val || "—"}</span>`, sub });
   const scanSub = esc([v.sensorMm, v.sensorNote].filter(Boolean).join(" · "));
   const row = (a, b, cls) => `<div class="cam-row dual${cls ? " " + cls : ""}${b ? "" : " one"}"><span class="cr-l">${a.l}</span>${b ? `<span class="cr-l">${b.l}</span>` : ""}${a.h}${b ? b.h : ""}${a.sub !== undefined || (b && b.sub !== undefined) ? `<span class="cr-sub">${a.sub || ""}</span>${b ? `<span class="cr-sub">${b.sub || ""}</span>` : ""}` : ""}</div>`;

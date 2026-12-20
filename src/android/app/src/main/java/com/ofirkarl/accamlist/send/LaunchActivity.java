@@ -1,6 +1,5 @@
 package com.ofirkarl.accamlist.send;
 
-import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -22,7 +21,7 @@ public class LaunchActivity extends LauncherActivity {
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.splash_logo);   // the logo about two and a half times the icon's size (Ofir, 17.12)
         logo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);   // shrinks only on a narrow screen
-        logo.setBackgroundColor(Color.WHITE);
+        logo.setBackgroundColor(getResources().getColor(R.color.splash, getTheme()));   // white, or the dark page when the phone is dark (V6)
         setContentView(logo);
         new Handler(Looper.getMainLooper()).postDelayed(() -> { if (!isFinishing()) launchTwa(); }, HOLD_MS);
     }

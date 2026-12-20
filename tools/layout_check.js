@@ -19,7 +19,7 @@ const WIDTHS = [400, 360, 320], SIZES = [1, 1.3, 1.5];
 const SCREENS = {
   home: `app.view = "home"; render();`,
   form: `app.formFor = null; app.view = "form"; render();`,
-  // Import a list beside Start from (Ofir 20.12, B): a saved list makes the two side by side
+  // Start from with a saved list and Import a list in its menu (Ofir 20.12, option A)
   formimp: `app.settings.lists = [{ id: "L1", name: "רשימה בסיסית לפרסומת של יום אחד", houseId: "utopia", items: [] }]; app.formFor = null; app.view = "form"; render();`,
   addgear: `app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; render();`,
   camlist: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
@@ -51,6 +51,8 @@ const SCREENS = {
   signin: `window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => null, emailIn() {} }; app.productions.length = 0; app.view = "welcome"; render();`,
   signback: `window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => null, emailIn() {} }; app.view = "welcome"; render();`,
   mailwait: `window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => ({ name: "", email: "noa.levi@example.com", verified: false }), emailIn() {} }; app.productions.length = 0; app.view = "welcome"; render();`,
+  signand: `Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile" }); window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => null, emailIn() {} }; app.productions.length = 0; app.view = "welcome"; render();`,
+  authsheet: `window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => null, emailIn() {} }; app.productions.length = 0; app.view = "welcome"; render(); authSheet(true);`,
   privacy: `window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => ({ name: "N" }), emailIn() {} }; app.view = "privacy"; render();`,
   meask: `app.view = "home"; render(); setTimeout(meAskDialog, 30);`,
 };

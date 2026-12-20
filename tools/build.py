@@ -58,8 +58,8 @@ rep('<title>AC CamList</title>\n<meta name="claude:viewport-fit-sides" content="
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="AC CamList">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f6f4f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f0f14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6fafb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1215" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AC CamList">
