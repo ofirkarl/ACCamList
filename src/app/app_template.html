@@ -2351,25 +2351,26 @@ body { overflow-x: clip; }
 /* Settings: the account id; the Control room */
 .acct-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .acct-id code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); }
-.ad { display: grid; gap: 10px; }
-.ad-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
-.ad-stat { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); }
-.ad-stat b { font-size: var(--fs-3xl); line-height: 22px; color: var(--accent); }
-.ad-stat span, .ad-grid span { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.ad-user { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--frame-shadow); }
-.ad-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.ad-top > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xl); }
-.ad-tag { flex: none; padding: 1px 7px; border-radius: var(--r-pill); border: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
-.ad-tag.on { border-color: var(--sf-line); background: var(--sf-tint); color: var(--sf-ink); }
-.ad-last { margin-inline-start: auto; flex: none; font-size: var(--fs-sm); color: var(--muted); }
-.ad-sub { font-size: var(--fs-sm); color: var(--muted); }
-.ad-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.ad-grid > div { display: grid; gap: 2px; min-width: 0; }
-.ad-grid b { font-size: var(--fs-lg); font-weight: 600; }
+/* the Control room: its classes are room-*, never ad-*: ad blockers (Brave Shields) hide anything called ad-top or ad-grid (20.12) */
+.room { display: grid; gap: 10px; }
+.room-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.room-stat { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); }
+.room-stat b { font-size: var(--fs-3xl); line-height: 22px; color: var(--accent); }
+.room-stat span, .room-grid span { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.room-user { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--frame-shadow); }
+.room-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.room-top > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xl); }
+.room-tag { flex: none; padding: 1px 7px; border-radius: var(--r-pill); border: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
+.room-tag.on { border-color: var(--sf-line); background: var(--sf-tint); color: var(--sf-ink); }
+.room-last { margin-inline-start: auto; flex: none; font-size: var(--fs-sm); color: var(--muted); }
+.room-sub { font-size: var(--fs-sm); color: var(--muted); }
+.room-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.room-grid > div { display: grid; gap: 2px; min-width: 0; }
+.room-grid b { font-size: var(--fs-lg); font-weight: 600; }
 /* Lists now opens the user's lists: the same cell, same size, told apart by the accent and an underline (Ofir, 17.12) */
 /* a user's lists: cards like the Control room's, the whole card opens the list */
-.ad-house { border-color: color-mix(in srgb, var(--hc) 45%, var(--line)); color: var(--hc); }
-.ad-txt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--fs-md, 1rem); line-height: 1.5; unicode-bidi: plaintext; }
+.room-house { border-color: color-mix(in srgb, var(--hc) 45%, var(--line)); color: var(--hc); }
+.room-txt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--fs-md, 1rem); line-height: 1.5; unicode-bidi: plaintext; }
 /* App colors: the swatches in Settings, and the Custom panel over the page */
 .look-sw { display: grid; grid-template-columns: repeat(9, minmax(0, 40px)); justify-content: space-between; gap: 6px; padding: 4px 4px 2px; }
 .look-dot { position: relative; width: 100%; height: auto; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); cursor: pointer; }
@@ -2406,8 +2407,8 @@ body { overflow-x: clip; }
 .lab-foot { margin-top: 8px; display: flex; justify-content: flex-start; }
 .lab-foot button { min-height: 34px; padding: 0 14px; border-radius: var(--r-md); font-weight: 600; }
 /* Settings and the Control room: their buttons wear the app's color (and change with it) */
-.set-group .btn:not(.primary), .ad .btn:not(.primary) { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); color: var(--accent); font-weight: 600; }
-.set-group .btn:not(.primary):active, .ad .btn:not(.primary):active { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.set-group .btn:not(.primary), .room .btn:not(.primary) { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); color: var(--accent); font-weight: 600; }
+.set-group .btn:not(.primary):active, .room .btn:not(.primary):active { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
 .set-group .btn:not(.primary) svg { color: currentColor; }
 .me-group .me-av { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }
 .look-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -2574,9 +2575,9 @@ body.form-on, body.form-on .app, body.form-on .house-opt, body.form-on .btn, bod
 .err-note p b { color: var(--comp-ink); }
 .err-note div { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
 .err-note .x { grid-row: 1; grid-column: 2; width: 32px; height: 32px; border: 0; background: none; color: var(--muted); font-size: var(--fs-4xl); }
-.ad-err { margin-top: 8px; font-size: var(--fs-md); color: var(--muted); }
-.ad-err b { color: var(--comp-ink); }
-.ad-err code { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--fg); overflow-wrap: anywhere; }
+.room-err { margin-top: 8px; font-size: var(--fs-md); color: var(--muted); }
+.room-err b { color: var(--comp-ink); }
+.room-err code { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--fg); overflow-wrap: anywhere; }
 .cr-none { color: var(--muted); font-weight: 500; }
 /* the small ✓ that confirms the line being typed in */
 .ok-tick { position: fixed; z-index: 70; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; box-sizing: border-box; border: 1.6px solid var(--accent); border-radius: 50%; background: var(--surface); color: var(--accent); cursor: pointer; -webkit-tap-highlight-color: transparent; animation: ok-in .18s var(--ease); transition: background-color .12s, color .12s; }
@@ -2786,11 +2787,11 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .finder .f-field .nsel-btn .ns-a { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.25; text-wrap: balance; }
 
 /* the Control room: a tick on each user (the summary counts the ticked ones only), and when each was last in the app */
-.ad-ck { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin: -6px 0 -6px -6px; padding: 0; border: 0; background: none; cursor: pointer; }
-.ad-user.on .pc-ck { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
-.ad-user.on { border-color: var(--accent); }
-.ad-last.now { color: var(--sf-ink, var(--accent)); font-weight: 600; }
-.ad-last.now::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 5px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+.room-ck { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin: -6px 0 -6px -6px; padding: 0; border: 0; background: none; cursor: pointer; }
+.room-user.on .pc-ck { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.room-user.on { border-color: var(--accent); }
+.room-last.now { color: var(--sf-ink, var(--accent)); font-weight: 600; }
+.room-last.now::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 5px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
 
 /* the coverage warning: a ✓ at each line's start; the checked ones fold into one quiet line */
 .cov-line { display: flex; align-items: flex-start; gap: 10px; }
@@ -2838,9 +2839,9 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .ln-add { justify-self: start; }
 
 /* the Control room's lenses to complete */
-.ad-ll { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; border: 1px solid var(--line); border-radius: var(--r-ctl); overflow: hidden; }
-.ad-ll li { display: grid; gap: 2px; padding: 10px 12px; background: var(--surface); }
-.ad-ll li span { font-size: var(--fs-md); color: var(--muted); }
+.room-ll { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; border: 1px solid var(--line); border-radius: var(--r-ctl); overflow: hidden; }
+.room-ll li { display: grid; gap: 2px; padding: 10px 12px; background: var(--surface); }
+.room-ll li span { font-size: var(--fs-md); color: var(--muted); }
 
 /* Find a lens: Compare — a tick on each lens, a bar to open them side by side */
 .fv .f-card .f-cmp { pointer-events: auto; }
@@ -2865,17 +2866,17 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .package.any .pk-t b { color: var(--accent); }
 
 /* the Control room's user card: the tick and the name on a line of their own (the name in full); the tags and last time under it */
-.ad-top { display: flex; align-items: flex-start; gap: 6px; }
-.ad-who { flex: 1; min-width: 0; display: grid; gap: 2px; padding-top: 5px; }
-.ad-top .ad-nm { font-size: var(--fs-xl); line-height: 1.3; overflow-wrap: anywhere; white-space: normal; overflow: visible; text-overflow: clip; }
-.ad-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-inline-start: 36px; margin-top: -2px; }
-.ad-meta .ad-last { margin-inline-start: auto; }
-.ad-selrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); font-size: var(--fs-md); color: var(--muted); }
-.ad-selrow.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); color: var(--fg); }
-.ad-selrow > span:first-child { flex: 1 1 100%; min-width: 0; }
-.ad-selbtns { display: flex; gap: 8px; flex: 1 1 100%; }
-.ad-selbtns .btn { flex: 1; }
-.ad-selrow .btn { min-height: var(--h-tab); }
+.room-top { display: flex; align-items: flex-start; gap: 6px; }
+.room-who { flex: 1; min-width: 0; display: grid; gap: 2px; padding-top: 5px; }
+.room-top .room-nm { font-size: var(--fs-xl); line-height: 1.3; overflow-wrap: anywhere; white-space: normal; overflow: visible; text-overflow: clip; }
+.room-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-inline-start: 36px; margin-top: -2px; }
+.room-meta .room-last { margin-inline-start: auto; }
+.room-selrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); font-size: var(--fs-md); color: var(--muted); }
+.room-selrow.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); color: var(--fg); }
+.room-selrow > span:first-child { flex: 1 1 100%; min-width: 0; }
+.room-selbtns { display: flex; gap: 8px; flex: 1 1 100%; }
+.room-selbtns .btn { flex: 1; }
+.room-selrow .btn { min-height: var(--h-tab); }
 /* Add Gear / Favorites rows: the globe pinned to the top-right corner, Add / the counter to the bottom-right corner; the name and the
    details run in full-width lines between them (the name clear of the globe, the last line clear of Add) */
 #tree li.item, .fav-list li.item { align-items: flex-start; }
@@ -3234,11 +3235,11 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .cr-pick[data-k="codec"] .cr-pv { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .cr-in, .cam-row.dual > .cr-in { height: 44px; margin-block: -10px; padding-block: 10px; }
 /* Control room: the figures on one line, an even grid, Lists now 44px */
-.ad-grid > div { grid-template-rows: minmax(2.5em, auto) auto; align-content: start; }
-.ad-grid > div > span { align-self: end; }
-.ad-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.ad-stats > .ad-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.ad-stat { align-content: start; }
+.room-grid > div { grid-template-rows: minmax(2.5em, auto) auto; align-content: start; }
+.room-grid > div > span { align-self: end; }
+.room-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.room-stats > .room-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.room-stat { align-content: start; }
 /* Camera List lens tables: tighter on a narrow phone, so all columns show */
 @media (max-width: 380px) { .lt { font-size: var(--fs-sm); } .lt > span { padding-inline: 2px; } }
 /* Prep's progress: grows by transform, not width */
