@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-32xHfxuZQLTi9IT5cS9GZ5743it4yVENaQWSXthi3Ew=' 'sha256-hz9vHyvgkLVFu/PuPRYfHTZFMfH1994kQ4Jttf2h+f4=' 'sha256-K3tMnnZZEHBdfte8oO83tQzKpqhuJbmEmGz/6B0qn8o=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kxf/+tBGstdQ2k5+B0KdECh+vkqWmAyssuOYHNm9PJ8=' 'sha256-hz9vHyvgkLVFu/PuPRYfHTZFMfH1994kQ4Jttf2h+f4=' 'sha256-ehLp6Pn1nbWPPMgw04z5GhOaXF26RqupvPmRK2vanbI=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
@@ -29,7 +29,7 @@
 <script>
 // never inside another site's frame (launch audit A5): a page that frames the app could make a tap do something else than it shows
 if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) { document.documentElement.style.display = 'none'; } }
-window.AC_BUILD = "202612201805";
+window.AC_BUILD = "202612201814";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -2675,6 +2675,9 @@ body { overflow-x: clip; }
 .wl-andbar > span { display: grid; gap: 2px; min-width: 0; }
 .wl-andbar small { color: var(--muted); font-size: var(--fs-md); }
 .wl-andbar .btn { flex: none; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--accent); }
+.au-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }   /* Sign in: its title and a × to close it (Ofir 20.12, option 1) */
+.au-head h3 { margin: 0; }
+.au-x { flex: none; width: 44px; height: 44px; margin-inline-end: -10px; display: inline-grid; place-items: center; border: 0; background: none; color: var(--muted); font-size: var(--fs-4xl); line-height: 1; cursor: pointer; }
 .wl-foot { display: flex; justify-content: center; margin-top: 8px; }
 .pv-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .pv-page p { margin: 0; line-height: 1.5; color: var(--fg); }
@@ -7016,7 +7019,7 @@ function startDuplicate(id) {
 /* signing in (Ofir, 18.12): Google, or an email and a password, for an account without Google. One sheet for both:
    Sign in to an account that exists, Create account for a new one, and a reset mail for a forgotten password */
 function authSheetHtml(google = true, say = "") {
-  return `<div class="sheet auth-sheet"><h3 class="plain">Sign in</h3>
+  return `<div class="sheet auth-sheet"><div class="au-head"><h3 class="plain">Sign in</h3><button class="au-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>
     <p class="hint">Your lists are kept in your account, on every phone you sign in on.</p>
     ${google ? `<button class="btn wl-in" type="button" data-act="acct-google">Continue with Google</button>
     <div class="wl-or" aria-hidden="true"><span>or</span></div>` : ""}
