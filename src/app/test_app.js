@@ -158,6 +158,8 @@ ok(/Coverage warning/.test(A.viewList(p, A.houseById("utopia"))), "warning shown
   ok(A.recProfile("Fujifilm Gfx Eterna 55 Cinema Camera G-Mount").some(x => /^H\.265 All-Intra 720 Mbps/.test(x.n)), "the Eterna's H.265 bit rates");
   ok(rate("Panasonic Lumix DC-GH5S Mirrorless Micro Four Thirds Digital Camera", "LongGOP 4K (4:2:0 8-bit)", "Four Thirds → UHD", 60) === 150 && rate("Panasonic AU-EVA1", "ALL-I 2K / HD (4:2:2 10-bit)", "Super 35 5.7K → HD", 25) === 100, "Panasonic bit rates by frame rate (GH5S 4K 8-bit 60p 150, EVA1 HD ALL-I 25p 100)");
   ok(A.recKey("Sony NEX-FS700") === "fs700" && A.recKey("Sony PXW-FS7 II") === "fs7" && A.recKey("Sony FR7 Cinema Line PTZ Camera") === "fx6" && A.recKey("Sony PMW-F5 4K") === "f5" && A.recKey("Sony PMW-F55") === "f55", "the FS700 records AVCHD (not the FS7's XAVC); the FR7 as the FX6; F5 and F55 apart");
+  ok(A.recKey("Sony PXW-X160") === "pxwx180" && A.recKey("SONY PXW-X160") === "pxwx180" && A.recKey("Sony NX30") === "nx30" && A.REC.nx30.map(f => f.n).join() === "AVCHD PS 28 Mbps,AVCHD FX 24 Mbps,AVCHD FH 17 Mbps,AVCHD HQ 9 Mbps,AVCHD LP 5 Mbps",
+    "the PXW-X160 records as the X180 (one Sony spec sheet); the NX30 its AVCHD modes, PS 28 to LP 5 Mbps (Ofir 20.12)");
   ok(A.csOf("H.265 6K 200 Mbps (4:2:0 10-bit)") === "4:2:0 · 10-bit" && A.csOf("AVCHD PS 28 Mbps") === "4:2:0 · 8-bit", "a codec's colour sampling from its name"); }
 
 // --- front diameter: by series and focal length; the matte box's back size marks the ones that need an adapter
