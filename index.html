@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-0a7245a6d9.js"></script>
 <script>
-window.AC_BUILD = "202612201103";
+window.AC_BUILD = "202612201105";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -12256,7 +12256,7 @@ document.addEventListener("click", e => {
     case "list-start": {  // a saved list, outside a production: a new production of its rental house, started from it
       const L = savedLists().find(x => x.id === id); if (!L) break;
       closeModal(); impState = null; app.formFor = null; app.dupFrom = null; app.formHouse = L.houseId; app.view = "form"; render(); app.formHouse = "";
-      const st = document.getElementById("f-start"); if (st) st.value = L.id;
+      const st = document.getElementById("f-startlist"); if (st) { st.value = L.id; const w = st.closest(".nsel"); if (w) nselSync(w); }
       window.scrollTo(0, 0); document.getElementById("f-name")?.focus(); break;
     }
     case "cams": closeModal(); app.view = "cams"; app.camCmp = false; render(); window.scrollTo(0, 0); break;
@@ -15475,7 +15475,7 @@ const IMP_ACCEPT = ".docx,.xlsx,.pdf,.csv,.txt,text/plain,text/csv,application/p
 const impOnRows = () => impState ? impState.rows.filter(r => r.on && r.qty > 0) : [];
 const impBtnText = () => impState && impState.ready ? `${impOnRows().length} line${impOnRows().length === 1 ? "" : "s"} ready` : "Import a list";
 function impStartHtml(lists) {
-  const sel = lists.length ? `<select id="f-start" name="startList" aria-label="Start from"><option value="">New list</option>${lists.map(L => `<option value="${esc(L.id)}">${esc(L.name)} · ${esc((houseById(L.houseId) || {}).name || "")}</option>`).join("")}</select>` : "";
+  const sel = lists.length ? `<select id="f-startlist" name="startList" aria-label="Start from"><option value="">New list</option>${lists.map(L => `<option value="${esc(L.id)}">${esc(L.name)} · ${esc((houseById(L.houseId) || {}).name || "")}</option>`).join("")}</select>` : "";
   return `<div class="field"><span class="lbl" id="start-lbl">Start from</span>
     <div class="imp-two${sel ? "" : " one"}" role="group" aria-labelledby="start-lbl">${sel}<button class="btn imp-btn" type="button" data-act="imp-open" id="impBtn">${IMP_ICON}<span id="impLbl">${esc(impBtnText())}</span></button></div>
     <span class="hint">Word, Excel, PDF, CSV, or text pasted from WhatsApp.</span></div>`;
