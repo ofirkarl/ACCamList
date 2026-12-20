@@ -1,4 +1,4 @@
-/* AC Cam List: the Firebase connection (project ac-cam-list, database in Tel Aviv).
+/* AC CamList: the Firebase connection (project ac-cam-list, database in Tel Aviv).
    These values only name the project; who may read or change what is decided by the
    security rules (tools/firestore.rules), published in the Firebase console. */
 window.AC_CONFIG = {

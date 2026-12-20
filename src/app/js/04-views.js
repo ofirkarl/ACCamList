@@ -340,7 +340,7 @@ function authSheetHtml(google = true, say = "") {
     <form id="authForm" class="auth-form" novalidate>
       <div class="field"><label for="au-mail">Email</label><input id="au-mail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" dir="ltr"></div>
       <div class="field"><label for="au-pw">Password</label><input id="au-pw" name="pw" type="password" autocomplete="current-password" minlength="6" maxlength="100" dir="ltr"></div>
-      <p class="hint auth-say" id="authSay" aria-live="polite">${esc(say || "At least 6 characters.")}</p>
+      <p class="hint auth-say" id="authSay" aria-live="polite">${esc(say || PW_RULE)}</p>
       <div class="auth-go"><button class="btn" type="submit" name="go" value="up">Create account</button><button class="btn primary" type="submit" name="go" value="in">Sign in</button></div>
       <button class="btn ghost sm auth-forgot" type="button" data-act="acct-forgot">Forgot password?</button>
     </form></div>`;
@@ -352,18 +352,22 @@ function authErr(e) {
   const c = (e && e.code) || "";
   if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return "Wrong email or password.";
   if (/email-already-in-use|credential-already-in-use/.test(c)) return "This email already has an account. Tap Sign in.";
-  if (/weak-password/.test(c)) return "The password needs at least 6 characters.";
+  if (/weak-password|password-does-not-meet/.test(c)) return "The password needs " + PW_RULE.charAt(0).toLowerCase() + PW_RULE.slice(1);
   if (/invalid-email|missing-email/.test(c)) return "That email doesn't look right.";
   if (/too-many-requests/.test(c)) return "Too many tries. Wait a few minutes, or reset the password.";
   if (/network/.test(c)) return "No internet connection. Try again when you're online.";
   if (/operation-not-allowed/.test(c)) return "Sign-in with a password isn't turned on yet.";
   return "Sign-in didn't go through. Try again.";
 }
+/* the password rule for a new account (Ofir, 20.12, option A): one short line, in the line that's always under the password */
+const PW_RULE = "8+ characters, with a letter and a number.";
+const pwOk = pw => pw.length >= 8 && /\p{L}/u.test(pw) && /\d/.test(pw);
 async function authEmail(f, how) {
   const a = window.AC_AUTH; if (!a || !a.emailIn) return;
   const email = f.elements.email.value.trim(), pw = f.elements.pw.value;
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { authSayIt("That email doesn't look right.", true); f.elements.email.focus(); return; }
-  if (pw.length < 6) { authSayIt("The password needs at least 6 characters.", true); f.elements.pw.focus(); return; }
+  // a new account's password follows the rule (Ofir, 20.12); an account made before it still signs in with its own
+  if (how === "up" ? !pwOk(pw) : pw.length < 6) { authSayIt(how === "up" ? PW_RULE : "Wrong email or password.", true); f.elements.pw.focus(); return; }
   for (const b of f.querySelectorAll("button")) b.disabled = true;
   authSayIt(how === "up" ? "Creating your account…" : "Signing in…");
   try { await (how === "up" ? a.emailUp(email, pw) : a.emailIn(email, pw)); }

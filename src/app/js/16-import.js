@@ -386,21 +386,37 @@ function impItems(rows) {
   return [...by.values()].map(({ lens, ...x }) => ({ ...x, qty: Math.min(999, x.qty) }));
 }
 
-/* --- the screens (Ofir 20.12, B + R1): on New production, an "Import a list" button beside Start from opens a sheet: paste the list
+/* --- the screens (Ofir 20.12, R1; placed by option A, 20.12): on New production, Start from is one menu, Empty list first, then the
+   saved lists, then "Import a list (file or text)…" last, a quiet way in rather than a button that asks for a file. It opens a sheet: paste the list
    or choose a file, then check it, grouped (to check, not in the catalog, found), each line with its tick and count and the line as
    it was written under it. "Use N lines" keeps it for Create production; nothing is added before that --- */
 var impState = null;   // { hid, text, rows, ready } while the New production form is open
 const IMP_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>`;
 const IMP_ACCEPT = ".docx,.xlsx,.pdf,.csv,.txt,text/plain,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const impOnRows = () => impState ? impState.rows.filter(r => r.on && r.qty > 0) : [];
-const impBtnText = () => impState && impState.ready ? `${impOnRows().length} line${impOnRows().length === 1 ? "" : "s"} ready` : "Import a list";
-function impStartHtml(lists) {
-  const sel = lists.length ? `<select id="f-startlist" name="startList" aria-label="Start from"><option value="">New list</option>${lists.map(L => `<option value="${esc(L.id)}">${esc(L.name)} · ${esc((houseById(L.houseId) || {}).name || "")}</option>`).join("")}</select>` : "";
-  return `<div class="field"><span class="lbl" id="start-lbl">Start from</span>
-    <div class="imp-two${sel ? "" : " one"}" role="group" aria-labelledby="start-lbl">${sel}<button class="btn imp-btn" type="button" data-act="imp-open" id="impBtn">${IMP_ICON}<span id="impLbl">${esc(impBtnText())}</span></button></div>
-    <span class="hint">Word, Excel, PDF, CSV, or text pasted from WhatsApp.</span></div>`;
+const IMP_GO = "__imp", IMP_READY = "__imp_ready";
+var impPrev = "";   // what Start from showed before "Import a list…" was chosen: shown again when the sheet closes
+function impStartHtml(lists, pick) {
+  if (pick === undefined) { pick = ""; impPrev = ""; }   // a new form starts on Empty list
+  const ready = impState && impState.ready, n = impOnRows().length;
+  const val = ready ? IMP_READY : pick;
+  const o = (v, t) => `<option value="${esc(v)}"${v === val ? " selected" : ""}>${esc(t)}</option>`;
+  return `<div class="field" id="startField"><label for="f-startlist">Start from</label>
+    <select id="f-startlist" name="startList">${o("", "Empty list")}${lists.map(L => o(L.id, `${L.name} · ${(houseById(L.houseId) || {}).name || ""}`)).join("")}${ready ? o(IMP_READY, `Imported list · ${n} line${n === 1 ? "" : "s"}`) : ""}${o(IMP_GO, "Import a list (file or text)…")}</select></div>`;
 }
-function impSync() { const l = document.getElementById("impLbl"); if (l) l.textContent = impBtnText(); }
+// the menu again, as the import now stands (checked lines, or none); a saved list picked stays picked
+function impSync() {
+  const f = document.getElementById("startField"); if (!f) return;
+  const cur = (document.getElementById("f-startlist") || {}).value || "";
+  f.outerHTML = impStartHtml(savedLists(), cur === IMP_GO ? impPrev : cur === IMP_READY ? "" : cur);
+}
+// a choice on Start from: "Import a list…" opens the sheet (the menu keeps what it showed); anything else is where the list starts,
+// so an import checked before is let go
+function impStartPick(sel) {
+  if (sel.value === IMP_GO) { impSync(); impOpen(); return; }
+  if (sel.value !== IMP_READY) impPrev = sel.value;
+  if (sel.value !== IMP_READY && impState && impState.ready) { impState.ready = false; impSync(); }
+}
 const impHid = () => (document.getElementById("housePick") || { dataset: {} }).dataset.value || "";
 function impOpen() {
   const hid = impHid();
@@ -467,7 +483,7 @@ function impUse() {
 function impHouse(hid) {
   if (!impState || impState.hid === hid) return;
   const was = impState.ready; impState.ready = false; impState.rows = []; impState.hid = hid; impSync();
-  if (was) toast(`The import was matched to another house. Tap Import a list to check it against ${(houseById(hid) || {}).name || "this house"}'s catalog.`);
+  if (was) toast(`The import was matched to another house. Choose Import a list under Start from to check it against ${(houseById(hid) || {}).name || "this house"}'s catalog.`);
 }
 // Create production: the checked lines go in, as from a saved list
 function impApply(p) {

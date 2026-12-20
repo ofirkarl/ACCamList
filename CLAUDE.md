@@ -1,4 +1,4 @@
-# AC Cam List: notes for Claude
+# AC CamList: notes for Claude
 
 The owner is Ofir, a 1st AC (focus puller). He writes in Hebrew. Always talk to him in short Hebrew, in every reply, whatever language the previous message was in. Use English only for text that is part of technical, step-by-step instructions he carries out in English (commands, code, settings names). When a technical explanation is dense with English terms (a bug, a code behavior), write that part in English: mixed Hebrew and English breaks the line direction. Keep English terms (product names, sizes, file names) on their own lines or in lists so the right-to-left text doesn't break.
 "בצע" means go ahead. "Open a task list" means collect his requests and do nothing until he says בצע.
@@ -6,7 +6,7 @@ The owner is Ofir, a 1st AC (focus puller). He writes in Hebrew. Always talk to 
 ## What the app is
 
 A PWA for camera assistants. You pick a rental house (Utopia, Fitussi, Diff-e-rent, AG, Glikson), build a gear list from that house's catalog, and export it to Word, PDF or CSV.
-- Live site: https://accamlist.ofiwan.com/ (GitHub Pages, built from this repo; DNS in Cloudflare: CNAME `accamlist` → `ofirkarl.github.io`, DNS only; the domain is in Firebase Authorized domains). The old address, ofirkarl.github.io/ACCamList, redirects there. Until the move, the old address shows "AC Cam List is moving" to people not signed in (`moveDue` in `04-views.js`); remove it once the move is done.
+- Live site: https://accamlist.ofiwan.com/ (GitHub Pages, built from this repo; DNS in Cloudflare: CNAME `accamlist` → `ofirkarl.github.io`, DNS only; the domain is in Firebase Authorized domains). The old address, ofirkarl.github.io/ACCamList, redirects there. Until the move, the old address shows "AC CamList is moving" to people not signed in (`moveDue` in `04-views.js`); remove it once the move is done.
 - Firebase project `ac-cam-list` (Firestore with anonymous or Google sign-in). The admin is Ofir: his account is listed under `admins/` in Firestore, and `isAdmin()` in `tools/firestore.rules` checks it.
 - The UI is in English. List names are mostly Hebrew (RTL, right-aligned, never cut).
 
@@ -76,7 +76,7 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
 - Favorites belong to one rental house and can't be mixed.
 - Import a list (Ofir 20.12): replaces the old JSON lists/catalog import and export (removed for security, launch audit A1); don't bring those back. On New production, an "Import a list" button beside Start from (B) opens a sheet: paste text or choose a Word, Excel, PDF, CSV or text file. Each line is matched to the chosen house's catalog with its quantity; the review (R1) groups To check / Not in the catalog / Found, and nothing is added until Create production. Unmatched lines are typed in, under Other. A photo of a list (OCR) is for a later version. The file is read as text only, and everything shown goes through esc(). Read again on Ofir's own 2026 Word lists (20.12): the app's two-column Word layout (section, count, item, twice per row), several items in one cell (the lines after the first are items, or that item's details: With…, TX/RX, a set's focal lengths), the list's own details (production, crew, phones, dates) skipped, Utopia SKUs, ND densities (a set gets them as its chosen filters; a house with single NDs gets a line each), the trade's spellings made one (IMP_CANON). What he matches by hand is learned per house (`settings.impLearn`) and found for sure next time. His lists themselves hold crew names and phones: never commit them.
 - AG (agcampro.com, house #4) and Glikson (arielglikson.com, house #5), 19.12: camera, lenses, camera accessories and all of grip; from sound only timecode and XLR gun mics (their `SOUND` lists go in through `picks_data.py`). No lighting, no logistics. AG is blue, Glikson red. Glikson's mics (MKE 600, ATR897, WASP 300) stay out (Ofir). Its Nikon F lenses have their own folder.
-- The app is written **AC CamList** (Ofir, 17.12). Some images still show the old "AC Cam List" spelling: the icons and the og-image.
+- The app is written **AC CamList**, never with a space between Cam and List (Ofir, 17.12 and 20.12): in the app, the images, the mails Firebase sends (its public-facing name) and anything new.
 - The Android app downloads from accamlist.ofiwan.com/download/ (`download/index.html` sends you on to the latest release).
 - The house is written **Diff-e-rent**.
   - Its catalog is items owned by people, so it's eclectic.
