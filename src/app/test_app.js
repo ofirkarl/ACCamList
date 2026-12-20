@@ -2038,3 +2038,10 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
   if (hadWin) globalThis.window = win; else delete globalThis.window;
   ok(opened.length === 1 && opened[0] === A.waInvite() && /^https:\/\/wa\.me\/\?text=Camera%20equipment%20lists%20tool/.test(opened[0]) && /%0Ahttps%3A%2F%2Faccamlist/.test(opened[0]) && got.length === 1 && !got[0].text, "share the app: a computer opens a WhatsApp message with the description and the link under it, a phone shares the link alone");
 })();
+
+// --- SKUs (Ofir 20.12): a Utopia list always goes with its SKUs; no switch in Settings, and an old "off" doesn't take them away
+{ const keep = A.app.settings.exportSku; A.app.settings.exportSku = false;
+  const pu = A.newProduction({ name: "Sku", houseId: "utopia" }); let id = null; for (const [k, e] of A.ITEM) if (e.h.id === "utopia" && e.it.sku) { id = k; break; }
+  A.setQty(pu, id, 1); const sku = A.ITEM.get(id).it.sku;
+  ok(A.listText(pu).includes("[" + sku + "]") && !/name="exportSku"/.test(A.viewSettings()), "Utopia: the SKU is in the list sent even with the old switch off, and Settings has no SKU switch");
+  A.app.settings.exportSku = keep; }

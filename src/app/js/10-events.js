@@ -686,12 +686,6 @@ document.addEventListener("click", e => {
       paperRedraw(p);
       break;
     }
-    case "preview-sku": {
-      app.settings.exportSku = !skuOn(); touchSettings();
-      b.setAttribute("aria-pressed", String(skuOn()));
-      paperRedraw(p);
-      break;
-    }
     case "pv-cam": {   // the camera to see, or every camera in one document
       if (id === "all") app.settings.pvAllCams = true; else { app.settings.pvAllCams = false; camSwitch(p, id); }
       touchSettings(); pvRepaint(p); fitPreview();
@@ -807,7 +801,6 @@ document.addEventListener("change", e => {
   if (t.dataset.rec && p) { const k = t.dataset.rec, v = t.value; recApply(p, t.dataset.id, (l, e) => recSet(l, e, p, k, v)); return; }
   if (t.name === "readers" && t.type === "checkbox") { app.settings.readers = t.checked; touchSettings(); for (const q of app.productions) { applyDefaults(q); touch(q); } toast(t.checked ? "Card readers added to your lists" : "Card readers taken off your lists"); return; }
   if (t.dataset && t.dataset.pksub !== undefined) { dd.sub = dd.sub || {}; dd.sub[t.dataset.pksub] = t.checked; const q = document.getElementById("rd-q-" + t.dataset.pksub); if (!t.checked && q && +q.value < 1) { q.value = 1; dd.q[t.dataset.pksub] = 1; } return; }
-  if (t.name === "exportSku" && t.type === "checkbox") { app.settings.exportSku = t.checked; touchSettings(); return; }
   if (t.name === "helperOn" && t.type === "checkbox") { setHelper(t.checked); app.helperMissing = false; rerenderKeepScroll(); return; }
   if (t.name === "haptics" && t.type === "checkbox") { app.settings.haptics = t.checked; touchSettings(); buzz("tap"); return; }
   if (t.id === "f-u2on") { u2Fold(!t.checked ? null : false); if (t.checked) document.getElementById("f-u2dp")?.focus(); return; }

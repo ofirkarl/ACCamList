@@ -847,9 +847,6 @@ function viewSettings() {
       // the items taken out of a catalog, to bring back: the maker's only (Ofir, 16.12)
       const removed = maker ? HOUSES.map(h => { const n = hiddenItems(h).length; return n ? `<button class="btn sm" type="button" data-act="removed-list" data-house="${h.id}">${esc(h.name)}: removed items (${n})</button>` : ""; }).join("") : "";
       return `${maker ? sharedHtml() : ""}<div class="set-group"><h3>Catalog</h3>${rows}${removed ? `<div class="cat-io">${removed}</div>` : ""}</div>`; })()}
-    <div class="set-group"><h3>Documents</h3>
-      <label class="check"><input type="checkbox" name="exportSku" ${skuOn() ? "checked" : ""}> Show SKU (<bdi lang="he">מק"ט</bdi>) next to each item</label>
-      <span class="hint">For Utopia lists only: their SKUs show in the Word, PDF and text you send.</span></div>
     ${window.AC_STATS && (app.isAdmin || app.showIds) ? `<div class="set-group"><h3>About your use</h3>
       <p class="hint" style="margin:0">The app tells its maker how much it is used: your name, how many lists you made, exported and shared, and your time in the app. Never what is in your lists.</p>
       ${app.isAdmin ? `<div><button class="btn primary" type="button" data-act="admin-open">Control room</button></div>` : ""}

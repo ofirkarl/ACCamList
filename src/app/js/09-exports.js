@@ -21,7 +21,7 @@ const headerLines = p => headerParts(p).map(l => l.plain || l.segs.map(s => `${s
 const DOC_HEAD_FILL = "FBE4D5";
 const secFill = id => ["camera", "lens", "support"].includes(id) ? "C5E0B3" : "DEEAF6";
 /* one exported row per line; a wireless video line counts sets, with its transmitters and receivers as sub-items under it */
-const skuOn = () => app.settings.exportSku !== false;
+const skuOn = () => true;   // a list for Utopia always goes with its SKUs, no switch to take them off (Ofir 20.12)
 /* a set's SKUs in little room: what they share once, then each one's own end ("FIL-N53, FIL-N56, FIL-N59" -> "FIL-N5 3/6/9"),
    so the SKU column is no taller than the set's two lines */
 function skuPack(list) {
