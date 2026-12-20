@@ -9,3 +9,9 @@ HERE="$(cd "$(dirname "$0")" && pwd)"; SRC="$(dirname "$HERE")"; OUT="${OUT:-$SR
 python3 -I "$SRC/catalog/build_catalog.py" "$OUT"
 python3 -I "$HERE/make_page.py" "$OUT"
 node -e "const fs=require('fs');const h=fs.readFileSync(process.argv[1],'utf8');new Function(h.split('<script>')[1].split('</script>')[0]);console.log('page script parses')" "$OUT/ac-cam-list.html"
+# on GitHub (the "Site" action): the browser check, the site as a phone gets it in a real Chrome (tools/browser_check.js, launch
+# audit B6); a failure stops the publish. Locally: node tools/browser_check.js
+if [ -n "$GITHUB_ACTIONS" ]; then
+  npm i --no-save --no-package-lock --silent --prefix "$SRC/.." playwright-core@1.49.1 >/dev/null
+  node "$SRC/../tools/browser_check.js" "$OUT/ac-cam-list.html"
+fi

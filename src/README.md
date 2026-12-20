@@ -11,7 +11,6 @@ src/
     build.sh              builds src/build/ac-cam-list.html
     test_app.js           the app's tests:  node src/app/test_app.js   (after build.sh)
     test_starter_fixture.json   the fixed starting catalog the feature tests run on
-    pwa_test.js           a browser check of the built site (Playwright)
   catalog/      the rental houses' items
     build_catalog.py      Fitussi's list, the shared rules (categories, brands, lens and camera details) and the build
     utopia_data.py        Utopia's list

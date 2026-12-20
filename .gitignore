@@ -1,3 +1,4 @@
 src/build/
 __pycache__/
 tools/app-source.html
+node_modules/

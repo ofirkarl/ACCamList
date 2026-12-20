@@ -25,6 +25,7 @@ See `src/README.md`. In short:
 - `tools/`:
   - `build.py`: turns the built page into `index.html` + `sw.js` + `catalog-<hash>.js` (the catalog in its own file, so an app update doesn't download it again).
   - `standalone.js`: Firebase glue, the shared catalog (`shared/<house>`).
+  - The published page has a Content-Security-Policy (`build.py`, launch audit A5): its own scripts by fingerprint, and only these outside it: gstatic (Firebase), apis.google.com (Google sign-in), cdnjs, Google Fonts. A new outside address must be added there, or the browser blocks it (`browser_check.js` catches that).
   - `firestore.rules`.
 - `index.html`, `sw.js`, `catalog-<hash>.js`, `config.js` at the top: the published site. Don't hand-edit `index.html`, `sw.js` or `catalog-*.js`. Keep `config.js`.
 
@@ -34,6 +35,7 @@ See `src/README.md`. In short:
 bash src/app/build.sh                         # writes src/build/ac-cam-list.html (the code in src/app/js goes into the template here)
 node src/app/test_app.js                      # must be all PASS (740 at the time of writing); add tests for new behavior
 node tools/layout_check.js                    # every visual change: must say "all clear" (needs playwright-core and Chrome/Edge)
+node tools/browser_check.js                   # the site in a real Chrome: no error, nothing blocked by its CSP, catalog, offline, PDF and Word (the Site action runs it too)
 git add <source files> && git commit -m "..." && git push
 ```
 

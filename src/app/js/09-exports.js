@@ -766,7 +766,7 @@ window.addEventListener("resize", domSoon);
    service worker with the app), so a network that blocks the CDN doesn't stop a PDF; the CDN only when the site's copy can't be had */
 const CDN = "https://cdnjs.cloudflare.com/ajax/libs/";
 const PDF_LIBS = [["html2canvas", "html2canvas/1.4.1/html2canvas.min.js", "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H", "lib/html2canvas-1.4.1.min.js"],
-  ["jspdf", "jspdf/2.5.1/jspdf.umd.min.js", "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk", "lib/jspdf-2.5.1.umd.min.js"]];
+  ["jspdf", "jspdf/4.2.1/jspdf.umd.min.js", "sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3", "lib/jspdf-4.2.1.umd.min.js"]]   // 4.2.1: launch audit A6 (2.5.1 had CVE-2025-29907, CVE-2025-57810);
 function loadScript(src, integrity) { return new Promise((res, rej) => { const s = document.createElement("script"); if (integrity) { s.integrity = integrity; s.crossOrigin = "anonymous"; } s.src = src; s.onload = res; s.onerror = () => { s.remove(); rej(new Error("offline")); }; document.head.appendChild(s); }); }
 // a file the phone can share (WhatsApp, Mail…): the File, or null where sharing files isn't possible
 function shareable(blob, name, type) {

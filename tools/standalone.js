@@ -2,7 +2,7 @@
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
 (function () {
-  var SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
+  var SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
   var cfg = window.AC_CONFIG && window.AC_CONFIG.firebase;
   var standalone = false; try { standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
   var CODES = {'permission-denied': 'not_granted', 'unauthenticated': 'not_granted', 'invalid-argument': 'invalid_argument', 'not-found': 'invalid_argument', 'unavailable': 'unavailable', 'resource-exhausted': 'resource_exhausted', 'deadline-exceeded': 'unavailable'};

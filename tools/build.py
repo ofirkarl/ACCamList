@@ -70,6 +70,8 @@ rep('<title>AC CamList</title>\n<meta name="claude:viewport-fit-sides" content="
 <script src="config.js"></script>
 <script src="''' + CAT + '''"></script>
 <script>
+// never inside another site's frame (launch audit A5): a page that frames the app could make a tap do something else than it shows
+if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) { document.documentElement.style.display = 'none'; } }
 window.AC_BUILD = "''' + VERSION + '''";
 ''' + shim + '''</script>
 ''')
@@ -88,6 +90,28 @@ rep('(app.storage === "cloud" ? "Saved to your account" : "Saved in this browser
     '(app.storage === "cloud" ? (window.AC_AUTH && !window.AC_AUTH.user() ? "Saved on this device" : "Saved to your account") : "Saved in this browser")')
 # the account line appears once the cloud has answered
 rep('render();\ninitAccount();', 'render();\ninitAccount().then(() => { if (window.AC_AUTH && (app.view === "home" || app.view === "settings")) render(); });')
+
+# ---------- what the page may load and run (launch audit A5, 20.12) ----------
+# Every script the page itself holds is named by its fingerprint, so a script slipped into the page (through a list, a file, a
+# catalog) doesn't run. Outside it: the Firebase library and Google sign-in, the Word / PDF helpers (cdnjs), the fonts.
+import base64, re
+inline = [m.group(1) for m in re.finditer(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', s, re.S)]
+hashes = ' '.join("'sha256-" + base64.b64encode(hashlib.sha256(x.encode('utf-8')).digest()).decode() + "'" for x in inline)
+CSP = '; '.join([
+    "default-src 'self'",
+    "script-src 'self' " + hashes + " 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://cdnjs.cloudflare.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com",
+    "worker-src 'self' blob: https://cdnjs.cloudflare.com",
+    "frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com",
+    "media-src 'self' data: blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+])
+rep('<meta charset="utf-8">\n', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + CSP + '">\n')
 
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'index.html').write_text(s, encoding='utf-8')
