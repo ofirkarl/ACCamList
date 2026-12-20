@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Kb8INdtu6XZtLHWc2xVJonBshx1ol3chxW+oc116Yvw=' 'sha256-hz9vHyvgkLVFu/PuPRYfHTZFMfH1994kQ4Jttf2h+f4=' 'sha256-zEHqmTIQMmbFtlIROXfn/qJy/k1a+7quoxco9NrFTDI=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UiX70hBEK0A+zZTKbBoUHPLO3Xks1WfAIrC8nEWBc7k=' 'sha256-hz9vHyvgkLVFu/PuPRYfHTZFMfH1994kQ4Jttf2h+f4=' 'sha256-vkVS6+TgHhu2b39DmwVZ24YsXWcuVHacwKwDz8BhG9o=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
@@ -29,7 +29,7 @@
 <script>
 // never inside another site's frame (launch audit A5): a page that frames the app could make a tap do something else than it shows
 if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) { document.documentElement.style.display = 'none'; } }
-window.AC_BUILD = "202612201746";
+window.AC_BUILD = "202612201749";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -2670,6 +2670,10 @@ body { overflow-x: clip; }
 .wl-ins { display: grid; grid-auto-rows: 1fr; gap: 8px; }   /* the two ways in: one height, even when one wraps */
 .wl-ins .wl-in + .wl-in { margin-top: 0; }
 .wl-head { margin: 0 0 4px; font-size: var(--fs-xl); font-weight: 600; color: var(--fg); text-align: center; }
+.wl-andbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--r-lg); background: var(--surface); }   /* the Android app, offered on Android in the browser (Ofir 20.12) */
+.wl-andbar > span { display: grid; gap: 2px; min-width: 0; }
+.wl-andbar small { color: var(--muted); font-size: var(--fs-md); }
+.wl-andbar .btn { flex: none; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--accent); }
 .wl-foot { display: flex; justify-content: center; margin-top: 8px; }
 .pv-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .pv-page p { margin: 0; line-height: 1.5; color: var(--fg); }
@@ -6800,6 +6804,9 @@ function mailWaitHtml(bars, mail) {
     </div>
   </section>`;
 }
+/* on Android in the browser (not in the app itself): a card under the logo that offers the app (Ofir 20.12, option 2; its text says nothing of Word files, which nobody knows of yet) */
+const wantsAndroidApp = () => typeof document !== "undefined" && isAndroid() && !hasAndroidApp() && !/^android-app:/.test(document.referrer || "");
+const wlAndroidHtml = () => wantsAndroidApp() ? `<div class="wl-andbar"><span><b>On Android?</b><small>Get the app for your phone.</small></span><a class="btn sm" href="${HELPER_APK}" rel="noopener">${SAVE_ICON}<span>Get it</span></a></div>` : "";
 function viewWelcome() {
   const bars = `<div class="wl-bars" aria-hidden="true"><div class="wl-top">${[1, 2, 3, 4, 5, 6].map(n => `<i style="--c:var(--b${n});--i:${n - 1}"></i>`).join("")}</div><div class="wl-low">${[6, 5, 4, 3, 2, 1].map((n, i) => `<i style="--c:var(--b${n});--i:${i}"></i>`).join("")}</div>${WL_BRAND}</div>`;
   if (signInOn() && mailPending() !== null) return mailWaitHtml(bars, mailPending());
@@ -6807,7 +6814,7 @@ function viewWelcome() {
     // signing in is the way in (Ofir, 20.12, option C): Google, or an email and a password; a guest from before brings their lists along
     const n = app.productions.filter(p => !p.mainOf).length, back = n > 0;
     return `<section class="welcome">${bars}
-    <div class="wl-text">${back ? `<h1 class="wl-title">Sign in to go on</h1>` : `<h1 class="sr">AC CamList</h1>`}
+    ${wlAndroidHtml()}<div class="wl-text">${back ? `<h1 class="wl-title">Sign in to go on</h1>` : `<h1 class="sr">AC CamList</h1>`}
     <p class="wl-lead">${back ? `AC CamList now keeps every list in an account. Your ${n === 1 ? "list comes" : `${n} lists come`} with you.` : "Camera gear lists from the rental house catalog, ready to send."}</p></div>
     ${back ? "" : `<ol class="wl-steps">${WELCOME_STEPS.map(([k, t, s], i) => `<li style="--tape:var(--tape-${k});--i:${i}"><span class="wl-n">${i + 1}</span><span><b>${t}</b><small>${s}</small></span></li>`).join("")}</ol>`}
     <div class="wl-form wl-sign">${back ? "" : `<p class="wl-head">Sign in to start</p>`}
