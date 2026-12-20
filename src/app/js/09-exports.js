@@ -591,16 +591,13 @@ function helperUrl(name, mime, subject, text, b64, app) {
   const e = encodeURIComponent;
   return `intent://send#Intent;scheme=accamlist;package=${SEND_PKG};S.name=${e(name)};S.mime=${e(mime)};S.subject=${e(subject)};S.text=${e(text)};S.data=${e(b64)};${app ? `S.app=${e(app)};` : ""}S.browser_fallback_url=${e(APP_URL + "#send-app")};end`;
 }
-const APP_BLURB = "AC CamList: camera equipment lists for camera assistants. Pick the rental house, build the list, export to Word or PDF.";
 const onPhone = () => typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
-/* the invite: on a phone the link alone (WhatsApp and the like show the page's own title, description and logo card, so a text said it
-   twice, Ofir 17.12); on a computer the share or the copied text carries the description, since a mail or a desktop app often shows
-   no card for a bare link (Ofir 20.12). No logo file with it: WhatsApp Web sent it as a picture of its own (Ofir 20.12) */
+/* the invite is the link alone: WhatsApp and the like draw the page's own title, description and logo card from it (a text with it said
+   it twice, Ofir 17.12). A phone shares it; a computer copies it to paste in a message: WhatsApp Web draws the card for a pasted link,
+   not for one that comes through Windows' share window (Ofir 20.12) */
 async function shareApp() { statCount("shares");
-  const phone = onPhone(), data = phone ? { title: "AC CamList", url: APP_URL } : { title: "AC CamList", text: APP_BLURB, url: APP_URL };
-  try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  const txt = phone ? APP_URL : `${APP_BLURB}\n${APP_URL}`;
-  try { await navigator.clipboard.writeText(txt); toast(phone ? "Link to the app copied" : "Invitation copied: paste it in a message"); } catch (e) { toast(APP_URL); }
+  if (onPhone()) try { if (navigator.share) { await navigator.share({ title: "AC CamList", url: APP_URL }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(APP_URL); toast("Link copied: paste it in a message"); } catch (e) { toast(APP_URL); }
 }
 // the preview, or a form open in the app (which goes back to its forms, unless something else is opening in its place)
 function closePreview(quiet) {
