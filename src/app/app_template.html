@@ -1269,7 +1269,8 @@ body.kb-up .navbar { transform: translateY(110%); }
 .mc-set, .mc-media { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
 .mc-media { padding-top: 16px; border-top: 1px solid var(--hair); }
 .mc-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
-.mc-pair.one { grid-template-columns: minmax(0, 1fr); }
+.mc-pair.one, .mc-pair.stack { grid-template-columns: minmax(0, 1fr); }   /* stack: a pair's words don't fit two a row (boxFit) */
+.fit-m .mc-tile .t-v, .fit-m .mc-tile .t-v *, .fit-m .mc-tile .t-x { overflow-wrap: normal; }   /* boxFit measures whole words */
 .mc-tile { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; min-height: 64px; box-sizing: border-box; margin: 0; padding: 12px 10px; border: 0; border-radius: var(--r-ctl); background: none; color: var(--fg); font: inherit; text-align: start; }
 
 .mc-tile.tap, .mc-card { border: 1px solid var(--line); }
@@ -1856,15 +1857,19 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .cr-chev { flex: none; width: 16px; height: 16px; color: var(--muted); opacity: .7; }
 .cam-row.dual { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 4px; column-gap: 0; align-items: center; padding: 8px 16px; cursor: default; }
 .cam-row.dual.one { grid-template-columns: minmax(0, 1fr); }
-.cam-row.dual.t-ch { grid-template-columns: minmax(0, 1fr) 104px; }
+.cam-row.dual.t-ch { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 
 .cam-row.dual:focus-within { box-shadow: inset 3px 0 0 var(--accent); }
 .cam-row.dual > .cr-in { height: 24px; padding-top: 2px; }
 .cam-row.dual .cr-pick { height: 24px; padding: 2px 0 0; }
 .cr-caret { width: 11px; height: 11px; margin-inline-start: 4px; vertical-align: -1px; opacity: .8; }
+.cr-l .nw { white-space: nowrap; }
 .cam-row.dual .cr-pick { width: 100%; border-radius: var(--r-sm); }
 .cam-row.dual .cr-pick:active { background: var(--sunken); }
 .cam-row.dual { padding-inline: 16px; }
+/* a picked name too long for its line goes on to a second line, never cut (Ofir 20.12); the row grows only when another item is picked */
+.cr-pick, .cam-row.dual .cr-pick { height: auto; min-height: 24px; align-items: flex-start; }
+.cr-pick .cr-pv { white-space: normal; overflow: visible; text-overflow: clip; }
 
 .cr-info { color: var(--fg); font-size: var(--fs-lg); font-weight: 500; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cr-info .mono, .cr-pick .mono { font-family: var(--font-mono); font-weight: 500; font-size: var(--fs-base); letter-spacing: -.01em; }
@@ -2016,6 +2021,10 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 /* the look's choices on a soft panel of their own, between them and the page */
 .lc-opts { padding: 10px 12px; border-radius: var(--r-xl); background: var(--desk); border: 1px solid var(--line); }
 .lc-opts { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; }
+/* no room for the buttons' words beside their labels (narrow screen, large text): each label over its buttons, full width (boxFit) */
+.lc-opts.stack { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+.lc-opts.stack > .cr-l { margin-top: 6px; }
+.lc-opts.stack > .cr-l:first-child { margin-top: 0; }
 .lc-note { text-align: center; }
 /* the colors: a row of swatches */
 .lc-swatches { display: flex; justify-content: space-between; gap: 6px; padding-inline: 2px; }
@@ -2168,7 +2177,8 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .cam-head { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; padding: 6px 4px 6px 8px; }
 .cam-head .cam-ring { width: 40px; height: 40px; font-size: var(--fs-5xl); border-radius: 11px; }
 .cam-head .ch-cam { min-height: 40px; }
-.cam-row.dual.tri { grid-template-columns: minmax(0, 1fr) 56px 56px; }
+/* TX SN and RX SN look the same width: RX's column ends at the card's edge, past the row's 16px padding, so the line between them sits 16px further right (Ofir 20.12) */
+.cam-row.dual.tri { grid-template-columns: minmax(0, 1fr) 68px 52px; }
 .cam-head .ch-md { font-size: var(--fs-2xl); }
 .cam-head .ch-ico { width: 36px; }
 .cam-head .ch-cam { gap: 4px; }
@@ -2652,9 +2662,6 @@ u.nt-gl { text-decoration: underline; text-underline-offset: 2px; }
 /* a field's label icon (Multicam and the like): a plain line icon in the action color, no tile, so a label never reads as a button */
 .tl-c.lt { background: none; color: var(--accent); box-shadow: none; border-radius: 0; width: 15px; height: 15px; }
 .tl-c.lt svg { width: 14px; height: 14px; stroke-width: 2.1; }
-/* on a camera's page: its label icons are small tiles in the camera's own color, the glyph in the ink that reads on it */
-.tl-c.cam-lt { background: var(--k); color: var(--kf); border-radius: var(--r-xs); width: 16px; height: 16px; }
-.tl-c.cam-lt svg { width: 11px; height: 11px; stroke-width: 2.3; }
 /* ── Rental forms: the button on a production's top row (a count on it once there are forms), and its sheets ── */
 .ph-stack .ph-nav .grow { flex: 1; }
 .rf-card, .rf-row { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); text-align: start; }

@@ -29,7 +29,7 @@ function render() {
   else if (app.view === "favs" && cur()) v.innerHTML = viewFavsSolo();
   else if (app.view === "cams" && cur()) v.innerHTML = viewCams();
   else if (app.view === "camprint" && cur()) v.innerHTML = viewCamPrint();
-  else if (app.view === "lenscard") { v.innerHTML = viewLensCard(); lcFit(); }  // fitted before it is painted: no flash of a card at the wrong size
+  else if (app.view === "lenscard") { v.innerHTML = viewLensCard(); boxFit(); lcFit(); }  // fitted before it is painted: no flash of a card at the wrong size
   else { app.view = "home"; v.innerHTML = viewHome(); }
   if (app.view !== "home") { app.sel = null; app.justWelcomed = false; }
   document.body.classList?.toggle("welcome-on", app.view === "welcome");
@@ -51,7 +51,7 @@ function render() {
   iosMaybe();   // an iPhone in Safari: how to put the app on the Home Screen, once
   if (lookUi.open && app.view !== "settings" && app.view !== "admin") { lookKeep(); look = null; lookUi.open = false; labDraw(); }   // leaving Settings closes the colors panel (what was set is kept)   // a drawer still sliding shut doesn't linger over a page drawn anew
   txSync();   // a wireless set's open drawer follows its counter, or goes with it
-  barWatch(); selPaint();
+  boxFit(); barWatch(); selPaint();
 }
 /* the page's top bar (search, category chips) stays at the top; an open sub-category's title floats right under it while its
    items scroll by (CSS: --bar-h), so it can be closed from anywhere in it */
@@ -377,7 +377,27 @@ function acFit() {
   h.style.fontSize = ""; let fs = parseFloat(getComputedStyle(h).fontSize) || 16;
   while (h.scrollWidth > h.clientWidth + 1 && fs > 9) { fs -= 0.5; h.style.fontSize = fs + "px"; }
 }
-if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("resize", () => { if (app.view === "form") acFit(); });
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("resize", () => { if (app.view === "form") acFit(); boxFit(); });
+/* text that would spill out of its box at this width and text size (Ofir 20.12), decided once a page is drawn, never by a value:
+   Lens Cards' and the Media calculator's controls go one under the other (labels over the buttons; tiles one a row),
+   and a camera's name shrinks, down to 70%, until it fits its one line (past that, a second line) */
+function spills(box) {
+  const b = box.getBoundingClientRect(); if (!b.width) return false;
+  const tw = document.createTreeWalker(box, 4); let t;
+  while ((t = tw.nextNode())) { if (!t.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(t); const q = r.getBoundingClientRect(); if (q.width && (q.left < b.left - .5 || q.right > b.right + .5)) return true; }
+  return false;
+}
+function boxFit() {
+  if (typeof document === "undefined" || !document.createTreeWalker) return;
+  document.querySelectorAll(".lc-opts").forEach(o => { o.classList.remove("stack"); if ([...o.querySelectorAll(".cp-seg button, .cr-l")].some(spills)) o.classList.add("stack"); });
+  document.querySelectorAll(".media-cam").forEach(m => { const ps = [...m.querySelectorAll(".mc-pair:not(.one)")]; ps.forEach(x => x.classList.remove("stack")); m.classList.add("fit-m");
+    const s = ps.some(x => [...x.querySelectorAll(".mc-tile .t-l, .mc-tile .t-v")].some(spills)); m.classList.remove("fit-m"); if (s) ps.forEach(x => x.classList.add("stack")); });
+  document.querySelectorAll(".ch-md").forEach(t => { t.style.fontSize = ""; t.style.whiteSpace = ""; const f0 = parseFloat(getComputedStyle(t).fontSize); let f = f0;
+    const over = () => { const r = document.createRange(); r.selectNodeContents(t); return r.getBoundingClientRect().width > t.getBoundingClientRect().width + .01; };
+    while (over() && f > f0 * .7) { f -= .5; t.style.fontSize = f + "px"; }
+    if (over()) t.style.whiteSpace = "normal"; });   // still too long at 70%: a second line, never cut
+}
+if (typeof document !== "undefined" && document.fonts && document.fonts.ready) document.fonts.ready.then(() => boxFit());
 function acCardHtml(ac, ph) {
   const open = !(ac || "").trim();
   return `<div class="ac-field${open ? " open" : ""}">
