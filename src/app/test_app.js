@@ -1364,6 +1364,10 @@ ok(!A.qHit("ARRI Alexa Mini", "alxea mini") && A.qHit("ARRI Alexa Mini", "alexx 
   ok(sub("camera_accessories", "monitors").items.some(i => /Monitor Tray/i.test(i.name)) && !all(g).some(i => /^Key Features/i.test(i.name)) && all(g).some(i => i.brand === "Matthews") && !all(g).some(i => /Apple Box/.test(i.name) && i.brand === "Apple"), "AG: the monitor tray in Monitors (Ofir, 19.12), the broken name left out, makers read right (an apple box isn't Apple's)");
   const ls = sub("lenses", "cine_sets").items.find(i => /Cooke SP3/.test(i.name));
   ok(ls && ls.lens && ls.lens.count === 6 && ls.lens.stop === "T2.4", "AG: its lens sets with their lenses and stop (Cooke SP3: 6 lenses, T2.4)"); }
+// --- Scan of 15.12, placed by Ofir (20.12): the Halow kit and its router in a Camera Control folder; a CPL is a polarizer; an Allure Mist Black filter in Allure
+{ const it = (h, re) => { for (const [, e] of A.ITEM) if (e.h.id === h && re.test(e.it.name)) return e; return null; };
+  const hal = it("different", /halow 1:2/i), rt = it("different", /mango travel router/i), cpl = it("utopia", /magmax jetmag pro true color cpl/i), al = it("different", /allure mist black diffusion/i), vm = it("different", /vertical camera mount for rs/i);
+  ok(hal && hal.it.group === "Camera Control" && rt && rt.it.group === "Camera Control" && cpl && cpl.s.id === "polarizers" && al && al.it.group === "Allure Mist Black" && vm && vm.it.group === "Gimbal Accessories", "scan 15.12: Camera Control folder, CPL in Polarizers, Allure in Allure Mist Black, the RS vertical mount with the gimbal accessories"); }
 // --- Glikson (19.12): house #5, as AG: camera, lenses, accessories, all of grip; its timecode slate and intercom; no mics (Ofir's answers)
 { const g = A.houseById("glikson"), all = h => h.categories.flatMap(c => c.subcategories.flatMap(s => s.items)), sub = (c, s) => ((g.categories.find(x => x.id === c) || {}).subcategories || []).find(x => x.id === s);
   const snd = g && g.categories.find(c => c.id === "sound");

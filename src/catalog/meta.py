@@ -92,7 +92,7 @@ def filter_sub(n):
         return "clear"
     if re.search(r"close-?up|diopter|proxar", n, re.I):
         return "diopters"
-    if re.search(r"pola|polariz", n, re.I):
+    if re.search(r"pola|polariz|\bcpl\b", n, re.I):
         return "polarizers"
     if re.search(r"\bndg\b|grad", n, re.I):
         return "ndg"
@@ -128,9 +128,8 @@ def filter_group(sub, n, house=None):
     if sub == "diffusers":
         for pat, g in [(r"warm pro-?mist", "Warm Pro-Mist"), (r"b\.?\s?pro-?mist|black pro[- ]?mist", "Black Pro-Mist"),
                        (r"pro[- ]?mist", "Pro-Mist"), (r"glimmer", "Glimmerglass"), (r"soft ?[/-]? ?fx", "Soft FX"), (r"black magic", "Hollywood Black Magic"),
-                       (r"pearlescent", "Pearlescent"), (r"satin", "Black Satin"), (r"g\.?\s?diffusion", "Gold Diffusion FX"),
+                       (r"pearlescent", "Pearlescent"), (r"satin", "Black Satin"), (r"allure mist black", "Allure Mist Black"), (r"allure mist white", "Allure Mist White"), (r"g\.?\s?diffusion", "Gold Diffusion FX"),
                        (r"b\.?\s?diffusion|black diff(usion)?\b", "Black Diffusion FX"), (r"low contrast", "Low Contrast"),
-                       (r"allure mist black", "Allure Mist Black"), (r"allure mist white", "Allure Mist White"),
                        (r"black mist", "Black Mist"), (r"pure mist", "Pure Mist")]:
             if re.search(pat, n, re.I):
                 return g
@@ -437,6 +436,9 @@ SETS = {  # normalized original name -> focal lengths, stop, coverage, squeeze, 
         "Sigma Art Set Of 6 Lenses EF mount HSM": dict(f=S(20, 28, 35, 50, 85, 135), t="f/1.4–f/1.8", c="FF"),
         "Sigma Art lens set of 5 EF HSM": dict(f=S(20, 28, 35, 50, 85), t="f/1.4", c="FF"),
         "DJI DL Lens Set Of 5": dict(f=S(18, 24, 35, 50, 75), t="f/1.8–f/2.8", c="FF"),
+        "IronGlass Cinemod Soviet lens set of 7": dict(f=S(16, 20, 28, 37, 58, 85, 135), t="f/2–f/3.5", c="FF"),  # scan 15.12 (20.12.26)
+        "SONY GM A.M Lens set of 6": dict(f=S(16, 20, 35, 50, 85, 90), t="f/1.2–f/2.8", c="FF"),
+        "Sony GM NIMGO lens Set of 7": dict(f=S(14, 20, 24, 35, 50, 85, 100), t="f/1.4–f/2.8", c="FF"),
     },
     "fitussi": {
         "Leitz Summilux C Set": dict(f=S(18, 21, 25, 35, 40, 50, 75, 100, 135), t="T1.4", c="S35"),
@@ -451,6 +453,11 @@ SETS = {  # normalized original name -> focal lengths, stop, coverage, squeeze, 
         "ZEISS Super16 ArriFlex Set T1.3": dict(f=S(9.5, 12, 16, 25, 50), t="T1.3", c="S16"),
         "Cooke SP3 FF 6 Lens Set": dict(f=S(18, 25, 32, 50, 75, 100), t="T2.4", c="FF"),
         "Laowa Ranger FF 3 Lens Kit 16-30mm/28-75mm/75-180mm/T2.9": dict(f=["16-30", "28-75", "75-180"], t="T2.9", c="FF"),
+        "TOKINA VISTA PRIME T1.5 SET": dict(f=S(18, 25, 35, 50, 85), t="T1.5", c="FF"),  # scan 15.12, from Fitussi's page (20.12.26)
+        "CARL ZEISS SLR PRIME LENSES SET": dict(f=S(21, 35, 50, 85), t="f/1.4–f/2.8", c="FF"),
+        "SAMYANG EF PRIME SET": dict(f=S(14, 24, 35, 50, 85), t="f/1.5–f/3.1", c="FF"),
+        "ZEISS MILVUS 21,35,50,85 MM EF Set": dict(f=S(21, 35, 50, 85), t="f/1.4–f/2.8", c="FF"),
+        "ZEISS HIGH SPEED MARK III SET": dict(f=S(18, 25, 35, 50, 85), t="T1.3", c="S35"),
     },
 }
 SETS_N = {h: {_norm(k): v for k, v in d.items()} for h, d in SETS.items()}
@@ -546,14 +553,16 @@ def lens_meta(house, cat_id, sub_id, n):
 # Camera accessories by what they're for, not by who makes them: the subcategories that were only split by manufacturer.
 # Each rule is (pattern, group), tried in order; the first group listed for a subcategory is also the order they show in.
 FUNC_GROUPS = {
-    "general": (["Slates & Timecode", "Laptops & Tablets", "GoPro & Action Cams", "Remotes & Motion Control", "Carts", "On-set Tools"], [
+    "general": (["Slates & Timecode", "Laptops & Tablets", "GoPro & Action Cams", "Camera Control", "Remotes & Motion Control", "Carts", "On-set Tools"], [
         (r"clapper|\bslate|time-?code|\btc\b|syncbox|denecke", "Slates & Timecode"),
         (r"macbook|ipad|laptop|vostro|tablet", "Laptops & Tablets"),
-        (r"gopro|go pro|osmo action|insta360", "GoPro & Action Cams"),
+        (r"gopro|go pro|osmo action|osmo pocket|insta360|insta ace", "GoPro & Action Cams"),
+        (r"camera control|travel router", "Camera Control"),  # Ofir 20.12: the Halow kit and its router
         (r"remote control unit|\brcu-|giga t|motion control|\bbolt\b|rotating platform|rotating display|\brm-30bp\b|motori[sz]ed", "Remotes & Motion Control"),
         (r"\bcart\b|magliner|dolly", "Carts"),
     ], "On-set Tools"),
     "rigs_stabilizers": (["Gimbals", "Gimbal Accessories", "Easyrig & Support Vests", "Steadicam", "Shoulder & Handheld", "Bridge Plates & Lens Supports", "Vertical Format", "Other Rigs"], [
+        (r"for (dji )?(rs|ronin)\b.*vertical|vertical .*for (dji )?rs\b|ronin 4d (expansion|side)|ronin-s focus wheel|ronin 4d .*plate", "Gimbal Accessories"),  # Ofir 20.12
         (r"vertical", "Vertical Format"),
         (r"bridge plate|\bc?bp-\d|lens support|\bls-1\d", "Bridge Plates & Lens Supports"),
         (r"for (dji )?(rs|ronin)\b|for ronin|gimbal control wheels|\bmimic\b|4d flex", "Gimbal Accessories"),

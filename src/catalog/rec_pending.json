@@ -1,23 +1,16 @@
 {
  "_": "Cameras in the catalogs with no recording formats yet, so the Media calculator asks for a bit rate by hand. A camera that comes into a catalog must get its formats in REC (src/app/js/03-model.js), from the maker's own figures, or be added here with Ofir knowing. The test fails on a camera in neither, and on a name here that has formats now. noRecording: cameras that record nothing to a card (studio, PTZ, broadcast system cameras), with the reason; they need no formats.",
  "pending": [
-  "GoPro HERO6 Black",
-  "GoPro HERO7 Black",
   "GoPro Hero Black 5",
   "GoPro Hero Black 7",
   "Nokia Ozo 3D 360",
-  "Sony DVW-970P",
   "Sony PXW-X160",
   "Sony NX30"
  ],
  "noRecording": {
   "Sony HSC-300R Digital Triax Broadcast Camera": "System camera: outputs over triax to a CCU, no recording (sony.jp/system-camera/products/HSC-300R)",
-  "Sony BRC-H900": "Remote PTZ camera: SDI / component outputs only (sony.jp RemoteCamera_1511.pdf)",
-  "Sony BRC-Z330": "Remote PTZ camera: outputs only (sony.jp RemoteCamera_1511.pdf)",
   "Blackmagic Design Micro Studio Camera 4K": "SDI / HDMI outputs only, no card slot (the G2 records BRAW to a USB-C disk)",
   "Panasonic AW-UE150AKE UHD 4K 20x PTZ Camera": "PTZ camera: SDI / HDMI / IP outputs, no card slot (pro-av.panasonic.net aw-ue150 spec)",
-  "360Rize Pro10HD 360° For GoPro": "a rig for ten GoPro HERO3/HERO3+/HERO4; the GoPros are not included (Utopia's page)",
-  "Lawmate Button Hidden Camera": "a camera head that records on a separate pocket DVR (Lawmate button-camera kits)",
-  "Marshall CV510-MPH HD-SDI 1080p Miniature Pinhole Camera": "an HD-SDI output pinhole camera; records nothing itself (Marshall's CV500-MB page)"
+  "360Rize Pro10HD 360° For GoPro": "a rig for ten GoPro HERO3/HERO3+/HERO4; the GoPros are not included (Utopia's page)"
  }
 }
