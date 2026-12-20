@@ -523,7 +523,7 @@ function viewForm() {
         <div class="field"><label for="f-name">Production</label><input data-sug="prod" id="f-name" name="name" required value="${esc(p.name)}"></div>
         <div class="field"><label for="f-company">Production company</label><input data-sug="company" id="f-company" name="company" value="${esc(p.company)}"></div>
       </div>
-      ${!editing && !src && savedLists().length ? `<div class="field"><label for="f-start">Start from</label><select id="f-start" name="startList"><option value="">New list</option>${savedLists().map(L => `<option value="${esc(L.id)}">${esc(L.name)} · ${esc((houseById(L.houseId) || {}).name || "")}</option>`).join("")}</select></div>` : ""}
+      ${!editing && !src ? impStartHtml(savedLists()) : ""}
       <div class="field"><label for="f-dp">DP</label><input data-sug="dp" id="f-dp" name="dp" value="${esc(p.dp)}" enterkeyhint="next"></div>
       <div class="row-dates">
         <div class="field"><span class="lbl" id="prep-lbl">Prep day</span>

@@ -5,7 +5,7 @@ The site at the top of this repository is built from what's in here.
 ```
 src/
   app/          the app itself
-    js/                   the app's code, 15 files joined in name order when the page is built
+    js/                   the app's code, 16 files joined in name order when the page is built
     app_template.html     the page and its styles (the code goes in at /*APP_SCRIPT*/ when the page is built)
     starter_catalog.json  the catalog every new user starts from (saved from the app: Settings → Catalog → Save my catalog as a file)
     build.sh              builds src/build/ac-cam-list.html

@@ -19,6 +19,8 @@ const WIDTHS = [400, 360, 320], SIZES = [1, 1.3, 1.5];
 const SCREENS = {
   home: `app.view = "home"; render();`,
   form: `app.formFor = null; app.view = "form"; render();`,
+  // Import a list beside Start from (Ofir 20.12, B): a saved list makes the two side by side
+  formimp: `app.settings.lists = [{ id: "L1", name: "רשימה בסיסית לפרסומת של יום אחד", houseId: "utopia", items: [] }]; app.formFor = null; app.view = "form"; render();`,
   addgear: `app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; render();`,
   camlist: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
   camempty: `Object.keys(P.items).forEach(k => delete P.items[k]); app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
@@ -69,7 +71,7 @@ const STACK = [
 ];
 // things of one role that share one height: [screen, selector]
 const SAME = [
-  ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
+  ["form", "#prodForm .house-opt"], ["formimp", "#prodForm .imp-two > *"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
   ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["apk", "#modal .modal-actions.pair .btn"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"],
 ];
 const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement); let s = ':root{'; for (const n of ['2xs','xs','sm','md','base','lg','xl','2xl','3xl','4xl','5xl','6xl','display']) s += '--fs-' + n + ':' + (parseFloat(cs.getPropertyValue('--fs-' + n)) * ${k}).toFixed(1) + 'px;'; const st = document.createElement('style'); st.textContent = s + '}'; document.head.appendChild(st); })()`;

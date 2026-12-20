@@ -13,7 +13,7 @@ A PWA for camera assistants. You pick a rental house (Utopia, Fitussi, Diff-e-re
 ## Layout
 
 See `src/README.md`. In short:
-- `src/app/js/`: the app code, in 15 files joined in name order at build time (`01-core.js` … `15-lens-find.js`, the Find a lens page: storage and sync in `02`, views in `04`, Add Gear in `05`, exports in `09`, the tap handler in `10-events.js`). `app_template.html`: the page and its CSS.
+- `src/app/js/`: the app code, in 16 files joined in name order at build time (`01-core.js` … `16-import.js`; `15-lens-find.js` is the Find a lens page, `16-import.js` Import a list on New production: storage and sync in `02`, views in `04`, Add Gear in `05`, exports in `09`, the tap handler in `10-events.js`). `app_template.html`: the page and its CSS.
 - `src/catalog/`: the catalogs.
   - `build_catalog.py`: Fitussi, shared rules, `VARIANTS` (one site item split into several lines, e.g. card sizes).
   - `utopia_data.py`, `different_data.py`, `ag_data.py`, `glikson_data.py`: the other four houses.
@@ -32,7 +32,7 @@ See `src/README.md`. In short:
 
 ```bash
 bash src/app/build.sh                         # writes src/build/ac-cam-list.html (the code in src/app/js goes into the template here)
-node src/app/test_app.js                      # must be all PASS (667 at the time of writing); add tests for new behavior
+node src/app/test_app.js                      # must be all PASS (740 at the time of writing); add tests for new behavior
 node tools/layout_check.js                    # every visual change: must say "all clear" (needs playwright-core and Chrome/Edge)
 git add <source files> && git commit -m "..." && git push
 ```
@@ -72,6 +72,7 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
 - Multicam "All" merges cameras only within a unit. With Both, one document holds the Main Unit and then the 2nd Unit from a new page, each with its own cameras merged (Ofir, 30.11).
 - Camera List sections: a list made from 2.12.2026 on (`byCat` on the production) is laid out by its house's catalog categories, as in Add Gear (names, order, a new category like Power shows there too; a line follows its item's category unless dragged elsewhere; typed-in lines go to Other). Older lists keep the 10 fixed Word sections until "Use Add Gear's categories" is tapped on them (Ofir, 2.12). Categories added by hand show even when empty. No "Camera List section" picker when adding a category, subcategory or folder: the name is the place (`sectionByName` for older lists). See `allSections(p)` / `lineSec` in `01-core.js`.
 - Favorites belong to one rental house and can't be mixed.
+- Import a list (Ofir 20.12): replaces the old JSON lists/catalog import and export (removed for security, launch audit A1); don't bring those back. On New production, an "Import a list" button beside Start from (B) opens a sheet: paste text or choose a Word, Excel, PDF, CSV or text file. Each line is matched to the chosen house's catalog with its quantity; the review (R1) groups To check / Not in the catalog / Found, and nothing is added until Create production. Unmatched lines are typed in, under Other. A photo of a list (OCR) is for a later version. The file is read as text only, and everything shown goes through esc().
 - AG (agcampro.com, house #4) and Glikson (arielglikson.com, house #5), 19.12: camera, lenses, camera accessories and all of grip; from sound only timecode and XLR gun mics (their `SOUND` lists go in through `picks_data.py`). No lighting, no logistics. AG is blue, Glikson red. Glikson's mics (MKE 600, ATR897, WASP 300) stay out (Ofir). Its Nikon F lenses have their own folder.
 - The app is written **AC CamList** (Ofir, 17.12). Some images still show the old "AC Cam List" spelling: the icons and the og-image.
 - The Android app downloads from accamlist.ofiwan.com/download/ (`download/index.html` sends you on to the latest release).

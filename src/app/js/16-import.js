@@ -117,7 +117,8 @@ function impLine(raw) {
   s = s.replace(/^\d{1,3}[.)]\s+/, "").replace(/^(?:[\s•·*\-–—:]|\p{Extended_Pictographic})+|[\s,;:\-–]+$/gu, "").trim();
   if (!s || !/[\p{L}\p{N}]/u.test(s)) return null;
   const bare = s.replace(/:$/, "").trim().toLowerCase();
-  if (!qty && (/:$/.test(String(raw).trim()) || IMP_HEADS.has(bare))) return { head: s.replace(/:$/, "").trim() };
+  if (!qty && (/:$/.test(String(raw).trim()) || IMP_HEADS.has(bare) || (bare.split(" ").length <= 4 && /(^|\s)(list|gear list|camera list|רשימה|רשימת)(\s|$)/.test(bare))))
+    return { head: s.replace(/:$/, "").trim() };   // a heading, or the list's own title ("Camera list", "רשימת ציוד")
   return { name: s, qty: qty || 1, saidQty: !!qty };
 }
 /* a table's row: a header row names the item and quantity columns; without one, the longest text cell is the item and a cell of a
@@ -238,4 +239,95 @@ function impItems(rows) {
     else by.set(k, r.id && ITEM.has(r.id) ? { id: r.id, qty: r.qty, lens: impSetLine(r) } : { name: r.name.slice(0, 120), section: CAT_OTHER, qty: r.qty });
   }
   return [...by.values()].map(({ lens, ...x }) => ({ ...x, qty: Math.min(999, x.qty) }));
+}
+
+/* --- the screens (Ofir 20.12, B + R1): on New production, an "Import a list" button beside Start from opens a sheet: paste the list
+   or choose a file, then check it, grouped (to check, not in the catalog, found), each line with its tick and count and the line as
+   it was written under it. "Use N lines" keeps it for Create production; nothing is added before that --- */
+var impState = null;   // { hid, text, rows, ready } while the New production form is open
+const IMP_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>`;
+const IMP_ACCEPT = ".docx,.xlsx,.pdf,.csv,.txt,text/plain,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const impOnRows = () => impState ? impState.rows.filter(r => r.on && r.qty > 0) : [];
+const impBtnText = () => impState && impState.ready ? `${impOnRows().length} line${impOnRows().length === 1 ? "" : "s"} ready` : "Import a list";
+function impStartHtml(lists) {
+  const sel = lists.length ? `<select id="f-start" name="startList" aria-label="Start from"><option value="">New list</option>${lists.map(L => `<option value="${esc(L.id)}">${esc(L.name)} · ${esc((houseById(L.houseId) || {}).name || "")}</option>`).join("")}</select>` : "";
+  return `<div class="field"><span class="lbl" id="start-lbl">Start from</span>
+    <div class="imp-two${sel ? "" : " one"}" role="group" aria-labelledby="start-lbl">${sel}<button class="btn imp-btn" type="button" data-act="imp-open" id="impBtn">${IMP_ICON}<span id="impLbl">${esc(impBtnText())}</span></button></div>
+    <span class="hint">Word, Excel, PDF, CSV, or text pasted from WhatsApp.</span></div>`;
+}
+function impSync() { const l = document.getElementById("impLbl"); if (l) l.textContent = impBtnText(); }
+const impHid = () => (document.getElementById("housePick") || { dataset: {} }).dataset.value || "";
+function impOpen() {
+  const hid = impHid();
+  if (!houseById(hid)) { const err = document.getElementById("houseErr"); if (err) err.hidden = false; toast("Pick the rental house first: the list is matched to its catalog."); return; }
+  const h = houseById(hid);
+  showModal(`<div class="sheet imp-sheet"><h3 class="plain">Import a list</h3>
+    <p class="hint">Paste a gear list (from WhatsApp, mail, anywhere) or choose a file: Word, Excel, PDF, CSV or text. Each line is matched to ${esc(h.name)}'s catalog, and you check it before anything is added.</p>
+    <div class="field"><label for="imp-text">The list</label><textarea id="imp-text" rows="8" dir="auto" maxlength="60000" spellcheck="false" placeholder="2x Alexa Mini&#10;Cooke S4 25mm&#10;Easyrig">${esc(impState && impState.text || "")}</textarea></div>
+    <div class="modal-actions"><label class="btn imp-file">${IMP_ICON}Choose a file<input type="file" id="imp-file" accept="${IMP_ACCEPT}" hidden></label><span class="grow"></span><button class="btn primary" type="button" data-act="imp-read">Read the list</button></div></div>`);
+}
+async function impFile(f) {
+  try { const t = await impFileText(f); const ta = document.getElementById("imp-text"); if (ta) ta.value = String(t).slice(0, 60000); impRead(); }
+  catch (e) {
+    const m = e && e.message;
+    toast(m === "big" ? "That file is too large (over 12 MB)." : m === "zip" ? "Word and Excel files need the internet the first time. Connect and try again, or paste the list."
+      : m === "kind" ? "That file can't be read. Use Word (.docx), Excel (.xlsx), PDF, CSV or text, or paste the list." : "That file couldn't be read. Paste the list instead.");
+    if (m !== "big" && m !== "kind" && m !== "zip") errNote(e, "imp-read");
+  }
+}
+function impRead() {
+  const ta = document.getElementById("imp-text"), text = ta ? ta.value : "", hid = impHid();
+  if (!text.trim()) { toast("Paste a list or choose a file first."); return; }
+  const rows = impParse(text, hid);
+  if (!rows.length) { toast("No gear lines found in that text."); return; }
+  impState = { hid, text, rows, ready: false };
+  impReview();
+}
+function impReview() {
+  const { rows, hid } = impState, h = houseById(hid) || { name: "the house" };
+  const n = k => rows.filter(r => r.kind === k).length;
+  const say = [`${rows.length} line${rows.length === 1 ? "" : "s"}`, n("sure") && `${n("sure")} found`, n("maybe") && `${n("maybe")} to check`, n("none") && `${n("none")} not in the catalog`].filter(Boolean).join(", ") + ".";
+  const opt = (v, t, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(t)}</option>`;
+  const pick = r => `<select data-imp-pick="${r.i}" aria-label="What “${esc(r.name)}” is" dir="auto">${(r.kind === "none" ? ["", ...r.opts] : [...r.opts, ""]).map(id => id ? opt(id, (ITEM.get(id) || { it: { name: id } }).it.name, id === r.id) : opt("", "Type in as written", !r.id)).join("")}</select>`;
+  const row = r => `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n">${r.kind === "sure" ? `<b dir="auto">${esc((ITEM.get(r.id) || { it: { name: r.name } }).it.name)}</b>` : pick(r)}</span><span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”</span>`
+    + `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span></label>`;
+  const grp = [["To check", "maybe"], [`Not in ${h.name}'s catalog: typed in, under Other`, "none"], ["Found", "sure"]]
+    .map(([t, k]) => { const rs = rows.filter(r => r.kind === k); return rs.length ? `<div class="ck-h">${esc(t)}</div>` + rs.map(row).join("") : ""; }).join("");
+  showModal(`<div class="sheet ck-sheet imp-sheet"><h3 class="plain">Check the import</h3><p class="hint">${esc(say)}</p>
+    <div class="ck-list">${grp}</div>
+    <div class="modal-actions"><button class="btn" type="button" data-act="imp-back">Back</button><span class="grow"></span><button class="btn primary" type="button" data-act="imp-use" id="impUse">${esc(impUseText())}</button></div></div>`);
+}
+const impUseText = () => { const k = impOnRows().length; return `Use ${k} line${k === 1 ? "" : "s"}`; };
+function impEdit(t) {   // a tick, a choice or a count changed in the review
+  if (!impState) return false;
+  const d = t.dataset, i = +(d.impOn ?? d.impPick ?? d.impQ), r = impState.rows[i];
+  if (!r || (d.impOn === undefined && d.impPick === undefined && d.impQ === undefined)) return false;
+  if (d.impOn !== undefined) r.on = !!t.checked;
+  if (d.impPick !== undefined) r.id = ITEM.has(t.value) && r.opts.includes(t.value) ? t.value : "";
+  if (d.impQ !== undefined) { r.qty = Math.max(1, Math.min(999, parseInt(t.value, 10) || 1)); t.value = r.qty; }
+  const u = document.getElementById("impUse"); if (u) u.textContent = impUseText();
+  return true;
+}
+function impStep(b, by) {
+  const r = impState && impState.rows[+b.dataset.i]; if (!r) return;
+  r.qty = Math.max(1, Math.min(999, r.qty + by));
+  const inp = b.parentElement && b.parentElement.querySelector("input"); if (inp) inp.value = r.qty;
+}
+function impUse() {
+  if (!impState || !impOnRows().length) { toast("Tick at least one line."); return; }
+  impState.ready = true; closeModal(); impSync();
+  toast(`${impOnRows().length} lines go into the list when you tap Create production.`);
+}
+// the house changed on the form after the import was checked: it was matched to the other house's catalog
+function impHouse(hid) {
+  if (!impState || impState.hid === hid) return;
+  const was = impState.ready; impState.ready = false; impState.rows = []; impState.hid = hid; impSync();
+  if (was) toast(`The import was matched to another house. Tap Import a list to check it against ${(houseById(hid) || {}).name || "this house"}'s catalog.`);
+}
+// Create production: the checked lines go in, as from a saved list
+function impApply(p) {
+  if (!impState || !impState.ready || impState.hid !== p.houseId) { impState = null; return null; }
+  const items = impItems(impState.rows), typed = items.filter(x => !x.id).length;
+  const r = applySavedList(p, { items }, 1, "add"); impState = null;
+  return { n: r.n, typed };
 }

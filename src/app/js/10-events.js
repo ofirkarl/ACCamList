@@ -69,8 +69,8 @@ document.addEventListener("click", e => {
     case "browse": { const hid = b.dataset.house; if (!houseById(hid)) break; closeModal(); app.settings.catHouse = hid; touchSettings();
       app.browseP = { id: "browse", browse: true, name: "", houseId: hid, items: {} }; app.view = "browse"; app.tab = "add"; app.q = ""; app.cat = "all"; render(); window.scrollTo(0, 0); break; }
     case "rules-open": closePreview(); closeModal(); app.rulesTo = b.dataset.to === "clash" ? "clash" : "pkg"; app.view = "rules"; render(); window.scrollTo(0, 0); break;
-    case "browse-new": app.formFor = null; app.dupFrom = null; app.formHouse = b.dataset.house; app.view = "form"; render(); app.formHouse = ""; window.scrollTo(0, 0); document.getElementById("f-name")?.focus(); break;
-    case "new": app.formFor = null; app.dupFrom = null; app.view = "form"; render(); window.scrollTo(0, 0); break;   // no focus on the name: the rental house comes first (Ofir, 17.12)
+    case "browse-new": impState = null; app.formFor = null; app.dupFrom = null; app.formHouse = b.dataset.house; app.view = "form"; render(); app.formHouse = ""; window.scrollTo(0, 0); document.getElementById("f-name")?.focus(); break;
+    case "new": impState = null; app.formFor = null; app.dupFrom = null; app.view = "form"; render(); window.scrollTo(0, 0); break;   // no focus on the name: the rental house comes first (Ofir, 17.12)
     case "open": {
       const keep = b.dataset.keep === "1" && app.pid === id;
       app.pid = id; app.view = "production"; app.editing = null; app.dupFrom = null; app.setFrom = null;
@@ -84,8 +84,14 @@ document.addEventListener("click", e => {
       wrap.querySelectorAll(".house-opt").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
       houseTheme(b.dataset.house);
       const err = document.getElementById("houseErr"); if (err) err.hidden = true;
+      impHouse(b.dataset.house);
       break;
     }
+    case "imp-open": impOpen(); break;
+    case "imp-read": impRead(); break;
+    case "imp-back": impOpen(); break;
+    case "imp-use": impUse(); break;
+    case "imp-dec": case "imp-inc": impStep(b, act === "imp-inc" ? 1 : -1); break;
     /* the production's details panel under its name */
     case "pinfo": {
       const on = !app.open.has("prodfacts");
@@ -160,7 +166,7 @@ document.addEventListener("click", e => {
     case "fav-house": if (app.settings.favHouse !== b.dataset.house) { app.settings.favHouse = b.dataset.house; touchSettings(); app.openList = null; render(); } break;
     case "list-start": {  // a saved list, outside a production: a new production of its rental house, started from it
       const L = savedLists().find(x => x.id === id); if (!L) break;
-      closeModal(); app.formFor = null; app.dupFrom = null; app.formHouse = L.houseId; app.view = "form"; render(); app.formHouse = "";
+      closeModal(); impState = null; app.formFor = null; app.dupFrom = null; app.formHouse = L.houseId; app.view = "form"; render(); app.formHouse = "";
       const st = document.getElementById("f-start"); if (st) st.value = L.id;
       window.scrollTo(0, 0); document.getElementById("f-name")?.focus(); break;
     }
@@ -760,6 +766,8 @@ document.addEventListener("input", e => {
   if (t.dataset.kname) { const { c } = kidRef(p, t.dataset.kname); if (c) { c.name = t.value.slice(0, 120); touch(p); } return; }
 });
 document.addEventListener("change", e => {
+  if (e.target && e.target.id === "imp-file") { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) impFile(f); return; }
+  if (e.target && e.target.dataset && impEdit(e.target)) return;
   if (e.target && e.target.dataset && e.target.dataset.rfimport) { const f = e.target.files && e.target.files[0], pid = e.target.dataset.rfimport; e.target.value = ""; if (f) { closeModal(); rfImport(f, pid); } return; }
   if (e.target && e.target.id === "rf-to") { rfRepHint(); return; }
   const t = e.target, p = cur();
@@ -1072,6 +1080,8 @@ document.addEventListener("submit", e => {
       p = newProduction({ ...fields, byCat: true }); app.productions.push(p); app.tab = "add";   // a new list is laid out by the catalog's categories
       const sl = v.startList && savedLists().find(x => x.id === v.startList);
       if (sl) { if (sl.houseId === p.houseId) { const r = applySavedList(p, sl, 1, "add"); app.tab = "list"; toast(`Started from “${sl.name}” · ${r.n} items`); } else toast(`“${sl.name}” is for another rental house, so the list starts empty.`); }
+      const ir = impApply(p);   // an imported list, checked: its lines go in too
+      if (ir) { app.tab = "list"; toast(`Imported ${ir.n} line${ir.n === 1 ? "" : "s"}${ir.typed ? ` · ${ir.typed} typed in, under Other` : ""}`); }
     }
     // the 2nd Unit: the same production and house; its own camera crew, and the main dates or its own
     let ask = false;
