@@ -300,10 +300,10 @@ CAMERA_MEDIA = [  # (pattern, preferred card types in order)
     (r"VARICAM|AG-HPX500", ["P2 / expressP2"]), (r"C300 Mark II", ["CFast 2.0"]), (r"EOS C300", ["CF"]),
     (r"C500 Mark II|C400", ["CFexpress Type B"]), (r"URSA MINI PRO|Pocket Cinema|Blackmagic Pocket", ["CFast 2.0", "SD"]), (r"Micro Cinema", ["SD"]),
     (r"PYXIS|GFX", ["CFexpress Type B"]), (r"Ronin 4D", ["DJI PROSSD", "CFexpress Type B", "SSD"]), (r"5D MARK|CANON D7", ["CF"]),
-    (r"PXW-X400|PMW-400", ["SxS"]), (r"PMW-100", ["SxS", "SD"]),
-    (r"PXW-X180|PXW-X70|Z90|Z150|CX350|PX270|UX180|DVX-200|AC160|HMC154|TM900|HC-", ["SD"]),
+    (r"PXW-X400|PMW-400", ["SxS"]), (r"PMW-100", ["SxS", "SD"]), (r"PXW-X1[68]0", ["SxS", "XQD", "SD"]),  # Sony's X180/X160 sheet: SxS, XQD (QDA-EX1), SDXC (MEAD-SD02)
+    (r"PXW-X70|Z90|Z150|CX350|PX270|UX180|DVX-200|AC160|HMC154|TM900|HC-", ["SD"]),
     (r"GOPRO|GoPro|INSTA360|Osmo|MISSION 1", ["microSD"]),
-    (r"C100 Mark II|AG-CX10|HDC-HS|PXW-X160|Sony NX30|\bA7 III\b", ["SD"]), (r"DJI Pocket 2|Spy HD Camera", ["microSD"]),
+    (r"C100 Mark II|AG-CX10|HDC-HS|Sony NX30|\bA7 III\b", ["SD"]), (r"DJI Pocket 2|Spy HD Camera", ["microSD"]),
     (r"V-Raptor", ["CFexpress Type B"]), (r"\bC50\b|EOS R5|X-H2S|\bS1 ?II|\bGH6\b", ["CFexpress Type B", "SD"]), (r"\ba7R ?V\b", ["CFexpress Type A", "SD"]),
     (r"\bC80\b|\bS5|EOS R6|EOS R8\b|EOS R7\b|EOS R10\b|EOS R50|X-T50|X-T5\b|X-S20|X-T30|\bG9|\bGH5 II\b", ["SD"]),
 ]
