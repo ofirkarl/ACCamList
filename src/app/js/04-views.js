@@ -134,7 +134,7 @@ function mailWaitHtml(bars, mail) {
     </div>
   </section>`;
 }
-/* on Android in the browser (not in the app itself): a card under the logo that offers the app (Ofir 20.12, option 2) */
+/* on Android in the browser (not in the app itself): a card under the logo that offers the app (Ofir 20.12, option 2; its text says nothing of Word files, which nobody knows of yet) */
 const wantsAndroidApp = () => typeof document !== "undefined" && isAndroid() && !hasAndroidApp() && !/^android-app:/.test(document.referrer || "");
 const wlAndroidHtml = () => wantsAndroidApp() ? `<div class="wl-andbar"><span><b>On Android?</b><small>Get the app for your phone.</small></span><a class="btn sm" href="${HELPER_APK}" rel="noopener">${SAVE_ICON}<span>Get it</span></a></div>` : "";
 function viewWelcome() {
