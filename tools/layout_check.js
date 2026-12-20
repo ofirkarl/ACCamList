@@ -52,6 +52,7 @@ const SCREENS = {
   signback: `window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => null, emailIn() {} }; app.view = "welcome"; render();`,
   mailwait: `window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => ({ name: "", email: "noa.levi@example.com", verified: false }), emailIn() {} }; app.productions.length = 0; app.view = "welcome"; render();`,
   signand: `Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile" }); window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => null, emailIn() {} }; app.productions.length = 0; app.view = "welcome"; render();`,
+  authsheet: `window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => null, emailIn() {} }; app.productions.length = 0; app.view = "welcome"; render(); authSheet(true);`,
   privacy: `window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => ({ name: "N" }), emailIn() {} }; app.view = "privacy"; render();`,
   meask: `app.view = "home"; render(); setTimeout(meAskDialog, 30);`,
 };

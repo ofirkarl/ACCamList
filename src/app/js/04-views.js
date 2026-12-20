@@ -345,7 +345,7 @@ function startDuplicate(id) {
 /* signing in (Ofir, 18.12): Google, or an email and a password, for an account without Google. One sheet for both:
    Sign in to an account that exists, Create account for a new one, and a reset mail for a forgotten password */
 function authSheetHtml(google = true, say = "") {
-  return `<div class="sheet auth-sheet"><h3 class="plain">Sign in</h3>
+  return `<div class="sheet auth-sheet"><div class="au-head"><h3 class="plain">Sign in</h3><button class="au-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>
     <p class="hint">Your lists are kept in your account, on every phone you sign in on.</p>
     ${google ? `<button class="btn wl-in" type="button" data-act="acct-google">Continue with Google</button>
     <div class="wl-or" aria-hidden="true"><span>or</span></div>` : ""}

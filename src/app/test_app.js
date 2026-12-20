@@ -2060,3 +2060,6 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
   if (nav) Object.defineProperty(globalThis, "navigator", nav); else delete globalThis.navigator;
   if (!hadDoc) delete globalThis.document;
   ok(/On Android\?/.test(and) && /AC_CamList\.apk/.test(and) && iph === "" && pc === "", "welcome: the Android app card shows on Android, not on an iPhone or a computer"); }
+
+// --- Sign in closes with a × at its top (Ofir 20.12, option 1)
+ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="button" data-act="modal-close" aria-label="Close">/.test(A.authSheetHtml(true)) && /data-act="modal-close"/.test(A.authSheetHtml(false)), "Sign in: a × to close it, with Google and with email only");
