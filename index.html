@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-0a7245a6d9.js"></script>
 <script>
-window.AC_BUILD = "202612201135";
+window.AC_BUILD = "202612201537";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -77,7 +77,11 @@ window.AC_BUILD = "202612201135";
       var provider = new AU.GoogleAuthProvider();
       try { provider.setCustomParameters({prompt: 'select_account'}); } catch (e) {}
       window.AC_AUTH = {
-        user: function () { var u = auth.currentUser; return u && !u.isAnonymous ? {name: u.displayName || '', email: u.email || ''} : null; },
+        // verified: false for an email account whose address isn't confirmed yet (Google's addresses come confirmed)
+        user: function () { var u = auth.currentUser; return u && !u.isAnonymous ? {name: u.displayName || '', email: u.email || '', verified: !!u.emailVerified || !u.providerData.some(function (p) { return p.providerId === 'password'; })} : null; },
+        // the confirming mail (Ofir, 20.12): its link leads back to the app; checkVerified asks Firebase whether it was tapped
+        sendVerify: function () { var u = auth.currentUser; if (!u || u.isAnonymous) return Promise.resolve(); return AU.sendEmailVerification(u, {url: location.origin + location.pathname}); },
+        checkVerified: async function () { var u = auth.currentUser; if (!u || u.isAnonymous) return false; await AU.reload(u); if (auth.currentUser.emailVerified) { await auth.currentUser.getIdToken(true).catch(function () {}); return true; } return false; },
         // once, right after a guest became a Google account here: true (and forgotten)
         fromGuest: function () { var u = auth.currentUser; try { if (u && !u.isAnonymous && localStorage.getItem(GUEST)) { localStorage.removeItem(GUEST); return true; } } catch (e) {} return false; },
         signIn: async function () {
@@ -98,6 +102,8 @@ window.AC_BUILD = "202612201135";
         emailUp: async function (email, pw) {
           var u = auth.currentUser, cred = AU.EmailAuthProvider.credential(email, pw);
           if (u && u.isAnonymous) await AU.linkWithCredential(u, cred); else await AU.createUserWithEmailAndPassword(auth, email, pw);
+          // a new email account confirms its address first: the mail goes out now, and the app opens on "Check your email"
+          try { await AU.sendEmailVerification(auth.currentUser, {url: location.origin + location.pathname}); localStorage.setItem('accam-mail-sent', String(Date.now())); } catch (e) { console.warn(e); }
           location.reload();
         },
         emailIn: async function (email, pw) {
@@ -106,6 +112,19 @@ window.AC_BUILD = "202612201135";
           location.reload();
         },
         reset: function (email) { return AU.sendPasswordResetEmail(auth, email); },
+        // "Delete my account and data" (Ofir, 20.12): everything under users/<uid> (lists, settings, forms, forms from mail) and
+        // stats/<uid>, then the sign-in itself. Firebase asks for a recent sign-in to delete an account: if it's older, the data is
+        // gone anyway, the phone signs out, and 'relogin' says so
+        deleteAll: async function () {
+          var u = auth.currentUser; if (!u || u.isAnonymous) return;
+          for (var c of ['docs', 'files', 'inbox']) {
+            var s = await F.getDocs(F.collection(fs, 'users/' + u.uid + '/' + c));
+            await Promise.all(s.docs.map(function (d) { return F.deleteDoc(d.ref); }));
+          }
+          await F.deleteDoc(F.doc(fs, 'stats/' + u.uid)).catch(function () {});
+          try { await AU.deleteUser(u); return 'done'; }
+          catch (e) { if (e && e.code === 'auth/requires-recent-login') { await AU.signOut(auth); return 'relogin'; } throw e; }
+        },
         signOut: async function () {
           await AU.signOut(auth);
           try { ['accam-productions-v1', 'accam-settings-v1'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
@@ -1373,7 +1392,12 @@ body.welcome-on .app { padding-bottom: 0; }
 .wl-bars { display: grid; gap: 4px; border-radius: var(--r-2xl); overflow: hidden; box-shadow: 0 18px 40px -16px color-mix(in srgb, var(--b5) 45%, transparent); }
 .wl-top, .wl-low { display: flex; }
 .wl-bars i { flex: 1; display: block; background: var(--c); transform-origin: bottom; animation: wl-bar .7s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
-.wl-top i { height: clamp(104px, 22vh, 200px); }
+.wl-bars { --wl-top: clamp(104px, 22vh, 200px); position: relative; }
+.wl-top i { height: var(--wl-top); }
+/* the app's mark and name on the color bars (Ofir, 20.12): white, in the middle of the tall bars; sized by the bars, as a picture is */
+.wl-brand { position: absolute; left: 0; right: 0; top: 0; height: var(--wl-top); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--wl-top) * .04); color: #fff; filter: drop-shadow(0 2px 6px rgba(20, 30, 40, .35)); animation: wl-rise .5s var(--ease) both; animation-delay: 450ms; }
+.wl-mark { height: calc(var(--wl-top) * .5); width: auto; aspect-ratio: 368 / 300; flex: none; }
+.wl-name { font-size: calc(var(--wl-top) * .17); font-weight: 700; letter-spacing: -.01em; line-height: 1.1; white-space: nowrap; }
 .wl-low i { height: 16px; opacity: .5; transform-origin: top; animation-delay: calc(380ms + var(--i) * 40ms); }
 .wl-text { animation: wl-rise .5s var(--ease) both; animation-delay: 300ms; }
 .wl-title { margin: 0; font-size: var(--fs-display); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
@@ -1393,7 +1417,7 @@ body.welcome-on .app { padding-bottom: 0; }
 @keyframes wl-bar { from { transform: scaleY(0); } to { transform: none; } }
 @keyframes wl-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .wl-bars i, .wl-text, .wl-steps li, .wl-form, .greet.hello .gr-hi { animation: none !important; }
+  .wl-bars i, .wl-brand, .wl-text, .wl-steps li, .wl-form, .greet.hello .gr-hi { animation: none !important; }
 }
 
 /* ---- a camera's cards and recording time ---- */
@@ -2634,6 +2658,12 @@ body { overflow-x: clip; }
 .auth-form .field { margin: 0; }
 .auth-say { margin: 0; min-height: 2.8em; }
 .auth-say.bad { color: var(--danger, #c0392b); }
+/* "Check your email": its message line keeps the height of its longest message (the others lie under it unseen) */
+.mail-say { display: grid; }
+.mail-say > span { grid-area: 1 / 1; }
+.mail-say > .vs { visibility: hidden; }
+.mail-say > .bad { color: var(--danger, #c0392b); }
+.wl-mail { display: block; margin: 2px 0; font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }   /* the address on a line of its own */
 .auth-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .auth-go .btn { min-height: 48px; justify-content: center; text-align: center; }
 .auth-forgot { align-self: center; min-height: 44px; }
@@ -2642,6 +2672,16 @@ body { overflow-x: clip; }
 .wl-or::before, .wl-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .wl-in { min-height: 50px; font-size: var(--fs-xl); font-weight: 600; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--line)); color: var(--accent); }
 .wl-why, .wl-who { margin: 0; text-align: center; font-size: var(--fs-md); }
+/* the way in (Ofir, 20.12): "Sign in to start", Google first, then email; Privacy on its own at the foot */
+.wl-in.pri { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.wl-ins { display: grid; grid-auto-rows: 1fr; gap: 8px; }   /* the two ways in: one height, even when one wraps */
+.wl-ins .wl-in + .wl-in { margin-top: 0; }
+.wl-head { margin: 0 0 4px; font-size: var(--fs-xl); font-weight: 600; color: var(--fg); text-align: center; }
+.wl-foot { display: flex; justify-content: center; margin-top: 8px; }
+.pv-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pv-page p { margin: 0; line-height: 1.5; color: var(--fg); }
+#view .btn.danger:not(.armed), #modal .btn.danger:not(.armed) { color: var(--danger); }   /* Delete my account: the one red action, wherever it sits */
+#modal .btn.danger.armed { background: var(--danger); border-color: var(--danger); color: #fff; }
 .empty-state .wl-or { display: flex; width: 100%; box-sizing: border-box; margin-top: 14px; }
 .empty-state:has(.wl-in) > .btn.primary { width: 100%; justify-content: center; }
 .empty-state .wl-in { width: 100%; justify-content: center; margin-top: 8px; }
@@ -4851,7 +4891,55 @@ const lsPut = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); lsFa
 const lsSave = () => lsPut(LS_KEY, app.productions);
 const uiSave = () => lsPut(LS_UI, { view: app.view === "production" ? "production" : "home", pid: app.pid, tab: app.tab, at: Date.now() });
 const RESUME_MS = 15 * 60 * 1000;  // back within 15 minutes (say, after sending the list on WhatsApp): the same list; later: the home page
-const needsWelcome = () => !app.settings.welcomed && !app.productions.length && !((app.settings.me || {}).name);
+/* an account for everyone (Ofir, 20.12): where the app has its Firebase connection, it is used signed in, with Google or an email
+   and a password; nobody uses it as a guest. Until sign-in has loaded, the last answer this phone saw stands (accam-signed), so a
+   signed-in user never sees the sign-in screen flash by. A first open with no internet isn't held up: sign-in needs a connection */
+const LS_SIGNED = "accam-signed", LS_ASKME = "accam-ask-me", LS_PEND = "accam-mail-pending", LS_SENT = "accam-mail-sent";
+const signInOn = () => typeof window !== "undefined" && !!(window.AC_CONFIG && window.AC_CONFIG.firebase);
+/* an email account counts once its address is confirmed (Ofir, 20.12): until then the sign-in screen says "Check your email"
+   (mailPending, kept as accam-mail-pending so it shows at once on the next open, before sign-in has loaded) */
+function signedIn() {
+  const A = typeof window !== "undefined" && window.AC_AUTH;
+  if (A && A.user) {
+    const u = A.user(), ok = !!(u && u.verified !== false);
+    try { if (ok) localStorage.setItem(LS_SIGNED, "1"); else localStorage.removeItem(LS_SIGNED);
+      if (u && !ok) localStorage.setItem(LS_PEND, u.email || ""); else localStorage.removeItem(LS_PEND); } catch (e) {}
+    return ok;
+  }
+  try { return localStorage.getItem(LS_SIGNED) === "1"; } catch (e) { return false; }
+}
+function mailPending() {
+  const A = typeof window !== "undefined" && window.AC_AUTH;
+  if (A && A.user) { const u = A.user(); return u && u.verified === false ? (u.email || "") : null; }
+  try { return localStorage.getItem(LS_PEND); } catch (e) { return null; }
+}
+/* while "Check your email" is up: ask Firebase every few seconds, and when the app comes back to the front, whether the link was tapped */
+let mailWatchT = null;
+function mailWatch() {
+  if (mailWatchT || typeof window === "undefined" || !window.AC_AUTH || !window.AC_AUTH.checkVerified) return;
+  const A = window.AC_AUTH;
+  // an account made before this check (or a mail lost): one mail goes out by itself, at most once an hour
+  let sent = 0; try { sent = +localStorage.getItem(LS_SENT) || 0; } catch (e) {}
+  if (Date.now() - sent > 3600e3) mailResend(true);
+  const look = async () => {
+    if (mailPending() === null) { stopMailWatch(); return; }
+    let ok = false; try { ok = await A.checkVerified(); } catch (e) {}
+    if (ok) { stopMailWatch(); try { localStorage.removeItem(LS_PEND); localStorage.setItem(LS_SIGNED, "1"); } catch (e) {} location.reload(); }
+  };
+  mailWatchT = setInterval(look, 5000);
+  document.addEventListener("visibilitychange", mailWatchVis);
+  mailWatchVis.look = look;
+}
+function mailWatchVis() { if (document.visibilityState === "visible" && mailWatchVis.look) mailWatchVis.look(); }
+function stopMailWatch() { clearInterval(mailWatchT); mailWatchT = null; document.removeEventListener("visibilitychange", mailWatchVis); }
+async function mailResend(quiet) {
+  const A = window.AC_AUTH; if (!A || !A.sendVerify) return;
+  try { await A.sendVerify(); try { localStorage.setItem(LS_SENT, String(Date.now())); } catch (e) {} if (!quiet) mailSay("Sent again. It can take a minute; look in spam too."); }
+  catch (e) { console.warn(e); if (!quiet) mailSay(/too-many/.test((e && e.code) || "") ? "Sent a moment ago. Wait a minute, then try again." : "Couldn't send. Try again in a moment.", true); }
+}
+function mailSay(t, bad) { const el = document.getElementById("mailSay"); if (el) { el.textContent = t; el.classList.toggle("bad", !!bad); } }
+const needSignIn = () => signInOn() && !signedIn() && !(typeof navigator !== "undefined" && navigator.onLine === false && !window.AC_AUTH);
+const needsWelcome = () => needSignIn() || (!signInOn() && !app.settings.welcomed && !app.productions.length && !((app.settings.me || {}).name));
 
 let COL = null;
 const timers = new Map(), chains = new Map(), dirty = new Set(), tries = new Map(), rejectedSaid = new Set();
@@ -5009,6 +5097,14 @@ async function removeRemote(id) {
 }
 /* signed in with Google, and no name typed yet: the Google account's name fills it in (once; the user can still change it).
    A guest who just signed in with Google: the account's full name replaces the name typed as a guest (the phone stays) */
+/* right after signing up (or signed in with no name yet): the user's name and phone, which go at the top of every list as the 1st AC */
+let meAsked = false;   // once an open
+function meAskMaybe() {
+  if (meAsked || !signedIn() || typeof document === "undefined" || document.getElementById("modal")) return;
+  let ask = false; try { ask = localStorage.getItem(LS_ASKME) === "1"; localStorage.removeItem(LS_ASKME); } catch (e) {}
+  if (!ask && ((app.settings.me || {}).name || "").trim()) return;
+  meAsked = true; meAskDialog();
+}
 function meFromAccount() {
   const A = window.AC_AUTH, u = A && A.user ? A.user() : null, me = app.settings.me || {};
   const guest = !!(A && A.fromGuest && A.fromGuest());
@@ -5039,7 +5135,10 @@ async function initAccount() {
   let db, user;
   try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { return; }
   if (!db || !user) return;
-  if (app.view === "welcome") wlAuthFill();  // sign-in is ready now: the welcome offers it (in its place, so typing goes on)
+  // sign-in is ready now: a guest from before is asked to sign in to go on (their lists still sync meanwhile, so signing in takes them along);
+  // someone signed in leaves the sign-in screen
+  if (needSignIn()) { if (app.view !== "welcome" && app.view !== "privacy") { closeModal(); app.view = "welcome"; } if (!typing()) render(); if (mailPending() !== null) mailWatch(); }
+  else if (app.view === "welcome") { app.view = "home"; render(); }
   const me = await user.id();
   if (!me) return;
   try { COL = db.collection("data/users/" + me); } catch (e) { COL = null; return; }
@@ -5098,7 +5197,7 @@ async function initAccount() {
       if (app.view === "production" && !cur()) app.view = "home";
       if (!typing()) render();
     }
-    if (settled) { meFromAccount(); if (!rfSynced) { rfSynced = true; rfSyncUp(); rfInboxWatch(); } }
+    if (settled) { meFromAccount(); meAskMaybe(); if (!rfSynced) { rfSynced = true; rfSyncUp(); rfInboxWatch(); } }
   }, () => { settled = true; clearTimeout(slow); COL = null; app.storage = "local"; setSaveState("saved"); });
 }
 
@@ -6581,11 +6680,13 @@ function render() {
   if (hist.last && !hist.popping) hist.last.scroll = window.scrollY;  // where this page was, before it's drawn again
   const v = document.getElementById("view");
   document.getElementById("lfDrop")?.remove();   // Find a lens's filters close with any new page
+  if (needSignIn() && app.view !== "welcome" && app.view !== "privacy") app.view = "welcome";   // an account for everyone (Ofir, 20.12)
   if (app.view === "welcome" && !needsWelcome()) app.view = "home";
   if (app.view === "welcome") v.innerHTML = viewWelcome();
   else if (app.view === "form") v.innerHTML = viewForm();
   else if (app.view === "settings") v.innerHTML = viewSettings();
   else if (app.view === "rules") v.innerHTML = viewRules();
+  else if (app.view === "privacy") v.innerHTML = viewPrivacy();
   else if (app.view === "production" && cur()) v.innerHTML = viewProduction();
   else if (app.view === "browse" && cur()) v.innerHTML = viewBrowse();
   else if (app.view === "archive") v.innerHTML = viewHome(true);
@@ -6681,15 +6782,49 @@ function homeAuthHtml(empty) {
   return `<div class="home-auth"><div><b>Keep your lists safe</b><span>Sign in: your lists are kept in your account, on every phone.</span></div>
     <button class="btn primary sm" type="button" data-act="acct-in">Sign in</button><button class="iconbtn" type="button" data-act="home-auth-off" aria-label="Not now">×</button></div>`;
 }
-function wlAuthFill() {
-  const el = typeof document !== "undefined" && document.getElementById("wlAuth"); if (!el) return; el.innerHTML = wlAuthHtml();
-  const u = window.AC_AUTH && window.AC_AUTH.user ? window.AC_AUTH.user() : null, n = document.getElementById("wl-name");
-  if (u && u.name && n && !n.value.trim()) n.value = u.name;   // signed in: the name comes from the Google account (still editable)
+/* the app's mark and its name on the welcome's color bars (Ofir, 20.12: option C, white lines; the name beside the mark, not in black
+   under the bars). The mark is the icon's drawing, a camera whose body is a ticked list, as one white outline: the shapes' insides are
+   cut out of their rim together (wlcut), so no line shows where they overlap */
+const WL_MARK = `<svg class="wl-mark" viewBox="72 58 368 300" aria-hidden="true" focusable="false"><defs><mask id="wlcut" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><g fill="#000"><circle cx="184" cy="150" r="55"/><circle cx="292" cy="150" r="55"/><rect x="106" y="214" width="248" height="138" rx="22"/><path d="M330 258 h24 l68 -38 v126 l-68 -38 h-24z" stroke-linejoin="round"/></g></mask></defs>
+<g transform="translate(-8 -19)"><g fill="#fff" stroke="#fff" stroke-width="20" mask="url(#wlcut)"><circle cx="184" cy="150" r="55"/><circle cx="292" cy="150" r="55"/><rect x="106" y="214" width="248" height="138" rx="22"/><path d="M330 258 h24 l68 -38 v126 l-68 -38 h-24z" stroke-linejoin="round"/></g>
+<g fill="#fff"><circle cx="184" cy="124.2" r="13.2"/><circle cx="206.4" cy="162.9" r="13.2"/><circle cx="161.6" cy="162.9" r="13.2"/><circle cx="184" cy="150" r="7"/><circle cx="292" cy="124.2" r="13.2"/><circle cx="314.4" cy="162.9" r="13.2"/><circle cx="269.6" cy="162.9" r="13.2"/><circle cx="292" cy="150" r="7"/><rect x="178" y="238" width="136" height="12" rx="6"/><rect x="178" y="274" width="104" height="12" rx="6"/><rect x="178" y="310" width="120" height="12" rx="6"/></g>
+<g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M136 240 l9 9 l17 -19"/><path d="M136 276 l9 9 l17 -19"/><path d="M136 312 l9 9 l17 -19"/></g></g></svg>`;
+const WL_BRAND = `<div class="wl-brand">${WL_MARK}<span class="wl-name">AC CamList</span></div>`;
+/* a new email account, before its address is confirmed: what was sent where, send again, or start over with another address.
+   The line under the buttons holds every message it can show, laid one over another unseen, so a new message never moves the page */
+const MAIL_SAYS = ["No email? Look in spam, or send it again.", "Sent again. It can take a minute; look in spam too.", "Sent a moment ago. Wait a minute, then try again.", "Couldn't send. Try again in a moment."];
+function mailWaitHtml(bars, mail) {
+  return `<section class="welcome">${bars}
+    <div class="wl-text"><h1 class="wl-title">Check your email</h1>
+    <p class="wl-lead">We sent a link to ${mail ? `<b class="wl-mail" dir="ltr">${esc(mail)}</b>` : "your email address."} Tap it to confirm, and the app goes on by itself.</p></div>
+    <div class="wl-form wl-sign">
+      <div class="wl-ins"><button class="btn wl-in pri" type="button" data-act="mail-resend">Send the email again</button>
+      <button class="btn wl-in" type="button" data-act="mail-other">Use another email</button></div>
+      <span class="hint wl-why mail-say"><span id="mailSay" aria-live="polite">${MAIL_SAYS[0]}</span>${MAIL_SAYS.slice(1).map(t => `<span class="vs" aria-hidden="true">${t}</span>`).join("")}</span>
+      <div class="wl-foot"><button class="pv-link" type="button" data-act="privacy">Privacy</button></div>
+    </div>
+  </section>`;
 }
 function viewWelcome() {
-  const a = window.AC_AUTH, u = a && a.user ? a.user() : null, name = (app.settings.me || {}).name || (u && u.name) || "";
-  return `<section class="welcome">
-    <div class="wl-bars" aria-hidden="true"><div class="wl-top">${[1, 2, 3, 4, 5, 6].map(n => `<i style="--c:var(--b${n});--i:${n - 1}"></i>`).join("")}</div><div class="wl-low">${[6, 5, 4, 3, 2, 1].map((n, i) => `<i style="--c:var(--b${n});--i:${i}"></i>`).join("")}</div></div>
+  const bars = `<div class="wl-bars" aria-hidden="true"><div class="wl-top">${[1, 2, 3, 4, 5, 6].map(n => `<i style="--c:var(--b${n});--i:${n - 1}"></i>`).join("")}</div><div class="wl-low">${[6, 5, 4, 3, 2, 1].map((n, i) => `<i style="--c:var(--b${n});--i:${i}"></i>`).join("")}</div>${WL_BRAND}</div>`;
+  if (signInOn() && mailPending() !== null) return mailWaitHtml(bars, mailPending());
+  if (signInOn()) {
+    // signing in is the way in (Ofir, 20.12, option C): Google, or an email and a password; a guest from before brings their lists along
+    const n = app.productions.filter(p => !p.mainOf).length, back = n > 0;
+    return `<section class="welcome">${bars}
+    <div class="wl-text">${back ? `<h1 class="wl-title">Sign in to go on</h1>` : `<h1 class="sr">AC CamList</h1>`}
+    <p class="wl-lead">${back ? `AC CamList now keeps every list in an account. Your ${n === 1 ? "list comes" : `${n} lists come`} with you.` : "Camera gear lists from the rental house catalog, ready to send."}</p></div>
+    ${back ? "" : `<ol class="wl-steps">${WELCOME_STEPS.map(([k, t, s], i) => `<li style="--tape:var(--tape-${k});--i:${i}"><span class="wl-n">${i + 1}</span><span><b>${t}</b><small>${s}</small></span></li>`).join("")}</ol>`}
+    <div class="wl-form wl-sign">${back ? "" : `<p class="wl-head">Sign in to start</p>`}
+      <div class="wl-ins"><button class="btn wl-in pri" type="button" data-act="acct-google" data-ask="1">Continue with Google</button>
+      <button class="btn wl-in" type="button" data-act="acct-in" data-mail="1" data-ask="1">Continue with email</button></div>
+      <span class="hint wl-why">${back ? "Already have an account? Sign in, and this phone's lists join it." : "Your lists stay in your account, safe, on every phone you use."}</span>
+      <div class="wl-foot"><button class="pv-link" type="button" data-act="privacy">Privacy</button></div>
+    </div>
+  </section>`;
+  }
+  const name = (app.settings.me || {}).name || "";
+  return `<section class="welcome">${bars}
     <div class="wl-text"><h1 class="wl-title">AC CamList</h1>
     <p class="wl-lead">Camera gear lists from the rental house catalog, ready to send.</p></div>
     <ol class="wl-steps">${WELCOME_STEPS.map(([k, t, s], i) => `<li style="--tape:var(--tape-${k});--i:${i}"><span class="wl-n">${i + 1}</span><span><b>${t}</b><small>${s}</small></span></li>`).join("")}</ol>
@@ -6697,9 +6832,46 @@ function viewWelcome() {
       <div class="field"><label for="wl-name">What's your name?</label><input id="wl-name" name="name" maxlength="80" autocomplete="name" enterkeyhint="go" value="${esc(name)}"></div>
       <span class="hint">It goes on your lists as 1st AC.</span>
       <button class="btn primary wl-go" type="submit">Get started</button>
-      <div id="wlAuth">${wlAuthHtml()}</div>
     </form>
   </section>`;
+}
+/* what the app keeps, where, and who sees it (Ofir, 20.12); and the way to delete it all */
+function viewPrivacy() {
+  const signed = signInOn() && signedIn();
+  return `${pageHead("Privacy", "")}
+    <section class="pad"><div class="settings pv-page">
+      <div class="set-group"><h3>What the app keeps</h3><p>Your lists, your settings, the rental forms you add, and a few numbers about your use: how many lists you made, exported and shared, and your time in the app.</p></div>
+      <div class="set-group"><h3>Where</h3><p>On Google Firebase, in its Tel Aviv data center, and on this phone.</p></div>
+      <div class="set-group"><h3>Who sees it</h3><p>Only you. The app's maker sees your account's name or email and the numbers about your use, never what is in your lists.</p></div>
+      <div class="set-group"><h3>Your account</h3><p>You sign in with Google, or with an email and a password. Your lists stay in your account and come with you to every phone you sign in on.</p></div>
+      ${signed ? `<div class="set-group"><h3>Delete everything</h3><p>Removes your lists, settings, forms and numbers from the app's server and from this phone, and the account itself. It can't be undone.</p><div><button class="btn danger" type="button" data-act="acct-del">Delete my account and data</button></div></div>` : ""}
+    </div></section>`;
+}
+/* your name and phone, asked once right after signing up: they go at the top of every list as the 1st AC */
+function meAskDialog() {
+  const me = app.settings.me || {}, a = window.AC_AUTH, u = a && a.user ? a.user() : null, nm = me.name || (u && u.name) || "";
+  showModal(`<form class="form dialog" id="meAskForm" autocomplete="off"><h3 class="plain">Your details</h3>
+    <p class="hint" style="margin:0">They go at the top of every gear list you make, as the 1st AC. You can change them later in Settings.</p>
+    <div class="field"><label for="ma-name">Your name</label><input id="ma-name" name="name" maxlength="80" autocomplete="name" enterkeyhint="next" value="${esc(nm)}" required></div>
+    <div class="field"><label for="ma-phone">Your phone <small>(optional)</small></label><input id="ma-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" enterkeyhint="done" value="${esc(me.phone || "")}"></div>
+    <div class="modal-actions"><span class="grow"></span><button class="btn primary" type="submit">Save</button></div></form>`);
+}
+/* delete the account and everything in it, after a second look */
+function acctDelDialog() {
+  showModal(`<div class="form dialog"><h3 class="plain">Delete your account?</h3>
+    <p class="hint" style="margin:0">Your lists, settings, rental forms and numbers are removed from the app's server and from this phone, and the account itself. It can't be undone.</p>
+    <p class="hint warn" id="delSay" style="margin:0" aria-live="polite"></p>
+    <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn danger armed" type="button" data-act="acct-del-go">Delete everything</button></div></div>`);
+}
+async function acctDelete(b) {
+  const a = window.AC_AUTH, say = t => { const el = document.getElementById("delSay"); if (el) el.textContent = t; };
+  if (!a || !a.deleteAll) return;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) { say("No internet connection. Try again when you're online."); return; }
+  b.disabled = true; say("Deleting…");
+  try { const r = await a.deleteAll(); try { [LS_KEY, LS_SET, LS_UI, LS_SIGNED, LS_ASKME].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    if (r === "relogin") { try { localStorage.setItem("accam-del-said", "1"); } catch (e) {} }
+    location.reload(); }
+  catch (e) { console.warn(e); b.disabled = false; say("It didn't go through. Try again."); }
 }
 /* a production whose last shoot day has passed goes to the Archive by itself, the morning after (nothing is deleted); "Move to Archive" / "Restore" in its menu overrides that */
 function lastDayOf(p) { const q = unit2Of(p); return [p.shootEnd || p.shootStart, q && (q.shootEnd || q.shootStart)].filter(Boolean).sort().pop() || ""; }
@@ -6875,7 +7047,7 @@ async function authForgot() {
   try { await a.reset(email); authSayIt(`A link to set a new password is on its way to ${email}.`); }
   catch (e) { authSayIt(authErr(e), true); }
 }
-function authGoogle() { const a = window.AC_AUTH; if (a) a.signIn().catch(err => { console.warn(err); toast("Sign-in didn't go through. Try again."); }); }
+function authGoogle() { const a = window.AC_AUTH; if (!a) { toast("Connecting… try again in a moment."); return; } if (a) a.signIn().catch(err => { console.warn(err); toast("Sign-in didn't go through. Try again."); }); }
 /* the standalone app's account line: who is signed in, or why to sign in (inside Claude there is nothing to show) */
 /* the account, as one button in the corner of Settings: Sign out, or Sign in once signed out */
 function accountHtml() {
@@ -7338,6 +7510,8 @@ function viewSettings() {
         <div class="field"><label for="me-phone">Your phone</label><input id="me-phone" name="phone" type="tel" inputmode="tel" maxlength="30" value="${esc(me.phone || "")}"></div></div>
         <span class="hint">Filled in on every new production. You can still change them on each one. <b id="meSaved" class="me-saved" hidden>✓ Saved</b></span></form></div>
     ${lookPickerHtml()}
+    <div class="set-group"><h3>Privacy</h3><p class="hint" style="margin:0">What the app keeps, where, and who sees it.</p>
+      <div class="cat-io"><button class="btn sm" type="button" data-act="privacy">Privacy</button>${signInOn() && signedIn() ? `<button class="btn sm danger" type="button" data-act="acct-del">Delete my account and data</button>` : ""}</div></div>
     ${app.settings.noCardAsk ? `<div class="set-group"><h3>Cards after a camera</h3><div class="cat-tools"><span class="hint">Off: adding a camera doesn't suggest its cards.</span><button class="btn sm" type="button" data-act="card-ask">Turn on</button></div></div>` : ""}
     ${(() => { const rows = `<div class="cat-dates">${HOUSES.map(h => `<b>${esc(h.name)}</b><span>Updated</span><span class="cd-d">${esc(catUpdated(h))}</span>`).join("")}</div>`;
       const maker = !window.AC_STATS || app.isAdmin;   // the shared catalog and removed items are the maker's
@@ -12148,8 +12322,14 @@ document.addEventListener("click", e => {
     case "home": closePreview(); closeModal(); app.view = "home"; app.pid = null; app.editing = null; app.dupFrom = null; app.lq = ""; app.fq = ""; render(); window.scrollTo(0, 0); break;
     case "settings": if (app.view === "settings") { histPop(); break; } /* a second tap closes it: back to where you were */ closePreview(); closeModal(); app.setFrom = null; app.view = "settings"; app.adminSay = ""; render(); window.scrollTo(0, 0); adminCheck(false); break;
     case "theme": cycleTheme(); break;
-    case "acct-in": if (window.AC_AUTH) { if (window.AC_AUTH.emailIn) authSheet(!b.dataset.mail); else authGoogle(); } break;
-    case "acct-google": authGoogle(); break;
+    case "acct-in": if (b.dataset.ask) { try { localStorage.setItem(LS_ASKME, "1"); } catch (e) {} }   // from the sign-in screen: your details come next
+      if (window.AC_AUTH) { if (window.AC_AUTH.emailIn) authSheet(!b.dataset.mail); else authGoogle(); } else toast("Connecting… try again in a moment."); break;
+    case "acct-google": if (b.dataset.ask) { try { localStorage.setItem(LS_ASKME, "1"); } catch (e) {} } authGoogle(); break;
+    case "mail-resend": mailResend(); break;
+    case "mail-other": if (window.AC_AUTH) { stopMailWatch(); window.AC_AUTH.signOut(); } break;   // start over: back to the sign-in screen
+    case "privacy": closeModal(); app.view = "privacy"; render(); window.scrollTo(0, 0); break;
+    case "acct-del": acctDelDialog(); break;
+    case "acct-del-go": acctDelete(b); break;
     case "acct-forgot": authForgot(); break;
     case "acct-out": if (!window.AC_AUTH) break;
       // signing out clears this phone's copy: not while a change is still on its way to the account
@@ -12993,6 +13173,11 @@ document.addEventListener("submit", e => {
     closeModal(); rerenderKeepScroll(); return;
   }
   if (f.id === "authForm") { authEmail(f, e.submitter && e.submitter.value === "up" ? "up" : "in"); return; }
+  if (f.id === "meAskForm") {
+    const nm = f.elements.name.value.trim().slice(0, 80); if (!nm) { f.elements.name.focus(); return; }
+    app.settings.me = { ...(app.settings.me || {}), name: nm, phone: f.elements.phone.value.trim().slice(0, 30) }; app.settings.meFromGoogle = true; touchSettings();
+    closeModal(); buzz("done"); if (app.view === "home" || app.view === "settings") render(); return;
+  }
   if (f.id === "welcomeForm") {
     const nm = f.elements.name.value.trim().slice(0, 80);
     app.settings.me = { ...(app.settings.me || {}), name: nm }; app.settings.welcomed = true; touchSettings();
@@ -13897,6 +14082,7 @@ unitRepair();
   if (recent && ui.view === "production" && app.productions.some(p => p.id === ui.pid)) { app.view = "production"; app.pid = ui.pid; app.tab = ["add", "fav", "list", "media"].includes(ui.tab) ? ui.tab : "add"; }
   else if (needsWelcome()) app.view = "welcome";
   inAppCheck();
+  try { if (localStorage.getItem("accam-del-said")) { localStorage.removeItem("accam-del-said"); setTimeout(() => toast("Your data is deleted. To remove the sign-in too, sign in and delete once more."), 800); } } catch (e) {}
   sendAppBack(false);
 }
 /* opened from the Android app (a Trusted Web Activity: Chrome gives it as the referrer): the Word helper is inside it */
