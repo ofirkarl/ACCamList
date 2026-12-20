@@ -2036,5 +2036,5 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
   as("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140"); await A.shareApp();
   as("Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile"); await A.shareApp();
   if (nav) Object.defineProperty(globalThis, "navigator", nav); else delete globalThis.navigator;
-  ok(got[0] && got[0].text === A.APP_BLURB && /accamlist/.test(got[0].url) && got[1] && !got[1].text && /accamlist/.test(got[1].url), "share the app: from a computer with its description, from a phone the link alone");
+  ok(got[0] && got[0].text === A.APP_BLURB && !got[0].files && /accamlist/.test(got[0].url) && got[1] && !got[1].text && /accamlist/.test(got[1].url), "share the app: from a computer with its description and no logo file (WhatsApp Web sent it apart), from a phone the link alone");
 })();
