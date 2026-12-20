@@ -359,9 +359,10 @@ function authErr(e) {
   if (/operation-not-allowed/.test(c)) return "Sign-in with a password isn't turned on yet.";
   return "Sign-in didn't go through. Try again.";
 }
-/* the password rule for a new account (Ofir, 20.12, option A): one short line, in the line that's always under the password */
-const PW_RULE = "8+ characters, with a letter and a number.";
-const pwOk = pw => pw.length >= 8 && /\p{L}/u.test(pw) && /\d/.test(pw);
+/* the password rule for a new account: one short line, in the line that's always under the password. The same as Firebase's
+   Password policy, which Ofir set to 8+ characters with a lowercase and an uppercase letter (20.12): a password the app takes, Firebase takes */
+const PW_RULE = "8+ characters, with a capital and a small letter (A–Z, a–z).";
+const pwOk = pw => pw.length >= 8 && /[a-z]/.test(pw) && /[A-Z]/.test(pw);
 async function authEmail(f, how) {
   const a = window.AC_AUTH; if (!a || !a.emailIn) return;
   const email = f.elements.email.value.trim(), pw = f.elements.pw.value;
