@@ -10,6 +10,11 @@ android {
         versionName "1." + (System.getenv("VERSION_CODE") ?: "1")
         manifestPlaceholders = [apkVersion: (System.getenv("VERSION_CODE") ?: "1")]   // the site is opened with ?apk=<this>, to offer a newer version (Ofir, 18.12)
     }
+    // on GitHub, never without the key (launch audit B2, 20.12): a debug-signed build published as the latest release can't update
+    // any installed copy (another signature) and loses the full-screen app (assetlinks). The build stops, and nothing is published
+    if (System.getenv("GITHUB_ACTIONS") && !(System.getenv("KEYSTORE_PASS") ?: "").trim()) {
+        throw new GradleException("No signing key: add the ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASS repository secrets. Nothing was published.")
+    }
     // signed with the app's own key when the build has it (repo secrets ANDROID_KEYSTORE_B64 / _PASS, added 17.12); otherwise a debug key, and Android shows a URL bar
     if (System.getenv("KEYSTORE_PASS")) {
         // the key is decoded here from the secret itself, skipping line breaks and spaces a paste may add (Windows CRLF broke the workflow's own decode, 17.12)

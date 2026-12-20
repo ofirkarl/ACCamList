@@ -627,24 +627,6 @@ document.addEventListener("click", e => {
       (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(`${L.length} lens${L.length === 1 ? "" : "es"} copied: paste them into a chat with Claude`), () => toast("Copying didn't work here")); break; }
     case "ad-all": { const all = (Array.isArray(app.adminData) ? app.adminData : []).map(u => u.uid).filter(Boolean); app.settings.adminSel = all; touchSettings(); buzz("tick"); rerenderKeepScroll(); break; }
     case "ad-clear": app.settings.adminSel = []; touchSettings(); rerenderKeepScroll(); break;
-    case "lists-export": {
-      const d = new Date(), two = n => String(n).padStart(2, "0");
-      const data = { app: "AC CamList", kind: "lists", savedAt: d.toISOString(), productions: JSON.parse(JSON.stringify(app.productions, (k, v) => k === "_w" ? undefined : v)) };
-      saveFile(`AC CamList lists ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify(data)).then(ok => { if (ok) toast(`${app.productions.length} list${app.productions.length === 1 ? "" : "s"} saved to your Downloads`); });
-      break;
-    }
-    case "lists-import-go": {
-      const d = pendingLists; pendingLists = null; closeModal(); if (!d) break;
-      let add = 0, upd = 0;
-      for (const r of d.productions) upData(r, "production");   // checked before it's kept or drawn
-      for (const r of d.productions) {
-        const i = app.productions.findIndex(x => x.id === r.id);
-        if (i < 0) { app.productions.push(r); add++; schedule(r.id); }
-        else if ((r.updatedAt || 0) > (app.productions[i].updatedAt || 0)) { app.productions[i] = r; upd++; schedule(r.id); }
-      }
-      lsSave(); render(); toast(add || upd ? `${add} list${add === 1 ? "" : "s"} added${upd ? `, ${upd} updated` : ""}` : "Nothing new in that file: you already have these lists");
-      break;
-    }
     case "txrx": if (txPop === id) txClose(); else txOpenFor(p, id, b.closest("[data-row]") ? "c" : "l"); break;
     case "ac-toggle": { const ed = document.getElementById("acEdit"); if (!ed) break; const on = ed.hidden; ed.hidden = !on; b.setAttribute("aria-expanded", String(on)); b.closest(".ac-field")?.classList.toggle("open", on); if (on) document.getElementById("f-ac")?.focus(); break; }
     case "nt-tab": { const v = b.dataset.v; app.ntTab = v; b.parentNode.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
@@ -663,23 +645,6 @@ document.addEventListener("click", e => {
     case "notes": closeModal(); app.view = "notes"; render(); window.scrollTo(0, 0); break;
     case "me-toggle": { const on = !b.getAttribute("aria-expanded") || b.getAttribute("aria-expanded") === "false"; if (on) app.open.add("me"); else app.open.delete("me");
       b.setAttribute("aria-expanded", String(on)); b.closest(".me-group").classList.toggle("open", on); const f = document.getElementById("meForm"); if (f) f.hidden = !on; break; }
-    case "cat-import-go": {
-      const d = pendingCatalog; pendingCatalog = null; closeModal(); if (!d) break;
-      const was = clone({ catalog: app.settings.catalog || {}, closedBrands: app.settings.closedBrands || {}, catColors: app.settings.catColors || {} });
-      const all = app.settings.catalog || (app.settings.catalog = {});
-      for (const hid of Object.keys(d.catalog)) if (houseById(hid)) all[hid] = clone(d.catalog[hid]);
-      if (d.closedBrands && typeof d.closedBrands === "object") app.settings.closedBrands = clone(d.closedBrands);
-      if (d.catColors && typeof d.catColors === "object") app.settings.catColors = { ...(app.settings.catColors || {}), ...clone(d.catColors) };
-      applyCatalog(); touchSettings(); rerenderKeepScroll(); toast("Catalog loaded");
-      undoable("Loaded", "a catalog", () => { Object.assign(app.settings, was); applyCatalog(); touchSettings(); rerenderKeepScroll(); });
-      break;
-    }
-    case "cat-export": {  // the same shape as the app's built-in starting catalog
-      const d = new Date(), two = n => String(n).padStart(2, "0");
-      const data = { catalog: app.settings.catalog || {}, closedBrands: app.settings.closedBrands || {}, catColors: app.settings.catColors || {}, savedAt: d.toISOString() };
-      saveFile(`AC CamList catalog ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify(data)).then(ok => { if (ok) toast("Catalog saved to your Downloads"); });
-      break;
-    }
     case "notice-close": { const n = document.getElementById("notice"); if (n) { n.classList.remove("in"); n.hidden = true; } break; }
     /* exports */
     case "export-docx": getFile(p, "docx").then(blob => saveFile(fileBase(p) + ".docx", blob)).then(ok => { if (ok) savedVer(p); }).catch(() => toast("The Word file couldn't be built. Use PDF or Text.")); break;
@@ -795,10 +760,8 @@ document.addEventListener("input", e => {
   if (t.dataset.kname) { const { c } = kidRef(p, t.dataset.kname); if (c) { c.name = t.value.slice(0, 120); touch(p); } return; }
 });
 document.addEventListener("change", e => {
-  if (e.target && e.target.dataset && e.target.dataset.listsimport) { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) importLists(f); return; }
   if (e.target && e.target.dataset && e.target.dataset.rfimport) { const f = e.target.files && e.target.files[0], pid = e.target.dataset.rfimport; e.target.value = ""; if (f) { closeModal(); rfImport(f, pid); } return; }
   if (e.target && e.target.id === "rf-to") { rfRepHint(); return; }
-  if (e.target && e.target.dataset && e.target.dataset.catimport) { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) importCatalog(f); return; }
   const t = e.target, p = cur();
   if (t.id === "lc-name") { lcOwn().name = t.value.trim(); lcPdfMade = null; touchSettings(); const h = document.querySelector(".lcard .lc-head b"); if (h) h.textContent = lcOwn().name || "Lenses"; return; }
   if (t.id === "nt-list") { ntFlush(); app.settings.ntList = t.value; touchSettings(); render(); return; }

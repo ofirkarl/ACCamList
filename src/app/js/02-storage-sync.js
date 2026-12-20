@@ -21,8 +21,7 @@ const SETTINGS_ID = "settings";
 /* the settings travel as one document, but each setting in it carries the time it last changed (settings._t), so two phones that
    changed different things both keep their changes: for each setting the newer one wins, not the newer document */
 const SET_META = new Set(["_t", "updatedAt", "gone", "v"]);
-/* saved data carries the version of its shape (v). Older data is brought up to date as it is read (from this phone, the account
-   or a lists file); data saved by a newer version of the app is kept as it is, and the page asks for a reload to get that version */
+/* saved data carries the version of its shape (v). Older data is brought up to date as it is read (from this phone or the account); data saved by a newer version of the app is kept as it is, and the page asks for a reload to get that version */
 const SCHEMA = 2;
 let newerSaid = false;
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);

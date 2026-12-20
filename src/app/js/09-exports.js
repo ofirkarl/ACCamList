@@ -580,6 +580,11 @@ const isAndroid = () => { try { return /Android/i.test(navigator.userAgent); } c
 const helperOn = () => { try { return localStorage.getItem(LS_HELPER) === "1"; } catch (e) { return false; } };
 const setHelper = on => { try { if (on) localStorage.setItem(LS_HELPER, "1"); else localStorage.removeItem(LS_HELPER); } catch (e) {} };
 const useHelper = fmt => fmt === "docx" && isAndroid() && helperOn();
+/* the file rides in the intent:// link, and Android hands an app at most about 1MB (its text counted twice): a bigger Word file
+   (a heavy logo) never arrived (launch audit B3, 19.12). Above this it's saved to Downloads, to attach by hand */
+const HELPER_MAX = 380000;
+const helperFits = b64 => !!b64 && b64.length <= HELPER_MAX;
+const helperBig = (p, name, blob) => saveFile(name, blob).then(ok => { if (ok) { savedVer(p); toast("The Word file is too big to attach for you: it's in your Downloads. Attach it from there, or send a PDF."); } });
 const blobB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob); });
 // app: "whatsapp" goes straight to WhatsApp, "mail" offers only mail apps (Ofir 17.12: the two buttons did the same)
 function helperUrl(name, mime, subject, text, b64, app) {
@@ -600,35 +605,8 @@ function closePreview(quiet) {
   if (back) back();
 }
 /* Send: the file goes out through the phone's share menu (Gmail, WhatsApp…) with a subject and message the user can edit */
-const LOAD_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 20h14"/></svg>`;
-/* a catalog file (Settings → Catalog → Save my catalog as a file) loaded on another phone, in the Claude version, or by a colleague */
-async function importCatalog(file) {
-  let d = null;
-  try { d = JSON.parse(await file.text()); } catch (e) {}
-  if (!d || typeof d.catalog !== "object" || Array.isArray(d.catalog) || !Object.keys(d.catalog).some(hid => houseById(hid))) { toast("That isn't an AC CamList catalog file."); return; }
-  const houses = Object.keys(d.catalog).filter(hid => houseById(hid)).map(hid => houseById(hid).name).join(" and ");
-  const when = d.savedAt && !isNaN(Date.parse(d.savedAt)) ? verStamp(new Date(d.savedAt)) : "";
-  pendingCatalog = d;
-  showModal(`<div class="sheet"><h3 class="plain">Load this catalog?</h3><p class="hint">${esc(houses)} catalog${when ? `, saved ${esc(when)}` : ""}. It replaces your catalog for ${Object.keys(d.catalog).length > 1 ? "these houses" : "this house"}: order, names, colors and added items. Your lists stay as they are.</p>
-    <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="button" data-act="cat-import-go">Load catalog</button></div></div>`);
-}
-let pendingCatalog = null;
-/* a lists file (Settings → My lists → Save all my lists as a file): a backup, or the way onto another phone without an account */
-let pendingLists = null;
-async function importLists(file) {
-  let d = null;
-  try { d = JSON.parse(await file.text()); } catch (e) {}
-  const ok = d && d.kind === "lists" && Array.isArray(d.productions) && d.productions.every(r => r && typeof r === "object" && typeof r.id === "string" && r.id && r.items && typeof r.items === "object" && !Array.isArray(r.items));
-  if (!ok) { toast("That isn't an AC CamList lists file."); return; }
-  const have = new Map(app.productions.map(x => [x.id, x])), add = d.productions.filter(r => !have.has(r.id)).length, upd = d.productions.filter(r => have.has(r.id) && (r.updatedAt || 0) > (have.get(r.id).updatedAt || 0)).length;
-  const when = d.savedAt && !isNaN(Date.parse(d.savedAt)) ? verStamp(new Date(d.savedAt)) : "";
-  pendingLists = d;
-  showModal(`<div class="sheet"><h3 class="plain">Load these lists?</h3><p class="hint">${d.productions.length} list${d.productions.length === 1 ? "" : "s"} in the file${when ? `, saved ${esc(when)}` : ""}. ${add} new${upd ? `, ${upd} newer than yours` : ""}. Your other lists stay as they are.</p>
-    <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="button" data-act="lists-import-go"${add || upd ? "" : " disabled"}>Load lists</button></div></div>`);
-}
 const TRASH_SM = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>`;
 const SAVE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>`;
-const EXPORT_ICON = LOAD_ICON, IMPORT_ICON = SAVE_ICON;   // a file going out of the app points up, one coming in points down (Ofir, 16.12)
 /* when a rental house's catalog was last updated: its site's scrape, or a shared catalog published after it */
 const catUpdated = h => { const at = [h.scraped_at, SHARED[h.id] && SHARED[h.id].at].filter(Boolean).map(x => new Date(x)).filter(d => !isNaN(d)).sort((a, b) => b - a)[0]; return at ? `${at.getDate()}.${at.getMonth() + 1}.${at.getFullYear()}` : "–"; };
 const COPY_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V4H4v13h4"/></svg>`;
@@ -716,6 +694,7 @@ function waPrep(p) { try { waReady(p, waFmt()).catch(() => {}); } catch (e) {} }
 function waGoNow(p, fmt, hit, waited) {
   const name = fileBase(p) + (fmt === "pdf" ? ".pdf" : ".docx");
   waSet("WhatsApp");
+  if (useHelper(fmt) && !helperFits(hit.b64)) { helperBig(p, name, hit.blob); return; }
   if (useHelper(fmt)) { location.href = helperUrl(name, SEND_MIME.docx, "", "", hit.b64, "whatsapp"); commitVer(p); return; }  // the Android app hands it to WhatsApp
   const file = shareable(hit.blob, name, SEND_MIME[fmt]);
   if (!file) { saveFile(name, hit.blob).then(ok => { if (ok) { savedVer(p); toast("File saved. Attach it in WhatsApp."); } }); return; }
@@ -741,6 +720,7 @@ async function sendNow(p, f) {
   app.settings.send = { subject: sendUnfill(subject, p), fmt }; touchSettings();
   const blob = sendJob.blob; if (!blob) return;
   const name = fileBase(p) + (fmt === "pdf" ? ".pdf" : ".docx");
+  if (useHelper(fmt) && sendJob.b64 && !helperFits(sendJob.b64)) { closeModal(); helperBig(p, name, blob); return; }
   if (useHelper(fmt) && sendJob.b64) {  // AC CamList Send opens the share menu with the Word file attached
     location.href = helperUrl(name, SEND_MIME.docx, subject, message, sendJob.b64, "mail");
     closeModal(); commitVer(p); toast("Opening the share menu…"); buzz("done");

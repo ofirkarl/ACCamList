@@ -356,9 +356,12 @@ function mergeEdits(S, U, B) {
   return out;
 }
 const userEdits = hid => (app.settings.catalog || {})[hid] || NO_EDITS;
+/* every part of the edits there, of its own kind, whatever wrote them (an older version of the app, a partial document): a missing
+   part crashed Add Gear on every open (launch audit B1, 19.12). The edits themselves are not changed */
+const fullEdits = e => { const o = { ...e }; for (const k of [...EDIT_DICTS, "items"]) if (!isObj(o[k])) o[k] = {}; for (const k of ["cats", "subs", "newItems", "catOrder"]) o[k] = Array.isArray(o[k]) ? o[k].filter(d => k === "catOrder" ? typeof d === "string" : isObj(d)) : []; return o; };
 function peekEdits(hid) {
-  const sh = SHARED[hid]; if (!sh || !sh.data) return userEdits(hid);
-  if (!MERGED.has(hid)) MERGED.set(hid, mergeEdits(sh.data, userEdits(hid), STARTER.catalog[hid]));
+  const sh = SHARED[hid]; if (!sh || !sh.data) return fullEdits(userEdits(hid));
+  if (!MERGED.has(hid)) MERGED.set(hid, fullEdits(mergeEdits(fullEdits(sh.data), fullEdits(userEdits(hid)), STARTER.catalog[hid])));
   return MERGED.get(hid);
 }
 /* one of the user's own items to change: one that came with the published layer is copied into the user's edits first */

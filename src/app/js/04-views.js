@@ -769,16 +769,10 @@ function viewSettings() {
     ${lookPickerHtml()}
     ${app.settings.noCardAsk ? `<div class="set-group"><h3>Cards after a camera</h3><div class="cat-tools"><span class="hint">Off: adding a camera doesn't suggest its cards.</span><button class="btn sm" type="button" data-act="card-ask">Turn on</button></div></div>` : ""}
     ${(() => { const rows = `<div class="cat-dates">${HOUSES.map(h => `<b>${esc(h.name)}</b><span>Updated</span><span class="cd-d">${esc(catUpdated(h))}</span>`).join("")}</div>`;
-      const maker = !window.AC_STATS || app.isAdmin;   // the catalog file is the maker's tool
+      const maker = !window.AC_STATS || app.isAdmin;   // the shared catalog and removed items are the maker's
       // the items taken out of a catalog, to bring back: the maker's only (Ofir, 16.12)
       const removed = maker ? HOUSES.map(h => { const n = hiddenItems(h).length; return n ? `<button class="btn sm" type="button" data-act="removed-list" data-house="${h.id}">${esc(h.name)}: removed items (${n})</button>` : ""; }).join("") : "";
-      return `${maker ? sharedHtml() : ""}<div class="set-group"><h3>Catalog</h3>${rows}${removed ? `<div class="cat-io">${removed}</div>` : ""}${maker ? `<div class="cat-io two"><button class="btn" type="button" data-act="cat-export">${EXPORT_ICON}<span>Export</span></button>
-        <label class="btn"><input type="file" accept=".json,application/json" data-catimport="1" hidden>${IMPORT_ICON}<span>Import</span></label></div>
-      <span class="hint">A catalog file holds its order, names, colors and the items added. Import replaces your catalog; your lists stay as they are.</span>` : ""}</div>`; })()}
-    <div class="set-group"><h3>My lists</h3>
-      <div class="cat-io two"><button class="btn" type="button" data-act="lists-export">${EXPORT_ICON}<span>Export</span></button>
-        <label class="btn"><input type="file" accept=".json,application/json" data-listsimport="1" hidden>${IMPORT_ICON}<span>Import</span></label></div>
-      <span class="hint">All your lists in one file, to keep or to pass on. Import adds them to yours.</span></div>
+      return `${maker ? sharedHtml() : ""}<div class="set-group"><h3>Catalog</h3>${rows}${removed ? `<div class="cat-io">${removed}</div>` : ""}</div>`; })()}
     <div class="set-group"><h3>Documents</h3>
       <label class="check"><input type="checkbox" name="exportSku" ${skuOn() ? "checked" : ""}> Show SKU (<bdi lang="he">מק"ט</bdi>) next to each item</label>
       <span class="hint">For Utopia lists only: their SKUs show in the Word, PDF and text you send.</span></div>

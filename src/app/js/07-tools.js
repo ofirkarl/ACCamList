@@ -75,10 +75,10 @@ const HELP = [
       "<b>Checklist</b> and <b>Notepad</b>, for a production or on their own.",
       "<b>Rental forms</b>: keep the house's forms, as a PDF or photo, with their versions."], [["notes", "Open Notes"]]]]],
   ["App", [
-    ["settings", "person", "Settings", "Your details, sign-in, backup", [
+    ["settings", "person", "Settings", "Your details, sign-in", [
       "Your name and phone go into every new production.",
       "<b>Sign in</b> with Google to have your lists on every phone.",
-      "Not signed in: <b>Export</b> your lists to a file, <b>Import</b> them back."], [["settings", "Open Settings"]]]]],
+      "Not signed in: your lists stay on this phone only."], [["settings", "Open Settings"]]]]],
 ];
 const helpAll = () => HELP.flatMap(([, rows]) => rows);
 /* every row of How it works one height, across its four groups: the tallest one's (found by tools/layout_check.js, 17.12) */
