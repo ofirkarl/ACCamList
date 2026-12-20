@@ -1182,6 +1182,7 @@ body.welcome-on .app { padding-bottom: 0; }
 
 @keyframes wl-bar { from { transform: scaleY(0); } to { transform: none; } }
 @keyframes wl-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.welcome.still .wl-bars i, .welcome.still .wl-brand, .welcome.still .wl-text, .welcome.still .wl-steps li, .welcome.still .wl-form { animation: none; }   /* drawn again: no second rise */
 @media (prefers-reduced-motion: reduce) {
   .wl-bars i, .wl-brand, .wl-text, .wl-steps li, .wl-form, .greet.hello .gr-hi { animation: none !important; }
 }

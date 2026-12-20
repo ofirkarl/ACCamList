@@ -12,7 +12,7 @@ function render() {
   document.getElementById("lfDrop")?.remove();   // Find a lens's filters close with any new page
   if (needSignIn() && app.view !== "welcome" && app.view !== "privacy") app.view = "welcome";   // an account for everyone (Ofir, 20.12)
   if (app.view === "welcome" && !needsWelcome()) app.view = "home";
-  if (app.view === "welcome") v.innerHTML = viewWelcome();
+  if (app.view === "welcome") wlDraw(v);
   else if (app.view === "form") v.innerHTML = viewForm();
   else if (app.view === "settings") v.innerHTML = viewSettings();
   else if (app.view === "rules") v.innerHTML = viewRules();
@@ -137,6 +137,15 @@ function mailWaitHtml(bars, mail) {
 /* on Android in the browser (not in the app itself): a card under the logo that offers the app (Ofir 20.12, option 2; its text says nothing of Word files, which nobody knows of yet) */
 const wantsAndroidApp = () => typeof document !== "undefined" && isAndroid() && !hasAndroidApp() && !/^android-app:/.test(document.referrer || "");
 const wlAndroidHtml = () => wantsAndroidApp() ? `<div class="wl-andbar"><span><b>On Android?</b><small>Get the app for your phone.</small></span><a class="btn sm" href="${HELPER_APK}" rel="noopener">${SAVE_ICON}<span>Get it</span></a></div>` : "";
+/* the welcome's bars rise once an open (Ofir, 20.12: they jumped two or three times on landing). The page is drawn again as sign-in and
+   the lists load: the same page is left as it is, and a changed one comes in still, without its rise */
+let wlShown = "", wlRose = false;
+function wlDraw(v) {
+  const h = viewWelcome(), on = v.firstElementChild && v.firstElementChild.classList.contains("welcome");
+  if (on && h === wlShown) return;
+  v.innerHTML = h; wlShown = h;
+  if (wlRose) v.firstElementChild.classList.add("still"); else wlRose = true;
+}
 function viewWelcome() {
   const bars = `<div class="wl-bars" aria-hidden="true"><div class="wl-top">${[1, 2, 3, 4, 5, 6].map(n => `<i style="--c:var(--b${n});--i:${n - 1}"></i>`).join("")}</div><div class="wl-low">${[6, 5, 4, 3, 2, 1].map((n, i) => `<i style="--c:var(--b${n});--i:${i}"></i>`).join("")}</div>${WL_BRAND}</div>`;
   if (signInOn() && mailPending() !== null) return mailWaitHtml(bars, mailPending());
