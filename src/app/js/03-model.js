@@ -618,6 +618,10 @@ const REC = {
   dsr450: [DVCAM],
   pxwx180: [{ n: "XAVC-I HD", t: "Mfix", m: [m(HD, 30, [[24, 89], [30, 111]]), m(HD720, 60, [[999, 111]])] }, ...XAVCL_HD(60), HD422_50(), HD420_35,
     mf("AVCHD PS 28 Mbps", 28, [m(HD, 60)]), mf("AVCHD FX 24 Mbps", 24, [m(HD, 30), m(HD720, 60)]), DVCAM],
+  /* HXR-NX30: AVCHD, Sony's operating guide (4-425-006-11): PS max 28, FX max 24, FH / HQ / LP about 17 / 9 / 5 Mbps average; SD (MPEG-2 PS) has no stated rate.
+     The PXW-X160 shares the X180's spec sheet and recording table (sony.jp SPC_PXW-X180_X160.pdf); only Proxy is X180-only */
+  nx30: [mf("AVCHD PS 28 Mbps", 28, [m(HD, 60)]), mf("AVCHD FX 24 Mbps", 24, [m(HD, 30), m(HD720, 60)]), mf("AVCHD FH 17 Mbps", 17, [m(HD, 30), m(HD720, 60)]),
+    mf("AVCHD HQ 9 Mbps", 9, [m(HD1440, 30)]), mf("AVCHD LP 5 Mbps", 5, [m(HD1440, 30)])],
   pmw100: [HD422_50(), HD420_35, mf("MPEG HD420 SP 25 Mbps", 25, [m(HD1440, 30)]), DVCAM],
   pxwx70: [...XAVCL_4K([60]), ...XAVCL_HD(60), HD422_50(false), mf("AVCHD PS 28 Mbps", 28, [m(HD, 60)]), mf("AVCHD FX 24 Mbps", 24, [m(HD, 30), m(HD720, 60)]),
     mf("AVCHD FH 17 Mbps", 17, [m(HD, 30), m(HD720, 60)]), mf("AVCHD HQ 9 Mbps", 9, [m(HD720, 60)]), mf("DV 25 Mbps", 25, [m(SD480, 30), m(SD576, 25)])],
@@ -681,7 +685,7 @@ const REC_OF = [
   [/v-raptor 8k vv/i, "vraptor"], [/phantom flex ?4k/i, "flex4k"], [/miro m320s/i, "miro320s"],
   [/a7r ?v\b|a7r ?m5|ilce-7rm5/i, "a7rv"], [/a7 ?v\b|a7m5|ilce-7m5/i, "a7v"], [/\bzv-1\b(?! ?(ii|m2)\b)/i, "zv1"],
   [/pxw-x400/i, "pxwx400"], [/pmw-400/i, "pmw400"], [/pdw-f?800\b/i, "pdwf800"], [/pdw-700\b/i, "pdw700"], [/dsr-450/i, "dsr450"],
-  [/pxw-x180/i, "pxwx180"], [/pmw-100\b/i, "pmw100"], [/pxw-x70\b/i, "pxwx70"], [/pxw-z90/i, "pxwz90"], [/pxw-z150/i, "pxwz150"],
+  [/pxw-x1[68]0/i, "pxwx180"], [/\bnx30\b/i, "nx30"], [/pmw-100\b/i, "pmw100"], [/pxw-x70\b/i, "pxwx70"], [/pxw-z90/i, "pxwz90"], [/pxw-z150/i, "pxwz150"],
   [/x-h2s\b/i, "xh2s"], [/x-t50?\b/i, "xt5"], [/x-s20\b/i, "xs20"], [/gfx ?100 ?s\b(?! ?ii)/i, "gfx100s"], [/x-t30 ?ii\b/i, "xt30ii"],[/alexa 35 (xtreme|extreme)/i, "alexa35xtreme"], [/alexa 35/i, "alexa35"], [/alexa mini lf/i, "miniLF"], [/alexa mini/i, "mini"], [/amira/i, "amira"], [/alexa (plus|ev|classic|xt\b)/i, "alexaClassic"],
   [/venice 2/i, "venice2"], [/venice/i, "venice"], [/burano/i, "burano"], [/fx9/i, "fx9"], [/\bfx5\b/i, "fx5"], [/fx6|\bfr7\b/i, "fx6"], [/fs700/i, "fs700"], [/fs7(?!\d)/i, "fs7"], [/fs5/i, "fs5"],
   [/pmw-f55/i, "f55"], [/pmw-f5\b/i, "f5"], [/pmw-f3\b/i, "f3"],
