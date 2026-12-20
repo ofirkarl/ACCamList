@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q5xn0s9FzQowSnBjxIE2uKeJjQ7HQcj7YVi9AKHsjh4=' 'sha256-hz9vHyvgkLVFu/PuPRYfHTZFMfH1994kQ4Jttf2h+f4=' 'sha256-0GFGBuCxe7f5TZESj+9mySq3gvMYWHgv/v7PEFdCbYM=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1E34sZwO0d3O7IqfVRvG9l5k98cF4f0tc2jJ0kMTLD8=' 'sha256-hz9vHyvgkLVFu/PuPRYfHTZFMfH1994kQ4Jttf2h+f4=' 'sha256-yJlc+n7iyR/ZxWXy6x2rlU5qBhlTzv9R7AVky6cq2hE=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
@@ -29,7 +29,7 @@
 <script>
 // never inside another site's frame (launch audit A5): a page that frames the app could make a tap do something else than it shows
 if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) { document.documentElement.style.display = 'none'; } }
-window.AC_BUILD = "202612201719";
+window.AC_BUILD = "202612201725";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -2649,7 +2649,7 @@ body { overflow-x: clip; }
 .auth-sheet h3, .auth-sheet > p { margin: 0; }
 .auth-form { display: flex; flex-direction: column; gap: 10px; }
 .auth-form .field { margin: 0; }
-.auth-say { margin: 0; min-height: 2.8em; }
+.auth-say { margin: 0; line-height: 1.4; min-height: 2.8em; }   /* two lines kept, whatever it says: a message never moves the buttons */
 .auth-say.bad { color: var(--danger, #c0392b); }
 /* "Check your email": its message line keeps the height of its longest message (the others lie under it unseen) */
 .mail-say { display: grid; }
@@ -7002,7 +7002,7 @@ function authSheetHtml(google = true, say = "") {
     <form id="authForm" class="auth-form" novalidate>
       <div class="field"><label for="au-mail">Email</label><input id="au-mail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" dir="ltr"></div>
       <div class="field"><label for="au-pw">Password</label><input id="au-pw" name="pw" type="password" autocomplete="current-password" minlength="6" maxlength="100" dir="ltr"></div>
-      <p class="hint auth-say" id="authSay" aria-live="polite">${esc(say || "At least 6 characters.")}</p>
+      <p class="hint auth-say" id="authSay" aria-live="polite">${esc(say || PW_RULE)}</p>
       <div class="auth-go"><button class="btn" type="submit" name="go" value="up">Create account</button><button class="btn primary" type="submit" name="go" value="in">Sign in</button></div>
       <button class="btn ghost sm auth-forgot" type="button" data-act="acct-forgot">Forgot password?</button>
     </form></div>`;
@@ -7014,18 +7014,22 @@ function authErr(e) {
   const c = (e && e.code) || "";
   if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return "Wrong email or password.";
   if (/email-already-in-use|credential-already-in-use/.test(c)) return "This email already has an account. Tap Sign in.";
-  if (/weak-password/.test(c)) return "The password needs at least 6 characters.";
+  if (/weak-password|password-does-not-meet/.test(c)) return "The password needs " + PW_RULE.charAt(0).toLowerCase() + PW_RULE.slice(1);
   if (/invalid-email|missing-email/.test(c)) return "That email doesn't look right.";
   if (/too-many-requests/.test(c)) return "Too many tries. Wait a few minutes, or reset the password.";
   if (/network/.test(c)) return "No internet connection. Try again when you're online.";
   if (/operation-not-allowed/.test(c)) return "Sign-in with a password isn't turned on yet.";
   return "Sign-in didn't go through. Try again.";
 }
+/* the password rule for a new account (Ofir, 20.12, option A): one short line, in the line that's always under the password */
+const PW_RULE = "8+ characters, with a letter and a number.";
+const pwOk = pw => pw.length >= 8 && /\p{L}/u.test(pw) && /\d/.test(pw);
 async function authEmail(f, how) {
   const a = window.AC_AUTH; if (!a || !a.emailIn) return;
   const email = f.elements.email.value.trim(), pw = f.elements.pw.value;
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { authSayIt("That email doesn't look right.", true); f.elements.email.focus(); return; }
-  if (pw.length < 6) { authSayIt("The password needs at least 6 characters.", true); f.elements.pw.focus(); return; }
+  // a new account's password follows the rule (Ofir, 20.12); an account made before it still signs in with its own
+  if (how === "up" ? !pwOk(pw) : pw.length < 6) { authSayIt(how === "up" ? PW_RULE : "Wrong email or password.", true); f.elements.pw.focus(); return; }
   for (const b of f.querySelectorAll("button")) b.disabled = true;
   authSayIt(how === "up" ? "Creating your account…" : "Signing in…");
   try { await (how === "up" ? a.emailUp(email, pw) : a.emailIn(email, pw)); }
@@ -12428,7 +12432,7 @@ document.addEventListener("click", e => {
     case "list-start": {  // a saved list, outside a production: a new production of its rental house, started from it
       const L = savedLists().find(x => x.id === id); if (!L) break;
       closeModal(); impState = null; app.formFor = null; app.dupFrom = null; app.formHouse = L.houseId; app.view = "form"; render(); app.formHouse = "";
-      const st = document.getElementById("f-startlist"); if (st) { st.value = L.id; const w = st.closest(".nsel"); if (w) nselSync(w); }
+      const st = document.getElementById("f-startlist"); if (st) { st.value = L.id; impPrev = L.id; const w = st.closest(".nsel"); if (w) nselSync(w); }
       window.scrollTo(0, 0); document.getElementById("f-name")?.focus(); break;
     }
     case "cams": closeModal(); app.view = "cams"; app.camCmp = false; render(); window.scrollTo(0, 0); break;
@@ -13019,6 +13023,7 @@ document.addEventListener("input", e => {
   if (t.dataset.kname) { const { c } = kidRef(p, t.dataset.kname); if (c) { c.name = t.value.slice(0, 120); touch(p); } return; }
 });
 document.addEventListener("change", e => {
+  if (e.target && e.target.id === "f-startlist") { impStartPick(e.target); return; }
   if (e.target && e.target.id === "imp-file") { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) impFile(f); return; }
   if (e.target && e.target.dataset && impEdit(e.target)) return;
   if (e.target && e.target.dataset && e.target.dataset.rfimport) { const f = e.target.files && e.target.files[0], pid = e.target.dataset.rfimport; e.target.value = ""; if (f) { closeModal(); rfImport(f, pid); } return; }
@@ -15736,21 +15741,37 @@ function impItems(rows) {
   return [...by.values()].map(({ lens, ...x }) => ({ ...x, qty: Math.min(999, x.qty) }));
 }
 
-/* --- the screens (Ofir 20.12, B + R1): on New production, an "Import a list" button beside Start from opens a sheet: paste the list
+/* --- the screens (Ofir 20.12, R1; placed by option A, 20.12): on New production, Start from is one menu, Empty list first, then the
+   saved lists, then "Import a list (file or text)…" last, a quiet way in rather than a button that asks for a file. It opens a sheet: paste the list
    or choose a file, then check it, grouped (to check, not in the catalog, found), each line with its tick and count and the line as
    it was written under it. "Use N lines" keeps it for Create production; nothing is added before that --- */
 var impState = null;   // { hid, text, rows, ready } while the New production form is open
 const IMP_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>`;
 const IMP_ACCEPT = ".docx,.xlsx,.pdf,.csv,.txt,text/plain,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const impOnRows = () => impState ? impState.rows.filter(r => r.on && r.qty > 0) : [];
-const impBtnText = () => impState && impState.ready ? `${impOnRows().length} line${impOnRows().length === 1 ? "" : "s"} ready` : "Import a list";
-function impStartHtml(lists) {
-  const sel = lists.length ? `<select id="f-startlist" name="startList" aria-label="Start from"><option value="">New list</option>${lists.map(L => `<option value="${esc(L.id)}">${esc(L.name)} · ${esc((houseById(L.houseId) || {}).name || "")}</option>`).join("")}</select>` : "";
-  return `<div class="field"><span class="lbl" id="start-lbl">Start from</span>
-    <div class="imp-two${sel ? "" : " one"}" role="group" aria-labelledby="start-lbl">${sel}<button class="btn imp-btn" type="button" data-act="imp-open" id="impBtn">${IMP_ICON}<span id="impLbl">${esc(impBtnText())}</span></button></div>
-    <span class="hint">Word, Excel, PDF, CSV, or text pasted from WhatsApp.</span></div>`;
+const IMP_GO = "__imp", IMP_READY = "__imp_ready";
+var impPrev = "";   // what Start from showed before "Import a list…" was chosen: shown again when the sheet closes
+function impStartHtml(lists, pick) {
+  if (pick === undefined) { pick = ""; impPrev = ""; }   // a new form starts on Empty list
+  const ready = impState && impState.ready, n = impOnRows().length;
+  const val = ready ? IMP_READY : pick;
+  const o = (v, t) => `<option value="${esc(v)}"${v === val ? " selected" : ""}>${esc(t)}</option>`;
+  return `<div class="field" id="startField"><label for="f-startlist">Start from</label>
+    <select id="f-startlist" name="startList">${o("", "Empty list")}${lists.map(L => o(L.id, `${L.name} · ${(houseById(L.houseId) || {}).name || ""}`)).join("")}${ready ? o(IMP_READY, `Imported list · ${n} line${n === 1 ? "" : "s"}`) : ""}${o(IMP_GO, "Import a list (file or text)…")}</select></div>`;
 }
-function impSync() { const l = document.getElementById("impLbl"); if (l) l.textContent = impBtnText(); }
+// the menu again, as the import now stands (checked lines, or none); a saved list picked stays picked
+function impSync() {
+  const f = document.getElementById("startField"); if (!f) return;
+  const cur = (document.getElementById("f-startlist") || {}).value || "";
+  f.outerHTML = impStartHtml(savedLists(), cur === IMP_GO ? impPrev : cur === IMP_READY ? "" : cur);
+}
+// a choice on Start from: "Import a list…" opens the sheet (the menu keeps what it showed); anything else is where the list starts,
+// so an import checked before is let go
+function impStartPick(sel) {
+  if (sel.value === IMP_GO) { impSync(); impOpen(); return; }
+  if (sel.value !== IMP_READY) impPrev = sel.value;
+  if (sel.value !== IMP_READY && impState && impState.ready) { impState.ready = false; impSync(); }
+}
 const impHid = () => (document.getElementById("housePick") || { dataset: {} }).dataset.value || "";
 function impOpen() {
   const hid = impHid();
@@ -15817,7 +15838,7 @@ function impUse() {
 function impHouse(hid) {
   if (!impState || impState.hid === hid) return;
   const was = impState.ready; impState.ready = false; impState.rows = []; impState.hid = hid; impSync();
-  if (was) toast(`The import was matched to another house. Tap Import a list to check it against ${(houseById(hid) || {}).name || "this house"}'s catalog.`);
+  if (was) toast(`The import was matched to another house. Choose Import a list under Start from to check it against ${(houseById(hid) || {}).name || "this house"}'s catalog.`);
 }
 // Create production: the checked lines go in, as from a saved list
 function impApply(p) {
