@@ -593,10 +593,12 @@ function helperUrl(name, mime, subject, text, b64, app) {
 }
 const onPhone = () => typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
 /* the invite is the link alone: WhatsApp and the like draw the page's own title, description and logo card from it (a text with it said
-   it twice, Ofir 17.12). A phone shares it; a computer copies it to paste in a message: WhatsApp Web draws the card for a pasted link,
-   not for one that comes through Windows' share window (Ofir 20.12) */
+   it twice, Ofir 17.12). A phone shares it; a computer opens a new WhatsApp message with the link in it, where WhatsApp Web draws the
+   card (it doesn't for a link that comes through Windows' share window, and a copy to paste wasn't wanted, Ofir 20.12) */
+const waInvite = () => "https://wa.me/?text=" + encodeURIComponent(APP_URL);
 async function shareApp() { statCount("shares");
   if (onPhone()) try { if (navigator.share) { await navigator.share({ title: "AC CamList", url: APP_URL }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  if (!onPhone() && typeof window !== "undefined" && window.open) { const w = window.open(waInvite(), "_blank"); if (w) { try { w.opener = null; } catch (e) {} return; } }
   try { await navigator.clipboard.writeText(APP_URL); toast("Link copied: paste it in a message"); } catch (e) { toast(APP_URL); }
 }
 // the preview, or a form open in the app (which goes back to its forms, unless something else is opening in its place)
