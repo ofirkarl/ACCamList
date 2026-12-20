@@ -1,0 +1,2 @@
+# the site serves these exactly as committed (the tests check their fingerprints): no line-ending changes on Windows checkouts
+lib/** -text

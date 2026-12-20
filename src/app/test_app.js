@@ -1955,7 +1955,7 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
   ok(/<script>alert/.test(A.impParse("<script>alert(1)</script>", "utopia")[0].name), "import: a line is kept as plain text (escaped where it's shown)"); }
 { // Import a list on New production (Ofir 20.12, B + R1): a button beside Start from; the checked lines go in on Create
   const h = A.impStartHtml([{ id: "L1", name: "<b>x</b>", houseId: "utopia" }]), h0 = A.impStartHtml([]);
-  ok(/class="imp-two"[^]*<select[^]*data-act="imp-open"[^]*Import a list/.test(h) && /&lt;b&gt;x&lt;\/b&gt;/.test(h) && /class="imp-two one"/.test(h0) && !/<select/.test(h0),
+  ok(/<select id="f-startlist" name="startList"/.test(h) && (h.match(/id="f-start"/g) || []).length === 0 && /class="imp-two"[^]*<select[^]*data-act="imp-open"[^]*Import a list/.test(h) && /&lt;b&gt;x&lt;\/b&gt;/.test(h) && /class="imp-two one"/.test(h0) && !/<select/.test(h0),
     "import: the button beside Start from (alone when there's no saved list); a list's name escaped");
   const rows = A.impParse("2x ARRI Alexa Mini\nמשהו אחר", "utopia");
   const p = A.newProduction({ name: "Imp2", houseId: "utopia", byCat: true }); A.app.productions.push(p);

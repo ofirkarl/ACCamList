@@ -167,7 +167,7 @@ document.addEventListener("click", e => {
     case "list-start": {  // a saved list, outside a production: a new production of its rental house, started from it
       const L = savedLists().find(x => x.id === id); if (!L) break;
       closeModal(); impState = null; app.formFor = null; app.dupFrom = null; app.formHouse = L.houseId; app.view = "form"; render(); app.formHouse = "";
-      const st = document.getElementById("f-start"); if (st) st.value = L.id;
+      const st = document.getElementById("f-startlist"); if (st) { st.value = L.id; const w = st.closest(".nsel"); if (w) nselSync(w); }
       window.scrollTo(0, 0); document.getElementById("f-name")?.focus(); break;
     }
     case "cams": closeModal(); app.view = "cams"; app.camCmp = false; render(); window.scrollTo(0, 0); break;

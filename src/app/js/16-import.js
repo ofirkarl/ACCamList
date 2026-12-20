@@ -250,7 +250,7 @@ const IMP_ACCEPT = ".docx,.xlsx,.pdf,.csv,.txt,text/plain,text/csv,application/p
 const impOnRows = () => impState ? impState.rows.filter(r => r.on && r.qty > 0) : [];
 const impBtnText = () => impState && impState.ready ? `${impOnRows().length} line${impOnRows().length === 1 ? "" : "s"} ready` : "Import a list";
 function impStartHtml(lists) {
-  const sel = lists.length ? `<select id="f-start" name="startList" aria-label="Start from"><option value="">New list</option>${lists.map(L => `<option value="${esc(L.id)}">${esc(L.name)} · ${esc((houseById(L.houseId) || {}).name || "")}</option>`).join("")}</select>` : "";
+  const sel = lists.length ? `<select id="f-startlist" name="startList" aria-label="Start from"><option value="">New list</option>${lists.map(L => `<option value="${esc(L.id)}">${esc(L.name)} · ${esc((houseById(L.houseId) || {}).name || "")}</option>`).join("")}</select>` : "";
   return `<div class="field"><span class="lbl" id="start-lbl">Start from</span>
     <div class="imp-two${sel ? "" : " one"}" role="group" aria-labelledby="start-lbl">${sel}<button class="btn imp-btn" type="button" data-act="imp-open" id="impBtn">${IMP_ICON}<span id="impLbl">${esc(impBtnText())}</span></button></div>
     <span class="hint">Word, Excel, PDF, CSV, or text pasted from WhatsApp.</span></div>`;
