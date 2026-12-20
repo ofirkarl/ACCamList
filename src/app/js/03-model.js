@@ -1311,22 +1311,37 @@ function cardsFor(p, e) {
   for (const t of types) { const cs = []; for (const [id, x] of ITEM) if (x.h === e.h && (cardKind(id, x) === t || (x.s.id === "media" && grpOf(x.it, x.s) === t))) cs.push(x); out.push([t, cs.sort((a, b) => capGB(a.it.name) - capGB(b.it.name) || a.ord - b.ord)]); }
   return out;
 }
-/* the camera's package just brought cards for it: no cards question on top (Ofir 18.12, an Alexa 35 package with its Codex drives) */
-function pkgCards(p, camId, changed) {
-  const e = ITEM.get(camId), ok = new Set(cardChoices(e, p.houseId).map(c => c.id));
-  return changed.some(id => p.items[id] && p.items[id].auto > 0 && (ok.has(id) || id.startsWith("auto-card-")));
+/* what the camera's package just brought for it (Ofir 18.12): cards, a reader, both or neither. The question after a camera asks only
+   for what the package didn't bring: cards and a reader, only a reader, only cards, or nothing at all */
+function readersFor(e) {
+  const out = [];
+  for (const t of (e.it.camera && !e.it.camera.film && e.it.camera.media) || []) { const r = resolveReader(t, e.h.id); if (r && ITEM.has(r.id) && !out.some(o => o.it.id === r.id)) out.push(ITEM.get(r.id)); }
+  return out;
 }
-function cardPicker(p, camId) {
+function pkgBrings(p, camId, changed) {
+  const e = ITEM.get(camId), cards = new Set(cardChoices(e, p.houseId).map(c => c.id)), rds = new Set(readersFor(e).map(x => x.it.id));
+  const got = changed.filter(id => p.items[id] && p.items[id].auto > 0);
+  return { cards: got.some(id => cards.has(id) || id.startsWith("auto-card-")),
+    reader: got.some(id => rds.has(id) || id.startsWith("auto-reader-") || ITEM.get(id)?.s.id === "card_readers") };
+}
+function cardPicker(p, camId, has = {}) {
   if (app.settings.noCardAsk || typeof document === "undefined" || document.getElementById("modal")) return;
   const e = ITEM.get(camId); if (!e || !e.it.camera) return;
-  const groups = cardsFor(p, e); if (!groups.length) return;
+  const groups = has.cards ? [] : cardsFor(p, e), rds = has.reader ? [] : readersFor(e);
+  if (!groups.length && !rds.length) return;
   const row = m => `<li><span class="info"><span class="nm-row"><span class="nm">${esc(m.it.name)}</span>${linkHtml(m.it, m.h)}</span>${p.items[m.it.id] ? `<span class="specs"><span>${lineQty(p.items[m.it.id])} already on the list</span></span>` : ""}${genNote(m.it.id) ? `<span class="inote">${esc(genNote(m.it.id))}</span>` : ""}</span>
       <span class="stepper sm"><button type="button" data-act="pk-dec" data-id="${esc(m.it.id)}" aria-label="Fewer">−</button><input type="number" min="0" max="9" inputmode="numeric" value="0" data-pick="${esc(m.it.id)}" aria-label="${esc(m.it.name)} to add"><button type="button" data-act="pk-inc" data-id="${esc(m.it.id)}" aria-label="More">+</button></span></li>`;
+  const kinds = esc(((e.it.camera.media) || []).join(" and ")), only = !groups.length;
+  const head = only ? `A reader for the ${esc(shortName(e.it.name))}` : `Cards for the ${esc(shortName(e.it.name))}`;
+  const say = only ? `Its package brings ${kinds} cards, and no reader. Add one from ${esc(e.h.name)}?`
+    : `It records on ${kinds}. Pick how many ${rds.length ? "cards and readers" : "of each card"} from ${esc(e.h.name)}.`;
+  const go = groups.some(g => g[1].length) || rds.length ? `<button class="btn primary" type="submit">${only ? "Add reader" : rds.length ? "Add to list" : "Add cards"}</button>` : "";
   showModal(`<form class="form dialog" id="cardForm" autocomplete="off">
-    <h3 class="plain">Cards for the ${esc(shortName(e.it.name))}</h3>
-    <p class="hint">It records on ${esc(groups.map(g => g[0]).join(" and "))}. Pick how many of each card from ${esc(e.h.name)}.</p>
+    <h3 class="plain">${head}</h3>
+    <p class="hint">${say}</p>
     ${groups.map(([t, cs]) => `<div class="card-grp"><span class="lbl">${esc(t)}</span>${cs.length ? `<ul class="pick-list">${cs.map(row).join("")}</ul>` : `<p class="hint">${esc(e.h.name)}'s catalog has no ${esc(t)}. Add one by hand in Add Gear.</p>`}</div>`).join("")}
-    <div class="modal-actions card-acts"><button class="btn ghost sm" type="button" data-act="card-noask">Don't ask again</button><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Not now</button>${groups.some(g => g[1].length) ? `<button class="btn primary" type="submit">Add cards</button>` : ""}</div>
+    ${rds.length ? `<div class="card-grp rd-grp"><span class="lbl">Card reader</span><ul class="pick-list">${rds.map(row).join("")}</ul></div>` : ""}
+    <div class="modal-actions card-acts"><button class="btn ghost sm" type="button" data-act="card-noask">Don't ask again</button><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Not now</button>${go}</div>
   </form>`);
 }
 
@@ -1372,7 +1387,7 @@ function setQty(p, id, qty, field) {
   notifyDefaults(adds);
   // an ARRI hand unit (Hi-5, WCU-4) needs motors: ask which ones
   if (wasNew && p.items[id] && !cov && !clash && MOTOR_HOST.test(ITEM.get(id)?.it.name || "")) motorPicker(p, id);
-  else if (wasNew && p.items[id] && !cov && !clash && !bulkAdd && ITEM.get(id)?.it.camera && !pkgCards(p, id, changed)) cardPicker(p, id);
+  else if (wasNew && p.items[id] && !cov && !clash && !bulkAdd && ITEM.get(id)?.it.camera) { const has = pkgBrings(p, id, changed); if (!has.cards || !has.reader) cardPicker(p, id, has); }
   if (und && !p.items[id]) undoable("Removed", gone, und);
   else if (wasNew && p.items[id] && !cov && !clash) buzz("add");
   return changed;

@@ -1002,15 +1002,17 @@ document.addEventListener("submit", e => {
   }
   if (f.id === "cardForm") {
     const p = cur(); if (!p) return;
-    const ids = []; let n = 0;
+    const ids = []; let n = 0, r = 0;
     for (const inp of f.querySelectorAll("[data-pick]")) {
       const k = Math.max(0, Math.min(9, parseInt(inp.value, 10) || 0)), mid = inp.dataset.pick;
       if (!k) continue;
-      ids.push(...setQty(p, mid, (p.items[mid] ? p.items[mid].qty : 0) + k)); n += k;
+      ids.push(...setQty(p, mid, (p.items[mid] ? p.items[mid].qty : 0) + k));
+      if (inp.closest(".rd-grp")) r += k; else n += k;
     }
     closeModal();
     if (app.tab === "add" && !app.q.trim()) refreshRows(p, ids); else rerenderKeepScroll();
-    if (n) toast(`Added ${n} card${n === 1 ? "" : "s"}`);
+    const say = [n ? `${n} card${n === 1 ? "" : "s"}` : "", r ? `${r} reader${r === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ");
+    if (say) toast(`Added ${say}`);
     return;
   }
   if (f.id === "motorForm") {
