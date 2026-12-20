@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-0a7245a6d9.js"></script>
 <script>
-window.AC_BUILD = "202612200951";
+window.AC_BUILD = "202612201012";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -3937,9 +3937,12 @@ function mergeEdits(S, U, B) {
   return out;
 }
 const userEdits = hid => (app.settings.catalog || {})[hid] || NO_EDITS;
+/* every part of the edits there, of its own kind, whatever wrote them (an older version of the app, a partial document): a missing
+   part crashed Add Gear on every open (launch audit B1, 19.12). The edits themselves are not changed */
+const fullEdits = e => { const o = { ...e }; for (const k of [...EDIT_DICTS, "items"]) if (!isObj(o[k])) o[k] = {}; for (const k of ["cats", "subs", "newItems", "catOrder"]) o[k] = Array.isArray(o[k]) ? o[k].filter(d => k === "catOrder" ? typeof d === "string" : isObj(d)) : []; return o; };
 function peekEdits(hid) {
-  const sh = SHARED[hid]; if (!sh || !sh.data) return userEdits(hid);
-  if (!MERGED.has(hid)) MERGED.set(hid, mergeEdits(sh.data, userEdits(hid), STARTER.catalog[hid]));
+  const sh = SHARED[hid]; if (!sh || !sh.data) return fullEdits(userEdits(hid));
+  if (!MERGED.has(hid)) MERGED.set(hid, fullEdits(mergeEdits(fullEdits(sh.data), fullEdits(userEdits(hid)), STARTER.catalog[hid])));
   return MERGED.get(hid);
 }
 /* one of the user's own items to change: one that came with the published layer is copied into the user's edits first */
@@ -4847,8 +4850,7 @@ const SETTINGS_ID = "settings";
 /* the settings travel as one document, but each setting in it carries the time it last changed (settings._t), so two phones that
    changed different things both keep their changes: for each setting the newer one wins, not the newer document */
 const SET_META = new Set(["_t", "updatedAt", "gone", "v"]);
-/* saved data carries the version of its shape (v). Older data is brought up to date as it is read (from this phone, the account
-   or a lists file); data saved by a newer version of the app is kept as it is, and the page asks for a reload to get that version */
+/* saved data carries the version of its shape (v). Older data is brought up to date as it is read (from this phone or the account); data saved by a newer version of the app is kept as it is, and the page asks for a reload to get that version */
 const SCHEMA = 2;
 let newerSaid = false;
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
@@ -7324,16 +7326,10 @@ function viewSettings() {
     ${lookPickerHtml()}
     ${app.settings.noCardAsk ? `<div class="set-group"><h3>Cards after a camera</h3><div class="cat-tools"><span class="hint">Off: adding a camera doesn't suggest its cards.</span><button class="btn sm" type="button" data-act="card-ask">Turn on</button></div></div>` : ""}
     ${(() => { const rows = `<div class="cat-dates">${HOUSES.map(h => `<b>${esc(h.name)}</b><span>Updated</span><span class="cd-d">${esc(catUpdated(h))}</span>`).join("")}</div>`;
-      const maker = !window.AC_STATS || app.isAdmin;   // the catalog file is the maker's tool
+      const maker = !window.AC_STATS || app.isAdmin;   // the shared catalog and removed items are the maker's
       // the items taken out of a catalog, to bring back: the maker's only (Ofir, 16.12)
       const removed = maker ? HOUSES.map(h => { const n = hiddenItems(h).length; return n ? `<button class="btn sm" type="button" data-act="removed-list" data-house="${h.id}">${esc(h.name)}: removed items (${n})</button>` : ""; }).join("") : "";
-      return `${maker ? sharedHtml() : ""}<div class="set-group"><h3>Catalog</h3>${rows}${removed ? `<div class="cat-io">${removed}</div>` : ""}${maker ? `<div class="cat-io two"><button class="btn" type="button" data-act="cat-export">${EXPORT_ICON}<span>Export</span></button>
-        <label class="btn"><input type="file" accept=".json,application/json" data-catimport="1" hidden>${IMPORT_ICON}<span>Import</span></label></div>
-      <span class="hint">A catalog file holds its order, names, colors and the items added. Import replaces your catalog; your lists stay as they are.</span>` : ""}</div>`; })()}
-    <div class="set-group"><h3>My lists</h3>
-      <div class="cat-io two"><button class="btn" type="button" data-act="lists-export">${EXPORT_ICON}<span>Export</span></button>
-        <label class="btn"><input type="file" accept=".json,application/json" data-listsimport="1" hidden>${IMPORT_ICON}<span>Import</span></label></div>
-      <span class="hint">All your lists in one file, to keep or to pass on. Import adds them to yours.</span></div>
+      return `${maker ? sharedHtml() : ""}<div class="set-group"><h3>Catalog</h3>${rows}${removed ? `<div class="cat-io">${removed}</div>` : ""}</div>`; })()}
     <div class="set-group"><h3>Documents</h3>
       <label class="check"><input type="checkbox" name="exportSku" ${skuOn() ? "checked" : ""}> Show SKU (<bdi lang="he">מק"ט</bdi>) next to each item</label>
       <span class="hint">For Utopia lists only: their SKUs show in the Word, PDF and text you send.</span></div>
@@ -7745,7 +7741,7 @@ function viewCatalog(p, h) {
   // no category row (Ofir, 18.12): the categories are the list itself; the row stays only while editing, where a dragged item is carried to another category over it
   if (!app.editCat && app.cat !== "all") app.cat = "all";
   const chips = [`<button class="chip" type="button" data-act="chip" data-cat="all" aria-pressed="${app.cat === "all"}">All <span class="num">${houseCount(h)}</span></button>`]
-    .concat(h.categories.filter(c => app.editCat || catCount(c)).map(c => `<button class="chip" type="button" data-act="chip" data-cat="${c.id}" aria-pressed="${app.cat === c.id}" style="--tape: ${catTape(c)}"><span class="dot"></span>${esc(c.name)} <span class="num">${catCount(c)}</span></button>`)).join("");
+    .concat(h.categories.filter(c => app.editCat || catCount(c)).map(c => `<button class="chip" type="button" data-act="chip" data-cat="${esc(c.id)}" aria-pressed="${app.cat === c.id}" style="--tape: ${catTape(c)}"><span class="dot"></span>${esc(c.name)} <span class="num">${catCount(c)}</span></button>`)).join("");
   return `<div class="bar pad">
       <div class="search-row"><label class="search" for="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
       <input data-sug="search" id="q" type="search" placeholder="Search ${esc(h.name)}" autocomplete="off" value="${esc(app.q)}"></label>
@@ -9825,10 +9821,10 @@ const HELP = [
       "<b>Checklist</b> and <b>Notepad</b>, for a production or on their own.",
       "<b>Rental forms</b>: keep the house's forms, as a PDF or photo, with their versions."], [["notes", "Open Notes"]]]]],
   ["App", [
-    ["settings", "person", "Settings", "Your details, sign-in, backup", [
+    ["settings", "person", "Settings", "Your details, sign-in", [
       "Your name and phone go into every new production.",
       "<b>Sign in</b> with Google to have your lists on every phone.",
-      "Not signed in: <b>Export</b> your lists to a file, <b>Import</b> them back."], [["settings", "Open Settings"]]]]],
+      "Not signed in: your lists stay on this phone only."], [["settings", "Open Settings"]]]]],
 ];
 const helpAll = () => HELP.flatMap(([, rows]) => rows);
 /* every row of How it works one height, across its four groups: the tallest one's (found by tools/layout_check.js, 17.12) */
@@ -10971,9 +10967,9 @@ function viewList(p, h) {
     const rows = by[s.id], shut = closed(s);
     const pcs = rows.reduce((a, [, l]) => a + lineQty(l), 0);
     const colHead = s.column !== (secs[secs.indexOf(s) - 1] || {}).column ? `<p class="sec-col" aria-hidden="true">${s.column === "R" ? "Right" : "Left"} column of the page</p>` : "";
-    return `${colHead}<div class="section${shut ? " closed" : ""}" data-sec="${s.id}" style="--tape: ${secTape(s)}"><h3 data-act="sec-toggle" data-k="${s.id}"><span><button class="handle sec-grip" type="button" data-drag="sec" data-act="sec-grip" data-id="${s.id}" data-label="${esc(secName(s.id))}" aria-label="Move ${esc(secName(s.id))}: drag, or use the arrow keys. The page follows this order">${GRIP}</button>${tapeIcon(s.cat ? (s.cat === "_other" ? "custom" : s.cat) : s.custom ? "custom" : s.id, secName(s.id))}${esc(secName(s.id))}${s.custom ? `<button class="iconbtn pen" type="button" data-act="rename-sec" data-k="${s.id}" aria-label="Rename ${esc(secName(s.id))}">✎</button>` : ""}</span><span class="sumr"><span class="cnt">${rows.length ? `${rows.length} · ${pcs} pcs` : ""}</span><button class="iconbtn sec-tog" type="button" data-act="sec-toggle" data-k="${s.id}" aria-expanded="${!shut}" aria-label="${shut ? "Open" : "Close"} ${esc(secName(s.id))}">${CHEV}</button></span></h3>
+    return `${colHead}<div class="section${shut ? " closed" : ""}" data-sec="${esc(s.id)}" style="--tape: ${secTape(s)}"><h3 data-act="sec-toggle" data-k="${esc(s.id)}"><span><button class="handle sec-grip" type="button" data-drag="sec" data-act="sec-grip" data-id="${esc(s.id)}" data-label="${esc(secName(s.id))}" aria-label="Move ${esc(secName(s.id))}: drag, or use the arrow keys. The page follows this order">${GRIP}</button>${tapeIcon(s.cat ? (s.cat === "_other" ? "custom" : s.cat) : s.custom ? "custom" : s.id, secName(s.id))}${esc(secName(s.id))}${s.custom ? `<button class="iconbtn pen" type="button" data-act="rename-sec" data-k="${esc(s.id)}" aria-label="Rename ${esc(secName(s.id))}">✎</button>` : ""}</span><span class="sumr"><span class="cnt">${rows.length ? `${rows.length} · ${pcs} pcs` : ""}</span><button class="iconbtn sec-tog" type="button" data-act="sec-toggle" data-k="${esc(s.id)}" aria-expanded="${!shut}" aria-label="${shut ? "Open" : "Close"} ${esc(secName(s.id))}">${CHEV}</button></span></h3>
       <div class="sec-body">${rows.length ? `<ul class="lines">${rows.map(([id, l]) => lineHtml(p, id, l)).join("")}</ul>` : `<p class="section-empty">${["grip", "aks"].includes(s.id) ? "Add items by name below." : s.custom ? "Drag lines here, or add items by name below." : "Nothing here yet."}</p>`}
-      <form class="custom-add" data-custom="${s.id}" autocomplete="off"><input data-sug="item" name="name" placeholder="+ Add to ${esc(secName(s.id))}" aria-label="New item for ${esc(secName(s.id))}"><button type="submit">+ Add</button></form></div>
+      <form class="custom-add" data-custom="${esc(s.id)}" autocomplete="off"><input data-sug="item" name="name" placeholder="+ Add to ${esc(secName(s.id))}" aria-label="New item for ${esc(secName(s.id))}"><button type="submit">+ Add</button></form></div>
     </div>`;
   }).join("");
   return `<section class="pad">
@@ -11678,6 +11674,11 @@ const isAndroid = () => { try { return /Android/i.test(navigator.userAgent); } c
 const helperOn = () => { try { return localStorage.getItem(LS_HELPER) === "1"; } catch (e) { return false; } };
 const setHelper = on => { try { if (on) localStorage.setItem(LS_HELPER, "1"); else localStorage.removeItem(LS_HELPER); } catch (e) {} };
 const useHelper = fmt => fmt === "docx" && isAndroid() && helperOn();
+/* the file rides in the intent:// link, and Android hands an app at most about 1MB (its text counted twice): a bigger Word file
+   (a heavy logo) never arrived (launch audit B3, 19.12). Above this it's saved to Downloads, to attach by hand */
+const HELPER_MAX = 380000;
+const helperFits = b64 => !!b64 && b64.length <= HELPER_MAX;
+const helperBig = (p, name, blob) => saveFile(name, blob).then(ok => { if (ok) { savedVer(p); toast("The Word file is too big to attach for you: it's in your Downloads. Attach it from there, or send a PDF."); } });
 const blobB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob); });
 // app: "whatsapp" goes straight to WhatsApp, "mail" offers only mail apps (Ofir 17.12: the two buttons did the same)
 function helperUrl(name, mime, subject, text, b64, app) {
@@ -11698,35 +11699,8 @@ function closePreview(quiet) {
   if (back) back();
 }
 /* Send: the file goes out through the phone's share menu (Gmail, WhatsApp…) with a subject and message the user can edit */
-const LOAD_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 20h14"/></svg>`;
-/* a catalog file (Settings → Catalog → Save my catalog as a file) loaded on another phone, in the Claude version, or by a colleague */
-async function importCatalog(file) {
-  let d = null;
-  try { d = JSON.parse(await file.text()); } catch (e) {}
-  if (!d || typeof d.catalog !== "object" || Array.isArray(d.catalog) || !Object.keys(d.catalog).some(hid => houseById(hid))) { toast("That isn't an AC CamList catalog file."); return; }
-  const houses = Object.keys(d.catalog).filter(hid => houseById(hid)).map(hid => houseById(hid).name).join(" and ");
-  const when = d.savedAt && !isNaN(Date.parse(d.savedAt)) ? verStamp(new Date(d.savedAt)) : "";
-  pendingCatalog = d;
-  showModal(`<div class="sheet"><h3 class="plain">Load this catalog?</h3><p class="hint">${esc(houses)} catalog${when ? `, saved ${esc(when)}` : ""}. It replaces your catalog for ${Object.keys(d.catalog).length > 1 ? "these houses" : "this house"}: order, names, colors and added items. Your lists stay as they are.</p>
-    <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="button" data-act="cat-import-go">Load catalog</button></div></div>`);
-}
-let pendingCatalog = null;
-/* a lists file (Settings → My lists → Save all my lists as a file): a backup, or the way onto another phone without an account */
-let pendingLists = null;
-async function importLists(file) {
-  let d = null;
-  try { d = JSON.parse(await file.text()); } catch (e) {}
-  const ok = d && d.kind === "lists" && Array.isArray(d.productions) && d.productions.every(r => r && typeof r === "object" && typeof r.id === "string" && r.id && r.items && typeof r.items === "object" && !Array.isArray(r.items));
-  if (!ok) { toast("That isn't an AC CamList lists file."); return; }
-  const have = new Map(app.productions.map(x => [x.id, x])), add = d.productions.filter(r => !have.has(r.id)).length, upd = d.productions.filter(r => have.has(r.id) && (r.updatedAt || 0) > (have.get(r.id).updatedAt || 0)).length;
-  const when = d.savedAt && !isNaN(Date.parse(d.savedAt)) ? verStamp(new Date(d.savedAt)) : "";
-  pendingLists = d;
-  showModal(`<div class="sheet"><h3 class="plain">Load these lists?</h3><p class="hint">${d.productions.length} list${d.productions.length === 1 ? "" : "s"} in the file${when ? `, saved ${esc(when)}` : ""}. ${add} new${upd ? `, ${upd} newer than yours` : ""}. Your other lists stay as they are.</p>
-    <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="button" data-act="lists-import-go"${add || upd ? "" : " disabled"}>Load lists</button></div></div>`);
-}
 const TRASH_SM = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>`;
 const SAVE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>`;
-const EXPORT_ICON = LOAD_ICON, IMPORT_ICON = SAVE_ICON;   // a file going out of the app points up, one coming in points down (Ofir, 16.12)
 /* when a rental house's catalog was last updated: its site's scrape, or a shared catalog published after it */
 const catUpdated = h => { const at = [h.scraped_at, SHARED[h.id] && SHARED[h.id].at].filter(Boolean).map(x => new Date(x)).filter(d => !isNaN(d)).sort((a, b) => b - a)[0]; return at ? `${at.getDate()}.${at.getMonth() + 1}.${at.getFullYear()}` : "–"; };
 const COPY_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V4H4v13h4"/></svg>`;
@@ -11814,6 +11788,7 @@ function waPrep(p) { try { waReady(p, waFmt()).catch(() => {}); } catch (e) {} }
 function waGoNow(p, fmt, hit, waited) {
   const name = fileBase(p) + (fmt === "pdf" ? ".pdf" : ".docx");
   waSet("WhatsApp");
+  if (useHelper(fmt) && !helperFits(hit.b64)) { helperBig(p, name, hit.blob); return; }
   if (useHelper(fmt)) { location.href = helperUrl(name, SEND_MIME.docx, "", "", hit.b64, "whatsapp"); commitVer(p); return; }  // the Android app hands it to WhatsApp
   const file = shareable(hit.blob, name, SEND_MIME[fmt]);
   if (!file) { saveFile(name, hit.blob).then(ok => { if (ok) { savedVer(p); toast("File saved. Attach it in WhatsApp."); } }); return; }
@@ -11839,6 +11814,7 @@ async function sendNow(p, f) {
   app.settings.send = { subject: sendUnfill(subject, p), fmt }; touchSettings();
   const blob = sendJob.blob; if (!blob) return;
   const name = fileBase(p) + (fmt === "pdf" ? ".pdf" : ".docx");
+  if (useHelper(fmt) && sendJob.b64 && !helperFits(sendJob.b64)) { closeModal(); helperBig(p, name, blob); return; }
   if (useHelper(fmt) && sendJob.b64) {  // AC CamList Send opens the share menu with the Word file attached
     location.href = helperUrl(name, SEND_MIME.docx, subject, message, sendJob.b64, "mail");
     closeModal(); commitVer(p); toast("Opening the share menu…"); buzz("done");
@@ -12726,24 +12702,6 @@ document.addEventListener("click", e => {
       (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(`${L.length} lens${L.length === 1 ? "" : "es"} copied: paste them into a chat with Claude`), () => toast("Copying didn't work here")); break; }
     case "ad-all": { const all = (Array.isArray(app.adminData) ? app.adminData : []).map(u => u.uid).filter(Boolean); app.settings.adminSel = all; touchSettings(); buzz("tick"); rerenderKeepScroll(); break; }
     case "ad-clear": app.settings.adminSel = []; touchSettings(); rerenderKeepScroll(); break;
-    case "lists-export": {
-      const d = new Date(), two = n => String(n).padStart(2, "0");
-      const data = { app: "AC CamList", kind: "lists", savedAt: d.toISOString(), productions: JSON.parse(JSON.stringify(app.productions, (k, v) => k === "_w" ? undefined : v)) };
-      saveFile(`AC CamList lists ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify(data)).then(ok => { if (ok) toast(`${app.productions.length} list${app.productions.length === 1 ? "" : "s"} saved to your Downloads`); });
-      break;
-    }
-    case "lists-import-go": {
-      const d = pendingLists; pendingLists = null; closeModal(); if (!d) break;
-      let add = 0, upd = 0;
-      for (const r of d.productions) upData(r, "production");   // checked before it's kept or drawn
-      for (const r of d.productions) {
-        const i = app.productions.findIndex(x => x.id === r.id);
-        if (i < 0) { app.productions.push(r); add++; schedule(r.id); }
-        else if ((r.updatedAt || 0) > (app.productions[i].updatedAt || 0)) { app.productions[i] = r; upd++; schedule(r.id); }
-      }
-      lsSave(); render(); toast(add || upd ? `${add} list${add === 1 ? "" : "s"} added${upd ? `, ${upd} updated` : ""}` : "Nothing new in that file: you already have these lists");
-      break;
-    }
     case "txrx": if (txPop === id) txClose(); else txOpenFor(p, id, b.closest("[data-row]") ? "c" : "l"); break;
     case "ac-toggle": { const ed = document.getElementById("acEdit"); if (!ed) break; const on = ed.hidden; ed.hidden = !on; b.setAttribute("aria-expanded", String(on)); b.closest(".ac-field")?.classList.toggle("open", on); if (on) document.getElementById("f-ac")?.focus(); break; }
     case "nt-tab": { const v = b.dataset.v; app.ntTab = v; b.parentNode.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
@@ -12762,23 +12720,6 @@ document.addEventListener("click", e => {
     case "notes": closeModal(); app.view = "notes"; render(); window.scrollTo(0, 0); break;
     case "me-toggle": { const on = !b.getAttribute("aria-expanded") || b.getAttribute("aria-expanded") === "false"; if (on) app.open.add("me"); else app.open.delete("me");
       b.setAttribute("aria-expanded", String(on)); b.closest(".me-group").classList.toggle("open", on); const f = document.getElementById("meForm"); if (f) f.hidden = !on; break; }
-    case "cat-import-go": {
-      const d = pendingCatalog; pendingCatalog = null; closeModal(); if (!d) break;
-      const was = clone({ catalog: app.settings.catalog || {}, closedBrands: app.settings.closedBrands || {}, catColors: app.settings.catColors || {} });
-      const all = app.settings.catalog || (app.settings.catalog = {});
-      for (const hid of Object.keys(d.catalog)) if (houseById(hid)) all[hid] = clone(d.catalog[hid]);
-      if (d.closedBrands && typeof d.closedBrands === "object") app.settings.closedBrands = clone(d.closedBrands);
-      if (d.catColors && typeof d.catColors === "object") app.settings.catColors = { ...(app.settings.catColors || {}), ...clone(d.catColors) };
-      applyCatalog(); touchSettings(); rerenderKeepScroll(); toast("Catalog loaded");
-      undoable("Loaded", "a catalog", () => { Object.assign(app.settings, was); applyCatalog(); touchSettings(); rerenderKeepScroll(); });
-      break;
-    }
-    case "cat-export": {  // the same shape as the app's built-in starting catalog
-      const d = new Date(), two = n => String(n).padStart(2, "0");
-      const data = { catalog: app.settings.catalog || {}, closedBrands: app.settings.closedBrands || {}, catColors: app.settings.catColors || {}, savedAt: d.toISOString() };
-      saveFile(`AC CamList catalog ${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify(data)).then(ok => { if (ok) toast("Catalog saved to your Downloads"); });
-      break;
-    }
     case "notice-close": { const n = document.getElementById("notice"); if (n) { n.classList.remove("in"); n.hidden = true; } break; }
     /* exports */
     case "export-docx": getFile(p, "docx").then(blob => saveFile(fileBase(p) + ".docx", blob)).then(ok => { if (ok) savedVer(p); }).catch(() => toast("The Word file couldn't be built. Use PDF or Text.")); break;
@@ -12894,10 +12835,8 @@ document.addEventListener("input", e => {
   if (t.dataset.kname) { const { c } = kidRef(p, t.dataset.kname); if (c) { c.name = t.value.slice(0, 120); touch(p); } return; }
 });
 document.addEventListener("change", e => {
-  if (e.target && e.target.dataset && e.target.dataset.listsimport) { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) importLists(f); return; }
   if (e.target && e.target.dataset && e.target.dataset.rfimport) { const f = e.target.files && e.target.files[0], pid = e.target.dataset.rfimport; e.target.value = ""; if (f) { closeModal(); rfImport(f, pid); } return; }
   if (e.target && e.target.id === "rf-to") { rfRepHint(); return; }
-  if (e.target && e.target.dataset && e.target.dataset.catimport) { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) importCatalog(f); return; }
   const t = e.target, p = cur();
   if (t.id === "lc-name") { lcOwn().name = t.value.trim(); lcPdfMade = null; touchSettings(); const h = document.querySelector(".lcard .lc-head b"); if (h) h.textContent = lcOwn().name || "Lenses"; return; }
   if (t.id === "nt-list") { ntFlush(); app.settings.ntList = t.value; touchSettings(); render(); return; }
