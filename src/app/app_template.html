@@ -2435,6 +2435,10 @@ body { overflow-x: clip; }
 .wl-ins { display: grid; grid-auto-rows: 1fr; gap: 8px; }   /* the two ways in: one height, even when one wraps */
 .wl-ins .wl-in + .wl-in { margin-top: 0; }
 .wl-head { margin: 0 0 4px; font-size: var(--fs-xl); font-weight: 600; color: var(--fg); text-align: center; }
+.wl-andbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--r-lg); background: var(--surface); }   /* the Android app, offered on Android in the browser (Ofir 20.12) */
+.wl-andbar > span { display: grid; gap: 2px; min-width: 0; }
+.wl-andbar small { color: var(--muted); font-size: var(--fs-md); }
+.wl-andbar .btn { flex: none; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--accent); }
 .wl-foot { display: flex; justify-content: center; margin-top: 8px; }
 .pv-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .pv-page p { margin: 0; line-height: 1.5; color: var(--fg); }

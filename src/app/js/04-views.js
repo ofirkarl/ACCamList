@@ -134,6 +134,9 @@ function mailWaitHtml(bars, mail) {
     </div>
   </section>`;
 }
+/* on Android in the browser (not in the app itself): a card under the logo that offers the app (Ofir 20.12, option 2) */
+const wantsAndroidApp = () => typeof document !== "undefined" && isAndroid() && !hasAndroidApp() && !/^android-app:/.test(document.referrer || "");
+const wlAndroidHtml = () => wantsAndroidApp() ? `<div class="wl-andbar"><span><b>On Android?</b><small>Get the app for your phone.</small></span><a class="btn sm" href="${HELPER_APK}" rel="noopener">${SAVE_ICON}<span>Get it</span></a></div>` : "";
 function viewWelcome() {
   const bars = `<div class="wl-bars" aria-hidden="true"><div class="wl-top">${[1, 2, 3, 4, 5, 6].map(n => `<i style="--c:var(--b${n});--i:${n - 1}"></i>`).join("")}</div><div class="wl-low">${[6, 5, 4, 3, 2, 1].map((n, i) => `<i style="--c:var(--b${n});--i:${i}"></i>`).join("")}</div>${WL_BRAND}</div>`;
   if (signInOn() && mailPending() !== null) return mailWaitHtml(bars, mailPending());
@@ -141,7 +144,7 @@ function viewWelcome() {
     // signing in is the way in (Ofir, 20.12, option C): Google, or an email and a password; a guest from before brings their lists along
     const n = app.productions.filter(p => !p.mainOf).length, back = n > 0;
     return `<section class="welcome">${bars}
-    <div class="wl-text">${back ? `<h1 class="wl-title">Sign in to go on</h1>` : `<h1 class="sr">AC CamList</h1>`}
+    ${wlAndroidHtml()}<div class="wl-text">${back ? `<h1 class="wl-title">Sign in to go on</h1>` : `<h1 class="sr">AC CamList</h1>`}
     <p class="wl-lead">${back ? `AC CamList now keeps every list in an account. Your ${n === 1 ? "list comes" : `${n} lists come`} with you.` : "Camera gear lists from the rental house catalog, ready to send."}</p></div>
     ${back ? "" : `<ol class="wl-steps">${WELCOME_STEPS.map(([k, t, s], i) => `<li style="--tape:var(--tape-${k});--i:${i}"><span class="wl-n">${i + 1}</span><span><b>${t}</b><small>${s}</small></span></li>`).join("")}</ol>`}
     <div class="wl-form wl-sign">${back ? "" : `<p class="wl-head">Sign in to start</p>`}
