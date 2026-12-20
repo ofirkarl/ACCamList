@@ -2038,5 +2038,5 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
   as("Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile"); await A.shareApp();
   if (nav) Object.defineProperty(globalThis, "navigator", nav); else delete globalThis.navigator;
   if (hadWin) globalThis.window = win; else delete globalThis.window;
-  ok(opened.length === 1 && opened[0] === A.waInvite() && /^https:\/\/wa\.me\/\?text=https%3A%2F%2Faccamlist/.test(opened[0]) && got.length === 1 && !got[0].text, "share the app: a computer opens a WhatsApp message with the link, a phone shares the link alone");
+  ok(opened.length === 1 && opened[0] === A.waInvite() && /^https:\/\/wa\.me\/\?text=AC%20CamList%3A%20camera%20equipment/.test(opened[0]) && /%0Ahttps%3A%2F%2Faccamlist/.test(opened[0]) && got.length === 1 && !got[0].text, "share the app: a computer opens a WhatsApp message with the description and the link under it, a phone shares the link alone");
 })();
