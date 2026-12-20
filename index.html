@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BvOBxbPWc5oxy8tqst4WCh8hoCzAJTVNyN6iD5g7z1A=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-ZhRff2GU6t4NP4URkePpYY8vHHdGgE/1LoQWS8em31E=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-g3LKA1uM8N/ymqSlHpkF1erDmnUj29Fh8p91HkILdN4=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-cuTAYwmsypoyq2FEqwdWzOxDrp7KAk3LFgYFW0RZ6HM=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
@@ -25,11 +25,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v5.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v6.png">
 <script src="config.js"></script>
-<script src="catalog-94202ccef6.js"></script>
+<script src="catalog-8298000087.js"></script>
 <script>
 // never inside another site's frame (launch audit A5): a page that frames the app could make a tap do something else than it shows
 if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) { document.documentElement.style.display = 'none'; } }
-window.AC_BUILD = "202612201856";
+window.AC_BUILD = "202612201905";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -3740,15 +3740,19 @@ function flatKey(t) { return String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-")
    generic card in Media, so the cards suggestion and the packages always have one to offer */
 const CARD_SIZE = { "Codex Compact Drive": "1TB", "AXS": "1TB", "SxS": "128GB", "RED Mini-Mag": "512GB", "DJI PROSSD": "1TB", "CFexpress Type B": "512GB",
   "microSD": ["8GB", "16GB", "32GB", "64GB", "128GB", "256GB"] };   // the size(s) a generic card is written with (Ofir, 26.11); a list makes one card per size
+const isCardSub = s => !!s && (!!s.card || s.id === "media");
 const CARD_NAME = { "Codex Compact Drive": "Codex Compact Drive", "AXS": "AXS Memory Card", "RED Mini-Mag": "RED Mini-Mag", "DJI PROSSD": "DJI PROSSD", "SSD": "SSD Drive", "P2 / expressP2": "P2 Card" };
 for (const h of HOUSES) {
-  const media = h.categories.flatMap(c => c.subcategories).find(s => s.id === "media"); if (!media) continue;
-  const have = new Set(media.items.map(it => it.group)), need = [];
+  /* Media holds one subcategory per card kind (the standard layout, 20.12): a missing kind gets its own, with a generic card */
+  const mcat = h.categories.find(c => c.id === "media") || (h.categories.splice(Math.min(4, h.categories.length), 0, { id: "media", name: "Media", subcategories: [] }), h.categories.find(c => c.id === "media"));
+  const cardSubs = mcat.subcategories.filter(isCardSub);
+  const have = new Set(cardSubs.flatMap(s => s.items.map(it => it.group))), need = [];
   for (const c of h.categories) for (const s of c.subcategories) for (const it of s.items) for (const t of (it.camera && !it.camera.film && it.camera.media) || []) if (!have.has(t) && !need.includes(t)) need.push(t);
   for (const t of need) {
     const sz = [].concat(CARD_SIZE[t] || "");
-    sz.forEach((s, i) => media.items.push({ id: h.id + ":card-" + flatKey(t) + (i ? "-" + flatKey(s) : ""), name: (CARD_NAME[t] || t + " Card") + (s ? " " + s : ""), brand: "Generic", section: (media.items[0] || {}).section || "media", group: t, generic: true }));
-    if (media.groups && !media.groups.includes(t)) media.groups.push(t);
+    let media = cardSubs.find(s => s.card === t);
+    if (!media) { media = { id: "media-" + flatKey(t), name: t, card: t, items: [] }; mcat.subcategories.push(media); }
+    sz.forEach((s, i) => media.items.push({ id: h.id + ":card-" + flatKey(t) + (i ? "-" + flatKey(s) : ""), name: (CARD_NAME[t] || t + " Card") + (s ? " " + s : ""), brand: "Generic", section: "media", group: t, generic: true }));
   }
 }
 
@@ -3993,6 +3997,28 @@ let SHARED = (() => { try { return JSON.parse(localStorage.getItem(LS_SHARED) ||
 const MERGED = new Map();
 const EDIT_DICTS = ["heads", "subMoves", "subOrder", "groupOrder", "itemOrder", "groups", "brandSplit", "flat", "brandOrder", "hidden", "looseAt"];
 const sameJ = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/* the standard layout (Ofir 20.12): subcategories that moved out of Camera Accessories (and Grip's carts) into Support, Display, Media,
+   and Power. Edits made before it, his published ones and everyone's own, name them by the old place: read them at the new one.
+   A category order made before it gave way to the standard order (catStd marks one made after) */
+const STD_KEYS = { "camera_accessories/tripods": "support/tripods", "camera_accessories/rigs_stabilizers": "support/rigs_stabilizers", "camera_accessories/car_mounts": "support/car_mounts",
+  "camera_accessories/wireless_video": "display/wireless_video", "camera_accessories/monitors": "display/monitors", "camera_accessories/video_distribution": "display/video_distribution",
+  "camera_accessories/card_readers": "media/card_readers", "camera_accessories/media": "media/_", "camera_accessories/power": "power/power" };
+const STD_CATS = ["camera", "lenses", "support", "display", "camera_accessories", "media", "power", "filters", "grip", "sound"];
+const STD_BY_NAME = { cameras: "camera", camera: "camera", lenses: "lenses", support: "support", display: "display", media: "media", "camera accessories": "camera_accessories", power: "power", grip: "grip", filters: "filters", sound: "sound" };
+const stdKey = k => { if (typeof k !== "string") return k; for (const [o, n] of Object.entries(STD_KEYS)) if (k === o || k.startsWith(o + "/")) return n + k.slice(o.length); return k; };
+const stdCS = d => { if (!d || typeof d !== "object" || !d.c || !d.s) return d; const k0 = d.c + "/" + d.s, k = stdKey(k0); if (k === k0) return d; const i = k.indexOf("/"); return { ...d, c: k.slice(0, i), s: k.slice(i + 1) }; };
+function stdEdits(e) {
+  const o = { ...e }, mapKeys = v => Object.fromEntries(Object.entries(v).map(([k, x]) => [stdKey(k), x]));
+  for (const k of EDIT_DICTS) if (o[k] && typeof o[k] === "object" && !Array.isArray(o[k])) o[k] = mapKeys(o[k]);
+  if (o.subOrder) o.subOrder = Object.fromEntries(Object.entries(o.subOrder).map(([k, a]) => [k, Array.isArray(a) ? a.map(stdKey) : a]));
+  if (o.looseAt) o.looseAt = Object.fromEntries(Object.entries(o.looseAt).map(([k, v]) => [k, v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([i, x]) => [i, stdKey(x)])) : v]));
+  if (o.items && typeof o.items === "object") o.items = Object.fromEntries(Object.entries(o.items).map(([id, v]) => [id, stdCS(v)]));
+  if (Array.isArray(o.newItems)) o.newItems = o.newItems.map(stdCS);
+  if (Array.isArray(o.hideSubs)) o.hideSubs = o.hideSubs.map(stdKey);
+  if (!o.catStd) o.catOrder = [];
+  o.catStd = 1;
+  return o;
+}
 /* the same data whatever order its keys are in: Firestore gives a map's keys back sorted, so a published layer read back
    from it lists them in another order than the maker's own edits (Ofir 18.12: 22 "Other changes" with nothing changed) */
 const canonJ = v => Array.isArray(v) ? v.map(canonJ) : v && typeof v === "object" ? Object.keys(v).sort().reduce((o, k) => { if (v[k] !== undefined) o[k] = canonJ(v[k]); return o; }, {}) : v;
@@ -4018,15 +4044,16 @@ function mergeEdits(S, U, B) {
   }
   const so = S.catOrder || [], uo = U.catOrder || [];
   out.catOrder = uo.length && !sameJ(uo, B.catOrder || []) ? [...uo, ...so.filter(x => !uo.includes(x))] : so.length ? so : uo;
+  out.catStd = 1;
   return out;
 }
 const userEdits = hid => (app.settings.catalog || {})[hid] || NO_EDITS;
 /* every part of the edits there, of its own kind, whatever wrote them (an older version of the app, a partial document): a missing
    part crashed Add Gear on every open (launch audit B1, 19.12). The edits themselves are not changed */
-const fullEdits = e => { const o = { ...e }; for (const k of [...EDIT_DICTS, "items"]) if (!isObj(o[k])) o[k] = {}; for (const k of ["cats", "subs", "newItems", "catOrder"]) o[k] = Array.isArray(o[k]) ? o[k].filter(d => k === "catOrder" ? typeof d === "string" : isObj(d)) : []; return o; };
+const fullEdits = e => { const o = stdEdits(e || {}); for (const k of [...EDIT_DICTS, "items"]) if (!isObj(o[k])) o[k] = {}; for (const k of ["cats", "subs", "newItems", "catOrder"]) o[k] = Array.isArray(o[k]) ? o[k].filter(d => k === "catOrder" ? typeof d === "string" : isObj(d)) : []; return o; };
 function peekEdits(hid) {
   const sh = SHARED[hid]; if (!sh || !sh.data) return fullEdits(userEdits(hid));
-  if (!MERGED.has(hid)) MERGED.set(hid, fullEdits(mergeEdits(fullEdits(sh.data), fullEdits(userEdits(hid)), STARTER.catalog[hid])));
+  if (!MERGED.has(hid)) MERGED.set(hid, fullEdits(mergeEdits(fullEdits(sh.data), fullEdits(userEdits(hid)), fullEdits(STARTER.catalog[hid] || {}))));
   return MERGED.get(hid);
 }
 /* one of the user's own items to change: one that came with the published layer is copied into the user's edits first */
@@ -4043,6 +4070,7 @@ function catEdits(hid) {
   e.newItems = e.newItems || []; e.subMoves = e.subMoves || {}; e.subOrder = e.subOrder || {}; e.catOrder = e.catOrder || [];
   e.groupOrder = e.groupOrder || {}; e.itemOrder = e.itemOrder || {}; e.groups = e.groups || {}; e.brandSplit = e.brandSplit || {}; e.flat = e.flat || {}; e.brandOrder = e.brandOrder || {}; e.hidden = e.hidden || {};
   e.looseAt = e.looseAt || {};
+  if (!e.catStd) Object.assign(e, stdEdits(e));
   return e;
 }
 const hasEdits = h => { const e = userEdits(h.id); if (editKey(e) === editKey(STARTER.catalog[h.id])) return false; return ["items", "heads", "subMoves", "subOrder", "groupOrder", "itemOrder", "groups", "brandSplit", "flat", "brandOrder", "looseAt", "hidden"].some(k => Object.keys(e[k] || {}).length) || ["cats", "subs", "newItems", "catOrder"].some(k => (e[k] || []).length); };
@@ -4062,8 +4090,13 @@ function customDef(h, k) {
 /* category colors: a palette that has a light and a dark shade of each color, or any color the user picks.
    Kept in settings.catColors by category id, so Cameras has the same color at every rental house. */
 const PALETTE = [["red", "Red"], ["orange", "Orange"], ["amber", "Amber"], ["olive", "Olive"], ["green", "Green"], ["teal", "Teal"], ["sky", "Sky"], ["blue", "Blue"], ["indigo", "Indigo"], ["violet", "Violet"], ["pink", "Pink"], ["slate", "Slate"]];
-const DEFAULT_PAL = { camera: "red", lenses: "amber", camera_accessories: "blue", filters: "violet", grip: "olive", sound: "teal" };
-const defaultPal = c => DEFAULT_PAL[c.id] || "slate";
+// the standard layout's categories (20.12) take the colors of their Camera List sections: Support teal, Display pink, Media green, Power orange
+const DEFAULT_PAL = { camera: "red", lenses: "amber", support: "teal", display: "pink", camera_accessories: "blue", media: "green", power: "orange", filters: "violet", grip: "olive", sound: "sky" };
+/* a category of the standard layout has one color in every house (Ofir 20.12): one the user made with its name (his Utopia Display)
+   takes the standard one's, kept under the standard id. STD_OF: the user's category id -> the standard id, made in applyCatalog */
+const STD_OF = new Map();
+const colorKey = c => c.merged || STD_OF.get(c.id) || STD_BY_NAME[String(c.name || "").trim().toLowerCase()] || c.id;
+const defaultPal = c => DEFAULT_PAL[colorKey(c)] || "slate";
 /* each category and gear list section has a small icon on its color tile */
 const TAPE_ICONS = {
   cam: '<rect x="2.5" y="8" width="12.5" height="10" rx="2"/><path d="m15 11.5 6-3v9l-6-3z"/><circle cx="6.5" cy="5" r="2"/><circle cx="11.5" cy="5" r="2"/>',
@@ -4102,19 +4135,20 @@ Object.assign(TAPE_ICONS, {
 // one color for every icon tile: the app's own (Ofir: no spread of colors that aren't the palette's)
 const tile = (icon, cls, st) => `<span class="tl-c${cls ? " " + cls : ""}"${st ? ` style="${st}"` : ""} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TAPE_ICONS[icon]}</svg></span>`;
 function catTape(c) {
-  const v = (app.settings.catColors || {})[c.id];
+  const v = (app.settings.catColors || {})[colorKey(c)];
   if (isHex(v)) return v;
   if (PALETTE.some(([k]) => k === v)) return `var(--pal-${v})`;
   return `var(--pal-${defaultPal(c)})`;
 }
 function setCatColor(c, v) {
   const m = app.settings.catColors || (app.settings.catColors = {});
-  if (!v || v === defaultPal(c)) delete m[c.id]; else m[c.id] = v;
+  const k = colorKey(c); delete m[c.id];
+  if (!v || v === defaultPal(c)) delete m[k]; else m[k] = v;
   touchSettings();
 }
 /* the color choices in a dialog: palette swatches, then one swatch that opens the system color picker */
 function swatchField(c, idp) {
-  const cur = (app.settings.catColors || {})[c.id] || defaultPal(c), hex = isHex(cur);
+  const cur = (app.settings.catColors || {})[colorKey(c)] || defaultPal(c), hex = isHex(cur);
   return `<div class="field"><span class="lbl" id="${idp}-lbl">Color</span><div class="swatches" role="radiogroup" aria-labelledby="${idp}-lbl">
     ${PALETTE.map(([k, name]) => `<label class="sw" style="--sw: var(--pal-${k})" title="${name}${k === defaultPal(c) ? " (original)" : ""}"><input type="radio" name="color" value="${k}" aria-label="${name}${k === defaultPal(c) ? ", original" : ""}" ${cur === k ? "checked" : ""}>${k === defaultPal(c) ? '<span class="sw-orig" aria-hidden="true"></span>' : ""}</label>`).join("")}
     <label class="sw sw-any" style="--sw: ${hex ? cur : "transparent"}" title="Any color"><input type="radio" name="color" value="custom" aria-label="Any color" ${hex ? "checked" : ""}><input type="color" name="colorHex" value="${hex ? cur : "#888888"}" aria-label="Pick any color"></label>
@@ -4179,9 +4213,18 @@ function applyCatalog() {
     for (const uc of h.categories.filter(c => c.custom)) {
       const b = h.categories.find(c => !c.custom && c.name.trim().toLowerCase() === uc.name.trim().toLowerCase());
       if (!b) continue;
-      uc.subcategories.push(...b.subcategories); uc.merged = b.id;
-      h.categories.splice(h.categories.indexOf(b), 1);
+      uc.subcategories.push(...b.subcategories); uc.merged = b.id; STD_OF.set(uc.id, b.id);
+      h.categories.splice(h.categories.indexOf(uc), 1); h.categories.splice(h.categories.indexOf(b), 1, uc);
     }
+    // a subcategory of the catalog with the name of one the user made in the same category (his own SD in his Media): one, the user's
+    const nk = n => String(n || "").toLowerCase().replace(/[^a-z0-9֐-׿]/g, "");
+    for (const c of h.categories) for (const us of c.subcategories.filter(x => x.custom)) {
+      const b = c.subcategories.find(x => !x.custom && nk(x.name) === nk(us.name));
+      if (!b) continue;
+      c.subcategories.splice(c.subcategories.indexOf(us), 1); c.subcategories.splice(c.subcategories.indexOf(b), 1, us);
+      us.card = us.card || b.card; subs.set(b.key, us);
+    }
+    for (const c of h.categories) if (c.custom && !c.merged && STD_BY_NAME[String(c.name).trim().toLowerCase()]) STD_OF.set(c.id, STD_BY_NAME[String(c.name).trim().toLowerCase()]);
     // items placed straight in a category, with no subcategory
     for (const c of h.categories) { c.direct = { id: "_", key: c.id + "/_", name: "", direct: true, items: [] }; subs.set(c.direct.key, c.direct); }
     // subcategories dragged into another category
@@ -4194,6 +4237,9 @@ function applyCatalog() {
     // the user's order of subcategories and categories; anything not ordered keeps its place at the end
     const byOrder = (arr, order, k) => { if (!order || !order.length) return arr; const at = v => { const i = order.indexOf(k(v)); return i < 0 ? 1e6 : i; }; return arr.map((v, n) => [v, n]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map(a => a[0]); };
     for (const c of h.categories) c.subcategories = byOrder(c.subcategories, (ed.subOrder || {})[c.id], x => x.key);
+    // no order of the user's own: the standard one, a category of his own with a standard name (Fitussi's Power) in its place too
+    if (!(ed.catOrder || []).length) { const rk = c => { const i = STD_CATS.indexOf(c.merged || c.id), j = STD_CATS.indexOf(STD_BY_NAME[String(c.name).trim().toLowerCase()]); return i >= 0 ? i : j >= 0 ? j : 1e6; };
+      h.categories = h.categories.map((c, n) => [c, n]).sort((a, b) => rk(a[0]) - rk(b[0]) || a[1] - b[1]).map(a => a[0]); }
     h.categories = byOrder(h.categories, ed.catOrder, c => c.id);
     h._subs = subs;
     const hidden = ed.hidden || {};
@@ -4641,7 +4687,9 @@ function moveBrand(h, fromList, brand, toList, ref, after) {
   return true;
 }
 /* a subcategory grouped by manufacturer can show one open list with a heading per manufacturer, instead of a folder per manufacturer */
-const flatDefault = (h, s) => !s.groupBy && catOfSub(h, s)?.id === "camera_accessories";
+/* accessories open as one list divided by manufacturer: Camera Accessories and what the standard layout (20.12) took out of it */
+const FLAT_CATS = ["camera_accessories", "support", "display", "media", "power"];
+const flatDefault = (h, s) => { const c = !s.groupBy && catOfSub(h, s); return !!c && FLAT_CATS.includes(c.merged || c.id); };
 function isFlat(h, s) {
   if (s.groupBy || s.direct) return false;
   const v = (peekEdits(h.id).flat || {})[s.key];
@@ -5315,7 +5363,7 @@ const capGB = n => { const m = /(\d+(?:\.\d+)?)\s*(TB|GB)/i.exec(n); return m ? 
 function resolveMedia(e, houseId) {
   for (const type of e.it.camera.media) {
     let best = null;
-    for (const [id, x] of ITEM) if (x.h.id === houseId && x.s.id === "media" && grpOf(x.it, x.s) === type && (!best || capGB(x.it.name) > capGB(best.label))) best = { id, label: x.it.name, type };
+    for (const [id, x] of ITEM) if (x.h.id === houseId && isCardSub(x.s) && cardType(x) === type && (!best || capGB(x.it.name) > capGB(best.label))) best = { id, label: x.it.name, type };
     if (best) return best;
   }
   const t = e.it.camera.media[0];
@@ -5980,20 +6028,22 @@ function fmtDur(sec) { const mins = Math.floor(sec / 60); if (mins < 60) return 
 /* the cards that fit a camera, in its rental house: one of each card the camera takes */
 /* a card's kind: the folder it came in from the rental house (Codex Compact Drive, CFast 2.0…), whatever folder or place it has
    been moved to in the catalog since (Ofir, 23.11: the Alexa 35 found no media) */
+/* a card's kind: its Media subcategory (one per kind since 20.12), else its card-type folder */
+const cardType = x => x.s.card || (x.s.groupBy ? grpOf(x.it, x.s) : x.it.group || grpOf(x.it, x.s));
 function cardKind(id, x) {
   const b = BITEM.get(id), at = BLOC.get(id);
-  if (b && at && at.s === "media" && b.group) return b.group;
-  return x && x.s.id === "media" ? grpOf(x.it, x.s) : "";
+  if (b && at && (at.s === "media" || /^media-/.test(at.s)) && b.group) return b.group;
+  return x && isCardSub(x.s) ? cardType(x) : "";
 }
 function cardChoices(e, houseId) {
   const types = (e && e.it.camera && e.it.camera.media) || [], out = [];
-  for (const type of types) for (const [id, x] of ITEM) if (x.h.id === houseId && (cardKind(id, x) === type || (x.s.id === "media" && grpOf(x.it, x.s) === type)) && !out.some(o => o.id === id)) out.push({ id, name: x.it.name, type });
+  for (const type of types) for (const [id, x] of ITEM) if (x.h.id === houseId && (cardKind(id, x) === type || (isCardSub(x.s) && cardType(x) === type)) && !out.some(o => o.id === id)) out.push({ id, name: x.it.name, type });
   return out;
 }
 /* every card the house has, by kind: to choose one by hand when none is known to fit the camera */
 function allCards(houseId) {
   const out = [];
-  for (const [id, x] of ITEM) if (x.h.id === houseId) { const k = cardKind(id, x); if (k && (x.s.id === "media" || BLOC.get(id)?.s === "media")) out.push({ id, name: x.it.name, type: k, any: true }); }
+  for (const [id, x] of ITEM) if (x.h.id === houseId) { const k = cardKind(id, x); if (k && (isCardSub(x.s) || /^media(-|$)/.test(BLOC.get(id)?.s || ""))) out.push({ id, name: x.it.name, type: k, any: true }); }
   return out;
 }
 /* what a camera's cards hold at its recording format: per card and all together */
@@ -6016,7 +6066,7 @@ let lastAutoAdds = [];
 function applyDefaults(p) {
   // the old "a reader for every list" switch became a tick on each camera's package
   if (app.settings.readers) { const pr = app.settings.pkReaders || (app.settings.pkReaders = {});
-    for (const r of app.settings.rules) { const t = r.kind === "item" && ITEM.get(r.add); if (t && t.s.id === "media") pr[r.when] = true; }
+    for (const r of app.settings.rules) { const t = r.kind === "item" && ITEM.get(r.add); if (t && isCardSub(t.s)) pr[r.when] = true; }
     app.settings.readers = false; touchSettings(); }
   // cards added with a camera (a short-lived way of doing it) stay on the list as ordinary lines
   for (const l of Object.values(p.items)) if (l.cards) { const c = l.cards.id && p.items[l.cards.id]; if (c && c.auto) { c.auto = 0; delete c.autoWhy; } delete l.cards; }
@@ -6043,14 +6093,14 @@ function applyDefaults(p) {
       if (r.kind === "media") { const rd = resolveReader(t.type, p.houseId); if (rd && !want.has(rd.id)) want.set(rd.id, { qty: 1, why: [`for the ${t.type} cards`], label: rd.label }); }
       // a camera whose package asks for it: a reader for each kind of card the package brings
       if (r.kind === "item" && false) {   // a reader for each kind of card: taken out with its tick (23.11) const te = ITEM.get(t.id);
-        if (te && te.s.id === "media") { const type = grpOf(te.it, te.s);
+        if (te && isCardSub(te.s)) { const type = cardType(te);
           if (type && !(p.readerOff || {})[type]) { const rd = resolveReader(type, p.houseId) || { id: "auto-reader-" + flat(type), label: type + " card reader" }; if (!want.has(rd.id)) want.set(rd.id, { qty: 1, why: [`for the ${type} cards`], label: rd.label }); } } }
     }
   }
   // a matching card reader for each kind of card on the list, once (unless taken off this list)
   if (app.settings.readers) {
     const kinds = new Set();
-    for (const id of new Set([...Object.keys(p.items), ...want.keys()])) { const e = ITEM.get(id); if (e && e.s.id === "media" && ((p.items[id] && lineQty(p.items[id]) > 0) || (want.get(id) || {}).qty > 0)) kinds.add(grpOf(e.it, e.s)); }
+    for (const id of new Set([...Object.keys(p.items), ...want.keys()])) { const e = ITEM.get(id); if (e && isCardSub(e.s) && ((p.items[id] && lineQty(p.items[id]) > 0) || (want.get(id) || {}).qty > 0)) kinds.add(cardType(e)); }
     for (const type of kinds) {
       if (!type || (p.readerOff || {})[type]) continue;
       const rd = resolveReader(type, p.houseId) || { id: "auto-reader-" + flat(type), label: type + " card reader" };
@@ -6560,7 +6610,7 @@ function cardsFor(p, e) {
   const types = (e.it.camera && !e.it.camera.film && e.it.camera.media) || []; if (!types.length) return [];
   const out = [];
   // by the card's own kind, wherever the catalog has moved it since (Ofir 17.12: Utopia's Codex drives, moved to a folder of his own, weren't found)
-  for (const t of types) { const cs = []; for (const [id, x] of ITEM) if (x.h === e.h && (cardKind(id, x) === t || (x.s.id === "media" && grpOf(x.it, x.s) === t))) cs.push(x); out.push([t, cs.sort((a, b) => capGB(a.it.name) - capGB(b.it.name) || a.ord - b.ord)]); }
+  for (const t of types) { const cs = []; for (const [id, x] of ITEM) if (x.h === e.h && (cardKind(id, x) === t || (isCardSub(x.s) && cardType(x) === t))) cs.push(x); out.push([t, cs.sort((a, b) => capGB(a.it.name) - capGB(b.it.name) || a.ord - b.ord)]); }
   return out;
 }
 /* what the camera's package just brought for it (Ofir 18.12): cards, a reader, both or neither. The question after a camera asks only
@@ -8186,7 +8236,7 @@ function treeHtml(p, h) {
     const nSel = selCount(p, e => e.c.id === c.id && e.h.id === h.id);
     const open = searching || app.cat === c.id || app.open.has(c.id);
     const addSub = ed ? `<div class="add-row"><button class="add-head" type="button" data-act="new-item" data-k="${esc(c.direct.key)}">+ New item in ${esc(c.name)}</button><button class="add-head" type="button" data-act="new-folder" data-k="${esc(c.id)}">+ New folder in ${esc(c.name)}</button></div>` : "";
-    out.push(`<details class="cat" data-k="${esc(c.id)}"${dz(c.direct.key)} style="--tape: ${catTape(c)}" ${open ? "open" : ""}><summary${dz(c.direct.key)}><span class="cat-title">${ed ? `<button class="handle" type="button" data-drag="ccat" data-id="${esc(c.id)}" data-label="${esc(c.name)}" aria-label="Move ${esc(c.name)}: drag, or use the arrow keys">${GRIP}</button>` : ""}${tapeIcon(c.id, c.name)}<span class="cat-nm" lang="en">${esc(c.name)}<span class="nm-tools">${pen(c.id, c.name)}${!searching && subs.length >= 2 ? `<button class="iconbtn all-tog cat-all deep-all" type="button" data-act="deep-all" data-open="1" aria-label="Open all of ${esc(c.name)}" title="Open all">${UNFOLD_ICON}</button>` : ""}</span></span></span><span class="sumr">${selBadge(nSel, c.id)}<span class="cnt">${cn}</span>${CHEV}</span></summary><div class="cat-body">${direct}${subs.map((x, i) => x + dUl(dlb.get(subKeys[i]))).join("")}${addSub}</div></details>`);
+    out.push(`<details class="cat" data-k="${esc(c.id)}"${dz(c.direct.key)} style="--tape: ${catTape(c)}" ${open ? "open" : ""}><summary${dz(c.direct.key)}><span class="cat-title">${ed ? `<button class="handle" type="button" data-drag="ccat" data-id="${esc(c.id)}" data-label="${esc(c.name)}" aria-label="Move ${esc(c.name)}: drag, or use the arrow keys">${GRIP}</button>` : ""}${tapeIcon(c.merged || STD_BY_NAME[String(c.name || "").trim().toLowerCase()] || c.id, c.name)}<span class="cat-nm" lang="en">${esc(c.name)}<span class="nm-tools">${pen(c.id, c.name)}${!searching && subs.length >= 2 ? `<button class="iconbtn all-tog cat-all deep-all" type="button" data-act="deep-all" data-open="1" aria-label="Open all of ${esc(c.name)}" title="Open all">${UNFOLD_ICON}</button>` : ""}</span></span></span><span class="sumr">${selBadge(nSel, c.id)}<span class="cnt">${cn}</span>${CHEV}</span></summary><div class="cat-body">${direct}${subs.map((x, i) => x + dUl(dlb.get(subKeys[i]))).join("")}${addSub}</div></details>`);
   }
   if (ed && !searching) out.push(`<button class="add-head big" type="button" data-act="new-cat">+ Add category or subcategory</button>`);
   const lq = searching ? parseLensQuery(app.q) : null;
@@ -9520,7 +9570,7 @@ function favByCategory(h, rows) {
     // items placed straight in the category come first, without a heading
     const list = [...subs.entries()].sort((a, b) => (a[0].direct ? 0 : 1) - (b[0].direct ? 0 : 1))
       .map(([s, l]) => (s.direct ? "" : `<li class="fav-head">${esc(s.name)}<span class="cnt">${l.length}</span></li>`) + l.join("")).join("");
-    return favCatHtml(c.id, c.name, catTape(c), tapeIcon(c.id, c.name), n, list);
+    return favCatHtml(c.id, c.name, catTape(c), tapeIcon(c.merged || STD_BY_NAME[String(c.name || "").trim().toLowerCase()] || c.id, c.name), n, list);
   }).join("");
 }
 
@@ -15158,7 +15208,7 @@ if (typeof window !== "undefined" && window.AC_SHARED) {
 /* what the maker changed since his last publish of a house: his own edits against the published layer. Each change also
    keeps its item's name (and where it is now), so the Publish dialog can show what will reach everyone, not only how many */
 function sharedDiff(hid) {
-  const a = (SHARED[hid] && SHARED[hid].data) || {}, b = peekEdits(hid), n = { renamed: 0, moved: 0, added: 0, removed: 0, order: 0, other: 0 }, L = {};
+  const a = fullEdits((SHARED[hid] && SHARED[hid].data) || {}), b = peekEdits(hid), n = { renamed: 0, moved: 0, added: 0, removed: 0, order: 0, other: 0 }, L = {};
   const put = (k, t) => { n[k]++; if (t) (L[k] = L[k] || []).push(t); };
   const nm = (id, ...ds) => { for (const d of ds) if (d && d.name) return d.name; const x = ITEM.get(id) || {}; return (x.it && x.it.name) || (BITEM.get(id) || {}).name || id; };
   const where = id => { const x = ITEM.get(id); return x ? [x.c && x.c.name, x.s && x.s.name].filter(Boolean).join(" › ") : ""; };
