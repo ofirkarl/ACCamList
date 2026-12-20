@@ -1050,8 +1050,23 @@ function coverageAlert(p, id) {
   return `<h3>Coverage warning</h3>${issues.map(i => `<p>${esc(issueText(i))}</p>`).join("")}
     <p class="hint">Expect vignetting unless you shoot a cropped mode (for example S35 on a full-frame camera).</p>`;
 }
+/* a dialog keeps the keyboard inside it (Tab and Shift+Tab go round its own controls), and on closing gives focus back to what
+   opened it (launch audit V19) */
+let modalOpener = null;
+const MODAL_FOCUS = 'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("keydown", e => {
+  if (e.key !== "Tab") return;
+  const m = document.getElementById("modal"); if (!m) return;
+  const f = [...m.querySelectorAll(MODAL_FOCUS)].filter(x => x.offsetParent !== null || x === document.activeElement); if (!f.length) return;
+  const first = f[0], last = f[f.length - 1], at = document.activeElement;
+  if (!m.contains(at)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+});
 function showModal(html) {
-  document.getElementById("modal")?.remove();
+  const was = document.getElementById("modal");
+  if (!was) { const a = document.activeElement; modalOpener = a && a !== document.body ? a : null; }
+  was?.remove();
   const m = document.createElement("div");
   m.className = "modal"; m.id = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
   m.innerHTML = `<div class="modal-card">${html}</div>`;
@@ -1224,7 +1239,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
   if (window.visualViewport) { window.visualViewport.addEventListener("resize", sugPlace); window.visualViewport.addEventListener("scroll", sugPlace); }
 }
 function closeModal() {
-  const m = document.getElementById("modal"); if (m) { m.remove(); navSync(); }
+  const m = document.getElementById("modal"); if (m) { m.remove(); navSync(); const o = modalOpener; modalOpener = null; if (o && o.isConnected && o.focus && !/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName)) try { o.focus({ preventScroll: true }); } catch (e) {} }
   if (rfPending) { rfPending = null; setTimeout(rfInboxRun, 0); }   // a form's sheet closed unsaved: the next one from mail, if any
 }
 
@@ -1420,13 +1435,15 @@ const THEME_NAMES = { auto: "Auto (follows your device)", light: "Light", dark: 
 // the page always carries data-theme="light" or "dark", so the CSS writes its dark theme once; Auto is the device's setting, resolved here
 // (and before the first paint by the small script in the page's head, which marks what it set with data-theme-boot)
 const sysTheme = () => (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
-const theme = { pref: "light", set: null, host: (r => r && r.getAttribute && !(r.hasAttribute && r.hasAttribute("data-theme-boot")) ? r.getAttribute("data-theme") : null)(document.documentElement) };
+const theme = { pref: "auto", set: null, host: (r => r && r.getAttribute && !(r.hasAttribute && r.hasAttribute("data-theme-boot")) ? r.getAttribute("data-theme") : null)(document.documentElement) };
 try { const v = localStorage.getItem("acTheme"); if (v === "light" || v === "dark" || v === "auto") theme.pref = v; } catch (err) {}
 function applyTheme() {
   const root = document.documentElement; if (!root || !root.setAttribute) return;
   const want = theme.pref === "auto" ? (theme.host || sysTheme()) : theme.pref;
   theme.set = want; if (root.getAttribute("data-theme") !== want) root.setAttribute("data-theme", want);
   if (root.removeAttribute) root.removeAttribute("data-theme-boot");
+  // the phone's top bar in the page's own color, as chosen here, not as the phone is set (launch audit V8)
+  try { const bg = getComputedStyle(root).getPropertyValue("--bg").trim(); if (bg) document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.setAttribute("content", bg); m.removeAttribute("media"); }); } catch (e) {}
   if (typeof lookApply === "function") try { lookApply(); } catch (e) {}
   const b = document.getElementById("themeBtn");
   if (b) { b.innerHTML = THEME_ICONS[theme.pref]; b.setAttribute("aria-label", "Theme: " + THEME_NAMES[theme.pref] + ". Tap to change."); b.title = "Theme: " + THEME_NAMES[theme.pref]; }

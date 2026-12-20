@@ -19,7 +19,7 @@ const WIDTHS = [400, 360, 320], SIZES = [1, 1.3, 1.5];
 const SCREENS = {
   home: `app.view = "home"; render();`,
   form: `app.formFor = null; app.view = "form"; render();`,
-  // Import a list beside Start from (Ofir 20.12, B): a saved list makes the two side by side
+  // Start from with a saved list and Import a list in its menu (Ofir 20.12, option A)
   formimp: `app.settings.lists = [{ id: "L1", name: "רשימה בסיסית לפרסומת של יום אחד", houseId: "utopia", items: [] }]; app.formFor = null; app.view = "form"; render();`,
   addgear: `app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; render();`,
   camlist: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,

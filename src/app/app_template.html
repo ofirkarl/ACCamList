@@ -1,8 +1,8 @@
 <title>AC CamList</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<script id="theme-boot">try{var r=document.documentElement,t=r.getAttribute("data-theme");if(!t){t=localStorage.getItem("acTheme");if(t==="auto")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t!=="dark")t="light";r.setAttribute("data-theme",t);r.setAttribute("data-theme-boot","")}}catch(e){}</script>
+<script id="theme-boot">try{var r=document.documentElement,t=r.getAttribute("data-theme");if(!t){t=localStorage.getItem("acTheme");if(!t||t==="auto")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t!=="dark")t="light";r.setAttribute("data-theme",t);r.setAttribute("data-theme-boot","")}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <style>
 /* Layout: one narrow working column, like an AC's clipboard; productions -> a production with three tabs (Add gear / Favorites / Gear list); camera-tape colors tag catalog categories */
@@ -23,6 +23,9 @@
   --accent: #2f7593;
   --accent-fg: #ffffff;
   --comp: #d8805a; --comp-fg: #18171d;
+  /* text in the palette's colors (launch audit V3, V4, V5): darker kin of the fills, so words read in sunlight (4.5:1 and more);
+     the field edge is the action color, dark enough to see where a field is (3:1) */
+  --comp-ink: #a8532f; --ok-ink: #1a7f4b; --field-line: #6f8f9d;
   /* the search and choice fields: the same cyan-blue, by role */
   --sf: #2f7593; --sf-ink: #20576f; --sf-tint: color-mix(in srgb, #2f7593 8%, var(--surface)); --sf-line: color-mix(in srgb, #2f7593 26%, var(--line)); --sf-on: color-mix(in srgb, #2f7593 16%, var(--surface));
   --accent-soft: color-mix(in srgb, var(--accent) 9%, var(--surface));
@@ -58,7 +61,7 @@
   --house-utopia: #cc4f0a; --house-fitussi: #7e3af2; --house-different: #0b7a55; --house-ag: #1d4ed8; --house-glikson: #c8102e;
   --b1: #e5484d; --b2: #f5a524; --b3: #22b45e; --b4: #1e9be8; --b5: #4f46e5; --b6: #d946ef;
   /* one type scale: every font size is one of these */
-  --fs-2xs: 10px; --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-base: 14px; --fs-lg: 15px; --fs-xl: 16px; --fs-2xl: 17px; --fs-3xl: 18px; --fs-4xl: 20px; --fs-5xl: 22px; --fs-6xl: 24px; --fs-display: 28px;
+  --fs-2xs: 12px; --fs-xs: 12px; --fs-sm: 12px;   /* V17: nothing to read under 12px */ --fs-md: 13px; --fs-base: 14px; --fs-lg: 15px; --fs-xl: 16px; --fs-2xl: 17px; --fs-3xl: 18px; --fs-4xl: 20px; --fs-5xl: 22px; --fs-6xl: 24px; --fs-display: 28px;
   /* control heights (G4): big buttons, then tabs and small buttons */
   --h-btn: 44px; --h-tab: 36px;
   /* corner radii: one scale (the odd 2/3/5/7/9/11/13/18/22 still to fold in) */
@@ -69,7 +72,7 @@
    the first paint) */
 :root[data-theme="dark"] {
   --bg: #0e1215; --surface: color-mix(in srgb, var(--accent) 10%, #1f1f28); --sunken: color-mix(in srgb, var(--accent) 6%, #13131a); --zebra: color-mix(in srgb, var(--fg) var(--zebra-a), var(--surface-2)); --fg: #edebf2; --muted: #a09dad; --line: color-mix(in srgb, var(--accent) 40%, #30303b); --surface-2: color-mix(in srgb, var(--accent) 17%, #1d1d26); --frame-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .05); --raise-shadow: 0 14px 36px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .35);
-  --accent: #6bb6d6; --accent-fg: #0c161b; --comp: #e39a78; --comp-fg: #18171d; --danger: #ff6b6f; --ok: #4ade80; --mark: #5b4a10;
+  --accent: #6bb6d6; --accent-fg: #0c161b; --comp: #e39a78; --comp-fg: #18171d; --danger: #ff6b6f; --ok: #4ade80; --mark: #5b4a10; --comp-ink: var(--comp); --ok-ink: var(--ok); --field-line: color-mix(in srgb, var(--accent) 60%, #30303b);
   --tape-camera: #f2696d; --tape-lenses: #f7ba4d; --tape-camera_accessories: #4cc2f1; --tape-filters: #a78bfa; --tape-custom: #94a3b8; --warn: #fbbf5c; --warn-bg: #2b2110; --star: #f7ba4d; --desk: var(--surface); --paper: #ffffff;
   --pal-red: #f2696d; --pal-orange: #fb923c; --pal-amber: #f7ba4d; --pal-olive: #b5cf4a; --pal-green: #4ade80; --pal-teal: #2dd4bf; --pal-sky: #67e8f9; --pal-blue: #4cc2f1; --pal-indigo: #8b8df8; --pal-violet: #a78bfa; --pal-pink: #e879f9; --pal-slate: #94a3b8;
   --sec-support: #2dd4bf; --sec-display: #e879f9; --sec-media: #4ade80; --sec-power: #fb923c; --sec-grip: #c9a27a; --sec-aks: #a09dad; --tint-a: 14%; --tint-b: 8%; --zebra-a: 3%;
@@ -108,7 +111,7 @@ button { cursor: pointer; }
 .theme-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface); color: var(--fg); box-shadow: var(--frame-shadow); }
 .theme-btn:hover { color: var(--accent); }
 .save-state.saving::before, .save-state.saved::before { content: "● "; }
-.save-state.saved::before { color: var(--ok); }
+.save-state.saved::before { color: var(--ok-ink); }
 
 /* buttons */
 .btn { border: 1px solid var(--line); display: inline-flex; align-items: center; gap: 6px; }
@@ -137,7 +140,7 @@ h2.page { font-family: var(--font-display); font-weight: 800; font-size: var(--f
 .form { display: grid; gap: 14px; padding-block: 8px 24px; }
 .field { display: grid; gap: 5px; min-width: 0; }
 .field label, .field .lbl { font-size: var(--fs-sm); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
-.field input, .field textarea, .field select { width: 100%; box-sizing: border-box; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; }
+.field input, .field textarea, .field select { width: 100%; box-sizing: border-box; background: var(--surface); border: 1px solid var(--field-line); border-radius: var(--r-md); padding: 10px 12px; }
 .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); outline: none; }
 .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 .row3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
@@ -459,10 +462,10 @@ details.cat.drop-on > summary { outline: 2px solid var(--accent); outline-offset
 .f-nm { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .f-stopline { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin-top: 2px; }
 .f-stop { font-family: var(--font-mono); font-size: var(--fs-2xl); font-weight: 600; line-height: 1.2; }
-.f-stop.hit { color: var(--ok); }
+.f-stop.hit { color: var(--ok-ink); }
 .f-stop.hit::before { content: "✓ "; font-size: var(--fs-base); }
 .f-gap { font-size: var(--fs-md); color: var(--muted); }
-.f-gap.hit { color: var(--ok); }
+.f-gap.hit { color: var(--ok-ink); }
 .f-meta { font-size: var(--fs-md); color: var(--muted); line-height: 1.35; }
 .f-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; min-height: 32px; }
 .f-foot .ctl { margin-inline-start: auto; }
@@ -763,7 +766,7 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 
 /* fields */
 .field label, .field .lbl, .f-field > span:first-child { font-size: var(--fs-md); letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--muted); }
-.field input, .field textarea, .field select, .date-btn, .f-pick, .f-field select, .f-inp { border-radius: var(--r-ctl); border-color: var(--line); background: var(--surface); }
+.field input, .field textarea, .field select, .date-btn, .f-pick, .f-field select, .f-inp { border-radius: var(--r-ctl); border-color: var(--field-line); background: var(--surface); }
 .field input, .field select, .f-field select { min-height: 46px; }
 .field input:focus, .field textarea:focus, .field select:focus, .f-field select:focus, .f-inp:focus-within, .search:focus-within {
   border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); outline: none; }
@@ -802,6 +805,7 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 
 /* category tapes become small icon tiles in the category's color */
 .tape { width: 30px; height: 30px; border-radius: 9px; transform: none; display: inline-grid; place-items: center; color: #fff; background: var(--tape); flex: none;
+  color: oklch(from var(--tape) calc(.2 + .8 * clamp(0, (.67 - l) * 100, 1)) 0 0);   /* a light tape (amber, sky…) wears a dark icon, a dark one white (V16) */
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 3px 8px -3px color-mix(in srgb, var(--tape) 70%, transparent); }
 .tape svg { width: 17px; height: 17px; display: block; }
 :root[data-theme="dark"] .tape { color: #111015; }
@@ -1140,7 +1144,7 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 .home-sec .num { font-size: var(--fs-md); font-weight: 500; color: var(--muted); }
 .prod-card .pc-status { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-md); font-weight: 500; color: var(--accent); }
 .prod-card .pc-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.prod-card .pc-status.live { color: var(--ok); }
+.prod-card .pc-status.live { color: var(--ok-ink); }
 .prod-card .pc-status.done { color: var(--muted); font-weight: 400; }
 .pc-house { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--hc, var(--muted)); }
 .pc-house::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
@@ -1244,7 +1248,7 @@ body.kb-up .navbar { transform: translateY(110%); }
 
 /* ---- menus: a quiet field; its choices open in place, one line each ---- */
 .nsel { position: relative; min-width: 0; }
-.nsel-btn { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 46px; box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--fs-lg); text-align: start; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.nsel-btn { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 46px; box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--field-line); border-radius: var(--r-ctl); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--fs-lg); text-align: start; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
 .nsel-btn .ns-a, .nsel-opt .ns-a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nsel-btn .ns-b, .nsel-opt .ns-b { flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
 .nsel-btn.ph .ns-a { color: var(--muted); }
@@ -1640,7 +1644,7 @@ body.in-prod .topbar:not(:has(.save-state.offline)) { display: none; }
 .ph-sub .ph-co { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .08em; text-transform: uppercase; font-size: var(--fs-sm); }
 .ph-sub .ph-st { flex: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; color: var(--accent); font-weight: 500; }
 .ph-sub .ph-st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.ph-sub .ph-st.live { color: var(--ok); }
+.ph-sub .ph-st.live { color: var(--ok-ink); }
 .ph-sub .ph-st.live::before { animation: live 1.8s ease-in-out infinite; }
 .ph-sub .ph-st.done { color: var(--muted); }
 
@@ -2268,7 +2272,7 @@ body { overflow-x: clip; }
 .cam-bar h2 { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-3xl); line-height: 22px; letter-spacing: .01em; text-transform: uppercase; white-space: normal; text-wrap: balance; padding: 2px 0; }
 .cam-bar + .pg-sub { margin-top: 6px; }
 .cam-bar.in-app { margin-top: 0; }  /* under the app's own top bar: no safe-area gap of its own */
-.field input, .field textarea, .field select, .lc-in, .mc-search, .cs-other input, .line .more input, .line .more select, .f-inp, .f-pick, .f-field select, .search { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-ctl); }
+.field input, .field textarea, .field select, .lc-in, .mc-search, .cs-other input, .line .more input, .line .more select, .f-inp, .f-pick, .f-field select, .search { background: var(--surface); border: 1px solid var(--field-line); border-radius: var(--r-ctl); }
 .field input:focus, .field textarea:focus, .field select:focus, .lc-in:focus, .cs-other input:focus, .line .more input:focus, .mc-search:focus-within { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
 * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 38%, transparent) transparent; }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -2457,7 +2461,7 @@ body { overflow-x: clip; }
 .home-auth b { font-size: var(--fs-lg); }
 .home-auth span { font-size: var(--fs-md); color: var(--muted); }
 .home-auth .iconbtn { flex: none; width: 32px; height: 32px; font-size: var(--fs-4xl); }
-.me-saved { color: var(--ok); font-weight: 600; white-space: nowrap; }
+.me-saved { color: var(--ok-ink); font-weight: 600; white-space: nowrap; }
 /* no grey or blue flash under a finger (Android paints one on a long press); the press shows itself instead */
 button, a, label, summary, [data-act], [data-lp] { -webkit-tap-highlight-color: transparent; }
 .prod-card { transition: transform .42s cubic-bezier(.2, .8, .2, 1), box-shadow .42s ease; }
@@ -2477,11 +2481,11 @@ button, a, label, summary, [data-act], [data-lp] { -webkit-tap-highlight-color: 
 .pc-prog i { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width .35s ease; }
 .pc-cnt { flex: 1; font-size: var(--fs-md); color: var(--muted); }
 .pc-cnt b { color: var(--fg); }
-.pc-attn { border: 0; padding: 0; background: none; font: inherit; color: var(--comp); font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.pc-attn { border: 0; padding: 0; background: none; font: inherit; color: var(--comp-ink); font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .pc-bar .iconbtn { width: 34px; height: 34px; }
 .pc-bar .iconbtn svg { width: 18px; height: 18px; }
-.pc-bar .iconbtn { color: var(--comp); }   /* the two filters: the notes' color, both of them */
-.pc-bar .iconbtn[aria-pressed="true"] { color: var(--comp); background: color-mix(in srgb, var(--comp) 14%, var(--surface)); }
+.pc-bar .iconbtn { color: var(--comp-ink); }   /* the two filters: the notes' color, both of them */
+.pc-bar .iconbtn[aria-pressed="true"] { color: var(--comp-ink); background: color-mix(in srgb, var(--comp) 14%, var(--surface)); }
 .pc-sec, .pc-todo { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--frame-shadow); overflow: hidden; }
 .pc-sec h3 { display: flex; justify-content: space-between; align-items: center; margin: 0; padding: 9px 12px; font-size: var(--fs-sm); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
 .pc-sec h3 .num { letter-spacing: 0; }
@@ -2501,12 +2505,12 @@ button, a, label, summary, [data-act], [data-lp] { -webkit-tap-highlight-color: 
 .pc-n small { font-size: var(--fs-sm); color: var(--muted); }
 .pc-row.ok .pc-n > span { color: var(--muted); }
 .pc-todo .pc-row.ok .pc-n > span { text-decoration: line-through; }
-.pc-nt { font-style: normal; font-size: var(--fs-md); color: var(--comp); font-weight: 600; overflow-wrap: anywhere; }
+.pc-nt { font-style: normal; font-size: var(--fs-md); color: var(--comp-ink); font-weight: 600; overflow-wrap: anywhere; }
 
 .pc-row.att::before { content: ""; position: absolute; inset: 6px auto 6px 0; width: 3px; border-radius: 0 3px 3px 0; background: var(--comp); }
 .pc-nb { display: grid; place-items: center; width: 40px; height: 40px; margin-inline-end: 4px; padding: 0; border: 0; border-radius: var(--r-lg); background: none; color: var(--muted); font-size: var(--fs-5xl); line-height: 1; cursor: pointer; }
 .pc-nb svg { width: 18px; height: 18px; }
-.pc-nb.on { color: var(--comp); }
+.pc-nb.on { color: var(--comp-ink); }
 .pc-nb[aria-expanded="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
 .pc-note { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; padding: 0 12px 10px 48px; }
 .pc-note-in { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--fs-xl); padding: 8px 10px; resize: vertical; }
@@ -2567,11 +2571,11 @@ body.form-on, body.form-on .app, body.form-on .house-opt, body.form-on .btn, bod
 /* the note when something broke */
 .err-note { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 8px; align-items: center; max-width: 440px; margin: 0 auto; padding: 12px 8px 12px 14px; border: 1px solid color-mix(in srgb, var(--comp) 45%, var(--line)); border-radius: var(--r-xl); background: var(--surface); color: var(--fg); box-shadow: var(--raise-shadow); animation: toast-in .24s var(--ease); }
 .err-note p { margin: 0; font-size: var(--fs-base); }
-.err-note p b { color: var(--comp); }
+.err-note p b { color: var(--comp-ink); }
 .err-note div { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
 .err-note .x { grid-row: 1; grid-column: 2; width: 32px; height: 32px; border: 0; background: none; color: var(--muted); font-size: var(--fs-4xl); }
 .ad-err { margin-top: 8px; font-size: var(--fs-md); color: var(--muted); }
-.ad-err b { color: var(--comp); }
+.ad-err b { color: var(--comp-ink); }
 .ad-err code { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--fg); overflow-wrap: anywhere; }
 .cr-none { color: var(--muted); font-weight: 500; }
 /* the small ✓ that confirms the line being typed in */
@@ -2664,7 +2668,8 @@ u.nt-gl { text-decoration: underline; text-underline-offset: 2px; }
 .nt-col { position: relative; font-weight: 700; padding-bottom: 3px; }
 .nt-btn .nt-bar { position: absolute; left: 22%; right: 22%; bottom: 5px; height: 3px; border-radius: 2px; }
 .nt-btn[data-nt="mark"] svg { margin-bottom: 3px; }
-.nt-ed { min-height: 96px; max-height: 50vh; overflow: auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: #fff; color: #18171d; font-family: Arial, Helvetica, sans-serif; font-size: var(--fs-xl); line-height: 1.45; outline: none; overflow-wrap: anywhere; }
+/* the note editor stays white with dark ink in the dark theme too, on purpose: it is the note as it prints on the white list (V18) */
+.nt-ed { min-height: 96px; max-height: 50vh; overflow: auto; padding: 10px 12px; border: 1px solid var(--field-line); border-radius: var(--r-lg); background: #fff; color: #18171d; font-family: Arial, Helvetica, sans-serif; font-size: var(--fs-xl); line-height: 1.45; outline: none; overflow-wrap: anywhere; }
 .nt-ed:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
 .nt-ed ul { margin: 2px 0; padding-inline: 22px; }
 .nt-pop { position: fixed; z-index: 80; overflow: hidden; pointer-events: none; }
@@ -2853,7 +2858,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .fcmp thead .fc-add { display: flex; align-items: center; justify-content: center; margin-top: 8px; width: 100%; min-height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--r-lg); color: var(--accent); font-weight: 600; }
 .fc-add.on { color: var(--accent); }
 .fcmp td.best { background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
-.fcmp td.best .cv { color: var(--ok); font-weight: 700; }
+.fcmp td.best .cv { color: var(--ok-ink); font-weight: 700; }
 .fcmp .band.sec th { background: color-mix(in srgb, var(--accent) 8%, var(--sunken)); color: var(--accent); }
 
 /* an Any camera package stands out a little among the packages */
@@ -3154,7 +3159,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .cpf-src.cpf-sub b { font-weight: 600; }
 .cpf-src b { text-align: left; }
 /* the soft frame and its shadow: the production page's fields and every Notes box (option C, Ofir 17.12) */
-:root { --soft-edge: color-mix(in srgb, var(--accent) 26%, var(--line)); --soft-lift: 0 2px 4px rgba(30, 50, 60, .06), 0 8px 20px rgba(30, 50, 60, .10); }
+:root { --soft-edge: var(--field-line); --soft-lift: 0 2px 4px rgba(30, 50, 60, .06), 0 8px 20px rgba(30, 50, 60, .10); }
 /* The production page's fields and every Notes box: soft (option A, Ofir 17.12). The fields sit in a very light tint of the action
    color with no outline; the Notes box takes the same tint, with faint ruled lines like a notebook page. Focus still shows the outline. */
 #prodForm input:not([type=hidden]):not([type=checkbox]), #prodForm select, #prodForm .date-btn, #prodForm .me-head, #prodForm .u2, .nt-pane .pc-addrow .lc-in {
@@ -3239,7 +3244,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 /* Prep's progress: grows by transform, not width */
 .pc-prog i { width: 100%; transform-origin: 0 50%; transition: transform .35s ease; }
 /* ---------- Find a lens (option 3, Ofir 17.12): the ruler is the search, Filter over the list, sliding scales, a lens's card ---------- */
-.lf-page { --lf-ci: color-mix(in srgb, var(--comp) 62%, var(--fg)); --lf-tint: color-mix(in srgb, var(--accent) 6%, var(--surface)); --lf-tint2: color-mix(in srgb, var(--accent) 12%, var(--surface)); --lf-edge: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.lf-page { --lf-ci: color-mix(in srgb, var(--comp-ink) 80%, var(--fg)); --lf-tint: color-mix(in srgb, var(--accent) 6%, var(--surface)); --lf-tint2: color-mix(in srgb, var(--accent) 12%, var(--surface)); --lf-edge: color-mix(in srgb, var(--accent) 30%, var(--line)); }
 .lf-tabs { display: flex; gap: 24px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .lf-tabs button { height: 48px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--fs-lg); position: relative; cursor: pointer; }
 .lf-tabs button[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
@@ -3280,11 +3285,11 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lf-row.sel { background: var(--lf-tint2); box-shadow: inset 3px 0 0 var(--accent); }
 .lf-row { position: relative; }
 .lf-row.hit::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--comp); }   /* exactly the focal length on the ruler; the others in its band are near (Ofir 18.12) */
-.lf-row.hit .l2 .f { color: var(--comp); }
+.lf-row.hit .l2 .f { color: var(--comp-ink); }
 .lf-row[hidden], .lf-gh[hidden] { display: none; }
 .lf-none { padding: 32px 16px; text-align: center; color: var(--muted); }
 .lf-drop { position: fixed; z-index: 25; bottom: 0; overflow: auto; overscroll-behavior: contain; background: var(--surface); border-top: 2px solid var(--comp); padding: 4px 16px calc(16px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box;
-  --lf-ci: color-mix(in srgb, var(--comp) 62%, var(--fg)); clip-path: inset(0 0 100% 0); transition: clip-path .26s cubic-bezier(.2, .8, .2, 1); }
+  --lf-ci: color-mix(in srgb, var(--comp-ink) 80%, var(--fg)); clip-path: inset(0 0 100% 0); transition: clip-path .26s cubic-bezier(.2, .8, .2, 1); }
 .lf-drop.on { clip-path: inset(0 0 0 0); }
 .lf-lensnote { display: flex; align-items: center; gap: 8px; padding: 12px 0 4px; font-size: var(--fs-md); }
 .lf-lensnote[hidden] { display: none; }
@@ -3326,7 +3331,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lf-dl dt { font-size: var(--fs-md); color: var(--muted); }
 .lf-dl dd { margin: 0; font-size: var(--fs-lg); overflow-wrap: anywhere; }
 .lf-dl dd.fl { color: var(--accent); font-weight: 600; }
-.lf-dl dd.sp { color: color-mix(in srgb, var(--comp) 62%, var(--fg)); font-family: var(--font-mono); }
+.lf-dl dd.sp { color: color-mix(in srgb, var(--comp-ink) 80%, var(--fg)); font-family: var(--font-mono); }
 .lf-acts { display: flex; gap: 8px; padding-top: 12px; }
 .lf-acts .btn { min-height: 48px; border-radius: 4px; justify-content: center; font-size: var(--fs-lg); font-weight: 600; text-decoration: none; }
 .lf-acts .btn.primary { flex: 1; }
@@ -3378,10 +3383,34 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 /* found by tools/layout_check.js (17.12): rows of one list share one height; tile and toolbar letters fit their buttons at any text size */
 .tools-list, .help-rows { grid-auto-rows: 1fr; }
 .hs-btn { container-type: inline-size; }
-.hs-btn .hs-t { font-size: min(var(--fs-2xs), calc(100cqi / 7.4)); line-height: 1.2; }
+.hs-btn .hs-t { font-size: min(var(--fs-sm), calc(100cqi / 6.4)); line-height: 1.15; min-height: 2.3em; }   /* V2: grows with the text size, two lines when it must */
 .nt-btn { container-type: inline-size; }
 .nt-a1 { font-size: min(var(--fs-xs), 36cqi); } .nt-a2 { font-size: min(var(--fs-lg), 54cqi); } .nt-a3 { font-size: min(var(--fs-4xl), 78cqi); }   /* three sizes that stay apart */
 .nt-ff { font-size: min(var(--fs-lg), 42cqi); } b.nt-gl, u.nt-gl { font-size: min(var(--fs-xl), 64cqi); } .nt-it { font-size: min(var(--fs-2xl), 70cqi); }
+
+/* launch audit V1 (20.12): the Camera List row's three tools (favorite, product page, edit) a full 44px wide each, their touch
+   area 44px tall; Remove moved into the line's editor, away from Edit */
+.line .l-g2 > .l-right > .tools { margin: 0 -8px 0 0; }
+.line .l-g2 > .l-right > .tools > :is(.star, .ext, .ext-gap, .iconbtn) { width: 44px; }
+.line .l-g2 > .l-right > .tools > :is(.star, .ext, .iconbtn)::after { inset: -9px 0; }
+.line .editor-actions .btn.danger { margin-inline-end: auto; }
+
+/* launch audit V12: the note's format bar in two rows of six, every button 44px tall and about as wide */
+.nt-bar-row { flex-wrap: wrap; row-gap: 4px; }
+.nt-grp { flex: 1 1 calc(50% - 4px); }
+.nt-grp:last-child { flex-grow: 1; }
+.nt-btn { height: 44px; }
+/* V11: Add Gear's subcategory and brand headers, 44px at the least */
+.sub > summary, .brand > summary { min-height: 44px; box-sizing: border-box; }
+/* V13: the grip and the Camera List counter's minus and plus, a 44px reach */
+.handle::after { inset: -6px -9px; }
+.line .l-right > .l-bottom .stepper > button:first-child::after { inset: -1px 0 -7px -15px; }
+.line .l-right > .l-bottom .stepper > button:last-child::after { inset: -1px -15px -7px 0; }
+.lc-step button { position: relative; }
+.lc-step button::after { content: ""; position: absolute; inset: -8px; }
+.star::after { inset: -7px; }
+.pv-mini .btn { position: relative; min-width: 44px; }
+.pv-mini .btn::after { content: ""; position: absolute; inset: -3px 0; }
 </style>
 
 <div class="app">
