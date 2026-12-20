@@ -218,6 +218,7 @@ def ff_group(n):
     for pat, g in [(r"ultrasonic|\budm\b|udm-|cine ?tape|distance meas", "Ultrasonic Distance Measurement"),
                    (r"zoom", "Zoom Controls"),
                    (r"hand unit|hi-5|\bwcu|wireless compact unit|\bocu\b|ocu-|operator control|ctrl\.[15]|\bsxu", "Wireless Follow Focus"),  # hand units live with the wireless kits
+                   (r"motor kit", "Wireless Follow Focus"),  # a kit of 1-3 motors with its hand unit is a whole system, not motors (Ofir, 20.12)
                    (r"motor controller|\bumc|\bsmc|ria-1|radio interface", "Motor Controllers"),
                    (r"\bmotor\b|cforce|\bclm", "Motors"),
                    (r"\bff-4\b|follow focus (double|one) side|(double|one) side follow focus", "Mechanical Follow Focus")]:
