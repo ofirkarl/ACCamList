@@ -1965,3 +1965,44 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
   const r = A.impApply(p), ls = Object.values(p.items);
   ok(r && r.n === 1 && r.typed === 0 && ls.length >= 1 && ls.some(l => l.name === "ARRI Alexa Mini" && l.qty === 2) && !ls.some(l => /משהו/.test(l.name)), "import: on Create, the ticked lines go in with their counts; an unticked line stays out");
   A.app.productions.pop(); }
+{ // Import, read again on Ofir's own Word lists (20.12): two sections side by side, items stacked in one cell, the list's details left out,
+  // the house's codes, ND sets, makers and what a thing is for; and what you choose is learned
+  const BS = String.fromCharCode(92), W = 'xmlns:w="x"', p = t => `<w:p><w:r><w:t xml:space="preserve">${t}</w:t></w:r></w:p>`, tc = (...ps) => `<w:tc>${ps.map(p).join("")}</w:tc>`, tr = (...cs) => `<w:tr>${cs.join("")}</w:tr>`;
+  const xml = `<w:document ${W}><w:body>${p("Camera List:")}${p("הפקה: בדיקה // בית הפקה: בדיקה")}${p("צלם: פלוני //  ע.צלם: אלמוני 0500000000")}${p("- הכנה: 1.1.26")}<w:tbl>`
+    + tr(tc("Camera"), tc("2"), tc("ARRI Alexa Mini"), tc("Media"), tc("10"), tc("256GB CFast Media"))
+    + tr(tc(), tc(), tc(), tc(), tc("2"), tc("CFast Reader"))
+    + tr(tc("Lens"), tc(), tc("Zeiss Ultra Prime T1.9 Lens Set LNS-UPK", "16, 20, 24, 32, 50mm"), tc("Camera", "Accessories"), tc("1"), tc("HI-5 Wireless Follow Focus", "CForce Mini RF Motor"))
+    + tr(tc("Display"), tc("2"), tc("Sony LMD-A170 (or similar)", "With V-Lock Battery Mount"), tc("Power"), tc("4"), tc("4 Channel V-Lock Charger"))
+    + tr(tc("Filters"), tc(), tc(`Black Promist 1${BS}8, 1${BS}4`, "ARRI Rota Pola 4x5.6"), tc("AKS"), tc("1"), tc("Orca 132 AKS Bag"))
+    + `</w:tbl></w:body></w:document>`;
+  const txt = A.impDocxText(xml), rows = A.impRows(txt).filter(r => !r.head), by = n => rows.find(r => r.name === n) || {};
+  ok(!rows.some(r => /הפקה|צלם|הכנה|0500000000/.test(r.raw)), "import: the list's details (production, crew and phone, dates) are no gear lines");
+  ok(by("ARRI Alexa Mini").sec === "camera" && by("ARRI Alexa Mini").qty === 2 && by("256GB CFast Media").sec === "media" && by("256GB CFast Media").qty === 10 && by("CFast Reader").sec === "media" && by("CFast Reader").qty === 2,
+    "import: two sections side by side in one table: each item with its own count and section, the right-hand column's too");
+  ok(by("HI-5 Wireless Follow Focus").qty === 1 && by("CForce Mini RF Motor").sec === "accessories" && /16, 20/.test(by("Zeiss Ultra Prime T1.9 Lens Set LNS-UPK").note) && by("Sony LMD-A170 (or similar)").note === "With V-Lock Battery Mount",
+    "import: lines stacked in one cell are items of their own; a set's focal lengths and a 'With…' stay with the item above as its note");
+  ok(by("4 Channel V-Lock Charger").qty === 4 && rows.some(r => r.name === "Black Promist 1/8") && rows.some(r => r.name === "Black Promist 1/4"),
+    "import: a number that starts a name after its count is part of the name (4 Channel); '1 backslash 8, 1 backslash 4' is a line for each strength");
+  const P = A.impParse(txt, "utopia"), pm = n => P.find(r => r.name === n) || {}, nm = r => r.id ? A.ITEM.get(r.id).it.name : "";
+  ok(pm("Zeiss Ultra Prime T1.9 Lens Set LNS-UPK").kind === "sure" && nm(pm("Zeiss Ultra Prime T1.9 Lens Set LNS-UPK")) === "Zeiss Ultra Prime T1.9 Lens Set", "import: Utopia's own code after the name finds the item");
+  ok(!/nisi/i.test(nm(pm("ARRI Rota Pola 4x5.6"))) || pm("ARRI Rota Pola 4x5.6").kind !== "sure", "import: a maker named on the line is not matched for sure to another maker's item");
+  ok(!/b-mount/i.test(nm(pm("4 Channel V-Lock Charger"))), "import: a V-Lock charger is never a B-Mount one");
+  const nd = A.impParse("Tiffen NDF 4X5.6 – 03\nTiffen NDF 4X5.6 – 06", "utopia");
+  const ndi = A.impItems(nd.map(r => ({ ...r, qty: 2 }))).find(x => x.id);
+  ok(nd.every(r => /Tiffen NDF 4X5\.6 Set/.test(nm(r))) && ndi.qty === 2 && ndi.nd.join() === "0.3,0.6", "import: ND densities on lines of their own find the house's ND set, with those filters chosen in it (one set, not one per line)");
+  const gl = A.impParse("NDF (3,6,9) 4x5.6", "glikson");
+  ok(gl.length === 3 && gl.every(r => r.kind === "sure") && gl.map(nm).join() === "Tiffen 4X5.6 ND 0.3,Tiffen 4X5.6 ND 0.6,Tiffen 4X5.6 ND 0.9", "import: at a house with its NDs one by one, NDF (3,6,9) is a line for each filter");
+  const pN = A.newProduction({ name: "ND", houseId: "utopia", byCat: true }); A.app.productions.push(pN);
+  A.setImp({ hid: "utopia", rows: A.impParse("Tiffen NDF 4X5.6 – 03 FIL-N53\nTiffen NDF 4X5.6 – 06", "utopia"), ready: true }); A.impApply(pN); A.app.productions.pop();
+  ok(((pN.items[ndi.id] || {}).nd || []).join() === "0.3,0.6", "import: on Create, the ND set's line has those filters chosen, as from Add Gear");
+  const sd = A.impParse("SD Card", "different")[0];
+  ok(!/reader/i.test(nm(sd)) || sd.kind !== "sure", "import: an SD card is not matched for sure to an SD card reader");
+  // learning: a line matched by hand is matched the same way next time, for that house
+  const keep = JSON.stringify(A.app.settings.impLearn || {});
+  const L1 = A.impParse("Pin Adaptor Special X", "utopia")[0], target = [...A.ITEM.keys()].find(id => A.ITEM.get(id).h.id === "utopia");
+  L1.id = target;
+  A.setImp({ hid: "utopia", rows: [L1], ready: true });
+  const pL = A.newProduction({ name: "Learn", houseId: "utopia", byCat: true }); A.app.productions.push(pL); A.impApply(pL); A.app.productions.pop();
+  const again = A.impParse("pin adaptor special x", "utopia")[0], other = A.impParse("Pin Adaptor Special X", "fitussi")[0];
+  ok(again.kind === "sure" && again.id === target && again.learned && !other.learned, "import: what you matched by hand is learned: the same line next time is found for sure (that house only)");
+  A.app.settings.impLearn = JSON.parse(keep); }
