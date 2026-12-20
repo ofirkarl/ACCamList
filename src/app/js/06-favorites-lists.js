@@ -309,7 +309,7 @@ function favByCategory(h, rows) {
     // items placed straight in the category come first, without a heading
     const list = [...subs.entries()].sort((a, b) => (a[0].direct ? 0 : 1) - (b[0].direct ? 0 : 1))
       .map(([s, l]) => (s.direct ? "" : `<li class="fav-head">${esc(s.name)}<span class="cnt">${l.length}</span></li>`) + l.join("")).join("");
-    return favCatHtml(c.id, c.name, catTape(c), tapeIcon(c.id, c.name), n, list);
+    return favCatHtml(c.id, c.name, catTape(c), tapeIcon(c.merged || STD_BY_NAME[String(c.name || "").trim().toLowerCase()] || c.id, c.name), n, list);
   }).join("");
 }
 

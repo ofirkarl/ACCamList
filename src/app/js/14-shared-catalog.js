@@ -14,7 +14,7 @@ if (typeof window !== "undefined" && window.AC_SHARED) {
 /* what the maker changed since his last publish of a house: his own edits against the published layer. Each change also
    keeps its item's name (and where it is now), so the Publish dialog can show what will reach everyone, not only how many */
 function sharedDiff(hid) {
-  const a = (SHARED[hid] && SHARED[hid].data) || {}, b = peekEdits(hid), n = { renamed: 0, moved: 0, added: 0, removed: 0, order: 0, other: 0 }, L = {};
+  const a = fullEdits((SHARED[hid] && SHARED[hid].data) || {}), b = peekEdits(hid), n = { renamed: 0, moved: 0, added: 0, removed: 0, order: 0, other: 0 }, L = {};
   const put = (k, t) => { n[k]++; if (t) (L[k] = L[k] || []).push(t); };
   const nm = (id, ...ds) => { for (const d of ds) if (d && d.name) return d.name; const x = ITEM.get(id) || {}; return (x.it && x.it.name) || (BITEM.get(id) || {}).name || id; };
   const where = id => { const x = ITEM.get(id); return x ? [x.c && x.c.name, x.s && x.s.name].filter(Boolean).join(" › ") : ""; };

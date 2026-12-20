@@ -49,7 +49,7 @@ const auto = Object.values(pf.items).find(l => l.custom && l.section === "power"
 ok(auto && auto.qty === 6 && /250Wh/.test(auto.name), `Fitussi Alexa 35 -> custom "${auto?.name}" x${auto?.qty}`);
 
 // --- memory cards per camera
-const cfast = Object.keys(p.items).filter(id => A.ITEM.get(id)?.it.group === "CFast 2.0" && A.ITEM.get(id).s.id === "media");
+const cfast = Object.keys(p.items).filter(id => A.ITEM.get(id)?.it.group === "CFast 2.0" && A.ITEM.get(id).s.card === "CFast 2.0");
 ok(cfast.length === 1 && p.items[cfast[0]].qty === 10 && /256GB/.test(p.items[cfast[0]].name), `2x Alexa Mini -> 10x ${p.items[cfast[0]]?.name}`);
 const cfa = Object.values(pf.items).find(l => l.section === "media");
 ok(cfa && cfa.qty === 5, `Fitussi Alexa 35 -> 5x ${cfa?.name}`);
@@ -238,11 +238,11 @@ console.log(A.csvText(p).split("\r\n").slice(0, 3).join("\n"));
 const U = A.houseById("utopia");
 const lmd = find("utopia", /LMD-A240/);
 const e0 = A.ITEM.get(lmd);
-ok(A.moveCatItem(U, lmd, "camera_accessories/wireless_video/SONY") && A.ITEM.get(lmd).s.id === "wireless_video" && A.grpOf(A.ITEM.get(lmd).it, A.ITEM.get(lmd).s) === "SONY", `drag LMD-A240 from ${e0.s.id} to Wireless › SONY`);
+ok(A.moveCatItem(U, lmd, "display/wireless_video/SONY") && A.ITEM.get(lmd).s.id === "wireless_video" && A.grpOf(A.ITEM.get(lmd).it, A.ITEM.get(lmd).s) === "SONY", `drag LMD-A240 from ${e0.s.id} to Wireless › SONY`);
 ok(A.app.settings.catalog.utopia.items[lmd].s === "wireless_video", "move stored in settings");
 A.applyCatalog();
 ok(A.ITEM.get(lmd).s.id === "wireless_video" && A.ITEM.get(lmd).it.edited, "move survives a rebuild");
-const wsub = U.categories.find(c => c.id === "camera_accessories").subcategories.find(x => x.id === "wireless_video");
+const wsub = U.categories.find(c => c.id === "display").subcategories.find(x => x.id === "wireless_video");
 ok(wsub.items.some(it => it.id === lmd), "item listed under its new subcategory");
 const mbx = find("utopia", /^ARRI MB-14/);
 A.saveCatItem(U, mbx, { name: "MB-14 Matte Box (Studio)", c: "filters", s: "filters/clear", g: "__new", gnew: "Matte boxes", section: "filters" });
@@ -257,8 +257,8 @@ A.setHead("cat", U, "lenses/cine_primes", "Primes");
 A.setHead("cat", U, "lenses", "Lenses");
 ok(U.categories.find(c => c.id === "lenses").name === "Lenses" && !A.app.settings.catalog.utopia.heads.lenses && U.categories.find(c => c.id === "lenses").subcategories.find(x => x.id === "cine_primes").name === "Primes", "renaming back to the original clears the edit; subcategory keeps its new name");
 A.setHead("cat", U, "lenses/cine_primes", "");
-A.app.cat = "camera_accessories"; A.app.editCat = true; const et = A.treeHtml(p, U); A.app.editCat = false; A.app.cat = "all";
-ok(/data-drag="cat"/.test(et) && /data-act="rename-head"/.test(et) && /data-drop="camera_accessories\/wireless_video\/SONY"/.test(et), "edit mode tree has handles, rename buttons and drop targets");
+A.app.cat = "display"; A.app.editCat = true; const et = A.treeHtml(p, U); A.app.editCat = false; A.app.cat = "all";
+ok(/data-drag="cat"/.test(et) && /data-act="rename-head"/.test(et) && /data-drop="display\/wireless_video\/SONY"/.test(et), "edit mode tree has handles, rename buttons and drop targets");
 // gear list: rename a section, reorder and move lines
 A.setHead("section", null, "display", "Monitors");
 ok(A.secName("display") === "Monitors" && /MONITORS/.test(A.listText(p)) && /Monitors/.test(A.csvText(p)), "section rename shows in text and CSV exports");
@@ -303,16 +303,16 @@ ok(A.ensureSub(U, "lenses", "vintage glass", "lens") === es, "same subcategory n
 const before = U.categories.map(c => c.id);
 A.moveCat(U, "filters", "camera", false);
 ok(U.categories[0].id === "filters" && U.categories.map(c => c.id).slice(1).join() === before.filter(i => i !== "filters").join(), "category dragged to the top: " + U.categories.map(c => c.name).join(", "));
-A.moveSub(U, "camera_accessories/wireless_video", "camera", "camera/cinema", false);
+A.moveSub(U, "display/wireless_video", "camera", "camera/cinema", false);
 const camc = U.categories.find(c => c.id === "camera");
-ok(camc.subcategories[0].key === "camera_accessories/wireless_video" && !U.categories.find(c => c.id === "camera_accessories").subcategories.some(x => x.key === "camera_accessories/wireless_video"), "Wireless Video dragged into Cameras, first");
+ok(camc.subcategories[0].key === "display/wireless_video" && !U.categories.find(c => c.id === "display").subcategories.some(x => x.key === "display/wireless_video"), "Wireless Video dragged into Cameras, first");
 const bolt2 = A.ITEM.get(bolt);
-ok(bolt2.c.id === "camera" && bolt2.s.key === "camera_accessories/wireless_video", "its items came along");
-ok(A.moveCatItem(U, lmd, "camera_accessories/monitors") && A.ITEM.get(lmd).s.key === "camera_accessories/monitors", "item drag still works by subcategory key");
+ok(bolt2.c.id === "camera" && bolt2.s.key === "display/wireless_video", "its items came along");
+ok(A.moveCatItem(U, lmd, "display/monitors") && A.ITEM.get(lmd).s.key === "display/monitors", "item drag still works by subcategory key");
 A.applyCatalog();
-ok(U.categories[0].id === "filters" && U.categories.find(c => c.id === "camera").subcategories[0].key === "camera_accessories/wireless_video", "order and moves survive a rebuild");
-A.moveSub(U, "camera_accessories/wireless_video", "camera_accessories", "camera_accessories/follow_focus", true);
-ok(!A.app.settings.catalog.utopia.subMoves["camera_accessories/wireless_video"] && U.categories.find(c => c.id === "camera_accessories").subcategories.findIndex(x => x.id === "wireless_video") === U.categories.find(c => c.id === "camera_accessories").subcategories.findIndex(x => x.id === "follow_focus") + 1, "dragged back home, after Follow Focus");
+ok(U.categories[0].id === "filters" && U.categories.find(c => c.id === "camera").subcategories[0].key === "display/wireless_video", "order and moves survive a rebuild");
+A.moveSub(U, "display/wireless_video", "display", "display/monitors", true);
+ok(!A.app.settings.catalog.utopia.subMoves["display/wireless_video"] && U.categories.find(c => c.id === "display").subcategories.findIndex(x => x.id === "wireless_video") === U.categories.find(c => c.id === "display").subcategories.findIndex(x => x.id === "monitors") + 1, "dragged back home, after Monitors");
 const nid = A.createOwnItem(U, { name: "Tilta Nucleus-M Kit #2", brand: "Tilta", sku: "MY-01", s: "camera_accessories/mattebox", g: "__brand", section: "accessories" });  // a subcategory still split by manufacturer
 const ne = A.ITEM.get(nid);
 ok(ne && ne.it.own && ne.s.id === "mattebox" && A.grpOf(ne.it, ne.s) === "Tilta" && ne.it.sku === "MY-01", "new item of your own, grouped under its brand");
@@ -336,12 +336,12 @@ ok(A.groupItems(pol2.items, pol2).map(g => g[0]).join() === "Rota Pola,Circular 
 A.applyCatalog();
 const pol3 = F.categories.flatMap(c => c.subcategories).find(x => x.id === "polarizers");
 ok(A.groupItems(pol3.items, pol3)[0][0] === "Rota Pola", "group order survives a rebuild");
-const sonyMon = U.categories.flatMap(c => c.subcategories).find(x => x.key === "camera_accessories/monitors");
+const sonyMon = U.categories.flatMap(c => c.subcategories).find(x => x.key === "display/monitors");
 const sonyIds = sonyMon.items.filter(it => it.brand === "Sony").map(it => it.id);
 A.reorderItem(U, sonyIds[sonyIds.length - 1], sonyIds[0], false);
-const sonyMon2 = U.categories.flatMap(c => c.subcategories).find(x => x.key === "camera_accessories/monitors");
+const sonyMon2 = U.categories.flatMap(c => c.subcategories).find(x => x.key === "display/monitors");
 ok(sonyMon2.items.filter(it => it.brand === "Sony")[0].id === sonyIds[sonyIds.length - 1], "item dragged to the top of its group");
-const wv = "camera_accessories/wireless_video";
+const wv = "display/wireless_video";
 A.moveGroup(U, wv + "/DJI", "camera_accessories/follow_focus", null);
 ok(A.ITEM.get(find("utopia", /DJI Wireless Video Transmitter/)).s.key === "camera_accessories/follow_focus", "group dragged into another subcategory takes its items");
 
@@ -420,7 +420,7 @@ const fitAll = [...A.ITEM.values()].filter(e => e.h.id === "fitussi"), utoAll = 
 console.log("links:", fitAll.filter(e => e.it.url).length + "/" + fitAll.length, "Fitussi,", utoAll.filter(e => e.it.url).length + "/" + utoAll.length, "Utopia");
 ok(A.safeUrl("javascript:alert(1)") === "" && A.safeUrl("https://fitussi.co.il/product/מערכת/").startsWith("https://fitussi.co.il/product/%D7"), "only web links; Hebrew addresses encoded");
 ok(!A.listText(p).includes("utopiacam.com") && !A.docxXml(p).includes("utopiacam.com"), "links stay out of the exports");
-const oid = A.createOwnItem(U, { name: "My Rig", s: "camera_accessories/rigs_stabilizers", url: "https://example.com/rig" });
+const oid = A.createOwnItem(U, { name: "My Rig", s: "support/rigs_stabilizers", url: "https://example.com/rig" });
 ok(A.ITEM.get(oid).it.url === "https://example.com/rig", "your own item can carry a link");
 
 // --- Follow Focus & Lens Control by product type
@@ -476,33 +476,33 @@ modals = []; A.setQty(p, hi5, 2); ok(modals.length === 0, "only asked when it's 
 modals = []; A.setQty(pf, find("fitussi", /^ARRI WCU-4$/), 1); ok(modals.length === 1 && /ARRI cforce Mini/.test(modals[0]), "Fitussi WCU-4 asks too, with Fitussi's motors");
 
 // --- Camera Accessories: one open list per subcategory, divided by manufacturer
-const monS = U.categories.flatMap(c => c.subcategories).find(x => x.key === "camera_accessories/monitors");
+const monS = U.categories.flatMap(c => c.subcategories).find(x => x.key === "display/monitors");
 const lensS = U.categories.flatMap(c => c.subcategories).find(x => x.key === "lenses/cine_primes");
 ok(A.isFlat(U, monS) && !A.isFlat(U, lensS) && !A.isFlat(U, ffs), "flat by manufacturer in Camera Accessories only (type folders stay)");
-A.app.cat = "camera_accessories"; A.app.open.add("camera_accessories/monitors"); const mt = A.treeHtml(p, U);
-const mpart = mt.slice(mt.indexOf('data-k="camera_accessories/monitors"'), mt.indexOf('data-k="camera_accessories/mattebox"'));
-ok(/class="items flat"/.test(mpart) && />SmallHD<\/button>/.test(mpart) && !/details class="brand" data-k="camera_accessories\/monitors\/SmallHD"/.test(mpart), "Monitors: SmallHD is a heading in one list, not a folder");
-A.setFlat(U, "camera_accessories/monitors", false);
-const mt2 = A.treeHtml(p, U); ok(/details class="brand" data-k="camera_accessories\/monitors\/SmallHD"/.test(mt2), "switched back to folders from the subcategory's dialog");
-A.setFlat(U, "camera_accessories/monitors", true); A.app.cat = "all";
+A.app.cat = "display"; A.app.open.add("display/monitors"); const mt = A.treeHtml(p, U);
+const mpart = mt.slice(mt.indexOf('data-k="display/monitors"'), mt.indexOf('data-k="display/video_distribution"'));
+ok(/class="items flat"/.test(mpart) && />SmallHD<\/button>/.test(mpart) && !/details class="brand" data-k="display\/monitors\/SmallHD"/.test(mpart), "Monitors: SmallHD is a heading in one list, not a folder");
+A.setFlat(U, "display/monitors", false);
+const mt2 = A.treeHtml(p, U); ok(/details class="brand" data-k="display\/monitors\/SmallHD"/.test(mt2), "switched back to folders from the subcategory's dialog");
+A.setFlat(U, "display/monitors", true); A.app.cat = "all";
 
 // --- drag manufacturers
-const MK = "camera_accessories/monitors";
+const MK = "display/monitors";
 const before2 = A.brandsIn(U, MK);
 A.moveBrand(U, MK, "SmallHD", MK, before2[0], false);
 ok(A.brandsIn(U, MK)[0] === "SmallHD", "SmallHD dragged to the top of Monitors: " + A.brandsIn(U, MK).slice(0, 3).join(", "));
 A.applyCatalog(); ok(A.brandsIn(U, MK)[0] === "SmallHD", "order survives a rebuild");
 const nZ = A.brandsIn(U, MK).includes("Zacuto") ? U.categories.flatMap(c => c.subcategories).find(x => x.key === MK).items.filter(x => x.brand === "Zacuto").length : 0;
-A.moveBrand(U, MK, "Zacuto", "camera_accessories/rigs_stabilizers", null);
-const rigs = U.categories.flatMap(c => c.subcategories).find(x => x.key === "camera_accessories/rigs_stabilizers");
+A.moveBrand(U, MK, "Zacuto", "support/rigs_stabilizers", null);
+const rigs = U.categories.flatMap(c => c.subcategories).find(x => x.key === "support/rigs_stabilizers");
 ok(nZ > 0 && rigs.items.filter(x => x.brand === "Zacuto").length === nZ && !A.brandsIn(U, MK).includes("Zacuto"), `Zacuto (${nZ} items) dragged into Rigs & Stabilizers`);
 A.moveBrand(U, wk, "Tilta", wk, "ARRI", false);
 ok(A.brandsIn(U, wk)[0] === "Tilta", "manufacturer reordered inside Wireless Follow Focus");
 
 // --- close the manufacturers you rarely use
-A.app.settings.closedBrands = { "camera_accessories/monitors|Astro": true };
-A.app.cat = "camera_accessories"; const ct = A.treeHtml(p, U);
-const astroAt = ct.indexOf('data-k="camera_accessories/monitors|Astro"'), nextHead = ct.indexOf('class="mfr-head', astroAt + 10);
+A.app.settings.closedBrands = { "display/monitors|Astro": true };
+A.app.cat = "display"; const ct = A.treeHtml(p, U);
+const astroAt = ct.indexOf('data-k="display/monitors|Astro"'), nextHead = ct.indexOf('class="mfr-head', astroAt + 10);
 ok(astroAt > 0 && !ct.slice(astroAt, nextHead).includes('class="item'), "a closed manufacturer shows only its heading");
 A.app.q = "astro"; ok(A.treeHtml(p, U).includes("Astro DM-3105"), "search still finds items under a closed manufacturer"); A.app.q = ""; A.app.cat = "all";
 A.app.settings.closedBrands = {};
@@ -513,7 +513,7 @@ A.removeCatItem(U, zv1);
 ok(!A.ITEM.get(zv1) && !A.treeHtml(p, U).includes("ZV-1"), "removed item is gone from the catalog");
 A.restoreCatItem(U, zv1); ok(!!A.ITEM.get(zv1), "and can be brought back");
 // --- batteries by type, then manufacturer
-const pw = U.categories.flatMap(c => c.subcategories).find(x => x.key === "camera_accessories/power");
+const pw = U.categories.flatMap(c => c.subcategories).find(x => x.key === "power/power");
 ok(pw.groupBy === "type" && A.groupItems(pw.items, pw)[0][0] === "V-Mount Batteries" && A.splitByBrand(U, pw, "V-Mount Batteries"), "Batteries, Chargers & Power by type, each divided by manufacturer");
 const fx6b = A.newProduction({ name: "FX6 test", houseId: "utopia" }); A.setQty(fx6b, find("utopia", /^Sony PXW-FX6$/), 1);
 ok(Object.values(fx6b.items).some(l => /150Wh/.test(l.name) && l.qty === 4), "FX6 still gets its 4 batteries");
@@ -553,7 +553,7 @@ const fvp = A.newProduction({ name: "fav", houseId: "utopia" });
 const fids = [find("utopia", /^ARRI Alexa Mini$/), find("utopia", /SmallHD 703/)];
 for (const id of fids) if (!A.app.settings.favorites[id]) A.toggleFav(id, { name: A.ITEM.get(id).it.name, section: A.ITEM.get(id).it.section });
 const fh = A.viewFavorites(fvp, U);
-ok(fh.indexOf('class="fav-cat"') >= 0 && fh.indexOf(">Cameras<") < fh.indexOf(">Camera Accessories<") && /class="fav-head">Monitors/.test(fh), "favorites open by category, with subcategory headings");
+ok(fh.indexOf('class="fav-cat"') >= 0 && fh.indexOf(">Cameras<") < fh.indexOf(">Display<") && /class="fav-head">Monitors/.test(fh), "favorites open by category, with subcategory headings");
 
 // --- advanced search: lens finder
 const spOf = re => { const e = A.ITEM.get(find("utopia", re)); return A.lensSpec(e.it, e.s.id); };
@@ -1358,7 +1358,7 @@ ok(!A.qHit("ARRI Alexa Mini", "alxea mini") && A.qHit("ARRI Alexa Mini", "alexx 
   const snd = g && g.categories.find(c => c.id === "sound");
   ok(g && g.name === "AG" && all(g).length > 700 && all(g).every(i => /^https:\/\/agcampro\.com\//.test(i.url || "") || i.generic), "AG: its catalog, every item with its page on agcampro.com (the generic cards the app adds aside)");
   ok(snd && snd.subcategories.map(s => s.id).join() === "sound_timecode,sound_camera_mics" && sub("grip", "fabrics_frames").items.length > 50, "AG: from sound only Timecode and On-camera Microphones; all of grip (fabrics and frames too)");
-  ok(sub("camera_accessories", "monitors").items.some(i => /Monitor Tray/i.test(i.name)) && !all(g).some(i => /^Key Features/i.test(i.name)) && all(g).some(i => i.brand === "Matthews") && !all(g).some(i => /Apple Box/.test(i.name) && i.brand === "Apple"), "AG: the monitor tray in Monitors (Ofir, 19.12), the broken name left out, makers read right (an apple box isn't Apple's)");
+  ok(sub("display", "monitors").items.some(i => /Monitor Tray/i.test(i.name)) && !all(g).some(i => /^Key Features/i.test(i.name)) && all(g).some(i => i.brand === "Matthews") && !all(g).some(i => /Apple Box/.test(i.name) && i.brand === "Apple"), "AG: the monitor tray in Monitors (Ofir, 19.12), the broken name left out, makers read right (an apple box isn't Apple's)");
   const ls = sub("lenses", "cine_sets").items.find(i => /Cooke SP3/.test(i.name));
   ok(ls && ls.lens && ls.lens.count === 6 && ls.lens.stop === "T2.4", "AG: its lens sets with their lenses and stop (Cooke SP3: 6 lenses, T2.4)"); }
 // --- Scan of 15.12, placed by Ofir (20.12): the Halow kit and its router in a Camera Control folder; a CPL is a polarizer; an Allure Mist Black filter in Allure
@@ -2049,3 +2049,25 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
   A.setQty(pu, id, 1); const sku = A.ITEM.get(id).it.sku;
   ok(A.listText(pu).includes("[" + sku + "]") && !/name="exportSku"/.test(A.viewSettings()), "Utopia: the SKU is in the list sent even with the old switch off, and Settings has no SKU switch");
   A.app.settings.exportSku = keep; }
+{ // the standard layout (Ofir 20.12): every house Cameras, Lenses, Support, Display, Camera Accessories, Media, Power, Filters, Grip, Sound; no AKS
+  const STD = ["camera", "lenses", "support", "display", "camera_accessories", "media", "power", "filters", "grip", "sound"];
+  const keep0 = JSON.stringify(A.app.settings.catalog.utopia || {}); A.app.settings.catalog.utopia = {}; A.applyCatalog();  // the catalog as it comes, with no edits
+  const order = h => h.categories.map(c => c.merged || c.id), inStd = h => { const o = order(h).filter(x => STD.includes(x)); return o.join() === STD.filter(x => o.includes(x)).join(); };
+  ok(["utopia", "different", "ag", "glikson", "fitussi"].every(id => inStd(A.houseById(id))) && ["support", "display", "media"].every(c => A.houseById("ag").categories.some(x => x.id === c)), "every house in the standard order of categories; Support, Display and Media in each");
+  const sub = (h, c) => (A.houseById(h).categories.find(x => x.id === c) || { subcategories: [] }).subcategories.map(s => s.id).join();
+  ok(sub("different", "support") === "tripods,rigs_stabilizers,car_mounts" && sub("different", "display") === "wireless_video,monitors,video_distribution" && /^card_readers,media-/.test(sub("utopia", "media")) && A.houseById("utopia").categories.find(c => c.id === "media").subcategories.every(s => s.id === "card_readers" || s.card), "Support: tripods, rigs, car mounts; Display: wireless, monitors, distribution; Media: card readers, then one subcategory per card kind");
+  ok(["utopia", "different", "ag", "glikson", "fitussi"].every(id => !A.houseById(id).categories.some(c => c.id === "aks")) && /carts/.test(sub("ag", "grip")), "no AKS in the catalog (Ofir: his own preference); AG's carts stay in Grip");
+  // edits made before it, published or the user's own, still land: his own Media with an SD of his merges with the catalog's, an old move keeps working, an old category order gives way
+  const keep = JSON.stringify(A.app.settings.catalog.utopia || {}), sd = [...A.ITEM].find(([, e]) => e.h.id === "utopia" && e.s.card === "SD")[0], pw = [...A.ITEM].find(([, e]) => e.h.id === "utopia" && e.s.id === "power")[0];
+  A.app.settings.catalog.utopia = {};
+  A.setShared({ utopia: { data: { cats: [{ id: "uc-m", name: "Media" }, { id: "uc-p", name: "Power" }], subs: [{ id: "ux-sd", c: "uc-m", name: "SD", section: "media" }, { id: "ux-mon", c: "uc-p", name: "Spare", section: "power" }],
+    subMoves: { "camera_accessories/power": "uc-p" }, catOrder: ["filters", "camera", "uc-p", "uc-m"], items: { [sd]: { c: "uc-m", s: "ux-sd" } }, newItems: [{ id: "own-x1", name: "Old Place Cable", c: "camera_accessories", s: "power", brand: "B" }] }, at: "2026-12-01T10:00:00Z" } });
+  A.applyCatalog();
+  const U = A.houseById("utopia"), med = U.categories.find(c => c.id === "uc-m"), sds = med.subcategories.filter(s => /^sd$/i.test(s.name));
+  ok(U.categories.filter(c => /^media$/i.test(c.name)).length === 1 && med.merged === "media" && sds.length === 1 && sds[0].key === "uc-m/ux-sd" && sds[0].items.some(i => i.id === sd) && A.ITEM.get(sd).s.key === "uc-m/ux-sd", "his own Media and SD merge with the catalog's: one Media, one SD, the cards in it");
+  { const kc = A.app.settings.catColors; A.app.settings.catColors = { "uc-m": "red" };
+    ok(A.catTape(med) === "var(--pal-green)" && A.catTape({ id: "uc-m" }) === "var(--pal-green)" && A.catTape(U.categories.find(c => c.id === "uc-p")) === "var(--pal-orange)", "his own Media and Power take the standard colors, the same in every house (a color kept under his category's own id no longer counts)");
+    A.setCatColor(med, "sky"); ok(A.app.settings.catColors.media === "sky" && !A.app.settings.catColors["uc-m"] && A.catTape(A.houseById("ag").categories.find(c => c.id === "media")) === "var(--pal-sky)", "a color picked for his Media is Media's in every house");
+    A.app.settings.catColors = kc; }
+  ok(inStd(U) && order(U)[0] === "camera" && A.ITEM.get(pw).c.id === "uc-p" && A.ITEM.get("own-x1") && A.ITEM.get("own-x1").s.key === "power/power", "an order made before gives way to the standard one; an item saved in the old Camera Accessories › Power is in Power");
+  A.setShared({}); A.app.settings.catalog.utopia = JSON.parse(keep0); A.applyCatalog(); }

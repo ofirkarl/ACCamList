@@ -82,7 +82,7 @@ const capGB = n => { const m = /(\d+(?:\.\d+)?)\s*(TB|GB)/i.exec(n); return m ? 
 function resolveMedia(e, houseId) {
   for (const type of e.it.camera.media) {
     let best = null;
-    for (const [id, x] of ITEM) if (x.h.id === houseId && x.s.id === "media" && grpOf(x.it, x.s) === type && (!best || capGB(x.it.name) > capGB(best.label))) best = { id, label: x.it.name, type };
+    for (const [id, x] of ITEM) if (x.h.id === houseId && isCardSub(x.s) && cardType(x) === type && (!best || capGB(x.it.name) > capGB(best.label))) best = { id, label: x.it.name, type };
     if (best) return best;
   }
   const t = e.it.camera.media[0];
@@ -747,20 +747,22 @@ function fmtDur(sec) { const mins = Math.floor(sec / 60); if (mins < 60) return 
 /* the cards that fit a camera, in its rental house: one of each card the camera takes */
 /* a card's kind: the folder it came in from the rental house (Codex Compact Drive, CFast 2.0…), whatever folder or place it has
    been moved to in the catalog since (Ofir, 23.11: the Alexa 35 found no media) */
+/* a card's kind: its Media subcategory (one per kind since 20.12), else its card-type folder */
+const cardType = x => x.s.card || (x.s.groupBy ? grpOf(x.it, x.s) : x.it.group || grpOf(x.it, x.s));
 function cardKind(id, x) {
   const b = BITEM.get(id), at = BLOC.get(id);
-  if (b && at && at.s === "media" && b.group) return b.group;
-  return x && x.s.id === "media" ? grpOf(x.it, x.s) : "";
+  if (b && at && (at.s === "media" || /^media-/.test(at.s)) && b.group) return b.group;
+  return x && isCardSub(x.s) ? cardType(x) : "";
 }
 function cardChoices(e, houseId) {
   const types = (e && e.it.camera && e.it.camera.media) || [], out = [];
-  for (const type of types) for (const [id, x] of ITEM) if (x.h.id === houseId && (cardKind(id, x) === type || (x.s.id === "media" && grpOf(x.it, x.s) === type)) && !out.some(o => o.id === id)) out.push({ id, name: x.it.name, type });
+  for (const type of types) for (const [id, x] of ITEM) if (x.h.id === houseId && (cardKind(id, x) === type || (isCardSub(x.s) && cardType(x) === type)) && !out.some(o => o.id === id)) out.push({ id, name: x.it.name, type });
   return out;
 }
 /* every card the house has, by kind: to choose one by hand when none is known to fit the camera */
 function allCards(houseId) {
   const out = [];
-  for (const [id, x] of ITEM) if (x.h.id === houseId) { const k = cardKind(id, x); if (k && (x.s.id === "media" || BLOC.get(id)?.s === "media")) out.push({ id, name: x.it.name, type: k, any: true }); }
+  for (const [id, x] of ITEM) if (x.h.id === houseId) { const k = cardKind(id, x); if (k && (isCardSub(x.s) || /^media(-|$)/.test(BLOC.get(id)?.s || ""))) out.push({ id, name: x.it.name, type: k, any: true }); }
   return out;
 }
 /* what a camera's cards hold at its recording format: per card and all together */
@@ -783,7 +785,7 @@ let lastAutoAdds = [];
 function applyDefaults(p) {
   // the old "a reader for every list" switch became a tick on each camera's package
   if (app.settings.readers) { const pr = app.settings.pkReaders || (app.settings.pkReaders = {});
-    for (const r of app.settings.rules) { const t = r.kind === "item" && ITEM.get(r.add); if (t && t.s.id === "media") pr[r.when] = true; }
+    for (const r of app.settings.rules) { const t = r.kind === "item" && ITEM.get(r.add); if (t && isCardSub(t.s)) pr[r.when] = true; }
     app.settings.readers = false; touchSettings(); }
   // cards added with a camera (a short-lived way of doing it) stay on the list as ordinary lines
   for (const l of Object.values(p.items)) if (l.cards) { const c = l.cards.id && p.items[l.cards.id]; if (c && c.auto) { c.auto = 0; delete c.autoWhy; } delete l.cards; }
@@ -810,14 +812,14 @@ function applyDefaults(p) {
       if (r.kind === "media") { const rd = resolveReader(t.type, p.houseId); if (rd && !want.has(rd.id)) want.set(rd.id, { qty: 1, why: [`for the ${t.type} cards`], label: rd.label }); }
       // a camera whose package asks for it: a reader for each kind of card the package brings
       if (r.kind === "item" && false) {   // a reader for each kind of card: taken out with its tick (23.11) const te = ITEM.get(t.id);
-        if (te && te.s.id === "media") { const type = grpOf(te.it, te.s);
+        if (te && isCardSub(te.s)) { const type = cardType(te);
           if (type && !(p.readerOff || {})[type]) { const rd = resolveReader(type, p.houseId) || { id: "auto-reader-" + flat(type), label: type + " card reader" }; if (!want.has(rd.id)) want.set(rd.id, { qty: 1, why: [`for the ${type} cards`], label: rd.label }); } } }
     }
   }
   // a matching card reader for each kind of card on the list, once (unless taken off this list)
   if (app.settings.readers) {
     const kinds = new Set();
-    for (const id of new Set([...Object.keys(p.items), ...want.keys()])) { const e = ITEM.get(id); if (e && e.s.id === "media" && ((p.items[id] && lineQty(p.items[id]) > 0) || (want.get(id) || {}).qty > 0)) kinds.add(grpOf(e.it, e.s)); }
+    for (const id of new Set([...Object.keys(p.items), ...want.keys()])) { const e = ITEM.get(id); if (e && isCardSub(e.s) && ((p.items[id] && lineQty(p.items[id]) > 0) || (want.get(id) || {}).qty > 0)) kinds.add(cardType(e)); }
     for (const type of kinds) {
       if (!type || (p.readerOff || {})[type]) continue;
       const rd = resolveReader(type, p.houseId) || { id: "auto-reader-" + flat(type), label: type + " card reader" };
@@ -1312,7 +1314,7 @@ function cardsFor(p, e) {
   const types = (e.it.camera && !e.it.camera.film && e.it.camera.media) || []; if (!types.length) return [];
   const out = [];
   // by the card's own kind, wherever the catalog has moved it since (Ofir 17.12: Utopia's Codex drives, moved to a folder of his own, weren't found)
-  for (const t of types) { const cs = []; for (const [id, x] of ITEM) if (x.h === e.h && (cardKind(id, x) === t || (x.s.id === "media" && grpOf(x.it, x.s) === t))) cs.push(x); out.push([t, cs.sort((a, b) => capGB(a.it.name) - capGB(b.it.name) || a.ord - b.ord)]); }
+  for (const t of types) { const cs = []; for (const [id, x] of ITEM) if (x.h === e.h && (cardKind(id, x) === t || (isCardSub(x.s) && cardType(x) === t))) cs.push(x); out.push([t, cs.sort((a, b) => capGB(a.it.name) - capGB(b.it.name) || a.ord - b.ord)]); }
   return out;
 }
 /* what the camera's package just brought for it (Ofir 18.12): cards, a reader, both or neither. The question after a camera asks only

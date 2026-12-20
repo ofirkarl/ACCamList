@@ -357,6 +357,60 @@ def with_variants(item):
     return out
 
 
+# The standard top level of every house (Ofir 20.12, from his own Utopia layout): Cameras, Lenses, Support, Display, Camera Accessories,
+# Media, Power, Filters, Grip, Sound (the picked items). Media holds Card Readers and one subcategory per card kind. No AKS: his own
+# preference, Camera Accessories is enough for everyone else (Ofir)
+STD_ORDER = [("camera", "Cameras"), ("lenses", "Lenses"), ("support", "Support"), ("display", "Display"), ("camera_accessories", "Camera Accessories"),
+             ("media", "Media"), ("power", "Power"), ("filters", "Filters"), ("grip", "Grip"), ("sound", "Sound")]
+STD_MOVE = {"tripods": "support", "rigs_stabilizers": "support", "car_mounts": "support",
+            "wireless_video": "display", "monitors": "display", "video_distribution": "display",
+            "card_readers": "media", "power": "power"}
+CARD_SUB_ORDER = ["CFast 2.0", "CFexpress Type A", "CFexpress Type B", "Codex Compact Drive", "SD", "microSD", "SSD", "AXS", "DJI PROSSD",
+                  "P2 / expressP2", "RED Mini-Mag", "CF", "XQD", "SxS"]
+
+
+def card_sub_id(kind):
+    return "media-" + slug(kind)
+
+
+def standard_layout(cats):
+    by = {c["id"]: c for c in cats}
+    new = {cid: by.get(cid) or {"id": cid, "name": name, "subcategories": []} for cid, name in STD_ORDER}
+    for cid, name in STD_ORDER:
+        new[cid]["name"] = name
+    moved = []
+    for c in cats:
+        keep = []
+        for sub in c["subcategories"]:
+            to = STD_MOVE.get(sub["id"])
+            if sub["id"] == "media":  # the cards: one subcategory per kind
+                kinds = {}
+                for it in sub["items"]:
+                    kinds.setdefault(it.get("group") or "Other", []).append(it)
+                order = CARD_SUB_ORDER + [k for k in sub.get("groups", []) if k not in CARD_SUB_ORDER] + sorted(set(kinds) - set(CARD_SUB_ORDER) - set(sub.get("groups", [])))
+                for k in order:
+                    if k in kinds:
+                        moved.append(("media", {"id": card_sub_id(k), "name": k, "card": k, "items": kinds[k]}))
+            elif to and to != c["id"]:
+                moved.append((to, sub))
+            else:
+                keep.append(sub)
+        c["subcategories"] = keep
+    for to, sub in moved:
+        subs = new[to]["subcategories"]
+        same = next((x for x in subs if x["id"] == sub["id"]), None)
+        if same:
+            same["items"] += sub["items"]
+        else:
+            subs.append(sub)
+    order = {sid: n for n, sid in enumerate(["tripods", "rigs_stabilizers", "car_mounts", "wireless_video", "monitors", "video_distribution", "card_readers"])}
+    for c in new.values():
+        c["subcategories"] = [x for x in c["subcategories"] if x["items"]]
+        if c["id"] in ("support", "display", "media"):
+            c["subcategories"].sort(key=lambda x: order.get(x["id"], 100))
+    return [new[cid] for cid, _ in STD_ORDER if new[cid]["subcategories"]] + [c for c in cats if c["id"] not in new and c["subcategories"]]
+
+
 def build(houses):
     data = {"app": "AC CamList", "schema_version": 4,
             "sections": [{"id": i, "name": n, "column": c} for i, n, c in SECTIONS],
@@ -461,6 +515,7 @@ def build(houses):
                 cat["subcategories"].append(sub)
             if cat["subcategories"]:
                 h["categories"].append(cat)
+        h["categories"] = standard_layout(h["categories"])
         data["rental_houses"].append(h)
     return data, rows
 
