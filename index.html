@@ -26,7 +26,7 @@
 <script src="config.js"></script>
 <script src="catalog-5d33562937.js"></script>
 <script>
-window.AC_BUILD = "202612201702";
+window.AC_BUILD = "202612201710";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -7506,9 +7506,6 @@ function viewSettings() {
       // the items taken out of a catalog, to bring back: the maker's only (Ofir, 16.12)
       const removed = maker ? HOUSES.map(h => { const n = hiddenItems(h).length; return n ? `<button class="btn sm" type="button" data-act="removed-list" data-house="${h.id}">${esc(h.name)}: removed items (${n})</button>` : ""; }).join("") : "";
       return `${maker ? sharedHtml() : ""}<div class="set-group"><h3>Catalog</h3>${rows}${removed ? `<div class="cat-io">${removed}</div>` : ""}</div>`; })()}
-    <div class="set-group"><h3>Documents</h3>
-      <label class="check"><input type="checkbox" name="exportSku" ${skuOn() ? "checked" : ""}> Show SKU (<bdi lang="he">מק"ט</bdi>) next to each item</label>
-      <span class="hint">For Utopia lists only: their SKUs show in the Word, PDF and text you send.</span></div>
     ${window.AC_STATS && (app.isAdmin || app.showIds) ? `<div class="set-group"><h3>About your use</h3>
       <p class="hint" style="margin:0">The app tells its maker how much it is used: your name, how many lists you made, exported and shared, and your time in the app. Never what is in your lists.</p>
       ${app.isAdmin ? `<div><button class="btn primary" type="button" data-act="admin-open">Control room</button></div>` : ""}
@@ -11291,7 +11288,7 @@ const headerLines = p => headerParts(p).map(l => l.plain || l.segs.map(s => `${s
 const DOC_HEAD_FILL = "FBE4D5";
 const secFill = id => ["camera", "lens", "support"].includes(id) ? "C5E0B3" : "DEEAF6";
 /* one exported row per line; a wireless video line counts sets, with its transmitters and receivers as sub-items under it */
-const skuOn = () => app.settings.exportSku !== false;
+const skuOn = () => true;   // a list for Utopia always goes with its SKUs, no switch to take them off (Ofir 20.12)
 /* a set's SKUs in little room: what they share once, then each one's own end ("FIL-N53, FIL-N56, FIL-N59" -> "FIL-N5 3/6/9"),
    so the SKU column is no taller than the set's two lines */
 function skuPack(list) {
@@ -12941,12 +12938,6 @@ document.addEventListener("click", e => {
       paperRedraw(p);
       break;
     }
-    case "preview-sku": {
-      app.settings.exportSku = !skuOn(); touchSettings();
-      b.setAttribute("aria-pressed", String(skuOn()));
-      paperRedraw(p);
-      break;
-    }
     case "pv-cam": {   // the camera to see, or every camera in one document
       if (id === "all") app.settings.pvAllCams = true; else { app.settings.pvAllCams = false; camSwitch(p, id); }
       touchSettings(); pvRepaint(p); fitPreview();
@@ -13062,7 +13053,6 @@ document.addEventListener("change", e => {
   if (t.dataset.rec && p) { const k = t.dataset.rec, v = t.value; recApply(p, t.dataset.id, (l, e) => recSet(l, e, p, k, v)); return; }
   if (t.name === "readers" && t.type === "checkbox") { app.settings.readers = t.checked; touchSettings(); for (const q of app.productions) { applyDefaults(q); touch(q); } toast(t.checked ? "Card readers added to your lists" : "Card readers taken off your lists"); return; }
   if (t.dataset && t.dataset.pksub !== undefined) { dd.sub = dd.sub || {}; dd.sub[t.dataset.pksub] = t.checked; const q = document.getElementById("rd-q-" + t.dataset.pksub); if (!t.checked && q && +q.value < 1) { q.value = 1; dd.q[t.dataset.pksub] = 1; } return; }
-  if (t.name === "exportSku" && t.type === "checkbox") { app.settings.exportSku = t.checked; touchSettings(); return; }
   if (t.name === "helperOn" && t.type === "checkbox") { setHelper(t.checked); app.helperMissing = false; rerenderKeepScroll(); return; }
   if (t.name === "haptics" && t.type === "checkbox") { app.settings.haptics = t.checked; touchSettings(); buzz("tap"); return; }
   if (t.id === "f-u2on") { u2Fold(!t.checked ? null : false); if (t.checked) document.getElementById("f-u2dp")?.focus(); return; }
