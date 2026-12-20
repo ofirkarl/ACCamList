@@ -1158,7 +1158,12 @@ body.welcome-on .app { padding-bottom: 0; }
 .wl-bars { display: grid; gap: 4px; border-radius: var(--r-2xl); overflow: hidden; box-shadow: 0 18px 40px -16px color-mix(in srgb, var(--b5) 45%, transparent); }
 .wl-top, .wl-low { display: flex; }
 .wl-bars i { flex: 1; display: block; background: var(--c); transform-origin: bottom; animation: wl-bar .7s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
-.wl-top i { height: clamp(104px, 22vh, 200px); }
+.wl-bars { --wl-top: clamp(104px, 22vh, 200px); position: relative; }
+.wl-top i { height: var(--wl-top); }
+/* the app's mark and name on the color bars (Ofir, 20.12): white, in the middle of the tall bars; sized by the bars, as a picture is */
+.wl-brand { position: absolute; left: 0; right: 0; top: 0; height: var(--wl-top); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--wl-top) * .04); color: #fff; filter: drop-shadow(0 2px 6px rgba(20, 30, 40, .35)); animation: wl-rise .5s var(--ease) both; animation-delay: 450ms; }
+.wl-mark { height: calc(var(--wl-top) * .5); width: auto; aspect-ratio: 368 / 300; flex: none; }
+.wl-name { font-size: calc(var(--wl-top) * .17); font-weight: 700; letter-spacing: -.01em; line-height: 1.1; white-space: nowrap; }
 .wl-low i { height: 16px; opacity: .5; transform-origin: top; animation-delay: calc(380ms + var(--i) * 40ms); }
 .wl-text { animation: wl-rise .5s var(--ease) both; animation-delay: 300ms; }
 .wl-title { margin: 0; font-size: var(--fs-display); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
@@ -1178,7 +1183,7 @@ body.welcome-on .app { padding-bottom: 0; }
 @keyframes wl-bar { from { transform: scaleY(0); } to { transform: none; } }
 @keyframes wl-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .wl-bars i, .wl-text, .wl-steps li, .wl-form, .greet.hello .gr-hi { animation: none !important; }
+  .wl-bars i, .wl-brand, .wl-text, .wl-steps li, .wl-form, .greet.hello .gr-hi { animation: none !important; }
 }
 
 /* ---- a camera's cards and recording time ---- */
@@ -2419,6 +2424,12 @@ body { overflow-x: clip; }
 .auth-form .field { margin: 0; }
 .auth-say { margin: 0; min-height: 2.8em; }
 .auth-say.bad { color: var(--danger, #c0392b); }
+/* "Check your email": its message line keeps the height of its longest message (the others lie under it unseen) */
+.mail-say { display: grid; }
+.mail-say > span { grid-area: 1 / 1; }
+.mail-say > .vs { visibility: hidden; }
+.mail-say > .bad { color: var(--danger, #c0392b); }
+.wl-mail { display: block; margin: 2px 0; font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }   /* the address on a line of its own */
 .auth-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .auth-go .btn { min-height: 48px; justify-content: center; text-align: center; }
 .auth-forgot { align-self: center; min-height: 44px; }
@@ -2427,6 +2438,16 @@ body { overflow-x: clip; }
 .wl-or::before, .wl-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .wl-in { min-height: 50px; font-size: var(--fs-xl); font-weight: 600; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--line)); color: var(--accent); }
 .wl-why, .wl-who { margin: 0; text-align: center; font-size: var(--fs-md); }
+/* the way in (Ofir, 20.12): "Sign in to start", Google first, then email; Privacy on its own at the foot */
+.wl-in.pri { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.wl-ins { display: grid; grid-auto-rows: 1fr; gap: 8px; }   /* the two ways in: one height, even when one wraps */
+.wl-ins .wl-in + .wl-in { margin-top: 0; }
+.wl-head { margin: 0 0 4px; font-size: var(--fs-xl); font-weight: 600; color: var(--fg); text-align: center; }
+.wl-foot { display: flex; justify-content: center; margin-top: 8px; }
+.pv-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pv-page p { margin: 0; line-height: 1.5; color: var(--fg); }
+#view .btn.danger:not(.armed), #modal .btn.danger:not(.armed) { color: var(--danger); }   /* Delete my account: the one red action, wherever it sits */
+#modal .btn.danger.armed { background: var(--danger); border-color: var(--danger); color: #fff; }
 .empty-state .wl-or { display: flex; width: 100%; box-sizing: border-box; margin-top: 14px; }
 .empty-state:has(.wl-in) > .btn.primary { width: 100%; justify-content: center; }
 .empty-state .wl-in { width: 100%; justify-content: center; margin-top: 8px; }

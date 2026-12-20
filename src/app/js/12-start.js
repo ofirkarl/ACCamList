@@ -16,6 +16,7 @@ unitRepair();
   if (recent && ui.view === "production" && app.productions.some(p => p.id === ui.pid)) { app.view = "production"; app.pid = ui.pid; app.tab = ["add", "fav", "list", "media"].includes(ui.tab) ? ui.tab : "add"; }
   else if (needsWelcome()) app.view = "welcome";
   inAppCheck();
+  try { if (localStorage.getItem("accam-del-said")) { localStorage.removeItem("accam-del-said"); setTimeout(() => toast("Your data is deleted. To remove the sign-in too, sign in and delete once more."), 800); } } catch (e) {}
   sendAppBack(false);
 }
 /* opened from the Android app (a Trusted Web Activity: Chrome gives it as the referrer): the Word helper is inside it */

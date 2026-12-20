@@ -8,7 +8,55 @@ const lsPut = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); lsFa
 const lsSave = () => lsPut(LS_KEY, app.productions);
 const uiSave = () => lsPut(LS_UI, { view: app.view === "production" ? "production" : "home", pid: app.pid, tab: app.tab, at: Date.now() });
 const RESUME_MS = 15 * 60 * 1000;  // back within 15 minutes (say, after sending the list on WhatsApp): the same list; later: the home page
-const needsWelcome = () => !app.settings.welcomed && !app.productions.length && !((app.settings.me || {}).name);
+/* an account for everyone (Ofir, 20.12): where the app has its Firebase connection, it is used signed in, with Google or an email
+   and a password; nobody uses it as a guest. Until sign-in has loaded, the last answer this phone saw stands (accam-signed), so a
+   signed-in user never sees the sign-in screen flash by. A first open with no internet isn't held up: sign-in needs a connection */
+const LS_SIGNED = "accam-signed", LS_ASKME = "accam-ask-me", LS_PEND = "accam-mail-pending", LS_SENT = "accam-mail-sent";
+const signInOn = () => typeof window !== "undefined" && !!(window.AC_CONFIG && window.AC_CONFIG.firebase);
+/* an email account counts once its address is confirmed (Ofir, 20.12): until then the sign-in screen says "Check your email"
+   (mailPending, kept as accam-mail-pending so it shows at once on the next open, before sign-in has loaded) */
+function signedIn() {
+  const A = typeof window !== "undefined" && window.AC_AUTH;
+  if (A && A.user) {
+    const u = A.user(), ok = !!(u && u.verified !== false);
+    try { if (ok) localStorage.setItem(LS_SIGNED, "1"); else localStorage.removeItem(LS_SIGNED);
+      if (u && !ok) localStorage.setItem(LS_PEND, u.email || ""); else localStorage.removeItem(LS_PEND); } catch (e) {}
+    return ok;
+  }
+  try { return localStorage.getItem(LS_SIGNED) === "1"; } catch (e) { return false; }
+}
+function mailPending() {
+  const A = typeof window !== "undefined" && window.AC_AUTH;
+  if (A && A.user) { const u = A.user(); return u && u.verified === false ? (u.email || "") : null; }
+  try { return localStorage.getItem(LS_PEND); } catch (e) { return null; }
+}
+/* while "Check your email" is up: ask Firebase every few seconds, and when the app comes back to the front, whether the link was tapped */
+let mailWatchT = null;
+function mailWatch() {
+  if (mailWatchT || typeof window === "undefined" || !window.AC_AUTH || !window.AC_AUTH.checkVerified) return;
+  const A = window.AC_AUTH;
+  // an account made before this check (or a mail lost): one mail goes out by itself, at most once an hour
+  let sent = 0; try { sent = +localStorage.getItem(LS_SENT) || 0; } catch (e) {}
+  if (Date.now() - sent > 3600e3) mailResend(true);
+  const look = async () => {
+    if (mailPending() === null) { stopMailWatch(); return; }
+    let ok = false; try { ok = await A.checkVerified(); } catch (e) {}
+    if (ok) { stopMailWatch(); try { localStorage.removeItem(LS_PEND); localStorage.setItem(LS_SIGNED, "1"); } catch (e) {} location.reload(); }
+  };
+  mailWatchT = setInterval(look, 5000);
+  document.addEventListener("visibilitychange", mailWatchVis);
+  mailWatchVis.look = look;
+}
+function mailWatchVis() { if (document.visibilityState === "visible" && mailWatchVis.look) mailWatchVis.look(); }
+function stopMailWatch() { clearInterval(mailWatchT); mailWatchT = null; document.removeEventListener("visibilitychange", mailWatchVis); }
+async function mailResend(quiet) {
+  const A = window.AC_AUTH; if (!A || !A.sendVerify) return;
+  try { await A.sendVerify(); try { localStorage.setItem(LS_SENT, String(Date.now())); } catch (e) {} if (!quiet) mailSay("Sent again. It can take a minute; look in spam too."); }
+  catch (e) { console.warn(e); if (!quiet) mailSay(/too-many/.test((e && e.code) || "") ? "Sent a moment ago. Wait a minute, then try again." : "Couldn't send. Try again in a moment.", true); }
+}
+function mailSay(t, bad) { const el = document.getElementById("mailSay"); if (el) { el.textContent = t; el.classList.toggle("bad", !!bad); } }
+const needSignIn = () => signInOn() && !signedIn() && !(typeof navigator !== "undefined" && navigator.onLine === false && !window.AC_AUTH);
+const needsWelcome = () => needSignIn() || (!signInOn() && !app.settings.welcomed && !app.productions.length && !((app.settings.me || {}).name));
 
 let COL = null;
 const timers = new Map(), chains = new Map(), dirty = new Set(), tries = new Map(), rejectedSaid = new Set();
@@ -166,6 +214,14 @@ async function removeRemote(id) {
 }
 /* signed in with Google, and no name typed yet: the Google account's name fills it in (once; the user can still change it).
    A guest who just signed in with Google: the account's full name replaces the name typed as a guest (the phone stays) */
+/* right after signing up (or signed in with no name yet): the user's name and phone, which go at the top of every list as the 1st AC */
+let meAsked = false;   // once an open
+function meAskMaybe() {
+  if (meAsked || !signedIn() || typeof document === "undefined" || document.getElementById("modal")) return;
+  let ask = false; try { ask = localStorage.getItem(LS_ASKME) === "1"; localStorage.removeItem(LS_ASKME); } catch (e) {}
+  if (!ask && ((app.settings.me || {}).name || "").trim()) return;
+  meAsked = true; meAskDialog();
+}
 function meFromAccount() {
   const A = window.AC_AUTH, u = A && A.user ? A.user() : null, me = app.settings.me || {};
   const guest = !!(A && A.fromGuest && A.fromGuest());
@@ -196,7 +252,10 @@ async function initAccount() {
   let db, user;
   try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { return; }
   if (!db || !user) return;
-  if (app.view === "welcome") wlAuthFill();  // sign-in is ready now: the welcome offers it (in its place, so typing goes on)
+  // sign-in is ready now: a guest from before is asked to sign in to go on (their lists still sync meanwhile, so signing in takes them along);
+  // someone signed in leaves the sign-in screen
+  if (needSignIn()) { if (app.view !== "welcome" && app.view !== "privacy") { closeModal(); app.view = "welcome"; } if (!typing()) render(); if (mailPending() !== null) mailWatch(); }
+  else if (app.view === "welcome") { app.view = "home"; render(); }
   const me = await user.id();
   if (!me) return;
   try { COL = db.collection("data/users/" + me); } catch (e) { COL = null; return; }
@@ -255,7 +314,7 @@ async function initAccount() {
       if (app.view === "production" && !cur()) app.view = "home";
       if (!typing()) render();
     }
-    if (settled) { meFromAccount(); if (!rfSynced) { rfSynced = true; rfSyncUp(); rfInboxWatch(); } }
+    if (settled) { meFromAccount(); meAskMaybe(); if (!rfSynced) { rfSynced = true; rfSyncUp(); rfInboxWatch(); } }
   }, () => { settled = true; clearTimeout(slow); COL = null; app.storage = "local"; setSaveState("saved"); });
 }
 

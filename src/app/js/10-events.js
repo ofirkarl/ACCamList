@@ -59,8 +59,14 @@ document.addEventListener("click", e => {
     case "home": closePreview(); closeModal(); app.view = "home"; app.pid = null; app.editing = null; app.dupFrom = null; app.lq = ""; app.fq = ""; render(); window.scrollTo(0, 0); break;
     case "settings": if (app.view === "settings") { histPop(); break; } /* a second tap closes it: back to where you were */ closePreview(); closeModal(); app.setFrom = null; app.view = "settings"; app.adminSay = ""; render(); window.scrollTo(0, 0); adminCheck(false); break;
     case "theme": cycleTheme(); break;
-    case "acct-in": if (window.AC_AUTH) { if (window.AC_AUTH.emailIn) authSheet(!b.dataset.mail); else authGoogle(); } break;
-    case "acct-google": authGoogle(); break;
+    case "acct-in": if (b.dataset.ask) { try { localStorage.setItem(LS_ASKME, "1"); } catch (e) {} }   // from the sign-in screen: your details come next
+      if (window.AC_AUTH) { if (window.AC_AUTH.emailIn) authSheet(!b.dataset.mail); else authGoogle(); } else toast("Connecting… try again in a moment."); break;
+    case "acct-google": if (b.dataset.ask) { try { localStorage.setItem(LS_ASKME, "1"); } catch (e) {} } authGoogle(); break;
+    case "mail-resend": mailResend(); break;
+    case "mail-other": if (window.AC_AUTH) { stopMailWatch(); window.AC_AUTH.signOut(); } break;   // start over: back to the sign-in screen
+    case "privacy": closeModal(); app.view = "privacy"; render(); window.scrollTo(0, 0); break;
+    case "acct-del": acctDelDialog(); break;
+    case "acct-del-go": acctDelete(b); break;
     case "acct-forgot": authForgot(); break;
     case "acct-out": if (!window.AC_AUTH) break;
       // signing out clears this phone's copy: not while a change is still on its way to the account
@@ -904,6 +910,11 @@ document.addEventListener("submit", e => {
     closeModal(); rerenderKeepScroll(); return;
   }
   if (f.id === "authForm") { authEmail(f, e.submitter && e.submitter.value === "up" ? "up" : "in"); return; }
+  if (f.id === "meAskForm") {
+    const nm = f.elements.name.value.trim().slice(0, 80); if (!nm) { f.elements.name.focus(); return; }
+    app.settings.me = { ...(app.settings.me || {}), name: nm, phone: f.elements.phone.value.trim().slice(0, 30) }; app.settings.meFromGoogle = true; touchSettings();
+    closeModal(); buzz("done"); if (app.view === "home" || app.view === "settings") render(); return;
+  }
   if (f.id === "welcomeForm") {
     const nm = f.elements.name.value.trim().slice(0, 80);
     app.settings.me = { ...(app.settings.me || {}), name: nm }; app.settings.welcomed = true; touchSettings();

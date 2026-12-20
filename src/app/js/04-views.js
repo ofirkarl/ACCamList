@@ -10,11 +10,13 @@ function render() {
   if (hist.last && !hist.popping) hist.last.scroll = window.scrollY;  // where this page was, before it's drawn again
   const v = document.getElementById("view");
   document.getElementById("lfDrop")?.remove();   // Find a lens's filters close with any new page
+  if (needSignIn() && app.view !== "welcome" && app.view !== "privacy") app.view = "welcome";   // an account for everyone (Ofir, 20.12)
   if (app.view === "welcome" && !needsWelcome()) app.view = "home";
   if (app.view === "welcome") v.innerHTML = viewWelcome();
   else if (app.view === "form") v.innerHTML = viewForm();
   else if (app.view === "settings") v.innerHTML = viewSettings();
   else if (app.view === "rules") v.innerHTML = viewRules();
+  else if (app.view === "privacy") v.innerHTML = viewPrivacy();
   else if (app.view === "production" && cur()) v.innerHTML = viewProduction();
   else if (app.view === "browse" && cur()) v.innerHTML = viewBrowse();
   else if (app.view === "archive") v.innerHTML = viewHome(true);
@@ -110,15 +112,49 @@ function homeAuthHtml(empty) {
   return `<div class="home-auth"><div><b>Keep your lists safe</b><span>Sign in: your lists are kept in your account, on every phone.</span></div>
     <button class="btn primary sm" type="button" data-act="acct-in">Sign in</button><button class="iconbtn" type="button" data-act="home-auth-off" aria-label="Not now">×</button></div>`;
 }
-function wlAuthFill() {
-  const el = typeof document !== "undefined" && document.getElementById("wlAuth"); if (!el) return; el.innerHTML = wlAuthHtml();
-  const u = window.AC_AUTH && window.AC_AUTH.user ? window.AC_AUTH.user() : null, n = document.getElementById("wl-name");
-  if (u && u.name && n && !n.value.trim()) n.value = u.name;   // signed in: the name comes from the Google account (still editable)
+/* the app's mark and its name on the welcome's color bars (Ofir, 20.12: option C, white lines; the name beside the mark, not in black
+   under the bars). The mark is the icon's drawing, a camera whose body is a ticked list, as one white outline: the shapes' insides are
+   cut out of their rim together (wlcut), so no line shows where they overlap */
+const WL_MARK = `<svg class="wl-mark" viewBox="72 58 368 300" aria-hidden="true" focusable="false"><defs><mask id="wlcut" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><g fill="#000"><circle cx="184" cy="150" r="55"/><circle cx="292" cy="150" r="55"/><rect x="106" y="214" width="248" height="138" rx="22"/><path d="M330 258 h24 l68 -38 v126 l-68 -38 h-24z" stroke-linejoin="round"/></g></mask></defs>
+<g transform="translate(-8 -19)"><g fill="#fff" stroke="#fff" stroke-width="20" mask="url(#wlcut)"><circle cx="184" cy="150" r="55"/><circle cx="292" cy="150" r="55"/><rect x="106" y="214" width="248" height="138" rx="22"/><path d="M330 258 h24 l68 -38 v126 l-68 -38 h-24z" stroke-linejoin="round"/></g>
+<g fill="#fff"><circle cx="184" cy="124.2" r="13.2"/><circle cx="206.4" cy="162.9" r="13.2"/><circle cx="161.6" cy="162.9" r="13.2"/><circle cx="184" cy="150" r="7"/><circle cx="292" cy="124.2" r="13.2"/><circle cx="314.4" cy="162.9" r="13.2"/><circle cx="269.6" cy="162.9" r="13.2"/><circle cx="292" cy="150" r="7"/><rect x="178" y="238" width="136" height="12" rx="6"/><rect x="178" y="274" width="104" height="12" rx="6"/><rect x="178" y="310" width="120" height="12" rx="6"/></g>
+<g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M136 240 l9 9 l17 -19"/><path d="M136 276 l9 9 l17 -19"/><path d="M136 312 l9 9 l17 -19"/></g></g></svg>`;
+const WL_BRAND = `<div class="wl-brand">${WL_MARK}<span class="wl-name">AC CamList</span></div>`;
+/* a new email account, before its address is confirmed: what was sent where, send again, or start over with another address.
+   The line under the buttons holds every message it can show, laid one over another unseen, so a new message never moves the page */
+const MAIL_SAYS = ["No email? Look in spam, or send it again.", "Sent again. It can take a minute; look in spam too.", "Sent a moment ago. Wait a minute, then try again.", "Couldn't send. Try again in a moment."];
+function mailWaitHtml(bars, mail) {
+  return `<section class="welcome">${bars}
+    <div class="wl-text"><h1 class="wl-title">Check your email</h1>
+    <p class="wl-lead">We sent a link to ${mail ? `<b class="wl-mail" dir="ltr">${esc(mail)}</b>` : "your email address."} Tap it to confirm, and the app goes on by itself.</p></div>
+    <div class="wl-form wl-sign">
+      <div class="wl-ins"><button class="btn wl-in pri" type="button" data-act="mail-resend">Send the email again</button>
+      <button class="btn wl-in" type="button" data-act="mail-other">Use another email</button></div>
+      <span class="hint wl-why mail-say"><span id="mailSay" aria-live="polite">${MAIL_SAYS[0]}</span>${MAIL_SAYS.slice(1).map(t => `<span class="vs" aria-hidden="true">${t}</span>`).join("")}</span>
+      <div class="wl-foot"><button class="pv-link" type="button" data-act="privacy">Privacy</button></div>
+    </div>
+  </section>`;
 }
 function viewWelcome() {
-  const a = window.AC_AUTH, u = a && a.user ? a.user() : null, name = (app.settings.me || {}).name || (u && u.name) || "";
-  return `<section class="welcome">
-    <div class="wl-bars" aria-hidden="true"><div class="wl-top">${[1, 2, 3, 4, 5, 6].map(n => `<i style="--c:var(--b${n});--i:${n - 1}"></i>`).join("")}</div><div class="wl-low">${[6, 5, 4, 3, 2, 1].map((n, i) => `<i style="--c:var(--b${n});--i:${i}"></i>`).join("")}</div></div>
+  const bars = `<div class="wl-bars" aria-hidden="true"><div class="wl-top">${[1, 2, 3, 4, 5, 6].map(n => `<i style="--c:var(--b${n});--i:${n - 1}"></i>`).join("")}</div><div class="wl-low">${[6, 5, 4, 3, 2, 1].map((n, i) => `<i style="--c:var(--b${n});--i:${i}"></i>`).join("")}</div>${WL_BRAND}</div>`;
+  if (signInOn() && mailPending() !== null) return mailWaitHtml(bars, mailPending());
+  if (signInOn()) {
+    // signing in is the way in (Ofir, 20.12, option C): Google, or an email and a password; a guest from before brings their lists along
+    const n = app.productions.filter(p => !p.mainOf).length, back = n > 0;
+    return `<section class="welcome">${bars}
+    <div class="wl-text">${back ? `<h1 class="wl-title">Sign in to go on</h1>` : `<h1 class="sr">AC CamList</h1>`}
+    <p class="wl-lead">${back ? `AC CamList now keeps every list in an account. Your ${n === 1 ? "list comes" : `${n} lists come`} with you.` : "Camera gear lists from the rental house catalog, ready to send."}</p></div>
+    ${back ? "" : `<ol class="wl-steps">${WELCOME_STEPS.map(([k, t, s], i) => `<li style="--tape:var(--tape-${k});--i:${i}"><span class="wl-n">${i + 1}</span><span><b>${t}</b><small>${s}</small></span></li>`).join("")}</ol>`}
+    <div class="wl-form wl-sign">${back ? "" : `<p class="wl-head">Sign in to start</p>`}
+      <div class="wl-ins"><button class="btn wl-in pri" type="button" data-act="acct-google" data-ask="1">Continue with Google</button>
+      <button class="btn wl-in" type="button" data-act="acct-in" data-mail="1" data-ask="1">Continue with email</button></div>
+      <span class="hint wl-why">${back ? "Already have an account? Sign in, and this phone's lists join it." : "Your lists stay in your account, safe, on every phone you use."}</span>
+      <div class="wl-foot"><button class="pv-link" type="button" data-act="privacy">Privacy</button></div>
+    </div>
+  </section>`;
+  }
+  const name = (app.settings.me || {}).name || "";
+  return `<section class="welcome">${bars}
     <div class="wl-text"><h1 class="wl-title">AC CamList</h1>
     <p class="wl-lead">Camera gear lists from the rental house catalog, ready to send.</p></div>
     <ol class="wl-steps">${WELCOME_STEPS.map(([k, t, s], i) => `<li style="--tape:var(--tape-${k});--i:${i}"><span class="wl-n">${i + 1}</span><span><b>${t}</b><small>${s}</small></span></li>`).join("")}</ol>
@@ -126,9 +162,46 @@ function viewWelcome() {
       <div class="field"><label for="wl-name">What's your name?</label><input id="wl-name" name="name" maxlength="80" autocomplete="name" enterkeyhint="go" value="${esc(name)}"></div>
       <span class="hint">It goes on your lists as 1st AC.</span>
       <button class="btn primary wl-go" type="submit">Get started</button>
-      <div id="wlAuth">${wlAuthHtml()}</div>
     </form>
   </section>`;
+}
+/* what the app keeps, where, and who sees it (Ofir, 20.12); and the way to delete it all */
+function viewPrivacy() {
+  const signed = signInOn() && signedIn();
+  return `${pageHead("Privacy", "")}
+    <section class="pad"><div class="settings pv-page">
+      <div class="set-group"><h3>What the app keeps</h3><p>Your lists, your settings, the rental forms you add, and a few numbers about your use: how many lists you made, exported and shared, and your time in the app.</p></div>
+      <div class="set-group"><h3>Where</h3><p>On Google Firebase, in its Tel Aviv data center, and on this phone.</p></div>
+      <div class="set-group"><h3>Who sees it</h3><p>Only you. The app's maker sees your account's name or email and the numbers about your use, never what is in your lists.</p></div>
+      <div class="set-group"><h3>Your account</h3><p>You sign in with Google, or with an email and a password. Your lists stay in your account and come with you to every phone you sign in on.</p></div>
+      ${signed ? `<div class="set-group"><h3>Delete everything</h3><p>Removes your lists, settings, forms and numbers from the app's server and from this phone, and the account itself. It can't be undone.</p><div><button class="btn danger" type="button" data-act="acct-del">Delete my account and data</button></div></div>` : ""}
+    </div></section>`;
+}
+/* your name and phone, asked once right after signing up: they go at the top of every list as the 1st AC */
+function meAskDialog() {
+  const me = app.settings.me || {}, a = window.AC_AUTH, u = a && a.user ? a.user() : null, nm = me.name || (u && u.name) || "";
+  showModal(`<form class="form dialog" id="meAskForm" autocomplete="off"><h3 class="plain">Your details</h3>
+    <p class="hint" style="margin:0">They go at the top of every gear list you make, as the 1st AC. You can change them later in Settings.</p>
+    <div class="field"><label for="ma-name">Your name</label><input id="ma-name" name="name" maxlength="80" autocomplete="name" enterkeyhint="next" value="${esc(nm)}" required></div>
+    <div class="field"><label for="ma-phone">Your phone <small>(optional)</small></label><input id="ma-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" enterkeyhint="done" value="${esc(me.phone || "")}"></div>
+    <div class="modal-actions"><span class="grow"></span><button class="btn primary" type="submit">Save</button></div></form>`);
+}
+/* delete the account and everything in it, after a second look */
+function acctDelDialog() {
+  showModal(`<div class="form dialog"><h3 class="plain">Delete your account?</h3>
+    <p class="hint" style="margin:0">Your lists, settings, rental forms and numbers are removed from the app's server and from this phone, and the account itself. It can't be undone.</p>
+    <p class="hint warn" id="delSay" style="margin:0" aria-live="polite"></p>
+    <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn danger armed" type="button" data-act="acct-del-go">Delete everything</button></div></div>`);
+}
+async function acctDelete(b) {
+  const a = window.AC_AUTH, say = t => { const el = document.getElementById("delSay"); if (el) el.textContent = t; };
+  if (!a || !a.deleteAll) return;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) { say("No internet connection. Try again when you're online."); return; }
+  b.disabled = true; say("Deleting…");
+  try { const r = await a.deleteAll(); try { [LS_KEY, LS_SET, LS_UI, LS_SIGNED, LS_ASKME].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    if (r === "relogin") { try { localStorage.setItem("accam-del-said", "1"); } catch (e) {} }
+    location.reload(); }
+  catch (e) { console.warn(e); b.disabled = false; say("It didn't go through. Try again."); }
 }
 /* a production whose last shoot day has passed goes to the Archive by itself, the morning after (nothing is deleted); "Move to Archive" / "Restore" in its menu overrides that */
 function lastDayOf(p) { const q = unit2Of(p); return [p.shootEnd || p.shootStart, q && (q.shootEnd || q.shootStart)].filter(Boolean).sort().pop() || ""; }
@@ -304,7 +377,7 @@ async function authForgot() {
   try { await a.reset(email); authSayIt(`A link to set a new password is on its way to ${email}.`); }
   catch (e) { authSayIt(authErr(e), true); }
 }
-function authGoogle() { const a = window.AC_AUTH; if (a) a.signIn().catch(err => { console.warn(err); toast("Sign-in didn't go through. Try again."); }); }
+function authGoogle() { const a = window.AC_AUTH; if (!a) { toast("Connecting… try again in a moment."); return; } if (a) a.signIn().catch(err => { console.warn(err); toast("Sign-in didn't go through. Try again."); }); }
 /* the standalone app's account line: who is signed in, or why to sign in (inside Claude there is nothing to show) */
 /* the account, as one button in the corner of Settings: Sign out, or Sign in once signed out */
 function accountHtml() {
@@ -767,6 +840,8 @@ function viewSettings() {
         <div class="field"><label for="me-phone">Your phone</label><input id="me-phone" name="phone" type="tel" inputmode="tel" maxlength="30" value="${esc(me.phone || "")}"></div></div>
         <span class="hint">Filled in on every new production. You can still change them on each one. <b id="meSaved" class="me-saved" hidden>✓ Saved</b></span></form></div>
     ${lookPickerHtml()}
+    <div class="set-group"><h3>Privacy</h3><p class="hint" style="margin:0">What the app keeps, where, and who sees it.</p>
+      <div class="cat-io"><button class="btn sm" type="button" data-act="privacy">Privacy</button>${signInOn() && signedIn() ? `<button class="btn sm danger" type="button" data-act="acct-del">Delete my account and data</button>` : ""}</div></div>
     ${app.settings.noCardAsk ? `<div class="set-group"><h3>Cards after a camera</h3><div class="cat-tools"><span class="hint">Off: adding a camera doesn't suggest its cards.</span><button class="btn sm" type="button" data-act="card-ask">Turn on</button></div></div>` : ""}
     ${(() => { const rows = `<div class="cat-dates">${HOUSES.map(h => `<b>${esc(h.name)}</b><span>Updated</span><span class="cd-d">${esc(catUpdated(h))}</span>`).join("")}</div>`;
       const maker = !window.AC_STATS || app.isAdmin;   // the shared catalog and removed items are the maker's

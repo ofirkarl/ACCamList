@@ -48,7 +48,11 @@
       var provider = new AU.GoogleAuthProvider();
       try { provider.setCustomParameters({prompt: 'select_account'}); } catch (e) {}
       window.AC_AUTH = {
-        user: function () { var u = auth.currentUser; return u && !u.isAnonymous ? {name: u.displayName || '', email: u.email || ''} : null; },
+        // verified: false for an email account whose address isn't confirmed yet (Google's addresses come confirmed)
+        user: function () { var u = auth.currentUser; return u && !u.isAnonymous ? {name: u.displayName || '', email: u.email || '', verified: !!u.emailVerified || !u.providerData.some(function (p) { return p.providerId === 'password'; })} : null; },
+        // the confirming mail (Ofir, 20.12): its link leads back to the app; checkVerified asks Firebase whether it was tapped
+        sendVerify: function () { var u = auth.currentUser; if (!u || u.isAnonymous) return Promise.resolve(); return AU.sendEmailVerification(u, {url: location.origin + location.pathname}); },
+        checkVerified: async function () { var u = auth.currentUser; if (!u || u.isAnonymous) return false; await AU.reload(u); if (auth.currentUser.emailVerified) { await auth.currentUser.getIdToken(true).catch(function () {}); return true; } return false; },
         // once, right after a guest became a Google account here: true (and forgotten)
         fromGuest: function () { var u = auth.currentUser; try { if (u && !u.isAnonymous && localStorage.getItem(GUEST)) { localStorage.removeItem(GUEST); return true; } } catch (e) {} return false; },
         signIn: async function () {
@@ -69,6 +73,8 @@
         emailUp: async function (email, pw) {
           var u = auth.currentUser, cred = AU.EmailAuthProvider.credential(email, pw);
           if (u && u.isAnonymous) await AU.linkWithCredential(u, cred); else await AU.createUserWithEmailAndPassword(auth, email, pw);
+          // a new email account confirms its address first: the mail goes out now, and the app opens on "Check your email"
+          try { await AU.sendEmailVerification(auth.currentUser, {url: location.origin + location.pathname}); localStorage.setItem('accam-mail-sent', String(Date.now())); } catch (e) { console.warn(e); }
           location.reload();
         },
         emailIn: async function (email, pw) {
@@ -77,6 +83,19 @@
           location.reload();
         },
         reset: function (email) { return AU.sendPasswordResetEmail(auth, email); },
+        // "Delete my account and data" (Ofir, 20.12): everything under users/<uid> (lists, settings, forms, forms from mail) and
+        // stats/<uid>, then the sign-in itself. Firebase asks for a recent sign-in to delete an account: if it's older, the data is
+        // gone anyway, the phone signs out, and 'relogin' says so
+        deleteAll: async function () {
+          var u = auth.currentUser; if (!u || u.isAnonymous) return;
+          for (var c of ['docs', 'files', 'inbox']) {
+            var s = await F.getDocs(F.collection(fs, 'users/' + u.uid + '/' + c));
+            await Promise.all(s.docs.map(function (d) { return F.deleteDoc(d.ref); }));
+          }
+          await F.deleteDoc(F.doc(fs, 'stats/' + u.uid)).catch(function () {});
+          try { await AU.deleteUser(u); return 'done'; }
+          catch (e) { if (e && e.code === 'auth/requires-recent-login') { await AU.signOut(auth); return 'relogin'; } throw e; }
+        },
         signOut: async function () {
           await AU.signOut(auth);
           try { ['accam-productions-v1', 'accam-settings-v1'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
