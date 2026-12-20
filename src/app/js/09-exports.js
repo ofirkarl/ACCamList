@@ -594,7 +594,7 @@ const onPhone = () => typeof navigator !== "undefined" && /Android|iPhone|iPad|i
 /* the invite is the link alone: WhatsApp and the like draw the page's own title, description and logo card from it (a text with it said
    it twice, Ofir 17.12). A phone shares it; a computer opens a new WhatsApp message with the link in it, where WhatsApp Web draws the
    card (it doesn't for a link that comes through Windows' share window, and a copy to paste wasn't wanted, Ofir 20.12) */
-const APP_BLURB = "AC CamList: camera equipment lists for camera assistants. Pick the rental house, build the list, export to Word or PDF.";
+const APP_BLURB = "Camera equipment lists tool for camera assistants. Pick the rental house, build the list and send it to any contact via email or WhatsApp. Anytime, anywhere.";   // Ofir's words (20.12)
 const waInvite = () => "https://wa.me/?text=" + encodeURIComponent(APP_BLURB + String.fromCharCode(10) + APP_URL);   // the description in the message itself, the link under it (Ofir 20.12)
 async function shareApp() { statCount("shares");
   if (onPhone()) try { if (navigator.share) { await navigator.share({ title: "AC CamList", url: APP_URL }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
