@@ -196,50 +196,6 @@ function adminLoad() {
   const S = window.AC_STATS; if (!S) return;
   S.list().then(rows => { app.adminData = rows; }, () => { app.adminData = "error"; }).then(() => { if (app.view === "admin") rerenderKeepScroll(); });
 }
-/* one user's lists (the Control room's Lists now), read-only: kept apart from your own lists (app.adUser), never saved anywhere */
-function adUserLoad() {
-  const U = app.adUser, S = window.AC_STATS; if (!U || !S || !S.lists) return;
-  S.lists(U.uid).then(ls => { if (app.adUser === U) U.lists = ls; }, e => { if (app.adUser === U) U.lists = "error"; })
-    .then(() => { if (app.view === "aduser") rerenderKeepScroll(); });
-}
-const adCopy = p => JSON.parse(JSON.stringify(p));   // what's shown is a copy: nothing on these pages can change or save their list
-function viewAdUser() {
-  const U = app.adUser, head = pageHead("Lists", `<span dir="auto">${esc(U.name || "No name")}</span>`);
-  if (!U.lists) return `${head}<section class="pad"><p class="hint">Loading…</p></section>`;
-  if (U.lists === "error") return `${head}<section class="pad"><p class="hint warn">These lists couldn't be read. Check the connection, and that the database rules with the maker's read are published.</p></section>`;
-  const ls = U.lists.filter(p => p && !p.mainOf).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-  const cell = (l, v) => `<div><span>${l}</span><b class="num">${v}</b></div>`;
-  const dates = p => p.shootStart ? fmtDoc(p.shootStart) : "–";   // the first shoot day: one line, so every card is the same height
-  return `${head}<section class="pad ad">
-    ${ls.length ? ls.map(p => { const h = houseById(p.houseId); return `<button class="ad-user ad-pl" type="button" data-act="ad-list" data-id="${esc(p.id)}">
-      <b class="ad-nm" dir="auto">${esc(p.name || "Untitled")}</b>
-      <div class="ad-meta"><span class="ad-tag ad-house" style="--hc:var(--house-${esc(p.houseId || "")}, var(--accent))">${esc(h ? h.name.split(" ")[0] : p.houseId || "–")}</span><span class="ad-last">${fmtSeen(p.updatedAt || 0)}</span></div>
-      <div class="ad-grid">${cell("Items", totals(p).lines)}${cell("Shoot", dates(p))}<div><span>1st AC</span><b class="ad-ac" dir="auto">${esc(p.ac || "–")}</b></div></div></button>`; }).join("")
-      : `<p class="hint">No lists in this account.</p>`}</section>`;
-}
-/* one of their lists as its document (the Word file's look), read-only: no edit or send buttons, no logo (theirs isn't here,
-   and yours isn't theirs), and a copy, so nothing on it changes or saves their list (Ofir, 17.12) */
-function adPreview(id) {
-  const U = app.adUser, p0 = U && Array.isArray(U.lists) && U.lists.find(x => x.id === id); if (!p0) return;
-  const p = adCopy(p0); p.logoOff = true; delete p.mainOf;
-  let doc = ""; try { doc = exportHtml(p); } catch (e) { toast("This list couldn't be shown."); return; }
-  closePreview(true);
-  const o = document.createElement("div");
-  o.className = "preview adv"; o.id = "preview"; o._adp = p;
-  o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Document preview");
-  o.innerHTML = `<div class="pv-bar"><b>Preview<span class="pv-pages" id="pvPages"></span></b><span class="hint" dir="auto">${esc(p.name || "Untitled")} · ${esc(U.name || "No name")}</span>
-      <button class="x" type="button" data-act="preview-close" aria-label="Close preview">×</button></div>
-    <div class="pv-scroll"><div class="pv-fit"><div class="pv-paper">${doc}</div></div></div>`;
-  document.body.appendChild(o); document.body.style.overflow = "hidden";
-  adFit(); o.querySelector(".x").focus(); navSync();
-}
-function adFit() {
-  const o = document.getElementById("preview"); if (!o) return;
-  const sc = o.querySelector(".pv-scroll"), fit = o.querySelector(".pv-fit"), paper = o.querySelector(".pv-paper"), k = Math.min(1, (sc.clientWidth - 24) / 794);
-  paper.style.transform = `scale(${k})`; paper.style.setProperty("--pvk", String(1 / k));
-  fit.style.width = 794 * k + "px"; fit.style.height = paper.offsetHeight * k + "px";
-  try { pvPages(o._adp); } catch (e) {}
-}
 function viewAdmin() {
   const head = pageHead("Control room", "", `<button class="iconbtn" type="button" data-act="admin-reload" aria-label="Load again" title="Load again">↻</button>`), d = app.adminData;
   if (!d) return `${head}<section class="pad"><p class="hint">Loading…</p></section>`;
@@ -257,7 +213,7 @@ function viewAdmin() {
     ${us.length ? us.map(({ u, s }) => `<div class="ad-user${picked.has(u.uid) ? " on" : ""}"><div class="ad-top"><button class="ad-ck" type="button" data-act="ad-sel" data-id="${esc(u.uid || "")}" role="checkbox" aria-checked="${picked.has(u.uid)}" aria-label="Count ${esc(u.name || u.account || "this user")} in the summary">${PC_CK}</button>
         <span class="ad-who"><b class="ad-nm" dir="auto">${esc(u.name || u.account || "No name")}</b>${u.account && u.name && u.account !== u.name ? `<span class="ad-sub" dir="auto">${esc(u.account)}</span>` : ""}</span></div>
       <div class="ad-meta">${u.uid === window.AC_STATS.uid ? `<span class="ad-tag">you</span>` : ""}<span class="ad-tag${u.signedIn ? " on" : ""}">${u.signedIn ? "signed in" : "no account"}</span><span class="ad-last${Date.now() - s.last < AD_NOW ? " now" : ""}">${fmtSeen(s.last)}</span></div>
-      <div class="ad-grid">${u.uid ? `<button class="ad-go" type="button" data-act="ad-lists" data-id="${esc(u.uid)}" data-name="${esc(u.name || u.account || "")}" aria-label="Open ${esc(u.name || u.account || "this user")}'s lists"><span>Lists now</span><b class="num">${adNum(u.lists)}</b></button>` : cell("Lists now", adNum(u.lists))}${cell("Lists made", s.made)}${cell("Exports", s.exports)}${cell("Shared the app", s.shares ? `${s.shares}×` : "no")}${cell("Time in the app", fmtMins(s.mins))}${cell("Days used", s.days)}</div>
+      <div class="ad-grid">${cell("Lists now", adNum(u.lists))}${cell("Lists made", s.made)}${cell("Exports", s.exports)}${cell("Shared the app", s.shares ? `${s.shares}×` : "no")}${cell("Time in the app", fmtMins(s.mins))}${cell("Days used", s.days)}</div>
       ${s.errs ? `<div class="ad-err"><b>${s.errs} error${s.errs === 1 ? "" : "s"}</b> · last ${fmtAgo(s.err && s.err.t)}${s.err && s.err.view ? ` on ${esc(s.err.view)}` : ""}${s.err ? `<code dir="ltr">${esc(s.err.m)}</code>` : ""}</div>` : ""}
       <div class="ad-sub">Since ${s.first ? new Date(s.first).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "?"}${s.devs > 1 ? ` · ${s.devs} devices` : ""}${s.ver ? ` · version ${esc(s.ver)}` : ""}</div></div>`).join("") : `<p class="hint">No one has reported yet. Numbers arrive once each user opens the updated app with a connection.</p>`}
     ${(() => { const L = adLenses(d); return L.length ? `<div class="set-group ad-lens"><h3 class="look-h"><span>Lenses to complete</span><button class="btn sm" type="button" data-act="ad-lens-copy">${COPY_ICON}<span>Copy</span></button></h3>

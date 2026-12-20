@@ -2362,17 +2362,9 @@ body { overflow-x: clip; }
 .ad-grid > div { display: grid; gap: 2px; min-width: 0; }
 .ad-grid b { font-size: var(--fs-lg); font-weight: 600; }
 /* Lists now opens the user's lists: the same cell, same size, told apart by the accent and an underline (Ofir, 17.12) */
-.ad-grid > .ad-go { display: grid; gap: 2px; min-width: 0; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; background: none; border: 0; padding: 0; margin: 0; font: inherit; text-align: start; justify-items: start; cursor: pointer; }
-.ad-grid > .ad-go span, .ad-grid > .ad-go b { color: var(--accent); }
 /* a user's lists: cards like the Control room's, the whole card opens the list */
-.ad-pl { width: 100%; text-align: start; font: inherit; color: inherit; cursor: pointer; }
-.ad-pl .ad-nm { font-size: var(--fs-xl); line-height: 1.3; overflow-wrap: anywhere; }
-.ad-pl .ad-meta { padding-inline-start: 0; margin-top: 0; }
-.ad-pl .ad-ac { font-family: var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ad-house { border-color: color-mix(in srgb, var(--hc) 45%, var(--line)); color: var(--hc); }
 .ad-txt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--fs-md, 1rem); line-height: 1.5; unicode-bidi: plaintext; }
-.ad-grid > .ad-go b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; justify-self: start; }
-.ad-grid > a.ad-go:active b { opacity: .7; }
 /* App colors: the swatches in Settings, and the Custom panel over the page */
 .look-sw { display: grid; grid-template-columns: repeat(9, minmax(0, 40px)); justify-content: space-between; gap: 6px; padding: 4px 4px 2px; }
 .look-dot { position: relative; width: 100%; height: auto; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: var(--a); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); cursor: pointer; }
@@ -3229,9 +3221,8 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .cr-pick[data-k="codec"] .cr-pv { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .cr-in, .cam-row.dual > .cr-in { height: 44px; margin-block: -10px; padding-block: 10px; }
 /* Control room: the figures on one line, an even grid, Lists now 44px */
-.ad-grid > div, .ad-grid > .ad-go { grid-template-rows: minmax(2.5em, auto) auto; align-content: start; }
-.ad-grid > div > span, .ad-grid > .ad-go > span { align-self: end; }
-.ad-grid > .ad-go { min-height: 44px; }
+.ad-grid > div { grid-template-rows: minmax(2.5em, auto) auto; align-content: start; }
+.ad-grid > div > span { align-self: end; }
 .ad-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ad-stats > .ad-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .ad-stat { align-content: start; }

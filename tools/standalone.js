@@ -111,8 +111,6 @@
         check: function () { return F.getDocFromServer(F.doc(fs, 'admins/' + me)).then(function (x) { return x.exists() ? 'ok' : 'missing'; }).catch(function (e) { var c = e && e.code || 'error'; return c === 'permission-denied' ? 'denied' : c === 'unavailable' ? 'offline' : c; }); },
         isAdmin: function () { return window.AC_STATS.check().then(function (r) { return r === 'ok'; }); },
         // the most recently active users first, at most 300 (anonymous visits add documents that are never cleaned up)
-        // one user's lists, read-only, for the maker's Control room (users/<uid>/docs; the rules let only admins/ read another account's)
-        lists: function (uid) { return F.getDocsFromServer(F.collection(fs, 'users/' + uid + '/docs')).then(function (x) { return x.docs.filter(function (d) { return d.id !== 'settings'; }).map(function (d) { return Object.assign(dec(d.data()), {id: d.id}); }); }); },
         list: function () { return F.getDocs(F.query(F.collection(fs, 'stats'), F.orderBy('updated', 'desc'), F.limit(300))).then(function (x) { return x.docs.map(function (d) { return Object.assign({uid: d.id}, dec(d.data())); }); }); }
       };
       // data/users/<me>: the lists and settings (users/<uid>/docs); data/users/<me>/f/files: the rental forms' files, in pieces

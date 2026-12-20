@@ -500,7 +500,6 @@ function fitPreview() {
   const o = document.getElementById("preview");
   if (!o) return;
   if (o.classList.contains("rfv")) { rfvFit(); return; }
-  if (o.classList.contains("adv")) { adFit(); return; }   // another user's list (Control room): read-only, no logo
   const sc = o.querySelector(".pv-scroll"), fit = o.querySelector(".pv-fit"), paper = o.querySelector(".pv-paper");
   const k = Math.min(1, (sc.clientWidth - 24) / 794);
   paper.style.transform = `scale(${k})`; paper.style.setProperty("--pvk", String(1 / k));   // things on the paper meant for the finger keep their size

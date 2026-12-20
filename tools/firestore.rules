@@ -5,11 +5,17 @@ service cloud.firestore {
     // the app's maker: an account listed under admins/ (made by hand in the Firebase console, never by the app)
     function isAdmin() { return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
 
-    // each person reads and writes only their own lists and settings
+    // an account that may save (Ofir's OK, 20.12, launch audit A2/A3): signed in with Google, or with an email it has confirmed.
+    // A guest (anonymous) account, made on every first visit, saves nothing: it may only read and delete what it already has,
+    // so its lists can move into the account it signs in to.
+    function member() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.auth.token.email_verified == true;
+    }
+    // each person reads and writes only their own lists, settings and forms; nobody else reads them, the maker included (20.12)
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-      // the maker (admins/) may read anyone's lists, never write them: the Control room's page of a user's lists (Ofir's OK, 17.12)
-      allow read: if isAdmin();
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid && member();
     }
     // how much the app is used: each account writes its own numbers; only the maker reads everyone's.
     // What is written is checked (review 30.11): only the app's own fields, numbers as numbers, text short, one device at a time.
@@ -41,8 +47,8 @@ service cloud.firestore {
     }
     match /stats/{uid} {
       allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
-      allow create: if request.auth != null && request.auth.uid == uid && statsOk(request.resource.data, {});
-      allow update: if request.auth != null && request.auth.uid == uid && statsOk(request.resource.data, resource.data);
+      allow create: if request.auth != null && request.auth.uid == uid && member() && statsOk(request.resource.data, {});
+      allow update: if request.auth != null && request.auth.uid == uid && member() && statsOk(request.resource.data, resource.data);
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
     // the catalog for everyone: the maker's published catalog edits, one document per rental house; every user reads it
