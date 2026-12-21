@@ -978,5 +978,31 @@
   },
   "check": "rental house",
   "src": "https://redfinchrental.com/products/blazar-lens-great-joy-35mm-t2-9-1-8x-anamorphic-lens-e-mount and …-50mm-… (Red Finch Rental: filter thread 82mm); front left out: Red Finch 85, Cineplanet 95; no Blazar page for the 1.8x any more"
+ },
+ "cooke-mini-s4i": {
+  "fd": {
+   "18": "110",
+   "21": "87",
+   "25": "87",
+   "32": "87",
+   "40": "87",
+   "50": "87",
+   "65": "87",
+   "75": "87",
+   "100": "87",
+   "135": "87"
+  },
+  "ft": {
+   "25": "82",
+   "32": "82",
+   "40": "82",
+   "50": "82",
+   "65": "82",
+   "75": "82",
+   "100": "82",
+   "135": "82"
+  },
+  "check": "maker",
+  "src": "https://cookeoptics.com/wp-content/uploads/2021/11/Cooke-Lens-Specs-Brochure.pdf (Cooke miniS4/i: maximum front diameter 110 mm (18), 87 mm (21-135); screw-in filter M82 x 0.75 (25-135 only))"
  }
 }

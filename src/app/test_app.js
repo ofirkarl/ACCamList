@@ -2462,3 +2462,12 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
     && M("Laowa Nanomorph 50-100mm T2.9 1.5x S35 Anamorphic Zoom ARRI PL", "50-100mm", "zooms").one === "2'7\"" && M("Laowa Nanomorph 28-55mm T2.9 1.5x S35 Anamorphic Zoom ARRI PL", "28-55mm", "zooms").one === "1'5\""
     && !M("Veydra Mini Prime 35mm T2.2 E Mount", "35mm", "primes").one,
     "close focus from the makers' tables: Arles (18 11½\", 35 1'2\", zooms), Pictor 20-55 2', Sony CineAlta 4K, Blazar Cato, NiSi 18/40, Simera-C 16, Sirui, Nanomorph 50-100; Veydra stays empty"); }
+{ // close focus for ZEISS SLR primes, Canon TS-E, Samyang cine, Cooke Mini S4i and the names Glikson and AG use (Data Research 21.12)
+  const one = (n, f, stop) => { const it = { name: n, lens: { focals: f, stop, coverage: "FF" } }; return (A.lensMod(it, A.lensSpec(it, "primes")) || {}).one; };
+  const mini = { name: "Cooke Mini S4i Set T2.8 (Super 35 - PL Mount)", lens: { set: true, focals: "18, 25, 32, 50, 75, 100mm", count: 6, stop: "T2.8" } }, ms = A.lensSpec(mini, "sets");
+  ok(one("Zeiss Milvus 15mm f/2.8 ZE Lens For Canon EF", "15mm", "f/2.8") === "10\"" && one("Zeiss Milvus 135mm f/2 ZE Lens For Canon EF", "135mm", "f/2") === "2'7\""
+    && one("Zeiss 25mm f/2.0 EF", "25mm", "f/2") === "10\"" && one("Zeiss 50mm Macro f/2.0 EF", "50mm", "f/2") === "9\"" && one("Zeiss Distagon T* 135mm f/2", "135mm", "f/2") === "2'7\"" && !one("Zeiss 85mm f/1.4 EF", "85mm", "f/1.4")
+    && one("Canon TS-E 90mm f/2.8L Macro Tilt-Shift Lens", "90mm", "f/2.8") === "1'3\"" && one("Canon EF 90mm f/2.8 Tilt-Shift Lens", "90mm", "f/2.8") === "1'8\"" && one("Canon EF 24mm f/1.4L II Usm Lens", "24mm", "f/1.4") === "10\""
+    && one("Samyang 85mm f/1.5 EF", "85mm", "f/1.5") === "3'7\"" && one("Samyang 14mm T3.1 Vdslrii Cine Lens For Canon EF Mount", "14mm", "T3.1") === "11\""
+    && A.lensMod(mini, ms).per[18] === "10\"" && A.lensMod(mini, ms).per[100] === "3'" && A.frontOf(mini, ms).fr.per[18] === "110" && A.lensThread(mini, ms).per[50] === "82",
+    "ZEISS SLR primes (Milvus or Classic only where both agree; the 85/1.4 stays empty), Canon TS-E 90 L Macro 1'3\" vs the old 1'8\", EF 24 f/1.4 10\", Samyang cine, Cooke Mini S4i (front 110 / 87, thread 82)"); }

@@ -56,6 +56,7 @@ Front diameter (mm) by lens series, as each maker gives it (or rental houses / a
 | dzofilm-gnosis (+ gnosis-24) | 24 114, 32 114, 65 114, 90 114 | maker | https://www.dzofilm.com/en/lens/macro-probe/gnosis-macro (one cell for all four: ø114mm) |
 | dzofilm-linglung | 10-24 80, 20-70 80 | maker | https://www.dzofilm.com/en/lens/zoom/linglung (one cell for both: ø80mm; Chinese page agrees) |
 | blazar-cato | 40 95, 55 85, 85 85, 125 85 | maker | https://blazarlens.com/products/cato-40mm-t2-2x-full-frame-anamorphic-lens + https://blazarlens.com/products/cato-55mm-t2-0-2x-full-frame-anamorphic-lens-pl-mount (and the 85, 125 pages) (every Cato page: "The 55mm, 85mm and 125mm share an 85mm front diameter and 82mm filter thread; the 40mm has a 95mm front and 86mm filter thread") |
+| cooke-mini-s4i | 18 110, 21-135 87 | maker | https://cookeoptics.com/wp-content/uploads/2021/11/Cooke-Lens-Specs-Brochure.pdf (Cooke miniS4/i: maximum front diameter 110 mm (18), 87 mm (21-135); screw-in filter M82 x 0.75 (25-135 only)) |
 
 ## Screw-in filter thread
 
@@ -90,6 +91,7 @@ The thread a screw-in filter or step ring fits (mm), from the same sheets (`ft` 
 | blazar-great-joy | 35 82, 50 82 | rental house | https://redfinchrental.com/products/blazar-lens-great-joy-35mm-t2-9-1-8x-anamorphic-lens-e-mount + https://redfinchrental.com/products/blazar-lens-great-joy-50mm-t2-9-1-8x-anamorphic-lens-e-mount (Red Finch Rental: "Filter Thread: 82mm". Blazar no longer lists the 1.8x line. The 85: no house gives its thread, left out. Front left out: Red Finch 85, Cineplanet 95) |
 | nisi-athena | 14 none, 18 77, 25 77, 35 77, 40 77, 50 77, 85 77, 135 77 | maker | https://www.digitalstore.at/media/99/f3/f9/1712148760/Athena_Prime_Update Brochures-2024-1.pdf (NiSi 2024 brochure, spec table: Filter Size "-" for the 14, ø77 mm for the rest) |
 | sony-cinealta-4k | 20 none, 25 95, 35 95, 50 95, 85 95, 135 95 | maker | https://www.syntex.cz/media/document/13848/sony-cinealta-prime-lenses.pdf (Sony SCL-PK6 brochure: "Filter mounting screw M 95 mm, pitch 1.0 mm (excluding 20 mm)") |
+| cooke-mini-s4i | 25-135 82 | maker | https://cookeoptics.com/wp-content/uploads/2021/11/Cooke-Lens-Specs-Brochure.pdf (Cooke miniS4/i: maximum front diameter 110 mm (18), 87 mm (21-135); screw-in filter M82 x 0.75 (25-135 only)) |
 
 ## Left out
 

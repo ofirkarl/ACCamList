@@ -667,7 +667,7 @@
   "note": "1.2 m"
  },
  "canon-ef": {
-  "src": "https://www.canon.co.uk/lenses/ef-16-35mm-f-2-8l-ii-usm-lens/specification.html + https://www.canon.co.uk/lenses/ef-24-70mm-f-2-8l-ii-usm-lens/specification.html + https://www.canon.co.uk/lenses/ef-24-105mm-f-4l-is-ii-usm-lens/specifications/ + https://www.canon.co.uk/lenses/ef-100mm-f-2-8l-macro-is-usm-lens/specification.html + Canon EF lens guide (TS-E 45) + https://global.canon/en/c-museum/product/ef367.html (16-35 I 0.28 m) + https://id.canon/en/business/ef16-35mm-f28l-iii-usm/specification (III 0.28 m) + https://global.canon/en/c-museum/product/ef387.html (24-105 I 0.45 m) + https://global.canon/en/c-museum/product/ef406.html (70-200 IS II 1.2 m) + https://www.canon-europe.com/lenses/ts-e-90mm-f-2-8-lens/specification.html (TS-E 90 0.5 m) + https://global.canon/en/c-museum/product/ef390.html (EF-S 17-55 0.35 m) + https://global.canon/en/c-museum/product/ef415.html (EF8-15 f/4L Fisheye 0.15 m)",
+  "src": "https://www.canon.co.uk/lenses/ef-16-35mm-f-2-8l-ii-usm-lens/specification.html + https://www.canon.co.uk/lenses/ef-24-70mm-f-2-8l-ii-usm-lens/specification.html + https://www.canon.co.uk/lenses/ef-24-105mm-f-4l-is-ii-usm-lens/specifications/ + https://www.canon.co.uk/lenses/ef-100mm-f-2-8l-macro-is-usm-lens/specification.html + Canon EF lens guide (TS-E 45) + https://global.canon/en/c-museum/product/ef367.html (16-35 I 0.28 m) + https://id.canon/en/business/ef16-35mm-f28l-iii-usm/specification (III 0.28 m) + https://global.canon/en/c-museum/product/ef387.html (24-105 I 0.45 m) + https://global.canon/en/c-museum/product/ef406.html (70-200 IS II 1.2 m) + https://www.canon-europe.com/lenses/ts-e-90mm-f-2-8-lens/specification.html (TS-E 90 0.5 m) + https://global.canon/en/c-museum/product/ef390.html (EF-S 17-55 0.35 m) + https://global.canon/en/c-museum/product/ef415.html (EF8-15 f/4L Fisheye 0.15 m) + https://global.canon/en/c-museum/product/ef400.html + https://global.canon/en/c-museum/product/ef341.html (EF 24 f/1.4L II and I: 0.25 m)",
   "mod": {
    "16-35 II": "11\"",
    "24-70 II": "1'3\"",
@@ -679,7 +679,8 @@
    "70-200 II": "3'11\"",
    "90": "1'8\"",
    "17-55": "1'2\"",
-   "8-15": "6\""
+   "8-15": "6\"",
+   "24 f/1.4": "10\""
   },
   "check": "maker",
   "note": "Canon gives metres; converted to the nearest inch. 16-35 f/2.8L: every version 0.28 m; 24-105 f/4L: both versions 0.45 m"
@@ -714,7 +715,7 @@
    "85": "3'7\""
   },
   "check": "maker",
-  "note": "Samyang catalogue (metres, converted); the cine lenses share the photo versions' optics; the 35mm f/2.8 AF left out"
+  "note": "Samyang catalogue (metres, converted); the cine lenses share the photo versions' optics; the 35mm f/2.8 AF left out Glikson and AG name the cine versions by focal and stop (\"Samyang 50mm f/1.5 EF\"): same optics as the photo lenses."
  },
  "zeiss-batis": {
   "src": "https://www.zeiss.com/content/dam/consumer-products/downloads/photography/brochures/en/brochure-zeiss-mirrorless-system-lenses-en.pdf",
@@ -741,11 +742,17 @@
   "note": "ZEISS prints decimal inches; rounded"
  },
  "zeiss-milvus": {
-  "src": "https://www.zeiss.es/content/dam/consumer-products/downloads/photography/brochures/en/brochure-zeiss-slr-lenses-en.pdf",
+  "src": "https://www.zeiss.es/content/dam/consumer-products/downloads/photography/brochures/en/brochure-zeiss-slr-lenses-en.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-2815.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-2821.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-1425.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-1435.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-235.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-2100m.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-2135.pdf (ZEISS Milvus datasheets, focusing range: 15 0.25 m, 21 0.22, 25 0.252, 35 f/1.4 and f/2 0.30, 100M 0.44, 135 0.80 m)",
   "mod": {
    "50 f/1.4": "1'6\"",
    "50 f/2": "9\"",
-   "85": "2'7\""
+   "85": "2'7\"",
+   "15": "10\"",
+   "21": "9\"",
+   "25": "10\"",
+   "35": "1'",
+   "100": "1'5\"",
+   "135": "2'7\""
   },
   "check": "maker",
   "note": "ZEISS SLR brochure (metres, converted)"
@@ -758,7 +765,7 @@
   "check": "maker"
  },
  "zeiss-ze": {
-  "src": "https://www.zeiss.es/content/dam/consumer-products/downloads/photography/brochures/en/brochure-zeiss-slr-lenses-en.pdf + https://bpm-media.imgbolt.de/media/pdf/0e/23/53/EN_Zeiss_SLR_Lenses_2014.pdf (Distagon 2.8/15 0.25 m, 3.5/18 0.3 m, 2.8/21 0.22 m, 2/35 0.3 m)",
+  "src": "https://www.zeiss.es/content/dam/consumer-products/downloads/photography/brochures/en/brochure-zeiss-slr-lenses-en.pdf + https://bpm-media.imgbolt.de/media/pdf/0e/23/53/EN_Zeiss_SLR_Lenses_2014.pdf (Distagon 2.8/15 0.25 m, 3.5/18 0.3 m, 2.8/21 0.22 m, 2/35 0.3 m) + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-2135.pdf (Apo Sonnar 2/135: 0.80 m, the optics the Milvus 2/135 keeps)",
   "mod": {
    "25": "10\"",
    "50": "1'6\"",
@@ -767,7 +774,8 @@
    "15": "10\"",
    "18": "1'",
    "21": "9\"",
-   "35": "1'"
+   "35": "1'",
+   "135": "2'7\""
   },
   "check": "maker",
   "note": "ZEISS SLR brochures (metres, converted); the 100 from the Makro-Planar 2/100 (0.44 m)"
@@ -1250,6 +1258,47 @@
    "50": "1'8\"",
    "85": "2'9\"",
    "135": "2'9\""
+  },
+  "check": "maker"
+ },
+ "zeiss-slr": {
+  "src": "ZEISS Milvus datasheets (as zeiss-milvus) + https://www.zeiss.es/content/dam/consumer-products/downloads/photography/brochures/en/brochure-zeiss-slr-lenses-en.pdf + https://bpm-media.imgbolt.de/media/pdf/0e/23/53/EN_Zeiss_SLR_Lenses_2014.pdf (ZEISS SLR brochures)",
+  "mod": {
+   "15": "10\"",
+   "21": "9\"",
+   "25": "10\"",
+   "35": "1'",
+   "50 f/1.4": "1'6\"",
+   "50 f/2": "9\"",
+   "50 macro": "9\"",
+   "100": "1'5\"",
+   "135": "2'7\""
+  },
+  "check": "maker",
+  "note": "ZEISS SLR primes named without the line (Milvus or Classic ZE/ZF.2): only the focal lengths where both lines give the same figure (15 0.25 m, 21 0.22, 25 0.25, 35 0.30, Planar 50/1.4 0.45, Makro-Planar 50/2 0.24, Makro-Planar 100/2 0.44, 135/2 0.80). The 85/1.4 differs (Milvus 0.8 m, Classic 1 m): left out"
+ },
+ "canon-ts-e": {
+  "src": "Canon EF lens guide (TS-E 45, as canon-ef) + https://www.canon-europe.com/lenses/ts-e-90mm-f-2-8-l-macro-lens/specifications/ + https://global.canon/en/c-museum/product/ef464.html (TS-E 90 L Macro 0.39 m) + https://www.usa.canon.com/support/p/ts-e-90mm-f-2-8 (TS-E 90 0.5 m)",
+  "mod": {
+   "45": "1'4\"",
+   "90": "1'8\"",
+   "90 macro": "1'3\""
+  },
+  "check": "maker"
+ },
+ "cooke-mini-s4i": {
+  "src": "https://cookeoptics.com/wp-content/uploads/2021/11/Cooke-Lens-Specs-Brochure.pdf (Cooke miniS4/i, minimum marked object distance: 18 250 mm / 10\", 21 250, 25 250, 32 300 / 12\", 40 440 / 16\", 50 500 / 20\", 65 700 / 27\", 75 750 / 30\", 100 900 / 36\", 135 1000 / 39\")",
+  "mod": {
+   "18": "10\"",
+   "21": "10\"",
+   "25": "10\"",
+   "32": "1'",
+   "40": "1'4\"",
+   "50": "1'8\"",
+   "65": "2'3\"",
+   "75": "2'6\"",
+   "100": "3'",
+   "135": "3'3\""
   },
   "check": "maker"
  }

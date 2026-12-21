@@ -27,7 +27,7 @@ RX = [
  ('arri-alura', r'\balura\b'),
  ('fujinon-mk', r'^fujinon mk\d'), ('fujinon-xk', r'^fujinon (xk|cabrio premier)'), ('fujinon-zk', r'^fujinon (zk|cine zoom cabrio|cabrio\b(?! premier))'),
  ('canon-cine-servo', r'^canon cine zoom 17-120'),
- ('sigma-cine-ff-hs', r'^sigma (cine )?ff high[- ]speed'),
+ ('sigma-cine-ff-hs', r'^sigma (t1\.5 )?(cine )?ff high[- ]speed'),
  ('tokina-cinema-macro', r'^tokina cinema at-x 100'), ('tokina-cinema-zoom', r'^tokina (cinema 11-|vista 16-28)'), ('tokina-vista', r'^tokina .*vista'),
  ('nisi-athena', r'^nisi athena'),
  ('dzofilm-vespid', r'vespid'), ('dzofilm-catta-ace', r'catta ace'), ('dzofilm-x-tract', r'x-tract|^dzofilm 18-28mm t8'),
