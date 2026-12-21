@@ -210,7 +210,7 @@ const IMP_SYN = { "4k": "4 k", "6k": "6 k", "8k": "8 k", "12k": "12 k", alexa35:
    Mattebox / Matte Box, EZ-Rig / Easyrig, NDF / ND, ND Grad / NDG, SE / S.Edge / Soft Edge, Quad / 4-Way / 4CH charger, Ballhead Arm / Magic Arm… */
 const IMP_CANON = [[/\bhi(?:gh)?[\s-]?hat\b/g, "hihat"], [/\bmatte[\s-]?box\b/g, "mattebox"], [/\bv[\s-]?(?:lock|mount)\b/g, "vmount"], [/\bgold[\s-]?mount\b/g, "goldmount"], [/\bb[\s-]?mount\b/g, "bmount"], [/\b(?:digital\s+)?slate\b/g, "clapper"],
   [/\bhandle\s+grips?\b|\bhand\s+grips\b/g, "hand grip"], [/\bsaddle\s?bag\b/g, "cinesaddle"],
-  [/\bfocus[\s-]?bugs?\b/g, "focusbug"], [/\b(?:ez|easy)[\s-]?rig\b/g, "easyrig"], [/\bc[\s-]?force\b/g, "cforce"], [/\bd[\s-]?tap\b/g, "dtap"], [/\bpro[\s-]?mist\b/g, "promist"],
+  [/\bfocus[\s-]?bugs?\b/g, "focusbug"], [/\b(?:ez|easy)[\s-]?rig\b/g, "easyrig"], [/\bc[\s-]?force\b/g, "cforce"], [/\bd[\s-]?tap\b/g, "dtap"], [/\b(?:b\.?|black)[\s.-]*pro[\s-]?mist\b/g, "blackpromist"], [/\bwarm[\s.-]*pro[\s-]?mist\b/g, "warmpromist"], [/\b(?:(?:w\.?|white)[\s.-]*)?pro[\s-]?mist\b/g, "whitepromist"],   // B.Pro-Mist is the Black; Pro-Mist alone, the white (Ofir 21.12)
   [/\bblack[\s-]?magic\b/g, "blackmagic"], [/\b(?:ball[\s-]?head|magic)[\s-]?arms?\b/g, "magicarm"], [/\bs\s?4\s?[\/]?\s?i\b/g, "s4i"], [/\bnd[\s-]?grad(?:uated)?\b|\bndg\b/g, "ndg"],
   [/\bndf\b/g, "nd"], [/\b(?:full|plain|straight)[\s-]?nd\b|\bneutral[\s-]?density\b/g, "nd"], [/\bs\.?\s?edge\b|\bsoft[\s-]?edge\b/g, "softedge"], [/\bh\.?\s?edge\b|\bhard[\s-]?edge\b/g, "hardedge"], [/\b(?:4|four|quad)[\s-]?(?:ch|channel|way|bay)\b|\bquad\b/g, "4ch"],
   [/\b(?:2|two|dual)[\s-]?(?:ch|channel|way|bay)\b/g, "2ch"], [/\b(?:standard|tall)\s+(?:tripod\s+)?legs\b/g, "tall legs"], [/\bbaby\s+tripod\b/g, "baby legs"], [/\bzeiss\s+hs\b/g, "zeiss high speed"],
@@ -242,7 +242,7 @@ function impToks(s) {
 }
 const impNum = w => /^\d/.test(w);
 // words of one kind that exclude each other: a battery mount, a card, a grad's edge, a plain ND or a grad
-const IMP_KINDS = [["vmount", "goldmount", "bmount"], ["cfast", "cfexpress", "sd", "microsd", "sxs", "xqd", "codex", "ssd", "redmag"], ["softedge", "hardedge"], ["nd", "ndg"]].map(a => new Set(a));
+const IMP_KINDS = [["vmount", "goldmount", "bmount"], ["cfast", "cfexpress", "sd", "microsd", "sxs", "xqd", "codex", "ssd", "redmag"], ["softedge", "hardedge"], ["nd", "ndg"], ["blackpromist", "whitepromist", "warmpromist"]].map(a => new Set(a));
 // what a thing is for, beside what it is: a line and an item that differ in one of these are different things
 const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "plate", "stand", "hub", "cage", "rod", "bracket", "remote"];
 /* a kind of thing a list names without a model, and how the houses' items of that kind are called */

@@ -2262,3 +2262,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   A.app.settings.impLearn = { utopia: { "nothing like it": "" } }; const t = A.impParse("Nothing Like It", "utopia")[0];
   ok(r.kind === "maybe" && /macbook/i.test(nm(r.id)) && t.kind === "none" && t.learned, "import: a line typed in before gets what the catalog now offers for it; one it still hasn't stays typed in");
   A.app.settings.impLearn = keep; }
+{ // Pro-Mist (Ofir 21.12): "B.Pro-Mist" is the Black Pro-Mist; Pro-Mist alone is the white one; Warm is its own
+  const nm = (h, t) => { const m = A.impMatch(h, t); return (A.ITEM.get(m.id) || { it: { name: "" } }).it.name; };
+  ok(/B\.Pro-Mist 4X4 -1\/4/.test(nm("utopia", "B.Pro-Mist 1/4")) && /Black Pro-Mist 1\/4/.test(nm("different", "B.Pro-Mist 1/4")) && /^Tiffen Pro-Mist 4X4 – 1\/4/.test(nm("utopia", "Pro-Mist 1/4")) && /White Pro-Mist Quarter/.test(nm("different", "Pro-Mist 1/4"))
+    && /B\.Pro-Mist/.test(nm("utopia", "Black ProMist 1/8")) && /Warm/.test(nm("utopia", "Warm Pro-Mist 1/4")) && /White Promist 1\/4/.test(nm("glikson", "Pro-Mist 1/4")), "import: B.Pro-Mist is the Black; Pro-Mist alone the white; Warm its own"); }
