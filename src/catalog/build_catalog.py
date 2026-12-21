@@ -361,7 +361,7 @@ def with_variants(item):
 # Media, Power, Filters, Grip, Sound (the picked items). Media holds Card Readers and one subcategory per card kind. No AKS: his own
 # preference, Camera Accessories is enough for everyone else (Ofir)
 STD_ORDER = [("camera", "Cameras"), ("lenses", "Lenses"), ("support", "Support"), ("display", "Display"), ("camera_accessories", "Camera Accessories"),
-             ("media", "Media"), ("power", "Power"), ("filters", "Filters"), ("grip", "Grip"), ("sound", "Sound"), ("aks", "AKS")]
+             ("media", "Media"), ("power", "Power"), ("filters", "Filters"), ("aks", "AKS"), ("grip", "Grip"), ("sound", "Sound")]
 STD_MOVE = {"tripods": "support", "rigs_stabilizers": "support", "car_mounts": "support",
             "wireless_video": "display", "monitors": "display", "video_distribution": "display",
             "card_readers": "media", "power": "power"}

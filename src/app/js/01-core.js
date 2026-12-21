@@ -338,7 +338,7 @@ const sameJ = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const STD_KEYS = { "camera_accessories/tripods": "support/tripods", "camera_accessories/rigs_stabilizers": "support/rigs_stabilizers", "camera_accessories/car_mounts": "support/car_mounts",
   "camera_accessories/wireless_video": "display/wireless_video", "camera_accessories/monitors": "display/monitors", "camera_accessories/video_distribution": "display/video_distribution",
   "camera_accessories/card_readers": "media/card_readers", "camera_accessories/media": "media/_", "camera_accessories/power": "power/power", "grip/carts": "aks/carts" };
-const STD_CATS = ["camera", "lenses", "support", "display", "camera_accessories", "media", "power", "filters", "grip", "sound", "aks"];
+const STD_CATS = ["camera", "lenses", "support", "display", "camera_accessories", "media", "power", "filters", "aks", "grip", "sound"];
 const STD_BY_NAME = { cameras: "camera", camera: "camera", lenses: "lenses", support: "support", display: "display", media: "media", "camera accessories": "camera_accessories", power: "power", grip: "grip", filters: "filters", sound: "sound", aks: "aks" };
 const stdKey = k => { if (typeof k !== "string") return k; for (const [o, n] of Object.entries(STD_KEYS)) if (k === o || k.startsWith(o + "/")) return n + k.slice(o.length); return k; };
 const stdCS = d => { if (!d || typeof d !== "object" || !d.c || !d.s) return d; const k0 = d.c + "/" + d.s, k = stdKey(k0); if (k === k0) return d; const i = k.indexOf("/"); return { ...d, c: k.slice(0, i), s: k.slice(i + 1) }; };
