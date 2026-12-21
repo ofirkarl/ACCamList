@@ -2371,3 +2371,9 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, P = A.impParse("2* קוב 5 פתוח + 4*מייפר\nMafer*4", "utopia");
   const mf = P.filter(r => /mafer/i.test(nm(r.id)));
   ok(/Apple Box 5/.test(nm(P[0].id)) && P[0].qty === 2 && !(P[0].kids || []).length && mf.length === 2 && mf.every(r => r.qty === 4 && r.kind === "sure"), "import: \"4*מייפר\" after a + is 4 Mafer clamps on a line of their own; \"Mafer*4\" is 4"); }
+{ // batteries that name no camera are the list's camera's (Ofir 21.12, "6* סוללות למצלמה + מטען רביעיה" on a Ronin 4D list)
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
+  const P = A.impParse("1* DJI Ronin 4D 4-Axis Cinema Camera 6K\n6* סוללות למצלמה + מטען רביעיה", "utopia"), b = P.find(r => r.qty === 6);
+  const Q = A.impParse("Sony FX3\nSony FX6\nCamera Batteries", "utopia"), q = Q[Q.length - 1];
+  ok(/TB50/.test(nm(b.id)) && !P.some(r => /B-Mount Charger/.test(nm(r.id))) && q.kind === "maybe" && q.opts.some(id => /NP-FZ100/.test(nm(id))) && q.opts.some(id => /BP-U/.test(nm(id))),
+    "import: camera batteries are the list's camera's (the Ronin 4D's TB50, its charger not a B-Mount one); with two cameras, both to choose"); }

@@ -292,7 +292,7 @@ function impToks(s) {
 const impNum = w => /^\d+(?:\.\d+)?$/.test(w);
 // words of one kind that exclude each other: a battery mount, a card, a grad's edge, a plain ND or a grad
 const IMP_GFAM = new Set(["blacksatin", "softfx", "golddiffusion", "glimmerglass", "blackpromist", "whitepromist", "warmpromist", "closeup", "splitdiopter"]);   // kinds of diffusion (and a close-up, Ofir 21.12): a line naming one is that kind
-const IMP_KINDS = [["vmount", "goldmount", "bmount"], ["cfast", "cfexpress", "sd", "microsd", "sxs", "xqd", "codex", "ssd", "redmag", "axs"], ["softedge", "hardedge"], ["nd", "ndg", "vnd"], ["blackpromist", "whitepromist", "warmpromist"], ["bpa", "bpu"], ["rcv1", "rcv2", "rcv3", "rcv4"],["mkone", "mktwo", "mkthree", "mkfour", "mkfive"]].map(a => new Set(a));   // a version: IS III is not the IS II
+const IMP_KINDS = [["vmount", "goldmount", "bmount", "tb50", "bpu", "bpa", "fz100", "e6", "blf19"], ["cfast", "cfexpress", "sd", "microsd", "sxs", "xqd", "codex", "ssd", "redmag", "axs"], ["softedge", "hardedge"], ["nd", "ndg", "vnd"], ["blackpromist", "whitepromist", "warmpromist"], ["bpa", "bpu"], ["rcv1", "rcv2", "rcv3", "rcv4"],["mkone", "mktwo", "mkthree", "mkfour", "mkfive"]].map(a => new Set(a));   // a version: IS III is not the IS II
 // what a thing is for, beside what it is: a line and an item that differ in one of these are different things
 const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "plate", "stand", "hub", "cage", "rod", "bracket", "remote", "housing", "underwater", "acpower", "vnd", "closeup"];
 /* a kind of thing a list names without a model, and how the houses' items of that kind are called */
@@ -771,8 +771,23 @@ function impTxRx(r) {
      line says stays its note */
   return { ...r, name: head + ` Wireless Video Set 1:${n}`, txrx: { t, n: +n }, note: [left, r.note].filter(Boolean).join(" · ").slice(0, 200) };
 }
+/* "6* סוללות למצלמה + מטען רביעיה" (Ofir 21.12): batteries that name no camera are the battery of the list's camera (its Ronin 4D's TB50);
+   with two cameras, both cameras' batteries to choose from; the charger after them is that battery's charger */
+const IMP_CAMBATT = /^(?:camera\s+)?(?:batter(?:y|ies)|batts?)(?:\s+(?:for\s+)?(?:the\s+)?(?:camera|cam))?$/i;
+function impCamBatt(rows, hid) {
+  const first = r => impJoinParts(r.name)[0] || r.name, gen = r => IMP_CAMBATT.test(impHeb(first(r)).replace(/[^a-z\s]/gi, " ").replace(/\s+/g, " ").trim());
+  if (!rows.some(gen)) return rows;
+  const cams = [];
+  for (const r of rows) {
+    if (gen(r)) continue;
+    const m = impMatch(hid, first(r), r.sec), e = m.kind === "sure" && ITEM.get(m.id);
+    if (e && e.it.camera && !cams.includes(e.it.name)) cams.push(e.it.name);
+  }
+  if (!cams.length) return rows;
+  return rows.map(r => { if (!gen(r)) return r; const f = first(r); return { ...r, name: `${cams[0]} batteries` + r.name.slice(r.name.indexOf(f) + f.length), camAlt: cams.slice(1), camB: true }; });
+}
 function impParse(text, hid) {
-  const rows = impRows(text).filter(r => !r.head).map(impTxRx).map(impHebTail), learned = impLearned(hid), out = [];
+  const rows = impCamBatt(impRows(text).filter(r => !r.head).map(impTxRx).map(impHebTail), hid), learned = impLearned(hid), out = [];
   const nms = (app.settings.impLearnNm || {})[hid] || {}, drop = (app.settings.impLearnDrop || {})[hid] || {};
   const named = (x, k) => { const v = nms[k]; if (v && v.id === x.id && v.nm) x.nm = String(v.nm).slice(0, 160); return x; };   // the name you gave it before
   const one = (r, name, m) => {   // a row for one item: what you matched it to before, or the catalog's best
@@ -780,6 +795,12 @@ function impParse(text, hid) {
     m = m || impMatch(hid, r.anchor && !impSize(name) && !/\d{2,3}\s*mm\b/i.test(impMatchName(name)) ? `${name} ${r.anchor}` : name, r.sec);   // the size its section's heading names
     // a kind named in Hebrew with what it must be ("לפטופ חדש עם לפחות 3 חיבורי USB3", Ofir 21.12): the rest is the note
     const w0 = String(name).split(/\s+/), tn = m.type && !r.note && w0.length > 1 && /[֐-׿]/.test(w0[0]) && m.type.w.test(impHeb(w0[0])) ? w0.slice(1).join(" ") : "";
+    const notCam = x => { if (x.id && ITEM.get(x.id)?.it.camera) { x = { ...x, kind: "none", id: "" }; } x.opts = (x.opts || []).filter(o => !ITEM.get(o.id)?.it.camera); return x; };   // a battery, never the camera itself
+    if (r.camB && name === r.name) m = notCam(m);
+    if ((r.camAlt || []).length && name === r.name) {   // two cameras: each one's battery, to choose
+      const alt = r.camAlt.map(c => notCam(impMatch(hid, `${c} batteries`, r.sec))).filter(x => x.kind !== "none" && x.id);
+      if (alt.length) m = { ...m, kind: m.kind === "none" ? "maybe" : "maybe", id: m.id || alt[0].id, opts: [...m.opts, ...alt.map(x => ({ id: x.id, sc: x.opts[0] ? x.opts[0].sc : 0.5 }))].filter((o, k, a) => a.findIndex(z => z.id === o.id) === k) };
+    }
     const base = { i: 0, raw: r.raw, name, qty: r.qty, note: r.note || tn, on: true, ndc: m.nd || [], ...(r.txrx ? { txrx: r.txrx } : {}) };
     // typed in before: so while the catalog still has nothing for it; once it offers something (a new item, a kind it now knows), that is shown to check
     if (had !== undefined && ((had === "" && m.kind === "none") || ITEM.has(had))) return named({ ...base, kind: had ? "sure" : "none", id: had, init: had, opts: [...new Set([...(had ? [had] : []), ...m.opts.map(o => o.id)])], learned: true }, k);   // matched before, by you
