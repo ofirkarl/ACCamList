@@ -1310,6 +1310,8 @@ function motorsFor(h) {
   }
   return out.sort((a, b) => a.ord - b.ord);
 }
+// motors already on the list (Ofir 21.12): a hand unit asks for motors only when the list has none
+const motorsOn = (p, h) => motorsFor(h).some(m => p.items[m.it.id] && lineQty(p.items[m.it.id]) > 0);
 function motorPicker(p, hostId) {
   const e = ITEM.get(hostId); if (!e) return;
   const list = motorsFor(e.h);
@@ -1407,7 +1409,7 @@ function setQty(p, id, qty, field) {
   delete p._w;
   notifyDefaults(adds);
   // an ARRI hand unit (Hi-5, WCU-4) needs motors: ask which ones
-  if (wasNew && p.items[id] && !cov && !clash && MOTOR_HOST.test(ITEM.get(id)?.it.name || "")) motorPicker(p, id);
+  if (wasNew && p.items[id] && !cov && !clash && MOTOR_HOST.test(ITEM.get(id)?.it.name || "")) { if (!bulkAdd && !motorsOn(p, ITEM.get(id).h)) motorPicker(p, id); }
   else if (wasNew && p.items[id] && !cov && !clash && !bulkAdd && ITEM.get(id)?.it.camera) { const has = pkgBrings(p, id, changed); if (!has.cards || !has.reader) cardPicker(p, id, has); }
   if (und && !p.items[id]) undoable("Removed", gone, und);
   else if (wasNew && p.items[id] && !cov && !clash) buzz("add");

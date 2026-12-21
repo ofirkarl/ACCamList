@@ -201,6 +201,9 @@ function applySavedList(p, L, mult, mode) {
     }
   } finally { bulkAdd = false; }
   touch(p);
+  // a saved or imported list with a hand unit: asked for motors once it is all in, and only when none came with it (Ofir 21.12)
+  const host = Object.keys(p.items).find(id => !before.has(id) && MOTOR_HOST.test(ITEM.get(id)?.it.name || ""));
+  if (host && !motorsOn(p, ITEM.get(host).h)) motorPicker(p, host);
   return { n, und };
 }
 function saveListDialog(p) {

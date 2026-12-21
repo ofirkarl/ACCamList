@@ -474,6 +474,16 @@ A.setQty(p, hi5, 1);
 ok(modals.length === 1 && /Motors for ARRI Hi-5 Hand Unit/.test(modals[0]) && /cforce Mini Motor/.test(modals[0]) && /CLM-4/.test(modals[0]), "adding a Hi-5 asks which motors to add");
 modals = []; A.setQty(p, hi5, 2); ok(modals.length === 0, "only asked when it's first added");
 modals = []; A.setQty(pf, find("fitussi", /^ARRI WCU-4$/), 1); ok(modals.length === 1 && /ARRI cforce Mini/.test(modals[0]), "Fitussi WCU-4 asks too, with Fitussi's motors");
+{ // motors already on the list (Ofir 21.12): not asked again; a saved or imported list asks once it is all in, and only with no motors
+  const mot = A.motorsFor(U)[0].it.id, q1 = A.newProduction({ name: "M1", houseId: "utopia" });
+  A.setQty(q1, mot, 2); modals = []; A.setQty(q1, hi5, 1);
+  ok(modals.length === 0, "a hand unit on a list that has motors asks nothing");
+  const q2 = A.newProduction({ name: "M2", houseId: "utopia" }); modals = [];
+  A.applySavedList(q2, { items: [{ id: hi5, qty: 1 }, { id: mot, qty: 3 }] }, 1, "add");
+  ok(modals.length === 0 && q2.items[mot] && q2.items[hi5], "an imported list with a hand unit and its motors (motors after it) asks nothing");
+  const q3 = A.newProduction({ name: "M3", houseId: "utopia" }); modals = [];
+  A.applySavedList(q3, { items: [{ id: hi5, qty: 1 }] }, 1, "add");
+  ok(modals.length === 1 && /Motors for ARRI Hi-5/.test(modals[0]), "an imported list with a hand unit and no motors asks once, after it is in"); }
 
 // --- Camera Accessories: one open list per subcategory, divided by manufacturer
 const monS = U.categories.flatMap(c => c.subcategories).find(x => x.key === "display/monitors");
