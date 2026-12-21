@@ -155,3 +155,4 @@ sw = sw.replace("'__CATALOG__'", repr(CAT))
 print('built', OUT / 'index.html', 'version', VERSION, len(s), 'bytes;', CAT, len(cat_js.encode('utf-8')), 'bytes')
 
 # Live test of the Site race fix (21.12): push 1 of 2
+# Live test of the Site race fix (21.12): push 2 of 2
