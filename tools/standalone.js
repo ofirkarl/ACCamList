@@ -24,7 +24,9 @@
       var app = A.initializeApp(c);
       // App Check (21.12): Firebase answers only this site, not a copy of it elsewhere. On once config.js has the reCAPTCHA Enterprise
       // site key (AC_CONFIG.appCheck); Firebase refuses unchecked requests only after Enforce is tapped in its console
-      var ack = window.AC_CONFIG && window.AC_CONFIG.appCheck;
+      // and only on the addresses the key lists (AC_CONFIG.appCheckHosts): off them (localhost, the checks) reCAPTCHA would refuse it
+      var ack = window.AC_CONFIG && window.AC_CONFIG.appCheck, ackHosts = (window.AC_CONFIG && window.AC_CONFIG.appCheckHosts) || [];
+      if (ackHosts.indexOf(location.hostname) < 0) ack = null;
       if (ack) { try { var AC = await import(SDK + 'firebase-app-check.js'); AC.initializeAppCheck(app, {provider: new AC.ReCaptchaEnterpriseProvider(ack), isTokenAutoRefreshEnabled: true}); } catch (e) { console.warn(e); } }
       var auth = AU.getAuth(app), fs;
       try { fs = F.initializeFirestore(app, {ignoreUndefinedProperties: true, localCache: F.persistentLocalCache({tabManager: F.persistentMultipleTabManager()})}); }

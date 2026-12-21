@@ -1948,6 +1948,10 @@ ok(A.helperFits("x".repeat(1000)) && A.helperFits("x".repeat(A.HELPER_MAX)) && !
 { const rd = f => require("fs").readFileSync(require("path").join(__dirname, "../../tools/" + f), "utf8"), sa = rd("standalone.js"), bp = rd("build.py");
   ok(/if \(ack\)[^\n]*firebase-app-check\.js[^\n]*ReCaptchaEnterpriseProvider\(ack\)/.test(sa) && sa.indexOf("initializeAppCheck") < sa.indexOf("AU.getAuth(app)") && (bp.match(/https:\/\/www\.google\.com\/recaptcha\//g) || []).length === 2,
     "App Check: on only with a site key in config.js, set before sign-in and the database start, and reCAPTCHA allowed by the page's CSP (21.12)"); }
+{ const rd = f => require("fs").readFileSync(require("path").join(__dirname, "../../" + f), "utf8"), sa = rd("tools/standalone.js"), cf = rd("config.js");
+  const C = new Function("window", cf + "; return window.AC_CONFIG;")({});
+  ok(/^6L[\w-]{38}$/.test(C.appCheck) && C.appCheckHosts.includes("accamlist.ofiwan.com") && !C.appCheckHosts.some(h => /localhost|127\./.test(h)) && /ackHosts\.indexOf\(location\.hostname\) < 0\) ack = null/.test(sa) && sa.indexOf("ack = null") < sa.indexOf("if (ack)"),
+    "App Check: config.js has the site key, used only on the addresses the key lists, never on localhost, so the checks run without it (21.12)"); }
 { const st = A.viewSettings();
   ok(!/lists-export|data-listsimport|cat-export|data-catimport|"lists"/.test(st) && typeof A.importLists === "undefined", "Settings: no JSON lists or catalog file import or export (launch audit A1, Ofir 20.12)");
   ok(/<div class="cat-dates">/.test(st) && /<b>Utopia<\/b><span>Updated<\/span><span class="cd-d">1\.11\.2026<\/span>/.test(st) && /<b>Diff-e-rent<\/b><span>Updated<\/span><span class="cd-d">26\.11\.2026<\/span>/.test(st) && !/Removed items/.test(st), "Settings → Catalog: each rental house with the date its catalog was last updated, no Removed items");
