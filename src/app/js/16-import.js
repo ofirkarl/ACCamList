@@ -248,7 +248,7 @@ const IMP_CANON = [[/\bhi(?:gh)?[\s-]?hat\b/g, "hihat"], [/\bmatte[\s-]?box\b/g,
   [/\bset of \d+(?: lens(?:es)?)?\b|\b\d+[\s-]?lens(?:es)? set\b/g, "set"], [/\b\d+[\s-]?lens(?:es)?\s+(prime|zoom|cine)\s+set\b/g, "$1 set"],   // "7-Lens Prime Set" and the house's "8-Lens Prime Set": the same set, to check
   /* Ofir's lists (21.12): O'Conor, FX-Lion, Nano 3, DZO, Assisst, a cube, an Israeli arm (Utopia's UT Arm), V-ND, a card's "1T" */
   [/\bocon+or\b/g, "oconnor"], [/\bfx[\s-]?lion\b/g, "fxlion"], [/\bnano[\s-]?(?:one|1)\b/g, "nano one"], [/\bnano[\s-]?(?:two|2)\b/g, "nano two"], [/\bnano[\s-]?(?:three|3)\b/g, "nano three"],
-  [/\bdzo(?:[\s-]?film)?\b/g, "dzofilm"], [/\bassis+t\b/g, "assist"], [/\bsteady[\s-]?bag\b/g, "steadybag"], [/\bdirector'?s?\s+kit\b/g, "directorkit"], /* "SmallHD 702 Directors Kit": the 702; the kit a help where the house has it */ [/\b(?:b\.?|black)[\s.-]*satin\b/g, "blacksatin"], [/\bgold[\s-]?diffusion(?:\s*\/\s*fx)?\b/g, "golddiffusion"], [/\bsoft[\s-]?fx\b/g, "softfx"], [/\busb[\s-]?(?:\d(?:\.\d)?|c)\b/g, "usb"], [/\bcubes?\b/g, "apple box"], [/\bisraeli[\s-]?arms?\b/g, "ut arm"], [/\bbatteries\b/g, "battery"],
+  [/\bdzo(?:[\s-]?film)?\b/g, "dzofilm"], [/\bassis+t\b/g, "assist"], [/\bsteady[\s-]?bag\b/g, "steadybag"], [/\bdirector'?s?\s+kit\b/g, "directorkit"], /* "SmallHD 702 Directors Kit": the 702; the kit a help where the house has it */ [/\b(?:b\.?|black)[\s.-]*satin\b/g, "blacksatin"], [/\bgold[\s-]?diffusion(?:\s*\/\s*fx)?\b/g, "golddiffusion"], [/\bsoft[\s-]?fx\b/g, "softfx"], [/\bglimmer(?:[\s-]?glass|\s+fx)?\b/g, "glimmerglass"], [/\busb[\s-]?(?:\d(?:\.\d)?|c)\b/g, "usb"], [/\bcubes?\b/g, "apple box"], [/\bisraeli[\s-]?arms?\b/g, "ut arm"], [/\bbatteries\b/g, "battery"],
   [/\bbp[\s-]?([au])(?![a-z])/g, "bp$1 "], [/\bcharging\s+(?:station|hub|dock)\b/g, "charger"], [/\bpan[\s-]?bar\b/g, "panbar"], [/\btipods?\b/g, "tripod"],
   [/\b(?:ac[\s-]?(?:power(?:\s+(?:supply|adapter|adaptor|unit|cable))?|adapters?|adaptors?|mains)|mains(?:\s+power)?)\b/g, "acpower"],   // AC is mains power: an AC adapter, not the camera it is for (Ofir 21.12)   // Canon's BP-A is not Sony's BP-U; a charging station is a charger (Ofir 21.12)
   [/\bv[\s-]?nd\b|\bvari(?:able)?[\s-]?nd\b/g, "variable nd"], [/\b(\d+)\s?t\b(?!\s?\d)/g, "$1tb"],
@@ -287,6 +287,7 @@ function impToks(s) {
 }
 const impNum = w => /^\d+(?:\.\d+)?$/.test(w);
 // words of one kind that exclude each other: a battery mount, a card, a grad's edge, a plain ND or a grad
+const IMP_GFAM = new Set(["blacksatin", "softfx", "golddiffusion", "glimmerglass", "blackpromist", "whitepromist", "warmpromist"]);   // kinds of diffusion: a line naming one is that kind
 const IMP_KINDS = [["vmount", "goldmount", "bmount"], ["cfast", "cfexpress", "sd", "microsd", "sxs", "xqd", "codex", "ssd", "redmag", "axs"], ["softedge", "hardedge"], ["nd", "ndg"], ["blackpromist", "whitepromist", "warmpromist"], ["bpa", "bpu"],["mkone", "mktwo", "mkthree", "mkfour", "mkfive"]].map(a => new Set(a));   // a version: IS III is not the IS II
 // what a thing is for, beside what it is: a line and an item that differ in one of these are different things
 const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "plate", "stand", "hub", "cage", "rod", "bracket", "remote", "housing", "underwater", "acpower"];
@@ -346,6 +347,7 @@ function impScore(ix, toks, f, it, role = toks) {   // role: the words of what t
   if (f && f.length >= 6 && it.flat.includes(f)) sc = Math.max(sc, 0.82);
   if (toks.some(w => ix.brands.has(w) && !it.toks.has(w))) sc *= 0.7;
   { const rz = w => /^\d{1,2}k$/.test(w), a = toks.filter(rz); if (a.length && [...it.toks].some(rz) && !a.some(w => it.toks.has(w))) sc *= 0.5; }   // a 12K is not the 6K
+  if (toks.some(w => IMP_GFAM.has(w) && !it.toks.has(w))) sc *= 0.4;   // a Black Satin is no Proxar, a Soft FX no IRND (Ofir 21.12)
   for (const fam of IMP_KINDS) if (toks.some(w => fam.has(w) && !it.toks.has(w)) && [...it.toks].some(w => fam.has(w) && !toks.includes(w))) sc *= 0.5;   // V-Mount is not B-Mount
   if (IMP_ROLE.some(w => role.includes(w) !== it.toks.has(w))) sc *= 0.7;   /* an SD card is not an SD card reader, nor a camera its cable */
   if (role.includes("acpower") && !it.toks.has("acpower")) sc *= 0.6;   // AC power for a camera is never the camera (Ofir 21.12)
@@ -805,17 +807,36 @@ function impDens(name) {
 /* "set TIFFEN black satin", "Soft FX Set 4x5.6" at a house whose filters of that kind are one grade each (Ofir 21.12): a line for each
    grade it has, in the size the line names (or that the best match has), to check */
 function impGradeSet(r, hid) {
-  const t = impMatchName(r.name); if (!/\bsets?\b/i.test(t) || /\d\/\d|\s-\d|(^|[\s,(])[0-2]\.\d/.test(t)) return [r];   // a grade or a density named: as it is
-  const m = impMatch(hid, r.name, r.sec), e = m.kind !== "none" && m.id && ITEM.get(m.id);
-  if (!e || e.it.ndset || !(e.it.section === "filters" || e.c.id === "filters")) return [r];
-  const grade = n => (String(n).match(/\s*[-–]?\s*((?:\d+\/\d+|\d+(?:\.\d+)?))\s*(?:filter)?\s*$/i) || [])[1] || "", fam = n => String(n).slice(0, String(n).length - (String(n).match(/\s*[-–]?\s*(?:\d+\/\d+|\d+(?:\.\d+)?)\s*(?:filter)?\s*$/i) || [""])[0].length).trim().toLowerCase();
-  if (!grade(e.it.name)) return [r];   // the house has it as a set: as it is
-  const f0 = fam(e.it.name), sibs = [];
-  for (const [id, x] of ITEM) if (x.h.id === hid && !x.it.removed && fam(x.it.name) === f0 && grade(x.it.name)) sibs.push(id);
+  const t = impMatchName(r.name); if (!/\bsets?\b/i.test(t) || /\d\/\d|[⅛¼½]|\s-\d|(^|[\s,(])[0-2]\.\d/.test(t)) return [r];   // a grade or a density named: as it is
+  const m0 = impMatch(hid, r.name, r.sec), e0 = m0.kind !== "none" && m0.id && ITEM.get(m0.id);
+  if (e0 && (e0.it.ndset || (impFil(e0) && !impGrade(e0.it.name) && /\bset\b/i.test(e0.it.name)))) return [r];   // the house has it as a set
+  const bare = r.name.replace(/\bsets?\b/gi, " "), m = impMatch(hid, bare, r.sec), e = m.kind !== "none" && m.id && ITEM.get(m.id), g0 = e && impFil(e) && impGrade(e.it.name);
+  if (!g0) return [r];
+  const of = [];
+  for (const [id, x] of ITEM) { if (x.h.id !== hid || x.it.removed || !impFil(x)) continue; const g = impGrade(x.it.name); if (g && g.fam === g0.fam) of.push({ id, ...g }); }
+  const said = impSize(t), sizes = [...new Set(of.map(x => x.size))];
+  const size = said ? said : sizes.includes("4x5.6") ? "4x5.6" : g0.size;   // the size the line names, else 4x5.6, the usual one
+  for (const [id, x] of ITEM) if (x.h.id === hid && !x.it.removed && impFil(x) && /\bset\b/i.test(x.it.name) && impFam(x.it.name) === g0.fam && impSize(x.it.name) === size)
+    return [{ ...r, forceId: id }];   // the house has that set as one item ("Black Pro-Mist Set Of 3 Filters"): that, to check
+  const sibs = of.filter(x => x.size === size);
   if (sibs.length < 2) return [r];
   const v = g => g.includes("/") ? g.split("/").reduce((a, b) => a / b) : +g;
-  return sibs.sort((a, b) => v(grade(ITEM.get(a).it.name)) - v(grade(ITEM.get(b).it.name))).map(id => ({ ...r, name: `${r.name} ${grade(ITEM.get(id).it.name)}`, forceId: id }));
+  return sibs.sort((a, b) => v(a.g) - v(b.g)).map(x => ({ ...r, name: `${r.name} ${x.g}`, forceId: x.id }));
 }
+const impFil = x => x.it.section === "filters" || x.c.id === "filters";
+// a filter's size as one word: 4x5.65" and 4X5.6 are 4x5.6
+const impSize = s => { const m = String(s).match(/(\d+(?:\.\d+)?)\s*["”]?\s*[x×]\s*(\d+(?:\.\d+)?)/i); return m ? m[1] + "x" + (/^5\.6/.test(m[2]) ? "5.6" : m[2]) : (String(s).match(/(\d{2,3})\s*mm\b/i) || [])[1] ? String(s).match(/(\d{2,3})\s*mm\b/i)[1] + "mm" : ""; };
+/* a filter's grade, kind and size (Ofir 21.12): "Tiffen B.Pro-Mist 4X4 -1/4", "Tiffen B.Promist 1/8 4X5.6", "Black Pro-Mist Quarter ¼ Filter",
+   "Tiffen 4X5.6 ND 0.6" → { g: "1/4", fam: "blackpromist", size: "4x4" }; none for a filter that is no grade of a kind */
+function impGrade(name) {
+  const n = String(name).replace(/⅛/g, " 1/8").replace(/¼/g, " 1/4").replace(/½/g, " 1/2"), size = impSize(n);
+  const s = " " + n.toLowerCase().replace(/\d+(?:\.\d+)?\s*["”]?\s*[x×]\s*\d+(?:\.\d+)?\s*["”]?/g, " ").replace(/\d{2,3}\s*mm\b/g, " ") + " ";
+  const g = !/\bsets?\b/i.test(n) && [...s.matchAll(/[\s(–-](1\/8|1\/4|1\/2|[0-2]\.\d|[1-6])(?=[\s),]|-stop)/g)].pop();   // "Set Of 3 Filters" is a set, not a grade
+  if (!g) return null;
+  const fam = impFam(n);
+  return fam ? { g: g[1], fam, size } : null;
+}
+const impFam = n => impToks(n).filter(w => !/^\d|^stop|^\+/.test(w) && !["tiffen", "filter", "filters", "quarter", "eight", "eighth", "half", "x", "inch", "set", "of"].includes(w)).sort().join(" ");
 function impSplitNd(r, hid) {
   const ds = impDens(r.name); if (ds.length < 2) return [r];
   const m = impMatch(hid, r.name, r.sec), e = m.id && ITEM.get(m.id);

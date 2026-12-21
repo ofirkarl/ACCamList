@@ -2316,3 +2316,9 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(/LMD-A180/.test(nm(A.impMatch("utopia", "18″ Sony LMD-A Monitor (w. Stand)").id)), "import: an 18″ screen is the house's 18.4″, its stand not in the way"); }
 { const r = A.impParse("2* LMB (3 מגשים, פרנץ' צידי) – לוודא שתקינים", "utopia")[0], q = A.impParse("ARRI Alexa Mini (2 זהים)", "utopia")[0];
   ok(r.note === "(3 מגשים, פרנץ' צידי) – לוודא שתקינים" && q.note === "2 זהים", "import: a Hebrew note keeps its brackets whole; a note that is one bracket loses it (Ofir 21.12)"); }
+{ // filter sets (Ofir 21.12): SETS is a set, a size not named is 4x5.6, a kind is never another kind, a set the house has as one item is that item
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, g = (t, h) => A.impParse(t, h);
+  ok(g("Black Satin SETS", "utopia").every(r => /B\.Satin 4X5\.6/.test(nm(r.id))) && g("Black Pro-Mist set", "utopia").length >= 2 && g("Black Pro-Mist set", "utopia").every(r => /B\.Pro-Mist 4X5\.6/.test(nm(r.id))),
+    "import: a set named SETS or without a size is the house's grades in 4x5.6");
+  ok(!g("set TIFFEN black satin", "glikson").some(r => /proxar/i.test(nm(r.id))) && g("Black Pro-Mist set", "different").length === 1 && /Set Of 3/.test(nm(g("Black Pro-Mist set", "different")[0].id)),
+    "import: a Black Satin set is no Proxar set; a set the house has as one item is that item"); }
