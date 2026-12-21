@@ -731,7 +731,7 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
 // --- Camera Accessories by what they're for
 { const H = A.houseById("utopia"), sub = id => H.categories.flatMap(c => c.subcategories).find(s => s.id === id);
   const gen = sub("general"), grp = (s, re) => { const it = s.items.find(i => re.test(i.name)); return it ? A.grpOf(it, s) : null; };
-  ok(gen.groupBy === "type" && grp(gen, /MacBook Pro/) === "Laptops & Tablets" && grp(gen, /GoPro Max Lens/) === "GoPro & Action Cams" && grp(gen, /Clapper/) === "Slates & Timecode", "General: Laptops & Tablets, GoPro & Action Cams, Slates & Timecode");
+  ok(gen.groupBy === "type" && grp(gen, /MacBook Pro/) === "Laptops & Tablets" && grp(gen, /GoPro Max Lens/) === "GoPro & Action Cams" && !gen.items.some(i => /Clapper/.test(i.name)) && sub("slates").items.some(i => /Clapper/.test(i.name)), "General: Laptops & Tablets, GoPro & Action Cams; the clappers in AKS (Ofir 21.12)");
   ok(grp(sub("rigs_stabilizers"), /RS 4 Pro/) === "Gimbals" && grp(sub("rigs_stabilizers"), /Easyrig Vario 5$/) === "Easyrig & Support Vests" && grp(sub("tripods"), /Baby Legs 100mm/) === "Baby Legs" && grp(sub("car_mounts"), /Androokie Pro Magnet Kit #1/) === "Magnet Mounts", "rigs, tripods and car mounts by function");
   const rcu = gen.items.find(i => /RCU-4/.test(i.name)); ok(!rcu || A.grpOf(rcu, gen) !== "ARRI", "an item once filed under a manufacturer doesn't leave a stray maker folder"); }
 
@@ -1370,7 +1370,7 @@ ok(!A.qHit("ARRI Alexa Mini", "alxea mini") && A.qHit("ARRI Alexa Mini", "alexx 
 { const g = A.houseById("glikson"), all = h => h.categories.flatMap(c => c.subcategories.flatMap(s => s.items)), sub = (c, s) => ((g.categories.find(x => x.id === c) || {}).subcategories || []).find(x => x.id === s);
   const snd = g && g.categories.find(c => c.id === "sound");
   ok(g && g.name === "Glikson" && all(g).length > 350 && all(g).every(i => /^https:\/\/www\.arielglikson\.com\/product-page\//.test(i.url || "") || i.generic), "Glikson: its catalog, every item with its page on arielglikson.com");
-  ok(snd && snd.subcategories.map(s => s.id).join() === "sound_timecode" && !all(g).some(i => /MKE 600|ATR897|WASP 300|RODE DSLR/i.test(i.name)), "Glikson: from sound only its timecode slate; the mics left out (Ofir, 19.12)");
+  ok(!snd && (sub("aks", "slates") || { items: [] }).items.some(i => /Timecode Slate/.test(i.name)) && !all(g).some(i => /MKE 600|ATR897|WASP 300|RODE DSLR/i.test(i.name)), "Glikson: from sound only its timecode slate, now in AKS; the mics left out (Ofir, 19.12 and 21.12)");
   ok(sub("camera_accessories", "intercoms").items.some(i => /Synco X-Talk/i.test(i.name)) && sub("lenses", "nikon_f").name === "Nikon F Mount (Stills)" && sub("lenses", "nikon_f").items.length === 2, "Glikson: the intercom in Intercoms, the Tokina Nikon F zooms in a folder of their own (Ofir, 19.12)");
   const ss = sub("lenses", "cine_sets").items.find(i => /Super Speed/.test(i.name)), ag = A.houseById("ag");
   ok(ss && ss.lens && ss.lens.count === 5 && ss.lens.stop === "T1.3" && !all(ag).some(i => /ECM-NV1|Beachtek/i.test(i.name)), "Glikson's Super Speeds: 5 lenses, T1.3; AG's gun mics are XLR only (no Sony shoe mic, no XLR adapter box)"); }
@@ -2071,14 +2071,16 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
   A.setQty(pu, id, 1); const sku = A.ITEM.get(id).it.sku;
   ok(A.listText(pu).includes("[" + sku + "]") && !/name="exportSku"/.test(A.viewSettings()), "Utopia: the SKU is in the list sent even with the old switch off, and Settings has no SKU switch");
   A.app.settings.exportSku = keep; }
-{ // the standard layout (Ofir 20.12): every house Cameras, Lenses, Support, Display, Camera Accessories, Media, Power, Filters, Grip, Sound; no AKS
-  const STD = ["camera", "lenses", "support", "display", "camera_accessories", "media", "power", "filters", "grip", "sound"];
+{ // the standard layout (Ofir 20.12): every house Cameras, Lenses, Support, Display, Camera Accessories, Media, Power, Filters, Grip, Sound, AKS (Ofir 21.12)
+  const STD = ["camera", "lenses", "support", "display", "camera_accessories", "media", "power", "filters", "grip", "sound", "aks"];
   const keep0 = JSON.stringify(A.app.settings.catalog.utopia || {}); A.app.settings.catalog.utopia = {}; A.applyCatalog();  // the catalog as it comes, with no edits
   const order = h => h.categories.map(c => c.merged || c.id), inStd = h => { const o = order(h).filter(x => STD.includes(x)); return o.join() === STD.filter(x => o.includes(x)).join(); };
   ok(["utopia", "different", "ag", "glikson", "fitussi"].every(id => inStd(A.houseById(id))) && ["support", "display", "media"].every(c => A.houseById("ag").categories.some(x => x.id === c)), "every house in the standard order of categories; Support, Display and Media in each");
   const sub = (h, c) => (A.houseById(h).categories.find(x => x.id === c) || { subcategories: [] }).subcategories.map(s => s.id).join();
   ok(sub("different", "support") === "tripods,rigs_stabilizers,car_mounts" && sub("different", "display") === "wireless_video,monitors,video_distribution" && /^card_readers,media-/.test(sub("utopia", "media")) && A.houseById("utopia").categories.find(c => c.id === "media").subcategories.every(s => s.id === "card_readers" || s.card), "Support: tripods, rigs, car mounts; Display: wireless, monitors, distribution; Media: card readers, then one subcategory per card kind");
-  ok(["utopia", "different", "ag", "glikson", "fitussi"].every(id => !A.houseById(id).categories.some(c => c.id === "aks")) && /carts/.test(sub("ag", "grip")), "no AKS in the catalog (Ofir: his own preference); AG's carts stay in Grip");
+  const aksOf = h => A.houseById(h).categories.find(c => c.id === "aks") || { subcategories: [] }, aksN = (h, s, re) => ((aksOf(h).subcategories.find(x => x.id === s) || { items: [] }).items).some(i => re.test(i.name));
+  ok(["utopia", "different", "ag", "glikson"].every(h => A.houseById(h).categories.slice(-1)[0].id === "aks") && aksN("ag", "carts", /Movcam Equipment Cart/) && !/carts/.test(sub("ag", "grip")) && aksN("different", "slates", /Clapper Slate/) && aksN("different", "bags", /Rain Cover/) && aksN("ag", "bags", /OR-142/)
+    && aksN("utopia", "carts", /Magliner/) && !A.houseById("ag").categories.find(c => c.id === "grip").subcategories.some(s => s.items.some(i => /Apple Box|Sandbag/i.test(i.name) === false && /cart/i.test(i.name))), "AKS (Ofir 21.12): last in every house that has its items; slates, carts, bags and rain covers; apple boxes and sandbags stay in Grip");
   // edits made before it, published or the user's own, still land: his own Media with an SD of his merges with the catalog's, an old move keeps working, an old category order gives way
   const keep = JSON.stringify(A.app.settings.catalog.utopia || {}), sd = [...A.ITEM].find(([, e]) => e.h.id === "utopia" && e.s.card === "SD")[0], pw = [...A.ITEM].find(([, e]) => e.h.id === "utopia" && e.s.id === "power")[0];
   A.app.settings.catalog.utopia = {};

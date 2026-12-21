@@ -361,7 +361,7 @@ def with_variants(item):
 # Media, Power, Filters, Grip, Sound (the picked items). Media holds Card Readers and one subcategory per card kind. No AKS: his own
 # preference, Camera Accessories is enough for everyone else (Ofir)
 STD_ORDER = [("camera", "Cameras"), ("lenses", "Lenses"), ("support", "Support"), ("display", "Display"), ("camera_accessories", "Camera Accessories"),
-             ("media", "Media"), ("power", "Power"), ("filters", "Filters"), ("grip", "Grip"), ("sound", "Sound")]
+             ("media", "Media"), ("power", "Power"), ("filters", "Filters"), ("grip", "Grip"), ("sound", "Sound"), ("aks", "AKS")]
 STD_MOVE = {"tripods": "support", "rigs_stabilizers": "support", "car_mounts": "support",
             "wireless_video": "display", "monitors": "display", "video_distribution": "display",
             "card_readers": "media", "power": "power"}
@@ -373,12 +373,32 @@ def card_sub_id(kind):
     return "media-" + slug(kind)
 
 
+AKS_SUBS = [("slates", "Slates & Clappers"), ("carts", "Carts"), ("bags", "Bags & Rain Covers")]
+AKS_RX = [("slates", re.compile(r"\bclapper\b|\bslate\b", re.I)), ("carts", re.compile(r"\bcart\b|magliner", re.I)),
+          ("bags", re.compile(r"rain cover|backpack|(?<!flag )(?<!sand )(?<!steady )(?<!rat )\bbag\b", re.I))]
+
+
 def standard_layout(cats):
     by = {c["id"]: c for c in cats}
     new = {cid: by.get(cid) or {"id": cid, "name": name, "subcategories": []} for cid, name in STD_ORDER}
     for cid, name in STD_ORDER:
         new[cid]["name"] = name
-    moved = []
+    # AKS (Ofir 21.12): what has no other place: slates and clappers, carts, bags and rain covers (apple boxes and sandbags stay in Grip)
+    aks = {k: {"id": k, "name": n, "items": []} for k, n in AKS_SUBS}
+    for c in cats:
+        if c["id"] in ("camera", "lenses", "filters"):
+            continue
+        for sub in c["subcategories"]:
+            keep = []
+            for it in sub["items"]:
+                k = next((k for k, rx in AKS_RX if rx.search(it["name"])), None)
+                if k:
+                    it["section"] = "aks"
+                    aks[k]["items"].append(it)
+                else:
+                    keep.append(it)
+            sub["items"] = keep
+    moved = [("aks", aks[k]) for k, _ in AKS_SUBS]
     for c in cats:
         keep = []
         for sub in c["subcategories"]:

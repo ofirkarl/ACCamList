@@ -337,9 +337,9 @@ const sameJ = (a, b) => JSON.stringify(a) === JSON.stringify(b);
    A category order made before it gave way to the standard order (catStd marks one made after) */
 const STD_KEYS = { "camera_accessories/tripods": "support/tripods", "camera_accessories/rigs_stabilizers": "support/rigs_stabilizers", "camera_accessories/car_mounts": "support/car_mounts",
   "camera_accessories/wireless_video": "display/wireless_video", "camera_accessories/monitors": "display/monitors", "camera_accessories/video_distribution": "display/video_distribution",
-  "camera_accessories/card_readers": "media/card_readers", "camera_accessories/media": "media/_", "camera_accessories/power": "power/power" };
-const STD_CATS = ["camera", "lenses", "support", "display", "camera_accessories", "media", "power", "filters", "grip", "sound"];
-const STD_BY_NAME = { cameras: "camera", camera: "camera", lenses: "lenses", support: "support", display: "display", media: "media", "camera accessories": "camera_accessories", power: "power", grip: "grip", filters: "filters", sound: "sound" };
+  "camera_accessories/card_readers": "media/card_readers", "camera_accessories/media": "media/_", "camera_accessories/power": "power/power", "grip/carts": "aks/carts" };
+const STD_CATS = ["camera", "lenses", "support", "display", "camera_accessories", "media", "power", "filters", "grip", "sound", "aks"];
+const STD_BY_NAME = { cameras: "camera", camera: "camera", lenses: "lenses", support: "support", display: "display", media: "media", "camera accessories": "camera_accessories", power: "power", grip: "grip", filters: "filters", sound: "sound", aks: "aks" };
 const stdKey = k => { if (typeof k !== "string") return k; for (const [o, n] of Object.entries(STD_KEYS)) if (k === o || k.startsWith(o + "/")) return n + k.slice(o.length); return k; };
 const stdCS = d => { if (!d || typeof d !== "object" || !d.c || !d.s) return d; const k0 = d.c + "/" + d.s, k = stdKey(k0); if (k === k0) return d; const i = k.indexOf("/"); return { ...d, c: k.slice(0, i), s: k.slice(i + 1) }; };
 function stdEdits(e) {
@@ -426,7 +426,7 @@ function customDef(h, k) {
    Kept in settings.catColors by category id, so Cameras has the same color at every rental house. */
 const PALETTE = [["red", "Red"], ["orange", "Orange"], ["amber", "Amber"], ["olive", "Olive"], ["green", "Green"], ["teal", "Teal"], ["sky", "Sky"], ["blue", "Blue"], ["indigo", "Indigo"], ["violet", "Violet"], ["pink", "Pink"], ["slate", "Slate"]];
 // the standard layout's categories (20.12) take the colors of their Camera List sections: Support teal, Display pink, Media green, Power orange
-const DEFAULT_PAL = { camera: "red", lenses: "amber", support: "teal", display: "pink", camera_accessories: "blue", media: "green", power: "orange", filters: "violet", grip: "olive", sound: "sky" };
+const DEFAULT_PAL = { camera: "red", lenses: "amber", support: "teal", display: "pink", camera_accessories: "blue", media: "green", power: "orange", filters: "violet", grip: "olive", sound: "sky", aks: "indigo" };
 /* a category of the standard layout has one color in every house (Ofir 20.12): one the user made with its name (his Utopia Display)
    takes the standard one's, kept under the standard id. STD_OF: the user's category id -> the standard id, made in applyCatalog */
 const STD_OF = new Map();
@@ -1023,7 +1023,7 @@ function moveBrand(h, fromList, brand, toList, ref, after) {
 }
 /* a subcategory grouped by manufacturer can show one open list with a heading per manufacturer, instead of a folder per manufacturer */
 /* accessories open as one list divided by manufacturer: Camera Accessories and what the standard layout (20.12) took out of it */
-const FLAT_CATS = ["camera_accessories", "support", "display", "media", "power"];
+const FLAT_CATS = ["camera_accessories", "support", "display", "media", "power", "aks"];
 const flatDefault = (h, s) => { const c = !s.groupBy && catOfSub(h, s); return !!c && FLAT_CATS.includes(c.merged || c.id); };
 function isFlat(h, s) {
   if (s.groupBy || s.direct) return false;
