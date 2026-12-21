@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3xfiyEmas9blavpVIugURCU00SPOVasj/Rg3Lp/vtaU=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-BAuNO/DfHCfcN9M46vT/VVKeNOxDdLPsC5LBxq52/iQ=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HTXlSyWhwXN37uFYC36ovKhu/sELefEuxCGicP2UnB0=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-7zqtSzWtPklT4aXopnwmq9gtizjSiDNSICqhULduhwU=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
@@ -29,7 +29,7 @@
 <script>
 // never inside another site's frame (launch audit A5): a page that frames the app could make a tap do something else than it shows
 if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) { document.documentElement.style.display = 'none'; } }
-window.AC_BUILD = "202612211340";
+window.AC_BUILD = "202612211345";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -15757,7 +15757,7 @@ function impLine(raw, counted) {   // counted: the count is in a cell of its own
   (!counted && !/^\d{1,3}[.)]\s/.test(s) && take(/^(\d{1,2})\s+(?=[\p{L}])(?!(?:mm|cm|m|k|gb|tb|v|w|wh|ft|inch|in|stop|stops)\b)/iu));
   s = s.replace(/^\d{1,3}[.)]\s+/, "").replace(/^(?:[\s•·*\-–—:]|\p{Extended_Pictographic})+|[\s,;:\-–]+$/gu, "").trim();
   if (!s || !/[\p{L}\p{N}]/u.test(s)) return null;
-  const bare = s.replace(/:$/, "").trim().toLowerCase();
+  const bare = impHeadFix(s.replace(/:$/, "").trim().toLowerCase());
   if (!qty && (/:$/.test(String(raw).trim()) || IMP_HEADS.has(bare) || (bare.split(" ").length <= 4 && /(^|\s)(list|gear list|camera list|רשימה|רשימת)(\s|$)/.test(bare))))
     return { head: s.replace(/:$/, "").trim() };   // a heading, or the list's own title ("Camera list", "רשימת ציוד")
   return { name: s, qty: qty || 1, saidQty: !!qty };
@@ -15769,8 +15769,10 @@ const impIsMeta = s => IMP_META.test(String(s).replace(/^[\s•·*\-–—]+/, "
 const IMP_SEC = [[/^(cameras?|מצלמה|מצלמות|גוף)$/, "camera"], [/^(lens(es)?|optics|עדשה|עדשות|אופטיקה)$/, "lens"], [/^(support|tripods?|heads|rigs|legs|חצובות|ראשים)$/, "support"],
   [/^(display|monitors?|video|wireless( video)?|video village|מוניטורים|מוניטור|וידאו)$/, "display"], [/^(media|cards|recording|מדיה|כרטיסים)$/, "media"], [/^(filters?|פילטרים|מסננים)$/, "filters"],
   [/^(power|batteries|חשמל|סוללות)$/, "power"], [/^((camera )?accessories|lens control|focus|follow focus|אביזרים|אביזרי מצלמה|פוקוס)$/, "accessories"], [/^((camera )?grip|גריפ)$/, "grip"], [/^(aks|misc|miscellaneous|other|שונות)$/, "aks"]];
-const impSecOf = t => { const k = String(t || "").toLowerCase().replace(/:$/, "").replace(/\s+/g, " ").trim(); const m = IMP_SEC.find(([re]) => re.test(k)); return m ? m[1] : ""; };
-const impHeadCell = c => { const t = c.split(IMP_PARA).join(" ").replace(/:$/, "").trim(); return (IMP_HEADS.has(t.toLowerCase()) || impSecOf(t)) ? t : ""; };
+// a heading's word as lists spell it: "Acssesories", "Accesories" are the accessories (Ofir 21.12)
+const impHeadFix = t => String(t).replace(/\ba[cs]{1,3}e?s{1,2}e?or(?:y|ies|ys)\b/gi, "accessories");
+const impSecOf = t => { const k = impHeadFix(String(t || "").toLowerCase()).replace(/:$/, "").replace(/\s+/g, " ").trim(); const m = IMP_SEC.find(([re]) => re.test(k)); return m ? m[1] : ""; };
+const impHeadCell = c => { const t = c.split(IMP_PARA).join(" ").replace(/:$/, "").trim(); return (IMP_HEADS.has(impHeadFix(t.toLowerCase())) || impSecOf(t)) ? t : ""; };
 // what follows an item in its own cell: its details (with…, the TX and RX of a set, a set's focal lengths), not more gear
 const IMP_DETAIL = /^(?:with\b|w\/|w\\|incl\.?\b|including\b|\+|[-–]\s|\d+\s*x\s*(?:transmitters?|receivers?|tx|rx|bugs?)\b|(?:transmitters?|receivers?|tx|rx)\b|\(|\d+\s*lens(?:es)? set\b)/i;
 const impNumsOnly = s => /\d/.test(s) && /^[\d\s,.\-–/()&+mm]+$/i.test(s.replace(/\b(?:to|x)\b/gi, " "));   // "14, 18, 21 … 100mm", "1 to 2"
@@ -15865,6 +15867,7 @@ const IMP_CANON = [[/\bhi(?:gh)?[\s-]?hat\b/g, "hihat"], [/\bmatte[\s-]?box\b/g,
   /* Ofir's lists (21.12): O'Conor, FX-Lion, Nano 3, DZO, Assisst, a cube, an Israeli arm (Utopia's UT Arm), V-ND, a card's "1T" */
   [/\bocon+or\b/g, "oconnor"], [/\bfx[\s-]?lion\b/g, "fxlion"], [/\bnano[\s-]?(?:one|1)\b/g, "nano one"], [/\bnano[\s-]?(?:two|2)\b/g, "nano two"], [/\bnano[\s-]?(?:three|3)\b/g, "nano three"],
   [/\bdzo(?:[\s-]?film)?\b/g, "dzofilm"], [/\bassis+t\b/g, "assist"], [/\busb[\s-]?(?:\d(?:\.\d)?|c)\b/g, "usb"], [/\bcubes?\b/g, "apple box"], [/\bisraeli[\s-]?arms?\b/g, "ut arm"], [/\bbatteries\b/g, "battery"],
+  [/\bbp[\s-]?([au])(?![a-z])/g, "bp$1 "], [/\bcharging\s+(?:station|hub|dock)\b/g, "charger"], [/\bpan[\s-]?bar\b/g, "panbar"], [/\btipods?\b/g, "tripod"],   // Canon's BP-A is not Sony's BP-U; a charging station is a charger (Ofir 21.12)
   [/\bv[\s-]?nd\b|\bvari(?:able)?[\s-]?nd\b/g, "variable nd"], [/\b(\d+)\s?t\b(?!\s?\d)/g, "$1tb"],
   [/\b(\d{1,3})\s?[-\u2013]\s?(\d{1,3})(?=\s?mm\b)/g, "$1 $2 rng$1x$2 "],   [/\(\d+\s*lens(?:es)?\)/g, " "]];   // a zoom's range is one word too: 22-60mm is that zoom   // "Set of 10 Lenses", "9 Lens Set", "(8 Lens)"
 function impCanon(t) {
@@ -15901,11 +15904,12 @@ function impToks(s) {
 }
 const impNum = w => /^\d+(?:\.\d+)?$/.test(w);
 // words of one kind that exclude each other: a battery mount, a card, a grad's edge, a plain ND or a grad
-const IMP_KINDS = [["vmount", "goldmount", "bmount"], ["cfast", "cfexpress", "sd", "microsd", "sxs", "xqd", "codex", "ssd", "redmag", "axs"], ["softedge", "hardedge"], ["nd", "ndg"], ["blackpromist", "whitepromist", "warmpromist"], ["mkone", "mktwo", "mkthree", "mkfour", "mkfive"]].map(a => new Set(a));   // a version: IS III is not the IS II
+const IMP_KINDS = [["vmount", "goldmount", "bmount"], ["cfast", "cfexpress", "sd", "microsd", "sxs", "xqd", "codex", "ssd", "redmag", "axs"], ["softedge", "hardedge"], ["nd", "ndg"], ["blackpromist", "whitepromist", "warmpromist"], ["bpa", "bpu"],["mkone", "mktwo", "mkthree", "mkfour", "mkfive"]].map(a => new Set(a));   // a version: IS III is not the IS II
 // what a thing is for, beside what it is: a line and an item that differ in one of these are different things
 const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "plate", "stand", "hub", "cage", "rod", "bracket", "remote", "housing", "underwater"];
 /* a kind of thing a list names without a model, and how the houses' items of that kind are called */
-const IMP_TYPES = [{ w: /\b(?:laptops?|notebooks?|computers?)\b/i, it: /\b(?:macbook|laptop|notebook|zenbook|thinkbook|latitude)\b(?!\s*(?:stand|case|bag))/i }];
+const IMP_TYPES = [{ w: /\b(?:laptops?|notebooks?|computers?)\b/i, it: /\b(?:macbook|laptop|notebook|zenbook|thinkbook|latitude)\b(?!\s*(?:stand|case|bag))/i },
+  { w: /\bmotors?\b[^]*\bpan[\s-]?bar\b/i, it: /\bc[\s-]?force\s+mini\b/i }];   // the motor of a cmotion Pan-Bar: a cforce mini or mini RF, nothing else (Ofir 21.12)
 /* a camera's batteries, named by the camera ("FX3 Batteries", Ofir 21.12): read as the battery the maker made for it */
 const IMP_BATT = [[/\b(?:sony\s+)?(?:fx3|fx30|a7\s?s\s?(?:iii|3)|a7\s?r?\s?(?:iii|iv|v|3|4|5)|a1|a9|a6600|a6700)\b/gi, "NP-FZ100"],
   [/\b(?:sony\s+)?(?:fx6|fx9|fs7|fs5)\b/gi, "BP-U"],
@@ -16215,7 +16219,7 @@ function impCards(hid, text) {
 }
 function impMatch(hid, name, sec) {
   const ix = impIndex(hid);
-  const clean0 = impMatchName(name); let clean = clean0;
+  const clean0 = impBattFor(impMatchName(name)); let clean = clean0;
   if (!/[a-z]/i.test(clean0)) return { kind: "none", opts: [] };   // Hebrew only, or numbers: typed in as written
   // a code of the house's own (Utopia prints its SKU after the name): the item itself, or the best of the few that share it
   let only = null, nd = [];
@@ -16278,7 +16282,14 @@ function impSearch(hid, q, max = 8) {
     }
   });
   const cd = impCards(hid, q), cards = cd ? cd.ids.slice().sort((a, b) => cd.dist(a) - cd.dist(b) || (best.get(b) || 0) - (best.get(a) || 0)) : [];   // a card: its kind's cards first, nearest size first
-  return [...cards, ...[...best].sort((a, b) => b[1] - a[1] || ITEM.get(a[0]).ord - ITEM.get(b[0]).ord).map(x => x[0]).filter(id => !cards.includes(id))].slice(0, max);
+  /* every word typed narrows (Ofir 21.12, "75mm tipod": tripods with 75, no 75mm lens): an item stays only if it has each word,
+     or a near word for it (a laptop is a MacBook), or, for the word still being typed, a word that starts so */
+  const need = [...new Set(impToks(impMatchName(q) || q).filter(w => w[0] !== "+"))], byId = new Map(ix.items.map(it => [it.id, it]));
+  const has = (it, w, last) => it.toks.has(w) || (IMP_NEAR[w] || []).some(x => it.toks.has(x))
+    || (/[a-z]/.test(w) && /\d/.test(w) && w.replace(/(\d)([a-z])/g, "$1 $2").replace(/([a-z])(\d)/g, "$1 $2").split(" ").every(x => it.toks.has(x)))   // "RS4" where the house writes "RS 4"
+    || (last && w.length >= 2 && [...it.toks].some(t => t.startsWith(w) || Object.keys(IMP_NEAR).some(k => k.startsWith(w) && IMP_NEAR[k].includes(t))));
+  const keep = id => { const it = byId.get(id); return !!it && need.every((w, i) => (cards.includes(id) && (impNum(w) || /^(?:gb|tb)$/.test(w))) || has(it, w, i === need.length - 1)); };   // a card's size: the nearest one the house has
+  return [...cards, ...[...best].sort((a, b) => b[1] - a[1] || ITEM.get(a[0]).ord - ITEM.get(b[0]).ord).map(x => x[0]).filter(id => !cards.includes(id))].filter(keep).slice(0, max);
 }
 function impSearchShow(inp) {   // typing in a review line's menu
   const list = inp.closest(".nsel-list"), w = inp.closest(".nsel"), sel = w && w.querySelector("select[data-imp-pick]");
