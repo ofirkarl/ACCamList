@@ -2381,3 +2381,10 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   const Q = A.impParse("Sony FX3\nSony FX6\nCamera Batteries", "utopia"), q = Q[Q.length - 1];
   ok(/TB50/.test(nm(b.id)) && !P.some(r => /B-Mount Charger/.test(nm(r.id))) && q.kind === "maybe" && q.opts.some(id => /NP-FZ100/.test(nm(id))) && q.opts.some(id => /BP-U/.test(nm(id))),
     "import: camera batteries are the list's camera's (the Ronin 4D's TB50, its charger not a B-Mount one); with two cameras, both to choose"); }
+{ // the review's TX / RX (Ofir 21.12, option B) and a card named by its kind only (512GB first)
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, r = A.impParse("1* סט בולט 750 משדר + 2* מקלטים", "utopia")[0];
+  r.id = r.opts.find(id => /Teradek.*Wireless Video Set/.test(nm(id))) || r.id;
+  const h = A.impRowHtml(r);
+  ok(/class="tx-pill"/.test(h) && /TX <b>1<\/b>/.test(h) && /RX <b>2<\/b>/.test(h) && !/data-imp-q=/.test(h), "import: a Teradek set's row shows its TX and RX (the pill Add Gear has), not a count");
+  r.rx = 3; const [it] = A.impItems([r]); ok(it.tx === 1 && it.rx === 3, "import: the TX and RX changed in the review go into the list");
+  ok(/512GB/.test(nm(A.impMatch("utopia", "CFexpress Type-B").id)), "import: a card named by its kind alone is its 512GB, to check"); }

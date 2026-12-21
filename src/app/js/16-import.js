@@ -606,7 +606,7 @@ const impMatchName = s => impHeb(String(s || "").replace(/\((?:w\/?\.?|with)\s[^
 /* a card named by its kind and size (Ofir 21.12, "256GB CFexpress Type B Media" at Utopia, which has a 512GB): the house's cards of
    that kind, the same size first, else the nearest bigger, then smaller; a size the house hasn't is to check, never typed in */
 const impGB = s => { const m = String(s).match(/(\d+(?:\.\d+)?)\s*(gb|tb)\b/i); return m ? parseFloat(m[1]) * (/tb/i.test(m[2]) ? 1024 : 1) : 0; };
-const impCardText = s => String(s).replace(/\bcf\s*-?\s*express\s*(?:type\s*)?([ab])\b/gi, "CFexpress Type $1").replace(/\bcfx\s*-?\s*([ab])\b/gi, "CFexpress Type $1");
+const impCardText = s => String(s).replace(/\bcf\s*-?\s*express\s*(?:type\s*-?\s*)?([ab])\b/gi, "CFexpress Type $1").replace(/\bcfx\s*-?\s*([ab])\b/gi, "CFexpress Type $1");
 function impCards(hid, text) {
   const t = impCardText(text); if (/\b(readers?|docks?|adapters?|cases?)\b/i.test(t)) return null;
   const kinds = new Map();
@@ -617,7 +617,7 @@ function impCards(hid, text) {
     if (re.test(t) && k.length > kind.length) kind = k;
   }
   if (!kind) return null;
-  const want = impGB(t), dist = id => { const g = impGB(ITEM.get(id).it.name); return !want || !g ? 1e6 : g === want ? 0 : g > want ? g - want : 1e5 + want - g; };
+  const want = impGB(t), dist = id => { const g = impGB(ITEM.get(id).it.name); return !want ? (!g ? 2e6 : 1e6 + (g >= 512 ? g - 512 : 1e5 + 512 - g)) : !g ? 1e6 : g === want ? 0 : g > want ? g - want : 1e5 + want - g; };
   return { kind, want, ids: kinds.get(kind), dist };
 }
 function impMatch(hid, name, sec) {
@@ -644,7 +644,7 @@ function impMatch(hid, name, sec) {
     if (k > 0) { const [x] = sc.splice(k, 1); sc.unshift({ id: x.id, sc: sc[0].sc }); }
   }
   const cd = !only && impCards(hid, clean);
-  if (cd && (cd.want || /\b(cards?|media|mags?|drives?)\b/i.test(clean)) && !(sc[0] && sc[0].sc >= IMP_SURE && !cd.ids.includes(sc[0].id))) {   // a card (a size or "card" named, not a camera that takes it): its kind decides, then its size
+  if (cd && (cd.want || /\b(cards?|media|mags?|drives?)\b/i.test(clean) || impToks(clean).every(w => impToks(impCardText(cd.kind) + " type").includes(w))) && !(sc[0] && sc[0].sc >= IMP_SURE && !cd.ids.includes(sc[0].id))) {   // a card (a size or "card" named, not a camera that takes it): its kind decides, then its size
     const s = new Map(sc.map(x => [x.id, x.sc])), ids = cd.ids.slice().sort((a, b) => cd.dist(a) - cd.dist(b) || (s.get(b) || 0) - (s.get(a) || 0) || ITEM.get(a).ord - ITEM.get(b).ord);
     const same = ids.filter(id => cd.dist(id) === 0), sure = same.length === 1 || (same.length > 1 && (s.get(same[0]) || 0) - (s.get(same[1]) || 0) >= 0.06);
     return { kind: sure ? "sure" : "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, cd.dist(id) ? 0.5 : 0.8) })), nd: [] };
@@ -713,6 +713,7 @@ function impSearchPick(b) {   // a find from the catalog: it becomes one of the 
 if (typeof window !== "undefined" && window.addEventListener) {   // before the menu's own filter, which only hides its choices
   window.addEventListener("input", e => { const t = e.target; if (t && t.classList && t.classList.contains("nsel-q") && t.closest(".nsel") && t.closest(".nsel").querySelector("select[data-imp-pick]")) { e.stopPropagation(); impSearchShow(t); } }, true);
   window.addEventListener("click", e => { const b = e.target && e.target.closest && e.target.closest(".imp-hit"); if (b) impSearchPick(b); }, true);
+  window.addEventListener("click", e => { const t = e.target; if (t && t.closest && !t.closest(".imp-txp, .imp-row .tx-pill")) document.querySelectorAll(".imp-txp").forEach(x => { x.remove(); document.querySelectorAll('.imp-row .tx-pill[aria-expanded="true"]').forEach(p => p.setAttribute("aria-expanded", "false")); }); }, true);
 }
 // the filters of an ND set a line names: "– 03", "(3,6,9)", "0.3, 0.6", or a filter's own code
 function impNd(id, name, nd = []) {
@@ -767,11 +768,11 @@ function impHebTail(r) {
 function impTxRx(r) {
   const h = impHeb(r.name || "").toLowerCase();
   if (!/\b(?:transmitters?|tx)\b/.test(h) || !/\b(?:receivers?|rx)\b/.test(h)) return r;
-  const n = (h.match(/(\d+)\s*[*x×]?\s*(?:receivers?|rx)\b/) || h.match(/\b(?:receivers?|rx)\s*[*x×]?\s*(\d+)/) || [])[1] || 1;
+  const n = (h.match(/(?:^|[^\d.])([1-9])\s*[*x×]?\s*(?:receivers?|rx)\b/) || h.match(/\b(?:receivers?|rx)\s*[*x×]?\s*([1-9])(?![\d.])/) || [])[1] || 1;   // "2* מקלטים", "RX x2"; never "750"
   const cut = r.name.search(/משדר|\btransmitters?\b|\b1\s*[*x×]?\s*tx\b|\btx\b/i); let head = r.name.slice(0, cut), rest = r.name.slice(cut);
   const op = head.lastIndexOf("("); if (op >= 0 && head.indexOf(")", op) < 0) { rest = head.slice(op) + rest; head = head.slice(0, op); }   // "COSMO 600 (משדר עם בית סוללה PD) + 2* מקלטים"
   head = head.replace(/[\s+,:;\-–]+$/, ""); if (!/[a-z]{2}/i.test(impHeb(head))) return r;
-  const t = +((h.match(/(\d+)\s*[*x×]?\s*(?:transmitters?|tx)\b/) || h.match(/\b(?:transmitters?|tx)\s*[*x×]?\s*(\d+)/) || [])[1] || 1);
+  const t = +((h.match(/(?:^|[^\d.])([1-9])\s*[*x×]?\s*(?:transmitters?|tx)\b/) || h.match(/\b(?:transmitters?|tx)\s*[*x×]?\s*([1-9])(?![\d.])/) || [])[1] || 1);   // "בולט 750 משדר" is one TX
   const left = rest.replace(/\([^)]*\)/g, m => /משדר|מקלט|\btx\b|\brx\b/i.test(m) ? m : "").replace(/(?:\d+\s*[*x×]?\s*)?(?:משדר(?:ים)?|מקלט(?:ים)?|transmitters?|receivers?|\btx\b|\brx\b)(?:\s*[*x×]?\s*\d+)?/gi, " ").replace(/[\s+,:;\-–()]+/g, " ").trim();
   /* the TX and RX the line asks for (Ofir 21.12): on Create production, the set's own TX / RX, as Add Gear counts them; what else the
      line says stays its note */
@@ -914,6 +915,30 @@ function impSetLine(r) {
 /* into the list: the same lines repeated add up; what the catalog doesn't have is typed in, under Other */
 /* a set and the TX / RX the line asked for: the house's set comes 1:1 unless its name says 1:2; each one more than it holds is one more
    TX or RX on the set's line, per set (Ofir 21.12: "סט בולט 750 משדר + 2* מקלטים" at Utopia is the set and one more RX) */
+const impTxOk = r => { const e = r.id && ITEM.get(r.id); return !!(e && e.it.txrx && !wlEven(r.id)); };   // a set counted in TX and RX (a Teradek, a Hollyland)
+/* the review's TX / RX (Ofir 21.12, option B): in place of the count, the pill Add Gear has ("TX 1  RX 2"); a tap slides out the two
+   counters under it, over the panel, so nothing moves */
+function impTxHtml(r) {
+  if (r.tx === undefined) { const v = impTxRxOf(r); r.tx = v.tx ?? r.qty; r.rx = v.rx ?? r.qty; }
+  return `<span class="q-sets"><button type="button" class="tx-pill" data-act="imp-tx" data-i="${r.i}" aria-expanded="false" aria-label="${r.tx} transmitters, ${r.rx} receivers: change"><span>TX <b>${r.tx}</b></span><span>RX <b>${r.rx}</b></span></button></span>`;
+}
+function impTxOpen(b) {
+  const row = b.closest(".imp-row"), r = impState && impState.rows[+b.dataset.i]; if (!row || !r) return;
+  const was = row.querySelector(".imp-txp"); document.querySelectorAll(".imp-txp").forEach(x => x.remove()); document.querySelectorAll('.imp-row .tx-pill[aria-expanded="true"]').forEach(x => x.setAttribute("aria-expanded", "false"));
+  if (was) return;   // tapped again: closed
+  const c = f => `<span class="tr"><span>${f.toUpperCase()}</span><span class="stepper sm"><button type="button" data-act="imp-txs" data-i="${r.i}" data-f="${f}" data-d="-1" aria-label="One ${f.toUpperCase()} less">−</button><input type="number" readonly value="${r[f]}" aria-label="${f === "tx" ? "Transmitters" : "Receivers"}" data-f="${f}"><button type="button" data-act="imp-txs" data-i="${r.i}" data-f="${f}" data-d="1" aria-label="One ${f.toUpperCase()} more">+</button></span></span>`;
+  row.insertAdjacentHTML("beforeend", `<div class="tx-pop imp-txp" role="group" aria-label="Transmitters and receivers"><div class="tx-in">${c("tx")}${c("rx")}</div></div>`);
+  const el = row.querySelector(".imp-txp"), rr = row.getBoundingClientRect(), br = b.getBoundingClientRect();
+  el.style.top = (br.bottom - rr.top + 3) + "px"; el.style.right = Math.max(0, rr.right - br.right - 10) + "px"; el.firstElementChild.style.minWidth = Math.ceil(br.width) + "px";
+  b.setAttribute("aria-expanded", "true"); void el.offsetHeight; el.classList.add("open");
+}
+function impTxStep(b) {
+  const r = impState && impState.rows[+b.dataset.i], f = b.dataset.f; if (!r || !f) return;
+  const v = Math.max(0, Math.min(99, (r[f] || 0) + +b.dataset.d)); if (!v && !(f === "tx" ? r.rx : r.tx)) return;   // never no TX and no RX
+  r[f] = v; r.qty = Math.max(1, Math.min(r.tx, r.rx));
+  const row = b.closest(".imp-row"), inp = b.parentElement.querySelector("input"); if (inp) inp.value = v;
+  const pill = row && row.querySelector(".tx-pill"); if (pill) { pill.querySelectorAll("b")[f === "tx" ? 0 : 1].textContent = v; pill.setAttribute("aria-label", `${r.tx} transmitters, ${r.rx} receivers: change`); }
+}
 function impTxRxOf(r) {
   const e = r.txrx && ITEM.get(r.id); if (!e || !e.it.txrx || wlEven(r.id)) return {};
   const nm = e.it.name, kr = +((nm.match(/\b1\s*:\s*(\d)\b/) || nm.match(/(\d)\s*x\s*rx\b/i) || [])[1] || 1);
@@ -929,7 +954,7 @@ function impItems(rows) {
     const nd = r.id ? impNd(r.id, r.name, r.ndc || []) : [];   // an ND set: the filters the lines name, all of them together
     const kids = (r.kids || []).map(c => ({ name: String(c.name).slice(0, 120), qty: 0 }));   // what came with it: under it on the list
     if (by.has(k)) { const x = by.get(k); if (kids.length) x.kids = [...(x.kids || []), ...kids]; if (x.lens && impSetLine(r)) x.qty = Math.max(x.qty, r.qty); else x.qty += r.qty; x.lens = x.lens && impSetLine(r); if (nd.length) x.nd = [...new Set([...(x.nd || []), ...nd])]; }
-    else by.set(k, r.id && ITEM.has(r.id) ? { id: r.id, qty: r.qty, ...impTxRxOf(r), lens: impSetLine(r), note: (r.note || "").slice(0, 200), ...(nd.length ? { nd } : {}), ...(r.nm ? { name: r.nm } : {}), ...(kids.length ? { kids } : {}) } : { name: (r.nm || r.name).slice(0, 120), section: CAT_OTHER, qty: r.qty, note: (r.note || "").slice(0, 200), ...(kids.length ? { kids } : {}) });
+    else by.set(k, r.id && ITEM.has(r.id) ? { id: r.id, qty: r.qty, ...(impTxOk(r) && r.tx !== undefined ? (r.tx === r.rx ? {} : { tx: r.tx, rx: r.rx }) : impTxRxOf(r)), lens: impSetLine(r), note: (r.note || "").slice(0, 200), ...(nd.length ? { nd } : {}), ...(r.nm ? { name: r.nm } : {}), ...(kids.length ? { kids } : {}) } : { name: (r.nm || r.name).slice(0, 120), section: CAT_OTHER, qty: r.qty, note: (r.note || "").slice(0, 200), ...(kids.length ? { kids } : {}) });
   }
   return [...by.values()].map(({ lens, ...x }) => ({ ...x, qty: Math.min(999, x.qty) }));
 }
@@ -1086,7 +1111,7 @@ function impRowHtml(r) {
   // the list's own words first, over the item suggested for them (Ofir 21.12)
   return `<label class="ck-row imp-row"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}</span><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-nmw">${name}<button class="imp-pen" type="button" data-act="imp-nm" data-i="${r.i}" aria-pressed="${!!r.nmOpen}" aria-label="Edit the name of “${esc(r.raw)}”" title="Edit the name">${IMP_PEN}</button></span>${impKidsHtml(r)}<span class="imp-sub">`
     + `<button class="btn sm imp-split" type="button" data-act="imp-split" data-i="${r.i}" aria-label="Split “${esc(r.raw)}”: one more item from this line">${SPLIT_ICON}<span>Split</span></button>`
-    + `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span>`
+    + (impTxOk(r) ? impTxHtml(r) : `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span>`) + `</span>`
     // a note for the line (Ofir 21.12, option 3): what the list's line says under the item, in grey; the line's own details come in it
     + `<input class="imp-note" type="text" data-imp-note="${r.i}" value="${esc(r.note || "")}" maxlength="200" dir="auto" autocomplete="off" placeholder="Note (optional)" aria-label="Note for “${esc(r.raw)}”"></label>`;
 }
@@ -1122,7 +1147,7 @@ function impEdit(t) {   // a tick, a choice or a count changed in the review
   if (d.impNote !== undefined) { r.note = String(t.value || "").slice(0, 200); return true; }
   if (d.impNm !== undefined) { const v = String(t.value || "").replace(/\s+/g, " ").trim().slice(0, 160); r.nm = v && v !== impNmOf(r) ? v : ""; impFit(t); return true; }   // as typed; emptied, or as it was: the item's own name again
   if (d.impOn !== undefined) r.on = !!t.checked;
-  if (d.impPick !== undefined) { r.id = ITEM.has(t.value) && r.opts.includes(t.value) ? t.value : ""; r.nm = ""; }   // another item: its own name
+  if (d.impPick !== undefined) { const was = impTxOk(r); r.id = ITEM.has(t.value) && r.opts.includes(t.value) ? t.value : ""; r.nm = ""; if (was !== impTxOk(r)) { const el = t.closest(".imp-row"); if (el) setTimeout(() => { const x = document.querySelector(`[data-imp-on="${r.i}"]`)?.closest(".imp-row"); if (x) x.outerHTML = impRowHtml(r); }, 0); } }   // another item: its own name
   if (d.impQ !== undefined) { r.qty = Math.max(1, Math.min(999, parseInt(t.value, 10) || 1)); t.value = r.qty; }
   const u = document.getElementById("impUse"); if (u) u.textContent = impUseText();
   return true;

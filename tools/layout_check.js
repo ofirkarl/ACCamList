@@ -44,6 +44,8 @@ const SCREENS = {
   impopen: `app.formFor = null; app.view = "form"; render(); const hp = document.getElementById("housePick"); if (hp) hp.dataset.value = "utopia"; impOpen();`,
   impog: `app.formFor = null; app.view = "form"; render(); impState = { hid: "utopia", rows: impParse("2x Alexa Mini", "utopia"), ready: false, text: ["2x Alexa Mini", "רשימת ציוד ליום צילום ארוך מאוד עם שם ארוך", "Cooke S4 25mm"].join(String.fromCharCode(10)), src: "רשימת ציוד - יום צילום 1" }; impReview(); impOg();`,
   // Check the import, a part that came with its item (Ofir 21.12, option A): "+ USB HUB (with this item)", Own line, ×
+  // a wireless set's TX / RX in the review (Ofir 21.12, option B)
+  imptx: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["1* סט בולט 750 משדר + 2* מקלטים", "Easyrig"].join(String.fromCharCode(10)), "utopia"), ready: false }; impReview();`,
   // a filter set: what it holds, one panel (Ofir 21.12, option C)
   impset: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["2* set TIFFEN black satin", "Black Pro-Mist SETS", "Easyrig"].join(String.fromCharCode(10)), "utopia"), ready: false }; impReview(); impState.rows[0].set.on = [1]; impReview();`,
   impkid: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["MacBook Pro + USB HUB", "Slate + Marker", "Alexa Mini"].join(String.fromCharCode(10)), "utopia"), ready: false, showFound: true }; impReview();`,
@@ -87,7 +89,7 @@ const STACK = [
 ];
 // things of one role that share one height: [screen, selector]
 const SAME = [
-  ["impset", "#modal .imp-gr"], ["impset", "#modal .imp-set-bar .btn"],
+  ["imptx", "#modal .imp-row .tx-pill, #modal .imp-split"], ["impset", "#modal .imp-gr"], ["impset", "#modal .imp-set-bar .btn"],
   ["impkid", "#modal .imp-kid .btn, #modal .imp-kid .x"], ["impsplit", "#modal .imp-split"], ["impsplit", "#modal .imp-row .stepper"],
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
   ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["apk", "#modal .modal-actions.pair .btn"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"], ["signin", ".wl-sign .wl-in"], ["signback", ".wl-sign .wl-in"], ["mailwait", ".wl-sign .wl-in"],

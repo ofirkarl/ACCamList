@@ -104,6 +104,8 @@ document.addEventListener("click", e => {
     case "imp-og": impOg(); break;
     case "imp-fold": impFoldToggle(b); break;
     case "imp-gr": impGrTap(b); break;
+    case "imp-tx": impTxOpen(b); break;
+    case "imp-txs": impTxStep(b); break;
     case "imp-gr-all": impGrTap(b, true); break;
     case "imp-og-back": impOgBack(); break;
     case "imp-dec": case "imp-inc": impStep(b, act === "imp-inc" ? 1 : -1); break;

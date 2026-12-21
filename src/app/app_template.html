@@ -3177,6 +3177,11 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .imp-kid-n small { color: var(--muted); font-size: var(--fs-sm); }
 .imp-kid .btn { flex: none; min-height: 44px; }
 .imp-kid .x { flex: none; width: 44px; height: 44px; }
+/* a wireless set's TX / RX in the review (Ofir 21.12, option B): Add Gear's pill, its counters sliding out over the panel */
+.imp-row { position: relative; }
+.imp-row .q-sets .tx-pill { height: auto; min-height: 44px; }
+.imp-txp { position: absolute; z-index: 6; }
+.imp-txp .stepper.sm input { pointer-events: none; }
 /* a filter set: what it holds (Ofir 21.12, option C) */
 .imp-row .imp-set-n { font-weight: 600; overflow-wrap: anywhere; padding: 4px 0; }
 .imp-row .imp-set-q { grid-column: 2; font-weight: 600; font-size: var(--fs-sm); }
