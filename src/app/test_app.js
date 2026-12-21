@@ -2314,14 +2314,18 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(P.length === 1 && /חייבים/.test(P[0].note) && /במידה/.test(P[0].note), "import: the list's title and date are let go; a remark in Hebrew is the note of the line above it");
   const D = A.impParse(A.impDocxText('<w:body><w:tbl><w:tr><w:tc><w:p><w:r><w:t>מצלמה</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>1* SONY VENICE 6K +</w:t></w:r></w:p><w:p><w:r><w:t>+ קייג\' לריאלטו + מתאם בארז</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body>'), "utopia");
   ok(D.length === 1 && D[0].name === "SONY VENICE 6K" && (D[0].kids || []).length === 2 && !D[0].note, "import: what a \"+\" joins over the cell's lines comes under the item, not into its note");
-  const G = A.impParse("set TIFFEN black satin", "utopia");
-  ok(G.length >= 2 && G.every(r => r.kind === "maybe" && /B\.Satin/.test(nm(r.id))) && new Set(G.map(r => r.id)).size === G.length, "import: a set the house has one grade at a time is a line for each grade, to check");
+  const G = A.impParse("2* set TIFFEN black satin", "utopia"), gs = G[0].set;
+  ok(G.length === 1 && G[0].kind === "maybe" && gs && gs.gs.length >= 2 && gs.gs.every(x => /B\.Satin/.test(nm(x.id))) && !gs.on.length && /B\.Satin 4X5\.6$/.test(gs.name) && !A.impItems(G).length,
+    "import: a set the house has one grade at a time is one panel asking what it holds, nothing ticked by itself (Ofir 21.12, option C)");
+  gs.on = [0, 2]; const it = A.impItems(G);
+  ok(it.length === 2 && it.every(x => x.qty === 2) && it[0].id === gs.gs[0].id && it[1].id === gs.gs[2].id, "import: each grade ticked goes in as a line of the set's count");
   ok(/LMD-A180/.test(nm(A.impMatch("utopia", "18″ Sony LMD-A Monitor (w. Stand)").id)), "import: an 18″ screen is the house's 18.4″, its stand not in the way"); }
 { const r = A.impParse("2* LMB (3 מגשים, פרנץ' צידי) – לוודא שתקינים", "utopia")[0], q = A.impParse("ARRI Alexa Mini (2 זהים)", "utopia")[0];
   ok(r.note === "(3 מגשים, פרנץ' צידי) – לוודא שתקינים" && q.note === "2 זהים", "import: a Hebrew note keeps its brackets whole; a note that is one bracket loses it (Ofir 21.12)"); }
 { // filter sets (Ofir 21.12): SETS is a set, a size not named is 4x5.6, a kind is never another kind, a set the house has as one item is that item
   const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, g = (t, h) => A.impParse(t, h);
-  ok(g("Black Satin SETS", "utopia").every(r => /B\.Satin 4X5\.6/.test(nm(r.id))) && g("Black Pro-Mist set", "utopia").length >= 2 && g("Black Pro-Mist set", "utopia").every(r => /B\.Pro-Mist 4X5\.6/.test(nm(r.id))),
+  const ids = r => r.set ? r.set.gs.map(x => x.id) : [r.id];
+  ok(g("Black Satin SETS", "utopia").flatMap(ids).every(id => /B\.Satin 4X5\.6/.test(nm(id))) && g("Black Pro-Mist set", "utopia").flatMap(ids).length >= 2 && g("Black Pro-Mist set", "utopia").flatMap(ids).every(id => /B\.Pro-Mist 4X5\.6/.test(nm(id))),
     "import: a set named SETS or without a size is the house's grades in 4x5.6");
   ok(!g("set TIFFEN black satin", "glikson").some(r => /proxar/i.test(nm(r.id))) && g("Black Pro-Mist set", "different").length === 1 && /Set Of 3/.test(nm(g("Black Pro-Mist set", "different")[0].id)),
     "import: a Black Satin set is no Proxar set; a set the house has as one item is that item"); }

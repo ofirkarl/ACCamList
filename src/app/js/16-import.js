@@ -720,7 +720,7 @@ function impLearn(rows, hid) {
   const m = impStore("impLearn", hid), nms = impStore("impLearnNm", hid), drop = impStore("impLearnDrop", hid);
   let n = 0;
   for (const r of rows) {
-    if (!r.on) continue;
+    if (!r.on || r.set) continue;   // a set's grades: chosen each time
     for (const c of r.dropped || []) { const k = impKey(r.name) + "|" + impKey(c); if (!drop[k]) { drop[k] = 1; n++; } }   // a part you left out of this item: left out next time
     const kn = impKey(r.name);   // a name you gave the item: given again next time, while it's the same item
     if (kn && r.id && r.nm && (nms[kn] || {}).nm !== r.nm) { delete nms[kn]; nms[kn] = { id: r.id, nm: r.nm }; n++; }
@@ -764,6 +764,7 @@ function impParse(text, hid) {
     return named(x, k);
   };
   for (const r of rows.flatMap(r => impSplitNd(r, hid)).flatMap(r => impGradeSet(r, hid))) {
+    if (r.gset) { out.push({ i: 0, raw: r.raw, name: r.name, qty: r.qty, note: r.note || "", on: true, kind: "maybe", id: "", init: "", opts: [], ndc: [], set: { gs: r.gset, on: [], name: r.gname } }); continue; }
     const whole = one(r, r.name, r.forceId ? { kind: "maybe", id: r.forceId, opts: [{ id: r.forceId, sc: 0.8 }], nd: [] } : undefined), all = impJoinParts(r.name), wt = whole.kind === "sure" && ITEM.has(whole.id) && new Set(impToks(ITEM.get(whole.id).it.name));
     // found for sure as a whole: still read part by part when a part is nothing of that item ("256GB SD Cards + Reader")
     const parts = whole.kind !== "sure" || (wt && all.slice(1).some(p => impToks(impMatchName(p)).every(w => !wt.has(w)))) ? all : [];
@@ -825,7 +826,9 @@ function impGradeSet(r, hid) {
   const sibs = of.filter(x => x.size === size);
   if (sibs.length < 2) return [r];
   const v = g => g.includes("/") ? g.split("/").reduce((a, b) => a / b) : +g;
-  return sibs.sort((a, b) => v(a.g) - v(b.g)).map(x => ({ ...r, name: `${r.name} ${x.g}`, forceId: x.id }));
+  // one panel for the set, asking what it holds (Ofir 21.12, option C): each grade the house has, none ticked by itself
+  const g1 = sibs[0].g, gname = ITEM.get(sibs[0].id).it.name.split(/\s+/).filter(w => ![g1, "-" + g1, "–" + g1, "-", "–", "⅛", "¼", "½"].includes(w) && !/^(?:quarter|eighth?|half)$/i.test(w)).join(" ");
+  return [{ ...r, gset: sibs.sort((a, b) => v(a.g) - v(b.g)).map(x => ({ id: x.id, g: x.g })), gname }];
 }
 const impFil = x => x.it.section === "filters" || x.c.id === "filters";
 // a filter's size as one word: 4x5.65" and 4X5.6 are 4x5.6
@@ -857,6 +860,7 @@ function impSetLine(r) {
 /* into the list: the same lines repeated add up; what the catalog doesn't have is typed in, under Other */
 function impItems(rows) {
   const by = new Map();
+  rows = rows.flatMap(r => r.set ? r.set.on.map(j => ({ ...r, set: null, id: r.set.gs[j].id, nm: "" })) : [r]);   // a set: each grade ticked, the set's count
   for (const r of rows) {
     if (!r.on || !(r.qty > 0)) continue;
     const k = r.id ? "i:" + r.id : "c:" + flat(r.name);
@@ -875,7 +879,8 @@ function impItems(rows) {
 var impState = null;   // { hid, text, rows, ready } while the New production form is open
 const IMP_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>`;
 const IMP_ACCEPT = ".docx,.xlsx,.pdf,.csv,.txt,text/plain,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-const impOnRows = () => impState ? impState.rows.filter(r => r.on && r.qty > 0) : [];
+const impOnRows = () => impState ? impState.rows.filter(r => r.on && r.qty > 0 && (!r.set || r.set.on.length)) : [];
+const impLines = () => impOnRows().reduce((a, r) => a + (r.set ? r.set.on.length : 1), 0);   // a set: a line for each grade ticked
 const IMP_GO = "__imp", IMP_READY = "__imp_ready";
 var impPrev = "";   // what Start from showed before "Import a list…" was chosen: shown again when the sheet closes
 function impStartHtml(lists, pick) {
@@ -989,7 +994,26 @@ function impNm(i) {   // the pencil: the name opens as a field, or closes keepin
   el.outerHTML = impRowHtml(r);
   if (r.nmOpen) { const ta = document.querySelector(`[data-imp-nm="${i}"]`); if (ta) { impFit(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
 }
+/* a filter set at a house that has it one grade at a time (Ofir 21.12, option C): "What's in this set?", a button for each grade, none
+   pressed by itself, how many are ticked and All; each grade ticked goes in as a line of the set's count */
+function impSetHtml(r) {
+  const h = (houseById(impState && impState.hid) || { name: "the house" }).name, n = r.set.gs.length, k = r.set.on.length, all = k === n;
+  return `<label class="ck-row imp-row imp-set"><span class="imp-o" dir="auto">“${esc(r.raw)}”</span><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-set-n" dir="auto">${esc(r.set.name)} – set</span>`
+    + `<span class="imp-set-q">What's in this set? Tick what it holds.</span>`
+    + `<span class="imp-grades" role="group" aria-label="Grades in “${esc(r.raw)}”">${r.set.gs.map((x, j) => `<button type="button" class="imp-gr" data-act="imp-gr" data-i="${r.i}" data-g="${j}" aria-pressed="${r.set.on.includes(j)}" aria-label="${esc(ITEM.get(x.id).it.name)}">${esc(x.g)}</button>`).join("")}</span>`
+    + `<span class="imp-set-bar"><small>${k} of ${n} grades ${esc(h)} has · each a line of ${r.qty}</small><button class="btn sm" type="button" data-act="imp-gr-all" data-i="${r.i}" aria-pressed="${all}">${all ? "None" : `All ${n}`}</button></span>`
+    + `<span class="imp-sub"><span></span><span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many of each"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span>`
+    + `<input class="imp-note" type="text" data-imp-note="${r.i}" value="${esc(r.note || "")}" maxlength="200" dir="auto" autocomplete="off" placeholder="Note (optional)" aria-label="Note for “${esc(r.raw)}”"></label>`;
+}
+function impGrTap(b, every) {   // a grade of a set ticked or not, or all of them
+  const r = impState && impState.rows[+b.dataset.i]; if (!r || !r.set) return;
+  if (every) r.set.on = r.set.on.length === r.set.gs.length ? [] : r.set.gs.map((x, j) => j);
+  else { const j = +b.dataset.g; r.set.on = r.set.on.includes(j) ? r.set.on.filter(x => x !== j) : [...r.set.on, j].sort((a, c) => a - c); }
+  const el = b.closest(".imp-row"); if (el) el.outerHTML = impSetHtml(r);
+  const u = document.getElementById("impUse"); if (u) u.textContent = impUseText();
+}
 function impRowHtml(r) {
+  if (r.set) return impSetHtml(r);
   const opt = (v, t, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(t)}</option>`;
   const nm = id => { const e = ITEM.get(id); return !e ? id : (e.it.ndset && ndLineName(e, impNd(id, r.name, r.ndc || []))) || e.it.name; };   // an ND set: with the filters the line names
   // the chosen item shows the name the line will go in with, when it was changed here
@@ -1028,7 +1052,7 @@ function impReview() {
     <div class="ck-list">${fold}${grp}</div>
     <div class="modal-actions"><button class="btn" type="button" data-act="imp-back">Back</button><span class="grow"></span><button class="btn primary" type="button" data-act="imp-use" id="impUse">${esc(impUseText())}</button></div></div>`);
 }
-const impUseText = () => { const k = impOnRows().length; return `Use ${k} line${k === 1 ? "" : "s"}`; };
+const impUseText = () => { const k = impLines(); return `Use ${k} line${k === 1 ? "" : "s"}`; };
 function impEdit(t) {   // a tick, a choice or a count changed in the review
   if (!impState) return false;
   const d = t.dataset, i = +(d.impOn ?? d.impPick ?? d.impQ ?? d.impNote ?? d.impNm), r = impState.rows[i];
@@ -1078,11 +1102,12 @@ function impStep(b, by) {
   const r = impState && impState.rows[+b.dataset.i]; if (!r) return;
   r.qty = Math.max(1, Math.min(999, r.qty + by));
   const inp = b.parentElement && b.parentElement.querySelector("input"); if (inp) inp.value = r.qty;
+  const sm = r.set && b.closest(".imp-set") && b.closest(".imp-set").querySelector(".imp-set-bar small"); if (sm) sm.textContent = sm.textContent.replace(/\d+$/, r.qty);   // "each a line of 2"
 }
 function impUse() {
   if (!impState || !impOnRows().length) { toast("Tick at least one line."); return; }
   impState.ready = true; closeModal(); impSync();
-  toast(`${impOnRows().length} lines go into the list when you tap Create production.`);
+  toast(`${impLines()} lines go into the list when you tap Create production.`);
 }
 // the house changed on the form after the import was checked: it was matched to the other house's catalog
 function impHouse(hid) {

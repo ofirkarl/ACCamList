@@ -103,6 +103,8 @@ document.addEventListener("click", e => {
     case "imp-nm": impNm(+b.dataset.i); break;
     case "imp-og": impOg(); break;
     case "imp-fold": impFoldToggle(b); break;
+    case "imp-gr": impGrTap(b); break;
+    case "imp-gr-all": impGrTap(b, true); break;
     case "imp-og-back": impOgBack(); break;
     case "imp-dec": case "imp-inc": impStep(b, act === "imp-inc" ? 1 : -1); break;
     /* the production's details panel under its name */
