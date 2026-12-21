@@ -2574,3 +2574,8 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(/Sigma PL-Mount To L-Mount/.test(nm(P[1].id)) && P[1].kind === "maybe" && /100mm Bowl/.test(nm(P[2].id)), "import: on a Pyxis L-Mount list a PL Adapter is PL to L; beside a Sachtler 20 a high hat has the 100mm bowl (to check)");
   P = P1("ARRI Alexa Mini\nHighHat\nO'Connor 2575D"); ok(/150mm Bowl/.test(nm(P[1].id)), "import: beside an O'Connor 2575 the high hat has the 150mm bowl");
   ok(/Magliner HD XL/.test(nm(P1("1* מגליינר HDארוכה (+ בול 100 לראש חצובה)+ רמפה")[0].id)), "import: ארוכה glued to the model, before the parts, makes it the Magliner HD XL"); }
+{ // דקות (ACC Boss ruling 22.12): after a battery word it's slim; after a number it's minutes and changes nothing
+  const P = t => A.impParse(t, "utopia")[0] || {}, nm = r => r.id ? A.ITEM.get(r.id).it.name : "", pd = P("6* סוללות PD דקות + מטען זוגי");
+  ok(!/plate/i.test(nm(pd)) && (!pd.id || /nano|slim|ultra/i.test(nm(pd))) && pd.qty === 6, "import: סוללות PD דקות are slim batteries, never the PD battery plate");
+  const a = P("Sony FX3"), b = P("Sony FX3 60 דקות");
+  ok(a.id && a.id === b.id && a.kind === b.kind && !A.impToks("60 דקות").includes("slim"), "import: '60 דקות' (minutes) changes nothing"); }
