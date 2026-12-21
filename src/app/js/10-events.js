@@ -1094,7 +1094,7 @@ document.addEventListener("submit", e => {
     else {
       p = newProduction({ ...fields, byCat: true }); app.productions.push(p); app.tab = "add";   // a new list is laid out by the catalog's categories
       const sl = v.startList && savedLists().find(x => x.id === v.startList);
-      if (sl) { if (sl.houseId === p.houseId) { const r = applySavedList(p, sl, 1, "add"); app.tab = "list"; toast(`Started from “${sl.name}” · ${r.n} items`); } else toast(`“${sl.name}” is for another rental house, so the list starts empty.`); }
+      if (sl) { if (sl.houseId === p.houseId) { const r = applySavedList(p, sl, 1, "add"); app.tab = "list"; toast(`Started from “${sl.name}” · ${r.n} items`); } else toast(`“${sl.name}” is for ${(houseById(sl.houseId) || {}).name || "another rental house"}: pick it again under Start from to check it against ${(houseById(p.houseId) || {}).name || "this house"}'s catalog.`); }
       const ir = impApply(p);   // an imported list, checked: its lines go in too
       if (ir) { app.tab = "list"; toast(`Imported ${ir.n} line${ir.n === 1 ? "" : "s"}${ir.typed ? ` · ${ir.typed} typed in, under Other` : ""}`); }
     }

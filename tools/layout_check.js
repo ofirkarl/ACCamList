@@ -48,6 +48,8 @@ const SCREENS = {
   imptx: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["1* סט בולט 750 משדר + 2* מקלטים", "Easyrig"].join(String.fromCharCode(10)), "utopia"), ready: false }; impReview();`,
   // a filter set: what it holds, one panel (Ofir 21.12, option C)
   impset: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["2* set TIFFEN black satin", "Black Pro-Mist SETS", "Easyrig"].join(String.fromCharCode(10)), "utopia"), ready: false }; impReview(); impState.rows[0].set.on = [1]; impReview();`,
+  // a saved list made at Fitussi, picked for a Utopia production (Ofir 22.12): the same Check the import
+  implist: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse({ items: [{ id: "fitussi:arri-alexa-mini", qty: 2, note: "A cam" }, { id: "fitussi:easyrig-mini", qty: 1 }, { name: "שום פלפל ושמן זית", section: "Other", qty: 3 }] }, "utopia"), ready: false, src: "My Alexa list", list: "L" }; impReview();`,
   // screw-in filters for the list's lenses (Ofir 21.12, option B): a size button each, the lens key under them, one size let go
   impscr: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["1* Cooke SP3 Full-Frame 6-Lens Prime Set", "1* Sony FE 14mm f/1.8 GM", "פילטרים מתברגים:", "2* POLA", "Easyrig"].join(String.fromCharCode(10)), "utopia"), ready: false }; impReview(); impState.rows.find(r => r.scr).scr.on = [1]; impReview();`,
   impkid: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["MacBook Pro + USB HUB", "Slate + Marker", "Alexa Mini"].join(String.fromCharCode(10)), "utopia"), ready: false, showFound: true }; impReview();`,

@@ -814,6 +814,7 @@ function impCamBatt(rows, hid) {
   return rows.map(r => { if (!gen(r)) return r; const f = first(r); return { ...r, name: `${cams[0]} batteries` + r.name.slice(r.name.indexOf(f) + f.length), camAlt: cams.slice(1), camB: true }; });
 }
 function impParse(text, hid) {
+  if (text && typeof text === "object" && Array.isArray(text.items)) return impFromList(text, hid);   // a saved list of another house
   const rows = impCamBatt(impRows(text).filter(r => !r.head).map(impTxRx).map(impHebTail), hid), learned = impLearned(hid), out = [];
   const nms = (app.settings.impLearnNm || {})[hid] || {}, drop = (app.settings.impLearnDrop || {})[hid] || {};
   const named = (x, k) => { const v = nms[k]; if (v && v.id === x.id && v.nm) x.nm = String(v.nm).slice(0, 160); return x; };   // the name you gave it before
@@ -892,6 +893,26 @@ function impScrew(rows, hid) {
 // the lenses of one size, short: "Cooke SP3 25, 32, 50, 75" for four of one set
 const impLensKey = ls => { const by = new Map(); for (const l of ls) { const m = /^(.*\S)\s+(\d+(?:\.\d+)?)$/.exec(l), k = m ? m[1] : l; (by.get(k) || by.set(k, []).get(k)).push(m ? m[2] : ""); }
   return [...by].map(([k, f]) => f.every(Boolean) ? `${k} ${f.sort((a, b) => a - b).join(", ")}` : k).join(" · "); };
+/* a saved list made at another house (Ofir 22.12, ACC Boss's ruling): converted, not dropped. Each line (its item's name, or the words
+   typed in, with its count, note and sub-lines) is read as a line of a list would be, against this house's catalog, so the same model, what
+   you matched at the other house, and what this one lacks come to the same Check the import; nothing goes in before Create production */
+function impFromList(L, hid) {
+  const out = [];
+  for (const it of L.items || []) {
+    const e = it.id && ITEM.get(it.id), nm = String(e ? (e.it.brand && !e.it.name.toLowerCase().includes(String(e.it.brand).toLowerCase()) ? `${e.it.brand} ${e.it.name}` : e.it.name) : it.name || "").replace(/\s+/g, " ").trim();
+    if (!nm) continue;
+    const q = Math.max(1, Math.min(999, +it.qty || 1)), kids = (it.kids || []).map(c => ({ name: String(c.name).slice(0, 120), qty: c.qty || 0 }));
+    let rs = impParse(`1* ${nm}`, hid);   // "1* ": the name read whole, never a count of its own ("4x5.6 ND")
+    if (!rs.length) { const m = impMatch(hid, nm); rs = [{ name: nm, qty: 1, note: "", kind: m.kind, id: m.kind === "none" ? "" : m.id, init: m.kind === "none" ? "" : m.id, opts: m.opts.map(o => o.id), on: true, ndc: m.nd || [] }]; }
+    const base = out.length;
+    rs.forEach((r, j) => { r.raw = nm; r.qty = Math.min(999, (r.qty || 1) * q); if (r.grp != null) r.grp += base;
+      if (j === 0) { if (it.note) r.note = [r.note, it.note].filter(Boolean).join(" · ").slice(0, 200); if (kids.length) r.kids = [...(r.kids || []), ...kids]; }
+      out.push(r); });
+  }
+  out.forEach((r, i) => { r.i = i; });
+  return out;
+}
+const impListText = L => (L.items || []).map(it => `${it.qty} × ${listItemName(it)}${it.note ? ` (${it.note})` : ""}`).join(String.fromCharCode(10));
 /* the same line matched by you at another house: that item's model here, if this house has it (found by its name) */
 function impElsewhere(hid, k) {
   if (!k) return "";
@@ -1007,7 +1028,7 @@ function impItems(rows) {
     if (!r.on || !(r.qty > 0)) continue;
     const k = r.id ? "i:" + r.id : "c:" + flat(r.name);
     const nd = r.id ? impNd(r.id, r.name, r.ndc || []) : [];   // an ND set: the filters the lines name, all of them together
-    const kids = (r.kids || []).map(c => ({ name: String(c.name).slice(0, 120), qty: 0 }));   // what came with it: under it on the list
+    const kids = (r.kids || []).map(c => ({ name: String(c.name).slice(0, 120), qty: c.qty || 0 }));   // what came with it: under it on the list (a saved list's sub-lines keep their count)
     if (by.has(k)) { const x = by.get(k); if (kids.length) x.kids = [...(x.kids || []), ...kids]; if (x.lens && impSetLine(r)) x.qty = Math.max(x.qty, r.qty); else x.qty += r.qty; x.lens = x.lens && impSetLine(r); if (nd.length) x.nd = [...new Set([...(x.nd || []), ...nd])]; }
     else by.set(k, r.id && ITEM.has(r.id) ? { id: r.id, qty: r.qty, ...(impTxOk(r) && r.tx !== undefined ? (r.tx === r.rx ? {} : { tx: r.tx, rx: r.rx }) : impTxRxOf(r)), lens: impSetLine(r), note: (r.note || "").slice(0, 200), ...(nd.length ? { nd } : {}), ...(r.nm ? { name: r.nm } : {}), ...(kids.length ? { kids } : {}) } : { name: (r.nm || r.name).slice(0, 120), section: CAT_OTHER, qty: r.qty, note: (r.note || "").slice(0, 200), ...(kids.length ? { kids } : {}) });
   }
@@ -1025,13 +1046,15 @@ const impOnRows = () => impState ? impState.rows.filter(r => r.on && r.qty > 0 &
 const impLines = () => impOnRows().reduce((a, r) => a + (r.set || r.scr ? (r.set || r.scr).on.length : 1), 0);   // a set: a line for each grade ticked
 const IMP_GO = "__imp", IMP_READY = "__imp_ready";
 var impPrev = "";   // what Start from showed before "Import a list…" was chosen: shown again when the sheet closes
-function impStartHtml(lists, pick) {
+function impStartHtml(lists, pick, hid = impHid()) {
   if (pick === undefined) { pick = ""; impPrev = ""; }   // a new form starts on Empty list
-  const ready = impState && impState.ready, n = impOnRows().length;
+  const ready = impState && impState.ready, n = impOnRows().length, here = houseById(hid);
   const val = ready ? IMP_READY : pick;
   const o = (v, t) => `<option value="${esc(v)}"${v === val ? " selected" : ""}>${esc(t)}</option>`;
+  // another house's list is matched to this one's catalog (Ofir 22.12): "My Alexa list · Fitussi → check against Utopia"
+  const lt = L => { const h = (houseById(L.houseId) || {}).name || ""; return here && L.houseId !== hid ? `${L.name} · ${h.split(" ")[0]} → check against ${here.name.split(" ")[0]}` : `${L.name} · ${h}`; };   // the short names, as the house buttons
   return `<div class="field" id="startField"><label for="f-startlist">Start from</label>
-    <select id="f-startlist" name="startList">${o("", "Empty list")}${lists.map(L => o(L.id, `${L.name} · ${(houseById(L.houseId) || {}).name || ""}`)).join("")}${ready ? o(IMP_READY, `${impState.src || "Imported list"} · ${n} line${n === 1 ? "" : "s"}`) : ""}${o(IMP_GO, "Import a list (file or text)…")}</select></div>`;
+    <select id="f-startlist" name="startList">${o("", "Empty list")}${lists.map(L => o(L.id, lt(L))).join("")}${ready ? o(IMP_READY, `${impState.src || "Imported list"} · ${n} line${n === 1 ? "" : "s"}`) : ""}${o(IMP_GO, "Import a list (file or text)…")}</select></div>`;
 }
 // the menu again, as the import now stands (checked lines, or none); a saved list picked stays picked
 function impSync() {
@@ -1043,6 +1066,13 @@ function impSync() {
 // so an import checked before is let go
 function impStartPick(sel) {
   if (sel.value === IMP_GO) { impSync(); impOpen(); return; }
+  const L = savedLists().find(x => x.id === sel.value), hid = impHid();
+  if (L && hid && L.houseId !== hid) {   // another house's list: checked against this house's catalog first, as an import is
+    const rows = impParse(L, hid); impState = { hid, text: impListText(L), rows, ready: false, src: L.name, file: null, list: L.id };
+    const f = document.getElementById("startField"); if (f) f.outerHTML = impStartHtml(savedLists(), impPrev);   // until Use: what it showed before
+    if (!rows.length) { toast(`“${L.name}” has no lines to bring in.`); return; }
+    impReview(); return;
+  }
   if (sel.value !== IMP_READY) impPrev = sel.value;
   if (sel.value !== IMP_READY && impState && impState.ready) { impState.ready = false; impSync(); }
 }
@@ -1082,7 +1112,7 @@ function impOpen() {
   const h = houseById(hid);
   showModal(`<div class="sheet imp-sheet">${impHead("Import a list")}
     <p class="hint">Paste a gear list (from WhatsApp, mail, anywhere) or choose a file: Word, Excel, PDF, CSV or text. Each line is matched to ${esc(h.name)}'s catalog, and you check it before anything is added.</p>
-    <div class="field"><label for="imp-text">The list</label><textarea id="imp-text" rows="8" dir="auto" maxlength="60000" spellcheck="false" placeholder="2x Alexa Mini&#10;Cooke S4 25mm&#10;Easyrig">${esc(impState && impState.text || "")}</textarea></div>
+    <div class="field"><label for="imp-text">The list</label><textarea id="imp-text" rows="8" dir="auto" maxlength="60000" spellcheck="false" placeholder="2x Alexa Mini&#10;Cooke S4 25mm&#10;Easyrig">${esc(impState && !impState.list && impState.text || "")}</textarea></div>
     <div class="modal-actions"><label class="btn imp-file">${IMP_ICON}Choose a file<input type="file" id="imp-file" accept="${IMP_ACCEPT}" hidden></label><span class="grow"></span><button class="btn primary" type="button" data-act="imp-read">Read the list</button></div></div>`);
 }
 // the list's name on Start from, once checked (Ofir 21.12): its file's name; a pasted list stays "Imported list"
@@ -1269,9 +1299,14 @@ function impUse() {
 }
 // the house changed on the form after the import was checked: it was matched to the other house's catalog
 function impHouse(hid) {
-  if (!impState || impState.hid === hid) return;
+  if (!impState) {   // the menu's other-house lists say which house they'll be checked against; one picked before the house changed is let go
+    const sel = document.getElementById("f-startlist"), L = sel && savedLists().find(x => x.id === sel.value);
+    if (L && L.houseId !== hid) { sel.value = ""; impPrev = ""; }
+    impSync(); return;
+  }
+  if (impState.hid === hid) return;
   const was = impState.ready; impState.ready = false; impState.rows = []; impState.hid = hid; impSync();
-  if (was) toast(`The import was matched to another house. Choose Import a list under Start from to check it against ${(houseById(hid) || {}).name || "this house"}'s catalog.`);
+  if (was) toast(`The import was matched to another house. ${impState.list ? "Pick the list again" : "Choose Import a list"} under Start from to check it against ${(houseById(hid) || {}).name || "this house"}'s catalog.`);
 }
 // Create production: the checked lines go in, as from a saved list
 function impApply(p) {

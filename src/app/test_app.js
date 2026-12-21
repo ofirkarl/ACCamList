@@ -2520,3 +2520,18 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(T("stablearm").join(" ") === "stabil arm" && T("Magliner HD long").includes("xl") && T("Tiffen G.Diffusion 4X5.6 -1/4").includes("golddiffusion") && T("Decimator Design MD-Quad").includes("multiviewer")
     && T("adapter lens LS-11").includes("support") && T("SWIT D-3004S").includes("charger") && T("SWIT D-3004S").includes("vmount") && !T("Utopia Electric 360° Rotating Display Stand").includes("stand"),
     "import: stablearm is the Stabil arm, a long Magliner HD the XL, G.Diffusion the gold diffusion, the MD-Quad a multiviewer, an LS-11 'adapter' the lens support, the SWIT D-3004S a V-Mount charger, a rotating display stand no monitor stand"); }
+{ // a saved list made at another house (Ofir 22.12, ACC Boss's ruling): matched to this house's catalog in Check the import, not dropped
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, fid = q => { const m = A.impMatch("fitussi", q); return m.kind === "none" ? "" : m.id; };
+  const mini = fid("ARRI Alexa Mini"), ez = fid("Easyrig");
+  const L = { id: "LF", name: "My Alexa list", houseId: "fitussi", items: [{ id: mini, qty: 2, note: "A cam", kids: [{ name: "Top handle", qty: 1 }] }, { id: ez, qty: 1 }, { name: "שום פלפל ושמן זית", section: "Other", qty: 3 }] };
+  const rows = A.impParse(L, "utopia");
+  ok(mini && rows.length === 3 && /^utopia:/.test(rows[0].id) && /alexa mini/i.test(nm(rows[0].id)) && rows[0].qty === 2 && rows[0].note === "A cam" && rows[0].kids.some(c => c.name === "Top handle"),
+    "import: a Fitussi list at Utopia: its Alexa Mini is Utopia's, with its count, note and sub-line");
+  ok(rows[2].kind === "none" && rows[2].qty === 3 && rows.every((r, i) => r.i === i), "import: a typed line of another house's list stays typed in, with its count");
+  const h = A.impStartHtml([L, { id: "LU", name: "Utopia kit", houseId: "utopia", items: [] }], "", "utopia");
+  ok(/>My Alexa list · Fitussi → check against Utopia</.test(h) && />Utopia kit · Utopia</.test(h), "import: Start from says another house's list is checked against this house; a list of this house as before");
+  const p = A.newProduction({ name: "T", houseId: "utopia" });
+  A.setImp({ hid: "utopia", text: "", rows, ready: false, src: L.name, list: L.id }); A.impApply(p);
+  ok(!Object.keys(p.items).length, "import: another house's list adds nothing before Use and Create production");
+  A.setImp({ hid: "utopia", text: "", rows: A.impParse(L, "utopia"), ready: true, src: L.name, list: L.id }); const r = A.impApply(p);
+  ok(r && Object.keys(p.items).some(id => /alexa mini/i.test(nm(id)) && A.lineQty(p.items[id]) === 2), "import: checked and used, another house's list goes in at Create production"); }
