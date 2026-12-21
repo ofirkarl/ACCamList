@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HTXlSyWhwXN37uFYC36ovKhu/sELefEuxCGicP2UnB0=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-7zqtSzWtPklT4aXopnwmq9gtizjSiDNSICqhULduhwU=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BZ2b2mp4rcjOW/9l6j3MyhJAUg4NHz3QHPawHD2K1Jk=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-TOZYONhT1SxK9SWDTEv4XX8oPvAF6RyItoYojmbHuUc=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
@@ -29,7 +29,7 @@
 <script>
 // never inside another site's frame (launch audit A5): a page that frames the app could make a tap do something else than it shows
 if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) { document.documentElement.style.display = 'none'; } }
-window.AC_BUILD = "202612211345";
+window.AC_BUILD = "202612211358";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -15780,6 +15780,8 @@ const impNumsOnly = s => /\d/.test(s) && /^[\d\s,.\-–/()&+mm]+$/i.test(s.repla
    a count, an item (as the app's own Word list lays them out, two sections side by side); an item's cell may hold more lines */
 const IMP_NAME_COL = /^(item|items|description|desc|name|equipment|gear|product|פריט|פריטים|תיאור|שם|שם פריט|ציוד|מוצר)$/i;
 const IMP_QTY_COL = /^(qty|qty\.|quantity|amount|units|pcs|#|כמות|כמ'|כמ׳|יח'|יח׳|יחידות)$/i;
+const IMP_TITLE = /(?:^|[\s–-])(?:ציוד מצלמה|רשימת|רשימה|בדיקת ציוד)(?=$|[\s–:-])/, IMP_DATE = /(?:^|\D)\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?(?!\d)/;
+const IMP_NOTE_W = new Set("לוודא חייבים חייב חובה במידה במידת להוסיף בדיקת בדיקה סופית עוזרי עוזר הפקה ההפקה תאריך צוות אופציה אופציונלי בהמשך טסטים טסט הערה הערות לגבי נצטרך לקחת ניקח להביא לבדוק צריך צריכים נדרש בבקשה תודה אישור למקרה במקרה חירום איתי בדגש".split(" "));
 function impRows(text) {
   const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n").slice(0, IMP_MAX_LINES * 2);
   const out = [], gsec = ["", ""]; let cols = null, pend = 0;
@@ -15798,7 +15800,10 @@ function impRows(text) {
       let at = sec, extra = "";
       const sm = p.match(/^(.*?\S)\s*[-–]\s*([\p{L} ]{2,24}?)\s*(?:\(([^)]*)\))?\s*$/u);
       if (sm && impSecOf(sm[2])) { p = sm[1]; at = impSecOf(sm[2]); extra = (sm[3] || "").trim(); }
-      const first = k++ === 0;
+      const first = k++ === 0, last = out[out.length - 1];
+      /* "SONY VENICE 6K +" and, under it, "+ Rialto + קייג' + …" (Ofir 21.12): what a "+" joins is part of the item, read part by part
+         (a part the catalog has for sure its own line, the others under the item), not its note */
+      if (!first && last && !last.head && ((/\+\s*$/.test(last.name) && !/^\d{1,3}\s*[x×*]/i.test(p)) || /^\+/.test(p))) { last.name = (last.name.replace(/\s*\+\s*$/, "") + " + " + p.replace(/^\+\s*/, "")).slice(0, 600); continue; }
       if (!first && (IMP_DETAIL.test(p) || impNumsOnly(p) || (j > 0 && !/^\d{1,3}\s*x\s/i.test(p)))) { note(p); continue; }
       const r = impLine(p, first && qty > 0); if (!r) continue;
       if (r.head) { const sc = impSecOf(r.head); if (sc) gsec[0] = sc; out.push({ raw: p, ...r }); continue; }
@@ -15842,7 +15847,21 @@ function impRows(text) {
   const items = out.filter(r => !r.head);
   if (items.length >= 6 && items.filter(r => r.saidQty).length >= items.length * 0.6)
     for (const r of items) if (!r.saidQty && !/[a-z0-9]/i.test(r.name) && r.name.split(" ").length <= 3) { r.head = r.name; delete r.name; delete r.qty; }
-  return out;
+  /* a line in Hebrew that is no gear (Ofir 21.12): the list's own title or date ("ציוד מצלמה 23-24.12", "בדיקת ציוד – יום שלם") is let go;
+     a remark ("(חייבים להיות מאותו הסוג)", "להוסיף פליקן ריק…", "במידה והרונין לא מתאים…") is the note of the line above it */
+  const res = [];
+  for (const r of out) {
+    const t = !r.head && r.name && !/[a-z]/i.test(r.name) ? r.name.replace(/[״"]/g, "\"") : "";
+    if (t && (IMP_TITLE.test(t) || IMP_DATE.test(t))) { res.push({ raw: r.raw, head: r.name }); continue; }
+    if (t && (/^\(.*\)\.?$/.test(t.trim()) || t.split(/[\s,.–-]+/).some(w => IMP_NOTE_W.has(w.replace(/^[והלבמש](?=\S{3})/, "")) || IMP_NOTE_W.has(w)))) {
+      const last = [...res].reverse().find(x => !x.head);
+      if (last) last.note = [last.note, t.replace(/^\(\s*|\s*\)\.?$/g, "")].filter(Boolean).join(" · ").slice(0, 200);
+      continue;
+    }
+    if (r.name) r.name = r.name.replace(/\s*\+\s*$/, "");   // "Arri HI5 +" with nothing after it
+    res.push(r);
+  }
+  return res;
 }
 
 /* --- matching a line to the house's catalog: the words they share, a rare word counting more; a number on the line (a focal length,
@@ -15866,7 +15885,7 @@ const IMP_CANON = [[/\bhi(?:gh)?[\s-]?hat\b/g, "hihat"], [/\bmatte[\s-]?box\b/g,
   [/\bset of \d+(?: lens(?:es)?)?\b|\b\d+[\s-]?lens(?:es)? set\b/g, "set"], [/\b\d+[\s-]?lens(?:es)?\s+(prime|zoom|cine)\s+set\b/g, "$1 set"],   // "7-Lens Prime Set" and the house's "8-Lens Prime Set": the same set, to check
   /* Ofir's lists (21.12): O'Conor, FX-Lion, Nano 3, DZO, Assisst, a cube, an Israeli arm (Utopia's UT Arm), V-ND, a card's "1T" */
   [/\bocon+or\b/g, "oconnor"], [/\bfx[\s-]?lion\b/g, "fxlion"], [/\bnano[\s-]?(?:one|1)\b/g, "nano one"], [/\bnano[\s-]?(?:two|2)\b/g, "nano two"], [/\bnano[\s-]?(?:three|3)\b/g, "nano three"],
-  [/\bdzo(?:[\s-]?film)?\b/g, "dzofilm"], [/\bassis+t\b/g, "assist"], [/\busb[\s-]?(?:\d(?:\.\d)?|c)\b/g, "usb"], [/\bcubes?\b/g, "apple box"], [/\bisraeli[\s-]?arms?\b/g, "ut arm"], [/\bbatteries\b/g, "battery"],
+  [/\bdzo(?:[\s-]?film)?\b/g, "dzofilm"], [/\bassis+t\b/g, "assist"], [/\bsteady[\s-]?bag\b/g, "steadybag"], [/\bdirector'?s?\s+kit\b/g, "directorkit"], /* "SmallHD 702 Directors Kit": the 702; the kit a help where the house has it */ [/\b(?:b\.?|black)[\s.-]*satin\b/g, "blacksatin"], [/\bgold[\s-]?diffusion(?:\s*\/\s*fx)?\b/g, "golddiffusion"], [/\bsoft[\s-]?fx\b/g, "softfx"], [/\busb[\s-]?(?:\d(?:\.\d)?|c)\b/g, "usb"], [/\bcubes?\b/g, "apple box"], [/\bisraeli[\s-]?arms?\b/g, "ut arm"], [/\bbatteries\b/g, "battery"],
   [/\bbp[\s-]?([au])(?![a-z])/g, "bp$1 "], [/\bcharging\s+(?:station|hub|dock)\b/g, "charger"], [/\bpan[\s-]?bar\b/g, "panbar"], [/\btipods?\b/g, "tripod"],   // Canon's BP-A is not Sony's BP-U; a charging station is a charger (Ofir 21.12)
   [/\bv[\s-]?nd\b|\bvari(?:able)?[\s-]?nd\b/g, "variable nd"], [/\b(\d+)\s?t\b(?!\s?\d)/g, "$1tb"],
   [/\b(\d{1,3})\s?[-\u2013]\s?(\d{1,3})(?=\s?mm\b)/g, "$1 $2 rng$1x$2 "],   [/\(\d+\s*lens(?:es)?\)/g, " "]];   // a zoom's range is one word too: 22-60mm is that zoom   // "Set of 10 Lenses", "9 Lens Set", "(8 Lens)"
@@ -15888,7 +15907,7 @@ function impToks(s) {
   const raw = t.split(/[^a-z0-9.֐-׿]+/).map(w => w.replace(/^\.+|\.+$/g, "")).filter(Boolean);
   const words = raw.flatMap((w, i) => {
     const a = raw[i - 1] || "", join = i && !/^stop|^rng/.test(a + w) && a.length <= 5 && ((/^[a-z]+$/.test(a) && /^\d+$/.test(w)) || (mixed(a) && /^[a-z]{1,3}$/.test(w))) ? ["+" + a + w] : [];   // "RS 4" is the RS4, "BM5 WR" the BM5WR: a help where it fits, never a loss (+)
-    if (/^rng\d/.test(w)) return ["+" + w, ...join];   // a range: a help where the item has it
+    if (/^rng\d|^directorkit$/.test(w)) return ["+" + w, ...join];   // a range: a help where the item has it
     if (/^\d{1,2}k$|^stop\d/.test(w)) return [w, ...join];
     if (mixed(w)) { const p = split(w); return [...(w.length >= 3 && p.length > 1 ? [w] : []), ...p, ...join]; }
     return [...(/[a-z]/.test(w) && /\d/.test(w) ? split(w) : [w]), ...join]; });
@@ -15933,7 +15952,7 @@ function impIndex(hid) {
     for (const x of e.it.ndset || []) if (x.sku) { const k = String(x.sku).toLowerCase(); sku.set(k, [id]); skuNd.set(k, x.d); }   // one filter of a set, by its own code
   }
   for (const it of items) for (const w of it.toks) df.set(w, (df.get(w) || 0) + 1);
-  const N = Math.max(1, items.length), idf = w => Math.log(1 + N / (df.get(w) || 0.5));
+  const N = Math.max(1, items.length), idf = w => Math.log(1 + N / (df.get(w) || 3));   // a word the house never uses (a typo, "Directors"): counts as a rare word, not the rarest
   const mixed = w => /[a-z]/.test(w) && /\d/.test(w) && !/^stop|^rng/.test(w);   // a model's letters and digits as one word: a help to a line that writes it so, no loss to one that doesn't
   for (const it of items) it.w = [...it.own].filter(w => !mixed(w)).reduce((a, w) => a + idf(w), 0) || 1;
   // the makers in this house: one named on a line that the item isn't by makes it another item ("ARRI Rota Pola" is not the Nisi one)
@@ -15946,10 +15965,11 @@ function impScore(ix, toks, f, it, role = toks) {   // role: the words of what t
   if (f && f === it.flat) return 1;
   let have = 0, all = 0, ownHit = 0, miss = 0, inSet = 0;
   for (const w of toks) {
-    if (w[0] === "+") { const v = ix.idf(w.slice(1)); if (it.toks.has(w.slice(1))) { have += v; all += v; if (it.own.has(w.slice(1))) ownHit += v; } continue; }   // a joined pair: counts only where the item has it
+    if (w[0] === "+") { const v = ix.idf(w.slice(1)); if (it.toks.has(w.slice(1))) { have += v; all += v; if (it.own.has(w.slice(1))) ownHit += v; } else if (ix.df.get(w.slice(1))) all += 0.3 * v; continue; }   // a joined pair: counts where the item has it; a little against one without it when the house has it elsewhere
     const v = ix.idf(w); all += v;
     if (it.toks.has(w)) { have += v; if (it.own.has(w)) ownHit += v; }
     else if (impNum(w) && it.set && it.set.has(w)) { have += v * 0.8; inSet++; }
+    else if (/^\d{2}$/.test(w) && [...it.nums].some(x => x.startsWith(w + "."))) have += v * 0.8;   // a screen's 18″ where the house writes 18.4″
     else if (/[a-z]/.test(w) && /\d/.test(w) && w.replace(/(\d)([a-z])/g, "$1 $2").replace(/([a-z])(\d)/g, "$1 $2").split(" ").every(x => it.toks.has(x))) have += v * 0.9;   // "RS4" where the house writes "RS 4"   // "Cooke S4 25mm" when the house has the 25 only in its set
     else if (impNum(w)) miss++;
   }
@@ -15961,6 +15981,7 @@ function impScore(ix, toks, f, it, role = toks) {   // role: the words of what t
   if (lost) sc *= Math.pow(0.9, lost);
   if (f && f.length >= 6 && it.flat.includes(f)) sc = Math.max(sc, 0.82);
   if (toks.some(w => ix.brands.has(w) && !it.toks.has(w))) sc *= 0.7;
+  { const rz = w => /^\d{1,2}k$/.test(w), a = toks.filter(rz); if (a.length && [...it.toks].some(rz) && !a.some(w => it.toks.has(w))) sc *= 0.5; }   // a 12K is not the 6K
   for (const fam of IMP_KINDS) if (toks.some(w => fam.has(w) && !it.toks.has(w)) && [...it.toks].some(w => fam.has(w) && !toks.includes(w))) sc *= 0.5;   // V-Mount is not B-Mount
   if (IMP_ROLE.some(w => role.includes(w) !== it.toks.has(w))) sc *= 0.7;   /* an SD card is not an SD card reader, nor a camera its cable */
   if (inSet && !toks.includes("set")) sc = Math.min(sc, IMP_SURE - 0.01);   // one lens of a set: never taken for the whole set without asking
@@ -16185,16 +16206,15 @@ Object.assign(IMP_HEB, {
   "\u05d1\u05dc\u05d5\u05e7\u05d9\u05dd": "block battery", "\u05d1\u05d9\u05de\u05d0\u05d5\u05e0\u05d8": "b-mount", "\u05d5\u05d9\u05d9\u05dc\u05d5\u05e7": "v-mount",
   "\u05d4\u05d5\u05d8-\u05e1\u05d5\u05d5\u05d0\u05e4": "hot swap", "\u05d4\u05d5\u05d8\u05e1\u05d5\u05d5\u05d0\u05e4": "hot swap", "\u05e2\u05e8\u05db\u05d4": "kit", "\u05e2\u05e8\u05db\u05ea": "kit",
   "\u05e2\u05e8\u05db\u05d5\u05ea": "kit", "\u05e7\u05d9\u05d8": "kit", "\u05e1\u05d8\u05d9\u05dd": "set", "\u05e1\u05d8\u05d9": "set", "\u05d6\u05d5\u05d2\u05d5\u05ea": "2",
-  "\u05e9\u05dc\u05d9\u05e9\u05d9\u05d9\u05d4": "3", "\u05d2\u05d3\u05d5\u05dc\u05d5\u05ea": "large", "\u05e7\u05d8\u05e0\u05d5\u05ea": "small", "\u05de\u05d9\u05e0\u05d9": "mini",
-  "\u05d0\u05e8\u05d5\u05db\u05d9\u05dd": "long", "\u05d0\u05e8\u05d5\u05db\u05d5\u05ea": "long", "\u05e7\u05e6\u05e8\u05d9\u05dd": "short", "\u05e7\u05e6\u05e8\u05d5\u05ea": "short",
-  "\u05de\u05dc\u05d0\u05d9\u05dd": "full", "\u05dc\u05d1\u05df": "white", "\u05dc\u05d1\u05e0\u05d4": "white", "\u05e1\u05d9\u05dc\u05d1\u05e8": "silver", "\u05db\u05e1\u05d5\u05e3": "silver",
+  "\u05e9\u05dc\u05d9\u05e9\u05d9\u05d9\u05d4": "3", "\u05de\u05d9\u05e0\u05d9": "mini",
+  "\u05dc\u05d1\u05df": "white", "\u05dc\u05d1\u05e0\u05d4": "white", "\u05e1\u05d9\u05dc\u05d1\u05e8": "silver", "\u05db\u05e1\u05d5\u05e3": "silver",
   "\u05de\"\u05de": "mm", "\u05de\u05f4\u05de": "mm", "\u05de\u05de": "mm", "\u05de\u05d9\u05dc\u05d9\u05de\u05d8\u05e8": "mm", "\u05de'\u05de": "mm", "\u05e1\"\u05de": "cm",
   "\u05e1\u05f4\u05de": "cm", "\u05e1\u05e0\u05d8\u05d9\u05de\u05d8\u05e8": "cm", "\u05de\u05d8\u05e8": "m", "\u05de\u05d8\u05e8\u05d9\u05dd": "m", "\u05de'": "m" });
 /* two words that are one thing (a word alone would say another: "חד" is sharp, "כפול" double) */
 const IMP_HEB2 = [["\u05d7\u05d3 \u05e6\u05d3\u05d3\u05d9", "one side"], ["\u05d7\u05d3-\u05e6\u05d3\u05d3\u05d9", "one side"], ["\u05d3\u05d5 \u05e6\u05d3\u05d3\u05d9", "double side"], ["\u05d3\u05d5-\u05e6\u05d3\u05d3\u05d9", "double side"], ["\u05e7\u05d5\u05e8\u05d0 \u05db\u05e8\u05d8\u05d9\u05e1\u05d9\u05dd", "card reader"], ["\u05d0\u05e7\u05e1\u05d8\u05e0\u05d3\u05e8 \u05db\u05e4\u05d5\u05dc", "extender 2x"], ["\u05de\u05d8\u05e2\u05df \u05db\u05e4\u05d5\u05dc", "dual charger"], ["\u05de\u05d5\u05e0\u05d9\u05d8\u05d5\u05e8 \u05d1\u05de\u05d0\u05d9", "director monitor"], ["\u05d6\u05e8\u05d5\u05e2 \u05d9\u05e9\u05e8\u05d0\u05dc\u05d9\u05ea", "ut arm"], ["\u05e9\u05e7 \u05d7\u05d5\u05dc", "sand bag"], ["\u05de\u05d2'\u05d9\u05e7 \u05d0\u05e8\u05dd", "magic arm"]];
 const impHeb = s => IMP_HEB2.reduce((t, [h, e]) => t.split(h).join(" " + e + " "), String(s || "").replace(/\u05be/g, "-")).replace(/\u05be/g, "-").replace(/\u05be/g, "-").replace(/[\u0590-\u05ff][\u0590-\u05ff"'\u05f3\u05f4-]*/g, w => { const x = w.replace(/^[-']+|[-']+$/g, ""); const t = IMP_HEB[x] || (/^[\u05d5\u05dc\u05d4\u05d1\u05de\u05e9]/.test(x) && IMP_HEB[x.slice(1)]) || (/^(?:\u05d5\u05dc|\u05d5\u05d4|\u05dc\u05d4|\u05e9\u05d4|\u05de\u05d4)/.test(x) && IMP_HEB[x.slice(2)]); return t ? " " + t + " " : w; });
 /* what of a line to match on: not its notes in Hebrew, "(or similar)", "if available" */
-const impMatchName = s => impHeb(String(s || "").replace(/\([^)]*[\u0590-\u05ff][^)]*\)/g, " ")).replace(/\(?\b(?:or similar|or equivalent|if available|optional|spare)\b\)?/gi, " ")
+const impMatchName = s => impHeb(String(s || "").replace(/\((?:w\/?\.?|with)\s[^)]*\)/gi, " ").replace(/\([^)]*[\u0590-\u05ff][^)]*\)/g, " ")).replace(/\(?\b(?:or similar|or equivalent|if available|optional|spare)\b\)?/gi, " ")
   .replace(/[\u0590-\u05ff][\u0590-\u05ff"'\u05f3\u05f4.\-]*/g, " ")   // notes in Hebrew
   .replace(/\bor\s+\S+/gi, " ")   // "Teradek 750 or 1500": the first
   .replace(/\(?\b\d+(?:[.,]\d+)?\s*(?:[-\u2013]\s*\d+(?:[.,]\d+)?\s*)?(?:m|cm|ft|meters?|metres?)\b\)?/gi, " ")   // a cable's length: 20m, (30-60 cm)
@@ -16348,7 +16368,7 @@ function impLearn(rows, hid) {
    "עם כבל D-Tap". Kept in the name when every Hebrew word of it is the trade's word for a thing ("Sachtler 18 רגליים") */
 function impHebTail(r) {
   const m = /^(.*?[a-z0-9][^֐-׿]*?)\s*[-–:,(]?\s*([֐-׿].*)$/i.exec(r.name || "");
-  if (!m || !/[a-z]{2}/i.test(m[1]) || !/[֐-׿]/.test(impHeb(m[2]))) return r;
+  if (!m || !/[a-z]{2}/i.test(m[1]) || !/[֐-׿]/.test(impHeb(m[2])) || /\+\s*$/.test(m[1])) return r;   // "X + קייג'": a part, not a note
   let head = m[1], tail = m[2]; const op = head.lastIndexOf("(");
   if (op >= 0 && head.indexOf(")", op) < 0) { tail = head.slice(op) + " " + tail; head = head.slice(0, op); }   // "(2 זהים – לא ניסי)": the whole bracket
   if (!/[a-z]{2}/i.test(head)) return r;   // the item's name is in English; a Hebrew line with a number stays as it is
@@ -16370,8 +16390,8 @@ function impParse(text, hid) {
     if (x.kind !== "sure") { const o = impElsewhere(hid, k); if (o) Object.assign(x, { kind: "maybe", id: o, init: o, opts: [o, ...x.opts.filter(v => v !== o)], seen: true }); }   // what you matched it to at another house: the same model here, to check
     return named(x, k);
   };
-  for (const r of rows.flatMap(r => impSplitNd(r, hid))) {
-    const whole = one(r, r.name), all = impJoinParts(r.name), wt = whole.kind === "sure" && ITEM.has(whole.id) && new Set(impToks(ITEM.get(whole.id).it.name));
+  for (const r of rows.flatMap(r => impSplitNd(r, hid)).flatMap(r => impGradeSet(r, hid))) {
+    const whole = one(r, r.name, r.forceId ? { kind: "maybe", id: r.forceId, opts: [{ id: r.forceId, sc: 0.8 }], nd: [] } : undefined), all = impJoinParts(r.name), wt = whole.kind === "sure" && ITEM.has(whole.id) && new Set(impToks(ITEM.get(whole.id).it.name));
     // found for sure as a whole: still read part by part when a part is nothing of that item ("256GB SD Cards + Reader")
     const parts = whole.kind !== "sure" || (wt && all.slice(1).some(p => impToks(impMatchName(p)).every(w => !wt.has(w)))) ? all : [];
     if (parts.length < 2) { out.push(whole); continue; }
@@ -16382,7 +16402,7 @@ function impParse(text, hid) {
     const tool = IMP_ROLE.some(w => impToks(impMatchName(parts[0])).includes(w));   // "Card reader: AXS + SD/CF + CFexpress Type A": the slots it reads, not cards
     parts.slice(1).forEach((p, j) => {
       const x = one(r, p, impPartMatch(hid, p, parts[0]));
-      if (x.kind === "sure" && !tool && x.id !== main.id && x.id !== whole.id) out.push({ ...x, qty: 1, note: "", kind: main.kind, grp: g, part: j + 1, pn: true });
+      if (x.kind === "sure" && !tool && x.id !== main.id && x.id !== whole.id && /[a-z]{2}/i.test(p) && !out.slice(g).some(o => o.id === x.id)) out.push({ ...x, qty: 1, note: "", kind: main.kind, grp: g, part: j + 1, pn: true });   // a part in Hebrew ("מאריך לריאלטו") stays under the item
       else if (!drop[impKey(parts[0]) + "|" + impKey(p)]) main.kids.push({ name: p.slice(0, 120) });   // unless you left it out before
     });
   }
@@ -16402,7 +16422,7 @@ function impElsewhere(hid, k) {
 /* the parts a line joins: "+", "&", "and", "with" (not commas: "0.3, 0.6", "16, 20, 24" are one thing's details) */
 const IMP_JOIN = /\s+(?:\+|&|and|with|w\/)\s+|\s*\+\s*/i;
 const impJoinParts = s => String(s || "").split(IMP_JOIN).reduce((a, x) => { const l = a[a.length - 1];   // inside a bracket: one part ("(long bars + lens support)")
-    if (l != null && (l.split("(").length > l.split(")").length)) a[a.length - 1] = l + " + " + x; else a.push(x); return a; }, []).map(x => x.replace(/^[\s,\-–:]+|[\s,\-–:]+$/g, "")).filter(x => /[a-z]{2}/i.test(x.replace(/\d\s*mm/gi, " ")));   // "& 30-80mm": the same lens's other focal, not a part
+    if (l != null && (l.split("(").length > l.split(")").length)) a[a.length - 1] = l + " + " + x; else a.push(x); return a; }, []).map(x => x.replace(/^[\s,\-–:]+|[\s,\-–:]+$/g, "")).filter(x => /[a-z]{2}|[א-ת]{2}/i.test(x.replace(/\d\s*mm/gi, " ")));   // a part in Hebrew too ("+ קייג' לריאלטו"); "& 30-80mm": the same lens's other focal, not a part
 /* a part matched with the line's first item as context: "Charger for 24v Brick" is the battery's charger */
 function impPartMatch(hid, text, first) {
   const ctx = String(first || "").replace(/\s+for\s+.*$/i, "").trim(), a = impMatch(hid, text);
@@ -16414,6 +16434,20 @@ function impPartMatch(hid, text, first) {
 function impDens(name) {
   const t = impMatchName(name); if (!/\bnd/i.test(t)) return [];
   return [...new Set(impToks(t).filter(w => /^[0-2]\.\d$/.test(w)))];
+}
+/* "set TIFFEN black satin", "Soft FX Set 4x5.6" at a house whose filters of that kind are one grade each (Ofir 21.12): a line for each
+   grade it has, in the size the line names (or that the best match has), to check */
+function impGradeSet(r, hid) {
+  const t = impMatchName(r.name); if (!/\bsets?\b/i.test(t) || /\d\/\d|\s-\d|(^|[\s,(])[0-2]\.\d/.test(t)) return [r];   // a grade or a density named: as it is
+  const m = impMatch(hid, r.name, r.sec), e = m.kind !== "none" && m.id && ITEM.get(m.id);
+  if (!e || e.it.ndset || !(e.it.section === "filters" || e.c.id === "filters")) return [r];
+  const grade = n => (String(n).match(/\s*[-–]?\s*((?:\d+\/\d+|\d+(?:\.\d+)?))\s*(?:filter)?\s*$/i) || [])[1] || "", fam = n => String(n).slice(0, String(n).length - (String(n).match(/\s*[-–]?\s*(?:\d+\/\d+|\d+(?:\.\d+)?)\s*(?:filter)?\s*$/i) || [""])[0].length).trim().toLowerCase();
+  if (!grade(e.it.name)) return [r];   // the house has it as a set: as it is
+  const f0 = fam(e.it.name), sibs = [];
+  for (const [id, x] of ITEM) if (x.h.id === hid && !x.it.removed && fam(x.it.name) === f0 && grade(x.it.name)) sibs.push(id);
+  if (sibs.length < 2) return [r];
+  const v = g => g.includes("/") ? g.split("/").reduce((a, b) => a / b) : +g;
+  return sibs.sort((a, b) => v(grade(ITEM.get(a).it.name)) - v(grade(ITEM.get(b).it.name))).map(id => ({ ...r, name: `${r.name} ${grade(ITEM.get(id).it.name)}`, forceId: id }));
 }
 function impSplitNd(r, hid) {
   const ds = impDens(r.name); if (ds.length < 2) return [r];
