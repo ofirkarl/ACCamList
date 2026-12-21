@@ -115,7 +115,7 @@ function impLine(raw, counted) {   // counted: the count is in a cell of its own
   take(/\s+[-–:]\s*(\d{1,3})\s*$/) ||
   // at the start: "2x", "2 x", "x2", "2 pcs", "2 -", or a bare number before a word ("2 Alexa Mini"); "1." and "1)" are only numbering
   take(new RegExp("^(\\d{1,3})\\s*(?:x|×|X|\\*|" + IMP_QTY_WORD + ")(?=\\s)\\s*[-–:]?\\s*", "i")) ||
-  take(/^(?:x|×)\s?(\d{1,3})\s+/i) ||
+  take(/^(?:x|×)\s?(\d{1,3})\s+/i) || take(/^(\d{1,3})\s*\*\s*(?=\S)/) || take(/\s*\*\s*(\d{1,3})\s*$/) ||   // "4*מייפר", "Mafer*4"
   take(/^(\d{1,3})\s*[-–:]\s+/) ||
   (!counted && !/^\d{1,3}[.)]\s/.test(s) && take(/^(\d{1,2})\s+(?=[\p{L}])(?!(?:mm|cm|m|k|gb|tb|v|w|wh|ft|inch|in|stop|stops)\b)/iu));
   s = s.replace(/^\d{1,3}[.)]\s+/, "").replace(/^(?:[\s•·*\-–—:]|\p{Extended_Pictographic})+|[\s,;:\-–]+$/gu, "").trim();
@@ -504,6 +504,7 @@ Object.assign(IMP_HEB, {
   "\u05e4\u05d9\u05df-\u05d1\u05d5\u05e7\u05e1": "pinbox", "\u05e4\u05d0\u05d6\u05d9": "phase", "\u05ea\u05dc\u05ea-\u05e4\u05d0\u05d6\u05d9": "3 phase",
   "\u05d7\u05d3-\u05e4\u05d0\u05d6\u05d9": "1 phase", "\u05de\u05d0\u05e8\u05d9\u05db\u05d5\u05df": "extension", "\u05de\u05e2\u05d1\u05e8-\u05db\u05d1\u05d9\u05e9": "cable cover",
   "\u05de\"\u05de": "mm", "\u05de\u05f4\u05de": "mm", "\u05de'\u05de": "mm",   // 138\u05de"\u05de is 138mm (Ofir 21.12)
+  "\u05e4\u05ea\u05d5\u05d7": "open", "\u05e4\u05ea\u05d5\u05d7\u05d4": "open", "\u05e4\u05ea\u05d5\u05d7\u05d9\u05dd": "open", "\u05d7\u05e6\u05d9": "half", "\u05e8\u05d1\u05e2": "quarter", "\u05e9\u05de\u05d9\u05e0\u05d9\u05ea": "eighth", "\u05de\u05dc\u05d0": "full",   // \u05e7\u05d5\u05d1 \u05e4\u05ea\u05d5\u05d7, \u05d7\u05e6\u05d9 \u05e7\u05d5\u05d1 (Ofir 21.12)
   "\u05d2\u05dc\u05d2\u05dc\u05ea": "cable drum", "\u05d2\u05dc\u05d2\u05dc\u05d5\u05ea": "cable drum",   // \u05d2\u05dc\u05d2\u05dc\u05ea \u05d7\u05e9\u05de\u05dc: a power cable drum (Ofir 21.12)
   "\u05ea\u05d5\u05e3": "drum", "\u05ea\u05d5\u05e4\u05d9\u05dd": "drum", "\u05ea\u05d5\u05e4\u05d9": "drum", "\u05d2'\u05de\u05e4\u05e8": "jumper", "\u05d2\u05d0\u05de\u05e4\u05e8": "jumper",
   "\u05d2'\u05d0\u05de\u05e4\u05e8\u05d9\u05dd": "jumper", "\u05d2'\u05de\u05e4\u05e8\u05d9\u05dd": "jumper", "\u05d2\u05e0\u05e8\u05d8\u05d5\u05e8": "generator",
@@ -792,11 +793,12 @@ function impParse(text, hid) {
     const fw = /\s+for\s+/i.test(parts[0]) && impToks(parts[0].split(/\s+for\s+/i)[0]);   // "Block Battery for Alexa 35": a battery, not the camera
     if (fw && !main.learned && main.id && !fw.some(w => ITEM.get(main.id).it.name.toLowerCase().includes(w))) Object.assign(main, { kind: "none", id: "", init: "" });
     const mt = main.id && ITEM.has(main.id) && new Set(impToks(ITEM.get(main.id).it.name)), tool = IMP_ROLE.some(w => impToks(impMatchName(parts[0])).includes(w));   // "Card reader: AXS + SD/CF + CFexpress Type A": the slots it reads, not cards
-    parts.slice(1).forEach((p, j) => {
-      const x = one(r, p, impPartMatch(hid, p, parts[0]));
+    parts.slice(1).forEach((p0, j) => {
+      const pl = impLine(p0), p = pl && pl.saidQty ? pl.name : p0, pq = pl && pl.saidQty ? pl.qty : 0;   // "+ 4*מייפר": a part with its own count (Ofir 21.12)
+      const x = one(r, p, pq ? impMatch(hid, p, r.sec) : impPartMatch(hid, p, parts[0]));   // a part with its own count is a thing of its own
       if (mt && impToks(impMatchName(p)).every(w => mt.has(w))) return;   // "SmallHD 702 + Bolt RX": the item has it in it already (Ofir 21.12)
-      if (x.kind === "sure" && !tool && x.id !== main.id && x.id !== whole.id && /[a-z]{2}/i.test(p) && !out.slice(g).some(o => o.id === x.id)) out.push({ ...x, qty: 1, note: "", kind: main.kind, grp: g, part: j + 1, pn: true });   // a part in Hebrew ("מאריך לריאלטו") stays under the item
-      else if (!drop[impKey(parts[0]) + "|" + impKey(p)]) main.kids.push({ name: p.slice(0, 120) });   // unless you left it out before
+      if (x.kind === "sure" && !tool && x.id !== main.id && x.id !== whole.id && (/[a-z]{2}/i.test(p) || pq) && !out.slice(g).some(o => o.id === x.id)) out.push({ ...x, qty: pq || 1, note: "", kind: pq ? x.kind : main.kind, grp: g, part: j + 1, pn: true });   // a part in Hebrew ("מאריך לריאלטו") stays under the item
+      else if (!drop[impKey(parts[0]) + "|" + impKey(p)]) main.kids.push({ name: p0.slice(0, 120) });   // unless you left it out before
     });
   }
   out.forEach((r, i) => { r.i = i; });
