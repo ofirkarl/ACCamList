@@ -41,6 +41,8 @@ git add <source files> && git commit -m "..." && git push
 
 Commit source only, never `index.html`, `sw.js` or `catalog-*.js`. On push, the "Site" GitHub Action (`.github/workflows/site.yml`) builds, runs the tests, and only if all pass makes `index.html` + `sw.js` + `catalog-<hash>.js` with `tools/build.py` and commits them ("Site: version …"). GitHub Pages updates a minute or two later; users get it on the next open. A failing test stops the publish. Run `git pull` before the next commit so the bot's commit is in.
 
+Several sessions push to main at once (Ofir 21.12: work together). Each works in its own worktree, commits only its own files, and right before a push runs `git fetch origin && git rebase origin/main`, rebuilds, tests, and pushes at once (`git push origin HEAD:main`); never a force push. Tests for new behavior go at the end of `src/app/test_app.js`, which `.gitattributes` merges with `union`, so two sessions' new tests both stay without a conflict (check the file still runs after a rebase). A change in another session's area (design → Design_ACC, catalog → Catalog_ACC, Firebase/build → Build_ACC, import → Import a List Feature) is told to that session first.
+
 For a local copy of the site (a check with the service worker): `OUT=$(mktemp -d); python3 tools/build.py src/build/ac-cam-list.html $OUT test` and serve `$OUT` together with `config.js`, `manifest.webmanifest` and `icons/`.
 
 For a visual check, use Playwright on `src/build/ac-cam-list.html`. Use a phone viewport of about 400px with `hasTouch`, and remember he uses large text on Android. To get past the welcome screen:

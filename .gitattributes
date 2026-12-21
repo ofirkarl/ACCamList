@@ -1,2 +1,4 @@
 # the site serves these exactly as committed (the tests check their fingerprints): no line-ending changes on Windows checkouts
 lib/** -text
+# several sessions add tests at the end of this file at once: a rebase keeps both sides instead of stopping on a conflict
+src/app/test_app.js merge=union
