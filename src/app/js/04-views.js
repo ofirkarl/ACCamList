@@ -556,8 +556,8 @@ function viewNotes() {
       <div class="field lc-top"><select id="nt-list" aria-label="Which production"${listDir(p && p.name)}>${opts}</select></div>
       <div class="pc-tabs nt-tabs" role="tablist" aria-label="Notes">${tb("check", "Checklist", n)}${tb("pad", "Notepad")}</div>
       <div class="nt-pane nt-todo" id="ntTodo" role="tabpanel"${tab === "check" ? "" : " hidden"}>${ntTodoHtml()}</div>
-      <div class="nt-pane nt-padpane" id="ntPad" role="tabpanel"${tab === "pad" ? "" : " hidden"}>${ntBarHtml()}
-        <div class="nt-ed${m.length ? "" : " empty"}" id="f-notes" contenteditable="true" dir="auto" role="textbox" aria-multiline="true" aria-label="Notepad" spellcheck="true">${ntHtml(m, false)}</div>
+      <div class="nt-pane nt-padpane" id="ntPad" role="tabpanel"${tab === "pad" ? "" : " hidden"}><div class="nt-box">${ntBarHtml()}
+        <div class="nt-ed${m.length ? "" : " empty"}" id="f-notes" contenteditable="true" dir="auto" role="textbox" aria-multiline="true" aria-label="Notepad" spellcheck="true">${ntHtml(m, false)}</div></div>
         <span class="hint pc-saved"><b id="ntSaved" class="me-saved" hidden>✓ Saved</b></span></div>
     </section>`;
 }
@@ -648,8 +648,8 @@ function viewForm() {
         </div>
       </div>
       <div class="field nt-form"><span class="lbl" id="docnote-lbl">Note on the list</span>
-        ${ntBarHtml()}
-        <div class="nt-ed${docNote.length ? "" : " empty"}" id="f-notes" contenteditable="true" dir="auto" role="textbox" aria-multiline="true" aria-labelledby="docnote-lbl" spellcheck="true">${ntHtml(docNote, false)}</div>
+        <div class="nt-box">${ntBarHtml()}
+        <div class="nt-ed${docNote.length ? "" : " empty"}" id="f-notes" contenteditable="true" dir="auto" role="textbox" aria-multiline="true" aria-labelledby="docnote-lbl" data-ph="Write a note for the camera list…" spellcheck="true">${ntHtml(docNote, false)}</div></div>
         <span class="hint">Printed on the camera list, under the production's details.</span>
         <input type="hidden" name="notes" value="${esc(ntPlain(docNote))}"><input type="hidden" name="notesRich" value="${esc(JSON.stringify(docNote))}"></div>
       <div class="form-actions">

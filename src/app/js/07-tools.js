@@ -199,8 +199,8 @@ function viewPrep() {
   } else if (tab === "todo") body = `<div class="nt-pane nt-todo">${ckListHtml(td, "pc", "Lines to tick off later: a reminder now, the proof it's done once it is. It's the same list as the Notes page's Checklist.")}</div>`;
   else {   // the notepad: the same editor as the Notes page's (its toolbar, sizes, colors, alignment, each line right to left when it's Hebrew)
     const m = ntModel({ notesRich: d.padRich, notes: d.pad });
-    body = `<div class="nt-pane nt-padpane">${ntBarHtml()}
-      <div class="nt-ed${m.length ? "" : " empty"}" id="f-notes" contenteditable="true" dir="auto" role="textbox" aria-multiline="true" aria-label="Notes" spellcheck="true">${ntHtml(m, false)}</div>
+    body = `<div class="nt-pane nt-padpane"><div class="nt-box">${ntBarHtml()}
+      <div class="nt-ed${m.length ? "" : " empty"}" id="f-notes" contenteditable="true" dir="auto" role="textbox" aria-multiline="true" aria-label="Notes" spellcheck="true">${ntHtml(m, false)}</div></div>
       <span class="hint pc-saved"><b id="pcSaved" class="me-saved" hidden>✓ Saved</b></span></div>`;
   }
   return `${pageHead("Prep Checklist")}

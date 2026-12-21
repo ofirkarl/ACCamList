@@ -210,7 +210,8 @@ function docArrange(parts, one, band, plan) {   // one(part): a section across t
     const L = parts.filter(x => x.col !== "R"), R = parts.filter(x => x.col === "R"); return L.length && R.length ? [band(L, R)] : parts.map(one);
   }
   if (mode === "media") {
-    const top = parts.filter(x => x.id === "camera" || x.id === "lens"), med = parts.filter(x => x.id === "media");
+    // the Word layout's sections, or a list made by its house's categories (c:camera, c:lenses, c:media; Ofir 21.12: 2 looked like 1 there)
+    const top = parts.filter(x => ["camera", "lens", "c:camera", "c:lenses"].includes(x.id)), med = parts.filter(x => x.id === "media" || x.id === "c:media");
     if (top.length && med.length) {
       let placed = false;
       for (const x of parts) {

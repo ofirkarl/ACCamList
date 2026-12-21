@@ -3402,6 +3402,17 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 .nt-grp { flex: 1 1 calc(50% - 4px); }
 .nt-grp:last-child { flex-grow: 1; }
 .nt-btn { height: 44px; }
+/* the note editor as one sheet (option A, Ofir 21.12): its tools in a band at the top of the page's own frame, compact and
+   centred in four groups, every button 44 x 44; the note on the list six lines tall, with a hint while it's empty */
+.nt-box { border: 1px solid var(--field-line); border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--accent) 5%, #fff); box-shadow: var(--soft-lift); }
+.nt-box:focus-within { border-color: var(--accent); box-shadow: var(--soft-lift), 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.nt-box .nt-bar-row { justify-content: center; flex-wrap: wrap; gap: 0 18px; padding: 2px 8px; border-bottom: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); background: color-mix(in srgb, var(--accent) 9%, #fff); }
+.nt-box .nt-grp { flex: none; gap: 0; padding: 0; background: none; }
+.nt-box .nt-btn { flex: none; width: 44px; height: 44px; color: #18171d; }   /* dark ink on the light page in both themes */
+.nt-box .nt-btn[aria-pressed="true"] { color: var(--accent-fg); }
+.nt-box .nt-ed, .nt-box .nt-ed:focus { border: 0; border-radius: 0; box-shadow: none; }
+.nt-form .nt-box .nt-ed { min-height: calc(var(--nt-rule) * 6); }
+.nt-ed.empty[data-ph]::before { content: attr(data-ph); color: #7d8a93; pointer-events: none; }
 /* V11: Add Gear's subcategory and brand headers, 44px at the least */
 .sub > summary, .brand > summary { min-height: 44px; box-sizing: border-box; }
 /* V13: the grip and the Camera List counter's minus and plus, a 44px reach */

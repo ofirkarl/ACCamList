@@ -1046,6 +1046,8 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
     A.app.pcTab = "todo"; const ht = A.viewPrep(); ok(/data-act="pc-reset"[^>]*>[\s\S]*?Reset/.test(ht) && /placeholder="Add a line: order 20 cards"/.test(ht), "the Prep Checklist's To-do: the Notes checklist's own rules (the same line to add, Reset under it)");
     d.todo[0].done = false; ok(/data-act="pc-clear"[^>]*>[\s\S]*?Delete list/.test(A.viewPrep()), "nothing ticked: the same button deletes the list");
     A.app.pcTab = "notes"; const hn = A.viewPrep(); ok(/class="nt-bar-row"/.test(hn) && /id="f-notes" contenteditable="true"/.test(hn) && /<div dir="auto">שורה ראשונה<\/div><div dir="auto">Second line<\/div>/.test(hn) && !/pc-pad/.test(hn), "its Notes: the Notes page's notepad (toolbar, each line its own direction), its text as it was");
+    ok(/<div class="nt-box"><div class="nt-bar-row"[\s\S]*?<\/div>\s*<div class="nt-ed[^"]*" id="f-notes"/.test(hn), "the notepad: its tools and its page in one frame (option A, 21.12)");
+    { const fv = A.viewForm(); ok(/<div class="nt-box"><div class="nt-bar-row"/.test(fv) && /id="f-notes"[^>]*data-ph="Write a note for the camera list…"/.test(fv), "the note on the list: tools and page in one frame, a hint while it's empty"); }
     d.padRich = [{ runs: [{ t: "Bold", b: 1 }], al: "c" }]; ok(/<div dir="auto" style="text-align:center"><b>Bold<\/b><\/div>/.test(A.viewPrep()), "its formatted notes kept as written");
     d.todo.length = 0; delete d.pad; delete d.padRich; A.app.pcTab = null; delete A.app.settings.pcList; }
   ok(!A.copyProduction(pr).check, "a copy of a production starts with a fresh checklist");
@@ -1635,6 +1637,14 @@ ok(!A.qHit("ARRI Alexa Mini", "alxea mini") && A.qHit("ARRI Alexa Mini", "alexx 
     ok(m === "one" ? !bands && !wb : bands === 1 && wb === 2, `layout "${m}": ${m === "one" ? "no columns" : "one band of two columns"}, in the page and in Word`);
   }
   A.app.settings.docCols = keep; }
+{ const keep = A.app.settings.docCols, q = A.newProduction({ name: "M2", houseId: "utopia", byCat: true }); A.app.productions.push(q);
+  const pick = c => [...A.ITEM.keys()].find(k => k.startsWith("utopia:") && A.ITEM.get(k).c.id === c);
+  for (const c of ["camera", "lenses", "media", "grip"]) A.setQty(q, pick(c), 1);
+  A.app.settings.docCols = "media"; const h = A.exportHtml(q), x = A.docxXml(q);
+  const band = h.slice(h.indexOf('class="cl-band"'), h.indexOf('data-sec="c:power"'));   // the band, then the rest one under the other
+  ok((h.match(/class="cl-band"/g) || []).length === 1 && /data-sec="c:camera"[\s\S]*data-sec="c:lenses"[\s\S]*data-sec="c:media"/.test(band) && h.indexOf('data-sec="c:power"') > h.indexOf('class="cl-band"') &&(x.match(/<w:gridCol w:w="4619"\/>/g) || []).length === 2,
+    "format 2 on a list laid out by its house's categories: Media beside Cameras and Lenses, in the page and in Word (Ofir 21.12)");
+  A.app.productions.pop(); A.app.settings.docCols = keep; }
 
 // --- a folder made a subcategory of its category; the subcategory left empty goes
 { const U = A.houseById("utopia"), saved = JSON.parse(JSON.stringify(A.app.settings.catalog || {}));
