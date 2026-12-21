@@ -304,7 +304,8 @@ const IMP_BATT = [[/\b(?:sony\s+)?(?:fx3|fx30|a7\s?s\s?(?:iii|3)|a7\s?r?\s?(?:ii
   [/\b(?:sony\s+)?(?:fx6|fx9|fs7|fs5)\b/gi, "BP-U"],
   [/\b(?:canon\s+)?(?:c70|c80|c200|c400|c300\s*(?:mk|mark)?\s*(?:ii|iii|2|3)|c500\s*(?:mk|mark)?\s*(?:ii|2))\b/gi, "BP-A"],
   [/\b(?:canon\s+)?(?:eos\s+)?(?:r5|r6|r7|5d\s*(?:mk|mark)?\s*(?:ii|iii|iv|2|3|4)?)\b|\b(?:bmpcc|blackmagic\s+pocket(?:\s+cinema\s+camera)?)\s*4k\b/gi, "LP-E6"],
-  [/\b(?:panasonic\s+)?(?:lumix\s+)?gh5s?\b/gi, "DMW-BLF19"]];
+  [/\b(?:panasonic\s+)?(?:lumix\s+)?gh5s?\b/gi, "DMW-BLF19"],
+  [/\b(?:dji\s+)?(?:ronin\s+4d|ronin\s+2|4d)(?:\s+(?:4-axis\s+)?(?:cinema\s+)?camera)?(?:\s+[68]k)?\b/gi, "DJI TB50"]];   // the Ronin 4D's (and Ronin 2's) battery is the TB50 (Ofir 21.12)
 const impBattFor = t => /\b(?:batter(?:y|ies)|batts?)\b/i.test(t) && !/\b(?:v[\s-]?(?:lock|mount)|gold[\s-]?mount|b[\s-]?mount|brick|block)\b/i.test(t) ? IMP_BATT.reduce((s, [re, b]) => s.replace(re, b), t) : t;
 let IMP_IX = null;
 function impIndex(hid) {

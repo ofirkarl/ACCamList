@@ -2298,6 +2298,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
     && /BP-U/.test(nm("utopia", "Sony FX6 battery")) && /BP-A/.test(nm("utopia", "Canon C70 Batteries")) && /BP-A/.test(nm("ag", "Canon C70 Batteries"))
     && /charg/i.test(nm("different", "FX3 battery charger")) && /ILME-FX3$/.test(nm("utopia", "Sony FX3")),
     "import: 'FX3 Batteries' is the FX3's battery (NP-FZ100) in every house that has it, a C70's a BP-A and never a BP-U; the camera alone stays the camera");
+  ok(/TB50/.test(nm("ag", "Ronin 4D batteries")) && /TB50/.test(nm("utopia", "DJI Ronin 4D 6K battery")) && /Ronin 4D 4-Axis/.test(nm("ag", "Ronin 4D")), "import: the Ronin 4D's batteries are the TB50; the Ronin 4D alone stays the camera");
   ok(M.opts.length === 2 && M.opts.every(o => /cforce mini/i.test(A.ITEM.get(o.id).it.name)), "import: the motor of a cmotion Pan-Bar is a cforce mini or mini RF, nothing else");
   ok(/Pan-Bar/.test(nm("utopia", "Cmotion PanBar")) && A.impToks("75mm tipod").includes("tripod"), "import: PanBar is the Pan-Bar; tipod is a tripod");
   ok(["utopia", "fitussi", "different", "ag", "glikson"].every(h => A.impMatch(h, "AC Power for FX6").kind === "none") && /AC Power Adapter/.test(nm("ag", "DJI TB50 AC Power Adapter")) && /PXW-FX6/.test(nm("utopia", "Sony FX6")),
