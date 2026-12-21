@@ -30,26 +30,29 @@ function skuPack(list) {
   while (pre && list.some(k => k.length === pre.length)) pre = pre.slice(0, -1);
   return pre.length >= 3 ? `${pre}\u00a0${list.map(k => k.slice(pre.length)).join("/")}` : list.join(", ");
 }
-/* Display in the final list (option C, Ofir 21.12): monitors, then wireless video, then everything else (cables, splitters, converters),
-   each group under a small grey label when the section has more than one. A catalog item goes by its subcategory (the same ids in every
-   house); a line typed in, or an item moved here from another category, by its name. */
+/* Display in the final list (option C, Ofir 21.12): monitors, then wireless video, then cables & distribution (cables, splitters,
+   converters), each group under a small grey label when the section has more than one; what fits none of the three comes last, under a
+   thin hairline and no label. A catalog item goes by its subcategory (the same ids in every house); a line typed in, or an item moved
+   here from another category, by its name. */
 const DISP_GROUPS = ["Monitors", "Wireless video", "Cables & distribution"];
 function dispGroup(id, l) {
-  const e = ITEM.get(id), s = e && e.s && e.s.id;
-  if (s === "monitors") return 0;
-  if (s === "wireless_video") return 1;
+  const e = ITEM.get(id), s = e && e.s && e.s.id, n = String((l && l.name) || (e && e.it.name) || "").toLowerCase();
+  // a monitor's or a link's accessory, or a projector, that a house files with the monitors or the wireless: with the rest
+  const acc = /\b(cage|holder|arm|plate|module|loupe|eyepiece|bracket|sun ?hood)\b|(?<!\bv[ -]?)\bmount\b|projector/.test(n) || (/\bz-?finder\b/.test(n) && !/\bevf\b/.test(n));   // a Z-Finder is a loupe; the Z-Finder EVF is a viewfinder
+  if (s === "monitors") return acc ? 3 : 0;
+  if (s === "wireless_video") return acc ? 3 : 1;
   if (s === "video_distribution") return 2;
-  const n = String((l && l.name) || (e && e.it.name) || "").toLowerCase();
   if (/\b(monitors?|evf|viewfinder|on-?board)\b/.test(n) && !/\b(mount|holder|bracket|arm|cage|stand|cable|plate|clamp|hood|sunhood|batter(y|ies)|adapter|charger)\b/.test(n)) return 0;
   if (/\b(wireless|transmitters?|receivers?|tx|rx|bolt|hollyland|cine ?eye|vaxis|cosmo|mars)\b/.test(n) && !/\b(fib(er|re)|extender|cable|duplex)\b/.test(n)) return 1;
-  return 2;
+  if (/\b(cables?|converters?|splitters?|distribution|switchers?|extenders?|jumpers?|capture|decimator|router|fib(er|re)|bnc|hdmi|sdi|scaler)\b/.test(n)) return 2;
+  return 3;
 }
 const isDisplaySec = sid => sid === "display" || /^display$/i.test(String(secName(sid) || "").trim());
 function secRows(sid, entries) {   // a section's rows for the list; Display's grouped, the first row of each group carrying its label
   if (!isDisplaySec(sid)) return entries.flatMap(([id, l]) => exportRows(id, l));
   const g = entries.map(([id, l], i) => ({ id, l, i, g: dispGroup(id, l) })).sort((a, b) => a.g - b.g || a.i - b.i);
   const many = new Set(g.map(x => x.g)).size > 1;
-  return g.flatMap(x => exportRows(x.id, x.l).map(r => ({ ...r, grp: x.g }))).map((r, i, a) => many && (i === 0 || a[i - 1].grp !== r.grp) ? { ...r, gl: DISP_GROUPS[r.grp] } : r);
+  return g.flatMap(x => exportRows(x.id, x.l).map(r => ({ ...r, grp: x.g }))).map((r, i, a) => !many || (i && a[i - 1].grp === r.grp) ? r : r.grp === 3 ? { ...r, hr: true } : { ...r, gl: DISP_GROUPS[r.grp] });
 }
 function exportRows(id, l) {
   const e = ITEM.get(id);
@@ -250,7 +253,7 @@ function exportHtmlClean(p, o = {}) {
   for (const s of allSections(p)) {
     const rows = secRows(s.id, by[s.id]);
     if (!rows.length) continue;
-    parts.push({ id: s.id, col: s.column, html: `<div class="cl-sec" data-sec="${esc(s.id)}"><div class="cl-sh">${esc(secName(s.id))}</div>` + rows.map(r => `<div class="cl-r${r.gl ? " cl-g" : ""}" data-break>${r.gl ? `<div class="cl-gl">${esc(r.gl)}</div>` : ""}<span class="cl-q">${r.qty === "" ? "" : r.qty + " x"}</span><div class="cl-n"><b>${esc(r.name)}</b>${r.kids.map(t => `<div class="cl-k">${esc(t)}</div>`).join("")}${r.extra.map(t => `<div class="cl-x">${esc(t)}</div>`).join("")}</div>${sku ? `<span class="cl-s">${esc(r.sku).replace(/\//g, "/<wbr>")}</span>` : ""}</div>`).join("") + `</div>` });
+    parts.push({ id: s.id, col: s.column, html: `<div class="cl-sec" data-sec="${esc(s.id)}"><div class="cl-sh">${esc(secName(s.id))}</div>` + rows.map(r => `<div class="cl-r${r.gl ? " cl-g" : ""}${r.hr ? " cl-hr" : ""}" data-break>${r.gl ? `<div class="cl-gl">${esc(r.gl)}</div>` : ""}<span class="cl-q">${r.qty === "" ? "" : r.qty + " x"}</span><div class="cl-n"><b>${esc(r.name)}</b>${r.kids.map(t => `<div class="cl-k">${esc(t)}</div>`).join("")}${r.extra.map(t => `<div class="cl-x">${esc(t)}</div>`).join("")}</div>${sku ? `<span class="cl-s">${esc(r.sku).replace(/\//g, "/<wbr>")}</span>` : ""}</div>`).join("") + `</div>` });
   }
   const body = docArrange(parts, x => x.html, (L, R) => `<div class="cl-band"><div>${L.map(x => x.html).join("")}</div><div>${R.map(x => x.html).join("")}</div></div>`, o.measure ? "measure" : docCols() === "two" ? flowPlan(p) : null).join("");
   const info = infoRows(p), cols = crewCols(p);
@@ -265,7 +268,7 @@ function exportHtmlClean(p, o = {}) {
       ${kv(rest)}
       ${p.notes ? `<div class="cl-i cl-notes">${ntHtml(ntModel(p), true, NT_PX.m)}</div>` : ""}</div><div class="cl-rule"></div>` : "";
   return `<div class="cl${docCols() === "two" ? " cl-two" : ""}" style="width:794px;box-sizing:border-box;padding:0 56px;background:#fff">
-    <style>.cl{color:#111;font-family:${CLEAN_FONT};font-size:11.5px;line-height:1.3}.cl .cl-inf{margin:14px 0 0;text-align:center}.cl .cl-i{font-size:11px;line-height:1.4;color:#111}.cl .cl-i b{font-weight:700}.cl .cl-dim{color:#9a9a9a}.cl .cl-dim b{font-weight:600}.cl .cl-crew{display:grid;grid-template-columns:1fr 1fr;margin:6px auto 4px}.cl .cl-col{padding:2px 14px}.cl .cl-col+.cl-col{border-left:1px solid #ccc}.cl .cl-kv{display:grid;grid-template-columns:max-content max-content;column-gap:${KV_GAP}px;row-gap:1px;width:max-content;max-width:100%;margin:4px auto 0;text-align:left;font-size:11px;line-height:1.4}.cl .cl-kv .v{text-align:right}.cl .cl-col .cl-kv{margin-top:2px}.cl .cl-rule{border-top:2px solid #111;margin:10px 0 0}.cl .cl-rule+.cl-sec>.cl-sh,.cl .cl-rule+.cl-band>div>.cl-sec:first-child>.cl-sh{border-top:0;margin-top:0}.cl .cl-tee .cl-crew{margin-bottom:0}.cl .cl-tee .cl-col{padding-bottom:10px}.cl .cl-tee .cl-col+.cl-col{border-left-color:#111}.cl .cl-tee+.cl-rule{margin-top:0}.cl .cl-ch{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}.cl .cl-dim .cl-i{color:#9a9a9a}.cl .cl-notes{white-space:pre-wrap;margin-top:5px;unicode-bidi:plaintext}.cl .cl-sh{border-top:1px solid #111;border-bottom:1px solid #111;margin-top:13px;padding:4px 0 3px;font-weight:700;font-size:11px}.cl .cl-r{display:flex;padding-top:4px}.cl .cl-r.cl-g{flex-wrap:wrap}.cl .cl-gl{flex:0 0 100%;margin:4px 0 1px;font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a}.cl .cl-sh+.cl-r.cl-g .cl-gl{margin-top:0}.cl .cl-q{width:38px;flex:none;font-weight:700;white-space:nowrap}.cl .cl-n{flex:1;min-width:0;font-size:11.5px}.cl .cl-n b{font-weight:700}.cl .cl-k{font-size:10.5px;padding-top:0}.cl .cl-x{font-size:10.5px;font-style:italic;color:#555;padding-top:0}.cl .cl-s{flex:none;width:96px;padding-left:10px;text-align:right;color:#777;font-size:10px;font-family:'Courier New',monospace;padding-top:2px;overflow-wrap:anywhere}.cl .cl-nt{margin-top:12px;border-top:1px solid #111;padding-top:6px}.cl .cl-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:26px;align-items:start}.cl .cl-band .cl-s{width:64px;font-size:9px}.cl .cl-band .cl-q{width:30px}.cl.cl-two .cl-sh{margin-top:9px;padding:3px 0 2px}.cl.cl-two .cl-r{padding-top:2px}.cl.cl-two .cl-inf{margin-top:8px}</style>
+    <style>.cl{color:#111;font-family:${CLEAN_FONT};font-size:11.5px;line-height:1.3}.cl .cl-inf{margin:14px 0 0;text-align:center}.cl .cl-i{font-size:11px;line-height:1.4;color:#111}.cl .cl-i b{font-weight:700}.cl .cl-dim{color:#9a9a9a}.cl .cl-dim b{font-weight:600}.cl .cl-crew{display:grid;grid-template-columns:1fr 1fr;margin:6px auto 4px}.cl .cl-col{padding:2px 14px}.cl .cl-col+.cl-col{border-left:1px solid #ccc}.cl .cl-kv{display:grid;grid-template-columns:max-content max-content;column-gap:${KV_GAP}px;row-gap:1px;width:max-content;max-width:100%;margin:4px auto 0;text-align:left;font-size:11px;line-height:1.4}.cl .cl-kv .v{text-align:right}.cl .cl-col .cl-kv{margin-top:2px}.cl .cl-rule{border-top:2px solid #111;margin:10px 0 0}.cl .cl-rule+.cl-sec>.cl-sh,.cl .cl-rule+.cl-band>div>.cl-sec:first-child>.cl-sh{border-top:0;margin-top:0}.cl .cl-tee .cl-crew{margin-bottom:0}.cl .cl-tee .cl-col{padding-bottom:10px}.cl .cl-tee .cl-col+.cl-col{border-left-color:#111}.cl .cl-tee+.cl-rule{margin-top:0}.cl .cl-ch{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}.cl .cl-dim .cl-i{color:#9a9a9a}.cl .cl-notes{white-space:pre-wrap;margin-top:5px;unicode-bidi:plaintext}.cl .cl-sh{border-top:1px solid #111;border-bottom:1px solid #111;margin-top:13px;padding:4px 0 3px;font-weight:700;font-size:11px}.cl .cl-r{display:flex;padding-top:4px}.cl .cl-r.cl-g{flex-wrap:wrap}.cl .cl-gl{flex:0 0 100%;margin:4px 0 1px;font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a}.cl .cl-sh+.cl-r.cl-g .cl-gl{margin-top:0}.cl .cl-r.cl-hr{margin-top:6px;border-top:1px solid #dcdcdc;padding-top:6px}.cl .cl-q{width:38px;flex:none;font-weight:700;white-space:nowrap}.cl .cl-n{flex:1;min-width:0;font-size:11.5px}.cl .cl-n b{font-weight:700}.cl .cl-k{font-size:10.5px;padding-top:0}.cl .cl-x{font-size:10.5px;font-style:italic;color:#555;padding-top:0}.cl .cl-s{flex:none;width:96px;padding-left:10px;text-align:right;color:#777;font-size:10px;font-family:'Courier New',monospace;padding-top:2px;overflow-wrap:anywhere}.cl .cl-nt{margin-top:12px;border-top:1px solid #111;padding-top:6px}.cl .cl-band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:26px;align-items:start}.cl .cl-band .cl-s{width:64px;font-size:9px}.cl .cl-band .cl-q{width:30px}.cl.cl-two .cl-sh{margin-top:9px;padding:3px 0 2px}.cl.cl-two .cl-r{padding-top:2px}.cl.cl-two .cl-inf{margin-top:8px}</style>
     ${o.pdf ? "" : `<div style="padding-top:4px">${cleanTitleHtml(p)}</div>`}
     ${infoHtml}
     ${body}
@@ -336,7 +339,8 @@ function docxXmlClean(p) {
     // every row but a section's last keeps with the next: Word moves a section that doesn't fit to the next page whole
     x += table(sku ? [Q, N, S] : [Q, N], rows.map((r, ri) => { const keep = col || rows.length > 32 ? ri === 0 : ri < rows.length - 1; /* a section longer than about a page isn't held together (Word would push it whole to a new page and leave this one empty) */
       const gl = r.gl ? `<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="${tw}" w:type="dxa"/><w:gridSpan w:val="${sku ? 3 : 2}"/></w:tcPr>${para(wRun(r.gl, { b: true, caps: true, sz: z(14), color: "8A8A8A" }), { keep: true, before: ri ? 60 : 0, after: 0 })}</w:tc></w:tr>` : "";   // Display's group label, kept with its first row
-      return gl + `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(Q, para(wRun(r.qty === "" ? "" : r.qty + " x", { b: true, sz: z(19) }), { keep }))}${cell(N, para(wRun(r.name, { b: true, sz: z(19) }), { keep }) + r.kids.map(t => para(wRun(t, { sz: z(17) }), { keep })).join("") + r.extra.map(t => para(wRun(t, { i: true, color: "555555", sz: z(17) }), { keep })).join(""))}${sku ? cell(S, para(wRun(r.sku, { color: "777777", sz: z(15), mono: true }), { right: true })) : ""}</w:tr>`; }), tw);
+      const hr = r.hr ? `<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="${tw}" w:type="dxa"/><w:gridSpan w:val="${sku ? 3 : 2}"/></w:tcPr><w:p><w:pPr><w:keepNext/><w:pBdr><w:top w:val="single" w:sz="4" w:space="0" w:color="DCDCDC"/></w:pBdr><w:spacing w:before="80" w:after="0" w:line="60" w:lineRule="exact"/></w:pPr></w:p></w:tc></w:tr>` : "";   // and the hairline over what fits none of its groups
+      return gl + hr + `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(Q, para(wRun(r.qty === "" ? "" : r.qty + " x", { b: true, sz: z(19) }), { keep }))}${cell(N, para(wRun(r.name, { b: true, sz: z(19) }), { keep }) + r.kids.map(t => para(wRun(t, { sz: z(17) }), { keep })).join("") + r.extra.map(t => para(wRun(t, { i: true, color: "555555", sz: z(17) }), { keep })).join(""))}${sku ? cell(S, para(wRun(r.sku, { color: "777777", sz: z(15), mono: true }), { right: true })) : ""}</w:tr>`; }), tw);
     return x; };
   const parts = allSections(p).map(s => ({ id: s.id, col: s.column, rows: secRows(s.id, by[s.id]) })).filter(x => x.rows.length);
   const cellOf = (w, xml) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr>${xml}<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p></w:tc>`;

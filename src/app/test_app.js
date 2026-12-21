@@ -1648,15 +1648,21 @@ ok(!A.qHit("ARRI Alexa Mini", "alxea mini") && A.qHit("ARRI Alexa Mini", "alexx 
   }
   A.app.settings.docCols = keep; }
 { const q = A.newProduction({ name: "Disp", houseId: "different", byCat: true }); A.app.productions.push(q);
-  const pick = (sub, n) => [...A.ITEM.keys()].filter(k => k.startsWith("different:") && A.ITEM.get(k).s.id === sub).slice(0, n);
+  const G = { monitors: 0, wireless_video: 1, video_distribution: 2 };
+  const pick = (sub, n) => [...A.ITEM.keys()].filter(k => k.startsWith("different:") && A.ITEM.get(k).s.id === sub && A.dispGroup(k, {}) === G[sub]).slice(0, n);
   for (const id of [...pick("video_distribution", 1), ...pick("wireless_video", 1), ...pick("monitors", 2)]) A.setQty(q, id, 1);
   const sid = A.allSections(q).find(s => /^display$/i.test(A.secName(s.id))).id, rows = A.secRows(sid, A.linesBySection(q)[sid]);
   ok(rows.map(r => r.grp).join("") === "0012" && rows.map(r => r.gl || "").join("|") === "Monitors||Wireless video|Cables & distribution",
     "Display in the final list: monitors, then wireless video, then the rest, each group's first line carrying its label (Ofir 21.12)");
   const h = A.exportHtml(q), x = A.docxXml(q);
   ok((h.match(/class="cl-gl"/g) || []).length === 3 && /Wireless video/.test(x) && /Cables &amp; distribution/.test(x), "the labels in the page (PDF) and in Word");
-  ok(A.dispGroup("x", { name: "SmallHD 703 Monitor" }) === 0 && A.dispGroup("x", { name: "Teradek Bolt 6 XT 750 TX/RX" }) === 1 && A.dispGroup("x", { name: "Monitor mount 1/4\"" }) === 2
-    && A.dispGroup("x", { name: "SDI fiber extender transmitter" }) === 2 && A.dispGroup("x", { name: "BNC cable 10m" }) === 2, "a line typed in goes to its group by its name");
+  ok(A.dispGroup("x", { name: "SmallHD 703 Monitor" }) === 0 && A.dispGroup("x", { name: "Teradek Bolt 6 XT 750 TX/RX" }) === 1 && A.dispGroup("x", { name: "Monitor mount 1/4\"" }) === 3
+    && A.dispGroup("x", { name: "SDI fiber extender transmitter" }) === 2 && A.dispGroup("x", { name: "BNC cable 10m" }) === 2 && A.dispGroup("x", { name: "7\" sun hood" }) === 3, "a line typed in goes to its group by its name; what fits none, to the end");
+  { const en = [...A.linesBySection(q)[sid], ["typed-x", { name: "Monitor mount 1/4\"", qty: 1 }]], rr = A.secRows(sid, en), last = rr[rr.length - 1];
+    ok(last.grp === 3 && last.hr && !last.gl && rr.filter(r => r.hr).length === 1, "what fits none of the three: last, under a hairline, no label (Ofir 21.12)"); }
+  { const inMon = re => [...A.ITEM.keys()].find(k => A.ITEM.get(k).s.id === "monitors" && re.test(A.ITEM.get(k).it.name));
+    const cage = inMon(/monitor cage/i), evf = inMon(/z-finder evf/i), vm = [...A.ITEM.keys()].find(k => A.ITEM.get(k).s.id === "wireless_video" && /v mount/i.test(A.ITEM.get(k).it.name));
+    ok(cage && A.dispGroup(cage, {}) === 3 && (!evf || A.dispGroup(evf, {}) === 0) && (!vm || A.dispGroup(vm, {}) === 1), "a monitor's accessory a house files with the monitors goes with the rest; an EVF and a V-Mount receiver stay"); }
   const q1 = A.newProduction({ name: "One", houseId: "different", byCat: true }); for (const id of pick("monitors", 2)) A.setQty(q1, id, 1);
   ok(!A.secRows(sid, A.linesBySection(q1)[sid]).some(r => r.gl), "monitors alone: no label");
   A.app.productions.pop(); }
