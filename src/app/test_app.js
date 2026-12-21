@@ -2350,7 +2350,11 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
 { // Ofir 21.12: a transmitter with its receivers is the video set; a part the item has in it is dropped; a kind named in Hebrew keeps its words as the note; proxar sets; handles
   const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, P = t => A.impParse(t, "utopia");
   const tx = P("2* סט TERADEK Bolt 4K משדר + 2* מקלטים +")[0];
-  ok(/Bolt 4K.*Wireless Video Set/.test(nm(tx.id)) && tx.qty === 2 && !(tx.kids || []).length && /מקלטים/.test(tx.note), "import: a set of a transmitter and receivers is the house's wireless video set, its words in the note");
+  ok(/Bolt 4K.*Wireless Video Set/.test(nm(tx.id)) && tx.qty === 2 && !(tx.kids || []).length && !/מקלטים/.test(tx.note || ""), "import: a set of a transmitter and receivers is the house's wireless video set");
+  // Utopia's set is 1:1: one more RX than it holds is the set's own RX, as Add Gear counts it (Ofir 21.12)
+  const [ti] = A.impItems([tx]); ok(ti.tx === 2 && ti.rx === 4, `import: 2 sets of 1 TX + 2 RX at a 1:1 house are 2 TX and 4 RX on the set's line (${ti.tx}/${ti.rx})`);
+  const pt = A.newProduction({ name: "TX", houseId: "utopia" }); A.applySavedList(pt, { items: [ti] }, 1, "add");
+  ok(pt.items[tx.id].tx === 2 && pt.items[tx.id].rx === 4, "import: Create production puts the TX and RX on the set's line");
   ok(!(P("SmallHD 702 + Bolt RX")[0].kids || []).some(k => /bolt/i.test(k.name)), "import: a part the matched item already has in it (the 702's Bolt RX) is not asked for again");
   const lp = P("לפטופ חדש עם לפחות 3 חיבורי USB3")[0];
   ok(/macbook|laptop/i.test(nm(lp.id)) && lp.note === "חדש עם לפחות 3 חיבורי USB3", "import: a kind named in Hebrew keeps the rest of its words as the note");

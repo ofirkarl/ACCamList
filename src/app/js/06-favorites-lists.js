@@ -198,6 +198,7 @@ function applySavedList(p, L, mult, mode) {
       if (it.note && !l.note) l.note = it.note;
       if (it.id && it.name && !before.has(id)) l.name = String(it.name).slice(0, 160);   // a name changed in Check the import; the item's own stays as orig
       if ((it.kids || []).length && !(l.children || []).length) l.children = it.kids.map(c => ({ id: uid("k"), name: c.name, qty: c.qty }));
+      if (it.tx !== undefined && l.tx !== undefined && !before.has(id) && !wlEven(id, l)) { l.tx = it.tx * mult; l.rx = it.rx * mult; l.qty = lineQty(l); l.sets = l.qty; }   // a set with more TX or RX than it holds (an import)
       n++;
     }
   } finally { bulkAdd = false; }

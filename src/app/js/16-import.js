@@ -764,7 +764,11 @@ function impTxRx(r) {
   const cut = r.name.search(/משדר|\btransmitters?\b|\b1\s*[*x×]?\s*tx\b|\btx\b/i); let head = r.name.slice(0, cut), rest = r.name.slice(cut);
   const op = head.lastIndexOf("("); if (op >= 0 && head.indexOf(")", op) < 0) { rest = head.slice(op) + rest; head = head.slice(0, op); }   // "COSMO 600 (משדר עם בית סוללה PD) + 2* מקלטים"
   head = head.replace(/[\s+,:;\-–]+$/, ""); if (!/[a-z]{2}/i.test(impHeb(head))) return r;
-  return { ...r, name: head + ` Wireless Video Set 1:${n}`, note: [rest.replace(/^[\s+,:;\-–]+|[\s+,:;\-–]+$/g, ""), r.note].filter(Boolean).join(" · ").slice(0, 200) };
+  const t = +((h.match(/(\d+)\s*[*x×]?\s*(?:transmitters?|tx)\b/) || h.match(/\b(?:transmitters?|tx)\s*[*x×]?\s*(\d+)/) || [])[1] || 1);
+  const left = rest.replace(/\([^)]*\)/g, m => /משדר|מקלט|\btx\b|\brx\b/i.test(m) ? m : "").replace(/(?:\d+\s*[*x×]?\s*)?(?:משדר(?:ים)?|מקלט(?:ים)?|transmitters?|receivers?|\btx\b|\brx\b)(?:\s*[*x×]?\s*\d+)?/gi, " ").replace(/[\s+,:;\-–()]+/g, " ").trim();
+  /* the TX and RX the line asks for (Ofir 21.12): on Create production, the set's own TX / RX, as Add Gear counts them; what else the
+     line says stays its note */
+  return { ...r, name: head + ` Wireless Video Set 1:${n}`, txrx: { t, n: +n }, note: [left, r.note].filter(Boolean).join(" · ").slice(0, 200) };
 }
 function impParse(text, hid) {
   const rows = impRows(text).filter(r => !r.head).map(impTxRx).map(impHebTail), learned = impLearned(hid), out = [];
@@ -775,7 +779,7 @@ function impParse(text, hid) {
     m = m || impMatch(hid, r.anchor && !impSize(name) && !/\d{2,3}\s*mm\b/i.test(impMatchName(name)) ? `${name} ${r.anchor}` : name, r.sec);   // the size its section's heading names
     // a kind named in Hebrew with what it must be ("לפטופ חדש עם לפחות 3 חיבורי USB3", Ofir 21.12): the rest is the note
     const w0 = String(name).split(/\s+/), tn = m.type && !r.note && w0.length > 1 && /[֐-׿]/.test(w0[0]) && m.type.w.test(impHeb(w0[0])) ? w0.slice(1).join(" ") : "";
-    const base = { i: 0, raw: r.raw, name, qty: r.qty, note: r.note || tn, on: true, ndc: m.nd || [] };
+    const base = { i: 0, raw: r.raw, name, qty: r.qty, note: r.note || tn, on: true, ndc: m.nd || [], ...(r.txrx ? { txrx: r.txrx } : {}) };
     // typed in before: so while the catalog still has nothing for it; once it offers something (a new item, a kind it now knows), that is shown to check
     if (had !== undefined && ((had === "" && m.kind === "none") || ITEM.has(had))) return named({ ...base, kind: had ? "sure" : "none", id: had, init: had, opts: [...new Set([...(had ? [had] : []), ...m.opts.map(o => o.id)])], learned: true }, k);   // matched before, by you
     const id = m.kind === "none" ? "" : m.id, x = { ...base, kind: m.kind, id, init: id, opts: m.opts.map(o => o.id) };
@@ -880,6 +884,14 @@ function impSetLine(r) {
   return nums.some(n => !own.has(n));
 }
 /* into the list: the same lines repeated add up; what the catalog doesn't have is typed in, under Other */
+/* a set and the TX / RX the line asked for: the house's set comes 1:1 unless its name says 1:2; each one more than it holds is one more
+   TX or RX on the set's line, per set (Ofir 21.12: "סט בולט 750 משדר + 2* מקלטים" at Utopia is the set and one more RX) */
+function impTxRxOf(r) {
+  const e = r.txrx && ITEM.get(r.id); if (!e || !e.it.txrx || wlEven(r.id)) return {};
+  const nm = e.it.name, kr = +((nm.match(/\b1\s*:\s*(\d)\b/) || nm.match(/(\d)\s*x\s*rx\b/i) || [])[1] || 1);
+  const tx = r.qty * (1 + Math.max(0, r.txrx.t - 1)), rx = r.qty * (1 + Math.max(0, r.txrx.n - kr));
+  return tx === rx ? {} : { tx, rx };
+}
 function impItems(rows) {
   const by = new Map();
   rows = rows.flatMap(r => r.set ? r.set.on.map(j => ({ ...r, set: null, id: r.set.gs[j].id, nm: "" })) : [r]);   // a set: each grade ticked, the set's count
@@ -889,7 +901,7 @@ function impItems(rows) {
     const nd = r.id ? impNd(r.id, r.name, r.ndc || []) : [];   // an ND set: the filters the lines name, all of them together
     const kids = (r.kids || []).map(c => ({ name: String(c.name).slice(0, 120), qty: 0 }));   // what came with it: under it on the list
     if (by.has(k)) { const x = by.get(k); if (kids.length) x.kids = [...(x.kids || []), ...kids]; if (x.lens && impSetLine(r)) x.qty = Math.max(x.qty, r.qty); else x.qty += r.qty; x.lens = x.lens && impSetLine(r); if (nd.length) x.nd = [...new Set([...(x.nd || []), ...nd])]; }
-    else by.set(k, r.id && ITEM.has(r.id) ? { id: r.id, qty: r.qty, lens: impSetLine(r), note: (r.note || "").slice(0, 200), ...(nd.length ? { nd } : {}), ...(r.nm ? { name: r.nm } : {}), ...(kids.length ? { kids } : {}) } : { name: (r.nm || r.name).slice(0, 120), section: CAT_OTHER, qty: r.qty, note: (r.note || "").slice(0, 200), ...(kids.length ? { kids } : {}) });
+    else by.set(k, r.id && ITEM.has(r.id) ? { id: r.id, qty: r.qty, ...impTxRxOf(r), lens: impSetLine(r), note: (r.note || "").slice(0, 200), ...(nd.length ? { nd } : {}), ...(r.nm ? { name: r.nm } : {}), ...(kids.length ? { kids } : {}) } : { name: (r.nm || r.name).slice(0, 120), section: CAT_OTHER, qty: r.qty, note: (r.note || "").slice(0, 200), ...(kids.length ? { kids } : {}) });
   }
   return [...by.values()].map(({ lens, ...x }) => ({ ...x, qty: Math.min(999, x.qty) }));
 }
