@@ -524,6 +524,7 @@ const LENS_FRONT = [
   ["zeiss-standard-speed", /^zeiss\b.*\bstandard (speed|prime)|^zeiss standard lens set/i, {"16": "80", "20": "80", "24": "80", "28": "80", "32": "80", "40": "80", "50": "80", "85": "80", "100": "80", "135": "80", "180": "80", "12": "135", "14": "114", "10": "156"}],
   ["slr-magic-apo-microprime", /^slr magic apo-? ?microprime/i, {"25": "85", "32": "85", "50": "85", "85": "85"}],
   ["sony-cinealta-4k", /^sony cinealta/i, {"20": "114", "25": "114", "35": "114", "50": "114", "85": "114", "135": "114"}],
+  ["thypoch-simera-c", /^(dzofilm )?thypoch simera-c/i, {"16": "67", "21": "67", "28": "67", "35": "67", "50": "67", "75": "72"}],
   ["arri-signature-prime", /signature prime/i, {"18": "114", "21": "114", "25": "114", "29": "114", "35": "114", "40": "114", "47": "114", "58": "114", "75": "114", "95": "114", "125": "114", "150": "114", "200": "114", "12": "134", "15": "156", "280": "134"}],
   ["arri-signature-zoom", /signature zoom/i, {"16-32": "156", "24-75": "114", "45-135": "114", "65-300": "156"}],
   ["arri-master-prime", /master prime/i, {"14": "114", "16": "114", "18": "114", "21": "114", "25": "114", "27": "114", "32": "114", "35": "114", "40": "114", "50": "114", "65": "114", "75": "114", "100": "114", "135": "114", "12": "156", "150": "134"}],
@@ -533,7 +534,7 @@ const LENS_FRONT = [
   ["zeiss-cp2", /\bcp\.?2\b|compact prime/i, {"18": "114", "21": "114", "25": "114", "28": "114", "35": "114", "50": "114", "85": "114", "100": "114", "50 macro": "134"}],
   ["cooke-s4i", /^cooke s4/i, {"14": "110", "16": "110", "18": "110", "21": "110", "25": "110", "27": "110", "32": "110", "35": "110", "40": "110", "50": "110", "65": "110", "75": "110", "100": "110", "135": "110", "12": "156", "150": "125", "180": "136", "300": "136"}],
   ["cooke-anamorphic-i", /^cooke (s6i )?anamorphic/i, {"32": "110", "40": "110", "50": "110", "75": "110", "100": "110", "135": "110", "180": "110", "25": "136", "65": "136", "300": "136"}],
-  ["cooke-sp3", /^cooke sp3/i, {"25": "64", "32": "64", "50": "64", "75": "64"}],
+  ["cooke-sp3", /^cooke sp3/i, {"18": "82", "25": "64", "32": "64", "50": "64", "75": "64", "100": "82"}],
   ["leitz-summilux-c", /summilux[- ]c\b/i, {"16": "95", "18": "95", "21": "95", "25": "95", "29": "95", "35": "95", "40": "95", "50": "95", "65": "95", "75": "95", "100": "95", "135": "114"}],
   ["leitz-summicron-c", /summicron[- ]c\b/i, {"15": "95", "18": "95", "21": "95", "25": "95", "29": "95", "35": "95", "40": "95", "50": "95", "75": "95", "100": "95", "135": "95"}],
   ["angenieux-optimo", /^angenieux optimo/i, {"15-40": "114", "28-76": "114", "45-120": "114", "24-290": "162", "28-340": "162", "19.5-94": "136", "56-152": "114", "30-72": "114", "16-42": "114", "30-80": "114", "17-80": "136"}],
@@ -567,6 +568,11 @@ const LENS_FRONT = [
   ["xeen-cf", /xeen cf/i, {"16": "95", "24": "95", "35": "95", "50": "95", "85": "95"}],
   ["veydra", /^veydra/i, {"12": "80", "16": "80", "19": "80", "25": "80", "35": "80", "50": "80", "85": "80"}],
   ["canon-s16-zoom", /^canon (super ?16 zoom|[\d.]+-\d+mm t[\d.]+ (s16|super ?16) zoom)/i, {"7-63": "95", "8-64": "95", "10.6-180": "95", "11.5-138": "95"}]];
+/* the screw-in filter thread by lens series, in mm ("rear": no front thread, it takes a rear sheet filter), as each maker gives it */
+const LENS_THREAD = [
+  ["thypoch-simera-c", /^(dzofilm )?thypoch simera-c/i, {"16": "62", "21": "62", "28": "62", "35": "62", "50": "62", "75": "67", "100": "67"}],
+  ["sony-fe-14-gm", /^sony fe 14mm f\/1\.8 (ff )?gm/i, {"14": "rear"}],
+  ["cooke-sp3", /^cooke sp3/i, {"18": "77", "25": "58", "32": "58", "50": "58", "75": "58", "100": "77"}]];
 /* @@END_FRONT */
 const LENS_MOD_OF = new WeakMap();
 /* a lens's close focus as its maker marks it: one value (a prime or a zoom), or lens by lens for a set; null where it isn't known */
@@ -574,6 +580,9 @@ const lensMod = (it, sp) => lensTab(LENS_MOD, LENS_MOD_OF, it, sp);
 /* a lens's front diameter (mm), the same way: one figure, or a set's lens by lens */
 const LENS_FRONT_OF = new WeakMap();
 const lensFront = (it, sp) => lensTab(LENS_FRONT, LENS_FRONT_OF, it, sp);
+/* its screw-in filter thread (mm, or "rear" for a lens with no front thread), the same way: for screw-in filters and step rings */
+const LENS_THREAD_OF = new WeakMap();
+const lensThread = (it, sp) => lensTab(LENS_THREAD, LENS_THREAD_OF, it, sp);
 function lensTab(TAB, CACHE, it, sp) {
   if (!it || !it.lens) return null;
   if (CACHE.has(it)) return CACHE.get(it);
