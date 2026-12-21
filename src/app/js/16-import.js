@@ -147,16 +147,20 @@ const IMP_TITLE = /(?:^|[\s–-])(?:ציוד מצלמה|רשימת|רשימה|ב
 const IMP_NOTE_W = new Set("לוודא חייבים חייב חובה במידה במידת להוסיף בדיקת בדיקה סופית עוזרי עוזר הפקה ההפקה תאריך צוות אופציה אופציונלי בהמשך טסטים טסט הערה הערות לגבי נצטרך לקחת ניקח להביא לבדוק צריך צריכים נדרש בבקשה תודה אישור למקרה במקרה חירום איתי בדגש".split(" "));
 function impRows(text) {
   const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n").slice(0, IMP_MAX_LINES * 2);
-  const out = [], gsec = ["", ""]; let cols = null, pend = 0, rowSz = "", secSz = "";   // a size in a section's heading: its lines' size (Ofir 21.12)
+  const out = [], gsec = ["", ""]; let cols = null, pend = 0, rowSz = "", secSz = "", cellKind = "", secKind = "";   // a size in a section's heading: its lines' size (Ofir 21.12)
   const note = t => { const last = out[out.length - 1]; if (last && !last.head) last.note = (last.note ? last.note + " · " : "") + t; };
   // one cell (or one plain line): its first line is the item, with the count from the cell before it; the lines under it are more
   //   items, or that item's details; "A \ 2x B" is two items
+  // a heading or a line in Hebrew that says screw-in ("מתברגים + מתאמים לכל העדשות:", "פילטרים מתברגים לעדשות סוני", Ofir 21.12): the
+  //   filters under it are screw-in ones, round, never the 4x5.6 of the row
+  const screwy = t => !/[a-z]{2}/i.test(t) && /\bscrew-?in\b/i.test(impHeb(t));
   const cell = (c, qty, sec) => {
-    let k = 0;
+    let k = 0; cellKind = "";
     for (const para of c.split(IMP_PARA)) for (const [j, part] of para.split(/\s*\\\\\s*/).entries()) {
       const p0 = part.trim().replace(/(\d)\\(\d)/g, "$1/$2"); if (!p0) continue;   // 1\8 is 1/8
       const sz = p0.match(/^[:\s–-]*(\d+(?:\.\d+)?\s*["”]?\s*[x×]\s*\d+(?:\.\d+)?)["”]?[:\s–-]*$/i), hs = p0.match(/^(.+?)\s*[:：]\s*(\d+(?:\.\d+)?\s*["”]?\s*[x×]\s*\d+(?:\.\d+)?)["”]?\s*$/i);
-      if (sz) { rowSz = sz[1]; continue; }   // "פילטרים | 4x5.6 : …": the size of what this row of the list holds
+      if (sz) { rowSz = sz[1]; continue; }
+      if (screwy(p0)) { cellKind = "screw-in"; if (/[:：]\s*$/.test(p0)) secKind = "screw-in"; out.push({ raw: p0, head: p0.replace(/[:：]\s*$/, "") }); continue; }   // "פילטרים | 4x5.6 : …": the size of what this row of the list holds
       if (hs && impSecOf(hs[1])) { gsec[0] = impSecOf(hs[1]); secSz = hs[2]; out.push({ raw: p0, head: hs[1] }); continue; }   // "Filters: 4x5.6"
       if (impIsMeta(p0)) continue;
       // "Black Pro-Mist 1/8, 1/4": one line for each strength
@@ -172,9 +176,10 @@ function impRows(text) {
       if (!first && last && !last.head && ((/\+\s*$/.test(last.name) && !/^\d{1,3}\s*[x×*]/i.test(p)) || /^\+/.test(p))) { last.name = (last.name.replace(/\s*\+\s*$/, "") + " + " + p.replace(/^\+\s*/, "")).slice(0, 600); continue; }
       if (!first && (IMP_DETAIL.test(p) || impNumsOnly(p) || (j > 0 && !/^\d{1,3}\s*x\s/i.test(p)))) { note(p); continue; }
       const r = impLine(p, first && qty > 0); if (!r) continue;
-      if (r.head) { const sc = impSecOf(r.head); if (sc) gsec[0] = sc; secSz = ""; out.push({ raw: p, ...r }); continue; }
+      if (r.head) { const sc = impSecOf(r.head); if (sc) gsec[0] = sc; secSz = ""; secKind = ""; out.push({ raw: p, ...r }); continue; }
       if (first && qty && !r.saidQty) { r.qty = qty; r.saidQty = true; }
-      out.push({ raw: p, ...r, sec: at, ...(rowSz || secSz ? { anchor: rowSz || secSz } : {}) }); if (extra) note(extra);
+      const kind = cellKind || secKind;
+      out.push({ raw: p, ...r, sec: at, ...(kind ? { kindA: kind } : rowSz || secSz ? { anchor: rowSz || secSz } : {}) }); if (extra) note(extra);
       }
     }
   };
@@ -801,7 +806,7 @@ function impParse(text, hid) {
   const named = (x, k) => { const v = nms[k]; if (v && v.id === x.id && v.nm) x.nm = String(v.nm).slice(0, 160); return x; };   // the name you gave it before
   const one = (r, name, m) => {   // a row for one item: what you matched it to before, or the catalog's best
     const k = impKey(name), had = Object.prototype.hasOwnProperty.call(learned, k) ? learned[k] : undefined;
-    m = m || impMatch(hid, r.anchor && !impSize(name) && !/\d{2,3}\s*mm\b/i.test(impMatchName(name)) ? `${name} ${r.anchor}` : name, r.sec);   // the size its section's heading names
+    m = m || impMatch(hid, r.kindA && !/screw|מתברג/i.test(name) ? `${name} ${r.kindA}` : r.anchor && !impSize(name) && !/\d{2,3}\s*mm\b/i.test(impMatchName(name)) ? `${name} ${r.anchor}` : name, r.sec);   // the size its section's heading names
     // a kind named in Hebrew with what it must be ("לפטופ חדש עם לפחות 3 חיבורי USB3", Ofir 21.12): the rest is the note
     const w0 = String(name).split(/\s+/), tn = m.type && !r.note && w0.length > 1 && /[֐-׿]/.test(w0[0]) && m.type.w.test(impHeb(w0[0])) ? w0.slice(1).join(" ") : "";
     const notCam = x => { if (x.id && ITEM.get(x.id)?.it.camera) { x = { ...x, kind: "none", id: "" }; } x.opts = (x.opts || []).filter(o => !ITEM.get(o.id)?.it.camera); return x; };   // a battery, never the camera itself

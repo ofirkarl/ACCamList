@@ -2392,3 +2392,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(/512GB/.test(nm(A.impMatch("utopia", "CFexpress Type-B").id)), "import: a card named by its kind alone is its 512GB, to check"); }
 { const r = A.impParse("1* תיק אביזרים ORCA 6 (חוצצים)", "utopia")[0];
   ok(r.note === "חוצצים" && !/[()]/.test(r.name), "import: a Hebrew bracket after an English word is the note, whole (Ofir 21.12)"); }
+{ // a heading or a Hebrew line that says screw-in makes the filters under it round ones (Ofir 21.12)
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
+  const P = A.impParse("Filters: 4x5.6\nמתברגים + מתאמים לכל העדשות:\nPOLA", "utopia");
+  ok(P.length === 1 && !/4X4|4X5\.6|4x5\.6/i.test(nm(P[0].id)) && /pola/i.test(nm(P[0].id)), "import: a POLA under a screw-in heading is a round pola, never the 4x5.6 of the section"); }
