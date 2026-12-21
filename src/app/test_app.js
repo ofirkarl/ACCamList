@@ -2446,3 +2446,15 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   let it = A.impItems([b]); ok(it.length === 2 && it.every(x => x.qty === 2) && it.some(x => /58mm/.test(A.ITEM.get(x.id).it.name)), "import: each pressed size goes in as a line of the row's count");
   b.scr.on = [1]; it = A.impItems([b]); ok(it.length === 1 && /77mm/.test(A.ITEM.get(it[0].id).it.name), "import: a size let go stays out of the list");
   b.scr.on = []; ok(A.impItems([b]).length === 0, "import: no size pressed, nothing goes in"); }
+{ // close focus from the makers' spec tables, merged cells read by their width (Data Research 21.12)
+  const M = (n, f, sub, extra) => { const it = { name: n, lens: Object.assign({ focals: f, stop: "T2", coverage: "FF" }, extra || {}) }, sp = A.lensSpec(it, sub); return A.lensMod(it, sp) || {}; };
+  const per = (n, f, extra) => (M(n, f, "sets", Object.assign({ set: true, count: f.split(",").length }, extra)).per) || {};
+  const ar = per("DZOFilm Arles FF/VV Prime Cine 5-Lens Set (ARRI PL)", "18, 25, 35, 50, 100mm"), sony = per("Sony CineAlta 4K Lens Set", "20, 25, 35, 50, 85, 135mm");
+  const cato = per("Blazar Cato Full-Frame 2x Anamorphic 4-Lens Set PL-Mount", "40, 55, 85, 125mm"), nisi = per("NiSi Athena Prime T2.4/1.9 FF 8 Lens Set PL", "14, 18, 25, 35, 40, 50, 85, 135mm");
+  ok(ar[18] === "11½\"" && ar[35] === "1'2\"" && ar[50] === "1'7\"" && ar[100] === "2'11\"" && M("DZOFilm Arles Zoom 65-180mm T2.6 FF PL-Mount", "65-180mm", "zooms").one === "2'11\""
+    && M("DZOFilm Pictor 20-55mm T2.8 Zoom Lens", "20-55mm", "zooms").one === "2'" && M("DZOFilm Pictor 50-125mm T2.8 Zoom Lens", "50-125mm", "zooms").one === "2'8\""
+    && sony[25] === "10\"" && sony[135] === "2'9\"" && cato[40] === "1'10\"" && cato[85] === "2'6\"" && nisi[18] === "10\"" && nisi[40] === "1'4\"" && nisi[25] === "1'"
+    && M("Thypoch Simera-C 16mm T1.9 FF E-Mount", "16mm", "primes").one === "6\"" && M("Sirui 50mm T2.9 1.6x Full-Frame Anamorphic Lens E-Mount", "50mm", "primes").one === "2'6\""
+    && M("Laowa Nanomorph 50-100mm T2.9 1.5x S35 Anamorphic Zoom ARRI PL", "50-100mm", "zooms").one === "2'7\"" && M("Laowa Nanomorph 28-55mm T2.9 1.5x S35 Anamorphic Zoom ARRI PL", "28-55mm", "zooms").one === "1'5\""
+    && !M("Veydra Mini Prime 35mm T2.2 E Mount", "35mm", "primes").one,
+    "close focus from the makers' tables: Arles (18 11½\", 35 1'2\", zooms), Pictor 20-55 2', Sony CineAlta 4K, Blazar Cato, NiSi 18/40, Simera-C 16, Sirui, Nanomorph 50-100; Veydra stays empty"); }

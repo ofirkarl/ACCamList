@@ -354,7 +354,17 @@
    "135": "80"
   },
   "check": "maker",
-  "src": "https://www.digitalstore.at/media/99/f3/f9/1712148760/Athena_Prime_Update Brochures-2024-1.pdf"
+  "src": "https://www.digitalstore.at/media/99/f3/f9/1712148760/Athena_Prime_Update Brochures-2024-1.pdf",
+  "ft": {
+   "14": "none",
+   "18": "77",
+   "25": "77",
+   "35": "77",
+   "40": "77",
+   "50": "77",
+   "85": "77",
+   "135": "77"
+  }
  },
  "dzofilm-vespid": {
   "fd": {
@@ -666,6 +676,14 @@
    "50": "114",
    "85": "114",
    "135": "114"
+  },
+  "ft": {
+   "20": "none",
+   "25": "95",
+   "35": "95",
+   "50": "95",
+   "85": "95",
+   "135": "95"
   }
  },
  "thypoch-simera-c": {

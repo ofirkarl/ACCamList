@@ -51,5 +51,10 @@
  "canon-s16-zoom": "^canon (super ?16 zoom|[\\d.]+-\\d+mm t[\\d.]+ (s16|super ?16) zoom)",
  "slr-magic": "^slr magic",
  "kowa-anamorphic": "^kowa\\b",
- "canon-fd": "^canon fd (?!lens set of \\d+ rehoused|prime \\d+ lens set)"
+ "canon-fd": "^canon fd (?!lens set of \\d+ rehoused|prime \\d+ lens set)",
+ "blazar-cato": "^blazar cato",
+ "sirui-133-aps-c": "^sirui (anamorphic prime lenses 1\\.33x|(24|35|50|75)mm f\\/?(1\\.8|2\\.8) (anamorphic )?(lens )?1\\.33x)",
+ "sirui-venus": "^sirui (venus )?(35|50|75|100)mm t2\\.9 1\\.6x",
+ "sirui-40-af": "^sirui 40mm t1\\.8 1\\.33x",
+ "sony-cinealta-4k": "^sony cinealta"
 }
