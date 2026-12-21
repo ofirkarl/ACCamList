@@ -1950,8 +1950,8 @@ ok(A.helperFits("x".repeat(1000)) && A.helperFits("x".repeat(A.HELPER_MAX)) && !
     "App Check: on only with a site key in config.js, set before sign-in and the database start, and reCAPTCHA allowed by the page's CSP: its script, its frame and its calls (connect-src, 22.12)"); }
 { const rd = f => require("fs").readFileSync(require("path").join(__dirname, "../../" + f), "utf8"), sa = rd("tools/standalone.js"), cf = rd("config.js");
   const C = new Function("window", cf + "; return window.AC_CONFIG;")({});
-  ok(/^6L[\w-]{38}$/.test(C.appCheck) && C.appCheckHosts.includes("accamlist.ofiwan.com") && !C.appCheckHosts.some(h => /localhost|127\./.test(h)) && /ackHosts\.indexOf\(location\.hostname\) < 0\) ack = null/.test(sa) && sa.indexOf("ack = null") < sa.indexOf("if (ack)"),
-    "App Check: config.js has the site key, used only on the addresses the key lists, never on localhost, so the checks run without it (21.12)"); }
+  ok(/^6L[\w-]{38}$/.test(C.appCheck) && ["accamlist.ofiwan.com", "ofirkarl.github.io", "ac-cam-list.firebaseapp.com", "ac-cam-list.web.app"].every(h => C.appCheckHosts.includes(h)) && !C.appCheckHosts.some(h => /localhost|127\./.test(h)) && /ackHosts\.indexOf\(location\.hostname\) < 0\) ack = null/.test(sa) && sa.indexOf("ack = null") < sa.indexOf("if (ack)"),
+    "App Check: config.js has the site key, used only on the addresses the key lists (the site, the old address and Firebase's own two, 22.12), never on localhost, so the checks run without it (21.12)"); }
 { const st = A.viewSettings();
   ok(!/lists-export|data-listsimport|cat-export|data-catimport|"lists"/.test(st) && typeof A.importLists === "undefined", "Settings: no JSON lists or catalog file import or export (launch audit A1, Ofir 20.12)");
   ok(/<div class="cat-dates">/.test(st) && /<b>Utopia<\/b><span>Updated<\/span><span class="cd-d">1\.11\.2026<\/span>/.test(st) && /<b>Diff-e-rent<\/b><span>Updated<\/span><span class="cd-d">26\.11\.2026<\/span>/.test(st) && !/Removed items/.test(st), "Settings → Catalog: each rental house with the date its catalog was last updated, no Removed items");

@@ -13,5 +13,5 @@ window.AC_CONFIG = {
   // Firebase App Check (21.12): the reCAPTCHA Enterprise site key, used only on the addresses the key lists
   // (elsewhere, such as localhost in the checks, the app runs without App Check)
   appCheck: "6Ldlo00uAAAAAL9sXn82hi-mxXb0HS7WSD1Te7qC",
-  appCheckHosts: ["accamlist.ofiwan.com", "ofirkarl.github.io"]
+  appCheckHosts: ["accamlist.ofiwan.com", "ofirkarl.github.io", "ac-cam-list.firebaseapp.com", "ac-cam-list.web.app"]
 };
