@@ -138,7 +138,7 @@ const impSecOf = t => { const k = impHeadFix(String(t || "").toLowerCase()).repl
 const impHeadCell = c => { const t = c.split(IMP_PARA).join(" ").replace(/:$/, "").trim(); return (IMP_HEADS.has(impHeadFix(t.toLowerCase())) || impSecOf(t)) ? t : ""; };
 // what follows an item in its own cell: its details (with…, the TX and RX of a set, a set's focal lengths), not more gear
 const IMP_DETAIL = /^(?:with\b|w\/|w\\|incl\.?\b|including\b|\+|[-–]\s|\d+\s*x\s*(?:transmitters?|receivers?|tx|rx|bugs?)\b|(?:transmitters?|receivers?|tx|rx)\b|\(|\d+\s*lens(?:es)? set\b)/i;
-const impNumsOnly = s => /\d/.test(s) && /^[\d\s,.\-–/()&+mm]+$/i.test(s.replace(/\b(?:to|x)\b/gi, " "));   // "14, 18, 21 … 100mm", "1 to 2"
+const impNumsOnly = s => /\d/.test(s) && /^[\d\s,.\-–/()&+mm]+$/i.test(s.replace(/\b(?:to|x)\b/gi, " ").replace(/מ["״']?מ/g, "mm").replace(/(^|\s)ו-?(?=\d)/g, " "));   // "14, 18, 21 … 100mm", "1 to 2", "18 מ"מ, 25 מ"מ ו-100 מ"מ" (Ofir 21.12)
 /* a table's row: a header row names the item and quantity columns; without one, the cells are read left to right: a section's name,
    a count, an item (as the app's own Word list lays them out, two sections side by side); an item's cell may hold more lines */
 const IMP_NAME_COL = /^(item|items|description|desc|name|equipment|gear|product|פריט|פריטים|תיאור|שם|שם פריט|ציוד|מוצר)$/i;
@@ -252,8 +252,8 @@ const IMP_CANON = [[/\bhi(?:gh)?[\s-]?hat\b/g, "hihat"], [/\bmatte[\s-]?box\b/g,
   [/\bset of \d+(?: lens(?:es)?)?\b|\b\d+[\s-]?lens(?:es)? set\b/g, "set"], [/\b\d+[\s-]?lens(?:es)?\s+(prime|zoom|cine)\s+set\b/g, "$1 set"],   // "7-Lens Prime Set" and the house's "8-Lens Prime Set": the same set, to check
   /* Ofir's lists (21.12): O'Conor, FX-Lion, Nano 3, DZO, Assisst, a cube, an Israeli arm (Utopia's UT Arm), V-ND, a card's "1T" */
   [/\bocon+or\b/g, "oconnor"], [/\bfx[\s-]?lion\b/g, "fxlion"], [/\bnano[\s-]?(?:one|1)\b/g, "nano one"], [/\bnano[\s-]?(?:two|2)\b/g, "nano two"], [/\bnano[\s-]?(?:three|3)\b/g, "nano three"],
-  [/\bdzo(?:[\s-]?film)?\b/g, "dzofilm"], [/\bassis+t\b/g, "assist"], [/\bsteady[\s-]?bag\b/g, "steadybag"], [/\brx\b/g, "receiver"], [/\bproxars?\b/g, "close up"], [/\btx\b/g, "transmitter"], [/\b1\s*:\s*([1-4])\b/g, "wireless video set rcv$1"], [/\bdirector'?s?\s+kit\b/g, "directorkit"], /* "SmallHD 702 Directors Kit": the 702; the kit a help where the house has it */ [/\b(?:b\.?|black)[\s.-]*satin\b/g, "blacksatin"], [/\bgold[\s-]?diffusion(?:\s*\/\s*fx)?\b/g, "golddiffusion"], [/\bsoft[\s-]?fx\b/g, "softfx"], [/\bglimmer(?:[\s-]?glass|\s+fx)?\b/g, "glimmerglass"], [/\busb[\s-]?(?:\d(?:\.\d)?|c)\b/g, "usb"], [/\bcubes?\b/g, "apple box"], [/\bisraeli[\s-]?arms?\b/g, "ut arm"], [/\bbatteries\b/g, "battery"],
-  [/\bbp[\s-]?([au])(?![a-z])/g, "bp$1 "], [/\bcharging\s+(?:station|hub|dock)\b/g, "charger"], [/\bpan[\s-]?bar\b/g, "panbar"], [/\btipods?\b/g, "tripod"],
+  [/\bdzo(?:[\s-]?film)?\b/g, "dzofilm"], [/\bassis+t\b/g, "assist"], [/\bsteady[\s-]?bag\b/g, "steadybag"], [/\brx\b/g, "receiver"], [/\bproxars?\b|\bclose[\s-]?up\b/g, "closeup"], [/\btx\b/g, "transmitter"], [/\b1\s*:\s*([1-4])\b/g, "wireless video set rcv$1"], [/\bdirector'?s?\s+kit\b/g, "directorkit"], /* "SmallHD 702 Directors Kit": the 702; the kit a help where the house has it */ [/\b(?:b\.?|black)[\s.-]*satin\b/g, "blacksatin"], [/\bgold[\s-]?diffusion(?:\s*\/\s*fx)?\b/g, "golddiffusion"], [/\bsoft[\s-]?fx\b/g, "softfx"], [/\bglimmer(?:[\s-]?glass|\s+fx)?\b/g, "glimmerglass"], [/\busb[\s-]?(?:\d(?:\.\d)?|c)\b/g, "usb"], [/\bcubes?\b/g, "apple box"], [/\bisraeli[\s-]?arms?\b/g, "ut arm"], [/\bbatteries\b/g, "battery"],
+  [/\bbp[\s-]?([au])(?![a-z])/g, "bp$1 "], [/\bcharging\s+(?:station|hub|dock)\b/g, "charger"], [/\bpan[\s-]?bar\b/g, "panbar"], [/\btipods?\b/g, "tripod"], [/\bsplit[\s-]?(?:fx[\s-]?)?diopters?\b/g, "splitdiopter"], [/\bdiopters?\b/g, "closeup"],   // a diopter is a close-up; a split diopter is its own (Ofir 21.12)
   [/\b(?:ac[\s-]?(?:power(?:\s+(?:supply|adapter|adaptor|unit|cable))?|adapters?|adaptors?|mains)|mains(?:\s+power)?)\b/g, "acpower"],   // AC is mains power: an AC adapter, not the camera it is for (Ofir 21.12)   // Canon's BP-A is not Sony's BP-U; a charging station is a charger (Ofir 21.12)
   [/\bv[\s-]?nd\b|\bvari(?:able|o)?[\s-]?nd\b|\bnd[\s-]?(?:fader|vario)\b|\bfader[\s-]?nd\b/g, "vnd"], [/\b(\d+)\s?t\b(?!\s?\d)/g, "$1tb"],   // a variable ND by any name (V-ND, VND, ND Fader, Vario ND): one thing, never a plain ND (Ofir 21.12)
   [/\b(\d{1,3})\s?[-\u2013]\s?(\d{1,3})(?=\s?mm\b)/g, "$1 $2 rng$1x$2 "],   [/\(\d+\s*lens(?:es)?\)/g, " "]];   // a zoom's range is one word too: 22-60mm is that zoom   // "Set of 10 Lenses", "9 Lens Set", "(8 Lens)"
@@ -291,10 +291,10 @@ function impToks(s) {
 }
 const impNum = w => /^\d+(?:\.\d+)?$/.test(w);
 // words of one kind that exclude each other: a battery mount, a card, a grad's edge, a plain ND or a grad
-const IMP_GFAM = new Set(["blacksatin", "softfx", "golddiffusion", "glimmerglass", "blackpromist", "whitepromist", "warmpromist"]);   // kinds of diffusion: a line naming one is that kind
+const IMP_GFAM = new Set(["blacksatin", "softfx", "golddiffusion", "glimmerglass", "blackpromist", "whitepromist", "warmpromist", "closeup", "splitdiopter"]);   // kinds of diffusion (and a close-up, Ofir 21.12): a line naming one is that kind
 const IMP_KINDS = [["vmount", "goldmount", "bmount"], ["cfast", "cfexpress", "sd", "microsd", "sxs", "xqd", "codex", "ssd", "redmag", "axs"], ["softedge", "hardedge"], ["nd", "ndg", "vnd"], ["blackpromist", "whitepromist", "warmpromist"], ["bpa", "bpu"], ["rcv1", "rcv2", "rcv3", "rcv4"],["mkone", "mktwo", "mkthree", "mkfour", "mkfive"]].map(a => new Set(a));   // a version: IS III is not the IS II
 // what a thing is for, beside what it is: a line and an item that differ in one of these are different things
-const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "plate", "stand", "hub", "cage", "rod", "bracket", "remote", "housing", "underwater", "acpower", "vnd"];
+const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "plate", "stand", "hub", "cage", "rod", "bracket", "remote", "housing", "underwater", "acpower", "vnd", "closeup"];
 /* a kind of thing a list names without a model, and how the houses' items of that kind are called */
 const IMP_TYPES = [{ w: /^(?!.*\btop[\s-]*handle).*\bhandles?\b/i, it: /\b(?:hand\s*grip|handgrip|handles?)\b/i, not: /gimbal|\brs[\s-]?\d|ronin|nucleus|wireless|power|control|top handle/i },   // "זוג ידיות טילטה ספוג": the house's camera handles, to choose (Ofir 21.12)
   { w: /\b(?:laptops?|notebooks?|computers?)\b/i, it: /\b(?:macbook|laptop|notebook|zenbook|thinkbook|latitude)\b(?!\s*(?:stand|case|bag))/i },
@@ -503,6 +503,7 @@ Object.assign(IMP_HEB, {
   "\u05de\u05e2\u05d1\u05d9\u05e8\u05d9\u05dd": "adapter", "\u05de\u05ea\u05d0\u05de\u05d9\u05dd": "adapter", "\u05e4\u05d9\u05e0\u05d1\u05d5\u05e7\u05e1\u05d9\u05dd": "pinbox",
   "\u05e4\u05d9\u05df-\u05d1\u05d5\u05e7\u05e1": "pinbox", "\u05e4\u05d0\u05d6\u05d9": "phase", "\u05ea\u05dc\u05ea-\u05e4\u05d0\u05d6\u05d9": "3 phase",
   "\u05d7\u05d3-\u05e4\u05d0\u05d6\u05d9": "1 phase", "\u05de\u05d0\u05e8\u05d9\u05db\u05d5\u05df": "extension", "\u05de\u05e2\u05d1\u05e8-\u05db\u05d1\u05d9\u05e9": "cable cover",
+  "\u05de\"\u05de": "mm", "\u05de\u05f4\u05de": "mm", "\u05de'\u05de": "mm",   // 138\u05de"\u05de is 138mm (Ofir 21.12)
   "\u05d2\u05dc\u05d2\u05dc\u05ea": "cable drum", "\u05d2\u05dc\u05d2\u05dc\u05d5\u05ea": "cable drum",   // \u05d2\u05dc\u05d2\u05dc\u05ea \u05d7\u05e9\u05de\u05dc: a power cable drum (Ofir 21.12)
   "\u05ea\u05d5\u05e3": "drum", "\u05ea\u05d5\u05e4\u05d9\u05dd": "drum", "\u05ea\u05d5\u05e4\u05d9": "drum", "\u05d2'\u05de\u05e4\u05e8": "jumper", "\u05d2\u05d0\u05de\u05e4\u05e8": "jumper",
   "\u05d2'\u05d0\u05de\u05e4\u05e8\u05d9\u05dd": "jumper", "\u05d2'\u05de\u05e4\u05e8\u05d9\u05dd": "jumper", "\u05d2\u05e0\u05e8\u05d8\u05d5\u05e8": "generator",
@@ -834,7 +835,7 @@ function impGradeSet(r, hid) {
   const t = impMatchName(r.name); if (!/\bsets?\b/i.test(t) || /\d\/\d|[⅛¼½]|\s-\d|(^|[\s,(])[0-2]\.\d/.test(t)) return [r];   // a grade or a density named: as it is
   const m0 = impMatch(hid, r.name, r.sec), e0 = m0.kind !== "none" && m0.id && ITEM.get(m0.id);
   if (e0 && (e0.it.ndset || (impFil(e0) && !impGrade(e0.it.name) && /\bset\b/i.test(e0.it.name)))) return [r];   // the house has it as a set
-  const bare = r.name.replace(/\bsets?\b/gi, " "), m = impMatch(hid, bare, r.sec), e = m.kind !== "none" && m.id && ITEM.get(m.id), g0 = e && impFil(e) && impGrade(e.it.name);
+  const bare = r.name.replace(/\bsets?\b|סט(?![֐-׿])/gi, " "), m = impMatch(hid, bare, r.sec), e = m.kind !== "none" && m.id && ITEM.get(m.id), g0 = e && impFil(e) && impGrade(e.it.name);
   if (!g0) return [r];
   const of = [];
   for (const [id, x] of ITEM) { if (x.h.id !== hid || x.it.removed || !impFil(x)) continue; const g = impGrade(x.it.name); if (g && g.fam === g0.fam) of.push({ id, ...g }); }

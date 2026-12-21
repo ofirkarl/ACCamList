@@ -2303,6 +2303,12 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(/NiSi Variable ND 4X5\.6/.test(nm("utopia", "V-ND 4x5.6")) && ["fitussi", "different", "ag", "glikson"].every(h => A.impMatch(h, "V-ND 4x5.6").kind === "none")
     && /Fader ND/.test(nm("glikson", "Variable ND 82mm")) && /ND Fader/.test(nm("different", "ND Fader 77mm")) && /Variable ND 77mm/.test(nm("utopia", "ND Fader 77mm")) && /ND 0\.6/.test(nm("glikson", "ND 0.6 4x5.6")),
     "import: V-ND, VND, Variable ND, ND Fader, Vario ND are one thing, never a plain ND, a Pola or a Clear");
+  const gs = (h, t) => ((A.impParse(t, h)[0] || {}).set || { gs: [] }).gs.map(g => g.g).join(",");
+  ok(["utopia", "fitussi", "different", "ag", "glikson"].every(h => A.impMatch(h, "Proxar set 4x5.6").kind === "none") && gs("utopia", "סט פרוקסר 138מ\"מ") === "1/4,1/2,1,2,3" && gs("glikson", "סט פרוקסר 138מ\"מ") === "1/2,1"
+    && /Close-Up \+1\/2/.test(nm("utopia", "Diopter +1/2 138")) && /Close Up Diopter \+1\/2/.test(nm("different", "Diopter +1/2 138")) && /Split Diopter/.test(nm("different", "Split Diopter 138 1/2")) && A.impMatch("utopia", "Split Diopter 138 1/2").kind === "none",
+    "import: Proxar, close-up and diopter are one kind, never an ND set; 138מ\"מ is 138mm (a Hebrew proxar set opens its grades); a split diopter is its own");
+  const cooke = A.impParse(A.impDocxText('<w:tbl><w:tr><w:tc><w:p><w:r><w:t>עדשות</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>1* COOKE SP3 Full-Frame 6-Lens Prime Set</w:t></w:r></w:p><w:p><w:r><w:t>) 18 מ"מ, 25 מ"מ ו-100 מ"מ)</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'), "utopia");
+  ok(cooke.length === 1 && /18 מ"מ/.test(cooke[0].note), "import: a set's focal lengths in Hebrew (18 מ\"מ, 25 מ\"מ ו-100 מ\"מ) are its details, not a line");
   ok(["Camera Acssesories", "Camera Accesories:", "Acessories", "Accessory"].every(t => (A.impLine(t) || {}).head), "import: Accessories spelled loosely is still a heading"); }
 { // the menu's search narrows by every word typed (Ofir 21.12: "75mm tipod" shows tripods with 75, never a 75mm lens)
   const nm = id => A.ITEM.get(id).it.name, t = A.impSearch("utopia", "75mm tripod", 50), l = A.impSearch("utopia", "laptop", 50);
