@@ -2302,3 +2302,12 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   const nm = id => A.ITEM.get(id).it.name, t = A.impSearch("utopia", "75mm tripod", 50), l = A.impSearch("utopia", "laptop", 50);
   ok(t.length && t.every(id => /tripod|legs/i.test(nm(id)) && /75/.test(nm(id))) && l.length && l.every(id => /macbook|laptop|notebook/i.test(nm(id))),
     "import: search keeps only what has every word typed (a near word counts: a laptop is a MacBook)"); }
+{ // Ofir's lists (21.12), the rest: remarks in Hebrew, "+" joining paragraphs, a set of single grades, sizes, a director's kit
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
+  const P = A.impParse("ציוד מצלמה – 23.12.26\n1* ARRI Alexa Mini\n(חייבים להיות מאותו הסוג)\nבמידה והרונין לא מתאים – ניקח את המקסימה.", "utopia");
+  ok(P.length === 1 && /חייבים/.test(P[0].note) && /במידה/.test(P[0].note), "import: the list's title and date are let go; a remark in Hebrew is the note of the line above it");
+  const D = A.impParse(A.impDocxText('<w:body><w:tbl><w:tr><w:tc><w:p><w:r><w:t>מצלמה</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>1* SONY VENICE 6K +</w:t></w:r></w:p><w:p><w:r><w:t>+ קייג\' לריאלטו + מתאם בארז</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body>'), "utopia");
+  ok(D.length === 1 && D[0].name === "SONY VENICE 6K" && (D[0].kids || []).length === 2 && !D[0].note, "import: what a \"+\" joins over the cell's lines comes under the item, not into its note");
+  const G = A.impParse("set TIFFEN black satin", "utopia");
+  ok(G.length >= 2 && G.every(r => r.kind === "maybe" && /B\.Satin/.test(nm(r.id))) && new Set(G.map(r => r.id)).size === G.length, "import: a set the house has one grade at a time is a line for each grade, to check");
+  ok(/LMD-A180/.test(nm(A.impMatch("utopia", "18″ Sony LMD-A Monitor (w. Stand)").id)), "import: an 18″ screen is the house's 18.4″, its stand not in the way"); }
