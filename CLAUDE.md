@@ -115,12 +115,12 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
 
 ## Open items (as of 2.12.2026)
 
-- Close focus still missing (30.11 research filled Canon RF, the rest of Sony FE, Panasonic S, Fuji XF/GF, DJI DL, misc Laowa, Canon S16 zooms, Kowa, part of SLR Magic; see `close_focus/sources.md`, "Left out on purpose"):
-  - modern: Sirui anamorphics, SLR Magic Cine and APO MicroPrime (no maker or rental-house figure: left empty, Ofir 30.11), Veydra 25/35/85, Sony CineAlta 4K primes, Laowa Nanomorph 50-100, Atlas DJI 15mm, Thypoch Simera-C 16, DZOFilm Pictor, NiSi Athena 18/40, Blazar;
-  - names that don't say the version: Canon RF 70-200 f/2.8, Sony 16-35 f/2.8 / 70-200 f/2.8 / 18-200, Sigma 70-200, Canon FD 50 f/1.2;
-  - about 70 vintage lenses (Leica R, Mamiya, Minolta, Nikkor, Zeiss Jena, Helios, Richard Gale, Petzval, ISCO): no maker page or two agreeing rental houses found;
-  - probes and broadcast B4 zooms: left out on purpose.
-- Front diameter: photo lenses have none on purpose. Still missing for cine: Kowa (houses differ: 74 / 80 mm), Laowa cine (Laowa gives only the barrel size), Sirui, SLR Magic Cine (non-APO), vintage and rehoused sets.
+- Close focus still missing (21–22.12 research filled DZOFilm, Blazar, Thypoch, Sirui, Sony CineAlta 4K, NiSi, Laowa Nanomorph 50-100, ZEISS Milvus / SLR, Canon TS-E, Cooke Mini S4i, Leica R via P+S; see `close_focus/sources.md`, "Left out on purpose"):
+  - modern: SLR Magic Cine and APO MicroPrime (no maker or rental-house figure: left empty, Ofir 30.11), Veydra 25/35/85 (Veydra's site is gone, retailers only), Atlas DJI 15mm (no DJI page), Zeiss Super Speed Mark II (the figures found are for the MK III), ZEISS SLR 85/1.4 named without the line (Milvus 0.8 m, Classic 1 m), Sigma DG DN Art 28;
+  - names that don't say the version: Canon RF 70-200 f/2.8, Sony 16-35 f/2.8 / 70-200 f/2.8 / 18-200, Sigma 70-200, Canon FD 50 f/1.2, Canon EF 300 f/2.8L;
+  - about 60 vintage lenses (Leica R 19 / 100 / 180 / 60 macro, Cinescope Leica R, Mamiya, Minolta, Nikkor, Zeiss Jena, Helios, Richard Gale, Petzval, ISCO): no maker page or two agreeing rental houses found;
+  - rehoused sets (Canon FD / V35, Iron Glass, Cooke Panchro, Zeiss Standard Speed, Zeiss S16), probes and broadcast B4 zooms: left out on purpose.
+- Front diameter: photo lenses have none on purpose (their screw-in thread is in `ft`). Still missing for cine: Kowa (houses differ: 74 / 80 mm), Laowa 12 Zero-D cine (100 vs 102 mm), Laowa 7.5 Zero-D and Venus 8-15, Sirui except the 40 AF (Sirui gives only the barrel), Thypoch Simera-C 100, SLR Magic Cine (non-APO), Blazar Great Joy (houses differ: 85 / 95), vintage and rehoused sets (except Leica R by P+S, 110).
 - Coverage (lenses with a focal length, 30.11): Diff-e-rent close focus 281/394, front 127; Utopia 231/289, front 106; Fitussi 41/51, front 24.
 - Diff-e-rent: 12 items not found on its site (possibly removed). 18 sets have no lens breakdown.
 - Forms from mail (the Apps Script in `tools/mail-forms.gs`, same code as `MAIL_GS` in `src/app/js/13-notes-forms.js`; installed and working since 2.12, admin only):
