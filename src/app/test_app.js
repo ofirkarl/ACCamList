@@ -2061,6 +2061,14 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
   ok(A.impSearch("utopia", "sony", Infinity).length > 8, "import: the search shows every find");
   ok(/FX6/.test(nm(A.impMatch("utopia", "Sony FX6 (CFexpress Type A)").id)), "import: a camera naming its card kind stays the camera");
   ok(!A.impMatch("utopia", "CFexpress Type B card reader").id || /reader/i.test(nm(A.impMatch("utopia", "CFexpress Type B card reader").id)), "import: a card reader is not a card"); }
+{ // colleagues' lists (Ofir 21.12): "2*" is a count, the trade's Hebrew is read, a label and its ": value" are the list's details, a bare Hebrew line in a counted list is a heading
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, NL = String.fromCharCode(10);
+  const rows = A.impRows(["תאריך", ": אוקטובר-דצמבר", "חברת הפקה", ": הפקות בע\"מ", "חצובה", "1* Easyrig Vario 5", "2* SmallHD 702", "3* Sony FX6", "1* Teradek Bolt 4K", "2* ARRI Alexa Mini", "1* Easyrig"].join(NL));
+  const items = rows.filter(r => !r.head);
+  ok(items.length === 6 && items[0].qty === 1 && items[1].qty === 2 && items[1].name === "SmallHD 702" && rows.some(r => r.head === "חצובה") && !rows.some(r => /אוקטובר|תאריך|הפקות/.test(r.name || "")),
+    "import: '2*' is a count; a label and its ': value' are skipped; a bare Hebrew line in a counted list is a heading");
+  ok(/Easyrig Vario 5/.test(nm(A.impMatch("utopia", "איזיריג וריו 5").id)) && /Sachtler/.test(nm(A.impMatch("utopia", "זכטלר 20").id)), "import: the trade's Hebrew is read (איזיריג וריו 5, זכטלר 20)");
+  ok(A.impRows("וידאו אלחוטי").every(r => r.head) && A.impRows("מאטבוקס ופולופוקוס").every(r => r.head), "import: Hebrew section names are headings"); }
 { // ND (Ofir 21.12): no size named is 4x5.6, still to check; a set line written as the trade writes it, "Tiffen NDF 4X5.6 – 0.3, 0.6"
   const r0 = A.impParse("3x ND Full (3,6)", "utopia")[0], r1 = A.impParse("3x ND Full 4x4 (3,6)", "utopia")[0], nm = id => A.ITEM.get(id).it.name;
   ok(/4X5\.6/.test(nm(r0.id)) && r0.kind === "maybe" && r0.qty === 3 && /4X4/.test(nm(r1.id)), "import: an ND without its size is the 4x5.6 one, to check; a size named is kept");
