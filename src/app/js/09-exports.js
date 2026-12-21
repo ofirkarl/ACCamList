@@ -462,20 +462,24 @@ function exportHtmlTable(p) {
   </div>`;
 }
 /* preview: the export document on a page, scaled to the screen, with the export buttons under it */
+// the preview's bar and its save and send buttons (Ofir 21.12, B): each button its name, and on a wide screen a line on what it's for
+const pvMeta = p => ["Camera list", unitLine(p), `Version ${docVer(p)}`].filter(Boolean).join(" · ");
+const pvBtn = (act, kind, label, icon, name, sub, id) => `<button class="btn pv-b ${kind}" type="button" data-act="${act}"${id ? ` id="${id}"` : ""} aria-label="${label}">${icon}<span class="pv-l"><b>${name}</b><small>${sub}</small></span></button>`;
 function openPreview(p) {
   closePreview(true);
   const o = document.createElement("div");
   o.className = "preview"; o.id = "preview";
   o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Document preview");
   if (app.settings.exportLayout === "table") { app.settings.exportLayout = "clean"; touchSettings(); }  // one layout now
-  o.innerHTML = `<div class="pv-bar"><b>Preview<span class="pv-pages" id="pvPages"></span></b><span class="hint">${esc(fileBase(p))}</span>
+  // the bar (Ofir 21.12, B): the production's name, and under it the list, its unit, its version and its pages
+  o.innerHTML = `<div class="pv-bar"><b class="pv-tt"><span class="pv-t" dir="auto">${esc(mainOf(p).name || "Untitled production")}</span><span class="pv-m"><span class="hint">${esc(pvMeta(p))}</span><span class="pv-pages" id="pvPages"></span></span></b>
       <button class="x" type="button" data-act="preview-close" aria-label="Close preview">×</button></div>
     ${(() => { const m = mainOf(p), q = unit2Of(p); return q ? `<div class="pv-units"><span class="seg sm" role="group" aria-label="Unit">${[[m.id, "Main Unit"], [q.id, "2nd Unit"], ["both", "Both"]].map(([x, t]) => `<button type="button" data-act="pv-unit" data-id="${esc(x)}" aria-pressed="${x === "both" ? !!bothOn(p) : !bothOn(p) && x === p.id}" ${x === "both" ? 'aria-label="Both units in one document"' : ""}>${t}</button>`).join("")}</span></div>` : ""; })()}
     ${multicam(p) ? `<div class="pv-units pv-cams"><span class="seg sm" role="group" aria-label="Camera">${[...camKeys(p), "all"].map(k => `<button type="button" data-act="pv-cam" data-id="${k}" aria-pressed="${k === "all" ? !!app.settings.pvAllCams : !app.settings.pvAllCams && k === camActive(p)}" ${k === "all" ? 'aria-label="Every camera in one document"' : `aria-label="Camera ${k}"`}>${k === "all" ? "All" : k}</button>`).join("")}</span></div>` : ""}
     <div class="pv-scroll"><div class="pv-fit"><div class="pv-paper">${paperHtml(p)}</div></div></div>
     <div class="pv-actions${app.settings.pvFold ? " folded" : ""}" id="pvActions">
       <button class="pv-fold" type="button" data-act="pv-fold" aria-expanded="${!app.settings.pvFold}" aria-controls="pvEdit"><span>Edit document</span>${CHEV}</button>
-      <div class="pv-edit" id="pvEdit">
+      <h4 class="pv-h pv-h-doc">Document</h4><div class="pv-edit" id="pvEdit">
         <div class="pv-row"><span class="pv-k" id="pv-fmt-l">Format</span>
           <span class="pv-mini" role="group" aria-labelledby="pv-fmt-l">${[["one", "1"], ["media", "2"], ["two", "3"]].map(([k, t], i) => `<button class="btn" type="button" data-act="pv-cols" data-id="${k}" aria-pressed="${docCols() === k}" aria-label="Format ${t}: ${["one column", "Media beside Camera and Lens", "two columns"][i]}">${t}</button>`).join("")}</span>
 </div>
@@ -486,7 +490,8 @@ function openPreview(p) {
         <input type="file" id="pvLogoFile" accept="image/png,image/jpeg,image/webp" hidden>
       </div>
       <div class="pv-go" role="group" aria-label="Save or send">
-        <button class="btn" type="button" data-act="export-docx" aria-label="Save as Word">${SAVE_ICON}<span>Word</span></button><button class="btn" type="button" data-act="export-pdf" aria-label="Save as PDF">${SAVE_ICON}<span>PDF</span></button><i aria-hidden="true"></i><button class="btn" type="button" data-act="copy" aria-label="Copy the list as text">${COPY_ICON}<span>Copy</span></button><button class="btn" type="button" data-act="wa-send" id="waGo" aria-label="Send the file in WhatsApp">${WA_ICON}<span>WhatsApp</span></button><button class="btn primary" type="button" data-act="send-open" aria-label="Send the file by email">${MAIL_ICON}<span>Email</span></button>
+        <div class="pv-gs" role="group" aria-label="Save"><h4 class="pv-h">Save</h4><div class="pv-g">${pvBtn("export-docx", "pv-save", "Save as Word", SAVE_ICON, "Word", "To edit, .docx")}${pvBtn("export-pdf", "pv-save", "Save as PDF", SAVE_ICON, "PDF", "To print, A4")}</div></div>
+        <div class="pv-gs" role="group" aria-label="Send"><h4 class="pv-h">Send</h4><div class="pv-g">${pvBtn("copy", "pv-send", "Copy the list as text", COPY_ICON, "Copy", "As text")}${pvBtn("wa-send", "pv-send", "Send the file in WhatsApp", WA_ICON, "WhatsApp", "The file", "waGo")}${pvBtn("send-open", "pv-send", "Send the file by email", MAIL_ICON, "Email", "The file")}</div></div>
       </div></div>`;
   document.body.appendChild(o);
   o.querySelector("#pvLogoOp")?.addEventListener("input", e => {   // the logo's opacity, seen on the paper as it moves
@@ -574,7 +579,7 @@ function pvLogo() {
 /* the preview moves to the other unit's list: the page slides out toward the side you came from, the other slides in, and its crew lines fade up */
 function swapPreview(p, dir) {
   const o = document.getElementById("preview"); if (!o) { openPreview(p); return; }
-  o.querySelector(".pv-bar .hint").textContent = fileBase(p);
+  o.querySelector(".pv-bar .hint").textContent = pvMeta(p);
   o.querySelectorAll('[data-act="pv-unit"]').forEach(x => x.setAttribute("aria-pressed", String(bothOn(p) ? x.dataset.id === "both" : x.dataset.id === p.id)));
   const paper = o.querySelector(".pv-paper"), still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const put = () => { paper.innerHTML = exportHtml(p); fitPreview(); };
@@ -717,7 +722,7 @@ function sendPrep(p, fmt) {
 // the Word file can go out attached: through the Android app, or straight from the share menu off Android (iPhone)
 const wordSendable = () => useHelper("docx") || (!isAndroid() && canShareKind("docx"));
 const waFmt = () => { if (wordSendable()) return "docx"; let f = (app.settings.send && app.settings.send.fmt) || "pdf"; if (f === "docx" && !useHelper("docx") && (isAndroid() || !canShareKind("docx"))) f = "pdf"; return f; };
-const waSet = txt => { const btn = document.getElementById("waGo"), span = btn && btn.querySelector("span"); if (span) span.textContent = txt; return btn; };
+const waSet = txt => { const btn = document.getElementById("waGo"), span = btn && (btn.querySelector(".pv-l b") || btn.querySelector("span")); if (span) span.textContent = txt; return btn; };
 function waReady(p, fmt) {
   return getFile(p, fmt).then(async b => {
     const hit = fileCache.get(fileKey(p, fmt));

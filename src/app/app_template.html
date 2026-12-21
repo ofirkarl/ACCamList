@@ -3065,6 +3065,28 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .pv-row.pv-op { flex-wrap: nowrap; }
 .pv-op input { min-width: 0; }
 .pv-go .btn svg { width: 18px; height: 18px; }
+/* Preview & export, B (Ofir 21.12): the paper on a deep desk of the house color, like a page on a light table, under a bar of the same
+   deep color naming the production; save (Word, PDF) solid, send (Copy, WhatsApp, Email) outlined; on a phone save and send share one row */
+.preview:not(.rfv) .pv-scroll { background: color-mix(in srgb, var(--accent) 38%, #0b1418); }
+.preview:not(.rfv) .pv-paper { box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 30px 80px rgba(0, 0, 0, .45); }
+.preview:not(.rfv) .pv-bar { background: color-mix(in srgb, var(--accent) 45%, #0b1418); color: #fff; border-color: transparent; }
+.preview:not(.rfv) .pv-bar .x { color: #fff; border-color: rgba(255, 255, 255, .45); background: transparent; }
+:root[data-theme="dark"] .preview:not(.rfv) .pv-scroll { background: color-mix(in srgb, var(--accent) 16%, #060a0c); }   /* in the dark the house color is light: the desk mixed deeper */
+:root[data-theme="dark"] .preview:not(.rfv) .pv-bar { background: color-mix(in srgb, var(--accent) 22%, #060a0c); }
+.pv-tt { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.2; }
+.pv-t { font-size: var(--fs-xl); font-weight: 800; overflow-wrap: anywhere; }
+.pv-m { font-size: var(--fs-sm); font-weight: 500; color: rgba(255, 255, 255, .75); overflow-wrap: anywhere; }
+.pv-bar .pv-m .hint { flex: none; display: inline; color: inherit; white-space: normal; overflow: visible; font-size: inherit; }
+.pv-m .pv-pages { margin: 0; font-size: inherit; font-weight: inherit; color: inherit; }
+.pv-m .pv-pages::before { content: " · "; }
+.pv-h { display: none; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.pv-go { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 7px; }
+.pv-gs { display: grid; min-width: 0; }
+.pv-g { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; }
+.pv-go .pv-l { display: block; min-width: 0; } .pv-go .pv-l b { font-weight: 600; } .pv-go .pv-l small { display: none; }
+.pv-go .pv-save { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.pv-go .pv-send { background: var(--surface); color: var(--accent); border: 1.5px solid var(--accent); }
+.pv-go .pv-send .pv-l { color: var(--fg); }
 /* ND and ND Grad sets: the row's button on the list shows what was chosen; the picker: a density per toggle, in even columns */
 .add.nd-on { background: var(--accent); color: var(--accent-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
@@ -3277,15 +3299,21 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
   .preview:not(.rfv) > .pv-scroll { grid-row: 4; }
   .preview:not(.rfv) > .pv-actions { grid-column: 2; grid-row: 2 / -1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 0; overflow-y: auto;
     border-top: 0; border-left: 1px solid var(--line); padding: 18px 24px max(18px, env(safe-area-inset-bottom, 0px)); }
-  .preview:not(.rfv) > .pv-actions::before { content: "Edit document"; font-weight: 700; font-size: var(--fs-lg); margin-bottom: 16px; }
   .preview:not(.rfv) .pv-fold { display: none; }
   .preview:not(.rfv) .pv-edit, .preview:not(.rfv) .pv-actions.folded .pv-edit { display: grid; max-width: none; margin: 0 0 16px; }
-  /* save and send in the panel: Word and PDF on one row, Copy, WhatsApp and Email on the next, every label with room around it */
-  .preview:not(.rfv) .pv-go { max-width: none; width: 100%; margin: 0; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-  .preview:not(.rfv) .pv-go > i { display: none; }
-  .preview:not(.rfv) .pv-go > .btn { grid-column: span 2; padding-inline: 6px; }
-  .preview:not(.rfv) .pv-go > .btn:nth-child(-n+2) { grid-column: span 3; }
-  .preview:not(.rfv) .pv-go .btn span { font-size: var(--fs-sm); }
+  /* in the panel, titled parts: Document, Save (Word, PDF), Send (Copy, WhatsApp, Email); each button with a line on what it's for */
+  .preview:not(.rfv) .pv-h { display: block; margin: 0 0 10px; }
+  .preview:not(.rfv) .pv-go { max-width: none; width: 100%; margin: 0; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .preview:not(.rfv) .pv-gs { gap: 10px; }
+  .preview:not(.rfv) .pv-gs .pv-h { margin: 0; }
+  .preview:not(.rfv) .pv-g { gap: 10px; }
+  .preview:not(.rfv) .pv-go .pv-b { min-height: 60px; padding: 10px 12px; border-radius: 14px; }
+  .preview:not(.rfv) .pv-go .pv-save { display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: start; }
+  .preview:not(.rfv) .pv-go .pv-send { min-height: 76px; gap: 5px; }
+  .preview:not(.rfv) .pv-go .pv-l { display: grid; gap: 1px; }
+  .preview:not(.rfv) .pv-go .pv-l b { font-size: var(--fs-md); }
+  .preview:not(.rfv) .pv-go .pv-l small { display: block; font-size: var(--fs-xs); font-weight: 500; opacity: .8; }
+  .preview:not(.rfv) .pv-go .pv-b svg { width: 20px; height: 20px; }
 }
 /* the cards dialog: Don't ask again on its own line, Not now and Add cards one row of two */
 .card-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
