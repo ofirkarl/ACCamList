@@ -184,7 +184,13 @@ ok(/Coverage warning/.test(A.viewList(p, A.houseById("utopia"))), "warning shown
   const z = n => { const it = { name: n, lens: { focals: n.match(/\d+-\d+mm/i)[0].toLowerCase(), stop: "f/2.8", coverage: "FF" } }; return A.lensThread(it, A.lensSpec(it, "zooms")); };
   ok(["Sony FE 16-35mm f/2.8 GM II Lens (Sony E)", "Sony 16-35mm f/2.8 GM", "SONY FE 24-70MM F/2.8", "Sony E-Mount 24-70mm f/2.8 GM"].every(n => (z(n) || {}).one === "82") && !z("Sony 24-70mm f/2.8 ZA SSM"), "Sony FE 16-35 and 24-70 f/2.8 GM (I and II): 82 mm thread; the A-mount ZA is not one of them");
   const sp3b = { name: "Cooke SP3 FF 6 Lens Set", lens: { set: true, focals: "18, 25, 32, 50, 75, 100mm", count: 6, stop: "T2.4" } };
-  ok(A.lensThread(sp3b) === null && A.lensThread(sp3b, A.lensSpec(sp3b, "sets")).per[18] === "77", "a call without the lens spec that finds nothing is not kept: the call with it still answers"); }
+  ok(A.lensThread(sp3b) === null && A.lensThread(sp3b, A.lensSpec(sp3b, "sets")).per[18] === "77", "a call without the lens spec that finds nothing is not kept: the call with it still answers");
+  const one = (n, f, stop) => { const it = { name: n, lens: { focals: f, stop, coverage: "FF" } }; return (A.lensThread(it, A.lensSpec(it, /-/.test(f) ? "zooms" : "primes")) || {}).one; };
+  ok(one("Zeiss Batis 18mm f/2.8 E Mount", "18mm", "f/2.8") === "77" && one("Zeiss Batis 40mm f/2.0 CF E Mount", "40mm", "f/2") === "67" && one("Zeiss Milvus 15mm f/2.8 ZE Lens for Canon EF", "15mm", "f/2.8") === "95"
+    && one("Zeiss Milvus 35mm f/1.4 ZE Lens for Canon EF", "35mm", "f/1.4") === "72" && one("Canon 70-200mm f/2.8L IS II", "70-200mm", "f/2.8") === "77", "photo lenses' screw-in threads from the makers: Batis 18 77, 40 67; Milvus 15 95, 35/1.4 72; Canon 70-200 f/2.8L 77");
+  const set = (n, f) => { const it = { name: n, lens: { set: true, focals: f, count: f.split(",").length, stop: "T2" } }; const sp = A.lensSpec(it, "sets"); return [A.frontOf(it, sp), A.lensThread(it, sp)]; };
+  const [orF, orT] = set("Atlas Orion Anamorphic 7 Lens Set", "25, 32, 40, 50, 65, 80, 100mm"), [igF] = set("Iron Glass MKII FF 8-Lens Prime Set", "16, 20, 28, 37, 50, 58, 85, 135mm"), [cmF] = set("IronGlass Cinemod Soviet Lens Set of 7", "16, 20, 28, 37, 58, 85, 135mm");
+  ok(orF.fr.per[25] === "136" && orF.fr.per[100] === "114" && orT.per[32] === "none" && orT.per[40] === "105" && igF.text === "Ø95" && !cmF, "Atlas Orion: 25 136, the rest 114, a 105 thread from the 40 up; Iron Glass MKII 95 (not the Cinemod sets)"); }
 
 // --- a lens's technical details: the name read into its fields (and left as the lens and its focal length)
 { const g = A.lensParse("Zeiss Standard 135mm T2.1 S35 PL CF 1.5m front 95");

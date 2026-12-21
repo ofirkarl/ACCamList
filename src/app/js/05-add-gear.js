@@ -525,6 +525,13 @@ const LENS_FRONT = [
   ["slr-magic-apo-microprime", /^slr magic apo-? ?microprime/i, {"25": "85", "32": "85", "50": "85", "85": "85"}],
   ["sony-cinealta-4k", /^sony cinealta/i, {"20": "114", "25": "114", "35": "114", "50": "114", "85": "114", "135": "114"}],
   ["thypoch-simera-c", /^(dzofilm )?thypoch simera-c/i, {"16": "67", "21": "67", "28": "67", "35": "67", "50": "67", "75": "72"}],
+  ["laowa-vv-cine", /^laowa .*\bvv cine/i, {"9": "80", "10": "80"}],
+  ["laowa-15-cine", /^(venus optics )?laowa 15mm t\/?2\.1 zero-d/i, {"15": "80"}],
+  ["laowa-nanomorph-zoom", /^laowa nanomorph \d+-\d+mm/i, {"28-55": "80", "50-100": "80"}],
+  ["zeiss-cz2", /\bcz\.?2\b|compact zoom/i, {"15-30": "114", "28-80": "95", "70-200": "95"}],
+  ["dulens-apo-mini", /^dulens apo[- ]?mini/i, {"21": "80", "31": "80", "43": "80", "58": "80", "85": "80", "110": "80"}],
+  ["ironglass-mkii", /^iron ?glass\b.*\bmk ?ii\b/i, {"16": "95", "20": "95", "28": "95", "35": "95", "37": "95", "50": "95", "58": "95", "85": "95", "135": "95"}],
+  ["sirui-40-af", /^sirui 40mm t1\.8 1\.33x/i, {"40": "80"}],
   ["arri-signature-prime", /signature prime/i, {"18": "114", "21": "114", "25": "114", "29": "114", "35": "114", "40": "114", "47": "114", "58": "114", "75": "114", "95": "114", "125": "114", "150": "114", "200": "114", "12": "134", "15": "156", "280": "134"}],
   ["arri-signature-zoom", /signature zoom/i, {"16-32": "156", "24-75": "114", "45-135": "114", "65-300": "156"}],
   ["arri-master-prime", /master prime/i, {"14": "114", "16": "114", "18": "114", "21": "114", "25": "114", "27": "114", "32": "114", "35": "114", "40": "114", "50": "114", "65": "114", "75": "114", "100": "114", "135": "114", "12": "156", "150": "134"}],
@@ -555,7 +562,7 @@ const LENS_FRONT = [
   ["laowa-ranger", /^laowa (venus optics )?ranger/i, {"16-30": "80", "28-75": "80", "75-180": "80"}],
   ["laowa-nanomorph-prime", /^laowa nanomorph (s35 anamorphic (prime|lens set)|(blue|silver) \d)/i, {"27": "58", "35": "58", "50": "58", "65": "67", "80": "67"}],
   ["viltrox-epic", /^viltrox epic/i, {"25": "95", "35": "95", "50": "95", "65": "95", "75": "95", "100": "95", "135": "95"}],
-  ["atlas-orion", /^atlas orion/i, {"18": "136", "200": "114"}],
+  ["atlas-orion", /^atlas orion/i, {"18": "136", "200": "114", "25": "136", "32": "114", "40": "114", "50": "114", "65": "114", "80": "114", "100": "114"}],
   ["zeiss-lwz3", /\blwz\.?3\b/i, {"21-100": "114"}],
   ["zeiss-nano-prime", /nano prime/i, {"18": "95", "24": "95", "35": "95", "50": "95", "75": "95", "100": "95"}],
   ["zeiss-super-speed", /^zeiss high speed/i, {"18": "80", "25": "80", "35": "80", "50": "80", "65": "80", "85": "80"}],
@@ -568,12 +575,27 @@ const LENS_FRONT = [
   ["xeen-cf", /xeen cf/i, {"16": "95", "24": "95", "35": "95", "50": "95", "85": "95"}],
   ["veydra", /^veydra/i, {"12": "80", "16": "80", "19": "80", "25": "80", "35": "80", "50": "80", "85": "80"}],
   ["canon-s16-zoom", /^canon (super ?16 zoom|[\d.]+-\d+mm t[\d.]+ (s16|super ?16) zoom)/i, {"7-63": "95", "8-64": "95", "10.6-180": "95", "11.5-138": "95"}]];
-/* the screw-in filter thread by lens series, in mm ("rear": no front thread, it takes a rear sheet filter), as each maker gives it */
+/* the screw-in filter thread by lens series, in mm ("rear": no front thread, it takes a rear sheet filter; "none": no screw-in thread), as each maker gives it */
 const LENS_THREAD = [
   ["thypoch-simera-c", /^(dzofilm )?thypoch simera-c/i, {"16": "62", "21": "62", "28": "62", "35": "62", "50": "62", "75": "67", "100": "67"}],
   ["sony-fe-14-gm", /^sony fe 14mm f\/1\.8 (ff )?gm/i, {"14": "rear"}],
   ["sony-fe-gm-f28-zoom", /^sony (fe |e-mount |zoom )?(16-35|24-70)mm f\/2\.8(?! za)/i, {"16-35": "82", "24-70": "82"}],
-  ["cooke-sp3", /^cooke sp3/i, {"18": "77", "25": "58", "32": "58", "50": "58", "75": "58", "100": "77"}]];
+  ["canon-ef-70-200-f28l", /^canon (ef |zoom )?70-200mm f\/2\.8l/i, {"70-200": "77"}],
+  ["laowa-zero-d-12-cine", /^laowa (prime zero-d cine 12|12mm t2\.9 zero-d cine)/i, {"12": "95"}],
+  ["laowa-vv-cine", /^laowa .*\bvv cine/i, {"9": "none", "10": "77"}],
+  ["laowa-7-5-cine", /^(venus optics )?laowa 7\.5mm t\/?2\.9 zero-d/i, {"7.5": "77"}],
+  ["laowa-15-cine", /^(venus optics )?laowa 15mm t\/?2\.1 zero-d/i, {"15": "77"}],
+  ["laowa-nanomorph-zoom", /^laowa nanomorph \d+-\d+mm/i, {"28-55": "77", "50-100": "77"}],
+  ["zeiss-cz2", /\bcz\.?2\b|compact zoom/i, {"28-80": "none", "70-200": "none"}],
+  ["dulens-apo-mini", /^dulens apo[- ]?mini/i, {"21": "72", "31": "72", "43": "72", "58": "72", "85": "72", "110": "72"}],
+  ["sirui-133-aps-c", /^sirui (anamorphic prime lenses 1\.33x|(24|35|50|75)mm f\/?(1\.8|2\.8) (anamorphic )?(lens )?1\.33x)/i, {"24": "72", "35": "67", "50": "67", "75": "67"}],
+  ["sirui-venus", /^sirui (venus )?(35|50|75|100)mm t2\.9 1\.6x/i, {"35": "82", "50": "82", "75": "82", "100": "82"}],
+  ["sirui-40-af", /^sirui 40mm t1\.8 1\.33x/i, {"40": "77"}],
+  ["slr-magic-cine", /^slr magic cine (ii )?\d/i, {"21": "62", "35": "52", "50": "52"}],
+  ["cooke-sp3", /^cooke sp3/i, {"18": "77", "25": "58", "32": "58", "50": "58", "75": "58", "100": "77"}],
+  ["atlas-orion", /^atlas orion/i, {"25": "none", "32": "none", "40": "105", "50": "105", "65": "105", "80": "105", "100": "105"}],
+  ["zeiss-batis", /^zeiss batis/i, {"18": "77", "25": "67", "40": "67", "85": "67", "135": "67"}],
+  ["zeiss-milvus", /milvus/i, {"15": "95", "21": "82", "35 f/1.4": "72", "35 f/2": "58", "50": "67", "85": "77", "135": "77"}]];
 /* @@END_FRONT */
 const LENS_MOD_OF = new WeakMap();
 /* a lens's close focus as its maker marks it: one value (a prime or a zoom), or lens by lens for a set; null where it isn't known */
@@ -581,7 +603,7 @@ const lensMod = (it, sp) => lensTab(LENS_MOD, LENS_MOD_OF, it, sp);
 /* a lens's front diameter (mm), the same way: one figure, or a set's lens by lens */
 const LENS_FRONT_OF = new WeakMap();
 const lensFront = (it, sp) => lensTab(LENS_FRONT, LENS_FRONT_OF, it, sp);
-/* its screw-in filter thread (mm, or "rear" for a lens with no front thread), the same way: for screw-in filters and step rings */
+/* its screw-in filter thread (mm; "rear": no front thread, a rear sheet filter; "none": no screw-in thread), the same way: for screw-in filters and step rings */
 const LENS_THREAD_OF = new WeakMap();
 const lensThread = (it, sp) => lensTab(LENS_THREAD, LENS_THREAD_OF, it, sp);
 function lensTab(TAB, CACHE, it, sp) {

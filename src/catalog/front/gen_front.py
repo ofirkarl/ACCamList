@@ -26,7 +26,7 @@ def table(field):   # one row per series that has figures in that field: [key, n
 rows, trows = table('fd'), table('ft')
 js = ('/* @@LENS_FRONT: front diameter by lens series, in mm, as each maker gives it (generated from src/catalog/front/front_data.json) */\n'
       'const LENS_FRONT = [\n' + ',\n'.join(rows) + '];\n'
-      '/* the screw-in filter thread by lens series, in mm ("rear": no front thread, it takes a rear sheet filter), as each maker gives it */\n'
+      '/* the screw-in filter thread by lens series, in mm ("rear": no front thread, it takes a rear sheet filter; "none": no screw-in thread), as each maker gives it */\n'
       'const LENS_THREAD = [\n' + ',\n'.join(trows) + '];\n/* @@END_FRONT */')
 s = open(APP, encoding='utf-8').read()
 if '/* @@LENS_FRONT' in s: s = re.sub(r'/\* @@LENS_FRONT.*?/\* @@END_FRONT \*/', lambda m: js, s, flags=re.S)

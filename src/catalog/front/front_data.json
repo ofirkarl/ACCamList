@@ -429,11 +429,27 @@
  "atlas-orion": {
   "fd": {
    "18": "136",
-   "200": "114"
+   "200": "114",
+   "25": "136",
+   "32": "114",
+   "40": "114",
+   "50": "114",
+   "65": "114",
+   "80": "114",
+   "100": "114"
   },
-  "check": "maker",
-  "src": "https://atlaslensco.com/products/orion-series-anamorphic-lenses",
-  "note": "Atlas lists only the 18 and 200; the others left out"
+  "check": "maker + 3 rental houses",
+  "src": "https://atlaslensco.com/products/orion-series-anamorphic-lenses + https://atlaslensco.com/products/orion-silver-edition-anamorphic-lenses + https://www.keslowcamera.com/gear/atlas-orion-anamorphic-primes/ + https://www.keslowcamera.com/gear/atlas-orion-anamorphic-primes-silver-edition/ + https://www.lensrentals.com/rent/atlas-orion-anamorphic-prime-6-lens-kit-pl",
+  "note": "18 and 200 from Atlas; 25 136, 32-100 114 from Keslow (both series) and Lensrentals (\"Each lens has a 114mm front diameter\"), Duclos agrees. Thread: Atlas, \"105mm screw-in filter (40mm-100mm)\"; the 25 and 32 have none",
+  "ft": {
+   "25": "none",
+   "32": "none",
+   "40": "105",
+   "50": "105",
+   "65": "105",
+   "80": "105",
+   "100": "105"
+  }
  },
  "zeiss-lwz3": {
   "fd": {
@@ -664,5 +680,207 @@
   "check": "maker",
   "src": "https://www.sony.co.uk/electronics/support/lenses-e-mount-lenses/sel1635gm/specifications + .../sel1635gm2/specifications + .../sel2470gm/specifications + .../sel2470gm2/specifications",
   "note": "Sony: filter diameter 82 mm on the FE 16-35 f/2.8 GM and GM II and the FE 24-70 f/2.8 GM and GM II (front cap ALC-F82S). Photo lenses: no front diameter"
+ },
+ "zeiss-batis": {
+  "fd": {},
+  "ft": {
+   "18": "77",
+   "25": "67",
+   "40": "67",
+   "85": "67",
+   "135": "67"
+  },
+  "check": "maker",
+  "src": "https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/batis-lenses/datasheet-zeiss-batis-2818.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/batis-lenses/datasheet-zeiss-batis-225.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/batis-lenses/datasheet-zeiss-batis-240cf.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/batis-lenses/datasheet-zeiss-batis-1885.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/batis-lenses/datasheet-zeiss-batis-28135.pdf",
+  "note": "ZEISS datasheets: filter thread M77 x 0.75 (18), M67 x 0.75 (25, 40 CF, 85, 135). Photo lenses: no front diameter"
+ },
+ "zeiss-milvus": {
+  "fd": {},
+  "ft": {
+   "15": "95",
+   "21": "82",
+   "35 f/1.4": "72",
+   "35 f/2": "58",
+   "50": "67",
+   "85": "77",
+   "135": "77"
+  },
+  "check": "maker",
+  "src": "https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-2815.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-2821.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-1435.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-235.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-1450.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-250m.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-1485.pdf + https://www.zeiss.com/content/dam/pno/downloads/photo-lenses/datasheets/milvus-lenses/datasheet-zeiss-milvus-2135.pdf",
+  "note": "ZEISS datasheets (ZE and ZF.2 share the thread): 15 M95 x 1.0, 21 M82, 35/1.4 M72, 35/2 M58, 50/1.4 and 50/2 Macro M67, 85/1.4 and 135/2 M77 (x 0.75). A 35 with no stop in its name gets none. Photo lenses: no front diameter"
+ },
+ "canon-ef-70-200-f28l": {
+  "rx": "^canon (ef |zoom )?70-200mm f\\/2\\.8l",
+  "fd": {},
+  "ft": {
+   "70-200": "77"
+  },
+  "check": "maker",
+  "src": "https://global.canon/en/c-museum/product/ef325.html + https://global.canon/en/c-museum/product/ef406.html + https://global.canon/en/c-museum/product/ef469.html",
+  "note": "Canon Camera Museum: EF70-200mm f/2.8L USM, IS II USM and IS III USM, filter diameter 77 mm (the 2001 IS too). Photo lenses: no front diameter"
+ },
+ "laowa-zero-d-12-cine": {
+  "rx": "^laowa (prime zero-d cine 12|12mm t2\\.9 zero-d cine)",
+  "fd": {},
+  "ft": {
+   "12": "95"
+  },
+  "check": "maker",
+  "src": "https://venuslens.net/product/laowa-12mm-t-2-9-zero-d-cine/",
+  "note": "Laowa: filter thread 95mm (114 via the step-up ring in the box). Front left out: AbelCine and Lensrentals 102 mm, Keslow 100 mm"
+ },
+ "laowa-vv-cine": {
+  "rx": "^laowa .*\\bvv cine",
+  "fd": {
+   "9": "80",
+   "10": "80"
+  },
+  "ft": {
+   "9": "none",
+   "10": "77"
+  },
+  "check": "maker",
+  "src": "https://laowacine.com/product/laowa-10mm-t2-9-zero-d-vv-cine/ + https://laowacine.com/product/laowa-9mm-t5-8-vv-cine/",
+  "note": "Laowa: 10mm T2.9 Zero-D VV front Ø80, filter thread Ø77; 9mm T5.8 VV front Ø80, filter thread N/A"
+ },
+ "laowa-7-5-cine": {
+  "rx": "^(venus optics )?laowa 7\\.5mm t\\/?2\\.9 zero-d",
+  "fd": {},
+  "ft": {
+   "7.5": "77"
+  },
+  "check": "maker",
+  "src": "https://venuslens.net/product/laowa-7-5mm-t2-9-zero-d-s35-cine/",
+  "note": "Laowa: filter thread Φ77mm; only the barrel (Φ80) given, so no front"
+ },
+ "laowa-15-cine": {
+  "rx": "^(venus optics )?laowa 15mm t\\/?2\\.1 zero-d",
+  "fd": {
+   "15": "80"
+  },
+  "ft": {
+   "15": "77"
+  },
+  "check": "maker + rental house",
+  "src": "https://venuslens.net/product/1521cine/ + https://www.lensrentals.com/rent/venus-optics-laowa-15mm-t2.1-zero-d-cine-for-canon-rf",
+  "note": "Laowa: filter thread 77mm; Lensrentals: front lens diameter 80mm, filter 77mm"
+ },
+ "laowa-nanomorph-zoom": {
+  "rx": "^laowa nanomorph \\d+-\\d+mm",
+  "fd": {
+   "28-55": "80",
+   "50-100": "80"
+  },
+  "ft": {
+   "28-55": "77",
+   "50-100": "77"
+  },
+  "check": "rental house",
+  "src": "https://www.lensrentals.com/rent/venus-optics-laowa-nanomorph-28-55mm-t2.9-pl-silver-flare + https://www.lensrentals.com/rent/venus-optics-laowa-nanomorph-50-100mm-t2.9-pl-silver-flare",
+  "note": "Lensrentals: front lens diameter 80mm, filter 77mm on both (Laowa's own spec is an image only)"
+ },
+ "zeiss-cz2": {
+  "rx": "\\bcz\\.?2\\b|compact zoom",
+  "fd": {
+   "15-30": "114",
+   "28-80": "95",
+   "70-200": "95"
+  },
+  "ft": {
+   "28-80": "none",
+   "70-200": "none"
+  },
+  "check": "maker + rental house",
+  "src": "https://www.zeiss.com/content/dam/pno/downloads/cine-lenses/brochures/brochure-zeiss-cinema-zoom-lenses.pdf + https://www.lensrentals.com/rent/zeiss-compact-zoom-cz.2-70-200mm-t2.9-pl + https://www.lensrentals.com/rent/zeiss-compact-zoom-cz.2-28-80mm-t2.9-ef",
+  "note": "ZEISS front diameter: 15-30 114 mm, 28-80 and 70-200 95 mm. Lensrentals: 28-80 and 70-200 filter type 'Matte Box Mount' (no thread); the 15-30's thread: no figure"
+ },
+ "dulens-apo-mini": {
+  "rx": "^dulens apo[- ]?mini",
+  "fd": {
+   "21": "80",
+   "31": "80",
+   "43": "80",
+   "58": "80",
+   "85": "80",
+   "110": "80"
+  },
+  "ft": {
+   "21": "72",
+   "31": "72",
+   "43": "72",
+   "58": "72",
+   "85": "72",
+   "110": "72"
+  },
+  "check": "maker",
+  "src": "https://dulens.com/wp-content/uploads/2026/04/APO-Mini-Prime.pdf + https://dulens.com/apo-mini/",
+  "note": "Dulens tech sheet, one value for all: outside diameter of front opening 80mm, front filter size M72 x 0.75"
+ },
+ "ironglass-mkii": {
+  "rx": "^iron ?glass\\b.*\\bmk ?ii\\b",
+  "fd": {
+   "16": "95",
+   "20": "95",
+   "28": "95",
+   "35": "95",
+   "37": "95",
+   "50": "95",
+   "58": "95",
+   "85": "95",
+   "135": "95"
+  },
+  "check": "5 rental houses",
+  "src": "https://www.keslowcamera.com/gear/ironglass-mkii-soviet-rehoused-lenses/ + https://megalodon-hexagon-y2we.squarespace.com/glass/ironglass-mk-ii (Freestyle Cinema Rentals' chart) + https://no-drama.co.uk/?p=3059 + https://hdgear.tv/catalog/lenses/prime/ironglass-mk-ii-primes + https://vmi.tv/equipment/ironglass-mk-ii-6-lens-set/ + https://utopiacam.com/en/shop/mkii-ff-8-lens-prime-set/",
+  "note": "Iron Glass MKII: 95 mm front on every lens (Keslow, Freestyle, No Drama, MP&E, VMI; Utopia for the 50). 16 Zenitar and 50 Helios 77M-4: Freestyle (and Utopia for the 50) only. Thread: no maker or rental-house figure, left out. MKII rehousing only (not the Cinemod or Zeiss Jena sets)"
+ },
+ "sirui-133-aps-c": {
+  "rx": "^sirui (anamorphic prime lenses 1\\.33x|(24|35|50|75)mm f\\/?(1\\.8|2\\.8) (anamorphic )?(lens )?1\\.33x)",
+  "fd": {},
+  "ft": {
+   "24": "72",
+   "35": "67",
+   "50": "67",
+   "75": "67"
+  },
+  "check": "maker",
+  "src": "https://store.sirui.com/pages/lens-spec-table",
+  "note": "Sirui spec table, APS-C 1.33x: filter M72 × 0.75 (24), M67 × 0.75 (35, 50, 75). Front left out: Sirui gives only the barrel, Lensrentals 74/69/73 and N/A"
+ },
+ "sirui-venus": {
+  "rx": "^sirui (venus )?(35|50|75|100)mm t2\\.9 1\\.6x",
+  "fd": {},
+  "ft": {
+   "35": "82",
+   "50": "82",
+   "75": "82",
+   "100": "82"
+  },
+  "check": "maker",
+  "src": "https://store.sirui.com/pages/lens-spec-table + https://store.sirui.com/products/50mm-t2-9-1-6x-full-frame-anamorphic-lens",
+  "note": "Sirui: filter M82 × 0.75 on the 1.6x FF 35/50/75/100. Front left out (no maker figure; Lensrentals' 82 is the filter size)"
+ },
+ "sirui-40-af": {
+  "rx": "^sirui 40mm t1\\.8 1\\.33x",
+  "fd": {
+   "40": "80"
+  },
+  "ft": {
+   "40": "77"
+  },
+  "check": "maker",
+  "src": "https://www.sirui.com/cf/40mm-anamorphic + https://store.sirui.com/products/sirui-40mm-t1-8-1-33x-s35-frame-autofocus-anamorphic-lens",
+  "note": "Sirui: \"Filter size 77mm & outer front diameter 80mm for matte box\""
+ },
+ "slr-magic-cine": {
+  "rx": "^slr magic cine (ii )?\\d",
+  "fd": {},
+  "ft": {
+   "21": "62",
+   "35": "52",
+   "50": "52"
+  },
+  "check": "maker",
+  "src": "https://www.slrmagic.com/product-page/21mm-sony-full-frame-e-mount-lens + https://www.slrmagic.com/product-page/refurbished-sony-35mm-e-mount-lens + https://www.slrmagic.com/product-page/50mm-sony-full-frame-e-mount-lens",
+  "note": "SLR Magic: filter size 62mm (21 F1.5), 52mm (35 F1.2, 50 F1.1 II). 25 F1.4 and 75 F1.4: no product page left (only a 52mm lens-cap listing), left out. No front figure from SLR Magic"
  }
 }
