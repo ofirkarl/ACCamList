@@ -796,6 +796,7 @@ function impHebTail(r) {
   if (op >= 0 && head.indexOf(")", op) < 0) { tail = head.slice(op) + " " + tail; head = head.slice(0, op); }   // "(2 זהים – לא ניסי)": the whole bracket
   if (!/[a-z]{2}/i.test(head)) return r;   // the item's name is in English; a Hebrew line with a number stays as it is
   tail = tail.replace(/\s+/g, " ").trim();
+  const tp = impJoinParts0(tail); if (tp.length > 1 && /\+/.test(tail)) { head = head.replace(/[\s,\-–:(]+$/, "") + " + " + tp.slice(1).join(" + "); tail = tp[0]; }   // "HDארוכה + בול … + רמפה": the parts stay parts
   if (/^\([^()]*\)$/.test(tail)) tail = tail.slice(1, -1).trim();   // only a note that is one bracket loses it: "(3 מגשים, …) – לוודא" keeps both (Ofir 21.12)
   return { ...r, name: head.replace(/[\s,\-–:(]+$/, ""), note: [tail, r.note].filter(Boolean).join("; ").slice(0, 200) };
 }
@@ -817,8 +818,8 @@ function impTxRx(r) {
 }
 /* "15x Israeli Arm (5x Quick Release)" (Learning Curve 22.12): a bracket with a count of its own is a part with that count, not words of the item */
 function impBrCount(r) {
-  const pl = /^(.*\S)\s*\(\s*\+\s*([^()]+)\)\s*$/.exec(r.name || "");   // "זכטלר 20 (+ בייבי + הייהט)": its parts, as "+" parts (Learning Curve 22.12)
-  if (pl && /[a-z֐-׿]{2}/i.test(pl[1])) r = { ...r, name: `${pl[1]} + ${pl[2].trim()}` };
+  // "זכטלר 20 (+ בייבי + הייהט)", "מגליינר HD (+ בול 100 לראש חצובה)+ רמפה": its parts, as "+" parts (Learning Curve 22.12)
+  if (/\S\s*\(\s*\+[^()]+\)/.test(r.name || "")) r = { ...r, name: r.name.replace(/\s*\(\s*\+\s*([^()]+?)\s*\)\s*/g, " + $1 ").replace(/\s*\+\s*\+\s*/g, " + ").replace(/\s+/g, " ").trim() };
   const m = /^(.*\S)\s*\(\s*(?:(\d{1,3})\s*[x×*]|[x×]\s?(\d{1,3}))\s*([^()]*[a-z֐-׿][^()]*)\)\s*$/i.exec(r.name || "");
   return m && /[a-z֐-׿]{2}/i.test(m[1]) && !/\b(?:ports?|usb\d?|inputs?|outputs?|slots?|channels?|ch|pins?|gb|tb|hours?|days?)\b/i.test(m[4]) ? { ...r, name: `${m[1]} + ${m[2] || m[3]}x ${m[4].trim()}` } : r;   // "PC (3x USB3 Ports)": what it must have stays its words
 }
@@ -845,11 +846,26 @@ function impParse(text, hid) {
   if (R.length > 1 && !R[0].head && R[1].head && !R[0].saidQty && impMatch(hid, R[0].name).kind !== "sure") R[0] = { head: R[0].name };
   const rows = impCamBatt(R.filter(r => !r.head).map(impBrCount).map(impTxRx).map(impHebTail), hid), learned = impLearned(hid), out = [];
   const nms = (app.settings.impLearnNm || {})[hid] || {}, drop = (app.settings.impLearnDrop || {})[hid] || {};
+  /* what the list's other lines say (Learning Curve 22.12, ACC Boss's ruling): the bowl of its head, for a high hat that names none (a
+     Sachtler 20 takes 100mm; an O'Connor 2575, a Ronford 150mm), and the mount of its camera, for a "PL Adapter" that names no other mount */
+  const ctxT = rows.map(r => impHeb(r.name || "")).join(" \n ").toLowerCase();
+  const bowls = new Set([...(/\bsachtler\s*(?:video\s*)?(?:14|15|16|18|20|25)\b|זכטלר\s*(?:14|15|16|18|20|25)\b|\bcartoni\b|\bo'?con+or\s*1030/.test(ctxT) ? [100] : []), ...(/\bo'?con+or\s*(?:2065|2560|2575)|אוקונור\s*25|\bronford\b|\barri\s*(?:2575|head)/.test(ctxT) ? [150] : [])]);
+  const camMount = (() => { const ms = new Set(); for (const r of rows) { const m = impMatch(hid, r.name, r.sec), e = m.kind === "sure" && ITEM.get(m.id); if (!e || !e.it.camera) continue;
+    const n = e.it.name, x = /\b(lpl|pl|ef|rf|e|l|g|x|z)[\s-]?mount\b/i.exec(n); ms.add(x ? x[1].toUpperCase() : /^sony\b/i.test(n) ? "E" : /alexa (?:35|mini lf|lf)/i.test(n) ? "LPL" : /lumix|panasonic s/i.test(n) ? "L" : "?"); }
+    return ms.size === 1 ? [...ms][0] : ""; })();
+  const ctxPick = name => {
+    const t = impMatchName(name).toLowerCase();
+    if (bowls.size === 1 && /\bhi(?:gh)?[\s-]?hat\b|\bhighhat\b/.test(t) && !/\d{3}\s*mm|mitchell/.test(t)) { const b = [...bowls][0], c = impMatch(hid, `${name} ${b}mm bowl`); if (c.kind !== "none" && new RegExp(b + " *mm").test(ITEM.get(c.id).it.name)) return c; }
+    if (camMount && camMount !== "PL" && camMount !== "?" && /\bpl\b/.test(t) && /\badapt/.test(t) && !/\b(?:lpl|ef|rf|e|l|g|x|z|m4\/3|micro)\b(?![\s-]*pl)/.test(t.replace(/\bpl\b/, ""))) {
+      const c = impMatch(hid, `PL to ${camMount}-Mount adapter`); if (c.kind !== "none" && new RegExp("(^|[^a-z])" + camMount + "[ -]?mount", "i").test(ITEM.get(c.id).it.name)) return c; }
+    return null;
+  };
   // a charger that names no battery system, in a list of one system's batteries: a charger of that system (Learning Curve 22.12)
   const bsy = IMP_KINDS.find(s => s.has("vmount")), lsys = [...new Set(rows.flatMap(r => impToks(impMatchName(r.name)).filter(w => bsy.has(w))))];
   const named = (x, k) => { const v = nms[k]; if (v && v.id === x.id && v.nm) x.nm = String(v.nm).slice(0, 160); return x; };   // the name you gave it before
   const one = (r, name, m) => {   // a row for one item: what you matched it to before, or the catalog's best
     const k = impKey(name), had = Object.prototype.hasOwnProperty.call(learned, k) ? learned[k] : undefined;
+    if (!m) { const c = ctxPick(name); if (c) m = { ...c, kind: c.kind === "sure" ? "maybe" : c.kind }; }   // to check: the list's context chose it
     if (!m && lsys.length === 1) { const tk = impToks(impMatchName(name)); if (tk.includes("charger") && !tk.some(w => bsy.has(w))) { const c = impMatch(hid, `${name} ${lsys[0]}`, r.sec); if (c.kind !== "none") m = c; } }
     m = m || impMatch(hid, r.kindA && !/screw|מתברג/i.test(name) ? `${name} ${r.kindA}` : r.anchor && !impSize(name) && !/\d{2,3}\s*mm\b/i.test(impMatchName(name)) ? `${name} ${r.anchor}` : name, r.sec);   // the size its section's heading names
     // a kind named in Hebrew with what it must be ("לפטופ חדש עם לפחות 3 חיבורי USB3", Ofir 21.12): the rest is the note
@@ -862,12 +878,12 @@ function impParse(text, hid) {
     }
     // a Hebrew word after the model that the glossary knows and that makes it another model ("מגליינר HDארוכה": the HD XL, Learning Curve 22.12)
     let nt = r.note || tn;
-    if (r.note && name === r.name && !/\s\S+\s/.test(r.note.trim()) && /^[֐-׿"'\s-]+$/.test(r.note) && /[a-z]/i.test(impMatchName(r.note))) {
+    if (r.note && (name === r.name || name === impJoinParts(r.name)[0]) && !/\s\S+\s/.test(r.note.trim()) && /^[֐-׿"'\s-]+$/.test(r.note) && /[a-z]/i.test(impMatchName(r.note))) {
       const m2 = impMatch(hid, `${name} ${r.note}`, r.sec); if (m2.kind === "sure" && m2.id !== m.id) { m = m2; nt = ""; } }
     const base = { i: 0, raw: r.raw, name, qty: r.qty, note: nt, on: true, ndc: m.nd || [], ...(r.txrx ? { txrx: r.txrx } : {}), ...(r.kindA ? { kindA: r.kindA, adapt: !!r.adapt } : {}) };
     // typed in before: so while the catalog still has nothing for it; once it offers something (a new item, a kind it now knows), that is shown to check
     if (had !== undefined && ((had === "" && m.kind === "none") || ITEM.has(had))) return named({ ...base, kind: had ? "sure" : "none", id: had, init: had, opts: [...new Set([...(had ? [had] : []), ...m.opts.map(o => o.id)])], learned: true }, k);   // matched before, by you
-    const id = m.kind === "none" ? "" : m.id, x = { ...base, kind: m.kind, id, init: id, opts: m.opts.map(o => o.id) };
+    const id = m.kind === "none" ? "" : m.id, x = { ...base, kind: r.cap && m.kind === "sure" ? "maybe" : m.kind, id, init: id, opts: m.opts.map(o => o.id) };   // a set's lens taken as a single: to check
     if (x.kind !== "sure") { const o = impElsewhere(hid, k); if (o) Object.assign(x, { kind: "maybe", id: o, init: o, opts: [o, ...x.opts.filter(v => v !== o)], seen: true }); }   // what you matched it to at another house: the same model here, to check
     return named(x, k);
   };
@@ -888,7 +904,7 @@ function impParse(text, hid) {
     parts.slice(1).forEach((p0, j) => {
       const pl = impLine(p0), p = pl && pl.saidQty ? pl.name : p0, pq = pl && pl.saidQty ? pl.qty : 0;   // "+ 4*מייפר": a part with its own count (Ofir 21.12)
       const x = one(r, p, pq ? impMatch(hid, p, r.sec) : impPartMatch(hid, p, parts[0]));   // a part with its own count is a thing of its own
-      if (mt && impToks(impMatchName(p)).every(w => mt.has(w))) return;   // "SmallHD 702 + Bolt RX": the item has it in it already (Ofir 21.12)
+      const pt = impToks(impMatchName(p)); if (mt && pt.length && pt.every(w => mt.has(w))) return;   // (a Hebrew word the glossary doesn't know is no proof: kept)   // "SmallHD 702 + Bolt RX": the item has it in it already (Ofir 21.12)
       if (x.kind === "sure" && !tool && x.id !== main.id && (x.id !== whole.id || whole.kind !== "sure") && (/[a-z]{2}/i.test(p) || pq) && !out.slice(g).some(o => o.id === x.id)) out.push({ ...x, qty: pq || 1, note: "", kind: pq ? x.kind : main.kind, grp: g, part: j + 1, pn: true });   // a part in Hebrew ("מאריך לריאלטו") stays under the item
       else if (!drop[impKey(parts[0]) + "|" + impKey(p)]) main.kids.push({ name: p0.slice(0, 120) });   // unless you left it out before
     });
@@ -963,7 +979,9 @@ function impElsewhere(hid, k) {
 }
 /* the parts a line joins: "+", "&", "and", "with" (not commas: "0.3, 0.6", "16, 20, 24" are one thing's details) */
 const IMP_JOIN = /\s+(?:\+|&|and|with|w\/)\s+|\s*\+\s*/i;
-const impJoinParts = s => String(s || "").split(IMP_JOIN).reduce((a, x) => { const l = a[a.length - 1];   // inside a bracket: one part ("(long bars + lens support)")
+const impJoinParts = s => { s = String(s || ""); const d = s.search(/\s[–-]\s+(?=[֐-׿])/);   // "… + מיני גריפ-סטנד – פוקוס+במאי/צלם": the note after the dash is one (Learning Curve 22.12)
+  if (d < 0) return impJoinParts0(s); const p = impJoinParts0(s.slice(0, d)); if (p.length) p[p.length - 1] += s.slice(d); return p; };
+const impJoinParts0 = s => String(s || "").split(IMP_JOIN).reduce((a, x) => { const l = a[a.length - 1];   // inside a bracket: one part ("(long bars + lens support)")
     if (l != null && (l.split("(").length > l.split(")").length)) a[a.length - 1] = l + " + " + x; else a.push(x); return a; }, []).map(x => x.replace(/^[\s,\-–:]+|[\s,\-–:]+$/g, "")).filter(x => /[a-z]{2}|[א-ת]{2}/i.test(x.replace(/\d\s*mm/gi, " ")));   // a part in Hebrew too ("+ קייג' לריאלטו"); "& 30-80mm": the same lens's other focal, not a part
 /* a part matched with the line's first item as context: "Charger for 24v Brick" is the battery's charger */
 function impPartMatch(hid, text, first) {
@@ -1021,13 +1039,17 @@ function impGrade(name) {
 const impFam = n => impToks(n).filter(w => !/^\d|^stop|^\+/.test(w) && !["tiffen", "filter", "filters", "quarter", "eight", "eighth", "half", "x", "inch", "set", "of"].includes(w)).sort().join(" ");
 /* "Zeiss EF Milvus Set – 25mm, 50mm, 85mm" at a house that has no such set (Learning Curve 22.12): a line for each lens, its singles */
 function impSplitFocals(r, hid) {
-  if (!/\b(?:sets?|kits?)\b|סט/i.test(r.name || "") || impMatch(hid, r.name, r.sec).kind !== "none") return [r];
-  const m = /^(.*?\D)\s*(\d{1,3}\s*(?:mm)?(?:\s*[,/&]\s*\d{1,3}\s*(?:mm)?)+)\s*\)?\s*$/i.exec(r.name);
+  const m = /^(.*?\D)\s*(\d{1,3}\s*(?:mm)?(?:\s*[,/&]\s*\d{1,3}\s*(?:mm)?)+)\s*\)?\s*$/i.exec(r.name || "");
   if (!m) return [r];
-  const fs = m[2].match(/\d{1,3}/g), head = m[1].replace(/\b(?:sets?|kits?)\b|סט|[(–\-:]+\s*$/gi, " ").replace(/\s+/g, " ").trim();
+  const fs = m[2].match(/\d{1,3}/g), w = impMatch(hid, r.name, r.sec), we = w.kind !== "none" && w.id && ITEM.get(w.id);
+  // "Radiance T1.5 Lens (21mm, 29mm, 40mm, 65mm)" against the house's 5-lens set: its four singles, to check (Learning Curve 22.12)
+  const other = we && we.it.lens && we.it.lens.set && w.kind !== "sure" && (String(we.it.lens.focals || "").match(/\d+/g) || []).sort().join() !== [...fs].sort().join();
+  if (!other && (!/\b(?:sets?|kits?)\b|סט/i.test(r.name) || w.kind !== "none")) return [r];
+  const head = m[1].replace(/\b(?:sets?|kits?)\b|סט|[(–\-:]+\s*$/gi, " ").replace(/\s+/g, " ").trim();
   if (fs.length < 2 || !/[a-z]{2}/i.test(head)) return [r];
   const out = fs.map(f => ({ ...r, name: `${head} ${f}mm` }));
-  return out.some(x => { const m = impMatch(hid, x.name, r.sec), e = m.kind !== "none" && m.id && ITEM.get(m.id); return e && e.it.lens && !e.it.lens.set; }) ? out : [r];   // a single lens of it, not the house's own set
+  const singles = out.filter(x => { const m = impMatch(hid, x.name, r.sec), e = m.kind !== "none" && m.id && ITEM.get(m.id); return e && e.it.lens && !e.it.lens.set; }).length;   // a single lens of it, not the house's own set
+  return singles >= (other ? 2 : 1) ? out.map(x => other ? { ...x, cap: true } : x) : [r];
 }
 function impSplitNd(r, hid) {
   const ds = impDens(r.name); if (ds.length < 2) return [r];

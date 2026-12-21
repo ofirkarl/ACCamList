@@ -2562,3 +2562,15 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
 { // Learning Curve (22.12): ארוכה is long, so "מגליינר HD ארוכה" is the Magliner HD XL (with Import's model-word reading)
   const m = A.impParse("מגליינר HD ארוכה", "utopia")[0] || {};
   ok(A.impToks("Magliner HD long").includes("xl") && (!m.id || /XL/i.test(A.ITEM.get(m.id).it.name) || !A.ITEM.has("utopia:magliner-hd-xl")), "import: מגליינר HD ארוכה is the Magliner HD XL"); }
+{ // Learning Curve's resent cases (22.12): a Hebrew note inside a part, "(+ …)" mid-line, focals against a set of other focals
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, P1 = t => A.impParse(t, "utopia");
+  let r = P1("2* SmallHD 702 + Bolt RX 750 + מיני גריפ-סטנד – פוקוס+במאי/צלם")[0]; ok(r.kids.some(k => k.name === "מיני גריפ-סטנד – פוקוס+במאי/צלם"), "import: a \"+\" inside a Hebrew note after a dash doesn't split it");
+  r = P1("1* מגליינר HDארוכה (+ בול 100 לראש חצובה)+ רמפה")[0]; ok(/Magliner HD XL/.test(nm(r.id)) && !r.note && r.kids.map(k => k.name).join() === "בול 100 לראש חצובה,רמפה", "import: \"(+ …)\" mid-line and \"+ רמפה\" are parts; the word after the model makes it the XL");
+  r = P1("Zeiss Supreme Prime Radiance T1.5 Lens (21mm, 29mm, 40mm, 65mm)"); ok(r.length === 4 && r.every(x => x.kind === "maybe" && /Radiance \d+mm/.test(nm(x.id))), "import: four focals against the house's 5-lens set are its four singles, to check");
+  ok(P1("1* Cooke SP3 Full-Frame 6-Lens Prime Set (18mm, 25mm, 32mm, 50mm, 75mm, 100mm)").length === 1, "import: a set the house has, with its focals, stays the set"); }
+{ // the list's other lines decide (Learning Curve 22.12, ACC Boss's ruling): a high hat by the head's bowl, a PL adapter by the camera's mount
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, P1 = t => A.impParse(t, "utopia");
+  let P = P1("BlackMagic PYXIS 12K Cinema Box Camera L-Mount\nPL Adapter\nHighHat\nSachtler 20");
+  ok(/Sigma PL-Mount To L-Mount/.test(nm(P[1].id)) && P[1].kind === "maybe" && /100mm Bowl/.test(nm(P[2].id)), "import: on a Pyxis L-Mount list a PL Adapter is PL to L; beside a Sachtler 20 a high hat has the 100mm bowl (to check)");
+  P = P1("ARRI Alexa Mini\nHighHat\nO'Connor 2575D"); ok(/150mm Bowl/.test(nm(P[1].id)), "import: beside an O'Connor 2575 the high hat has the 150mm bowl");
+  ok(/Magliner HD XL/.test(nm(P1("1* מגליינר HDארוכה (+ בול 100 לראש חצובה)+ רמפה")[0].id)), "import: ארוכה glued to the model, before the parts, makes it the Magliner HD XL"); }
