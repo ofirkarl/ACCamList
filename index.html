@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hzuBOyewd0NxfM6lApswl0OpMA0fXC8Toc6mgdoPa4k=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-FkJLFaIs7INJcXYlyiC83m2ehlmouRT/ef4x8fqcnGU=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/1bQb4T/H8MDSgO70V9yApumUqT9hQqv/DYfTnS9zsQ=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-OjawsLrSDIItG7U0e+PAmk/zUdzJhdrFNyy0EFxyTCw=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
@@ -29,7 +29,7 @@
 <script>
 // never inside another site's frame (launch audit A5): a page that frames the app could make a tap do something else than it shows
 if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) { document.documentElement.style.display = 'none'; } }
-window.AC_BUILD = "202612210934";
+window.AC_BUILD = "202612210944";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -3642,6 +3642,17 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 .nt-grp { flex: 1 1 calc(50% - 4px); }
 .nt-grp:last-child { flex-grow: 1; }
 .nt-btn { height: 44px; }
+/* the note editor as one sheet (option A, Ofir 21.12): its tools in a band at the top of the page's own frame, compact and
+   centred in four groups, every button 44 x 44; the note on the list six lines tall, with a hint while it's empty */
+.nt-box { border: 1px solid var(--field-line); border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--accent) 5%, #fff); box-shadow: var(--soft-lift); }
+.nt-box:focus-within { border-color: var(--accent); box-shadow: var(--soft-lift), 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.nt-box .nt-bar-row { justify-content: center; flex-wrap: wrap; gap: 0 18px; padding: 2px 8px; border-bottom: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); background: color-mix(in srgb, var(--accent) 9%, #fff); }
+.nt-box .nt-grp { flex: none; gap: 0; padding: 0; background: none; }
+.nt-box .nt-btn { flex: none; width: 44px; height: 44px; color: #18171d; }   /* dark ink on the light page in both themes */
+.nt-box .nt-btn[aria-pressed="true"] { color: var(--accent-fg); }
+.nt-box .nt-ed, .nt-box .nt-ed:focus { border: 0; border-radius: 0; box-shadow: none; }
+.nt-form .nt-box .nt-ed { min-height: calc(var(--nt-rule) * 6); }
+.nt-ed.empty[data-ph]::before { content: attr(data-ph); color: #7d8a93; pointer-events: none; }
 /* V11: Add Gear's subcategory and brand headers, 44px at the least */
 .sub > summary, .brand > summary { min-height: 44px; box-sizing: border-box; }
 /* V13: the grip and the Camera List counter's minus and plus, a 44px reach */
@@ -7333,8 +7344,8 @@ function viewNotes() {
       <div class="field lc-top"><select id="nt-list" aria-label="Which production"${listDir(p && p.name)}>${opts}</select></div>
       <div class="pc-tabs nt-tabs" role="tablist" aria-label="Notes">${tb("check", "Checklist", n)}${tb("pad", "Notepad")}</div>
       <div class="nt-pane nt-todo" id="ntTodo" role="tabpanel"${tab === "check" ? "" : " hidden"}>${ntTodoHtml()}</div>
-      <div class="nt-pane nt-padpane" id="ntPad" role="tabpanel"${tab === "pad" ? "" : " hidden"}>${ntBarHtml()}
-        <div class="nt-ed${m.length ? "" : " empty"}" id="f-notes" contenteditable="true" dir="auto" role="textbox" aria-multiline="true" aria-label="Notepad" spellcheck="true">${ntHtml(m, false)}</div>
+      <div class="nt-pane nt-padpane" id="ntPad" role="tabpanel"${tab === "pad" ? "" : " hidden"}><div class="nt-box">${ntBarHtml()}
+        <div class="nt-ed${m.length ? "" : " empty"}" id="f-notes" contenteditable="true" dir="auto" role="textbox" aria-multiline="true" aria-label="Notepad" spellcheck="true">${ntHtml(m, false)}</div></div>
         <span class="hint pc-saved"><b id="ntSaved" class="me-saved" hidden>✓ Saved</b></span></div>
     </section>`;
 }
@@ -7425,8 +7436,8 @@ function viewForm() {
         </div>
       </div>
       <div class="field nt-form"><span class="lbl" id="docnote-lbl">Note on the list</span>
-        ${ntBarHtml()}
-        <div class="nt-ed${docNote.length ? "" : " empty"}" id="f-notes" contenteditable="true" dir="auto" role="textbox" aria-multiline="true" aria-labelledby="docnote-lbl" spellcheck="true">${ntHtml(docNote, false)}</div>
+        <div class="nt-box">${ntBarHtml()}
+        <div class="nt-ed${docNote.length ? "" : " empty"}" id="f-notes" contenteditable="true" dir="auto" role="textbox" aria-multiline="true" aria-labelledby="docnote-lbl" data-ph="Write a note for the camera list…" spellcheck="true">${ntHtml(docNote, false)}</div></div>
         <span class="hint">Printed on the camera list, under the production's details.</span>
         <input type="hidden" name="notes" value="${esc(ntPlain(docNote))}"><input type="hidden" name="notesRich" value="${esc(JSON.stringify(docNote))}"></div>
       <div class="form-actions">
@@ -10253,8 +10264,8 @@ function viewPrep() {
   } else if (tab === "todo") body = `<div class="nt-pane nt-todo">${ckListHtml(td, "pc", "Lines to tick off later: a reminder now, the proof it's done once it is. It's the same list as the Notes page's Checklist.")}</div>`;
   else {   // the notepad: the same editor as the Notes page's (its toolbar, sizes, colors, alignment, each line right to left when it's Hebrew)
     const m = ntModel({ notesRich: d.padRich, notes: d.pad });
-    body = `<div class="nt-pane nt-padpane">${ntBarHtml()}
-      <div class="nt-ed${m.length ? "" : " empty"}" id="f-notes" contenteditable="true" dir="auto" role="textbox" aria-multiline="true" aria-label="Notes" spellcheck="true">${ntHtml(m, false)}</div>
+    body = `<div class="nt-pane nt-padpane"><div class="nt-box">${ntBarHtml()}
+      <div class="nt-ed${m.length ? "" : " empty"}" id="f-notes" contenteditable="true" dir="auto" role="textbox" aria-multiline="true" aria-label="Notes" spellcheck="true">${ntHtml(m, false)}</div></div>
       <span class="hint pc-saved"><b id="pcSaved" class="me-saved" hidden>✓ Saved</b></span></div>`;
   }
   return `${pageHead("Prep Checklist")}
@@ -11613,7 +11624,8 @@ function docArrange(parts, one, band, plan) {   // one(part): a section across t
     const L = parts.filter(x => x.col !== "R"), R = parts.filter(x => x.col === "R"); return L.length && R.length ? [band(L, R)] : parts.map(one);
   }
   if (mode === "media") {
-    const top = parts.filter(x => x.id === "camera" || x.id === "lens"), med = parts.filter(x => x.id === "media");
+    // the Word layout's sections, or a list made by its house's categories (c:camera, c:lenses, c:media; Ofir 21.12: 2 looked like 1 there)
+    const top = parts.filter(x => ["camera", "lens", "c:camera", "c:lenses"].includes(x.id)), med = parts.filter(x => x.id === "media" || x.id === "c:media");
     if (top.length && med.length) {
       let placed = false;
       for (const x of parts) {
