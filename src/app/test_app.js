@@ -2477,3 +2477,6 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(one("Leica R P+S Technik 135mm f/2.8", "135mm", "f/2.8") === "4'11\"" && one("Leica R Summicron EF 1:2 90mm Lens", "90mm", "f/2") === "2'4\"" && one("Leica R P+S Technik 35mm f/1.4", "35mm", "f/1.4") === "1'8\""
     && !one("Leica R P+S Technik 19mm f/2.8", "19mm", "f/2.8") && !one("Leica R Elmarit EF 1:2.8 35mm", "35mm", "f/2.8") && A.frontOf(ps, A.lensSpec(ps, "primes")).text === "Ø110",
     "Leica R: P+S sheet figures (135 4'11\", Summicron 90 2'4\", Summilux 35 1'8\"), front 110 on the P+S rehousing; the 19 (sheet disagrees with itself) and the Elmarit 35 (not on the sheet) stay empty"); }
+{ // Utopia spells it "Blazer Lens Remus": its Remus set and Remus II 50 get the Blazar figures (Data Research 22.12)
+  const r2 = { name: "Blazer Lens Remus II 50mm T2.4 Full Frame 1.5X Anamorphic Lens (ARRI PL, Silver Flare)", lens: { focals: "50mm", stop: "T2.4", coverage: "FF" } }, sp = A.lensSpec(r2, "primes");
+  ok(A.lensMod(r2, sp).one === "2'5\"" && A.frontOf(r2, sp).text === "Ø80" && A.lensThread(r2, sp).one === "77", "Remus II 50 (Utopia's \"Blazer\"): close focus 2'5\", front 80, thread 77"); }

@@ -1026,12 +1026,13 @@
   "check": "rental"
  },
  "blazar-remus": {
-  "src": "https://www.newsshooter.com/2023/12/05/blazar-remus-1-5x-full-frame-anamorphic-lens-review/ (Blazar specs as published: MFD in feet; 80mm outer diameter for the series) + https://www.lensrentals.com/rent/blazar-remus-33mm-t1.8-1.5x-anamorphic-ef-silver-flare + https://www.adorama.com/blre4lapls.html (33mm: Lensrentals 1.6', Adorama 1.6' / 0.49 m; Blazar no longer lists the Remus I)",
+  "src": "https://www.newsshooter.com/2023/12/05/blazar-remus-1-5x-full-frame-anamorphic-lens-review/ (Blazar specs as published: MFD in feet; 80mm outer diameter for the series) + https://www.lensrentals.com/rent/blazar-remus-33mm-t1.8-1.5x-anamorphic-ef-silver-flare + https://www.adorama.com/blre4lapls.html (33mm: Lensrentals 1.6', Adorama 1.6' / 0.49 m; Blazar no longer lists the Remus I) + https://blazarlens.com/products/remus-ii-50mm-t2-4-1-5x-full-frame-anamorphic-lens-pl (Remus II 50: \"Close Focus: 0.74m / 2.42ft\"; Adorama gives the same 0.74 m for the Remus 50)",
   "mod": {
    "45": "2'3\"",
    "65": "2'3\"",
    "100": "2'4\"",
-   "33": "1'7\""
+   "33": "1'7\"",
+   "50": "2'5\""
   },
   "check": "maker"
  },

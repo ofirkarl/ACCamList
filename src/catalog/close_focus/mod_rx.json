@@ -32,7 +32,7 @@
  "schneider-xenon-ff": "^schneider xenon ff",
  "samyang-v-af": "^samyang (cine )?v-af",
  "zeiss-standard-speed": "^zeiss\\b.*\\bstandard (speed|prime)|^zeiss standard lens set",
- "blazar-remus": "^blazar remus",
+ "blazar-remus": "^blaz[ae]r (lens )?remus",
  "blazar-great-joy": "^blazar great joy",
  "dzofilm-arles": "^dzofilm arles(?! lust)",
  "dzofilm-gnosis": "^(dzo|dzofilm) gnosis",

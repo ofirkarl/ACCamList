@@ -551,12 +551,17 @@
   }
  },
  "blazar-remus": {
-  "src": "https://www.newsshooter.com/2023/12/05/blazar-remus-1-5x-full-frame-anamorphic-lens-review/ (Blazar specs as published: MFD in feet; 80mm outer diameter for the series)",
+  "src": "https://www.newsshooter.com/2023/12/05/blazar-remus-1-5x-full-frame-anamorphic-lens-review/ (Blazar specs as published: MFD in feet; 80mm outer diameter for the series) + https://blazarlens.com/products/remus-ii-50mm-t2-4-1-5x-full-frame-anamorphic-lens-pl (Remus II 50: front 80 mm, filter thread 77 mm x 0.75) + https://www.lensrentals.com/rent/blazar-remus-33mm-t1.8-1.5x-anamorphic-ef-silver-flare (33: filter size 77 mm)",
   "fd": {
    "33": "80",
    "45": "80",
    "65": "80",
-   "100": "80"
+   "100": "80",
+   "50": "80"
+  },
+  "ft": {
+   "33": "77",
+   "50": "77"
   }
  },
  "dzofilm-arles": {
