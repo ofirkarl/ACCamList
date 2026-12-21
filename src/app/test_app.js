@@ -2358,3 +2358,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   const p = A.newProduction({ name: "He", houseId: "utopia" }), id = find("utopia", /^Easyrig Vario 5$/); A.setQty(p, id, 1); p.items[id].note = "מתאם עדשות PL (נעול עם תומך) + קייג'";
   const html = A.exportHtml(p), xml = A.docxXml(p);
   ok(/class="cl-x" dir="auto">מתאם/.test(html) && xml.includes("\u202Bמתאם") && !/<w:bidi\/>/.test(xml), "export: a Hebrew note reads right to left in PDF and Word, and stays on the left under its item"); }
+{ // "2* קוב 5 פתוח + 4*מייפר" (Ofir 21.12): a count glued to its * is read; a part with its own count found for sure is a line of its own
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, P = A.impParse("2* קוב 5 פתוח + 4*מייפר\nMafer*4", "utopia");
+  const mf = P.filter(r => /mafer/i.test(nm(r.id)));
+  ok(/Apple Box 5/.test(nm(P[0].id)) && P[0].qty === 2 && !(P[0].kids || []).length && mf.length === 2 && mf.every(r => r.qty === 4 && r.kind === "sure"), "import: \"4*מייפר\" after a + is 4 Mafer clamps on a line of their own; \"Mafer*4\" is 4"); }
