@@ -2314,3 +2314,5 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   const G = A.impParse("set TIFFEN black satin", "utopia");
   ok(G.length >= 2 && G.every(r => r.kind === "maybe" && /B\.Satin/.test(nm(r.id))) && new Set(G.map(r => r.id)).size === G.length, "import: a set the house has one grade at a time is a line for each grade, to check");
   ok(/LMD-A180/.test(nm(A.impMatch("utopia", "18″ Sony LMD-A Monitor (w. Stand)").id)), "import: an 18″ screen is the house's 18.4″, its stand not in the way"); }
+{ const r = A.impParse("2* LMB (3 מגשים, פרנץ' צידי) – לוודא שתקינים", "utopia")[0], q = A.impParse("ARRI Alexa Mini (2 זהים)", "utopia")[0];
+  ok(r.note === "(3 מגשים, פרנץ' צידי) – לוודא שתקינים" && q.note === "2 זהים", "import: a Hebrew note keeps its brackets whole; a note that is one bracket loses it (Ofir 21.12)"); }

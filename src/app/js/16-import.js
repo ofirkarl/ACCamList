@@ -738,7 +738,8 @@ function impHebTail(r) {
   let head = m[1], tail = m[2]; const op = head.lastIndexOf("(");
   if (op >= 0 && head.indexOf(")", op) < 0) { tail = head.slice(op) + " " + tail; head = head.slice(0, op); }   // "(2 זהים – לא ניסי)": the whole bracket
   if (!/[a-z]{2}/i.test(head)) return r;   // the item's name is in English; a Hebrew line with a number stays as it is
-  tail = tail.replace(/^\(\s*|\s*\)$/g, "").replace(/\s+/g, " ").trim();
+  tail = tail.replace(/\s+/g, " ").trim();
+  if (/^\([^()]*\)$/.test(tail)) tail = tail.slice(1, -1).trim();   // only a note that is one bracket loses it: "(3 מגשים, …) – לוודא" keeps both (Ofir 21.12)
   return { ...r, name: head.replace(/[\s,\-–:(]+$/, ""), note: [tail, r.note].filter(Boolean).join("; ").slice(0, 200) };
 }
 /* the whole text → the review's rows: [{ raw, name, qty, note, kind, id, opts }] (headings only kept to show where the lines came from) */
