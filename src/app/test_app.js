@@ -2501,3 +2501,11 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
     && !z("Canon RF 70-200mm f/2.8 L Zoom Lens", "70-200mm") && z("Canon RF 200-800mm f/6.3-9 Is Usm Lens (Canon RF)", "200-800mm", "f/6.3") === "2'7\"–10'10\""
     && z("Tokina 50-135mm f/2.8 (Nikon Mount)", "50-135mm") === "3'3\"" && z("Tokina 16-50mm f/2.8 (Nikon Mount)", "16-50mm") === "1'",
     "EF 70-200 no IS 4'11\" (IS II stays 3'11\"), RF 70-200 first 2'4\" (a name with no version stays empty), RF 200-800, Tokina 50-135 / 16-50"); }
+{ // Learning Curve, Ofir's lists overnight (22.12): plurals, the trade's names, kinds that are never another
+  const nm = (h, t) => { const m = A.impMatch(h, t); return m.id ? A.ITEM.get(m.id).it.name : ""; }, T = t => A.impToks(t);
+  ok(T("9x BNC cables").includes("cable") && T("Metalini").includes("matthellini") && T("Pedanini").includes("pedanin") && T("Chrosiel One Sided").includes("chrosziel") && T("EZ Rig Mini-Max").join(" ") === "easyrig minimax"
+    && T("HDMI (Regular to Regular)").includes("cable") && T("Quad Splitter 4:1").includes("multiviewer") && ["axs", "512", "s48"].every(w => T("AXS-A512S48/S24").includes(w)),
+    "import: cables / plates / boxes are one, Metalini is the Matthellini, Pedanini the Pedanin, Chrosiel Chrosziel, EZ Rig Mini-Max the Easyrig Minimax, HDMI regular to regular a cable, a quad splitter a multiviewer, AXS-A512S48/S24 both cards");
+  ok(!/BP-U60/.test(nm("utopia", "Sony 60’’ TV (w. Stand)")) && !/Black Arm/.test(nm("utopia", "3* בד שחור גדול")) && !/Pocket/.test(nm("utopia", "Blackmagic Design Pyxis 6K")) && !/RS4 Mini/.test(nm("utopia", "Ronin RS4 Pro Combo Kit")),
+    "import: a TV is no battery, בד שחור a cloth and no arm, a Pyxis no Pocket, an RS4 Pro no RS4 Mini");
+  ok(A.impMatch("utopia", "Multi Card Reader").opts.every(o => /\/|multi/i.test(A.ITEM.get(o.id).it.name)), "import: a multi card reader offers the house's readers of several card kinds"); }
