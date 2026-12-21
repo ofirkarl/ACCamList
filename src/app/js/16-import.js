@@ -463,11 +463,13 @@ function impStartPick(sel) {
   if (sel.value !== IMP_READY && impState && impState.ready) { impState.ready = false; impSync(); }
 }
 const impHid = () => (document.getElementById("housePick") || { dataset: {} }).dataset.value || "";
+// its title and a × to close it, as Sign in has (Ofir 21.12)
+const impHead = t => `<div class="au-head"><h3 class="plain">${esc(t)}</h3><button class="au-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>`;
 function impOpen() {
   const hid = impHid();
   if (!houseById(hid)) { const err = document.getElementById("houseErr"); if (err) err.hidden = false; toast("Pick the rental house first: the list is matched to its catalog."); return; }
   const h = houseById(hid);
-  showModal(`<div class="sheet imp-sheet"><h3 class="plain">Import a list</h3>
+  showModal(`<div class="sheet imp-sheet">${impHead("Import a list")}
     <p class="hint">Paste a gear list (from WhatsApp, mail, anywhere) or choose a file: Word, Excel, PDF, CSV or text. Each line is matched to ${esc(h.name)}'s catalog, and you check it before anything is added.</p>
     <div class="field"><label for="imp-text">The list</label><textarea id="imp-text" rows="8" dir="auto" maxlength="60000" spellcheck="false" placeholder="2x Alexa Mini&#10;Cooke S4 25mm&#10;Easyrig">${esc(impState && impState.text || "")}</textarea></div>
     <div class="modal-actions"><label class="btn imp-file">${IMP_ICON}Choose a file<input type="file" id="imp-file" accept="${IMP_ACCEPT}" hidden></label><span class="grow"></span><button class="btn primary" type="button" data-act="imp-read">Read the list</button></div></div>`);
@@ -500,9 +502,11 @@ const impPart = r => { if (r.grp == null) return ""; const sib = impState.rows.f
 function impRowHtml(r) {
   const opt = (v, t, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(t)}</option>`;
   const pick = r => `<select data-imp-pick="${r.i}" data-search="Search the whole catalog" aria-label="What “${esc(r.name)}” is" dir="auto">${(r.kind === "none" ? ["", ...r.opts] : [...r.opts, ""]).map(id => id ? opt(id, (ITEM.get(id) || { it: { name: id } }).it.name, id === r.id) : opt("", "Type in as written", !r.id)).join("")}</select>`;
-  return `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n">${r.kind === "sure" && r.grp == null ? `<b dir="auto">${esc((ITEM.get(r.id) || { it: { name: r.name } }).it.name)}</b>` : pick(r)}</span><span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${r.note ? ` · ${esc(r.note)}` : ""}${impPart(r)}</span>`
+  return `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n">${r.kind === "sure" && r.grp == null ? `<b dir="auto">${esc((ITEM.get(r.id) || { it: { name: r.name } }).it.name)}</b>` : pick(r)}</span><span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}</span>`
     + `<button class="btn sm imp-split" type="button" data-act="imp-split" data-i="${r.i}" aria-label="Split “${esc(r.raw)}”: one more item from this line">${SPLIT_ICON}<span>Split</span></button>`
-    + `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span></label>`;
+    + `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span>`
+    // a note for the line (Ofir 21.12, option 3): what the list's line says under the item, in grey; the line's own details come in it
+    + `<input class="imp-note" type="text" data-imp-note="${r.i}" value="${esc(r.note || "")}" maxlength="200" dir="auto" autocomplete="off" placeholder="Note (optional)" aria-label="Note for “${esc(r.raw)}”"></label>`;
 }
 // a split line's parts stay together, in their order, where the line was
 const impOrd = r => r.grp != null ? r.grp + r.part / 1000 : r.i;
@@ -510,15 +514,16 @@ function impReview() {
   const { rows, hid } = impState, h = houseById(hid) || { name: "the house" }, say = impSay(rows);
   const grp = [["To check", "maybe"], [`Not in ${h.name}'s catalog: typed in, under Other`, "none"], ["Found", "sure"]]
     .map(([t, k]) => { const rs = rows.filter(r => r.kind === k).sort((a, b) => impOrd(a) - impOrd(b)); return rs.length ? `<div class="ck-h">${esc(t)}</div>` + rs.map(impRowHtml).join("") : ""; }).join("");
-  showModal(`<div class="sheet ck-sheet imp-sheet"><h3 class="plain">Check the import</h3><p class="hint" id="impSay">${esc(say)}</p>
+  showModal(`<div class="sheet ck-sheet imp-sheet">${impHead("Check the import")}<p class="hint" id="impSay">${esc(say)}</p>
     <div class="ck-list">${grp}</div>
     <div class="modal-actions"><button class="btn" type="button" data-act="imp-back">Back</button><span class="grow"></span><button class="btn primary" type="button" data-act="imp-use" id="impUse">${esc(impUseText())}</button></div></div>`);
 }
 const impUseText = () => { const k = impOnRows().length; return `Use ${k} line${k === 1 ? "" : "s"}`; };
 function impEdit(t) {   // a tick, a choice or a count changed in the review
   if (!impState) return false;
-  const d = t.dataset, i = +(d.impOn ?? d.impPick ?? d.impQ), r = impState.rows[i];
-  if (!r || (d.impOn === undefined && d.impPick === undefined && d.impQ === undefined)) return false;
+  const d = t.dataset, i = +(d.impOn ?? d.impPick ?? d.impQ ?? d.impNote), r = impState.rows[i];
+  if (!r || (d.impOn === undefined && d.impPick === undefined && d.impQ === undefined && d.impNote === undefined)) return false;
+  if (d.impNote !== undefined) { r.note = String(t.value || "").slice(0, 200); return true; }
   if (d.impOn !== undefined) r.on = !!t.checked;
   if (d.impPick !== undefined) r.id = ITEM.has(t.value) && r.opts.includes(t.value) ? t.value : "";
   if (d.impQ !== undefined) { r.qty = Math.max(1, Math.min(999, parseInt(t.value, 10) || 1)); t.value = r.qty; }

@@ -759,6 +759,7 @@ document.addEventListener("input", e => {
   if (t.id === "fq") { app.fq = t.value; applyFavFilter(); return; }
   if (t.dataset && t.dataset.pkfind) { pkFind(t.dataset.pkfind, t.value); return; }
   if (t.id === "bq") { const q = norm(t.value.trim()); let n = 0; document.querySelectorAll("#bpList li").forEach(li => { const hit = !q || qHit(li.dataset.b, q, true); li.hidden = !hit; if (hit) n++; }); const none = document.getElementById("bpNone"); if (none) none.hidden = n > 0; return; }
+  if (t.dataset && t.dataset.impNote !== undefined && impEdit(t)) return;   // a note in Check the import, kept as it is typed
   if (!p) return;
   if (t.dataset.note) { const l = p.items[t.dataset.note]; if (l) { l.note = t.value.slice(0, 200); touch(p); } return; }
   if (t.dataset.ename) { const l = p.items[t.dataset.ename]; if (l) { l.name = t.value.slice(0, 160) || l.orig || l.name; touch(p); } return; }
