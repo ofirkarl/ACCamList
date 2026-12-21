@@ -2289,3 +2289,16 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
 { const P = A.impParse("256gb SD V90 Media Cards + Reader\nקורא כרטיסים USB3: AXS + SD/CF + CFexpress Type A", "utopia"), nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
   const card = P.find(r => r.kind === "sure" && /256/.test(nm(r.id))), rd = P.find(r => /reader/i.test(r.name) || (r.kids || []).some(k => /reader/i.test(k.name)) || /reader/i.test(nm(r.id)));
   ok(card && rd && !P.some(r => /CFexpress Type A/.test(nm(r.id))), "import: cards found for sure keep the reader beside them; a reader's slots are not cards"); }
+{ // Learning Curve (Ofir 21.12): a camera's batteries named by the camera; BP-A is not BP-U; a Pan-Bar's motor; a heading spelled loosely
+  const nm = (h, t) => { const m = A.impMatch(h, t); return m.id ? A.ITEM.get(m.id).it.name : ""; }, M = A.impMatch("utopia", "Motor for Cmotion PanBar");
+  ok(/NP-FZ100$/.test(nm("utopia", "FX3 Batteries")) && /^NP-FZ100 Battery$/.test(nm("different", "סוללות FX3")) && /NP-FZ100 Battery/.test(nm("ag", "FX3 Batteries"))
+    && /BP-U/.test(nm("utopia", "Sony FX6 battery")) && /BP-A/.test(nm("utopia", "Canon C70 Batteries")) && /BP-A/.test(nm("ag", "Canon C70 Batteries"))
+    && /charg/i.test(nm("different", "FX3 battery charger")) && /ILME-FX3$/.test(nm("utopia", "Sony FX3")),
+    "import: 'FX3 Batteries' is the FX3's battery (NP-FZ100) in every house that has it, a C70's a BP-A and never a BP-U; the camera alone stays the camera");
+  ok(M.opts.length === 2 && M.opts.every(o => /cforce mini/i.test(A.ITEM.get(o.id).it.name)), "import: the motor of a cmotion Pan-Bar is a cforce mini or mini RF, nothing else");
+  ok(/Pan-Bar/.test(nm("utopia", "Cmotion PanBar")) && A.impToks("75mm tipod").includes("tripod"), "import: PanBar is the Pan-Bar; tipod is a tripod");
+  ok(["Camera Acssesories", "Camera Accesories:", "Acessories", "Accessory"].every(t => (A.impLine(t) || {}).head), "import: Accessories spelled loosely is still a heading"); }
+{ // the menu's search narrows by every word typed (Ofir 21.12: "75mm tipod" shows tripods with 75, never a 75mm lens)
+  const nm = id => A.ITEM.get(id).it.name, t = A.impSearch("utopia", "75mm tripod", 50), l = A.impSearch("utopia", "laptop", 50);
+  ok(t.length && t.every(id => /tripod|legs/i.test(nm(id)) && /75/.test(nm(id))) && l.length && l.every(id => /macbook|laptop|notebook/i.test(nm(id))),
+    "import: search keeps only what has every word typed (a near word counts: a laptop is a MacBook)"); }
