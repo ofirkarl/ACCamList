@@ -2051,6 +2051,14 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
   A.setImp({ hid: "utopia", rows: [], ready: false, text: "x", src: "a", file: { name: "רשימה <1>.docx" } });
   ok(/aria-label="Open רשימה &lt;1&gt;\.docx"/.test(A.impOgBtn()), "import: from a file, the document icon opens the file itself (its name escaped)");
   A.setImp(null); }
+{ // a card by its kind and size (Ofir 21.12): Utopia has no 256GB CFexpress Type B, so its 512GB, to check, with the other Type B cards; a size it has is found
+  const nm = id => A.ITEM.get(id).it.name, m = A.impMatch("utopia", "256GB CFexpress Type B Media"), m2 = A.impMatch("different", "256GB CFexpress Type B Media");
+  ok(m.kind === "maybe" && /512GB.*CFexpress.*Type B/.test(nm(m.id)) && m.opts.every(o => /Type B/.test(nm(o.id))) && !m.opts.some(o => /reader/i.test(nm(o.id))), "import: a card size the house lacks is its nearest bigger card of the same kind, to check");
+  ok(m2.kind === "sure" && /256GB/.test(nm(m2.id)), "import: a card size the house has is found");
+  ok(/Type B/.test(nm(A.impMatch("utopia", "2x CFexpress B 1TB").id)) && /1TB/.test(nm(A.impMatch("utopia", "2x CFexpress B 1TB").id)), "import: CFexpress B is Type B");
+  ok(/Type B/.test(nm(A.impSearch("utopia", "256GB CFexpress Type B")[0])), "import: searching a card shows its kind's cards first");
+  ok(/FX6/.test(nm(A.impMatch("utopia", "Sony FX6 (CFexpress Type A)").id)), "import: a camera naming its card kind stays the camera");
+  ok(!A.impMatch("utopia", "CFexpress Type B card reader").id || /reader/i.test(nm(A.impMatch("utopia", "CFexpress Type B card reader").id)), "import: a card reader is not a card"); }
 { // ND (Ofir 21.12): no size named is 4x5.6, still to check; a set line written as the trade writes it, "Tiffen NDF 4X5.6 – 0.3, 0.6"
   const r0 = A.impParse("3x ND Full (3,6)", "utopia")[0], r1 = A.impParse("3x ND Full 4x4 (3,6)", "utopia")[0], nm = id => A.ITEM.get(id).it.name;
   ok(/4X5\.6/.test(nm(r0.id)) && r0.kind === "maybe" && r0.qty === 3 && /4X4/.test(nm(r1.id)), "import: an ND without its size is the 4x5.6 one, to check; a size named is kept");

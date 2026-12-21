@@ -295,6 +295,23 @@ const impMatchName = s => String(s || "").replace(/\([^)]*[\u0590-\u05ff][^)]*\)
   .replace(/\(?\b\d+(?:[.,]\d+)?\s*(?:[-\u2013]\s*\d+(?:[.,]\d+)?\s*)?(?:m|cm|ft|meters?|metres?)\b\)?/gi, " ")   // a cable's length: 20m, (30-60 cm)
   .replace(/\bnd[a-z]*\b[^]*$/i, impNdDens)
   .replace(/\s[-\u2013]\s*$/, "").replace(/\s+/g, " ").trim();
+/* a card named by its kind and size (Ofir 21.12, "256GB CFexpress Type B Media" at Utopia, which has a 512GB): the house's cards of
+   that kind, the same size first, else the nearest bigger, then smaller; a size the house hasn't is to check, never typed in */
+const impGB = s => { const m = String(s).match(/(\d+(?:\.\d+)?)\s*(gb|tb)\b/i); return m ? parseFloat(m[1]) * (/tb/i.test(m[2]) ? 1024 : 1) : 0; };
+const impCardText = s => String(s).replace(/\bcf\s*-?\s*express\s*(?:type\s*)?([ab])\b/gi, "CFexpress Type $1").replace(/\bcfx\s*-?\s*([ab])\b/gi, "CFexpress Type $1");
+function impCards(hid, text) {
+  const t = impCardText(text); if (/\b(readers?|docks?|adapters?|cases?)\b/i.test(t)) return null;
+  const kinds = new Map();
+  for (const [id, x] of ITEM) if (x.h.id === hid && !x.it.removed && isCardSub(x.s)) { const k = cardKind(id, x); if (k) (kinds.get(k) || kinds.set(k, []).get(k)).push(id); }
+  let kind = "";
+  for (const k of kinds.keys()) {
+    const re = new RegExp("(^|[^a-z0-9])" + k.toLowerCase().split(/\s+/).map(w => w.replace(/[^a-z0-9]/g, c => "[" + c + "]")).join(" *") + "(?![a-z0-9])", "i");   // no backslashes: the build keeps them as they are
+    if (re.test(t) && k.length > kind.length) kind = k;
+  }
+  if (!kind) return null;
+  const want = impGB(t), dist = id => { const g = impGB(ITEM.get(id).it.name); return !want || !g ? 1e6 : g === want ? 0 : g > want ? g - want : 1e5 + want - g; };
+  return { kind, want, ids: kinds.get(kind), dist };
+}
 function impMatch(hid, name, sec) {
   const ix = impIndex(hid);
   const clean0 = impMatchName(name); let clean = clean0;
@@ -317,6 +334,12 @@ function impMatch(hid, name, sec) {
     const fam = id => String(ITEM.get(id).it.name).replace(/\b\d+(?:\.\d+)?\s*x\s*\d+(?:\.\d+)?\b/i, "#").toLowerCase(), f0 = fam(sc[0].id);
     const k = sc.findIndex(x => std(ITEM.get(x.id).it) && fam(x.id) === f0);
     if (k > 0) { const [x] = sc.splice(k, 1); sc.unshift({ id: x.id, sc: sc[0].sc }); }
+  }
+  const cd = !only && impCards(hid, clean);
+  if (cd && (cd.want || /(cards?|media|mags?|drives?)/i.test(clean)) && !(sc[0] && sc[0].sc >= IMP_SURE && !cd.ids.includes(sc[0].id))) {   // a card (a size or "card" named, not a camera that takes it): its kind decides, then its size
+    const s = new Map(sc.map(x => [x.id, x.sc])), ids = cd.ids.slice().sort((a, b) => cd.dist(a) - cd.dist(b) || (s.get(b) || 0) - (s.get(a) || 0) || ITEM.get(a).ord - ITEM.get(b).ord);
+    const same = ids.filter(id => cd.dist(id) === 0), sure = same.length === 1 || (same.length > 1 && (s.get(same[0]) || 0) - (s.get(same[1]) || 0) >= 0.06);
+    return { kind: sure ? "sure" : "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, cd.dist(id) ? 0.5 : 0.8) })), nd: [] };
   }
   const top = sc[0], next = sc[1];
   if (!top || top.sc < IMP_MAYBE) return { kind: "none", opts: sc.slice(0, 3) };
@@ -343,7 +366,8 @@ function impSearch(hid, q, max = 8) {
       if (sc > 0.2 && sc > (best.get(it.id) || 0)) best.set(it.id, sc);
     }
   });
-  return [...best].sort((a, b) => b[1] - a[1] || ITEM.get(a[0]).ord - ITEM.get(b[0]).ord).slice(0, max).map(x => x[0]);
+  const cd = impCards(hid, q), cards = cd ? cd.ids.slice().sort((a, b) => cd.dist(a) - cd.dist(b) || (best.get(b) || 0) - (best.get(a) || 0)) : [];   // a card: its kind's cards first, nearest size first
+  return [...cards, ...[...best].sort((a, b) => b[1] - a[1] || ITEM.get(a[0]).ord - ITEM.get(b[0]).ord).map(x => x[0]).filter(id => !cards.includes(id))].slice(0, max);
 }
 function impSearchShow(inp) {   // typing in a review line's menu
   const list = inp.closest(".nsel-list"), w = inp.closest(".nsel"), sel = w && w.querySelector("select[data-imp-pick]");
