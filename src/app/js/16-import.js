@@ -439,9 +439,20 @@ function impLearn(rows, hid) {
   if (n) touchSettings();
   return n;
 }
+/* Hebrew after the item is a note about it (Ofir 21.12): "SmallHD Ultra 7 עם כבל D-Tap" → the name "SmallHD Ultra 7", the note
+   "עם כבל D-Tap". Kept in the name when every Hebrew word of it is the trade's word for a thing ("Sachtler 18 רגליים") */
+function impHebTail(r) {
+  const m = /^(.*?[a-z0-9][^֐-׿]*?)\s*[-–:,(]?\s*([֐-׿].*)$/i.exec(r.name || "");
+  if (!m || !/[a-z0-9]/i.test(m[1]) || !/[֐-׿]/.test(impHeb(m[2]))) return r;
+  let head = m[1], tail = m[2]; const op = head.lastIndexOf("(");
+  if (op >= 0 && head.indexOf(")", op) < 0) { tail = head.slice(op) + " " + tail; head = head.slice(0, op); }   // "(2 זהים – לא ניסי)": the whole bracket
+  if (!/[a-z0-9]/i.test(head)) return r;
+  tail = tail.replace(/^\(\s*|\s*\)$/g, "").replace(/\s+/g, " ").trim();
+  return { ...r, name: head.replace(/[\s,\-–:(]+$/, ""), note: [tail, r.note].filter(Boolean).join("; ").slice(0, 200) };
+}
 /* the whole text → the review's rows: [{ raw, name, qty, note, kind, id, opts }] (headings only kept to show where the lines came from) */
 function impParse(text, hid) {
-  const rows = impRows(text).filter(r => !r.head), learned = impLearned(hid);
+  const rows = impRows(text).filter(r => !r.head).map(impHebTail), learned = impLearned(hid);
   return rows.flatMap(r => impSplitNd(r, hid)).map((r, i) => {
     const k = impKey(r.name), had = Object.prototype.hasOwnProperty.call(learned, k) ? learned[k] : undefined;
     const m = impMatch(hid, r.name, r.sec);

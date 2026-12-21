@@ -2216,3 +2216,9 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(![...A.ITEM.values()].some(e => e.h.id === "ag" && /0\.3-Stop|ND 3 Filter/.test(e.it.name) && e.it.ndset), "AG: a single ND filter is not shown as a set of 7");
   ok(ut.length === 1 && ut[0].kind !== "none" && uti.length === 1 && uti[0].qty === 2 && JSON.stringify(uti[0].nd) === '["0.3","0.6"]', "import: at Utopia the line is one ND set, two of it, with 0.3 and 0.6 chosen");
   ok(["different", "fitussi", "glikson"].every(h => A.impParse("Lenses:\n2x Full ND Filters (0.3,0.6)", h).every(r => r.kind !== "none")), "import: the line is never 'not in the catalog', even under Lenses"); }
+{ // Hebrew after the item is its note (Ofir 21.12); the trade's Hebrew words stay part of the name
+  const [a] = A.impParse("SmallHD Ultra 7 עם כבל D-Tap", "utopia"), [b] = A.impParse("Sachtler 18 רגליים", "utopia"), [c] = A.impParse("מוניטור SmallHD Ultra 7", "utopia");
+  ok(a.name === "SmallHD Ultra 7" && a.note === "עם כבל D-Tap" && a.kind !== "none", "import: Hebrew after the item becomes its note, kept out of the match");
+  ok(b.name === "Sachtler 18 רגליים" && !b.note && c.name === "מוניטור SmallHD Ultra 7" && !c.note, "import: the trade's Hebrew word after the item, and Hebrew before it, stay in the name"); }
+{ const [r] = A.impParse("Rota Pola 4x5.6 (2 זהים – לא ניסי)", "different");
+  ok(r.name === "Rota Pola 4x5.6" && r.note === "2 זהים – לא ניסי" && r.kind === "sure", "import: Hebrew that starts inside a bracket takes the whole bracket into the note"); }
