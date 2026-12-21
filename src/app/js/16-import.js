@@ -209,7 +209,7 @@ function impRows(text) {
 /* --- matching a line to the house's catalog: the words they share, a rare word counting more; a number on the line (a focal length,
    a card's size, a model) must be on the item too --- */
 const IMP_STOP = new Set(["the", "and", "for", "with", "of", "to", "a", "an", "in", "on", "mm", "inch", "in.", "lens", "lenses", "camera", "body", "w", "incl", "including", "&", "+", "stop", "stops"]);
-const IMP_SYN = { "4k": "4 k", "6k": "6 k", "8k": "8 k", "12k": "12 k", alexa35: "alexa 35",
+const IMP_SYN = { alexa35: "alexa 35",
   minilf: "mini lf", cfexpress: "cfexpress", "cf-express": "cfexpress", cfast2: "cfast 2.0",
   ff: "full frame", fullframe: "full frame", ultraprime: "ultra prime", masterprime: "master prime", superspeed: "super speed",
   blackmagic: "blackmagic", bmpcc: "pocket cinema camera", ursa: "ursa", komodo: "komodo", teradek: "teradek", tilta: "tilta", smallhd: "smallhd", easyrig: "easyrig" };
@@ -224,7 +224,12 @@ const IMP_CANON = [[/\bhi(?:gh)?[\s-]?hat\b/g, "hihat"], [/\bmatte[\s-]?box\b/g,
   [/\bcine[\s-]?saddle\b/g, "cinesaddle"], [/\b4\s*x\s*5\.65?\b/g, "4x5.6"], [/\badaptor\b/g, "adapter"], [/\bmicro[\s-]?sd\b/g, "microsd"], [/\bcf(?:ast)?[\s-]?express\b/g, "cfexpress"],
   [/\b(?:mark|mk)[\s-]?(iv|iii|ii|i|\d)\b/g, (m, v) => "mk" + ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][{ i: 1, ii: 2, iii: 3, iv: 4 }[v] || +v]],
   [/\b(iv|iii|ii)\b/g, (m, v) => "mk" + { ii: "two", iii: "three", iv: "four" }[v]],   // "GM II" is the MK2   // MK3 / Mark III / MKIII: a version, not a number to match
-  [/\bset of \d+(?: lens(?:es)?)?\b|\b\d+[\s-]?lens(?:es)? set\b/g, "set"], [/\(\d+\s*lens(?:es)?\)/g, " "]];   // "Set of 10 Lenses", "9 Lens Set", "(8 Lens)"
+  [/\bset of \d+(?: lens(?:es)?)?\b|\b\d+[\s-]?lens(?:es)? set\b/g, "set"], [/\b\d+[\s-]?lens(?:es)?\s+(prime|zoom|cine)\s+set\b/g, "$1 set"],   // "7-Lens Prime Set" and the house's "8-Lens Prime Set": the same set, to check
+  /* Ofir's lists (21.12): O'Conor, FX-Lion, Nano 3, DZO, Assisst, a cube, an Israeli arm (Utopia's UT Arm), V-ND, a card's "1T" */
+  [/\bocon+or\b/g, "oconnor"], [/\bfx[\s-]?lion\b/g, "fxlion"], [/\bnano[\s-]?(?:one|1)\b/g, "nano one"], [/\bnano[\s-]?(?:two|2)\b/g, "nano two"], [/\bnano[\s-]?(?:three|3)\b/g, "nano three"],
+  [/\bdzo(?:[\s-]?film)?\b/g, "dzofilm"], [/\bassis+t\b/g, "assist"], [/\busb[\s-]?(?:\d(?:\.\d)?|c)\b/g, "usb"], [/\bcubes?\b/g, "apple box"], [/\bisraeli[\s-]?arms?\b/g, "ut arm"], [/\bbatteries\b/g, "battery"],
+  [/\bv[\s-]?nd\b|\bvari(?:able)?[\s-]?nd\b/g, "variable nd"], [/\b(\d+)\s?t\b(?!\s?\d)/g, "$1tb"],
+  [/\b(\d{1,3})\s?[-\u2013]\s?(\d{1,3})(?=\s?mm\b)/g, "$1 $2 rng$1x$2 "],   [/\(\d+\s*lens(?:es)?\)/g, " "]];   // a zoom's range is one word too: 22-60mm is that zoom   // "Set of 10 Lenses", "9 Lens Set", "(8 Lens)"
 function impCanon(t) {
   for (const [re, to] of IMP_CANON) t = t.replace(re, to);
   if (/\bndg\b/.test(t)) t = t.replace(/\bse\b/g, "softedge").replace(/\bhe\b/g, "hardedge");   // ND Grad SE / HE
@@ -233,12 +238,22 @@ function impCanon(t) {
 function impToks(s) {
   let t = String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "")
     .replace(/[″”“"]/g, " inch ").replace(/[’‘`´']/g, "").replace(/(^|[^\d.,])(\d+),(\d)(?![\d,])/g, "$1$2.$3")
-    .replace(/\b([ft])\s*\/?\s*(\d+(?:\.\d+)?)/g, " $2 ");   // T2.8, f/2.8, T 2.8 → 2.8
+    .replace(/\b([ft])\s*\/?\s*(\d+(?:\.\d+)?)\b/g, " stop$2 ");   // T2.8, f/2.8, T 2.8: one word, stop2.8
   t = impCanon(t);
-  t = t.replace(/(\d)([a-z])/g, "$1 $2").replace(/([a-z])(\d)/g, "$1 $2");
   const out = [];
-  for (let w of t.split(/[^a-z0-9.֐-׿]+/)) {
-    w = w.replace(/^\.+|\.+$/g, ""); if (!w) continue;
+  /* a model's letters and digits together (FX3, A240, 2575D) are a word as well as its parts: the LMD-A240 is not the B240.
+     A camera's 4K/6K and a lens's stop are words, not numbers: a line that names them where the house doesn't is still that item */
+  const split = w => w.replace(/(\d)([a-z])/g, "$1 $2").replace(/([a-z])(\d)/g, "$1 $2").split(" ");
+  const mixed = w => /[a-z]/.test(w) && /\d/.test(w) && !/^\d+(?:\.\d+)?(?:mm|cm|m|gb|tb|mb|wh|w|v|a|ah|ft|in|fps|x|p|hz|nits?|ch|kg|g|lb)$|^\d+(?:\.\d+)?x\d+(?:\.\d+)?$/.test(w);   // not a number and its unit (25mm, 512gb, 2x, 4x4)
+  const raw = t.split(/[^a-z0-9.֐-׿]+/).map(w => w.replace(/^\.+|\.+$/g, "")).filter(Boolean);
+  const words = raw.flatMap((w, i) => {
+    const a = raw[i - 1] || "", join = i && !/^stop|^rng/.test(a + w) && a.length <= 5 && ((/^[a-z]+$/.test(a) && /^\d+$/.test(w)) || (mixed(a) && /^[a-z]{1,3}$/.test(w))) ? ["+" + a + w] : [];   // "RS 4" is the RS4, "BM5 WR" the BM5WR: a help where it fits, never a loss (+)
+    if (/^rng\d/.test(w)) return ["+" + w, ...join];   // a range: a help where the item has it
+    if (/^\d{1,2}k$|^stop\d/.test(w)) return [w, ...join];
+    if (mixed(w)) { const p = split(w); return [...(w.length >= 3 && p.length > 1 ? [w] : []), ...p, ...join]; }
+    return [...(/[a-z]/.test(w) && /\d/.test(w) ? split(w) : [w]), ...join]; });
+  for (let w of words) {
+    if (w[0] === "+") { out.push(w); continue; }
     const syn = IMP_SYN[w]; if (syn) { for (const x of syn.split(" ")) if (!IMP_STOP.has(x)) out.push(x); continue; }
     if (IMP_STOP.has(w)) continue;
     if (/^\d+\.0+$/.test(w)) w = w.replace(/\.0+$/, "");
@@ -247,13 +262,20 @@ function impToks(s) {
   }
   return out;
 }
-const impNum = w => /^\d/.test(w);
+const impNum = w => /^\d+(?:\.\d+)?$/.test(w);
 // words of one kind that exclude each other: a battery mount, a card, a grad's edge, a plain ND or a grad
-const IMP_KINDS = [["vmount", "goldmount", "bmount"], ["cfast", "cfexpress", "sd", "microsd", "sxs", "xqd", "codex", "ssd", "redmag"], ["softedge", "hardedge"], ["nd", "ndg"], ["blackpromist", "whitepromist", "warmpromist"]].map(a => new Set(a));
+const IMP_KINDS = [["vmount", "goldmount", "bmount"], ["cfast", "cfexpress", "sd", "microsd", "sxs", "xqd", "codex", "ssd", "redmag", "axs"], ["softedge", "hardedge"], ["nd", "ndg"], ["blackpromist", "whitepromist", "warmpromist"], ["mkone", "mktwo", "mkthree", "mkfour", "mkfive"]].map(a => new Set(a));   // a version: IS III is not the IS II
 // what a thing is for, beside what it is: a line and an item that differ in one of these are different things
-const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "plate", "stand", "hub", "cage", "rod", "bracket", "remote"];
+const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "plate", "stand", "hub", "cage", "rod", "bracket", "remote", "housing", "underwater"];
 /* a kind of thing a list names without a model, and how the houses' items of that kind are called */
 const IMP_TYPES = [{ w: /\b(?:laptops?|notebooks?|computers?)\b/i, it: /\b(?:macbook|laptop|notebook|zenbook|thinkbook|latitude)\b(?!\s*(?:stand|case|bag))/i }];
+/* a camera's batteries, named by the camera ("FX3 Batteries", Ofir 21.12): read as the battery the maker made for it */
+const IMP_BATT = [[/\b(?:sony\s+)?(?:fx3|fx30|a7\s?s\s?(?:iii|3)|a7\s?r?\s?(?:iii|iv|v|3|4|5)|a1|a9|a6600|a6700)\b/gi, "NP-FZ100"],
+  [/\b(?:sony\s+)?(?:fx6|fx9|fs7|fs5)\b/gi, "BP-U"],
+  [/\b(?:canon\s+)?(?:c70|c80|c200|c400|c300\s*(?:mk|mark)?\s*(?:ii|iii|2|3)|c500\s*(?:mk|mark)?\s*(?:ii|2))\b/gi, "BP-A"],
+  [/\b(?:canon\s+)?(?:eos\s+)?(?:r5|r6|r7|5d\s*(?:mk|mark)?\s*(?:ii|iii|iv|2|3|4)?)\b|\b(?:bmpcc|blackmagic\s+pocket(?:\s+cinema\s+camera)?)\s*4k\b/gi, "LP-E6"],
+  [/\b(?:panasonic\s+)?(?:lumix\s+)?gh5s?\b/gi, "DMW-BLF19"]];
+const impBattFor = t => /\b(?:batter(?:y|ies)|batts?)\b/i.test(t) && !/\b(?:v[\s-]?(?:lock|mount)|gold[\s-]?mount|b[\s-]?mount|brick|block)\b/i.test(t) ? IMP_BATT.reduce((s, [re, b]) => s.replace(re, b), t) : t;
 let IMP_IX = null;
 function impIndex(hid) {
   const key = hid + ":" + ITEM.size;
@@ -261,8 +283,8 @@ function impIndex(hid) {
   const items = [], df = new Map(), sku = new Map(), skuNd = new Map();   // sku: Utopia's codes, as its own lists print them after the name
   for (const [id, e] of ITEM) {
     if (e.h.id !== hid || e.it.removed) continue;
-    const name = e.it.name || "", own = impToks(/\bnd/i.test(name) && !e.it.ndset ? name.replace(/\bnd[a-z]*\b[^]*$/i, impNdDens) : name), brand = impToks(e.it.brand);
-    const toks = new Set([...own, ...brand, ...(e.it.site_name ? impToks(e.it.site_name) : [])]);
+    const name = e.it.name || "", own = impToks(/\bnd/i.test(name) && !e.it.ndset ? name.replace(/\bnd[a-z]*\b[^]*$/i, impNdDens) : name).map(w => w.replace(/^\+/, "")), brand = impToks(e.it.brand).map(w => w.replace(/^\+/, ""));
+    const toks = new Set([...own, ...brand, ...(e.it.site_name ? impToks(e.it.site_name).map(w => w.replace(/^\+/, "")) : [])]);
     const set = e.it.lens && e.it.lens.set ? new Set(String(e.it.lens.focals || "").match(/\d+(?:\.\d+)?/g) || [])   // a lens set: the focal lengths in it
       : e.it.ndset ? new Set(e.it.ndset.map(x => String(parseFloat(x.d)))) : null;   // an ND set: its densities
     items.push({ id, name, toks, own: new Set(own), nums: new Set([...own].filter(impNum)), flat: flat(name), set, sec: e.it.section || "" });
@@ -271,7 +293,8 @@ function impIndex(hid) {
   }
   for (const it of items) for (const w of it.toks) df.set(w, (df.get(w) || 0) + 1);
   const N = Math.max(1, items.length), idf = w => Math.log(1 + N / (df.get(w) || 0.5));
-  for (const it of items) it.w = [...it.own].reduce((a, w) => a + idf(w), 0) || 1;
+  const mixed = w => /[a-z]/.test(w) && /\d/.test(w) && !/^stop|^rng/.test(w);   // a model's letters and digits as one word: a help to a line that writes it so, no loss to one that doesn't
+  for (const it of items) it.w = [...it.own].filter(w => !mixed(w)).reduce((a, w) => a + idf(w), 0) || 1;
   // the makers in this house: one named on a line that the item isn't by makes it another item ("ARRI Rota Pola" is not the Nisi one)
   const brands = new Set();
   for (const [, e] of ITEM) if (e.h.id === hid && e.it.brand && !/generic/i.test(e.it.brand)) for (const w of impToks(e.it.brand)) if (w.length > 2 && !impNum(w)) brands.add(w);
@@ -282,9 +305,11 @@ function impScore(ix, toks, f, it, role = toks) {   // role: the words of what t
   if (f && f === it.flat) return 1;
   let have = 0, all = 0, ownHit = 0, miss = 0, inSet = 0;
   for (const w of toks) {
+    if (w[0] === "+") { const v = ix.idf(w.slice(1)); if (it.toks.has(w.slice(1))) { have += v; all += v; if (it.own.has(w.slice(1))) ownHit += v; } continue; }   // a joined pair: counts only where the item has it
     const v = ix.idf(w); all += v;
     if (it.toks.has(w)) { have += v; if (it.own.has(w)) ownHit += v; }
-    else if (impNum(w) && it.set && it.set.has(w)) { have += v * 0.8; inSet++; }   // "Cooke S4 25mm" when the house has the 25 only in its set
+    else if (impNum(w) && it.set && it.set.has(w)) { have += v * 0.8; inSet++; }
+    else if (/[a-z]/.test(w) && /\d/.test(w) && w.replace(/(\d)([a-z])/g, "$1 $2").replace(/([a-z])(\d)/g, "$1 $2").split(" ").every(x => it.toks.has(x))) have += v * 0.9;   // "RS4" where the house writes "RS 4"   // "Cooke S4 25mm" when the house has the 25 only in its set
     else if (impNum(w)) miss++;
   }
   if (!all || !have) return 0;
@@ -319,7 +344,214 @@ const IMP_HEB = { "\u05e1\u05d8": "set", "\u05de\u05ea\u05d0\u05dd": "adapter", 
   "\u05e7\u05dc\u05de\u05e4": "clamp", "\u05de\u05d9\u05d9\u05e4\u05e8": "mafer clamp", "\u05d8\u05dc\u05e1\u05e7\u05d5\u05e4\u05d9": "telescopic", "\u05d8\u05dc\u05e1\u05e7\u05d5\u05e4\u05d9\u05dd": "telescopic", "\u05d3\u05d5\u05dc\u05d9": "dolly", "\u05e1\u05dc\u05d9\u05d9\u05d3\u05e8": "slider", "\u05d2'\u05d9\u05d1": "jib", "\u05e4\u05d9\u05dc\u05d8\u05e8": "filter", "\u05e4\u05d9\u05dc\u05d8\u05e8\u05d9\u05dd": "filters",
   "\u05e4\u05d5\u05dc\u05d4": "pola", "\u05e4\u05d5\u05dc\u05d0\u05e8\u05d9\u05d9\u05d6\u05e8": "polarizer", "\u05d3\u05d9\u05d5\u05e4\u05d8\u05e8": "diopter", "\u05d3\u05d9\u05d5\u05e4\u05d8\u05e8\u05d9\u05dd": "diopters", "\u05de\u05e6\u05dc\u05de\u05d4": "camera", "\u05de\u05e6\u05dc\u05de\u05ea": "camera", "\u05e7\u05d5\u05de\u05d1\u05d5": "combo", "\u05d5\u05d9\u05d3\u05d0\u05d5": "video", "\u05d0\u05d9\u05e0\u05d8\u05e8\u05e7\u05d5\u05dd": "intercom",
   "\u05d0\u05d5\u05d6\u05e0\u05d9\u05d5\u05ea": "headset", "\u05de\u05d9\u05e7\u05e8\u05d5\u05e4\u05d5\u05df": "microphone", "\u05d8\u05d9\u05d9\u05de\u05e7\u05d5\u05d3": "timecode", "\u05db\u05d9\u05e1\u05d5\u05d9": "cover", "\u05d2\u05e9\u05dd": "rain", "\u05de\u05d2\u05e9": "tray" };
-const impHeb = s => String(s || "").replace(/[\u0590-\u05ff][\u0590-\u05ff"'\u05f3\u05f4-]*/g, w => { const x = w.replace(/^[-']+|[-']+$/g, ""); const t = IMP_HEB[x] || (/^[\u05d5\u05dc\u05d4\u05d1\u05de\u05e9]/.test(x) && IMP_HEB[x.slice(1)]) || (/^(?:\u05d5\u05dc|\u05d5\u05d4|\u05dc\u05d4|\u05e9\u05d4|\u05de\u05d4)/.test(x) && IMP_HEB[x.slice(2)]); return t ? " " + t + " " : w; });
+/* more of the trade's Hebrew (21.12): brands and models as crews spell them, grip and power slang, optics, filters, media and units.
+   Gathered from the catalogs, Utopia's Hebrew pages and the words in Ofir's lists; words that are also everyday Hebrew are left out */
+Object.assign(IMP_HEB, {
+  "\u05d0\u05e8\u05d9": "arri", "\u05d0\u05d0\u05e8\u05d9": "arri", "\u05d0\u05e8\u05e8\u05d9": "arri", "\u05d0\u05dc\u05e7\u05e1\u05d4": "alexa", "\u05d0\u05dc\u05db\u05e1\u05d4": "alexa",
+  "\u05d0\u05dc\u05e7\u05e1\u05d0": "alexa", "\u05d0\u05dc\u05e7\u05e1\u05d4-\u05de\u05d9\u05e0\u05d9": "alexa mini", "\u05d4\u05d9\u05d9\u05e4\u05d9\u05d9\u05d1": "hi-5",
+  "\u05d4\u05d9\u05d9-\u05e4\u05d9\u05d9\u05d1": "hi-5", "\u05e1\u05d9\u05d2\u05e0\u05e6'\u05e8": "signature", "\u05e1\u05d9\u05d2\u05e0\u05e6\u05e8": "signature",
+  "\u05e1\u05d9\u05d2\u05e0\u05d9\u05d9\u05e6'\u05e8": "signature", "\u05e1\u05d5\u05e4\u05e8\u05d9\u05dd-\u05e4\u05e8\u05d9\u05d9\u05dd": "supreme prime",
+  "\u05d0\u05d5\u05dc\u05d8\u05e8\u05d4": "ultra", "\u05d0\u05d5\u05dc\u05d8\u05e8\u05d4-\u05e4\u05e8\u05d9\u05d9\u05dd": "ultra prime",
+  "\u05d0\u05d5\u05dc\u05d8\u05e8\u05d4\u05e4\u05e8\u05d9\u05d9\u05dd": "ultra prime", "\u05de\u05d0\u05e1\u05d8\u05e8-\u05e4\u05e8\u05d9\u05d9\u05dd": "master prime",
+  "\u05de\u05d0\u05e1\u05d8\u05e8\u05e4\u05e8\u05d9\u05d9\u05dd": "master prime", "\u05e4\u05e8\u05d9\u05d9\u05dd": "prime", "\u05e4\u05e8\u05d9\u05d9\u05de\u05d9\u05dd": "prime",
+  "\u05e6\u05d9\u05d9\u05e1": "zeiss", "\u05e6\u05d9\u05e1": "zeiss", "\u05d6\u05d9\u05d9\u05e1": "zeiss", "\u05e7\u05d5\u05e7": "cooke", "\u05e7\u05d5\u05e7\u05e1": "cooke",
+  "\u05e7\u05d5\u05e7\u05d9\u05dd": "cooke", "\u05e4\u05e0\u05db\u05e8\u05d5": "panchro", "\u05e4\u05e0\u05e7\u05e8\u05d5": "panchro", "\u05d0\u05e0\u05d2'\u05e0\u05d9\u05d5": "angenieux",
+  "\u05d0\u05e0\u05d6'\u05e0\u05d9\u05d5": "angenieux", "\u05d0\u05e0\u05d2\u05e0\u05d9\u05d5": "angenieux", "\u05d0\u05d5\u05e4\u05d8\u05d9\u05de\u05d5": "optimo",
+  "\u05e4\u05d5\u05d2'\u05d9\u05e0\u05d5\u05df": "fujinon", "\u05e4\u05d5\u05d2\u05d9\u05e0\u05d5\u05df": "fujinon", "\u05e4\u05d5\u05d2'\u05d9": "fujinon",
+  "\u05e4\u05d5\u05d2'\u05d9\u05e4\u05d9\u05dc\u05dd": "fujifilm", "\u05e7\u05d1\u05e8\u05d9\u05d5": "cabrio", "\u05e7\u05e0\u05d5\u05df": "canon", "\u05e7\u05d0\u05e0\u05d5\u05df": "canon",
+  "\u05e1\u05d9\u05d2\u05de\u05d0": "sigma", "\u05e1\u05d9\u05d2\u05de\u05d4": "sigma", "\u05dc\u05d9\u05d9\u05e7\u05d4": "leica", "\u05dc\u05d9\u05e7\u05d4": "leica",
+  "\u05dc\u05d9\u05d9\u05e5": "leitz", "\u05dc\u05d9\u05e5": "leitz", "\u05e1\u05d5\u05de\u05d9\u05dc\u05d5\u05e7\u05e1": "summilux", "\u05e1\u05d5\u05de\u05d9\u05e7\u05e8\u05d5\u05df": "summicron",
+  "\u05e1\u05d5\u05de\u05d9\u05e7\u05e8\u05d5\u05e0\u05d9\u05dd": "summicron", "\u05e7\u05d5\u05d0\u05d4": "kowa", "\u05e7\u05d5\u05d5\u05d4": "kowa", "\u05dc\u05d5\u05de\u05d5": "lomo",
+  "\u05d8\u05d5\u05e7\u05d9\u05e0\u05d4": "tokina", "\u05dc\u05d0\u05d5\u05d0\u05d4": "laowa", "\u05dc\u05d0\u05d5\u05d5\u05d4": "laowa", "\u05dc\u05d0\u05d5\u05d5\u05d0\u05d4": "laowa",
+  "\u05e1\u05de\u05d9\u05d0\u05e0\u05d2": "samyang", "\u05e1\u05de\u05d9\u05d9\u05e0\u05d2": "samyang", "\u05e1\u05d9\u05e8\u05d5\u05d9": "sirui", "\u05d0\u05d8\u05dc\u05e1": "atlas",
+  "\u05d0\u05d5\u05e8\u05d9\u05d5\u05df": "orion", "\u05e0\u05e0\u05d5\u05de\u05d5\u05e8\u05e3": "nanomorph", "\u05d3\u05d6\u05d5": "dzofilm", "\u05de\u05d8\u05d1\u05d5\u05e0\u05e1": "metabones",
+  "\u05e1\u05e4\u05d9\u05d3-\u05d1\u05d5\u05e1\u05d8\u05e8": "speed booster", "\u05e1\u05e4\u05d9\u05d3\u05d1\u05d5\u05e1\u05d8\u05e8": "speed booster",
+  "\u05e4\u05e8\u05d5\u05e7\u05e1\u05e8": "proxar", "\u05e9\u05e0\u05d9\u05d9\u05d3\u05e8": "schneider", "\u05e9\u05e0\u05d9\u05d9\u05d3\u05e8\u05d9\u05dd": "schneider",
+  "\u05d8\u05d9\u05e4\u05df": "tiffen", "\u05d8\u05d9\u05e4\u05d0\u05df": "tiffen", "\u05e4\u05e8\u05d5\u05de\u05d9\u05e1\u05d8": "pro-mist", "\u05e4\u05e8\u05d5-\u05de\u05d9\u05e1\u05d8": "pro-mist",
+  "\u05d2\u05dc\u05d9\u05de\u05e8": "glimmerglass", "\u05d2\u05dc\u05d9\u05de\u05e8\u05d2\u05dc\u05d0\u05e1": "glimmerglass", "\u05e0\u05d9\u05e1\u05d9": "nisi",
+  "\u05e4\u05d9\u05e7\u05e1\u05dc\u05d9\u05d5\u05df": "fxlion", "\u05d5\u05e0\u05e6\u05d9\u05d4": "venice", "\u05d5\u05e0\u05d9\u05e1": "venice", "\u05d5\u05e0\u05d9\u05e6'\u05d4": "venice",
+  "\u05e8\u05d9\u05d0\u05dc\u05d8\u05d5": "rialto", "\u05d1\u05d5\u05e8\u05d0\u05e0\u05d5": "burano", "\u05e7\u05d5\u05de\u05d5\u05d3\u05d5": "komodo", "\u05e8\u05d0\u05e4\u05d8\u05d5\u05e8": "raptor",
+  "\u05e8\u05e4\u05d8\u05d5\u05e8": "raptor", "\u05d5\u05d9-\u05e8\u05d0\u05e4\u05d8\u05d5\u05e8": "v-raptor", "\u05de\u05d5\u05e0\u05e1\u05d8\u05e8\u05d5": "monstro",
+  "\u05e4\u05d9\u05e7\u05e1\u05d9\u05e1": "pyxis", "\u05e4\u05e0\u05e1\u05d5\u05e0\u05d9\u05e7": "panasonic", "\u05e4\u05e0\u05d0\u05e1\u05d5\u05e0\u05d9\u05e7": "panasonic",
+  "\u05dc\u05d5\u05de\u05d9\u05e7\u05e1": "lumix", "\u05d5\u05e8\u05d9\u05e7\u05d0\u05dd": "varicam", "\u05d1\u05dc\u05e7\u05de\u05d2'\u05d9\u05e7": "blackmagic",
+  "\u05d1\u05dc\u05d0\u05e7\u05de\u05d2'\u05d9\u05e7": "blackmagic", "\u05d1\u05dc\u05e7\u05de\u05d2\u05d9\u05e7": "blackmagic", "\u05e4\u05d5\u05e7\u05d8": "pocket",
+  "\u05d0\u05d5\u05e8\u05e1\u05d4": "ursa", "\u05e4\u05e0\u05d8\u05d5\u05dd": "phantom", "\u05d2\u05d5\u05e4\u05e8\u05d5": "gopro", "\u05d2\u05d5-\u05e4\u05e8\u05d5": "gopro",
+  "\u05d0\u05d9\u05e0\u05e1\u05d8\u05d4": "insta360", "\u05d3\u05d9-\u05d2'\u05d9-\u05d0\u05d9\u05d9": "dji", "\u05d3\u05d9\u05d2'\u05d9\u05d0\u05d9\u05d9": "dji", "\u05de\u05d5\u05d1\u05d9": "movi",
+  "\u05e4\u05e8\u05d9\u05e4\u05dc\u05d9\u05d9": "freefly", "\u05d8\u05e8\u05d3\u05e7": "teradek", "\u05d8\u05e8\u05d4-\u05d3\u05e7": "teradek", "\u05d8\u05e8\u05d4\u05d3\u05e7": "teradek",
+  "\u05d1\u05d5\u05dc\u05d8": "bolt", "\u05d0\u05d8\u05d5\u05de\u05d5\u05e1": "atomos", "\u05d0\u05d8\u05de\u05d5\u05e1": "atomos", "\u05e0\u05d9\u05e0\u05d2'\u05d4": "ninja",
+  "\u05e0\u05d9\u05e0\u05d2\u05d4": "ninja", "\u05e9\u05d5\u05d2\u05d5\u05df": "shogun", "\u05d4\u05d5\u05dc\u05d9\u05dc\u05e0\u05d3": "hollyland",
+  "\u05d4\u05d5\u05dc\u05d9-\u05dc\u05e0\u05d3": "hollyland", "\u05e7\u05d5\u05e1\u05de\u05d5": "cosmo", "\u05d5\u05e7\u05e1\u05d9\u05e1": "vaxis", "\u05d0\u05e7\u05e1\u05d5\u05df": "accsoon",
+  "\u05e4\u05d5\u05e8\u05d8\u05e7\u05d9\u05d6": "portkeys", "\u05d8\u05e8\u05e0\u05e1\u05d5\u05d9\u05d3\u05d0\u05d5": "transvideo", "\u05e1\u05de\u05d5\u05dc\u05e8\u05d9\u05d2": "smallrig",
+  "\u05e1\u05de\u05d5\u05dc-\u05e8\u05d9\u05d2": "smallrig", "\u05d6\u05e7\u05d5\u05d8\u05d5": "zacuto", "\u05e9\u05d9\u05d9\u05e4": "shape", "\u05d5\u05d5\u05d3\u05df": "wooden camera",
+  "\u05db\u05e8\u05d5\u05d6\u05d9\u05dc": "chrosziel", "\u05db\u05e8\u05d5\u05d6\u05d9\u05d9\u05dc": "chrosziel", "\u05e7\u05e8\u05d5\u05d6\u05d9\u05dc": "chrosziel",
+  "\u05e1\u05d9\u05de\u05d5\u05e9\u05df": "cmotion", "\u05e1\u05d9-\u05de\u05d5\u05e9\u05df": "cmotion", "\u05e1\u05d9\u05de\u05d5\u05e9\u05e0\u05d9\u05dd": "cmotion",
+  "\u05e4\u05e8\u05e1\u05d8\u05d5\u05df": "preston", "\u05e4\u05e8\u05e1\u05d8\u05d5\u05e0\u05d9\u05dd": "preston", "\u05d5\u05e7\u05d0\u05e1": "vocas", "\u05d5\u05d5\u05e7\u05d0\u05e1": "vocas",
+  "\u05d8\u05e0\u05d2\u05e8\u05d9\u05df": "bright tangerine", "\u05d0\u05d5\u05e8\u05e7\u05d4": "orca", "\u05d8\u05e0\u05d8\u05e7\u05dc": "tentacle",
+  "\u05d8\u05e0\u05d8\u05e7\u05dc\u05d9\u05dd": "tentacle", "\u05e7\u05d5\u05d3\u05e7\u05e1": "codex", "\u05d0\u05e0\u05d2'\u05dc\u05d1\u05d9\u05e8\u05d3": "angelbird",
+  "\u05d0\u05e0\u05d2\u05dc\u05d1\u05d9\u05e8\u05d3": "angelbird", "\u05e1\u05e0\u05d3\u05d9\u05e1\u05e7": "sandisk", "\u05dc\u05e7\u05e1\u05e8": "lexar",
+  "\u05e4\u05e8\u05d5\u05d2\u05e8\u05d9\u05d9\u05d3": "prograde", "\u05e4\u05e8\u05d5-\u05d2\u05e8\u05d9\u05d9\u05d3": "prograde", "\u05d5\u05d9\u05e0\u05d8\u05df": "vinten",
+  "\u05d5\u05d5\u05d9\u05e0\u05d8\u05df": "vinten", "\u05e7\u05e8\u05d8\u05d5\u05e0\u05d9": "cartoni", "\u05d6\u05d0\u05db\u05d8\u05dc\u05e8": "sachtler",
+  "\u05d6\u05db\u05d8\u05dc\u05e8\u05d9\u05dd": "sachtler", "\u05e4\u05dc\u05d5\u05d8\u05e7": "flowtech", "\u05e4\u05dc\u05d5-\u05d8\u05e7": "flowtech",
+  "\u05d0\u05d5\u05e7\u05d5\u05e0\u05e8": "oconnor", "\u05d0\u05d5-\u05e7\u05d5\u05e0\u05d5\u05e8": "oconnor", "\u05de\u05e0\u05e4\u05e8\u05d5\u05d8\u05d5": "manfrotto",
+  "\u05de\u05d0\u05e0\u05e4\u05e8\u05d5\u05d8\u05d5": "manfrotto", "\u05de\u05ea\u05d9\u05d5\u05e1": "matthews", "\u05de\u05ea'\u05d9\u05d5\u05e1": "matthews",
+  "\u05de\u05d8\u05d9\u05d5\u05e1": "matthews", "\u05d0\u05d5\u05d5\u05e0\u05d2'\u05e8": "avenger", "\u05d0\u05d1\u05e0\u05d2'\u05e8": "avenger", "\u05e4\u05e0\u05ea\u05e8": "panther",
+  "\u05e4\u05e0\u05d8\u05e8": "panther", "\u05d3\u05e0\u05d4-\u05d3\u05d5\u05dc\u05d9": "dana dolly", "\u05d3\u05d5\u05e8\u05d5\u05d5\u05d9\u05d9": "doorway dolly",
+  "\u05d2\u05dc\u05d9\u05d3\u05e7\u05d0\u05dd": "glidecam", "\u05d2\u05dc\u05d9\u05d9\u05d3-\u05e7\u05d0\u05dd": "glidecam", "\u05e4\u05dc\u05d5\u05d0\u05d5\u05e1\u05d9\u05df": "flowcine",
+  "\u05e4\u05dc\u05d5\u05e1\u05d9\u05df": "flowcine", "\u05e1\u05d8\u05d3\u05d9\u05e7\u05dd": "steadicam", "\u05d8\u05e0\u05d2\u05d5": "tango",
+  "\u05d0\u05d9\u05d6\u05d9-\u05e8\u05d9\u05d9\u05d2": "easyrig", "\u05d0\u05d9\u05d6\u05d9\u05e8\u05d9\u05d9\u05d2": "easyrig",
+  "\u05d0\u05e0\u05d8\u05d5\u05df-\u05d1\u05d0\u05d5\u05d0\u05e8": "anton bauer", "\u05d1\u05d1\u05d5\u05d1": "bebob", "\u05d1\u05d9-\u05d1\u05d5\u05d1": "bebob",
+  "\u05e4\u05dc\u05d9\u05e7\u05e0\u05d9\u05dd": "pelican", "\u05de\u05d2\u05dc\u05d9\u05d9\u05e0\u05e8\u05d9\u05dd": "magliner", "\u05e0\u05d5\u05d2\u05d4": "noga",
+  "\u05de\u05d2'\u05d9\u05e7-\u05d0\u05e8\u05dd": "magic arm", "\u05de\u05d2\u05d9\u05e7-\u05d0\u05e8\u05dd": "magic arm", "\u05e7\u05d5\u05d1": "apple box",
+  "\u05e7\u05d5\u05d1\u05d9\u05dd": "apple box", "\u05e7\u05d5\u05d1\u05d9\u05d9\u05d4": "apple box", "\u05e7\u05d5\u05d1\u05d9\u05d4": "apple box", "\u05e7\u05d5\u05d1\u05d9\u05d5\u05ea": "apple box",
+  "\u05d0\u05e4\u05dc-\u05d1\u05d5\u05e7\u05e1": "apple box", "\u05d0\u05e4\u05dc\u05d1\u05d5\u05e7\u05e1": "apple box", "\u05d0\u05e4\u05dc-\u05d1\u05d5\u05e7\u05e1\u05d9\u05dd": "apple box",
+  "\u05d2'\u05d0\u05d1\u05e8": "jabar", "\u05d2\u05d0\u05d1\u05e8": "jabar", "\u05d2'\u05d1\u05e8": "jabar", "\u05e7\u05d5\u05d1\u05d9\u05e7\u05d5": "cubico",
+  "\u05e4\u05e0\u05e7\u05d9\u05d9\u05e7": "apple box", "\u05e1\u05e0\u05d3\u05d1\u05d2": "sandbag", "\u05e1\u05e0\u05d3-\u05d1\u05d2": "sandbag", "\u05e1\u05e0\u05d3\u05d1\u05d0\u05d2": "sandbag",
+  "\u05e9\u05e7-\u05d7\u05d5\u05dc": "sand bag", "\u05e9\u05e7\u05d9": "bag", "\u05e9\u05e7\u05d9\u05dd": "bag", "\u05de\u05e9\u05e7\u05d5\u05dc\u05ea": "weight",
+  "\u05de\u05e9\u05e7\u05d5\u05dc\u05d5\u05ea": "weight", "\u05e1\u05d9-\u05e1\u05d8\u05e0\u05d3": "c-stand", "\u05e1\u05d9\u05e1\u05d8\u05e0\u05d3": "c-stand",
+  "\u05e1\u05d9-\u05e1\u05d8\u05e0\u05d3\u05d9\u05dd": "c-stand", "\u05d2\u05e8\u05d9\u05e4\u05e1\u05d8\u05e0\u05d3": "c-stand", "\u05e1\u05d8\u05e0\u05d3\u05d9\u05dd": "stand",
+  "\u05d2\u05e8\u05d9\u05e4": "grip", "\u05e6\u05d1": "turtle", "\u05d8\u05e8\u05d8\u05dc": "turtle", "\u05e8\u05d5\u05dc\u05e8": "high roller",
+  "\u05d4\u05d9\u05d9-\u05e8\u05d5\u05dc\u05e8": "high roller", "\u05d5\u05d5\u05d9\u05e0\u05d3-\u05d0\u05e4": "wind-up stand", "\u05e8\u05d9\u05d9\u05d6\u05e8": "riser",
+  "\u05de\u05d9\u05d9\u05e4\u05e8\u05d9\u05dd": "mafer clamp", "\u05de\u05d9\u05e4\u05e8": "mafer clamp", "\u05e1\u05d5\u05e4\u05e8-\u05de\u05d9\u05d9\u05e4\u05e8": "super mafer clamp",
+  "\u05e1\u05d5\u05e4\u05e8-\u05e7\u05dc\u05de\u05e4": "super clamp", "\u05e1\u05d5\u05e4\u05e8\u05e7\u05dc\u05de\u05e4": "super clamp", "\u05e7\u05dc\u05de\u05e4\u05d9\u05dd": "clamp",
+  "\u05e7\u05dc\u05d0\u05de\u05e4": "clamp", "\u05e7\u05dc\u05d0\u05de\u05e4\u05d9\u05dd": "clamp", "\u05de\u05ea\u05dc\u05d9\u05e0\u05d9": "matthellini clamp",
+  "\u05de\u05d8\u05dc\u05d9\u05e0\u05d9": "matthellini clamp", "\u05de\u05d0\u05ea\u05dc\u05d9\u05e0\u05d9": "matthellini clamp", "\u05d1\u05d9\u05d2-\u05d1\u05df": "big ben",
+  "\u05d1\u05d9\u05d2\u05d1\u05df": "big ben", "\u05e7\u05dc\u05d9\u05e4\u05e1": "spring clamp", "\u05e7\u05dc\u05d9\u05e4\u05e1\u05d9\u05dd": "spring clamp",
+  "\u05e4\u05d8\u05e0\u05d8": "carpenter clamp", "\u05e4\u05d8\u05e0\u05d8\u05d9\u05dd": "carpenter clamp", "\u05d2\u05d0\u05e4\u05e8-\u05d2\u05e8\u05d9\u05e4": "gaffer grip",
+  "\u05de\u05d2'\u05d9\u05e7": "magic arm", "\u05de\u05d2\u05d9\u05e7": "magic arm", "\u05de\u05d2'\u05d9\u05e7\u05d9\u05dd": "magic arm", "\u05d0\u05e8\u05dd": "arm",
+  "\u05d6\u05e8\u05d5\u05e2": "arm", "\u05d6\u05e8\u05d5\u05e2\u05d5\u05ea": "arm", "\u05d0\u05d5\u05e4\u05e1\u05d8": "offset arm", "\u05d0\u05d5\u05e3-\u05e1\u05d8": "offset arm",
+  "\u05d4\u05d9\u05e1\u05d8": "offset arm", "\u05d2\u05e8\u05d9\u05e4-\u05d0\u05e8\u05dd": "grip arm", "\u05d2\u05e8\u05d9\u05e4-\u05d4\u05d3": "grip head",
+  "\u05d2\u05e8\u05d9\u05e4\u05d4\u05d3": "grip head", "\u05d9\u05d5\u05d8\u05d9-\u05d0\u05e8\u05dd": "ut arm", "\u05d7\u05e6\u05d5\u05d1\u05ea": "tripod", "\u05e8\u05d2\u05dc\u05d9\u05dd": "legs",
+  "\u05dc\u05d2\u05e1": "legs", "\u05d1\u05d9\u05d9\u05d1\u05d9-\u05dc\u05d2\u05e1": "baby legs", "\u05d1\u05d9\u05d9\u05d1\u05d9\u05dc\u05d2\u05e1": "baby legs",
+  "\u05d1\u05d9\u05d9\u05d1\u05d9\u05d6": "baby legs", "\u05d4\u05d9\u05d9\u05d4\u05d0\u05d8\u05d9\u05dd": "hi hat", "\u05d4\u05d9\u05d9-\u05d4\u05d0\u05d8": "hi hat",
+  "\u05d4\u05d9\u05d9-\u05d4\u05d8": "hi hat", "\u05d4\u05d9-\u05d4\u05d0\u05d8": "hi hat", "\u05d4\u05d9-\u05d4\u05d8": "hi hat", "\u05e1\u05e4\u05e8\u05d3\u05e8": "spreader",
+  "\u05e1\u05e4\u05e8\u05d3\u05e8\u05d9\u05dd": "spreader", "\u05e1\u05e4\u05e8\u05d9\u05d9\u05d3\u05e8": "spreader", "\u05d1\u05d5\u05dc": "bowl", "\u05d1\u05d0\u05d5\u05dc": "bowl",
+  "\u05d1\u05d5\u05dc\u05d9\u05dd": "bowl", "\u05e8\u05d0\u05e9\u05d9\u05dd": "head", "\u05de\u05d5\u05e0\u05d5\u05e4\u05d5\u05d3": "monopod",
+  "\u05de\u05d5\u05e0\u05d5\u05e4\u05d5\u05d3\u05d9\u05dd": "monopod", "\u05d7\u05d3\u05e8\u05d2\u05dc": "monopod", "\u05e4\u05d3\u05e1\u05d8\u05dc": "pedestal", "\u05d3\u05d0\u05e6'": "dutch head",
+  "\u05e7\u05d5\u05d5\u05d9\u05e7": "quick release", "\u05e7\u05d5\u05d5\u05d9\u05e7\u05d9\u05dd": "quick release", "\u05e7\u05d5\u05d5\u05d9\u05e7-\u05e8\u05d9\u05dc\u05d9\u05d6": "quick release",
+  "\u05e7\u05d5\u05d5\u05d9\u05e7\u05e8\u05d9\u05dc\u05d9\u05e1": "quick release", "\u05e8\u05d9\u05dc\u05d9\u05e1": "release", "\u05e8\u05dc\u05d9\u05e1": "release",
+  "\u05d9\u05d5\u05e8\u05d5": "euro", "\u05e7\u05dc\u05d9\u05e7\u05e8": "clicker", "\u05e6\u05e4\u05e8\u05d3\u05e2": "frog", "\u05e9\u05d0\u05e7\u05dc": "carabiner",
+  "\u05e7\u05e8\u05d1\u05d9\u05e0\u05e8": "carabiner", "\u05e7\u05e8\u05d1\u05d9\u05e0\u05d4": "carabiner", "\u05d5\u05e1\u05d8": "vest", "\u05d5\u05d5\u05e1\u05d8": "vest",
+  "\u05e1\u05d8\u05d1\u05d9\u05dc": "stabil", "\u05e1\u05d8\u05d3\u05d9\u05d1\u05d2": "steadybag", "\u05e1\u05d8\u05d3\u05d9-\u05d1\u05d0\u05d2": "steadybag",
+  "\u05e1\u05d8\u05d3\u05d9\u05d1\u05d0\u05d2": "steadybag", "\u05e1\u05d8\u05d3\u05d9-\u05d1\u05d2\u05d9\u05dd": "steadybag", "\u05e1\u05d9\u05e0\u05e1\u05d0\u05d3\u05dc": "cinesaddle",
+  "\u05e1\u05d9\u05df-\u05e1\u05d0\u05d3\u05dc": "cinesaddle", "\u05e1\u05d0\u05d3\u05dc": "cinesaddle", "\u05e4\u05d5\u05de\u05e4\u05d4": "suction cup",
+  "\u05e4\u05d5\u05de\u05e4\u05d5\u05ea": "suction cup", "\u05d5\u05d0\u05e7\u05d5\u05dd": "vacuum", "\u05de\u05d2\u05e0\u05d8": "magnet", "\u05de\u05d2\u05e0\u05d8\u05d9\u05dd": "magnet",
+  "\u05de\u05ea\u05e7\u05d5\u05df": "mount", "\u05e8\u05db\u05d1": "car", "\u05de\u05e1\u05d9\u05dc\u05d4": "track", "\u05de\u05e1\u05d9\u05dc\u05d5\u05ea": "track",
+  "\u05d8\u05e8\u05d0\u05e7": "track", "\u05d8\u05e8\u05e7": "track", "\u05d8\u05e8\u05d0\u05e7\u05d9\u05dd": "track", "\u05d8\u05e8\u05d9\u05d6": "wedge",
+  "\u05d8\u05e8\u05d9\u05d6\u05d9\u05dd": "wedge", "\u05e7\u05dc\u05d9\u05df": "wedge", "\u05e7\u05dc\u05d9\u05e0\u05d9\u05dd": "wedge", "\u05d5\u05d5\u05d2'": "wedge",
+  "\u05d5\u05d5\u05d3\u05d2'": "wedge", "\u05e7\u05e8\u05e9": "planks", "\u05e7\u05e8\u05e9\u05d9\u05dd": "planks", "\u05e4\u05dc\u05e0\u05e7\u05d9\u05dd": "planks",
+  "\u05e4\u05d3\u05e0\u05d9\u05df": "pedanin", "\u05e4\u05dc\u05e1": "leveler", "\u05e4\u05dc\u05e1\u05d9\u05dd": "leveler", "\u05de\u05e4\u05dc\u05e1": "leveler",
+  "\u05d2\u05dc\u05d2\u05dc\u05d9\u05dd": "wheels", "\u05d2\u05dc\u05d2\u05dc": "wheels", "\u05d3\u05d5\u05dc\u05d9\u05d9\u05dd": "dolly",
+  "\u05d3\u05d5\u05e8-\u05d5\u05d5\u05d9\u05d9": "doorway dolly", "\u05d1\u05d0\u05d8-\u05d3\u05d5\u05dc\u05d9": "butt dolly", "\u05e1\u05e7\u05d9\u05d9\u05d8\u05e8": "skater",
+  "\u05e1\u05e7\u05d9\u05d9\u05d8": "skate dolly", "\u05e1\u05dc\u05d9\u05d9\u05d3\u05e8\u05d9\u05dd": "slider", "\u05d2'\u05d9\u05d1\u05d9\u05dd": "jib", "\u05de\u05e0\u05d5\u05e3": "crane",
+  "\u05e7\u05e8\u05d9\u05d9\u05df": "crane", "\u05e4\u05dc\u05d0\u05d2": "flag", "\u05e4\u05dc\u05d0\u05d2\u05d9\u05dd": "flag", "\u05d3\u05d2\u05dc": "flag", "\u05d3\u05d2\u05dc\u05d9\u05dd": "flag",
+  "\u05e7\u05d0\u05d8\u05e8": "cutter", "\u05e7\u05d0\u05d8\u05e8\u05d9\u05dd": "cutter", "\u05e4\u05dc\u05d5\u05e4\u05d9": "floppy", "\u05de\u05e1\u05d2\u05e8\u05ea": "frame",
+  "\u05de\u05e1\u05d2\u05e8\u05d5\u05ea": "frame", "\u05e1\u05e7\u05e8\u05d9\u05dd": "scrim", "\u05de\u05e9\u05d9": "silk", "\u05d5\u05d5\u05e9": "grid cloth",
+  "\u05d5\u05d5\u05e9-\u05d5\u05d5\u05e9": "grid cloth", "\u05d2\u05e8\u05d9\u05e4\u05d5\u05dc\u05d9\u05df": "griffolyn", "\u05d1\u05d8\u05e8\u05e4\u05dc\u05d9\u05d9": "butterfly",
+  "\u05d1\u05d8\u05e8\u05e4\u05dc\u05d0\u05d9": "butterfly", "\u05d0\u05d5\u05d1\u05e8\u05d4\u05d3": "overhead", "\u05e7\u05dc\u05e7\u05e8": "polystyrene",
+  "\u05e7\u05dc\u05e7\u05e8\u05d9\u05dd": "polystyrene", "\u05e4\u05d5\u05de\u05e7\u05d5\u05e8": "foamcore", "\u05e4\u05d5\u05dd-\u05e7\u05d5\u05e8": "foamcore",
+  "\u05e7\u05d9\u05dc\u05e9\u05d5\u05df": "foamcore fork", "\u05e7\u05d9\u05dc\u05e9\u05d5\u05e0\u05d9\u05dd": "foamcore fork", "\u05e8\u05e4\u05dc\u05e7\u05d8\u05d5\u05e8": "reflector",
+  "\u05e8\u05e4\u05dc\u05e7\u05d8\u05d5\u05e8\u05d9\u05dd": "reflector", "\u05de\u05d7\u05d6\u05d9\u05e8": "reflector", "\u05de\u05d7\u05d6\u05d9\u05e8\u05d9\u05dd": "reflector",
+  "\u05d1\u05d0\u05d5\u05e0\u05e1": "bounce", "\u05d1\u05d5\u05e0\u05e1": "bounce", "\u05e6\u05d9\u05e0\u05d5\u05e8": "pipe", "\u05e6\u05d9\u05e0\u05d5\u05e8\u05d5\u05ea": "pipe",
+  "\u05e4\u05d9\u05d9\u05e4": "pipe", "\u05de\u05d5\u05d8": "rods", "\u05de\u05d5\u05d8\u05d5\u05ea": "rods", "\u05e7\u05e8\u05d5\u05e1-\u05e4\u05d5\u05dc": "cross pole",
+  "\u05d1\u05d0\u05e8\u05d6": "rods", "\u05d1\u05d0\u05e8\u05d9\u05dd": "rods", "\u05e8\u05d5\u05d3\u05d9\u05dd": "rods", "\u05d1\u05e0\u05d2'\u05d9": "bungee",
+  "\u05d1\u05d0\u05e0\u05d2'\u05d9": "bungee", "\u05d1\u05e0\u05d2\u05d9": "bungee", "\u05e8\u05e6\u05d5\u05e2\u05d4": "strap", "\u05e8\u05e6\u05d5\u05e2\u05d5\u05ea": "strap",
+  "\u05e8\u05e6\u05d5\u05e2\u05ea": "strap", "\u05e8\u05d0\u05e6'\u05d8": "ratchet strap", "\u05e8\u05e6'\u05d8": "ratchet strap", "\u05e1\u05d8\u05e8\u05e4": "strap",
+  "\u05d1\u05d9\u05d8\u05d7\u05d5\u05df": "safety", "\u05d1\u05d8\u05d9\u05d7\u05d5\u05ea": "safety", "\u05e2\u05d2\u05dc\u05d4": "cart", "\u05e2\u05d2\u05dc\u05ea": "cart",
+  "\u05e2\u05d2\u05dc\u05d5\u05ea": "cart", "\u05e7\u05d0\u05e8\u05d8": "cart", "\u05de\u05d2\u05dc\u05d9\u05e0\u05e8": "magliner", "\u05de\u05d0\u05d2\u05dc\u05d9\u05d9\u05e0\u05e8": "magliner",
+  "\u05e8\u05de\u05e4\u05d5\u05ea": "ramp", "\u05d8\u05e8\u05d5\u05dc\u05d9": "cart", "\u05ea\u05d9\u05e7": "bag", "\u05ea\u05d9\u05e7\u05d9\u05dd": "bag", "\u05ea\u05d9\u05e7\u05d9": "bag",
+  "\u05e7\u05d9\u05d9\u05e1": "case", "\u05e7\u05d9\u05d9\u05e1\u05d9\u05dd": "case", "\u05de\u05d6\u05d5\u05d5\u05d3\u05d4": "case", "\u05de\u05d6\u05d5\u05d5\u05d3\u05d5\u05ea": "case",
+  "\u05e4\u05dc\u05d9\u05e7\u05d9\u05d9\u05e1": "pelicase", "\u05ea\u05e8\u05de\u05d9\u05dc": "backpack", "\u05ea\u05d9\u05e7-\u05d2\u05d1": "backpack", "\u05de\u05d8\u05e8\u05d9\u05d4": "umbrella",
+  "\u05de\u05d8\u05e8\u05d9\u05d5\u05ea": "umbrella", "\u05e9\u05de\u05e9\u05d9\u05d4": "umbrella", "\u05e1\u05d0\u05e0\u05e9\u05d9\u05d9\u05d3": "sunshade", "\u05d4\u05d5\u05d3": "hood",
+  "\u05d0\u05d5\u05d4\u05dc": "tent", "\u05d7\u05e9\u05de\u05dc": "power", "\u05ea\u05d7\u05e0\u05ea": "station", "\u05ea\u05d7\u05e0\u05d5\u05ea": "station",
+  "\u05e4\u05d0\u05d5\u05d5\u05e8-\u05e1\u05d8\u05d9\u05d9\u05e9\u05df": "power station", "\u05e4\u05d0\u05d5\u05d5\u05e8": "power", "\u05e6\u05d9\u05e6\u05d9\u05ea": "splitter",
+  "\u05e6\u05d9\u05e6\u05d9\u05d5\u05ea": "splitter", "\u05de\u05e4\u05e6\u05dc\u05d9\u05dd": "splitter", "\u05de\u05e2\u05d1\u05d9\u05e8": "adapter",
+  "\u05de\u05e2\u05d1\u05d9\u05e8\u05d9\u05dd": "adapter", "\u05de\u05ea\u05d0\u05de\u05d9\u05dd": "adapter", "\u05e4\u05d9\u05e0\u05d1\u05d5\u05e7\u05e1\u05d9\u05dd": "pinbox",
+  "\u05e4\u05d9\u05df-\u05d1\u05d5\u05e7\u05e1": "pinbox", "\u05e4\u05d0\u05d6\u05d9": "phase", "\u05ea\u05dc\u05ea-\u05e4\u05d0\u05d6\u05d9": "3 phase",
+  "\u05d7\u05d3-\u05e4\u05d0\u05d6\u05d9": "1 phase", "\u05de\u05d0\u05e8\u05d9\u05db\u05d5\u05df": "extension", "\u05de\u05e2\u05d1\u05e8-\u05db\u05d1\u05d9\u05e9": "cable cover",
+  "\u05ea\u05d5\u05e3": "drum", "\u05ea\u05d5\u05e4\u05d9\u05dd": "drum", "\u05ea\u05d5\u05e4\u05d9": "drum", "\u05d2'\u05de\u05e4\u05e8": "jumper", "\u05d2\u05d0\u05de\u05e4\u05e8": "jumper",
+  "\u05d2'\u05d0\u05de\u05e4\u05e8\u05d9\u05dd": "jumper", "\u05d2'\u05de\u05e4\u05e8\u05d9\u05dd": "jumper", "\u05d2\u05e0\u05e8\u05d8\u05d5\u05e8": "generator",
+  "\u05d2\u05e0\u05e8\u05d8\u05d5\u05e8\u05d9\u05dd": "generator", "\u05d2\u05e0\u05e8\u05d9\u05d9\u05d8\u05d5\u05e8": "generator", "\u05d9\u05d5-\u05e4\u05d9-\u05d0\u05e1": "ups",
+  "\u05d0\u05dc-\u05e4\u05e1\u05e7": "ups", "\u05d0\u05d9\u05e0\u05d5\u05d5\u05e8\u05d8\u05e8": "inverter", "\u05d3\u05d9-\u05d8\u05d0\u05e4": "d-tap", "\u05d3\u05d9\u05d8\u05d0\u05e4": "d-tap",
+  "\u05d3\u05d9-\u05d8\u05d0\u05e4\u05d9\u05dd": "d-tap", "\u05d3\u05d9\u05d8\u05e4": "d-tap", "\u05d5\u05d9-\u05de\u05d0\u05d5\u05e0\u05d8": "v-mount",
+  "\u05d5\u05d9\u05de\u05d0\u05d5\u05e0\u05d8": "v-mount", "\u05d5\u05d9-\u05dc\u05d5\u05e7\u05d9\u05dd": "v-mount", "\u05d2\u05d5\u05dc\u05d3-\u05de\u05d0\u05d5\u05e0\u05d8": "gold mount",
+  "\u05d2\u05d5\u05dc\u05d3\u05de\u05d0\u05d5\u05e0\u05d8": "gold mount", "\u05d1\u05d9-\u05de\u05d0\u05d5\u05e0\u05d8": "b-mount", "\u05d0\u05e0\u05d8\u05d5\u05e0\u05d9\u05dd": "anton bauer",
+  "\u05e4\u05d9\u05df": "pin", "\u05e4\u05d9\u05e0\u05d9\u05dd": "pin", "\u05d6\u05d4\u05d1": "gold", "\u05d3\u05d0\u05de\u05d9": "dummy battery", "\u05d1\u05d8\u05e8\u05d9\u05d4": "battery",
+  "\u05d1\u05d8\u05e8\u05d9\u05d9\u05d4": "battery", "\u05d1\u05d8\u05e8\u05d9\u05d5\u05ea": "batteries", "\u05e1\u05d5\u05dc\u05dc\u05ea": "battery", "\u05de\u05d8\u05e2\u05e0\u05d9\u05dd": "charger",
+  "\u05de\u05d8\u05e2\u05e0\u05d9": "charger", "\u05d1\u05e8\u05d9\u05e7": "brick", "\u05d1\u05e8\u05d9\u05d3\u05d2'": "bridge plate", "\u05e4\u05dc\u05d9\u05d9\u05d8": "plate",
+  "\u05e4\u05dc\u05d9\u05d9\u05d8\u05d9\u05dd": "plate", "\u05d2\u05e4\u05e8": "gaffer", "\u05d2\u05d0\u05e4\u05e8": "gaffer", "\u05d8\u05d9\u05d9\u05e4": "tape",
+  "\u05d8\u05d9\u05d9\u05e4\u05d9\u05dd": "tape", "\u05e1\u05dc\u05d5\u05d8\u05d9\u05d9\u05e4": "tape", "\u05d8\u05d5\u05e9\u05d9\u05dd": "marker", "\u05de\u05e8\u05e7\u05e8": "marker",
+  "\u05d2\u05d9\u05e8\u05d9\u05dd": "chalk", "\u05e7\u05dc\u05d0\u05e4\u05e8": "clapper", "\u05e7\u05dc\u05e4\u05e8": "clapper", "\u05e7\u05dc\u05d0\u05e4\u05e8\u05d9\u05dd": "clapper",
+  "\u05e1\u05dc\u05d9\u05d9\u05d8\u05d9\u05dd": "slate", "\u05de\u05e6\u05dc\u05de\u05d5\u05ea": "camera", "\u05d2\u05d5\u05e3": "body", "\u05e2\u05d9\u05e0\u05d9\u05ea": "viewfinder",
+  "\u05e2\u05d9\u05e0\u05d9\u05d5\u05ea": "viewfinder", "\u05d0\u05d9\u05d9\u05e4\u05d9\u05e1": "eyepiece", "\u05d0\u05d9\u05d9-\u05e4\u05d9\u05e1": "eyepiece",
+  "\u05d0\u05d9\u05e4\u05d9\u05e1": "eyepiece", "\u05dc\u05d5\u05e4\u05d4": "loupe", "\u05d1\u05d9\u05d9\u05e1\u05dc\u05e4\u05d9\u05d9\u05d8": "baseplate",
+  "\u05d1\u05d9\u05d9\u05e1-\u05e4\u05dc\u05d9\u05d9\u05d8": "baseplate", "\u05d1\u05d9\u05d9\u05e1\u05e4\u05dc\u05d9\u05d9\u05d8": "baseplate",
+  "\u05d1\u05e8\u05d9\u05d3\u05d2'-\u05e4\u05dc\u05d9\u05d9\u05d8": "bridge plate", "\u05d1\u05e8\u05d9\u05d3\u05d2'\u05e4\u05dc\u05d9\u05d9\u05d8": "bridge plate",
+  "\u05d1\u05e8\u05d9\u05d2'-\u05e4\u05dc\u05d9\u05d9\u05d8": "bridge plate", "\u05d8\u05d5\u05e4-\u05d4\u05e0\u05d3\u05dc": "top handle", "\u05d8\u05d5\u05e4\u05d4\u05e0\u05d3\u05dc": "top handle",
+  "\u05e2\u05dc\u05d9\u05d5\u05e0\u05d4": "top", "\u05e2\u05dc\u05d9\u05d5\u05df": "top", "\u05e8\u05d5\u05d3": "rods", "\u05e1\u05e4\u05d9\u05d9\u05e8": "spare",
+  "\u05e8\u05d6\u05e8\u05d1\u05d9": "spare", "\u05e8\u05d6\u05e8\u05d1\u05d9\u05ea": "spare", "\u05e8\u05d6\u05e8\u05d1\u05d4": "spare",
+  "\u05e4\u05d5\u05dc-\u05e4\u05e8\u05d9\u05d9\u05dd": "full frame", "\u05e4\u05d5\u05dc\u05e4\u05e8\u05d9\u05d9\u05dd": "full frame", "\u05d6\u05d5\u05dd": "zoom",
+  "\u05d6\u05d5\u05de\u05d9\u05dd": "zoom", "\u05d0\u05e0\u05de\u05d5\u05e8\u05e4\u05d9": "anamorphic", "\u05d0\u05e0\u05de\u05d5\u05e8\u05e4\u05d9\u05ea": "anamorphic",
+  "\u05d0\u05e0\u05de\u05d5\u05e8\u05e4\u05d9\u05d5\u05ea": "anamorphic", "\u05d0\u05e0\u05de\u05d5\u05e8\u05e4\u05d9\u05d9\u05dd": "anamorphic",
+  "\u05d0\u05e0\u05de\u05d5\u05e8\u05e4\u05d9\u05e7": "anamorphic", "\u05e1\u05e4\u05e8\u05d9\u05d5\u05ea": "spherical", "\u05e1\u05e4\u05e8\u05d9\u05d9\u05dd": "spherical",
+  "\u05e1\u05e4\u05e8\u05d9\u05ea": "spherical", "\u05de\u05d0\u05e7\u05e8\u05d5": "macro", "\u05de\u05e7\u05e8\u05d5": "macro", "\u05d8\u05d9\u05dc\u05d8-\u05e9\u05d9\u05e4\u05d8": "tilt-shift",
+  "\u05d8\u05d9\u05dc\u05d8\u05e9\u05d9\u05e4\u05d8": "tilt-shift", "\u05e4\u05e8\u05d5\u05d1": "probe", "\u05e4\u05e8\u05d5\u05d1\u05d4": "probe",
+  "\u05e4\u05e8\u05d9\u05e1\u05e7\u05d5\u05e4": "periscope", "\u05ea\u05d5\u05de\u05da": "lens support", "\u05ea\u05d5\u05de\u05db\u05d9": "lens support",
+  "\u05ea\u05d5\u05de\u05db\u05d9\u05dd": "lens support", "\u05d0\u05e7\u05e1\u05d8\u05e0\u05d3\u05e8\u05d9\u05dd": "extender", "\u05d0\u05e7\u05e1\u05d8\u05e0\u05d3\u05e8\u05d9": "extender",
+  "\u05db\u05e4\u05d5\u05dc\u05d4": "double", "\u05e4\u05e8\u05d5\u05e7\u05e1\u05e8\u05d9\u05dd": "proxar", "\u05e4\u05e8\u05d5\u05e7\u05e1\u05d0\u05e8": "proxar",
+  "\u05e7\u05dc\u05d5\u05d6-\u05d0\u05e4": "close-up", "\u05e7\u05dc\u05d5\u05d6\u05d0\u05e4": "close-up", "\u05e7\u05dc\u05d5\u05d6": "close-up", "\u05e1\u05e4\u05dc\u05d9\u05d8": "split",
+  "\u05e1\u05e4\u05dc\u05d9\u05d8-\u05d3\u05d9\u05d5\u05e4\u05d8\u05e8": "split", "\u05de\u05d8-\u05d1\u05d5\u05e7\u05e1": "mattebox", "\u05de\u05d0\u05d8-\u05d1\u05d5\u05e7\u05e1": "mattebox",
+  "\u05de\u05d8\u05d1\u05d5\u05e7\u05e1'": "mattebox", "\u05de\u05d0\u05d8\u05d1\u05d5\u05e7\u05e1\u05d9\u05dd": "mattebox", "\u05e7\u05dc\u05d9\u05e4-\u05d0\u05d5\u05df": "clip-on",
+  "\u05e7\u05dc\u05d9\u05e4\u05d5\u05df": "clip-on", "\u05e7\u05dc\u05d9\u05e4\u05d0\u05d5\u05df": "clip-on", "\u05de\u05d2\u05e9\u05d9\u05dd": "tray", "\u05de\u05d2\u05e9\u05d9": "tray",
+  "\u05e4\u05d9\u05dc\u05d8\u05e8-\u05d8\u05e8\u05d9\u05d9": "filter tray", "\u05e4\u05e8\u05e0\u05e5'": "french flag", "\u05e4\u05e8\u05e0\u05e5'-\u05e4\u05dc\u05d0\u05d2": "french flag",
+  "\u05e4\u05e8\u05e0\u05e6'": "french flag", "\u05e6\u05d9\u05d3\u05d9\u05d9\u05dd": "side", "\u05d3\u05d5\u05e0\u05d0\u05d8": "donut", "\u05d3\u05d5\u05e0\u05d0\u05d8\u05e1": "donut",
+  "\u05d3\u05d5\u05e0\u05d8": "donut", "\u05e0\"\u05d3": "nd", "\u05d0\u05df-\u05d3\u05d9": "nd", "\u05d0\u05e0\u05d3\u05d9": "nd", "\u05d0\u05d9\u05d9-\u05d0\u05e8": "ir",
+  "\u05d0\u05d9\u05e0\u05e4\u05e8\u05d0": "ir", "\u05d5\u05e8\u05d9\u05d0\u05d1\u05dc": "variable", "\u05de\u05e9\u05ea\u05e0\u05d4": "variable",
+  "\u05d5\u05d0\u05e8\u05d9\u05d0\u05d1\u05dc": "variable", "\u05d5\u05e8\u05d9\u05d5-\u05d0\u05df-\u05d3\u05d9": "vario nd", "\u05d5\u05e8\u05d9\u05d5-\u05e0\u05d3": "vario nd",
+  "\u05e4\u05d5\u05dc\u05e8\u05d9\u05d9\u05d6\u05e8": "polarizer", "\u05e4\u05d5\u05dc\u05e8\u05d9\u05d6\u05e8": "polarizer", "\u05e4\u05d5\u05dc\u05d0\u05e8\u05d9\u05d9\u05d6\u05e8'": "polarizer",
+  "\u05e4\u05d5\u05dc\u05e8\u05d9\u05d6\u05e6\u05d9\u05d4": "polarizer", "\u05de\u05e7\u05d8\u05d1": "polarizer", "\u05de\u05e7\u05d8\u05d1\u05d9\u05dd": "polarizer",
+  "\u05e4\u05d5\u05dc\u05d5\u05ea": "pola", "\u05d3\u05d9\u05e4\u05d9\u05d5\u05d6\u05df": "diffusion", "\u05d3\u05d9\u05e4\u05d9\u05d5\u05d6'\u05df": "diffusion",
+  "\u05d3\u05d9\u05e4\u05d9\u05d5\u05d6\u05e8": "diffusion", "\u05e4\u05d9\u05d6\u05d5\u05e8": "diffusion", "\u05d1\u05dc\u05d0\u05e7": "black", "\u05d1\u05dc\u05e7": "black",
+  "\u05e9\u05d7\u05d5\u05e8": "black", "\u05e9\u05d7\u05d5\u05e8\u05d4": "black", "\u05e9\u05d7\u05d5\u05e8\u05d9\u05dd": "black", "\u05e4\u05e8\u05d5\u05de\u05d9\u05e1\u05d8\u05d9\u05dd": "pro-mist",
+  "\u05de\u05d9\u05e1\u05d8": "mist", "\u05d1\u05dc\u05d0\u05e7-\u05e4\u05e8\u05d5\u05de\u05d9\u05e1\u05d8": "black pro-mist",
+  "\u05d1\u05dc\u05d0\u05e7\u05e4\u05e8\u05d5\u05de\u05d9\u05e1\u05d8": "black pro-mist", "\u05d2\u05dc\u05d9\u05de\u05e8\u05d2\u05dc\u05e1": "glimmerglass",
+  "\u05d2\u05dc\u05d9\u05de\u05e8-\u05d2\u05dc\u05d0\u05e1": "glimmerglass", "\u05e1\u05d0\u05d8\u05df": "satin", "\u05e1\u05d8\u05df": "satin", "\u05e1\u05d5\u05e4\u05d8": "soft",
+  "\u05d0\u05e3-\u05d0\u05d9\u05e7\u05e1": "fx", "\u05d0\u05e4\u05d0\u05d9\u05e7\u05e1": "fx", "\u05d0\u05e3-\u05d0\u05e7\u05e1": "fx", "\u05d2\u05d5\u05dc\u05d3": "gold",
+  "\u05d4\u05d5\u05dc\u05d9\u05d5\u05d5\u05d3": "hollywood", "\u05d4\u05d5\u05dc\u05d9\u05d5\u05d5\u05d3-\u05d1\u05dc\u05d0\u05e7-\u05de\u05d2'\u05d9\u05e7": "hollywood",
+  "\u05e4\u05e8\u05dc\u05e1\u05e0\u05d8": "pearlescent", "\u05e4\u05e8\u05dc\u05e1\u05e0\u05d8\u05d9": "pearlescent", "\u05e1\u05d8\u05e8\u05d9\u05e7": "streak",
+  "\u05e1\u05d8\u05e8\u05d9\u05e7\u05d9\u05dd": "streak", "\u05e7\u05d5\u05e0\u05d8\u05e8\u05e1\u05d8": "contrast", "\u05e7\u05d5\u05e0\u05d8\u05e8\u05e1\u05d8\u05d9\u05dd": "contrast",
+  "\u05dc\u05d5\u05d0\u05d5-\u05e7\u05d5\u05df": "low contrast", "\u05dc\u05d5\u05d0\u05d5\u05e7\u05d5\u05df": "low contrast", "\u05e7\u05dc\u05d9\u05e8": "clear", "\u05e9\u05e7\u05d5\u05e3": "clear",
+  "\u05e9\u05e7\u05d5\u05e4\u05d9\u05dd": "clear", "\u05e4\u05d5\u05e7\u05d5\u05e1": "focus", "\u05e4\u05d5\u05dc\u05d5": "follow",
+  "\u05e4\u05d5\u05dc\u05d5\u05e4\u05d5\u05e7\u05d5\u05e1\u05d9\u05dd": "follow focus", "\u05e4\u05d5\u05dc\u05d5-\u05e4\u05d5\u05e7\u05d5\u05e1\u05d9\u05dd": "follow focus",
+  "\u05d7\u05d3-\u05e6\u05d3\u05d3\u05d9": "one side", "\u05d3\u05d5-\u05e6\u05d3\u05d3\u05d9": "double side", "\u05e6\u05d3\u05d3\u05d9": "side", "\u05e6\u05d3\u05d3\u05d9\u05ea": "side",
+  "\u05e6\u05d3\u05d3\u05d9\u05d9\u05dd": "side", "\u05d0\u05dc\u05d7\u05d5\u05d8\u05d9\u05ea": "wireless", "\u05d0\u05dc\u05d7\u05d5\u05d8\u05d9\u05d9\u05dd": "wireless",
+  "\u05d0\u05dc\u05d7\u05d5\u05d8\u05d9\u05d5\u05ea": "wireless", "\u05e9\u05dc\u05d8\u05d9\u05dd": "hand unit", "\u05d4\u05e0\u05d3-\u05d9\u05d5\u05e0\u05d9\u05d8": "hand unit",
+  "\u05d4\u05e0\u05d3\u05d9\u05d5\u05e0\u05d9\u05d8": "hand unit", "\u05de\u05e0\u05d5\u05e2\u05d9": "motor", "\u05de\u05d3-\u05de\u05e8\u05d7\u05e7": "distance measurement",
+  "\u05d0\u05d5\u05dc\u05d8\u05e8\u05e1\u05d5\u05e0\u05d9": "ultrasonic", "\u05d0\u05d5\u05dc\u05d8\u05e8\u05d0\u05e1\u05d5\u05e0\u05d9": "ultrasonic",
+  "\u05e1\u05d9\u05e0\u05d8\u05d9\u05d9\u05e4": "cinetape", "\u05e1\u05d9\u05e0\u05d4-\u05d8\u05d9\u05d9\u05e4": "cinetape", "\u05dc\u05d9\u05d3\u05d0\u05e8": "lidar",
+  "\u05de\u05e1\u05db\u05d9\u05dd": "monitor", "\u05de\u05e9\u05d3\u05e8\u05d9\u05dd": "transmitter", "\u05d8\u05e8\u05e0\u05e1\u05de\u05d9\u05d8\u05e8": "transmitter",
+  "\u05e8\u05e1\u05d9\u05d1\u05e8": "receiver", "\u05e8\u05e1\u05d9\u05d1\u05e8\u05d9\u05dd": "receiver", "\u05e1\u05d5\u05db\u05da": "hood", "\u05e1\u05d5\u05db\u05db\u05d9\u05dd": "hood",
+  "\u05d0\u05d9\u05d9-\u05e4\u05d3": "ipad", "\u05d0\u05d9\u05d9\u05e4\u05d3": "ipad", "\u05d0\u05d9\u05e0\u05e5'": "inch", "\u05d0\u05d9\u05e0\u05e5": "inch", "\u05d0\u05d9\u05e0\u05e6'": "inch",
+  "\u05d0\u05d9\u05e0\u05d8\u05e9": "inch", "\u05d0\u05d9\u05e0'": "inch", "\u05de\u05d3\u05d9\u05d4": "media", "\u05db\u05e8\u05d8\u05d9\u05e1\u05d9": "card",
+  "\u05e7\u05d5\u05e8\u05d0-\u05db\u05e8\u05d8\u05d9\u05e1\u05d9\u05dd": "card reader", "\u05e7\u05d5\u05e8\u05d0\u05d9": "reader", "\u05e7\u05d5\u05e8\u05d0\u05d9\u05dd": "reader",
+  "\u05db\u05d5\u05e0\u05df": "drive", "\u05db\u05d5\u05e0\u05e0\u05d9\u05dd": "drive", "\u05d3\u05d9\u05e1\u05e7": "drive", "\u05d3\u05d9\u05e1\u05e7\u05d9\u05dd": "drive",
+  "\u05d4\u05d0\u05e8\u05d3-\u05d3\u05d9\u05e1\u05e7": "hard drive", "\u05de\u05d2\u05d6\u05d9\u05df": "mag", "\u05de\u05d2\u05d6\u05d9\u05e0\u05d9\u05dd": "mag", "\u05de\u05d0\u05d2": "mag",
+  "\u05d3\u05d5\u05e7": "dock", "\u05d3\u05d5\u05e7\u05d9\u05dd": "dock", "\u05d2'\u05d9\u05d2\u05d4": "gb", "\u05d2\u05d9\u05d2\u05d4": "gb", "\u05d8\u05e8\u05d4": "tb",
+  "\u05d8\u05e8\u05d4\u05d1\u05d9\u05d9\u05d8": "tb", "\u05e4\u05e8\u05d9\u05e7\u05d4": "offload", "\u05e2\u05de\u05d3\u05ea": "station", "\u05e2\u05de\u05d3\u05d4": "station",
+  "\u05e2\u05de\u05d3\u05d5\u05ea": "station", "\u05d3\u05d9-\u05d0\u05d9\u05d9-\u05d8\u05d9": "dit", "\u05d3\u05d9\u05d8": "dit", "\u05dc\u05e4\u05d8\u05d5\u05e4\u05d9\u05dd": "laptop",
+  "\u05de\u05d7\u05e9\u05d1\u05d9\u05dd": "laptop", "\u05de\u05d7\u05e9\u05d1\u05d9": "laptop", "\u05de\u05e7\u05d1\u05d5\u05e7": "macbook", "\u05de\u05e7-\u05d1\u05d5\u05e7": "macbook",
+  "\u05d2\u05d9\u05d1\u05d5\u05d9": "backup", "\u05e8\u05d1\u05d9\u05e2\u05d9\u05d9\u05d4": "4", "\u05e2\u05e8\u05d5\u05e6\u05d9\u05dd": "ch", "\u05e2\u05e8\u05d5\u05e6\u05d9": "ch",
+  "\u05d1\u05d5\u05d3\u05d3": "single", "\u05d1\u05d5\u05d3\u05d3\u05ea": "single", "\u05d1\u05d5\u05d3\u05d3\u05d9\u05dd": "single", "\u05d1\u05dc\u05d5\u05e7": "block battery",
+  "\u05d1\u05dc\u05d5\u05e7\u05d9\u05dd": "block battery", "\u05d1\u05d9\u05de\u05d0\u05d5\u05e0\u05d8": "b-mount", "\u05d5\u05d9\u05d9\u05dc\u05d5\u05e7": "v-mount",
+  "\u05d4\u05d5\u05d8-\u05e1\u05d5\u05d5\u05d0\u05e4": "hot swap", "\u05d4\u05d5\u05d8\u05e1\u05d5\u05d5\u05d0\u05e4": "hot swap", "\u05e2\u05e8\u05db\u05d4": "kit", "\u05e2\u05e8\u05db\u05ea": "kit",
+  "\u05e2\u05e8\u05db\u05d5\u05ea": "kit", "\u05e7\u05d9\u05d8": "kit", "\u05e1\u05d8\u05d9\u05dd": "set", "\u05e1\u05d8\u05d9": "set", "\u05d6\u05d5\u05d2\u05d5\u05ea": "2",
+  "\u05e9\u05dc\u05d9\u05e9\u05d9\u05d9\u05d4": "3", "\u05d2\u05d3\u05d5\u05dc\u05d5\u05ea": "large", "\u05e7\u05d8\u05e0\u05d5\u05ea": "small", "\u05de\u05d9\u05e0\u05d9": "mini",
+  "\u05d0\u05e8\u05d5\u05db\u05d9\u05dd": "long", "\u05d0\u05e8\u05d5\u05db\u05d5\u05ea": "long", "\u05e7\u05e6\u05e8\u05d9\u05dd": "short", "\u05e7\u05e6\u05e8\u05d5\u05ea": "short",
+  "\u05de\u05dc\u05d0\u05d9\u05dd": "full", "\u05dc\u05d1\u05df": "white", "\u05dc\u05d1\u05e0\u05d4": "white", "\u05e1\u05d9\u05dc\u05d1\u05e8": "silver", "\u05db\u05e1\u05d5\u05e3": "silver",
+  "\u05de\"\u05de": "mm", "\u05de\u05f4\u05de": "mm", "\u05de\u05de": "mm", "\u05de\u05d9\u05dc\u05d9\u05de\u05d8\u05e8": "mm", "\u05de'\u05de": "mm", "\u05e1\"\u05de": "cm",
+  "\u05e1\u05f4\u05de": "cm", "\u05e1\u05e0\u05d8\u05d9\u05de\u05d8\u05e8": "cm", "\u05de\u05d8\u05e8": "m", "\u05de\u05d8\u05e8\u05d9\u05dd": "m", "\u05de'": "m" });
+/* two words that are one thing (a word alone would say another: "חד" is sharp, "כפול" double) */
+const IMP_HEB2 = [["\u05d7\u05d3 \u05e6\u05d3\u05d3\u05d9", "one side"], ["\u05d7\u05d3-\u05e6\u05d3\u05d3\u05d9", "one side"], ["\u05d3\u05d5 \u05e6\u05d3\u05d3\u05d9", "double side"], ["\u05d3\u05d5-\u05e6\u05d3\u05d3\u05d9", "double side"], ["\u05e7\u05d5\u05e8\u05d0 \u05db\u05e8\u05d8\u05d9\u05e1\u05d9\u05dd", "card reader"], ["\u05d0\u05e7\u05e1\u05d8\u05e0\u05d3\u05e8 \u05db\u05e4\u05d5\u05dc", "extender 2x"], ["\u05de\u05d8\u05e2\u05df \u05db\u05e4\u05d5\u05dc", "dual charger"], ["\u05de\u05d5\u05e0\u05d9\u05d8\u05d5\u05e8 \u05d1\u05de\u05d0\u05d9", "director monitor"], ["\u05d6\u05e8\u05d5\u05e2 \u05d9\u05e9\u05e8\u05d0\u05dc\u05d9\u05ea", "ut arm"], ["\u05e9\u05e7 \u05d7\u05d5\u05dc", "sand bag"], ["\u05de\u05d2'\u05d9\u05e7 \u05d0\u05e8\u05dd", "magic arm"]];
+const impHeb = s => IMP_HEB2.reduce((t, [h, e]) => t.split(h).join(" " + e + " "), String(s || "").replace(/\u05be/g, "-")).replace(/\u05be/g, "-").replace(/\u05be/g, "-").replace(/[\u0590-\u05ff][\u0590-\u05ff"'\u05f3\u05f4-]*/g, w => { const x = w.replace(/^[-']+|[-']+$/g, ""); const t = IMP_HEB[x] || (/^[\u05d5\u05dc\u05d4\u05d1\u05de\u05e9]/.test(x) && IMP_HEB[x.slice(1)]) || (/^(?:\u05d5\u05dc|\u05d5\u05d4|\u05dc\u05d4|\u05e9\u05d4|\u05de\u05d4)/.test(x) && IMP_HEB[x.slice(2)]); return t ? " " + t + " " : w; });
 /* what of a line to match on: not its notes in Hebrew, "(or similar)", "if available" */
 const impMatchName = s => impHeb(String(s || "").replace(/\([^)]*[\u0590-\u05ff][^)]*\)/g, " ")).replace(/\(?\b(?:or similar|or equivalent|if available|optional|spare)\b\)?/gi, " ")
   .replace(/[\u0590-\u05ff][\u0590-\u05ff"'\u05f3\u05f4.\-]*/g, " ")   // notes in Hebrew
@@ -380,6 +612,8 @@ function impMatch(hid, name, sec) {
       .sort((a, b) => (s.get(b) || 0) - (s.get(a) || 0) || ITEM.get(a).ord - ITEM.get(b).ord);
     if (ids.length) return { kind: "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, 0.5) })), nd: [] };
   }
+  const cnt = t => (String(t).match(/\b(\d+)[\s-]?lens(?:es)?\b/i) || [])[1];   // "7-Lens Prime Set" is not the house's 8-lens set for sure
+  if (sc[0] && cnt(clean) && cnt(ITEM.get(sc[0].id).it.name) && cnt(clean) !== cnt(ITEM.get(sc[0].id).it.name)) sc[0].sc = Math.min(sc[0].sc, IMP_SURE - 0.01);
   const top = sc[0], next = sc[1];
   // a line in Hebrew only is read through the trade's words; a weak likeness there is a guess, not a match ("גביע … 100ממ" is no 100mm lens)
   if (!top || top.sc < (/[a-z]/i.test(String(name).replace(/\([^)]*\)/g, " ")) ? IMP_MAYBE : 0.6)) return { kind: "none", opts: sc.slice(0, 3) };
@@ -489,15 +723,18 @@ function impParse(text, hid) {
     return named(x, k);
   };
   for (const r of rows.flatMap(r => impSplitNd(r, hid))) {
-    const whole = one(r, r.name), parts = whole.kind === "sure" ? [] : impJoinParts(r.name);
+    const whole = one(r, r.name), all = impJoinParts(r.name), wt = whole.kind === "sure" && ITEM.has(whole.id) && new Set(impToks(ITEM.get(whole.id).it.name));
+    // found for sure as a whole: still read part by part when a part is nothing of that item ("256GB SD Cards + Reader")
+    const parts = whole.kind !== "sure" || (wt && all.slice(1).some(p => impToks(impMatchName(p)).every(w => !wt.has(w)))) ? all : [];
     if (parts.length < 2) { out.push(whole); continue; }
     // "MacBook Pro + USB HUB" (Ofir 21.12): each part read; one the catalog has for sure is a line of its own, the others come with the first
     const g = out.length, main = { ...one(r, parts[0]), grp: g, part: 0, whole: r.name, pn: true, kids: [] }; out.push(main);
     const fw = /\s+for\s+/i.test(parts[0]) && impToks(parts[0].split(/\s+for\s+/i)[0]);   // "Block Battery for Alexa 35": a battery, not the camera
     if (fw && !main.learned && main.id && !fw.some(w => ITEM.get(main.id).it.name.toLowerCase().includes(w))) Object.assign(main, { kind: "none", id: "", init: "" });
+    const tool = IMP_ROLE.some(w => impToks(impMatchName(parts[0])).includes(w));   // "Card reader: AXS + SD/CF + CFexpress Type A": the slots it reads, not cards
     parts.slice(1).forEach((p, j) => {
       const x = one(r, p, impPartMatch(hid, p, parts[0]));
-      if (x.kind === "sure") out.push({ ...x, qty: 1, note: "", kind: main.kind, grp: g, part: j + 1, pn: true });
+      if (x.kind === "sure" && !tool && x.id !== main.id && x.id !== whole.id) out.push({ ...x, qty: 1, note: "", kind: main.kind, grp: g, part: j + 1, pn: true });
       else if (!drop[impKey(parts[0]) + "|" + impKey(p)]) main.kids.push({ name: p.slice(0, 120) });   // unless you left it out before
     });
   }

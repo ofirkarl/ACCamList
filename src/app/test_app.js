@@ -2273,3 +2273,19 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   const P = A.impParse(["1 x", "USB Hub - Media", "2 x", "Low Boy Stand - grip", "1 x", "גביע אמצע לתושבת 2 קיי לראש 100ממ (לקומבו סטנד) - grip", "1 x", "Pin Adaptor - display (for monitor stand)"].join(String.fromCharCode(10)), "different");
   ok(P.length === 4 && P[0].name === "USB Hub" && P[1].name === "Low Boy Stand" && P[1].qty === 2 && P[3].name === "Pin Adaptor" && P[3].note === "for monitor stand" && /Pin Adapter/.test(A.ITEM.get(P[3].id).it.name), "import: a count on its own line, a section after a dash, a note in brackets");
   ok(P[2].kind === "none" && !P[2].id, "import: a Hebrew line only weakly like an item is typed in, not guessed"); }
+{ // Ofir's 2026 lists (21.12): a model's letters and digits, the trade's spellings, ranges, stops, sets of another count, Hebrew phrases
+  const nm = (h, t) => { const m = A.impMatch(h, t); return m.kind + ":" + (A.ITEM.get(m.id) || { it: { name: "" } }).it.name; };
+  ok(nm("utopia", 'SONY LMD-A240 24" HD+') === 'sure:Sony LMD-A240 24"' && nm("utopia", "Sony FX3") === "sure:Sony ILME-FX3", "import: LMD-A240 is not the B240; an FX3 is the camera, not its underwater housing");
+  ok(nm("utopia", "O'CONOR 2575D") === "sure:O'Connor Ultimate 2575D" && nm("utopia", "Israeli Arm") === "sure:Utopia Ut Arm" && /^maybe:FXLion Nano Three/.test(nm("utopia", "FX-Lion V-Lock Batteries Nano 3")),
+    "import: O'Conor, an Israeli arm (Utopia's UT Arm), FX-Lion Nano 3");
+  ok(/^sure:DZOFilm Arles Zoom 25-75mm/.test(nm("utopia", "DZO ARLES ZOOM 25-75mm")) && /^sure:Sigma Cine FF High Speed Prime/.test(nm("utopia", "Sigma FF High-Speed Prime T1.5 SET")) && /^sure:Sony 1TB CFexpress/.test(nm("utopia", "CFexpress Type B 1T")),
+    "import: DZO is DZOFilm and its range the zoom; a stop the house doesn't name is no other lens; a card's 1T is 1TB");
+  ok(/^maybe:Iron Glass MKII FF 8-Lens/.test(nm("utopia", "IRON GLASS MKII FF 7-Lens Prime Set")) && /^maybe:Sony Venice$/.test(nm("utopia", "SONY VENICE 6K")) && /^maybe:Tiffen Variable ND/.test(nm("utopia", "V-ND")),
+    "import: a set of another count, a Venice 6K and a V-ND are offered to check");
+  ok(/^sure:Canon EF 70-200mm f\/2\.8L Is III/.test(nm("utopia", "CANON EF 70-200mm f/2.8L IS III USM")) && nm("different", "CANON EF 70-200mm f/2.8L IS III USM") !== "sure:Canon EF 70-200mm f/2.8 L Is II",
+    "import: IS III is never taken for the IS II");
+  ok(nm("utopia", "פולופוקוס כרוזיל חד צדדי") === "sure:Chrosziel Follow Focus One Side" && nm("utopia", "Ronin RS4 Pro") === "sure:DJI Ronin RS 4 Pro Gimbal Stabilizer",
+    "import: Hebrew trade words and phrases (חד צדדי is one side); RS4 is the RS 4"); }
+{ const P = A.impParse("256gb SD V90 Media Cards + Reader\nקורא כרטיסים USB3: AXS + SD/CF + CFexpress Type A", "utopia"), nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
+  const card = P.find(r => r.kind === "sure" && /256/.test(nm(r.id))), rd = P.find(r => /reader/i.test(r.name) || (r.kids || []).some(k => /reader/i.test(k.name)) || /reader/i.test(nm(r.id)));
+  ok(card && rd && !P.some(r => /CFexpress Type A/.test(nm(r.id))), "import: cards found for sure keep the reader beside them; a reader's slots are not cards"); }
