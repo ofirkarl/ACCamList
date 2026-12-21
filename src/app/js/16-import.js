@@ -160,7 +160,7 @@ function impRows(text) {
       const p0 = part.trim().replace(/(\d)\\(\d)/g, "$1/$2"); if (!p0) continue;   // 1\8 is 1/8
       const sz = p0.match(/^[:\s–-]*(\d+(?:\.\d+)?\s*["”]?\s*[x×]\s*\d+(?:\.\d+)?)["”]?[:\s–-]*$/i), hs = p0.match(/^(.+?)\s*[:：]\s*(\d+(?:\.\d+)?\s*["”]?\s*[x×]\s*\d+(?:\.\d+)?)["”]?\s*$/i);
       if (sz) { rowSz = sz[1]; continue; }
-      if (screwy(p0)) { cellKind = "screw-in"; if (/[:：]\s*$/.test(p0)) secKind = "screw-in"; out.push({ raw: p0, head: p0.replace(/[:：]\s*$/, "") }); continue; }   // "פילטרים | 4x5.6 : …": the size of what this row of the list holds
+      if (screwy(p0)) { cellKind = /מתאמ|adapt|step/i.test(p0) ? "screw-in+" : "screw-in"; if (/[:：]\s*$/.test(p0)) secKind = cellKind; out.push({ raw: p0, head: p0.replace(/[:：]\s*$/, "") }); continue; }   // "פילטרים | 4x5.6 : …": the size of what this row of the list holds
       if (hs && impSecOf(hs[1])) { gsec[0] = impSecOf(hs[1]); secSz = hs[2]; out.push({ raw: p0, head: hs[1] }); continue; }   // "Filters: 4x5.6"
       if (impIsMeta(p0)) continue;
       // "Black Pro-Mist 1/8, 1/4": one line for each strength
@@ -179,7 +179,7 @@ function impRows(text) {
       if (r.head) { const sc = impSecOf(r.head); if (sc) gsec[0] = sc; secSz = ""; secKind = ""; out.push({ raw: p, ...r }); continue; }
       if (first && qty && !r.saidQty) { r.qty = qty; r.saidQty = true; }
       const kind = cellKind || secKind;
-      out.push({ raw: p, ...r, sec: at, ...(kind ? { kindA: kind } : rowSz || secSz ? { anchor: rowSz || secSz } : {}) }); if (extra) note(extra);
+      out.push({ raw: p, ...r, sec: at, ...(kind && (cellKind || at === "filters" || /\b(?:pola|polari[sz]\w*|v?nd|filters?|diffusion|pro-?mist|clear|uv|close-?up|soft ?fx|satin|glimmer\w*)\b/i.test(p)) ? { kindA: "screw-in", ...(kind.endsWith("+") ? { adapt: true } : {}) } : rowSz || secSz ? { anchor: rowSz || secSz } : {}) }); if (extra) note(extra);
       }
     }
   };
@@ -815,7 +815,7 @@ function impParse(text, hid) {
       const alt = r.camAlt.map(c => notCam(impMatch(hid, `${c} batteries`, r.sec))).filter(x => x.kind !== "none" && x.id);
       if (alt.length) m = { ...m, kind: m.kind === "none" ? "maybe" : "maybe", id: m.id || alt[0].id, opts: [...m.opts, ...alt.map(x => ({ id: x.id, sc: x.opts[0] ? x.opts[0].sc : 0.5 }))].filter((o, k, a) => a.findIndex(z => z.id === o.id) === k) };
     }
-    const base = { i: 0, raw: r.raw, name, qty: r.qty, note: r.note || tn, on: true, ndc: m.nd || [], ...(r.txrx ? { txrx: r.txrx } : {}) };
+    const base = { i: 0, raw: r.raw, name, qty: r.qty, note: r.note || tn, on: true, ndc: m.nd || [], ...(r.txrx ? { txrx: r.txrx } : {}), ...(r.kindA ? { kindA: r.kindA, adapt: !!r.adapt } : {}) };
     // typed in before: so while the catalog still has nothing for it; once it offers something (a new item, a kind it now knows), that is shown to check
     if (had !== undefined && ((had === "" && m.kind === "none") || ITEM.has(had))) return named({ ...base, kind: had ? "sure" : "none", id: had, init: had, opts: [...new Set([...(had ? [had] : []), ...m.opts.map(o => o.id)])], learned: true }, k);   // matched before, by you
     const id = m.kind === "none" ? "" : m.id, x = { ...base, kind: m.kind, id, init: id, opts: m.opts.map(o => o.id) };
@@ -842,7 +842,36 @@ function impParse(text, hid) {
     });
   }
   out.forEach((r, i) => { r.i = i; });
+  impScrew(out, hid);
   return out;
+}
+/* screw-in filters for the list's lenses (Ofir 21.12): each lens's screw-in thread (lensThread, Data Research), and the house's filter of the
+   line's kind in each size: one per size; under a heading that asks for adapters ("מתברגים + מתאמים לכל העדשות"), one at the largest thread
+   and a step-up ring for each smaller one (ACC Boss's ruling). A size the house lacks, or a lens with no front thread, is said, not guessed.
+   The data only (r.fsz): the review's panel for it waits for the design (A / B / C) */
+function impScrew(rows, hid) {
+  const scr = rows.filter(r => r.kindA === "screw-in"); if (!scr.length) return;
+  const th = new Map(), unknown = [];
+  for (const r of rows) {
+    const e = r.id && ITEM.get(r.id); if (!e || !e.it.lens || r.kind === "none") continue;
+    const sp = typeof lensSpec === "function" ? lensSpec(e.it, e.s.id) : null, t = sp && typeof lensThread === "function" ? lensThread(e.it, sp) : null;
+    const nm = String(e.it.name).split(/\s+/).slice(0, 2).join(" ");
+    const add = (mm, lab) => { if (!mm || mm === "rear" || !/^\d{2,3}$/.test(String(mm).replace(/^M/i, ""))) { unknown.push(lab); return; } const k = +String(mm).replace(/^M/i, ""); (th.get(k) || th.set(k, []).get(k)).push(lab); };
+    if (t && t.per) for (const [f, mm] of Object.entries(t.per)) add(mm, `${nm} ${f}`);
+    else add(t && t.one, e.it.lens.set ? nm : e.it.name);
+  }
+  const h = (houseById(hid) || { name: "the house" }).name;
+  const find = (r, mm) => { const m = impMatch(hid, `${r.name} ${mm}mm screw-in`), e = m.kind !== "none" && m.id && ITEM.get(m.id);
+    return e && new RegExp("(^|[^0-9])" + mm + " *mm", "i").test(e.it.name) ? { id: m.id } : { id: "", why: `${h} has no ${mm}mm ${r.name}` }; };
+  const ring = (a, b) => { for (const [id, e] of ITEM) if (e.h.id === hid && !e.it.removed && /step[\s-]*(?:up)?[\s-]*ring/i.test(e.it.name) && new RegExp("(^|[^0-9])" + a + "[^0-9]+" + b + "([^0-9]|$)").test(e.it.name)) return { id }; return { id: "", why: `${h} has no ${a}–${b}mm step-up ring` }; };
+  const sizes = [...th.keys()].sort((a, b) => a - b);
+  for (const r of scr) {
+    if (!sizes.length) { r.fsz = { kind: r.name, sizes: [], rings: [], unknown }; continue; }
+    if (r.adapt) {
+      const max = sizes[sizes.length - 1];
+      r.fsz = { kind: r.name, sizes: [{ mm: max, lenses: sizes.flatMap(k => th.get(k)), ...find(r, max) }], rings: sizes.slice(0, -1).map(k => ({ from: k, to: max, lenses: th.get(k), ...ring(k, max) })), unknown };
+    } else r.fsz = { kind: r.name, sizes: sizes.map(k => ({ mm: k, lenses: th.get(k), ...find(r, k) })), rings: [], unknown };
+  }
 }
 /* the same line matched by you at another house: that item's model here, if this house has it (found by its name) */
 function impElsewhere(hid, k) {

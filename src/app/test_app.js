@@ -2417,3 +2417,10 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
   const P = A.impParse("Filters: 4x5.6\nמתברגים + מתאמים לכל העדשות:\nPOLA", "utopia");
   ok(P.length === 1 && !/4X4|4X5\.6|4x5\.6/i.test(nm(P[0].id)) && /pola/i.test(nm(P[0].id)), "import: a POLA under a screw-in heading is a round pola, never the 4x5.6 of the section"); }
+{ // screw-in filters for the list's lenses (Ofir 21.12; ACC Boss's ruling for "+ מתאמים"): their threads; with adapters, one at the largest and step-up rings
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
+  const L = "1* Cooke SP3 Full-Frame 6-Lens Prime Set\n1* Sony FE 14mm f/1.8 GM\n";
+  const a = A.impParse(L + "מתברגים + מתאמים לכל העדשות:\nPOLA", "utopia").find(r => r.fsz), b = A.impParse(L + "פילטרים מתברגים:\nPOLA", "utopia").find(r => r.fsz);
+  ok(a && a.fsz.sizes.length === 1 && a.fsz.sizes[0].mm === 77 && /Pola – 77mm/.test(nm(a.fsz.sizes[0].id)) && a.fsz.rings.length === 1 && a.fsz.rings[0].from === 58 && a.fsz.rings[0].lenses.length === 4 && a.fsz.unknown.some(x => /FE 14/.test(x)),
+    "import: screw-in with adapters on the SP3 is one 77mm pola and a 58–77 step-up ring for the 25/32/50/75; the FE 14 has no front thread");
+  ok(b && b.fsz.sizes.map(x => x.mm).join() === "58,77" && !b.fsz.rings.length, "import: screw-in without adapters is one filter per thread size (58 and 77)"); }
