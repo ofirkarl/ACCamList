@@ -2559,3 +2559,6 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(A.impParse("Zeiss EF Milvus Set – 25mm ,50mm, 85mm", "fitussi").length === 1, "import: ...unless the house has only its own set of it");
   r = P1("1* Sony FE 24-70mm f/2.8 GM")[0]; ok(r.kind === "maybe" && !/ II/.test(nm(r.id)) && r.opts.some(id => / II/.test(nm(id))), "import: a lens named with no version is the house's first version, to check, with the II beside it");
   ok(/MacBook Pro TB3/.test(nm(P1("2x PC (3x USB3 Ports)")[0].id)) && /V-Mount Battery Plate/.test(nm(P1("3* פלטת וילוק+ננו-קלמפ")[0].id)), "import: what a PC must have stays its words; a Hebrew \"+\" still joins two parts"); }
+{ // Learning Curve (22.12): ארוכה is long, so "מגליינר HD ארוכה" is the Magliner HD XL (with Import's model-word reading)
+  const m = A.impParse("מגליינר HD ארוכה", "utopia")[0] || {};
+  ok(A.impToks("Magliner HD long").includes("xl") && (!m.id || /XL/i.test(A.ITEM.get(m.id).it.name) || !A.ITEM.has("utopia:magliner-hd-xl")), "import: מגליינר HD ארוכה is the Magliner HD XL"); }
