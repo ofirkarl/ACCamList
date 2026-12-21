@@ -2048,6 +2048,8 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
   const h = A.impOgHtml();
   ok((h.match(/<li dir="auto">/g) || []).length === 3 && /&lt;b&gt;Easyrig/.test(h) && /From “<bdi dir="auto">רשימה 1<\/bdi>”/.test(h) && /data-act="imp-og-back"/.test(h)
     && /data-act="imp-og"[^>]*>[^]*<svg/.test(A.impOgBtn()) && /aria-label="The list as read"/.test(A.impHead("Check the import", A.impOgBtn())), "import: the list as read, line by line, with the file's name; opened by a document icon");
+  A.setImp({ hid: "utopia", rows: [], ready: false, text: "x", src: "a", file: { name: "רשימה <1>.docx" } });
+  ok(/aria-label="Open רשימה &lt;1&gt;\.docx"/.test(A.impOgBtn()), "import: from a file, the document icon opens the file itself (its name escaped)");
   A.setImp(null); }
 { // ND (Ofir 21.12): no size named is 4x5.6, still to check; a set line written as the trade writes it, "Tiffen NDF 4X5.6 – 0.3, 0.6"
   const r0 = A.impParse("3x ND Full (3,6)", "utopia")[0], r1 = A.impParse("3x ND Full 4x4 (3,6)", "utopia")[0], nm = id => A.ITEM.get(id).it.name;
