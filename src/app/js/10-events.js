@@ -697,11 +697,11 @@ document.addEventListener("click", e => {
       if (id === "all") app.settings.pvAllCams = true; else { app.settings.pvAllCams = false; camSwitch(p, id); }
       touchSettings(); pvRepaint(p); fitPreview();
       document.querySelectorAll('#preview [data-act="pv-cam"]').forEach(x => x.setAttribute("aria-pressed", String(app.settings.pvAllCams ? x.dataset.id === "all" : x.dataset.id === camActive(p))));
-      const h = document.querySelector("#preview .pv-bar .hint"); if (h) h.textContent = fileBase(p); break;
+      const h = document.querySelector("#preview .pv-bar .hint"); if (h) h.textContent = pvMeta(p); break;
     }
     case "pv-unit":
-      if (id === "both") { if (!bothOn(p)) { app.settings.pvBoth = true; touchSettings(); pvRepaint(p); fitPreview(); document.querySelectorAll('#preview [data-act="pv-unit"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === "both"))); const h = document.querySelector("#preview .pv-bar .hint"); if (h) h.textContent = fileBase(p); } break; }
-      if (bothOn(p)) { app.settings.pvBoth = false; touchSettings(); if (id === app.pid) { pvRepaint(p); fitPreview(); document.querySelectorAll('#preview [data-act="pv-unit"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === id))); const h = document.querySelector("#preview .pv-bar .hint"); if (h) h.textContent = fileBase(p); break; } }
+      if (id === "both") { if (!bothOn(p)) { app.settings.pvBoth = true; touchSettings(); pvRepaint(p); fitPreview(); document.querySelectorAll('#preview [data-act="pv-unit"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === "both"))); const h = document.querySelector("#preview .pv-bar .hint"); if (h) h.textContent = pvMeta(p); } break; }
+      if (bothOn(p)) { app.settings.pvBoth = false; touchSettings(); if (id === app.pid) { pvRepaint(p); fitPreview(); document.querySelectorAll('#preview [data-act="pv-unit"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.id === id))); const h = document.querySelector("#preview .pv-bar .hint"); if (h) h.textContent = pvMeta(p); break; } }
       if (findProd(id) && id !== app.pid) { const dir = findProd(id).mainOf ? 1 : -1; app.pid = id; app.editing = null; render(); swapPreview(cur(), dir); } break;
     case "preview-layout": {
       app.settings.exportLayout = b.dataset.v === "table" ? "table" : "clean"; touchSettings();

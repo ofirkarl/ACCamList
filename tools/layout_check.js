@@ -180,6 +180,33 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     for (const e of errs) bad.push(`${name} @${w}px x${k}: page error ${e}`);
     await pg.close();
   }
+  // Preview & export on a wide screen (Ofir 21.12): the paper's top and the panel's first line (Document) on one line, the panel's
+  // labels inside their buttons, and the line between them moving both: dragged to its end the panel is 340 and the paper grows
+  for (const w of [1024, 1280, 1600]) for (const k of [1, 1.3]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 } }), errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250); await pg.evaluate(BIG(k));
+    const r0 = await pg.evaluate(() => { app.settings.welcomed = true; closeModal(); const P = newProduction({ name: "שמש של חורף", houseId: "different" });
+      app.productions.push(P); app.pid = P.id; app.view = "production"; render(); delete app.settings.pvW; openPreview(P); });
+    const d = await pg.$("#preview .pv-dvh"), db = d && await d.boundingBox();
+    const at = async () => pg.evaluate(() => { const o = document.getElementById("preview"), R = s => o.querySelector(s).getBoundingClientRect();
+      const out = [], pp = R(".pv-paper"), h = R(".pv-h-doc"), pa = R(".pv-actions");
+      if (Math.abs(pp.top - h.top) > 1) out.push(`paper's top ${pp.top.toFixed(1)}px, the panel's Document ${h.top.toFixed(1)}px`);
+      if (document.documentElement.scrollWidth > innerWidth) out.push("scrolls sideways");
+      o.querySelectorAll(".pv-go .pv-b").forEach(btn => { const a = btn.getBoundingClientRect(); btn.querySelectorAll("b, small").forEach(t => { const x = t.getBoundingClientRect();
+        const rg = document.createRange(); rg.selectNodeContents(t); const ink = rg.getBoundingClientRect();
+        if (ink.width && (ink.left < a.left + 2 || ink.right > a.right - 2)) out.push(`"${t.textContent}" out of its button`); }); });
+      return { out, pw: Math.round(pa.width), paper: pp.width }; });
+    const a1 = await at();
+    if (!db) a1.out.push("no line between paper and panel");
+    else { await pg.mouse.move(db.x + db.width / 2, db.y + db.height / 2); await pg.mouse.down(); await pg.mouse.move(w - 5, db.y + db.height / 2, { steps: 4 }); await pg.mouse.up(); }
+    const a2 = await at();
+    const floor = a1.pw > 380;   // large text: the panel already at its narrowest, so WhatsApp keeps its button
+    if (db && !floor && !(a2.pw < a1.pw)) a2.out.push(`dragged right, the panel stayed ${a2.pw}px`);
+    if (db && !floor && !(a2.paper > a1.paper)) a2.out.push("dragged right, the paper didn't grow");
+    for (const x of new Set([...a1.out, ...a2.out])) bad.push(`preview wide @${w}px x${k}: ${x}`);
+    for (const e of errs) bad.push(`preview wide @${w}px x${k}: page error ${e}`);
+    await pg.close();
+  }
   await b.close();
   for (const [at, m] of Object.entries(rows)) { const [a, c] = ROWS.map(x => m[x[0]]); if (!a || !c) continue;
     // the one-line rows (the lowest) must match; a long name may wrap on one page and not the other, as the two rows carry different counts

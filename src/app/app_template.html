@@ -294,6 +294,7 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
 .pv-bar .hint { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pv-scroll { flex: 1; overflow: auto; background: var(--desk); padding: 12px; }
 .pv-fit { margin: 0 auto; }
+.pv-dvh { display: none; }   /* the line between paper and panel: on a wide screen only */
 .pv-paper { width: 794px; transform-origin: top left; background: var(--paper); padding-block: 40px; }
 .pv-actions { flex-wrap: wrap; background: var(--surface); border-top: 1px solid var(--line); padding-top: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 /* editing: catalog edit mode, drag handles, rename buttons, drop targets */
@@ -3074,6 +3075,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 :root[data-theme="dark"] .preview:not(.rfv) .pv-scroll { background: color-mix(in srgb, var(--accent) 16%, #060a0c); }   /* in the dark the house color is light: the desk mixed deeper */
 :root[data-theme="dark"] .preview:not(.rfv) .pv-bar { background: color-mix(in srgb, var(--accent) 22%, #060a0c); }
 .pv-tt { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.2; }
+.pv-tt.rtl { text-align: right; }   /* a Hebrew name: the line under it on the same side */
 .pv-t { font-size: var(--fs-xl); font-weight: 800; overflow-wrap: anywhere; }
 .pv-m { font-size: var(--fs-sm); font-weight: 500; color: rgba(255, 255, 255, .75); overflow-wrap: anywhere; }
 .pv-bar .pv-m .hint { flex: none; display: inline; color: inherit; white-space: normal; overflow: visible; font-size: inherit; }
@@ -3292,13 +3294,21 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 /* Preview & export on a wide screen (Ofir 21.12, A): Edit document a panel on the right, always open, its tools packed at its top with
    save and send right under them; the paper gets the whole height. A phone or a narrow window keeps the edit part at the bottom */
 @media (min-width: 1024px) {
-  .preview:not(.rfv) { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto auto minmax(0, 1fr); }
+  .preview:not(.rfv) { display: grid; grid-template-columns: minmax(0, 1fr) 14px max(var(--pvw, 380px), calc(140px + var(--fs-md) * 15.6));   /* never so narrow that WhatsApp leaves its button, at any text size */ grid-template-rows: auto auto auto minmax(0, 1fr); }
   .preview:not(.rfv) > * { grid-column: 1; }
   .preview:not(.rfv) > .pv-bar { grid-column: 1 / -1; grid-row: 1; }
   .preview:not(.rfv) > .pv-units { grid-row: 2; } .preview:not(.rfv) > .pv-units.pv-cams { grid-row: 3; }
   .preview:not(.rfv) > .pv-scroll { grid-row: 4; }
-  .preview:not(.rfv) > .pv-actions { grid-column: 2; grid-row: 2 / -1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 0; overflow-y: auto;
-    border-top: 0; border-left: 1px solid var(--line); padding: 18px 24px max(18px, env(safe-area-inset-bottom, 0px)); }
+  .preview:not(.rfv) > .pv-actions { grid-column: 3; grid-row: 2 / -1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 0; overflow-y: auto;
+    border-top: 0; border-left: 0; padding: 18px 24px max(18px, env(safe-area-inset-bottom, 0px)); }
+  /* the line between them (Ofir 21.12, C): a narrow band the height of the panel, three dots in its middle; drag it to size the two */
+  .preview:not(.rfv) > .pv-dvh { grid-column: 2; grid-row: 2 / -1; display: grid; place-items: center; cursor: col-resize; touch-action: none;
+    background: color-mix(in srgb, var(--accent) 55%, #0b1418); border-left: 1px solid rgba(255, 255, 255, .12); }
+  :root[data-theme="dark"] .preview:not(.rfv) > .pv-dvh { background: color-mix(in srgb, var(--accent) 30%, #060a0c); }
+  .preview:not(.rfv) > .pv-dvh:hover, .preview:not(.rfv) > .pv-dvh.on, .preview:not(.rfv) > .pv-dvh:focus-visible { background: var(--accent); }
+  .pv-dvh i { display: grid; gap: 5px; } .pv-dvh b { width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 255, 255, .85); }
+  /* the paper's top and the panel's first line (Document) on one line: the desk's top as deep as the panel's */
+  .preview:not(.rfv) > .pv-scroll { padding-top: 18px; }
   .preview:not(.rfv) .pv-fold { display: none; }
   .preview:not(.rfv) .pv-edit, .preview:not(.rfv) .pv-actions.folded .pv-edit { display: grid; max-width: none; margin: 0 0 16px; }
   /* in the panel, titled parts: Document, Save (Word, PDF), Send (Copy, WhatsApp, Email); each button with a line on what it's for */

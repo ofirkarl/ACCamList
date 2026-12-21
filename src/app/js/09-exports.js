@@ -464,6 +464,10 @@ function exportHtmlTable(p) {
 /* preview: the export document on a page, scaled to the screen, with the export buttons under it */
 // the preview's bar and its save and send buttons (Ofir 21.12, B): each button its name, and on a wide screen a line on what it's for
 const pvMeta = p => ["Camera list", unitLine(p), `Version ${docVer(p)}`].filter(Boolean).join(" · ");
+// the line between the paper and the edit panel on a wide screen (Ofir 21.12, C): its width from where it's dragged, kept between 340px
+// (the buttons stay roomy) and what leaves the paper 480px; 380 when never dragged or after a double tap
+const PV_W = 380, pvPanelW = (w, vw) => Math.round(Math.max(340, Math.min(w, 640, vw - 14 - 480)));
+const pvW = () => pvPanelW(app.settings.pvW || PV_W, typeof innerWidth === "number" ? innerWidth : 1280);
 const pvBtn = (act, kind, label, icon, name, sub, id) => `<button class="btn pv-b ${kind}" type="button" data-act="${act}"${id ? ` id="${id}"` : ""} aria-label="${label}">${icon}<span class="pv-l"><b>${name}</b><small>${sub}</small></span></button>`;
 function openPreview(p) {
   closePreview(true);
@@ -472,10 +476,11 @@ function openPreview(p) {
   o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Document preview");
   if (app.settings.exportLayout === "table") { app.settings.exportLayout = "clean"; touchSettings(); }  // one layout now
   // the bar (Ofir 21.12, B): the production's name, and under it the list, its unit, its version and its pages
-  o.innerHTML = `<div class="pv-bar"><b class="pv-tt"><span class="pv-t" dir="auto">${esc(mainOf(p).name || "Untitled production")}</span><span class="pv-m"><span class="hint">${esc(pvMeta(p))}</span><span class="pv-pages" id="pvPages"></span></span></b>
+  o.innerHTML = `<div class="pv-bar"><b class="pv-tt${hasHebrew(mainOf(p).name) ? " rtl" : ""}"><span class="pv-t" dir="auto">${esc(mainOf(p).name || "Untitled production")}</span><span class="pv-m"><span class="hint">${esc(pvMeta(p))}</span><span class="pv-pages" id="pvPages"></span></span></b>
       <button class="x" type="button" data-act="preview-close" aria-label="Close preview">×</button></div>
     ${(() => { const m = mainOf(p), q = unit2Of(p); return q ? `<div class="pv-units"><span class="seg sm" role="group" aria-label="Unit">${[[m.id, "Main Unit"], [q.id, "2nd Unit"], ["both", "Both"]].map(([x, t]) => `<button type="button" data-act="pv-unit" data-id="${esc(x)}" aria-pressed="${x === "both" ? !!bothOn(p) : !bothOn(p) && x === p.id}" ${x === "both" ? 'aria-label="Both units in one document"' : ""}>${t}</button>`).join("")}</span></div>` : ""; })()}
     ${multicam(p) ? `<div class="pv-units pv-cams"><span class="seg sm" role="group" aria-label="Camera">${[...camKeys(p), "all"].map(k => `<button type="button" data-act="pv-cam" data-id="${k}" aria-pressed="${k === "all" ? !!app.settings.pvAllCams : !app.settings.pvAllCams && k === camActive(p)}" ${k === "all" ? 'aria-label="Every camera in one document"' : `aria-label="Camera ${k}"`}>${k === "all" ? "All" : k}</button>`).join("")}</span></div>` : ""}
+    <div class="pv-dvh" role="separator" aria-orientation="vertical" aria-label="Drag to size the document and the edit panel" tabindex="0"><i aria-hidden="true"><b></b><b></b><b></b></i></div>
     <div class="pv-scroll"><div class="pv-fit"><div class="pv-paper">${paperHtml(p)}</div></div></div>
     <div class="pv-actions${app.settings.pvFold ? " folded" : ""}" id="pvActions">
       <button class="pv-fold" type="button" data-act="pv-fold" aria-expanded="${!app.settings.pvFold}" aria-controls="pvEdit"><span>Edit document</span>${CHEV}</button>
@@ -508,6 +513,7 @@ function openPreview(p) {
     try { app.settings.docLogo = await readLogo(f); touchSettings(); pvRepaint(p); toast("Logo added: it shows at the top right of every list's document."); }
     catch (err) { toast("That picture couldn't be read. Try a PNG or JPG."); }
   });
+  pvDivider(o);
   document.body.style.overflow = "hidden";
   fitPreview();
   setTimeout(() => { if (document.getElementById("waGo")) waPrep(p); }, 250);
@@ -532,12 +538,31 @@ function pvRepaint(p) {   // the preview's paper and logo buttons, after a chang
 }
 // the open preview drawn again (after a setting in it changed)
 function paperRedraw(p) { const paper = document.querySelector("#preview .pv-paper"); if (paper) { paper.innerHTML = paperHtml(p); fitPreview(); } }
+function pvDivider(o) {
+  const d = o.querySelector(".pv-dvh"); if (!d) return;
+  const put = w => { o.dataset.w = w; o.style.setProperty("--pvw", w + "px"); d.setAttribute("aria-valuenow", String(w)); fitPreview(); };
+  const keep = w => { app.settings.pvW = w === PV_W ? undefined : w; touchSettings(); };
+  o.dataset.w = pvW(); o.style.setProperty("--pvw", o.dataset.w + "px");
+  d.addEventListener("pointerdown", e => {
+    if (e.button) return; e.preventDefault(); d.setPointerCapture(e.pointerId); d.classList.add("on");
+    const at = w => pvPanelW(innerWidth - w - 7, innerWidth);
+    const mv = ev => put(at(ev.clientX));
+    const up = ev => { d.removeEventListener("pointermove", mv); d.removeEventListener("pointerup", up); d.removeEventListener("pointercancel", up); d.classList.remove("on"); keep(at(ev.clientX)); };
+    d.addEventListener("pointermove", mv); d.addEventListener("pointerup", up); d.addEventListener("pointercancel", up);
+  });
+  d.addEventListener("dblclick", () => { put(PV_W); keep(PV_W); });
+  d.addEventListener("keydown", e => {   // the arrows move it too: right makes the panel smaller, as the drag does
+    const s = { ArrowLeft: 20, ArrowRight: -20, Home: 999, End: -999 }[e.key]; if (!s) return;
+    e.preventDefault(); const w = pvPanelW(+o.dataset.w + s, innerWidth); put(w); keep(w);
+  });
+}
 function fitPreview() {
   const o = document.getElementById("preview");
   if (!o) return;
   if (o.classList.contains("rfv")) { rfvFit(); return; }
+  if (o.dataset.w) o.style.setProperty("--pvw", pvPanelW(+o.dataset.w, innerWidth) + "px");   // a narrower window keeps the paper its room
   const sc = o.querySelector(".pv-scroll"), fit = o.querySelector(".pv-fit"), paper = o.querySelector(".pv-paper");
-  const k = Math.min(1, (sc.clientWidth - 24) / 794);
+  const k = Math.min(1.6, (sc.clientWidth - 24) / 794);   // the paper grows as the panel is dragged smaller
   paper.style.transform = `scale(${k})`; paper.style.setProperty("--pvk", String(1 / k));   // things on the paper meant for the finger keep their size
   fit.style.width = 794 * k + "px";
   fit.style.height = paper.offsetHeight * k + "px";
