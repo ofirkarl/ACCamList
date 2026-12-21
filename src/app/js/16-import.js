@@ -143,7 +143,7 @@ const IMP_NAME_COL = /^(item|items|description|desc|name|equipment|gear|product|
 const IMP_QTY_COL = /^(qty|qty\.|quantity|amount|units|pcs|#|כמות|כמ'|כמ׳|יח'|יח׳|יחידות)$/i;
 function impRows(text) {
   const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n").slice(0, IMP_MAX_LINES * 2);
-  const out = [], gsec = ["", ""]; let cols = null;
+  const out = [], gsec = ["", ""]; let cols = null, pend = 0;
   const note = t => { const last = out[out.length - 1]; if (last && !last.head) last.note = (last.note ? last.note + " · " : "") + t; };
   // one cell (or one plain line): its first line is the item, with the count from the cell before it; the lines under it are more
   //   items, or that item's details; "A \ 2x B" is two items
@@ -154,13 +154,17 @@ function impRows(text) {
       if (impIsMeta(p0)) continue;
       // "Black Pro-Mist 1/8, 1/4": one line for each strength
       const fr = p0.match(/^(.*?\D)\s*(\d\/\d{1,2}(?:[\s,]+\d\/\d{1,2})+)\s*(.*)$/);
-      for (const p of fr ? fr[2].split(/[\s,]+/).map(x => `${fr[1]} ${x} ${fr[3]}`.trim()) : [p0]) {
+      for (let p of fr ? fr[2].split(/[\s,]+/).map(x => `${fr[1]} ${x} ${fr[3]}`.trim()) : [p0]) {
+      // "Low Boy Stand - grip", "Pin Adaptor - display (for monitor stand)": the section it goes in, and a note (Ofir 21.12)
+      let at = sec, extra = "";
+      const sm = p.match(/^(.*?\S)\s*[-–]\s*([\p{L} ]{2,24}?)\s*(?:\(([^)]*)\))?\s*$/u);
+      if (sm && impSecOf(sm[2])) { p = sm[1]; at = impSecOf(sm[2]); extra = (sm[3] || "").trim(); }
       const first = k++ === 0;
       if (!first && (IMP_DETAIL.test(p) || impNumsOnly(p) || (j > 0 && !/^\d{1,3}\s*x\s/i.test(p)))) { note(p); continue; }
       const r = impLine(p, first && qty > 0); if (!r) continue;
       if (r.head) { const sc = impSecOf(r.head); if (sc) gsec[0] = sc; out.push({ raw: p, ...r }); continue; }
       if (first && qty && !r.saidQty) { r.qty = qty; r.saidQty = true; }
-      out.push({ raw: p, ...r, sec });
+      out.push({ raw: p, ...r, sec: at }); if (extra) note(extra);
       }
     }
   };
@@ -168,7 +172,10 @@ function impRows(text) {
     if (out.length >= IMP_MAX_LINES) break;
     const cells = raw.split("\t").map(c => c.trim()), full = cells.filter(Boolean);
     if (!full.length) continue;
-    if (cells.length < 2) { cell(full[0], 0, gsec[0]); continue; }
+    if (cells.length < 2) {
+      const cq = full[0].match(/^(?:(\d{1,3})\s*[x×*]?|[x×]\s*(\d{1,3}))$/i);   // "1 x" on a line of its own: the count of the line under it (Ofir 21.12)
+      if (cq && !/^0/.test(cq[1] || cq[2])) { pend = parseInt(cq[1] || cq[2], 10); continue; }
+      cell(full[0], pend, gsec[0]); pend = 0; continue; }
     const ni = cells.findIndex(c => IMP_NAME_COL.test(c)), qi = cells.findIndex(c => IMP_QTY_COL.test(c));
     if (ni >= 0) { cols = { n: ni, q: qi }; continue; }   // the table's header
     if (qi >= 0 && full.length <= 3 && !cells.some(c => c.length > 3 && !IMP_QTY_COL.test(c) && /\p{L}{4}/u.test(c) && !/^(sku|code|price|notes?|הערות|מק"?ט|מחיר)$/iu.test(c))) { cols = { n: -1, q: qi }; continue; }
@@ -374,7 +381,8 @@ function impMatch(hid, name, sec) {
     if (ids.length) return { kind: "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, 0.5) })), nd: [] };
   }
   const top = sc[0], next = sc[1];
-  if (!top || top.sc < IMP_MAYBE) return { kind: "none", opts: sc.slice(0, 3) };
+  // a line in Hebrew only is read through the trade's words; a weak likeness there is a guess, not a match ("גביע … 100ממ" is no 100mm lens)
+  if (!top || top.sc < (/[a-z]/i.test(String(name).replace(/\([^)]*\)/g, " ")) ? IMP_MAYBE : 0.6)) return { kind: "none", opts: sc.slice(0, 3) };
   let clear = top.sc === 1 || !next || top.sc - next.sc >= 0.06;
   // a filter named without its size ("2x ND 0.3"), where the house has it in two sizes: you choose (4x4 or 4x5.65)
   const fil = id => ITEM.get(id).it.section === "filters" || ITEM.get(id).c.id === "filters";
@@ -677,7 +685,7 @@ function impRowHtml(r) {
   const pick = r => `<select data-imp-pick="${r.i}" data-search="Search the whole catalog" aria-label="What “${esc(r.name)}” is" dir="auto">${(r.kind === "none" ? ["", ...r.opts] : [...r.opts, ""]).map(id => id ? opt(id, id === r.id && r.nm ? r.nm : nm(id), id === r.id) : opt("", !r.id && r.nm ? r.nm : "Type in as written", !r.id)).join("")}</select>`;
   // the name (Ofir 21.12, option A): a pencil beside it opens it as a field in the same place, to change the words the line goes into the list with
   const name = r.nmOpen ? `<textarea class="imp-nmin" data-imp-nm="${r.i}" rows="1" maxlength="160" dir="auto" spellcheck="false" aria-label="Name on the list">${esc(r.nm || impNmOf(r))}</textarea>`
-    : r.kind === "sure" && r.grp == null ? `<b dir="auto">${esc(r.nm || (ITEM.has(r.id) ? nm(r.id) : r.name))}</b>` : pick(r);
+    : pick(r);   // found for sure too: the same menu, to put the right item in place of a wrong one (Ofir 21.12)
   // the list's own words first, over the item suggested for them (Ofir 21.12)
   return `<label class="ck-row imp-row"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}</span><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-nmw">${name}<button class="imp-pen" type="button" data-act="imp-nm" data-i="${r.i}" aria-pressed="${!!r.nmOpen}" aria-label="Edit the name of “${esc(r.raw)}”" title="Edit the name">${IMP_PEN}</button></span>${impKidsHtml(r)}<span class="imp-sub">`
     + `<button class="btn sm imp-split" type="button" data-act="imp-split" data-i="${r.i}" aria-label="Split “${esc(r.raw)}”: one more item from this line">${SPLIT_ICON}<span>Split</span></button>`

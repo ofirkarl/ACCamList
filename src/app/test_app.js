@@ -2266,3 +2266,10 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   const nm = (h, t) => { const m = A.impMatch(h, t); return (A.ITEM.get(m.id) || { it: { name: "" } }).it.name; };
   ok(/B\.Pro-Mist 4X4 -1\/4/.test(nm("utopia", "B.Pro-Mist 1/4")) && /Black Pro-Mist 1\/4/.test(nm("different", "B.Pro-Mist 1/4")) && /^Tiffen Pro-Mist 4X4 – 1\/4/.test(nm("utopia", "Pro-Mist 1/4")) && /White Pro-Mist Quarter/.test(nm("different", "Pro-Mist 1/4"))
     && /B\.Pro-Mist/.test(nm("utopia", "Black ProMist 1/8")) && /Warm/.test(nm("utopia", "Warm Pro-Mist 1/4")) && /White Promist 1\/4/.test(nm("glikson", "Pro-Mist 1/4")), "import: B.Pro-Mist is the Black; Pro-Mist alone the white; Warm its own"); }
+{ // a found line can be put right (Ofir 21.12): the same menu as a line to check, with the whole catalog's search
+  const [r] = A.impParse("ARRI Alexa Mini", "utopia"), h = A.impRowHtml(r);
+  ok(r.kind === "sure" && /<select data-imp-pick="0" data-search="Search the whole catalog"/.test(h) && /selected>ARRI Alexa Mini</.test(h), "import: a found line has the menu too, its item chosen, to change it"); }
+{ // a pasted list (Ofir 21.12): "1 x" on its own line counts the line under it; "- grip" is its section, "(for …)" its note; a Hebrew line weakly like an item is no match
+  const P = A.impParse(["1 x", "USB Hub - Media", "2 x", "Low Boy Stand - grip", "1 x", "גביע אמצע לתושבת 2 קיי לראש 100ממ (לקומבו סטנד) - grip", "1 x", "Pin Adaptor - display (for monitor stand)"].join(String.fromCharCode(10)), "different");
+  ok(P.length === 4 && P[0].name === "USB Hub" && P[1].name === "Low Boy Stand" && P[1].qty === 2 && P[3].name === "Pin Adaptor" && P[3].note === "for monitor stand" && /Pin Adapter/.test(A.ITEM.get(P[3].id).it.name), "import: a count on its own line, a section after a dash, a note in brackets");
+  ok(P[2].kind === "none" && !P[2].id, "import: a Hebrew line only weakly like an item is typed in, not guessed"); }
