@@ -2256,3 +2256,9 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   const c2 = A.impParse("MacBook Pro + USB HUB", "utopia").find(r => r.grp != null);
   ok(c2 && !(c2.kids || []).length && /macbook/i.test(nm(c2.id)), "import: a part you left out with × stays out next time");
   A.app.settings.impLearn = keep; A.app.settings.impLearnNm = kn; A.app.settings.impLearnDrop = kd; }
+{ // typed in before, offered now (Ofir 21.12, "Laptop Station"): what the catalog now has for it is shown to check
+  const keep = A.app.settings.impLearn; A.app.settings.impLearn = { utopia: { "laptop station": "" } };
+  const r = A.impParse("Laptop Station", "utopia")[0], nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
+  A.app.settings.impLearn = { utopia: { "nothing like it": "" } }; const t = A.impParse("Nothing Like It", "utopia")[0];
+  ok(r.kind === "maybe" && /macbook/i.test(nm(r.id)) && t.kind === "none" && t.learned, "import: a line typed in before gets what the catalog now offers for it; one it still hasn't stays typed in");
+  A.app.settings.impLearn = keep; }
