@@ -755,7 +755,7 @@ function impParse(text, hid) {
   const named = (x, k) => { const v = nms[k]; if (v && v.id === x.id && v.nm) x.nm = String(v.nm).slice(0, 160); return x; };   // the name you gave it before
   const one = (r, name, m) => {   // a row for one item: what you matched it to before, or the catalog's best
     const k = impKey(name), had = Object.prototype.hasOwnProperty.call(learned, k) ? learned[k] : undefined;
-    m = m || impMatch(hid, r.anchor && !impSize(name) && !/\d{2,3}\s*mm/i.test(name) ? `${name} ${r.anchor}` : name, r.sec);   // the size its section's heading names
+    m = m || impMatch(hid, r.anchor && !impSize(name) && !/\d{2,3}\s*mm\b/i.test(impMatchName(name)) ? `${name} ${r.anchor}` : name, r.sec);   // the size its section's heading names
     const base = { i: 0, raw: r.raw, name, qty: r.qty, note: r.note || "", on: true, ndc: m.nd || [] };
     // typed in before: so while the catalog still has nothing for it; once it offers something (a new item, a kind it now knows), that is shown to check
     if (had !== undefined && ((had === "" && m.kind === "none") || ITEM.has(had))) return named({ ...base, kind: had ? "sure" : "none", id: had, init: had, opts: [...new Set([...(had ? [had] : []), ...m.opts.map(o => o.id)])], learned: true }, k);   // matched before, by you
