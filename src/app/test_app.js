@@ -2539,3 +2539,23 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(n("utopia:swit-d-3004s") === "SWIT D-3004S 4-Channel V-Mount Charger" && n("utopia:swit-sc-302s") === "SWIT SC-302S 2-Channel V-Mount Charger"
     && n("utopia:swit-s-8d58") === "SWIT S-8D58 Battery for Panasonic VW-VBG" && /^CHIAYO CHALLENGER 1000 Portable PA Speaker$/i.test(n("utopia:chiayo-challenger-1000")),
     "catalog: a name that is only a model number says what it is (ITEM_KIND), the id unchanged"); }
+{ // Learning Curve's overnight pass over AC_Lists (22.12): line reading and parts at Utopia
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, P1 = t => A.impParse(t, "utopia");
+  let r = P1("1* אקסטנדר X2")[0]; ok(r.qty === 1 && /X2 EF Extender/.test(nm(r.id)) && r.kind === "maybe", "import: an extender's X2 is its factor, not a count; with no mount named it is to check");
+  r = P1("15x Israeli Arm (5x Quick Release)")[0]; ok(r.qty === 15 && /Ut Arm/.test(nm(r.id)) && r.kids.some(k => /^5x Quick Release$/.test(k.name)), "import: a bracket with its own count is a part with that count, not words of the item");
+  r = P1("3x Bolt 750 4K Wireless Video Set 1:2 + 6x ספק")[0]; ok(/Bolt 4K 750/.test(nm(r.id)) && !r.note && r.kids.some(k => k.name === "6x ספק"), "import: \"+ 6x ספק\" after a wireless set is a part with its count, not the set's note");
+  ok(!P1("Act Academy\nציוד מצלמה –23-24.12.26\nSony FX30").some(x => /Act Academy/.test(x.name)) && P1("Sony FX30\nציוד מצלמה").length === 1, "import: the list's title, its first line over a heading, is no gear; a found first line stays");
+  const L = P1("12* FXLION Nano TWO Ultracompact V-Mount Battery (98Wh)\n3* מטען רביעיה (טובים ומהירים)"); ok(/D-3004S/.test(nm(L[1].id)), "import: a charger in a list of V-Mount batteries is a V-Mount charger, not the B-Mount one");
+  const R = P1("10x Swit V-Lock Batteries 260w + Quad Charger"); A.setImp({ hid: "utopia", text: "", rows: R, ready: false }); const k = A.impSplit(0, 0);
+  ok(/240Wh/.test(nm(R[0].id)) && k && /D-3004S/.test(nm(k.id)), "import: Swit V-Lock 260w offers Swit's 240Wh first; its Quad Charger, made a line, is a V-Mount charger"); A.setImp(null);
+  ok(/150Wh/.test(nm(P1("Medium Size V-Lock Batteries")[0].id)), "import: medium V-Lock batteries offer the ones near 150Wh first");
+  r = P1("1* איזיריג וריו 5 +stablearm (+שאקל צפרדע)"); ok(r.length === 1 && /Vario 5 \+ Stabil Arm/.test(nm(r[0].id)) && r[0].kids.some(x => x.name === "שאקל צפרדע"), "import: parts the house has as one item stay one; the rest is under it");
+  r = P1("זכטלר 20 (+ בייבי + הייהט)"); ok(r.length === 1 && r[0].kids.map(x => x.name).join() === "בייבי,הייהט", "import: \"(+ בייבי + הייהט)\" are parts under the head, not lost");
+  r = P1("CMOTION Cvolution + ARRI Cforce Mini Motor"); ok(r.length === 2 && /cforce Mini Motor/.test(nm(r[1].id)) && r[1].kind === "sure", "import: an English part found for sure alone is its own line");
+  r = P1("מיני גריפ-סטנד – פוקוס+במאי/צלם")[0]; ok(r.name === "מיני גריפ-סטנד" && r.note === "פוקוס+במאי/צלם", "import: who a Hebrew line is for, after a spaced dash, is its note, \"+\" and all");
+  ok(P1("2* חצובה – בייבי")[0].name === "חצובה – בייבי", "import: a Hebrew kind after a dash stays the item's name");
+  r = P1("1* DZOFilm Thypoch Simera-C 35 מ\"מ (למקרה והקוק 32 מ\"מ לא זמינה)")[0]; ok(/35mm/.test(r.name) && r.kind !== "sure" && !/^מ"מ/.test(r.note), "import: 35 מ\"מ is 35mm, and one focal is never the house's set for sure");
+  r = P1("Zeiss EF Milvus Set – 25mm ,50mm, 85mm"); ok(r.length === 3 && /85mm f\/1\.4/.test(nm(r[2].id)) && r[0].kind === "none", "import: a set the house doesn't have, with its focals, is a line per lens");
+  ok(A.impParse("Zeiss EF Milvus Set – 25mm ,50mm, 85mm", "fitussi").length === 1, "import: ...unless the house has only its own set of it");
+  r = P1("1* Sony FE 24-70mm f/2.8 GM")[0]; ok(r.kind === "maybe" && !/ II/.test(nm(r.id)) && r.opts.some(id => / II/.test(nm(id))), "import: a lens named with no version is the house's first version, to check, with the II beside it");
+  ok(/MacBook Pro TB3/.test(nm(P1("2x PC (3x USB3 Ports)")[0].id)) && /V-Mount Battery Plate/.test(nm(P1("3* פלטת וילוק+ננו-קלמפ")[0].id)), "import: what a PC must have stays its words; a Hebrew \"+\" still joins two parts"); }
