@@ -56,7 +56,7 @@ Ofir runs several sessions on this project at once, each with its own area (Ofir
 | Import a List Feature | `local_a0312fcf-7918-448a-a345-b2cade88fe48` | Import a list: how lines are read and matched (`impRows`, `impLine`, `impMatch`, `impScore`, parts, sets, TX/RX, anchors), the review's behavior, learning. |
 | Import Learning Curve | `local_de45df1b-1acd-4b99-9d4d-ec7dfeb74474` | The import's vocabulary: the trade's spellings (`IMP_CANON`), Hebrew words (`IMP_HEB`), kinds named without a model (`IMP_TYPES`), families never swapped (`IMP_KINDS`, `IMP_GFAM`, `IMP_ROLE`), a camera's batteries (`IMP_BATT`), each tested against Ofir's lists in `AC_Lists/`. |
 | Data Research | `local_b3493bd5-e33d-4614-9dd2-f4ff81835626` | All research the app needs: close focus, front diameters and filter threads, coverage, stops, recording formats (`REC`, `rec_pending.json`), card sizes, battery and accessory compatibility, product links. Maker or rental-house sources only, each one listed. |
-| Code review ACC | `local_1cc140ac-ef11-43d3-bdc7-a4f7beebf289` | Code review and audits of the app. Findings go to the owning session to fix. |
+| Code review ACC | `local_1cc140ac-ef11-43d3-bdc7-a4f7beebf289` | Code review and audits of the app, and code protection: minify (`tools/minify.js`), App Check, moving the code to a private repo. Findings go to the owning session to fix. |
 
 For a local copy of the site (a check with the service worker): `OUT=$(mktemp -d); python3 tools/build.py src/build/ac-cam-list.html $OUT test` and serve `$OUT` together with `config.js`, `manifest.webmanifest` and `icons/`.
 
