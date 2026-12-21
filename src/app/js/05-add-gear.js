@@ -572,6 +572,7 @@ const LENS_FRONT = [
 const LENS_THREAD = [
   ["thypoch-simera-c", /^(dzofilm )?thypoch simera-c/i, {"16": "62", "21": "62", "28": "62", "35": "62", "50": "62", "75": "67", "100": "67"}],
   ["sony-fe-14-gm", /^sony fe 14mm f\/1\.8 (ff )?gm/i, {"14": "rear"}],
+  ["sony-fe-gm-f28-zoom", /^sony (fe |e-mount |zoom )?(16-35|24-70)mm f\/2\.8(?! za)/i, {"16-35": "82", "24-70": "82"}],
   ["cooke-sp3", /^cooke sp3/i, {"18": "77", "25": "58", "32": "58", "50": "58", "75": "58", "100": "77"}]];
 /* @@END_FRONT */
 const LENS_MOD_OF = new WeakMap();
@@ -603,7 +604,7 @@ function lensTab(TAB, CACHE, it, sp) {
     else if (sp.per) { const per = {}; for (const x of sp.per) { const v = x.z ? t[keyOf(fmtN(x.z[0]) + "-" + fmtN(x.z[1]), x.label)] || "" : at(x.f, x.label); if (v) per[x.f] = v; } if (Object.keys(per).length) out = { per }; }
     else { const k = keyOf(fmtN(sp.focals[0]), sp.label); if (k) out = { one: t[k], macro: mac[k] || "" }; }  // a prime with a macro setting (the Sony 100 STF) gets it too
   }
-  CACHE.set(it, out);
+  if (sp || out) CACHE.set(it, out);   // a call without the spec that found nothing is not kept: a later call with it still answers
   return out;
 }
 /* the matte box: a lens whose front is bigger than a standard 114 mm back needs a 6x6 matte box or an adapter, and says so */

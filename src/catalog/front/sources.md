@@ -54,6 +54,7 @@ The thread a screw-in filter or step ring fits (mm), from the same sheets (`ft` 
 | cooke-sp3 | 18 77, 25 58, 32 58, 50 58, 75 58, 100 77 | maker | https://cookeoptics.com/wp-content/uploads/2024/09/COOKE_SP3_Specification_6_LENSES_022924-1.pdf ("Screw-in filter": M77 x 0.75 / M58 x 0.75) |
 | thypoch-simera-c | 16 62, 21 62, 28 62, 35 62, 50 62, 75 67, 100 67 | maker + dealer | https://thypoch.com/en/simera-c (FAQ: 21, 28, 35, 50 take 62mm, the 75 67mm; the 100mm "67mm filter interface"; table M62*0.75 / M67*0.75) + https://www.ducloslenses.com/products/simera16 (16: 62mm; each lens agrees) |
 | sony-fe-14-gm | 14 rear | maker | https://www.sony.com.au/lenses/products/sel14f18gm/spec (Filter diameter "-", a filter template in the box, fixed petal hood). Photo lens: no front diameter |
+| sony-fe-gm-f28-zoom | 16-35 82, 24-70 82 | maker | https://www.sony.co.uk/electronics/support/lenses-e-mount-lenses/sel1635gm/specifications + https://www.sony.co.uk/electronics/support/lenses-e-mount-lenses/sel1635gm2/specifications + https://www.sony.co.uk/electronics/support/lenses-e-mount-lenses/sel2470gm/specifications + https://www.sony.co.uk/electronics/support/lenses-e-mount-lenses/sel2470gm2/specifications (Filter diameter 82 on all four; GM and GM II alike, so a name without the version gets it too). Photo lenses: no front diameter |
 
 ## Left out
 

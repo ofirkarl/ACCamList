@@ -653,5 +653,16 @@
   "check": "maker",
   "src": "https://www.sony.com.au/lenses/products/sel14f18gm/spec",
   "note": "Sony: filter diameter \"-\", a filter template in the box (no front thread, fixed petal hood; a rear sheet filter). Photo lens: no front diameter"
+ },
+ "sony-fe-gm-f28-zoom": {
+  "rx": "^sony (fe |e-mount |zoom )?(16-35|24-70)mm f\\/2\\.8(?! za)",
+  "fd": {},
+  "ft": {
+   "16-35": "82",
+   "24-70": "82"
+  },
+  "check": "maker",
+  "src": "https://www.sony.co.uk/electronics/support/lenses-e-mount-lenses/sel1635gm/specifications + .../sel1635gm2/specifications + .../sel2470gm/specifications + .../sel2470gm2/specifications",
+  "note": "Sony: filter diameter 82 mm on the FE 16-35 f/2.8 GM and GM II and the FE 24-70 f/2.8 GM and GM II (front cap ALC-F82S). Photo lenses: no front diameter"
  }
 }

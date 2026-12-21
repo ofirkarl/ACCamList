@@ -180,7 +180,11 @@ ok(/Coverage warning/.test(A.viewList(p, A.houseById("utopia"))), "warning shown
   ok(fs && fs.fr.per[21] === "67" && fs.fr.per[75] === "72" && ts.per[50] === "62" && ts.per[75] === "67" && A.lensThread(s100, A.lensSpec(s100, "primes")).one === "67" && !A.frontOf(s100, A.lensSpec(s100, "primes")),
     "Simera-C: front 67 (75: 72), thread 62 (75 and 100: 67); the 100's front has no figure");
   const fe14 = { name: "Sony FE 14mm f/1.8 FF GM E-Mount", lens: { focals: "14mm", stop: "f/1.8", coverage: "FF" } };
-  ok(A.lensThread(fe14, A.lensSpec(fe14, "primes")).one === "rear" && !A.frontOf(fe14, A.lensSpec(fe14, "primes")), "Sony FE 14 GM: no front thread (a rear sheet filter), no front diameter"); }
+  ok(A.lensThread(fe14, A.lensSpec(fe14, "primes")).one === "rear" && !A.frontOf(fe14, A.lensSpec(fe14, "primes")), "Sony FE 14 GM: no front thread (a rear sheet filter), no front diameter");
+  const z = n => { const it = { name: n, lens: { focals: n.match(/\d+-\d+mm/i)[0].toLowerCase(), stop: "f/2.8", coverage: "FF" } }; return A.lensThread(it, A.lensSpec(it, "zooms")); };
+  ok(["Sony FE 16-35mm f/2.8 GM II Lens (Sony E)", "Sony 16-35mm f/2.8 GM", "SONY FE 24-70MM F/2.8", "Sony E-Mount 24-70mm f/2.8 GM"].every(n => (z(n) || {}).one === "82") && !z("Sony 24-70mm f/2.8 ZA SSM"), "Sony FE 16-35 and 24-70 f/2.8 GM (I and II): 82 mm thread; the A-mount ZA is not one of them");
+  const sp3b = { name: "Cooke SP3 FF 6 Lens Set", lens: { set: true, focals: "18, 25, 32, 50, 75, 100mm", count: 6, stop: "T2.4" } };
+  ok(A.lensThread(sp3b) === null && A.lensThread(sp3b, A.lensSpec(sp3b, "sets")).per[18] === "77", "a call without the lens spec that finds nothing is not kept: the call with it still answers"); }
 
 // --- a lens's technical details: the name read into its fields (and left as the lens and its focal length)
 { const g = A.lensParse("Zeiss Standard 135mm T2.1 S35 PL CF 1.5m front 95");
