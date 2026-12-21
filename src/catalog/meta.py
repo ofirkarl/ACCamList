@@ -108,6 +108,13 @@ ND_SET_DENSITIES = {
     "different:4x5-65-nd-set-of-3-tiffen": "0.3, 0.6, 0.9",
     "different:4x5-65-arri-nd-set-of-3": "0.3, 0.6, 0.9",
 }
+# what an item is, after a name that is only a model number (ACC Boss for Learning Curve, 22.12): from the house's own page; the id stays the same
+ITEM_KIND = {
+    "utopia:swit-d-3004s": "4-Channel V-Mount Charger",
+    "utopia:swit-sc-302s": "2-Channel V-Mount Charger",
+    "utopia:swit-s-8d58": "Battery for Panasonic VW-VBG",
+    "utopia:chiayo-challenger-1000": "Portable PA Speaker",
+}
 DENSITY_HOUSES = {"different"}  # houses whose ND filters are single filters: folders by density, not by size (Ofir, 26.11)
 DENSITY_ORDER = ["ND 0.3", "ND 0.6", "ND 0.9", "ND 1.2", "ND 1.5", "ND 1.8", "ND 2.1", "Variable ND", "ND Sets",
                  "NDG 0.3", "NDG 0.6", "NDG 0.9", "NDG Sets", "Other"]

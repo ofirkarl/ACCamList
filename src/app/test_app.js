@@ -2535,3 +2535,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(!Object.keys(p.items).length, "import: another house's list adds nothing before Use and Create production");
   A.setImp({ hid: "utopia", text: "", rows: A.impParse(L, "utopia"), ready: true, src: L.name, list: L.id }); const r = A.impApply(p);
   ok(r && Object.keys(p.items).some(id => /alexa mini/i.test(nm(id)) && A.lineQty(p.items[id]) === 2), "import: checked and used, another house's list goes in at Create production"); }
+{ const n = id => (A.ITEM.get(id) || { it: {} }).it.name || "";
+  ok(n("utopia:swit-d-3004s") === "SWIT D-3004S 4-Channel V-Mount Charger" && n("utopia:swit-sc-302s") === "SWIT SC-302S 2-Channel V-Mount Charger"
+    && n("utopia:swit-s-8d58") === "SWIT S-8D58 Battery for Panasonic VW-VBG" && /^CHIAYO CHALLENGER 1000 Portable PA Speaker$/i.test(n("utopia:chiayo-challenger-1000")),
+    "catalog: a name that is only a model number says what it is (ITEM_KIND), the id unchanged"); }
