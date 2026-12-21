@@ -3143,6 +3143,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .imp-row .imp-note:focus { border-color: var(--accent); outline: none; }
 .imp-row .imp-split { flex: none; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
 .imp-row .imp-o { flex: 1; min-width: 0; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+.imp-row > .imp-o { grid-column: 2; margin-bottom: -2px; }   /* the list's own words, over the suggestion; the checkbox and the name on the line under it */
 .imp-row .imp-nmw { display: flex; align-items: center; gap: 4px; }   /* the name, and its pencil (Ofir 21.12, option A) */
 .imp-row .imp-nmw > :first-child { flex: 1; min-width: 0; }
 .imp-row .imp-nmw > b { box-sizing: border-box; padding: 9px 12px; border: 1px solid transparent; line-height: 1.3; }   /* the same box as the field it opens into: nothing moves */
