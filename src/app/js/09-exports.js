@@ -54,18 +54,21 @@ function secRows(sid, entries) {   // a section's rows for the list; Display's g
   const many = new Set(g.map(x => x.g)).size > 1;
   return g.flatMap(x => exportRows(x.id, x.l).map(r => ({ ...r, grp: x.g }))).map((r, i, a) => !many || (i && a[i - 1].grp === r.grp) ? r : r.grp === 3 ? { ...r, hr: true } : { ...r, gl: DISP_GROUPS[r.grp] });
 }
+/* an ND set with its filters chosen, written as the trade writes it (Ofir 21.12): "Tiffen NDF 4X5.6 – 0.3, 0.6", not "… Set (0.3, 0.6)";
+   a line renamed by hand keeps its name, and the filters after it */
+const ndLineName = (e, nd) => e && e.it.ndset && (nd || []).length ? `${String(e.it.name).replace(/\s+set$/i, "")} – ${nd.join(", ")}` : "";
 function exportRows(id, l) {
   const e = ITEM.get(id);
-  const extra = [];
+  const extra = [], ndName = (!l.name || l.name === e?.it.name || l.name === l.orig) ? ndLineName(e, l.nd) : "";
   if (l.note) extra.push(l.note);
   if (e && e.it.lens && e.it.lens.set && e.it.lens.focals) extra.push(e.it.lens.focals);
-  if ((l.nd || []).length) extra.unshift(l.nd.join(", "));
+  if ((l.nd || []).length && !ndName) extra.unshift(l.nd.join(", "));
   const kids = (l.children || []).map(c => `${c.qty ? c.qty + "x " : ""}${c.name}`);
   const ndSku = e && e.it.ndset && (l.nd || []).length ? skuPack(e.it.ndset.filter(x => l.nd.includes(x.d) && x.sku).map(x => x.sku)) : "";
   const base = { extra, kids, sku: l.sku || ndSku || (e && e.it.sku) || "", l };
   // whole sets: just the sets. A set broken up: how many of each, on one line ("2x TX · 3x RX")
   if (l.tx !== undefined) return [{ ...base, kids: [wlBal(l) ? "" : [l.tx ? `${l.tx}x TX` : "", l.rx ? `${l.rx}x RX` : ""].filter(Boolean).join(" · "), ...kids].filter(Boolean), qty: wlBal(l) ? lineQty(l) : "", name: l.name }];   // a broken set has no count of sets: its TX and RX say it
-  return [{ ...base, qty: l.qty, name: l.name }];
+  return [{ ...base, qty: l.qty, name: ndName || l.name }];
 }
 function listText(p, o = {}) {
   const by = linesBySection(p);

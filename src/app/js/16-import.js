@@ -309,8 +309,15 @@ function impMatch(hid, name, sec) {
   const toks = [...new Set(impToks(clean))], f = flat(clean), role = impToks(clean.replace(/\([^)]*\)/g, " ").replace(/\s\+\s.*$/, ""));
   if (!toks.length && !only) return { kind: "none", opts: [] };
   const pool = only ? ix.items.filter(it => only.includes(it.id)) : ix.items;
+  // an ND named without its size: 4x5.6, the usual one (Ofir 21.12), still to check
+  const ndBare = /\bnd/i.test(clean) && !/\d\s*["”]?\s*x\s*\d|\d\s*mm\b/i.test(clean), std = it => ndBare && /\b4\s*x\s*5\.65?\b/i.test(it.name) ? 0.05 : 0;
   const sc = pool.map(it => { let v = toks.length ? impScore(ix, toks, f, it, role) : 0.5; if (sec && it.sec && v < 1) v = it.sec === sec ? Math.min(0.99, v * 1.08) : (sec === "camera" || sec === "lens") && !(sec === "lens" && it.sec === "filters") ? v * 0.85 : v; /* under Camera, "Canon C500" is the camera, not its finder */ if (only) v = Math.max(v, only.length === 1 ? 1 : 0.6); return { id: it.id, sc: v }; })
     .filter(x => x.sc >= 0.25).sort((a, b) => b.sc - a.sc || ITEM.get(a.id).ord - ITEM.get(b.id).ord);
+  if (ndBare && sc[0]) {   // the same filters in 4x5.6, ahead of the other sizes
+    const fam = id => String(ITEM.get(id).it.name).replace(/\b\d+(?:\.\d+)?\s*x\s*\d+(?:\.\d+)?\b/i, "#").toLowerCase(), f0 = fam(sc[0].id);
+    const k = sc.findIndex(x => std(ITEM.get(x.id).it) && fam(x.id) === f0);
+    if (k > 0) { const [x] = sc.splice(k, 1); sc.unshift({ id: x.id, sc: sc[0].sc }); }
+  }
   const top = sc[0], next = sc[1];
   if (!top || top.sc < IMP_MAYBE) return { kind: "none", opts: sc.slice(0, 3) };
   let clear = top.sc === 1 || !next || top.sc - next.sc >= 0.06;
@@ -518,8 +525,9 @@ const SPLIT_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
 const impPart = r => { if (r.grp == null) return ""; const sib = impState.rows.filter(x => x.grp === r.grp).sort((a, b) => a.part - b.part); return ` · ${sib.indexOf(r) + 1} of ${sib.length}`; };
 function impRowHtml(r) {
   const opt = (v, t, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(t)}</option>`;
-  const pick = r => `<select data-imp-pick="${r.i}" data-search="Search the whole catalog" aria-label="What “${esc(r.name)}” is" dir="auto">${(r.kind === "none" ? ["", ...r.opts] : [...r.opts, ""]).map(id => id ? opt(id, (ITEM.get(id) || { it: { name: id } }).it.name, id === r.id) : opt("", "Type in as written", !r.id)).join("")}</select>`;
-  return `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n">${r.kind === "sure" && r.grp == null ? `<b dir="auto">${esc((ITEM.get(r.id) || { it: { name: r.name } }).it.name)}</b>` : pick(r)}</span><span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}</span>`
+  const nm = id => { const e = ITEM.get(id); return !e ? id : (e.it.ndset && ndLineName(e, impNd(id, r.name, r.ndc || []))) || e.it.name; };   // an ND set: with the filters the line names
+  const pick = r => `<select data-imp-pick="${r.i}" data-search="Search the whole catalog" aria-label="What “${esc(r.name)}” is" dir="auto">${(r.kind === "none" ? ["", ...r.opts] : [...r.opts, ""]).map(id => id ? opt(id, nm(id), id === r.id) : opt("", "Type in as written", !r.id)).join("")}</select>`;
+  return `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n">${r.kind === "sure" && r.grp == null ? `<b dir="auto">${esc(ITEM.has(r.id) ? nm(r.id) : r.name)}</b>` : pick(r)}</span><span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}</span>`
     + `<button class="btn sm imp-split" type="button" data-act="imp-split" data-i="${r.i}" aria-label="Split “${esc(r.raw)}”: one more item from this line">${SPLIT_ICON}<span>Split</span></button>`
     + `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span>`
     // a note for the line (Ofir 21.12, option 3): what the list's line says under the item, in grey; the line's own details come in it
