@@ -2337,3 +2337,14 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
 { // Preview & export on a wide screen (Ofir 21.12, C): the line between paper and panel sizes the panel, never under 340 or over 640, and the paper keeps 480
   ok(A.PV_W === 380 && A.pvPanelW(200, 1280) === 340 && A.pvPanelW(500, 1280) === 500 && A.pvPanelW(900, 1920) === 640 && A.pvPanelW(600, 1024) === 530, "preview: the panel's width from the drag, kept between 340 and 640, the paper 480 at least");
   ok(/class="pv-dvh" role="separator" aria-orientation="vertical"/.test(require("fs").readFileSync(__dirname + "/js/09-exports.js", "utf8")), "preview: the line between paper and panel is a separator"); }
+{ // Ofir 21.12: a transmitter with its receivers is the video set; a part the item has in it is dropped; a kind named in Hebrew keeps its words as the note; proxar sets; handles
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, P = t => A.impParse(t, "utopia");
+  const tx = P("2* סט TERADEK Bolt 4K משדר + 2* מקלטים +")[0];
+  ok(/Bolt 4K.*Wireless Video Set/.test(nm(tx.id)) && tx.qty === 2 && !(tx.kids || []).length && /מקלטים/.test(tx.note), "import: a set of a transmitter and receivers is the house's wireless video set, its words in the note");
+  ok(!(P("SmallHD 702 + Bolt RX")[0].kids || []).some(k => /bolt/i.test(k.name)), "import: a part the matched item already has in it (the 702's Bolt RX) is not asked for again");
+  const lp = P("לפטופ חדש עם לפחות 3 חיבורי USB3")[0];
+  ok(/macbook|laptop/i.test(nm(lp.id)) && lp.note === "חדש עם לפחות 3 חיבורי USB3", "import: a kind named in Hebrew keeps the rest of its words as the note");
+  const px = P('1* סט פרוקסר 138מ"מ + מתאם LMB')[0];
+  ok(px.set && px.set.gs.length >= 2 && px.set.gs.every(x => /138mm Close-Up/.test(nm(x.id))) && /LMB/.test(px.note), "import: a proxar set is the close-up grades the house has, to choose");
+  const hd = P("2* זוג ידיות טילטה ספוג (גם עם מאריכים טלסקופים)")[0];
+  ok(hd.kind === "maybe" && /grip|handle/i.test(nm(hd.id)) && /מאריכים/.test(hd.note), "import: handles named in Hebrew are offered the house's handles; the bracket is the note"); }
