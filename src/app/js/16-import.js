@@ -1138,12 +1138,13 @@ function impSetHtml(r) {
    has, pressed; under them which lenses each is for, and what the house lacks or a lens with no front thread, said only */
 function impScrewHtml(r) {
   const s = r.scr, f = r.fsz, n = s.gs.length, k = s.on.length, all = k === n;
-  const key = [...f.sizes.map(x => `${x.mm}mm: ${impLensKey(x.lenses)}${x.id ? "" : ` (${x.why})`}`), ...f.rings.map(x => `${x.from}–${x.to} ring: ${impLensKey(x.lenses)}${x.id ? "" : ` (${x.why})`}`),
-    ...(f.unknown.length ? [`No screw-in size: ${f.unknown.join(" · ")}`] : [])];
+  const ln = (t, ls, x) => `<b>${esc(t)}:</b> ${esc(impLensKey(ls) + (x.id ? "" : ` (${x.why})`))}`;   // each size in bold, as in the preview Ofir picked
+  const key = [...f.sizes.map(x => ln(`${x.mm}mm`, x.lenses, x)), ...f.rings.map(x => ln(`${x.from}–${x.to} ring`, x.lenses, x)),
+    ...(f.unknown.length ? [esc(`No screw-in size: ${f.unknown.join(" · ")}`)] : [])];
   return `<label class="ck-row imp-row imp-set"><span class="imp-o" dir="auto">“${esc(r.raw)}”</span><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-set-n" dir="auto">${esc(s.name)} – screw-in</span>`
     + `<span class="imp-set-q">${f.rings.length ? "One at the largest thread, a step-up ring for each smaller one." : "One for each thread size of the list's lenses."}</span>`
     + `<span class="imp-grades" role="group" aria-label="Sizes for “${esc(r.raw)}”">${s.gs.map((x, j) => `<button type="button" class="imp-gr" data-act="imp-gr" data-i="${r.i}" data-g="${j}" aria-pressed="${s.on.includes(j)}" aria-label="${esc(ITEM.get(x.id).it.name)}">${esc(x.g)}</button>`).join("")}</span>`
-    + `<span class="imp-set-bar"><small>${key.map(esc).join("<br>")}</small></span>`
+    + `<span class="imp-set-bar"><small>${key.join("<br>")}</small></span>`
     + `<span class="imp-set-bar"><small>${k} of ${n} · each a line of ${r.qty}</small><button class="btn sm" type="button" data-act="imp-gr-all" data-i="${r.i}" aria-pressed="${all}">${all ? "None" : `All ${n}`}</button></span>`
     + `<span class="imp-sub"><span></span><span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many of each"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span>`
     + `<input class="imp-note" type="text" data-imp-note="${r.i}" value="${esc(r.note || "")}" maxlength="200" dir="auto" autocomplete="off" placeholder="Note (optional)" aria-label="Note for “${esc(r.raw)}”"></label>`;

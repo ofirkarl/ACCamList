@@ -2444,9 +2444,9 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   const L = "1* Cooke SP3 Full-Frame 6-Lens Prime Set\n1* Sony FE 14mm f/1.8 GM\n";
   const a = A.impParse(L + "מתברגים + מתאמים לכל העדשות:\nPOLA", "utopia").find(r => r.scr), b = A.impParse(L + "פילטרים מתברגים:\n2* POLA", "utopia").find(r => r.scr);
   const ha = A.impRowHtml(a), hb = A.impRowHtml(b);
-  ok(a.scr.gs.length === 1 && a.scr.on.join() === "0" && (ha.match(/class="imp-gr"/g) || []).length === 1 && /58–77 ring: Cooke SP3 25, 32, 50, 75 \(Utopia has no 58–77mm step-up ring\)/.test(ha) && /No screw-in size: Sony FE 14/.test(ha),
+  ok(a.scr.gs.length === 1 && a.scr.on.join() === "0" && (ha.match(/class="imp-gr"/g) || []).length === 1 && /<b>58–77 ring:<\/b> Cooke SP3 25, 32, 50, 75 \(Utopia has no 58–77mm step-up ring\)/.test(ha) && /No screw-in size: Sony FE 14/.test(ha),
     "import: screw-in with adapters at Utopia: the 77mm pola as a pressed button; the missing 58–77 ring and the FE 14 said, with no button");
-  ok(b.scr.gs.map(x => x.g).join() === "58mm,77mm" && b.scr.on.length === 2 && /aria-pressed="true">None</.test(hb) && /77mm: Cooke SP3 18, 100/.test(hb), "import: screw-in without adapters: a pressed button per size, a lens key under them, None");
+  ok(b.scr.gs.map(x => x.g).join() === "58mm,77mm" && b.scr.on.length === 2 && /aria-pressed="true">None</.test(hb) && /<b>77mm:<\/b> Cooke SP3 18, 100/.test(hb) && /<b>58mm:<\/b> Cooke SP3 25, 32, 50, 75/.test(hb), "import: screw-in without adapters: a pressed button per size, a lens key under them (each size in bold), None");
   let it = A.impItems([b]); ok(it.length === 2 && it.every(x => x.qty === 2) && it.some(x => /58mm/.test(A.ITEM.get(x.id).it.name)), "import: each pressed size goes in as a line of the row's count");
   b.scr.on = [1]; it = A.impItems([b]); ok(it.length === 1 && /77mm/.test(A.ITEM.get(it[0].id).it.name), "import: a size let go stays out of the list");
   b.scr.on = []; ok(A.impItems([b]).length === 0, "import: no size pressed, nothing goes in"); }
