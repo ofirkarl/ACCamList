@@ -596,7 +596,7 @@
   }
  },
  "sony-e": {
-  "src": "https://en.wikipedia.org/wiki/List_of_Sony_E-mount_lenses (Sony's specs; 6 checked against Sony's lineup PDF https://www.sony.jp/overseas/contents/pdf/202207.pdf) + sony.co.uk specifications (SELP18105G, SELP18110G, SELP28135G, SEL2870, SEL2470GM2, SEL28F20) + sony.ie (SEL100F28GM) + https://www.sony.co.uk/electronics/camera-lenses/sel1224g/specifications + https://www.sony.co.uk/electronics/camera-lenses/sel16f18g/specifications + https://www.sony.co.uk/lenses/products/sel50f14gm/spec + https://www.sony.co.uk/electronics/camera-lenses/sel70200g/specifications + https://www.sony.co.uk/electronics/camera-lenses/sel55f18z/specifications + https://www.sony.co.uk/electronics/camera-lenses/sel1635z/specifications",
+  "src": "https://en.wikipedia.org/wiki/List_of_Sony_E-mount_lenses (Sony's specs; 6 checked against Sony's lineup PDF https://www.sony.jp/overseas/contents/pdf/202207.pdf) + sony.co.uk specifications (SELP18105G, SELP18110G, SELP28135G, SEL2870, SEL2470GM2, SEL28F20) + sony.ie (SEL100F28GM) + https://www.sony.co.uk/electronics/camera-lenses/sel1224g/specifications + https://www.sony.co.uk/electronics/camera-lenses/sel16f18g/specifications + https://www.sony.co.uk/lenses/products/sel50f14gm/spec + https://www.sony.co.uk/electronics/camera-lenses/sel70200g/specifications + https://www.sony.co.uk/electronics/camera-lenses/sel55f18z/specifications + https://www.sony.co.uk/electronics/camera-lenses/sel1635z/specifications + https://www.sony.co.uk/electronics/support/lenses-e-mount-lenses/sel1635gm2/specifications (FE 16-35 GM II 0.22 m) + https://www.sony.com/electronics/support/lenses-e-mount-lenses/sel1224gm/specifications (FE 12-24 f/2.8 GM 0.28 m) + https://www.sony.com/electronics/support/lenses-e-mount-lenses/sel1670z/specifications (E 16-70 f/4 ZA 0.35 m)",
   "mod": {
    "14": "10\"",
    "20": "7\"",
@@ -628,7 +628,10 @@
    "50 f/1.4": "1'4\"",
    "55": "1'8\"",
    "70-200 f/4": "3'3\"–4'11\"",
-   "16-35 f/4": "11\""
+   "16-35 f/4": "11\"",
+   "16-35 II": "9\"",
+   "12-24 f/2.8": "11\"",
+   "16-70": "1'2\""
   },
   "check": "maker (via list)",
   "note": "Sony gives metres; converted to the nearest inch. 85 f/1.4 GM: 2'9\" with AF (2'7\" manual). Zooms with two values: wide–tele. 16-35 f/2.8, 18-200 and the unnamed 70-200 f/2.8: which version isn't in the name, left out. Power zooms and the 28-70: wide–tele from Sony's pages. 100 STF: 0.85 m, macro setting 0.57 m. Added from sony.co.uk: 12-24 f/4 G 0.28 m, 16 f/1.8 G 0.15 m (AF), 50 f/1.4 GM 0.41 m (AF), 70-200 f/4 G OSS 1–1.5 m (AF), 55 f/1.8 ZA 0.5 m, 16-35 f/4 ZA 0.28 m.",
@@ -667,7 +670,7 @@
   "note": "1.2 m"
  },
  "canon-ef": {
-  "src": "https://www.canon.co.uk/lenses/ef-16-35mm-f-2-8l-ii-usm-lens/specification.html + https://www.canon.co.uk/lenses/ef-24-70mm-f-2-8l-ii-usm-lens/specification.html + https://www.canon.co.uk/lenses/ef-24-105mm-f-4l-is-ii-usm-lens/specifications/ + https://www.canon.co.uk/lenses/ef-100mm-f-2-8l-macro-is-usm-lens/specification.html + Canon EF lens guide (TS-E 45) + https://global.canon/en/c-museum/product/ef367.html (16-35 I 0.28 m) + https://id.canon/en/business/ef16-35mm-f28l-iii-usm/specification (III 0.28 m) + https://global.canon/en/c-museum/product/ef387.html (24-105 I 0.45 m) + https://global.canon/en/c-museum/product/ef406.html (70-200 IS II 1.2 m) + https://www.canon-europe.com/lenses/ts-e-90mm-f-2-8-lens/specification.html (TS-E 90 0.5 m) + https://global.canon/en/c-museum/product/ef390.html (EF-S 17-55 0.35 m) + https://global.canon/en/c-museum/product/ef415.html (EF8-15 f/4L Fisheye 0.15 m) + https://global.canon/en/c-museum/product/ef400.html + https://global.canon/en/c-museum/product/ef341.html (EF 24 f/1.4L II and I: 0.25 m)",
+  "src": "https://www.canon.co.uk/lenses/ef-16-35mm-f-2-8l-ii-usm-lens/specification.html + https://www.canon.co.uk/lenses/ef-24-70mm-f-2-8l-ii-usm-lens/specification.html + https://www.canon.co.uk/lenses/ef-24-105mm-f-4l-is-ii-usm-lens/specifications/ + https://www.canon.co.uk/lenses/ef-100mm-f-2-8l-macro-is-usm-lens/specification.html + Canon EF lens guide (TS-E 45) + https://global.canon/en/c-museum/product/ef367.html (16-35 I 0.28 m) + https://id.canon/en/business/ef16-35mm-f28l-iii-usm/specification (III 0.28 m) + https://global.canon/en/c-museum/product/ef387.html (24-105 I 0.45 m) + https://global.canon/en/c-museum/product/ef406.html (70-200 IS II 1.2 m) + https://www.canon-europe.com/lenses/ts-e-90mm-f-2-8-lens/specification.html (TS-E 90 0.5 m) + https://global.canon/en/c-museum/product/ef390.html (EF-S 17-55 0.35 m) + https://global.canon/en/c-museum/product/ef415.html (EF8-15 f/4L Fisheye 0.15 m) + https://global.canon/en/c-museum/product/ef400.html + https://global.canon/en/c-museum/product/ef341.html (EF 24 f/1.4L II and I: 0.25 m) + https://global.canon/en/c-museum/product/ef372.html (EF 24-70 f/2.8L I 0.38 m) + https://global.canon/en/c-museum/product/ef383.html (EF-S 10-22 0.24 m)",
   "mod": {
    "16-35 II": "11\"",
    "24-70 II": "1'3\"",
@@ -680,7 +683,9 @@
    "90": "1'8\"",
    "17-55": "1'2\"",
    "8-15": "6\"",
-   "24 f/1.4": "10\""
+   "24 f/1.4": "10\"",
+   "24-70": "1'3\"",
+   "10-22": "9\""
   },
   "check": "maker",
   "note": "Canon gives metres; converted to the nearest inch. 16-35 f/2.8L: every version 0.28 m; 24-105 f/4L: both versions 0.45 m"

@@ -1022,5 +1022,16 @@
   },
   "check": "maker (rehousing)",
   "src": "https://www.pstechnik.de/info/documents/1495-leica-r/TechnicalSpecs_PS-Rehousing_Leica-R.pdf (P+S rehousing: front diameter 110 mm on every lens)"
+ },
+ "zeiss-super-speed-mk2": {
+  "fd": {
+   "18": "80",
+   "25": "80",
+   "35": "80",
+   "50": "80",
+   "85": "80"
+  },
+  "check": "2 rental houses",
+  "src": "https://www.panavision.com/camera-and-optics/optics/product-detail/zss-super-speed-mkii (front 3.14 in) + https://www.camaleonrental.com/gb/zeiss-lenses-hire/zeiss-super-speed-t13-mkii (front 80 mm)"
  }
 }

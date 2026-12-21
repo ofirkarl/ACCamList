@@ -2489,3 +2489,9 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   A.flush(A.SETTINGS_ID).then(() => { const guest = sent.length;
     global.window.AC_AUTH = { user: () => ({ name: "O", email: "o@x", verified: true }) };
     return A.flush(A.SETTINGS_ID).then(() => { ok(guest === 0 && sent.length === 1, "a guest's settings stay on the phone (no write the rules refuse); a signed-in account's are sent"); global.window.AC_AUTH = keep; A.setCOL(null); }); }); }
+{ // AG and Glikson names reach the same series as the other houses (Data Research 22.12)
+  const z = (n, f) => { const it = { name: n, lens: { focals: f, stop: "f/2.8", coverage: "FF" } }; return (A.lensMod(it, A.lensSpec(it, /-/.test(f) ? "zooms" : "primes")) || {}).one; };
+  ok(z("Canon 24-70mm f/2.8L", "24-70mm") === "1'3\"" && z("Canon 70-200mm f/2.8L Is II", "70-200mm") === "3'11\"" && z("Canon 10-22mm f/3.5-4.5 EF-S", "10-22mm") === "9\""
+    && z("Sony 70-200mm f/2.8 GM", "70-200mm") === "3'2\"" && z("Sony FE 70-200mm f/2.8 GM OSS II Lens", "70-200mm") === "1'4\"–2'8\"" && z("Sony FE 16-35mm f/2.8 GM II Lens (Sony E)", "16-35mm") === "9\""
+    && z("Sony 16-35mm f/2.8 GM", "16-35mm") === "11\"" && z("Tokina 11-16mm f/2.8 EF Mount", "11-16mm") === "1'" && z("Zeiss 21-100mm T2.9-3.9 (EF Mount Super 35)", "21-100mm") === "2'8\"",
+    "AG / Glikson names: Canon zooms without EF, Sony 70-200 GM I vs II, 16-35 GM I vs II, Tokina 11-16, LWZ.3 as Zeiss 21-100"); }
