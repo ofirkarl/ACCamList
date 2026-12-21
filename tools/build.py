@@ -93,19 +93,20 @@ rep('render();\ninitAccount();', 'render();\ninitAccount().then(() => { if (wind
 
 # ---------- what the page may load and run (launch audit A5, 20.12) ----------
 # Every script the page itself holds is named by its fingerprint, so a script slipped into the page (through a list, a file, a
-# catalog) doesn't run. Outside it: the Firebase library and Google sign-in, the Word / PDF helpers (cdnjs), the fonts.
+# catalog) doesn't run. Outside it: the Firebase library and Google sign-in, the Word / PDF helpers (cdnjs), the fonts,
+# and reCAPTCHA (www.google.com/recaptcha, for Firebase App Check, 21.12).
 import base64, re
 inline = [m.group(1) for m in re.finditer(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', s, re.S)]
 hashes = ' '.join("'sha256-" + base64.b64encode(hashlib.sha256(x.encode('utf-8')).digest()).decode() + "'" for x in inline)
 CSP = '; '.join([
     "default-src 'self'",
-    "script-src 'self' " + hashes + " 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://cdnjs.cloudflare.com",
+    "script-src 'self' " + hashes + " 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
     "connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com",
     "worker-src 'self' blob: https://cdnjs.cloudflare.com",
-    "frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com",
+    "frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/",
     "media-src 'self' data: blob:",
     "object-src 'none'",
     "base-uri 'self'",

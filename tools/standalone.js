@@ -21,7 +21,12 @@
       // on Firebase's own address, sign-in runs on the same address (needed inside an iPhone home-screen app)
       var onFbHost = /\.(firebaseapp\.com|web\.app)$/.test(location.hostname);
       var c = onFbHost ? Object.assign({}, cfg, {authDomain: location.hostname}) : cfg;
-      var app = A.initializeApp(c), auth = AU.getAuth(app), fs;
+      var app = A.initializeApp(c);
+      // App Check (21.12): Firebase answers only this site, not a copy of it elsewhere. On once config.js has the reCAPTCHA Enterprise
+      // site key (AC_CONFIG.appCheck); Firebase refuses unchecked requests only after Enforce is tapped in its console
+      var ack = window.AC_CONFIG && window.AC_CONFIG.appCheck;
+      if (ack) { try { var AC = await import(SDK + 'firebase-app-check.js'); AC.initializeAppCheck(app, {provider: new AC.ReCaptchaEnterpriseProvider(ack), isTokenAutoRefreshEnabled: true}); } catch (e) { console.warn(e); } }
+      var auth = AU.getAuth(app), fs;
       try { fs = F.initializeFirestore(app, {ignoreUndefinedProperties: true, localCache: F.persistentLocalCache({tabManager: F.persistentMultipleTabManager()})}); }
       catch (e) { fs = F.initializeFirestore(app, {ignoreUndefinedProperties: true}); }
       var redirectErr = null;

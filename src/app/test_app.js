@@ -1877,6 +1877,9 @@ ok(A.helperFits("x".repeat(1000)) && A.helperFits("x".repeat(A.HELPER_MAX)) && !
 { const R = require("fs").readFileSync(require("path").join(__dirname, "../../tools/firestore.rules"), "utf8"), users = R.slice(R.indexOf("match /users/"), R.indexOf("match /stats/"));
   ok(!/isAdmin/.test(users) && /allow create, update: if [^;]*member\(\)/.test(users) && /sign_in_provider != 'anonymous'/.test(R) && /email_verified == true/.test(R) && (R.match(/&& member\(\) && statsOk/g) || []).length === 2,
     "rules: nobody reads another account's lists (the maker included); only a Google or confirmed-email account saves, a guest only reads and deletes its own (Ofir 20.12)"); }
+{ const rd = f => require("fs").readFileSync(require("path").join(__dirname, "../../tools/" + f), "utf8"), sa = rd("standalone.js"), bp = rd("build.py");
+  ok(/if \(ack\)[^\n]*firebase-app-check\.js[^\n]*ReCaptchaEnterpriseProvider\(ack\)/.test(sa) && sa.indexOf("initializeAppCheck") < sa.indexOf("AU.getAuth(app)") && (bp.match(/https:\/\/www\.google\.com\/recaptcha\//g) || []).length === 2,
+    "App Check: on only with a site key in config.js, set before sign-in and the database start, and reCAPTCHA allowed by the page's CSP (21.12)"); }
 { const st = A.viewSettings();
   ok(!/lists-export|data-listsimport|cat-export|data-catimport|"lists"/.test(st) && typeof A.importLists === "undefined", "Settings: no JSON lists or catalog file import or export (launch audit A1, Ofir 20.12)");
   ok(/<div class="cat-dates">/.test(st) && /<b>Utopia<\/b><span>Updated<\/span><span class="cd-d">1\.11\.2026<\/span>/.test(st) && /<b>Diff-e-rent<\/b><span>Updated<\/span><span class="cd-d">26\.11\.2026<\/span>/.test(st) && !/Removed items/.test(st), "Settings → Catalog: each rental house with the date its catalog was last updated, no Removed items");

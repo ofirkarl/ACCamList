@@ -35,8 +35,8 @@ const server = http.createServer((q, r) => {
   const browser = await chromium.launch({ executablePath: exe, args: ["--no-sandbox"] });
   try {
     const ctx = await browser.newContext({ viewport: { width: 400, height: 860 }, isMobile: true, hasTouch: true, serviceWorkers: "allow" });
-    // no Firebase, no Google sign-in: nothing is made in the real project by a check
-    await ctx.route(/^https:\/\/([a-z0-9-]+\.googleapis\.com|apis\.google\.com|[a-z0-9-]+\.firebaseapp\.com|www\.gstatic\.com\/firebasejs)\//, r => r.abort());
+    // no Firebase, no Google sign-in, no reCAPTCHA (App Check): nothing is made in the real project by a check
+    await ctx.route(/^https:\/\/([a-z0-9-]+\.googleapis\.com|apis\.google\.com|[a-z0-9-]+\.firebaseapp\.com|www\.gstatic\.com\/(firebasejs|recaptcha)|www\.google\.com\/recaptcha)\//, r => r.abort());
     const page = await ctx.newPage(), errors = [];
     page.on("pageerror", e => errors.push(String(e)));
     page.on("console", m => { if (m.type() === "error" && /Content Security Policy|Refused to/.test(m.text())) errors.push("CSP: " + m.text()); });
