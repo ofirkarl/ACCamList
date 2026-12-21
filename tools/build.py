@@ -153,3 +153,5 @@ assert sw.count("'__CATALOG__'") == 1
 sw = sw.replace("'__CATALOG__'", repr(CAT))
 (OUT / 'sw.js').write_text(sw, encoding='utf-8')
 print('built', OUT / 'index.html', 'version', VERSION, len(s), 'bytes;', CAT, len(cat_js.encode('utf-8')), 'bytes')
+
+# Live test of the Site race fix (21.12): push 1 of 2
