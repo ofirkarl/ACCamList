@@ -319,6 +319,45 @@ function impMatch(hid, name, sec) {
   if (clear && next && top.sc - next.sc < 0.15 && fil(top.id) && fil(next.id) && !/\d\s*["”]?\s*x\s*\d|\d\s*mm\b/i.test(clean)) clear = false;
   return { kind: top.sc >= IMP_SURE && clear ? "sure" : "maybe", id: top.id, opts: sc.slice(0, 4), nd };
 }
+/* Search in a review line's menu (Ofir 21.12): what you type is looked for in the whole house catalog, beside the suggestions and
+   "Type in as written". Near words count: a laptop is a MacBook, a brick a battery */
+const IMP_NEAR = { laptop: ["macbook", "notebook"], notebook: ["macbook", "laptop"], computer: ["macbook", "laptop"], mac: ["macbook"], brick: ["battery"], batt: ["battery"], sticks: ["tripod"], legs: ["tripod"] };
+function impSearch(hid, q, max = 8) {
+  q = String(q || "").trim(); if (!q) return [];
+  const ix = impIndex(hid), words = impToks(q), best = new Map();
+  const tries = [q, ...words.flatMap(w => Object.keys(IMP_NEAR).filter(k => k === w || (w.length >= 3 && k.startsWith(w))).flatMap(k => IMP_NEAR[k]).map(s => words.map(x => x === w ? s : x).join(" ")))];
+  tries.forEach((v, k) => {
+    const toks = [...new Set(impToks(impMatchName(v) || v))], f = flat(v), last = toks[toks.length - 1] || "";
+    for (const it of ix.items) {
+      let sc = toks.length ? impScore(ix, toks, f, it) : 0;
+      if (f.length >= 2 && it.flat.includes(f)) sc = Math.max(sc, 0.6);
+      else if (last && toks.slice(0, -1).every(w => it.toks.has(w)) && [...it.toks].some(w => w.startsWith(last))) sc = Math.max(sc, 0.5);   // still typing: "macb"
+      if (k) sc *= 0.95;   // a near word: after what was typed
+      if (sc > 0.2 && sc > (best.get(it.id) || 0)) best.set(it.id, sc);
+    }
+  });
+  return [...best].sort((a, b) => b[1] - a[1] || ITEM.get(a[0]).ord - ITEM.get(b[0]).ord).slice(0, max).map(x => x[0]);
+}
+function impSearchShow(inp) {   // typing in a review line's menu
+  const list = inp.closest(".nsel-list"), w = inp.closest(".nsel"), sel = w && w.querySelector("select[data-imp-pick]");
+  if (!list || !sel || !impState) return;
+  const q = inp.value.trim(), ids = q ? impSearch(impState.hid, q) : [];
+  list.querySelectorAll(".imp-hit, .imp-none").forEach(b => b.remove());
+  list.querySelectorAll(".nsel-opt").forEach(b => { b.hidden = !!q && b.dataset.v !== ""; });
+  if (!q) return;
+  inp.insertAdjacentHTML("afterend", ids.length ? ids.map(id => `<button type="button" class="nsel-opt imp-hit" role="option" data-v="${esc(id)}" aria-selected="${id === sel.value}">${nselText(ITEM.get(id).it.name)}</button>`).join("")
+    : `<div class="nsel-grp imp-none">Nothing like that in ${esc((houseById(impState.hid) || { name: "the" }).name)}'s catalog</div>`);
+}
+function impSearchPick(b) {   // a find from the catalog: it becomes one of the line's choices, then is picked as any other
+  const sel = b.closest(".nsel") && b.closest(".nsel").querySelector("select[data-imp-pick]"), r = sel && impState && impState.rows[+sel.dataset.impPick], id = b.dataset.v;
+  if (!r || !ITEM.has(id)) return;
+  if (!r.opts.includes(id)) r.opts.push(id);
+  if (![...sel.options].some(o => o.value === id)) sel.add(new Option(ITEM.get(id).it.name, id), sel.querySelector('option[value=""]'));
+}
+if (typeof window !== "undefined" && window.addEventListener) {   // before the menu's own filter, which only hides its choices
+  window.addEventListener("input", e => { const t = e.target; if (t && t.classList && t.classList.contains("nsel-q") && t.closest(".nsel") && t.closest(".nsel").querySelector("select[data-imp-pick]")) { e.stopPropagation(); impSearchShow(t); } }, true);
+  window.addEventListener("click", e => { const b = e.target && e.target.closest && e.target.closest(".imp-hit"); if (b) impSearchPick(b); }, true);
+}
 // the filters of an ND set a line names: "– 03", "(3,6,9)", "0.3, 0.6", or a filter's own code
 function impNd(id, name, nd = []) {
   const e = ITEM.get(id); if (!e || !e.it.ndset) return [];
@@ -454,7 +493,7 @@ function impReview() {
   const n = k => rows.filter(r => r.kind === k).length;
   const say = [`${rows.length} line${rows.length === 1 ? "" : "s"}`, n("sure") && `${n("sure")} found`, n("maybe") && `${n("maybe")} to check`, n("none") && `${n("none")} not in the catalog`].filter(Boolean).join(", ") + ".";
   const opt = (v, t, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(t)}</option>`;
-  const pick = r => `<select data-imp-pick="${r.i}" aria-label="What “${esc(r.name)}” is" dir="auto">${(r.kind === "none" ? ["", ...r.opts] : [...r.opts, ""]).map(id => id ? opt(id, (ITEM.get(id) || { it: { name: id } }).it.name, id === r.id) : opt("", "Type in as written", !r.id)).join("")}</select>`;
+  const pick = r => `<select data-imp-pick="${r.i}" data-search="Search the whole catalog" aria-label="What “${esc(r.name)}” is" dir="auto">${(r.kind === "none" ? ["", ...r.opts] : [...r.opts, ""]).map(id => id ? opt(id, (ITEM.get(id) || { it: { name: id } }).it.name, id === r.id) : opt("", "Type in as written", !r.id)).join("")}</select>`;
   const row = r => `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n">${r.kind === "sure" ? `<b dir="auto">${esc((ITEM.get(r.id) || { it: { name: r.name } }).it.name)}</b>` : pick(r)}</span><span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${r.note ? ` · ${esc(r.note)}` : ""}</span>`
     + `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span></label>`;
   const grp = [["To check", "maybe"], [`Not in ${h.name}'s catalog: typed in, under Other`, "none"], ["Found", "sure"]]
