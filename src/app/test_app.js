@@ -2515,3 +2515,8 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
     "import: Bolt 4K and Bolt 6 are two generations, a Mirage set is its matte box, a Milvus set is never a CP.3 set");
   const vm = A.impMatch("different", "8x Medium Size V-Lock Batteries");
   ok(vm.kind === "maybe" && vm.opts.length > 1 && vm.opts.every(o => /v[\s-]?(lock|mount)/i.test(A.ITEM.get(o.id).it.name) && !/plate|charger/i.test(A.ITEM.get(o.id).it.name)), "import: V-Lock batteries named without a model offer the house's V-Mount batteries, to choose"); }
+{ // Learning Curve, Ofir's lists overnight round 3 (22.12, from an independent review): Stabil arm, Magliner HD XL, G.Diffusion, MD-Quad, LS-11 lens support, a 4-channel V-Mount charger, Hebrew words
+  const T = t => A.impToks(t);
+  ok(T("stablearm").join(" ") === "stabil arm" && T("Magliner HD long").includes("xl") && T("Tiffen G.Diffusion 4X5.6 -1/4").includes("golddiffusion") && T("Decimator Design MD-Quad").includes("multiviewer")
+    && T("adapter lens LS-11").includes("support") && T("SWIT D-3004S").includes("charger") && T("SWIT D-3004S").includes("vmount") && !T("Utopia Electric 360° Rotating Display Stand").includes("stand"),
+    "import: stablearm is the Stabil arm, a long Magliner HD the XL, G.Diffusion the gold diffusion, the MD-Quad a multiviewer, an LS-11 'adapter' the lens support, the SWIT D-3004S a V-Mount charger, a rotating display stand no monitor stand"); }
