@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vqgCJoRIXdZkCEN8HcqrqcDaCXGJG5haZ6saROnDoO4=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-VDxu//R1SITqLZL3CtVpuQJN51ETpPUZYtSm7r5y5So=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aHnHTmWdGgz8h9BG12RDPjQ3jYQBsiAMV4ZekYrke2U=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-xvXvG/CNL9R/YKG7/cICv43BLqVtPy5Rmj1tM4jcQ9o=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
@@ -29,7 +29,7 @@
 <script>
 // never inside another site's frame (launch audit A5): a page that frames the app could make a tap do something else than it shows
 if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) { document.documentElement.style.display = 'none'; } }
-window.AC_BUILD = "202612211102";
+window.AC_BUILD = "202612211136";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -15635,7 +15635,10 @@ async function impFileText(file) {
 const IMP_HEADS = new Set(["camera", "cameras", "lens", "lenses", "optics", "filters", "filter", "media", "cards", "monitors", "monitor", "display", "video", "wireless", "support",
   "accessories", "camera accessories", "power", "batteries", "grip", "sound", "audio", "focus", "follow focus", "other", "misc", "miscellaneous", "tripods", "heads", "rigs",
   "מצלמה", "מצלמות", "עדשה", "עדשות", "אופטיקה", "פילטרים", "מסננים", "מדיה", "כרטיסים", "מוניטורים", "מוניטור", "וידאו", "אביזרים", "אביזרי מצלמה", "חשמל", "סוללות",
-  "גריפ", "סאונד", "שונות", "חצובות", "ראשים", "פוקוס", "lens control", "camera grip", "aks", "wireless video", "video village", "recording", "legs"]);
+  "גריפ", "סאונד", "שונות", "חצובות", "ראשים", "פוקוס", "lens control", "camera grip", "aks", "wireless video", "video village", "recording", "legs",
+  // colleagues' lists (Ofir 21.12)
+  "וידאו אלחוטי", "חצובה", "חצובות ותמיכה", "חצובות ותמיכה למצלמה", "מאטבוקס ופולופוקוס", "מטבוקס ופולופוקוס", "מטבוקסים", "מאטבוקסים", "פולופוקוס", "כוח", "חשמל וסוללות",
+  "עמדת פריקה", "כבלים", "תאורה", "אביזרי תאורה", "מחשב", "עזרים", "ציוד מצלמה", "power", "cables", "lighting", "data", "dit"]);
 const IMP_QTY_WORD = "(?:pcs?|pieces?|units?|ea|יח'?|יח׳|יחידות|יחידה)";
 function impLine(raw, counted) {   // counted: the count is in a cell of its own, so a number at the start is part of the name
   let s = String(raw || "").replace(/[‎‏‪-‮⁦-⁩]/g, "").replace(/\s+/g, " ").trim().slice(0, IMP_MAX_LINE);
@@ -15647,12 +15650,12 @@ function impLine(raw, counted) {   // counted: the count is in a cell of its own
   const take = (re, i = 1) => { const m = s.match(re); if (!m) return false; const n = parseInt(m[i], 10); if (!(n >= 1 && n <= 999) || /^0/.test(m[i])) return false;   /* "ND – 03" is a density, not 3 */ qty = n; s = (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).trim(); return true; };
   // at the end: "x2", "×2", "2x", "2 pcs", "(2)", "- 2", "qty 2"
   take(/(?:^|[\s,;:(\-–]+)(?:x|×|X)\s?(\d{1,3})\s*\)?\s*$/) ||
-  take(new RegExp("[\\s,;:(\\-–]+(\\d{1,3})\\s*(?:x|×|X|" + IMP_QTY_WORD + ")\\.?\\s*\\)?\\s*$", "i")) ||
+  take(new RegExp("[\\s,;:(\\-–]+(\\d{1,3})\\s*(?:x|×|X|\\*|" + IMP_QTY_WORD + ")\\.?\\s*\\)?\\s*$", "i")) ||
   take(/\s*\((\d{1,3})\)\s*$/) ||
   take(/\s*(?:qty|quantity|כמות)\s*[:.]?\s*(\d{1,3})\s*$/i) ||
   take(/\s+[-–:]\s*(\d{1,3})\s*$/) ||
   // at the start: "2x", "2 x", "x2", "2 pcs", "2 -", or a bare number before a word ("2 Alexa Mini"); "1." and "1)" are only numbering
-  take(new RegExp("^(\\d{1,3})\\s*(?:x|×|X|" + IMP_QTY_WORD + ")(?=\\s)\\s*[-–:]?\\s*", "i")) ||
+  take(new RegExp("^(\\d{1,3})\\s*(?:x|×|X|\\*|" + IMP_QTY_WORD + ")(?=\\s)\\s*[-–:]?\\s*", "i")) ||
   take(/^(?:x|×)\s?(\d{1,3})\s+/i) ||
   take(/^(\d{1,3})\s*[-–:]\s+/) ||
   (!counted && !/^\d{1,3}[.)]\s/.test(s) && take(/^(\d{1,2})\s+(?=[\p{L}])(?!(?:mm|cm|m|k|gb|tb|v|w|wh|ft|inch|in|stop|stops)\b)/iu));
@@ -15664,8 +15667,8 @@ function impLine(raw, counted) {   // counted: the count is in a cell of its own
   return { name: s, qty: qty || 1, saidQty: !!qty };
 }
 /* the list's own details are no gear: the production, the crew and their phones, the dates (Ofir's lists open with them) */
-const IMP_META = /^(?:1st ac|2nd ac|ac|dop|dp|d\.o\.p\.?|director|producer|production(?: house| company)?|prod\.?|shooting days?|shoot days?|total|prep(?: day)?|shoot|dates?|location|phone|tel|הפקה|שם הפקה|בית הפקה|חברת הפקה|מפיק(?:ה)?|צלם(?:ת)?(?: ראשי(?:ת)?)?|ע\.? ?צלם(?:ת)?(?: ראשון| ראשונה)?|עוזר(?:ת)? צלם|במאי(?:ת)?|הכנה|יציאה|צילום|צילומים|החזרה|ימי צילום|סה"?כ|תאריך|לוקיישן|טלפון)\s*[:：]/i;
-const impIsMeta = s => IMP_META.test(String(s).replace(/^[\s•·*\-–—]+/, "")) || /(?:\+972[\s-]?|\b0)5\d[\s-]?\d{3}[\s-]?\d{4}\b/.test(s) || /\s\/\/\s/.test(s);
+const IMP_META = /^(?:1st ac|2nd ac|ac|dop|dp|d\.o\.p\.?|director|producer|production(?: house| company)?|prod\.?|shooting days?|shoot days?|total|prep(?: day)?|shoot|dates?|location|phone|tel|הפקה|שם הפקה|שם ההפקה|בית הפקה|חברת הפקה|מפיק(?:ה)?|צלם(?:ת)?(?: ראשי(?:ת)?)?|ע\.? ?צלם(?:ת)?(?: ראשון| ראשונה)?|עוזר(?:ת)? צלם|במאי(?:ת)?|הכנה|יציאה|צילום|צילומים|החזרה|ימי צילום|סה"?כ|תאריך|לוקיישן|טלפון)\s*[:：]/i;
+const impIsMeta = s => IMP_META.test(String(s).replace(/^[\s•·*\-–—]+/, "")) || /^\s*[:：]/.test(s) || (String(s).trim().split(/\s+/).length <= 3 && IMP_META.test(String(s).trim() + ":")) || /(?:\+972[\s-]?|\b0)5\d[\s-]?\d{3}[\s-]?\d{4}\b/.test(s) || /\s\/\/\s/.test(s);
 // a heading's words → the catalog's section it speaks of (a hint for matching)
 const IMP_SEC = [[/^(cameras?|מצלמה|מצלמות|גוף)$/, "camera"], [/^(lens(es)?|optics|עדשה|עדשות|אופטיקה)$/, "lens"], [/^(support|tripods?|heads|rigs|legs|חצובות|ראשים)$/, "support"],
   [/^(display|monitors?|video|wireless( video)?|video village|מוניטורים|מוניטור|וידאו)$/, "display"], [/^(media|cards|recording|מדיה|כרטיסים)$/, "media"], [/^(filters?|פילטרים|מסננים)$/, "filters"],
@@ -15730,6 +15733,10 @@ function impRows(text) {
       cell(c, q, gsec[g]); q = 0; item = true;
     });
   }
+  // a list that says every line's count ("1* Easyrig"): a short line in Hebrew with none is its heading ("חצובה", "עמדת פריקה"; Ofir 21.12)
+  const items = out.filter(r => !r.head);
+  if (items.length >= 6 && items.filter(r => r.saidQty).length >= items.length * 0.6)
+    for (const r of items) if (!r.saidQty && !/[a-z0-9]/i.test(r.name) && r.name.split(" ").length <= 3) { r.head = r.name; delete r.name; delete r.qty; }
   return out;
 }
 
@@ -15829,8 +15836,24 @@ function impScore(ix, toks, f, it, role = toks) {   // role: the words of what t
 const IMP_SURE = 0.8, IMP_MAYBE = 0.45;
 // ND densities as the trade writes them: 03, -0.3, (3,6,9), Tiffen's "ND 3" → 0.3 (on the line, and on the catalog's names: AG's "Tiffen ND 3 Filter")
 const impNdDens = m => m.replace(/(^|[\s(,\u2013-])-?0?\.?([369])(?=[\s),]|$)/g, "$1 0.$2").replace(/\b0([369])\b/g, "0.$1");
+/* the trade's words in Hebrew (Ofir 21.12, colleagues' lists: "\u05d0\u05d9\u05d6\u05d9\u05e8\u05d9\u05d2 \u05d5\u05e8\u05d9\u05d5 5", "\u05d6\u05db\u05d8\u05dc\u05e8 20", "\u05de\u05d8\u05e2\u05df \u05e8\u05d1\u05d9\u05e2\u05d9\u05d4"): read as the catalog's
+   words; a prefix \u05d5/\u05dc/\u05d4/\u05d1/\u05de/\u05e9 is let go when the word is known without it. Other Hebrew stays out of the match */
+const IMP_HEB = { "\u05e1\u05d8": "set", "\u05de\u05ea\u05d0\u05dd": "adapter", "\u05de\u05ea\u05d0\u05de\u05d5\u05ea": "adapter", "\u05d7\u05e6\u05d5\u05d1\u05d4": "tripod", "\u05d7\u05e6\u05d5\u05d1\u05d5\u05ea": "tripod", "\u05e1\u05d8\u05e0\u05d3": "stand", "\u05e2\u05d3\u05e9\u05d4": "lens", "\u05e2\u05d3\u05e9\u05ea": "lens", "\u05e2\u05d3\u05e9\u05d5\u05ea": "lenses",
+  "\u05de\u05e9\u05d3\u05e8": "transmitter", "\u05de\u05e7\u05dc\u05d8": "receiver", "\u05de\u05e7\u05dc\u05d8\u05d9\u05dd": "receivers", "\u05e1\u05d5\u05dc\u05dc\u05d4": "battery", "\u05e1\u05d5\u05dc\u05dc\u05d5\u05ea": "batteries", "\u05d1\u05d9\u05d9\u05d1\u05d9": "baby legs", "\u05d4\u05d9\u05d9\u05d4\u05d8": "hi hat", "\u05d4\u05d9\u05d9\u05d4\u05d0\u05d8": "hi hat",
+  "\u05e7\u05d5\u05d5\u05d9\u05e7-\u05e8\u05dc\u05d9\u05e1": "quick release", "\u05e7\u05d5\u05d5\u05d9\u05e7-\u05e8\u05d9\u05dc\u05d9\u05e1": "quick release", "\u05de\u05d8\u05e2\u05df": "charger", "\u05e7\u05d5\u05e8\u05d0": "reader", "\u05db\u05e8\u05d8\u05d9\u05e1\u05d9\u05dd": "card", "\u05db\u05e8\u05d8\u05d9\u05e1": "card", "\u05de\u05d2\u05dc\u05d9\u05d9\u05e0\u05e8": "magliner",
+  "\u05e0\u05e0\u05d5-\u05e7\u05dc\u05de\u05e4": "nano clamp", "\u05e7\u05d9\u05d9\u05d2'": "cage", "\u05e7\u05d9\u05d9\u05d2": "cage", "\u05de\u05e4\u05e6\u05dc": "splitter", "\u05e4\u05d5\u05dc\u05d5\u05e4\u05d5\u05e7\u05d5\u05e1": "follow focus", "\u05e4\u05d5\u05dc\u05d5-\u05e4\u05d5\u05e7\u05d5\u05e1": "follow focus", "\u05de\u05d0\u05e8\u05d9\u05da": "extension", "\u05de\u05d0\u05e8\u05d9\u05db\u05d9\u05dd": "extension",
+  "\u05e8\u05d1\u05d9\u05e2\u05d9\u05d4": "4", "\u05e9\u05d9\u05e9\u05d9\u05d4": "6", "\u05d6\u05d5\u05d2\u05d9": "2", "\u05db\u05d1\u05dc": "cable", "\u05db\u05d1\u05dc\u05d9\u05dd": "cable", "\u05db\u05d1\u05dc\u05d9": "cable", "\u05d8\u05e8\u05d9\u05d2\u05e8": "trigger", "\u05d6\u05db\u05d8\u05dc\u05e8": "sachtler", "\u05d0\u05dc\u05d7\u05d5\u05d8\u05d9": "wireless", "\u05d0\u05e7\u05e1\u05d8\u05e0\u05d3\u05e8": "extender",
+  "\u05de\u05d8\u05d1\u05d5\u05e7\u05e1": "mattebox", "\u05de\u05d8\u05d1\u05d5\u05e7\u05e1\u05d9\u05dd": "mattebox", "\u05de\u05d0\u05d8\u05d1\u05d5\u05e7\u05e1": "mattebox", "\u05e8\u05d2\u05dc\u05d9\u05d9\u05dd": "legs", "\u05d0\u05d9\u05d6\u05d9\u05e8\u05d9\u05d2": "easyrig", "\u05d0\u05d9\u05d6\u05d9-\u05e8\u05d9\u05d2": "easyrig", "\u05d5\u05e8\u05d9\u05d5": "vario", "\u05e1\u05d8\u05d3\u05d9-\u05d1\u05d2": "steadybag",
+  "\u05d9\u05d3\u05d9\u05ea": "handle", "\u05d9\u05d3\u05d9\u05d5\u05ea": "handles", "\u05d8\u05d9\u05dc\u05d8\u05d4": "tilta", "\u05d0\u05d5\u05df-\u05d1\u05d5\u05e8\u05d3": "on board", "\u05d5\u05d9\u05dc\u05d5\u05e7": "v-mount", "\u05d5\u05d9-\u05dc\u05d5\u05e7": "v-mount", "\u05e8\u05d5\u05e0\u05e4\u05d5\u05e8\u05d3": "ronford", "\u05d2\u05e8\u05d9\u05e4-\u05e1\u05d8\u05e0\u05d3": "grip stand",
+  "\u05d2'\u05d0\u05de\u05e4\u05e8": "jumper", "\u05e4\u05dc\u05d8\u05ea": "plate", "\u05e4\u05dc\u05d8\u05d4": "plate", "\u05e1\u05dc\u05d9\u05d9\u05d8": "slate", "\u05de\u05d5\u05e0\u05d9\u05d8\u05d5\u05e8": "monitor", "\u05de\u05d5\u05e0\u05d9\u05d8\u05d5\u05e8\u05d9\u05dd": "monitor", "\u05de\u05de\u05d9\u05e8": "converter", "\u05e6\u05de\u05e6\u05dd": "iris", "\u05de\u05e0\u05d5\u05e2": "motor",
+  "\u05de\u05e0\u05d5\u05e2\u05d9\u05dd": "motors", "\u05e8\u05d0\u05e9": "head", "\u05e4\u05dc\u05d9\u05e7\u05df": "pelican", "\u05e1\u05d8\u05d3\u05d9-\u05e7\u05d0\u05dd": "steadicam", "\u05e1\u05d8\u05d3\u05d9\u05e7\u05d0\u05dd": "steadicam", "\u05db\u05d5\u05ea\u05e4\u05ea": "shoulder rig", "\u05de\u05d9\u05e0\u05d9-\u05d2\u05e8\u05d9\u05e4": "mini grip", "\u05ea\u05d5\u05e9\u05d1\u05ea": "mount",
+  "\u05e1\u05d5\u05e0\u05d9": "sony", "\u05dc\u05e4\u05d8\u05d5\u05e4": "laptop", "\u05de\u05d7\u05e9\u05d1": "laptop", "\u05de\u05e7\u05e1\u05d9\u05de\u05d4": "maxima", "\u05e8\u05d5\u05e0\u05d9\u05df": "ronin", "\u05e4\u05d9\u05e0\u05d1\u05d5\u05e7\u05e1": "pinbox", "\u05d0\u05e0\u05d8\u05d5\u05df": "anton bauer", "\u05d0\u05d5\u05e7\u05d5\u05e0\u05d5\u05e8": "oconnor", "\u05d0\u05d5'\u05e7\u05d5\u05e0\u05d5\u05e8": "oconnor",
+  "\u05e7\u05dc\u05de\u05e4": "clamp", "\u05de\u05d9\u05d9\u05e4\u05e8": "mafer clamp", "\u05d8\u05dc\u05e1\u05e7\u05d5\u05e4\u05d9": "telescopic", "\u05d8\u05dc\u05e1\u05e7\u05d5\u05e4\u05d9\u05dd": "telescopic", "\u05d3\u05d5\u05dc\u05d9": "dolly", "\u05e1\u05dc\u05d9\u05d9\u05d3\u05e8": "slider", "\u05d2'\u05d9\u05d1": "jib", "\u05e4\u05d9\u05dc\u05d8\u05e8": "filter", "\u05e4\u05d9\u05dc\u05d8\u05e8\u05d9\u05dd": "filters",
+  "\u05e4\u05d5\u05dc\u05d4": "pola", "\u05e4\u05d5\u05dc\u05d0\u05e8\u05d9\u05d9\u05d6\u05e8": "polarizer", "\u05d3\u05d9\u05d5\u05e4\u05d8\u05e8": "diopter", "\u05d3\u05d9\u05d5\u05e4\u05d8\u05e8\u05d9\u05dd": "diopters", "\u05de\u05e6\u05dc\u05de\u05d4": "camera", "\u05de\u05e6\u05dc\u05de\u05ea": "camera", "\u05e7\u05d5\u05de\u05d1\u05d5": "combo", "\u05d5\u05d9\u05d3\u05d0\u05d5": "video", "\u05d0\u05d9\u05e0\u05d8\u05e8\u05e7\u05d5\u05dd": "intercom",
+  "\u05d0\u05d5\u05d6\u05e0\u05d9\u05d5\u05ea": "headset", "\u05de\u05d9\u05e7\u05e8\u05d5\u05e4\u05d5\u05df": "microphone", "\u05d8\u05d9\u05d9\u05de\u05e7\u05d5\u05d3": "timecode", "\u05db\u05d9\u05e1\u05d5\u05d9": "cover", "\u05d2\u05e9\u05dd": "rain", "\u05de\u05d2\u05e9": "tray" };
+const impHeb = s => String(s || "").replace(/[\u0590-\u05ff][\u0590-\u05ff"'\u05f3\u05f4-]*/g, w => { const x = w.replace(/^[-']+|[-']+$/g, ""); const t = IMP_HEB[x] || (/^[\u05d5\u05dc\u05d4\u05d1\u05de\u05e9]/.test(x) && IMP_HEB[x.slice(1)]) || (/^(?:\u05d5\u05dc|\u05d5\u05d4|\u05dc\u05d4|\u05e9\u05d4|\u05de\u05d4)/.test(x) && IMP_HEB[x.slice(2)]); return t ? " " + t + " " : w; });
 /* what of a line to match on: not its notes in Hebrew, "(or similar)", "if available" */
-const impMatchName = s => String(s || "").replace(/\([^)]*[\u0590-\u05ff][^)]*\)/g, " ").replace(/\(?\b(?:or similar|or equivalent|if available|optional|spare)\b\)?/gi, " ")
+const impMatchName = s => impHeb(String(s || "").replace(/\([^)]*[\u0590-\u05ff][^)]*\)/g, " ")).replace(/\(?\b(?:or similar|or equivalent|if available|optional|spare)\b\)?/gi, " ")
   .replace(/[\u0590-\u05ff][\u0590-\u05ff"'\u05f3\u05f4.\-]*/g, " ")   // notes in Hebrew
   .replace(/\bor\s+\S+/gi, " ")   // "Teradek 750 or 1500": the first
   .replace(/\(?\b\d+(?:[.,]\d+)?\s*(?:[-\u2013]\s*\d+(?:[.,]\d+)?\s*)?(?:m|cm|ft|meters?|metres?)\b\)?/gi, " ")   // a cable's length: 20m, (30-60 cm)
