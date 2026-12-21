@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xh0PE9kw34YGNiMK/7vzR3gDcZCFY62jdkwjjIVTGcw=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-a8Bsd7xIVMk/gju7yJV8wBTRjqmnd8VMJ00AdqcVa2I=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-DHEuuYC1R7KJ40eRaFz9vyasIowCZ4Doo3j1ZXxSKqM=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-qc2wE+71Ca7PQIZMRDqyaqurhEtc1zD7BtRIr+uBJLk=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
@@ -29,7 +29,7 @@
 <script>
 // never inside another site's frame (launch audit A5): a page that frames the app could make a tap do something else than it shows
 if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) { document.documentElement.style.display = 'none'; } }
-window.AC_BUILD = "202612211305";
+window.AC_BUILD = "202612211321";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -3305,6 +3305,28 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .pv-row.pv-op { flex-wrap: nowrap; }
 .pv-op input { min-width: 0; }
 .pv-go .btn svg { width: 18px; height: 18px; }
+/* Preview & export, B (Ofir 21.12): the paper on a deep desk of the house color, like a page on a light table, under a bar of the same
+   deep color naming the production; save (Word, PDF) solid, send (Copy, WhatsApp, Email) outlined; on a phone save and send share one row */
+.preview:not(.rfv) .pv-scroll { background: color-mix(in srgb, var(--accent) 38%, #0b1418); }
+.preview:not(.rfv) .pv-paper { box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 30px 80px rgba(0, 0, 0, .45); }
+.preview:not(.rfv) .pv-bar { background: color-mix(in srgb, var(--accent) 45%, #0b1418); color: #fff; border-color: transparent; }
+.preview:not(.rfv) .pv-bar .x { color: #fff; border-color: rgba(255, 255, 255, .45); background: transparent; }
+:root[data-theme="dark"] .preview:not(.rfv) .pv-scroll { background: color-mix(in srgb, var(--accent) 16%, #060a0c); }   /* in the dark the house color is light: the desk mixed deeper */
+:root[data-theme="dark"] .preview:not(.rfv) .pv-bar { background: color-mix(in srgb, var(--accent) 22%, #060a0c); }
+.pv-tt { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.2; }
+.pv-t { font-size: var(--fs-xl); font-weight: 800; overflow-wrap: anywhere; }
+.pv-m { font-size: var(--fs-sm); font-weight: 500; color: rgba(255, 255, 255, .75); overflow-wrap: anywhere; }
+.pv-bar .pv-m .hint { flex: none; display: inline; color: inherit; white-space: normal; overflow: visible; font-size: inherit; }
+.pv-m .pv-pages { margin: 0; font-size: inherit; font-weight: inherit; color: inherit; }
+.pv-m .pv-pages::before { content: " · "; }
+.pv-h { display: none; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.pv-go { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 7px; }
+.pv-gs { display: grid; min-width: 0; }
+.pv-g { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; }
+.pv-go .pv-l { display: block; min-width: 0; } .pv-go .pv-l b { font-weight: 600; } .pv-go .pv-l small { display: none; }
+.pv-go .pv-save { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.pv-go .pv-send { background: var(--surface); color: var(--accent); border: 1.5px solid var(--accent); }
+.pv-go .pv-send .pv-l { color: var(--fg); }
 /* ND and ND Grad sets: the row's button on the list shows what was chosen; the picker: a density per toggle, in even columns */
 .add.nd-on { background: var(--accent); color: var(--accent-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
@@ -3517,10 +3539,21 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
   .preview:not(.rfv) > .pv-scroll { grid-row: 4; }
   .preview:not(.rfv) > .pv-actions { grid-column: 2; grid-row: 2 / -1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 0; overflow-y: auto;
     border-top: 0; border-left: 1px solid var(--line); padding: 18px 24px max(18px, env(safe-area-inset-bottom, 0px)); }
-  .preview:not(.rfv) > .pv-actions::before { content: "Edit document"; font-weight: 700; font-size: var(--fs-lg); margin-bottom: 16px; }
   .preview:not(.rfv) .pv-fold { display: none; }
   .preview:not(.rfv) .pv-edit, .preview:not(.rfv) .pv-actions.folded .pv-edit { display: grid; max-width: none; margin: 0 0 16px; }
-  .preview:not(.rfv) .pv-go { max-width: none; width: 100%; margin: 0; }
+  /* in the panel, titled parts: Document, Save (Word, PDF), Send (Copy, WhatsApp, Email); each button with a line on what it's for */
+  .preview:not(.rfv) .pv-h { display: block; margin: 0 0 10px; }
+  .preview:not(.rfv) .pv-go { max-width: none; width: 100%; margin: 0; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .preview:not(.rfv) .pv-gs { gap: 10px; }
+  .preview:not(.rfv) .pv-gs .pv-h { margin: 0; }
+  .preview:not(.rfv) .pv-g { gap: 10px; }
+  .preview:not(.rfv) .pv-go .pv-b { min-height: 60px; padding: 10px 12px; border-radius: 14px; }
+  .preview:not(.rfv) .pv-go .pv-save { display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: start; }
+  .preview:not(.rfv) .pv-go .pv-send { min-height: 76px; gap: 5px; }
+  .preview:not(.rfv) .pv-go .pv-l { display: grid; gap: 1px; }
+  .preview:not(.rfv) .pv-go .pv-l b { font-size: var(--fs-md); }
+  .preview:not(.rfv) .pv-go .pv-l small { display: block; font-size: var(--fs-xs); font-weight: 500; opacity: .8; }
+  .preview:not(.rfv) .pv-go .pv-b svg { width: 20px; height: 20px; }
 }
 /* the cards dialog: Don't ask again on its own line, Not now and Add cards one row of two */
 .card-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -11941,20 +11974,24 @@ function exportHtmlTable(p) {
   </div>`;
 }
 /* preview: the export document on a page, scaled to the screen, with the export buttons under it */
+// the preview's bar and its save and send buttons (Ofir 21.12, B): each button its name, and on a wide screen a line on what it's for
+const pvMeta = p => ["Camera list", unitLine(p), `Version ${docVer(p)}`].filter(Boolean).join(" · ");
+const pvBtn = (act, kind, label, icon, name, sub, id) => `<button class="btn pv-b ${kind}" type="button" data-act="${act}"${id ? ` id="${id}"` : ""} aria-label="${label}">${icon}<span class="pv-l"><b>${name}</b><small>${sub}</small></span></button>`;
 function openPreview(p) {
   closePreview(true);
   const o = document.createElement("div");
   o.className = "preview"; o.id = "preview";
   o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Document preview");
   if (app.settings.exportLayout === "table") { app.settings.exportLayout = "clean"; touchSettings(); }  // one layout now
-  o.innerHTML = `<div class="pv-bar"><b>Preview<span class="pv-pages" id="pvPages"></span></b><span class="hint">${esc(fileBase(p))}</span>
+  // the bar (Ofir 21.12, B): the production's name, and under it the list, its unit, its version and its pages
+  o.innerHTML = `<div class="pv-bar"><b class="pv-tt"><span class="pv-t" dir="auto">${esc(mainOf(p).name || "Untitled production")}</span><span class="pv-m"><span class="hint">${esc(pvMeta(p))}</span><span class="pv-pages" id="pvPages"></span></span></b>
       <button class="x" type="button" data-act="preview-close" aria-label="Close preview">×</button></div>
     ${(() => { const m = mainOf(p), q = unit2Of(p); return q ? `<div class="pv-units"><span class="seg sm" role="group" aria-label="Unit">${[[m.id, "Main Unit"], [q.id, "2nd Unit"], ["both", "Both"]].map(([x, t]) => `<button type="button" data-act="pv-unit" data-id="${esc(x)}" aria-pressed="${x === "both" ? !!bothOn(p) : !bothOn(p) && x === p.id}" ${x === "both" ? 'aria-label="Both units in one document"' : ""}>${t}</button>`).join("")}</span></div>` : ""; })()}
     ${multicam(p) ? `<div class="pv-units pv-cams"><span class="seg sm" role="group" aria-label="Camera">${[...camKeys(p), "all"].map(k => `<button type="button" data-act="pv-cam" data-id="${k}" aria-pressed="${k === "all" ? !!app.settings.pvAllCams : !app.settings.pvAllCams && k === camActive(p)}" ${k === "all" ? 'aria-label="Every camera in one document"' : `aria-label="Camera ${k}"`}>${k === "all" ? "All" : k}</button>`).join("")}</span></div>` : ""}
     <div class="pv-scroll"><div class="pv-fit"><div class="pv-paper">${paperHtml(p)}</div></div></div>
     <div class="pv-actions${app.settings.pvFold ? " folded" : ""}" id="pvActions">
       <button class="pv-fold" type="button" data-act="pv-fold" aria-expanded="${!app.settings.pvFold}" aria-controls="pvEdit"><span>Edit document</span>${CHEV}</button>
-      <div class="pv-edit" id="pvEdit">
+      <h4 class="pv-h pv-h-doc">Document</h4><div class="pv-edit" id="pvEdit">
         <div class="pv-row"><span class="pv-k" id="pv-fmt-l">Format</span>
           <span class="pv-mini" role="group" aria-labelledby="pv-fmt-l">${[["one", "1"], ["media", "2"], ["two", "3"]].map(([k, t], i) => `<button class="btn" type="button" data-act="pv-cols" data-id="${k}" aria-pressed="${docCols() === k}" aria-label="Format ${t}: ${["one column", "Media beside Camera and Lens", "two columns"][i]}">${t}</button>`).join("")}</span>
 </div>
@@ -11965,7 +12002,8 @@ function openPreview(p) {
         <input type="file" id="pvLogoFile" accept="image/png,image/jpeg,image/webp" hidden>
       </div>
       <div class="pv-go" role="group" aria-label="Save or send">
-        <button class="btn" type="button" data-act="export-docx" aria-label="Save as Word">${SAVE_ICON}<span>Word</span></button><button class="btn" type="button" data-act="export-pdf" aria-label="Save as PDF">${SAVE_ICON}<span>PDF</span></button><i aria-hidden="true"></i><button class="btn" type="button" data-act="copy" aria-label="Copy the list as text">${COPY_ICON}<span>Copy</span></button><button class="btn" type="button" data-act="wa-send" id="waGo" aria-label="Send the file in WhatsApp">${WA_ICON}<span>WhatsApp</span></button><button class="btn primary" type="button" data-act="send-open" aria-label="Send the file by email">${MAIL_ICON}<span>Email</span></button>
+        <div class="pv-gs" role="group" aria-label="Save"><h4 class="pv-h">Save</h4><div class="pv-g">${pvBtn("export-docx", "pv-save", "Save as Word", SAVE_ICON, "Word", "To edit, .docx")}${pvBtn("export-pdf", "pv-save", "Save as PDF", SAVE_ICON, "PDF", "To print, A4")}</div></div>
+        <div class="pv-gs" role="group" aria-label="Send"><h4 class="pv-h">Send</h4><div class="pv-g">${pvBtn("copy", "pv-send", "Copy the list as text", COPY_ICON, "Copy", "As text")}${pvBtn("wa-send", "pv-send", "Send the file in WhatsApp", WA_ICON, "WhatsApp", "The file", "waGo")}${pvBtn("send-open", "pv-send", "Send the file by email", MAIL_ICON, "Email", "The file")}</div></div>
       </div></div>`;
   document.body.appendChild(o);
   o.querySelector("#pvLogoOp")?.addEventListener("input", e => {   // the logo's opacity, seen on the paper as it moves
@@ -12053,7 +12091,7 @@ function pvLogo() {
 /* the preview moves to the other unit's list: the page slides out toward the side you came from, the other slides in, and its crew lines fade up */
 function swapPreview(p, dir) {
   const o = document.getElementById("preview"); if (!o) { openPreview(p); return; }
-  o.querySelector(".pv-bar .hint").textContent = fileBase(p);
+  o.querySelector(".pv-bar .hint").textContent = pvMeta(p);
   o.querySelectorAll('[data-act="pv-unit"]').forEach(x => x.setAttribute("aria-pressed", String(bothOn(p) ? x.dataset.id === "both" : x.dataset.id === p.id)));
   const paper = o.querySelector(".pv-paper"), still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const put = () => { paper.innerHTML = exportHtml(p); fitPreview(); };
@@ -12196,7 +12234,7 @@ function sendPrep(p, fmt) {
 // the Word file can go out attached: through the Android app, or straight from the share menu off Android (iPhone)
 const wordSendable = () => useHelper("docx") || (!isAndroid() && canShareKind("docx"));
 const waFmt = () => { if (wordSendable()) return "docx"; let f = (app.settings.send && app.settings.send.fmt) || "pdf"; if (f === "docx" && !useHelper("docx") && (isAndroid() || !canShareKind("docx"))) f = "pdf"; return f; };
-const waSet = txt => { const btn = document.getElementById("waGo"), span = btn && btn.querySelector("span"); if (span) span.textContent = txt; return btn; };
+const waSet = txt => { const btn = document.getElementById("waGo"), span = btn && (btn.querySelector(".pv-l b") || btn.querySelector("span")); if (span) span.textContent = txt; return btn; };
 function waReady(p, fmt) {
   return getFile(p, fmt).then(async b => {
     const hit = fileCache.get(fileKey(p, fmt));
