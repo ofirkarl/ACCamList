@@ -99,6 +99,7 @@ document.addEventListener("click", e => {
     case "imp-use": impUse(); break;
     case "imp-split": impSplit(+b.dataset.i); break;
     case "imp-og": impOg(); break;
+    case "imp-fold": impFoldToggle(b); break;
     case "imp-og-back": impOgBack(); break;
     case "imp-dec": case "imp-inc": impStep(b, act === "imp-inc" ? 1 : -1); break;
     /* the production's details panel under its name */

@@ -3120,6 +3120,15 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .imp-row select { width: 100%; min-height: 44px; font-weight: 600; }
 .imp-row .imp-sub { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .imp-sheet .au-head .imp-og { margin-inline-end: 2px; }
+/* Check the import: the lines found for sure, folded into one line at the top (Ofir 21.12, option 2) */
+.imp-fold { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; box-sizing: border-box; padding: 10px 14px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); color: var(--fg); font: inherit; text-align: start; cursor: pointer; }
+.imp-fold-ok { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 700; line-height: 1; }
+.imp-fold-t { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.imp-fold-t small { color: var(--muted); font-size: var(--fs-sm); }
+.imp-fold-chev { width: 9px; height: 9px; flex: none; margin: -4px 6px 0; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); }
+.imp-fold[aria-expanded="true"] .imp-fold-chev { margin-top: 4px; transform: rotate(-135deg); }
+.imp-found { display: flex; flex-direction: column; margin-bottom: 4px; }
+.imp-found[hidden] { display: none; }
 .imp-og-list { margin: 0 0 4px; padding: 6px 10px 6px 2.6em; border: 1px solid var(--line); border-radius: var(--r-ctl); max-height: 60vh; overflow: auto; font-variant-numeric: tabular-nums; }
 .imp-og-list li { padding: 8px 4px; overflow-wrap: anywhere; }
 .imp-og-list li::marker { color: var(--muted); }

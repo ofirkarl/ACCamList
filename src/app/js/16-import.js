@@ -574,8 +574,22 @@ function impRead() {
   if (!rows.length) { toast("No gear lines found in that text."); return; }
   const src = impFileName && text === impFileBody ? impFileName : impState && impState.text === text ? impState.src || "" : "";
   const file = impFileName && text === impFileBody ? impFileObj : impState && impState.text === text ? impState.file || null : null;
+  const again = !!impState && impState.text === text && impState.hid === hid;
   impState = { hid, text, rows, ready: false, src, file };
+  // every line found for sure: nothing to check, the list is ready (Ofir 21.12); reading the same list again opens the check
+  if (!again && rows.every(r => r.kind === "sure")) {
+    impState.ready = true; closeModal(); impSync();
+    toast(`All ${rows.length} line${rows.length === 1 ? "" : "s"} found. To see them: Import a list…, then Read the list.`);
+    return;
+  }
   impReview();
+}
+function impFoldToggle(b) {   // the found lines, folded or open, kept as they are
+  if (!impState) return;
+  impState.showFound = !impState.showFound;
+  const box = document.getElementById("impFound"); if (box) box.hidden = !impState.showFound;
+  b.setAttribute("aria-expanded", String(impState.showFound));
+  const sm = b.querySelector("small"); if (sm) sm.textContent = `Matched for sure. ${impState.showFound ? "Tap to fold them." : "Tap to see them."}`;
 }
 const impSay = rows => { const n = k => rows.filter(r => r.kind === k).length;
   return [`${rows.length} line${rows.length === 1 ? "" : "s"}`, n("sure") && `${n("sure")} found`, n("maybe") && `${n("maybe")} to check`, n("none") && `${n("none")} not in the catalog`].filter(Boolean).join(", ") + "."; };
@@ -595,10 +609,15 @@ function impRowHtml(r) {
 const impOrd = r => r.grp != null ? r.grp + r.part / 1000 : r.i;
 function impReview() {
   const { rows, hid } = impState, h = houseById(hid) || { name: "the house" }, say = impSay(rows);
-  const grp = [["To check", "maybe"], [`Not in ${h.name}'s catalog: typed in, under Other`, "none"], ["Found", "sure"]]
-    .map(([t, k]) => { const rs = rows.filter(r => r.kind === k).sort((a, b) => impOrd(a) - impOrd(b)); return rs.length ? `<div class="ck-h">${esc(t)}</div>` + rs.map(impRowHtml).join("") : ""; }).join("");
+  const of = k => rows.filter(r => r.kind === k).sort((a, b) => impOrd(a) - impOrd(b));
+  const grp = [["To check", "maybe"], [`Not in ${h.name}'s catalog: typed in, under Other`, "none"]]
+    .map(([t, k]) => { const rs = of(k); return rs.length ? `<div class="ck-h">${esc(t)}</div>` + rs.map(impRowHtml).join("") : ""; }).join("");
+  // what was found for sure: folded into one line at the top, opened by a tap (Ofir 21.12, option 2); only what's unsure is open
+  const sure = of("sure"), open = !!impState.showFound;
+  const fold = sure.length ? `<button class="imp-fold" type="button" data-act="imp-fold" aria-expanded="${open}" aria-controls="impFound"><span class="imp-fold-ok" aria-hidden="true">✓</span><span class="imp-fold-t"><b>${sure.length} found</b><small>Matched for sure. ${open ? "Tap to fold them." : "Tap to see them."}</small></span><span class="imp-fold-chev" aria-hidden="true"></span></button>`
+    + `<div class="imp-found" id="impFound"${open ? "" : " hidden"}>${sure.map(impRowHtml).join("")}</div>` : "";
   showModal(`<div class="sheet ck-sheet imp-sheet">${impHead("Check the import", impOgBtn())}<p class="hint" id="impSay">${esc(say)}</p>
-    <div class="ck-list">${grp}</div>
+    <div class="ck-list">${fold}${grp}</div>
     <div class="modal-actions"><button class="btn" type="button" data-act="imp-back">Back</button><span class="grow"></span><button class="btn primary" type="button" data-act="imp-use" id="impUse">${esc(impUseText())}</button></div></div>`);
 }
 const impUseText = () => { const k = impOnRows().length; return `Use ${k} line${k === 1 ? "" : "s"}`; };
