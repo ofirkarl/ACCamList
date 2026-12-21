@@ -34,4 +34,4 @@ else:
     a = 'const LENS_MOD_OF = new WeakMap();'
     assert s.count(a) == 1; s = s.replace(a, js + '\n' + a)
 open(APP, 'w', encoding='utf-8', newline='\n').write(s)
-print(len(rows), 'series;', sum(len(v['fd']) for v in d.values()), 'values;', len(trows), 'with a filter thread')
+print(len(rows), 'series;', sum(len(v.get('fd', {})) for v in d.values()), 'values;', len(trows), 'with a filter thread')

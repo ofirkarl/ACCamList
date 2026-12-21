@@ -550,7 +550,7 @@
   }
  },
  "dzofilm-arles": {
-  "src": "https://dzofilm.com/products/arles-prime (DZOFilm spec table)",
+  "src": "https://www.dzofilm.com/en/lens/prime/arles-prime and https://www.dzofilm.com/en/lens/zoom/arles-zoom (DZOFilm spec tables: front ø95 for every prime and both zooms; filter \"/\" for the 14, M86 for the rest)",
   "fd": {
    "14": "95",
    "21": "95",
@@ -561,24 +561,55 @@
    "75": "95",
    "100": "95",
    "135": "95",
-   "180": "95"
+   "180": "95",
+   "18": "95",
+   "25-75": "95",
+   "65-180": "95"
+  },
+  "ft": {
+   "14": "none",
+   "18": "86",
+   "21": "86",
+   "25": "86",
+   "35": "86",
+   "40": "86",
+   "50": "86",
+   "75": "86",
+   "100": "86",
+   "135": "86",
+   "180": "86",
+   "25-75": "86",
+   "65-180": "86"
   }
  },
  "dzofilm-gnosis": {
-  "src": "https://www.dzofilm.com/products/gnosis-macro (DZOFilm spec table)",
+  "src": "https://www.dzofilm.com/en/lens/macro-probe/gnosis-macro (DZOFilm spec table: front ø114, filter M105, one cell for all four)",
   "fd": {
    "24": "114",
    "32": "114",
    "65": "114",
    "90": "114"
+  },
+  "ft": {
+   "24": "105",
+   "32": "105",
+   "65": "105",
+   "90": "105"
   }
  },
  "dzofilm-pictor": {
-  "src": "https://dzofilm.com/products/pictor-zoom (DZOFilm spec table)",
+  "src": "https://www.dzofilm.com/en/lens/zoom/pictor-zoom (DZOFilm spec table: front ø95, filter M86×0.75, one cell for all four zooms)",
   "fd": {
    "12-25": "95",
    "20-55": "95",
-   "50-125": "95"
+   "50-125": "95",
+   "14-30": "95"
+  },
+  "ft": {
+   "12-25": "86",
+   "20-55": "86",
+   "50-125": "86",
+   "14-30": "86"
   }
  },
  "xeen-cf": {
@@ -882,5 +913,52 @@
   "check": "maker",
   "src": "https://www.slrmagic.com/product-page/21mm-sony-full-frame-e-mount-lens + https://www.slrmagic.com/product-page/refurbished-sony-35mm-e-mount-lens + https://www.slrmagic.com/product-page/50mm-sony-full-frame-e-mount-lens",
   "note": "SLR Magic: filter size 62mm (21 F1.5), 52mm (35 F1.2, 50 F1.1 II). 25 F1.4 and 75 F1.4: no product page left (only a 52mm lens-cap listing), left out. No front figure from SLR Magic"
+ },
+ "dzofilm-gnosis-24": {
+  "fd": {
+   "24": "114"
+  },
+  "ft": {
+   "24": "105"
+  },
+  "check": "maker",
+  "src": "https://www.dzofilm.com/en/lens/macro-probe/gnosis-macro (DZOFilm spec table: front ø114, filter M105, one cell for all four) (Utopia names it \"DZOFilm 24mm T2.8 Gnosis …\")"
+ },
+ "dzofilm-linglung": {
+  "fd": {
+   "10-24": "80",
+   "20-70": "80"
+  },
+  "ft": {
+   "10-24": "none",
+   "20-70": "77"
+  },
+  "check": "maker",
+  "src": "https://www.dzofilm.com/en/lens/zoom/linglung (DZOFilm spec table: front ø80 for both; filter \"/\" for the 10-24, 77mm for the 20-70)"
+ },
+ "blazar-cato": {
+  "rx": "^blazar cato",
+  "fd": {
+   "40": "95",
+   "55": "85",
+   "85": "85",
+   "125": "85"
+  },
+  "ft": {
+   "40": "86",
+   "55": "82",
+   "85": "82",
+   "125": "82"
+  },
+  "check": "maker",
+  "src": "https://blazarlens.com/products/cato-40mm-t2-2x-full-frame-anamorphic-lens (and the 55, 85, 125 pages: \"The 55mm, 85mm and 125mm share an 85mm front diameter and 82mm filter thread; the 40mm has a 95mm front and 86mm filter thread\")"
+ },
+ "blazar-great-joy": {
+  "ft": {
+   "35": "82",
+   "50": "82"
+  },
+  "check": "rental house",
+  "src": "https://redfinchrental.com/products/blazar-lens-great-joy-35mm-t2-9-1-8x-anamorphic-lens-e-mount and …-50mm-… (Red Finch Rental: filter thread 82mm); front left out: Red Finch 85, Cineplanet 95; no Blazar page for the 1.8x any more"
  }
 }

@@ -2424,3 +2424,15 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(a && a.fsz.sizes.length === 1 && a.fsz.sizes[0].mm === 77 && /Pola – 77mm/.test(nm(a.fsz.sizes[0].id)) && a.fsz.rings.length === 1 && a.fsz.rings[0].from === 58 && a.fsz.rings[0].lenses.length === 4 && a.fsz.unknown.some(x => /FE 14/.test(x)),
     "import: screw-in with adapters on the SP3 is one 77mm pola and a 58–77 step-up ring for the 25/32/50/75; the FE 14 has no front thread");
   ok(b && b.fsz.sizes.map(x => x.mm).join() === "58,77" && !b.fsz.rings.length, "import: screw-in without adapters is one filter per thread size (58 and 77)"); }
+{ // DZOFilm and Blazar fronts and screw-in threads from the makers' spec tables (Data Research 21.12)
+  const L = (n, f, sub, extra) => { const it = { name: n, lens: Object.assign({ focals: f, stop: "T2.8", coverage: "FF" }, extra || {}) }, sp = A.lensSpec(it, sub); return [A.frontOf(it, sp), A.lensThread(it, sp)]; };
+  const [a18F, a18T] = L("DZOFilm Arles 18mm T1.4 FF/VV Prime Cine Lens (ARRI PL)", "18mm", "primes"), [, a14T] = L("DZOFilm Arles 14mm T1.9 FF/VV Prime Cine Lens", "14mm", "primes");
+  const [azF, azT] = L("DZOFilm Arles Zoom 65-180mm T2.6 FF PL-Mount", "65-180mm", "zooms"), [pF, pT] = L("DZOFilm Pictor 14-30mm T2.8 Super35 PL/EF Mount", "14-30mm", "zooms");
+  const [, llT] = L("DZOFilm 10-24mm T2.9 MFT Parfocal Cine Lens", "10-24mm", "zooms"), [llF2, llT2] = L("DZOFilm 20-70mm T2.9 MFT Parfocal Cine Lens", "20-70mm", "zooms");
+  const [gF, gT] = L("DZOFilm 24mm T2.8 Gnosis Macro Prime Lens LPL/PL/EF-Mount", "24mm", "primes");
+  const [cF, cT] = L("Blazar Cato Full-Frame 2x Anamorphic 4-Lens Set PL-Mount", "40, 55, 85, 125mm", "sets", { set: true, count: 4 });
+  const [gjF, gjT] = L("Blazar Great Joy 50mm T 2.9 Anamorphic Lens", "50mm", "primes"), [, gj85] = L("Blazar Great Joy 85mm T 2.9 Anamorphic Lens", "85mm", "primes");
+  ok(a18F.text === "Ø95" && a18T.one === "86" && a14T.one === "none" && azF.text === "Ø95" && azT.one === "86" && pF.text === "Ø95" && pT.one === "86"
+    && llT.one === "none" && llF2.text === "Ø80" && llT2.one === "77" && gF.text === "Ø114" && gT.one === "105"
+    && cF.fr.per[40] === "95" && cF.fr.per[85] === "85" && cT.per[40] === "86" && cT.per[125] === "82" && !gjF && gjT.one === "82" && !gj85,
+    "DZOFilm: Arles 95 / M86 (14: no thread), Pictor 95 / 86, Ling Lung 80 (10-24 no thread, 20-70 77), Gnosis 114 / 105; Blazar Cato 40 95/86, the rest 85/82; Great Joy 35/50 thread 82, no front"); }
