@@ -50,13 +50,13 @@ Ofir runs several sessions on this project at once, each with its own area (Ofir
 | Session | Id | Area |
 |---|---|---|
 | -=ACC Boss=- | `local_76895bd6-7d4c-4b30-a8cb-cec51687a663` | Project manager, with Ofir's authority: rules on questions between sessions ("[RULING FROM LEAD]"), catches conflicts, moves work. Ofir is asked only about product scope, security, or a business conflict between sessions. |
-| Design_ACC | `local_ad2d232c-fbeb-414a-b69b-2ac1a0057273` | Everything visual: CSS, layout, new screens and review UI, previews for Ofir, `tools/layout_check.js`. Other sessions send it the need and don't style things themselves. |
-| Catalog_ACC | `local_865d9446-8e11-42f9-b107-cf7f97a12045` | The five catalogs: `src/catalog/*_data.py`, placement, `item_links.json`, SKUs, the scheduled catalog scan. |
-| Build_ACC | `local_aaa7423f-f19a-4709-8a98-ce8288958db6` | Firebase, sign-in, mail, the build and publish tools, exports, the Android app. |
+| Design | `local_ad2d232c-fbeb-414a-b69b-2ac1a0057273` | Everything visual: CSS, layout, new screens and review UI, previews for Ofir, `tools/layout_check.js`. Other sessions send it the need and don't style things themselves. |
+| Catalog | `local_865d9446-8e11-42f9-b107-cf7f97a12045` | The five catalogs: `src/catalog/*_data.py`, placement, `item_links.json`, SKUs, the scheduled catalog scan. |
+| Build | `local_aaa7423f-f19a-4709-8a98-ce8288958db6` | Firebase, sign-in, mail, the build and publish tools, exports, the Android app. |
 | Import a List Feature | `local_a0312fcf-7918-448a-a345-b2cade88fe48` | Import a list: how lines are read and matched (`impRows`, `impLine`, `impMatch`, `impScore`, parts, sets, TX/RX, anchors), the review's behavior, learning. |
-| Import Learning Curve | `local_de45df1b-1acd-4b99-9d4d-ec7dfeb74474` | The import's vocabulary: the trade's spellings (`IMP_CANON`), Hebrew words (`IMP_HEB`), kinds named without a model (`IMP_TYPES`), families never swapped (`IMP_KINDS`, `IMP_GFAM`, `IMP_ROLE`), a camera's batteries (`IMP_BATT`), each tested against Ofir's lists in `AC_Lists/`. |
+| Learning Curve | `local_de45df1b-1acd-4b99-9d4d-ec7dfeb74474` | The import's vocabulary: the trade's spellings (`IMP_CANON`), Hebrew words (`IMP_HEB`), kinds named without a model (`IMP_TYPES`), families never swapped (`IMP_KINDS`, `IMP_GFAM`, `IMP_ROLE`), a camera's batteries (`IMP_BATT`), each tested against Ofir's lists in `AC_Lists/`. |
 | Data Research | `local_b3493bd5-e33d-4614-9dd2-f4ff81835626` | All research the app needs: close focus, front diameters and filter threads, coverage, stops, recording formats (`REC`, `rec_pending.json`), card sizes, battery and accessory compatibility, product links. Maker or rental-house sources only, each one listed. |
-| Code review ACC | `local_1cc140ac-ef11-43d3-bdc7-a4f7beebf289` | Code review and audits of the app, and code protection: minify (`tools/minify.js`), App Check, moving the code to a private repo. Findings go to the owning session to fix. |
+| Code review | `local_1cc140ac-ef11-43d3-bdc7-a4f7beebf289` | Code review and audits of the app, and code protection: minify (`tools/minify.js`), App Check, moving the code to a private repo. Findings go to the owning session to fix. |
 
 For a local copy of the site (a check with the service worker): `OUT=$(mktemp -d); python3 tools/build.py src/build/ac-cam-list.html $OUT test` and serve `$OUT` together with `config.js`, `manifest.webmanifest` and `icons/`.
 
