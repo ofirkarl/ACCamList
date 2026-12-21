@@ -12,6 +12,6 @@ node -e "const fs=require('fs');const h=fs.readFileSync(process.argv[1],'utf8');
 # on GitHub (the "Site" action): the browser check, the site as a phone gets it in a real Chrome (tools/browser_check.js, launch
 # audit B6); a failure stops the publish. Locally: node tools/browser_check.js
 if [ -n "$GITHUB_ACTIONS" ]; then
-  npm i --no-save --no-package-lock --silent --prefix "$SRC/.." playwright-core@1.49.1 >/dev/null
+  npm i --no-save --no-package-lock --silent --prefix "$SRC/.." playwright-core@1.49.1 terser@5.37.0 >/dev/null
   node "$SRC/../tools/browser_check.js" "$OUT/ac-cam-list.html"
 fi

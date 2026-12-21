@@ -28,10 +28,35 @@ def rep(old, new, count=1):
 
 shim = (HERE / 'standalone.js').read_text(encoding='utf-8')
 
+# ---------- the code minified (code protection, step 2, Ofir 21.12) ----------
+# The published scripts are minified by tools/minify.js (terser): comments gone, local names short. On GitHub a missing
+# terser stops the build; on this computer the site is made unminified, with a warning.
+import json, os, subprocess
+NOTICE = '/* AC CamList. Copyright (c) 2026 Ofir Karlstadt. All rights reserved. */\n'
+
+
+def minify(codes):
+    try:
+        r = subprocess.run(['node', str(HERE / 'minify.js')], input=json.dumps(codes), capture_output=True, text=True,
+                           encoding='utf-8', cwd=str(HERE.parent))
+    except FileNotFoundError:
+        r = None
+    if r is None or r.returncode != 0:
+        if os.environ.get('GITHUB_ACTIONS'):
+            raise SystemExit('minify failed: ' + (r.stderr if r else 'node not found'))
+        print('warning: not minified (npm i --no-save terser@5.37.0):', (r.stderr.strip().splitlines() or [''])[-1] if r else 'node not found')
+        return codes
+    out = json.loads(r.stdout)
+    assert len(out) == len(codes) and all(out), 'minify returned nothing'
+    return out
+
+
+shim = minify([shim])[0]
+
 # ---------- the catalog in its own file (review P5) ----------
 # A new app version without catalog changes doesn't download the catalog again (about 100KB compressed), and the
 # reverse. The name carries the content's hash, so a page always gets the catalog it was built with, also offline.
-import hashlib, json
+import hashlib
 i = s.index('const DATA = ') + len('const DATA = ')
 j = s.index(';\n', i)
 cat = s[i:j]
@@ -85,17 +110,23 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
 </html>
 '''
 
+import re
 # ---------- signed in or not: say where the lists are kept ----------
 rep('(app.storage === "cloud" ? "Saved to your account" : "Saved in this browser")',
     '(app.storage === "cloud" ? (window.AC_AUTH && !window.AC_AUTH.user() ? "Saved on this device" : "Saved to your account") : "Saved in this browser")')
 # the account line appears once the cloud has answered
 rep('render();\ninitAccount();', 'render();\ninitAccount().then(() => { if (window.AC_AUTH && (app.view === "home" || app.view === "settings")) render(); });')
 
+# the app's own script (the largest one the page holds), minified once every change above is in
+scripts = [m for m in re.finditer(r'<script>(.*?)</script>', s, re.S)]
+main = max(scripts, key=lambda m: len(m.group(1)))
+s = s[:main.start(1)] + NOTICE + minify([main.group(1)])[0] + '\n' + s[main.end(1):]
+
 # ---------- what the page may load and run (launch audit A5, 20.12) ----------
 # Every script the page itself holds is named by its fingerprint, so a script slipped into the page (through a list, a file, a
 # catalog) doesn't run. Outside it: the Firebase library and Google sign-in, the Word / PDF helpers (cdnjs), the fonts,
 # and reCAPTCHA (www.google.com/recaptcha, for Firebase App Check, 21.12).
-import base64, re
+import base64
 inline = [m.group(1) for m in re.finditer(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', s, re.S)]
 hashes = ' '.join("'sha256-" + base64.b64encode(hashlib.sha256(x.encode('utf-8')).digest()).decode() + "'" for x in inline)
 CSP = '; '.join([

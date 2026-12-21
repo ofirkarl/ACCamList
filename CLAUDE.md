@@ -23,7 +23,7 @@ See `src/README.md`. In short:
   - `set_stops.json`, `utopia_skus.json` (SKUs are for Utopia only).
   - `close_focus/`, `front/`: per-lens close focus and front diameter. `gen_mod.py` / `gen_front.py` write them into the code (`src/app/js/05-add-gear.js`). Sources: maker or rental-house pages only, and each one is listed in `sources.md`.
 - `tools/`:
-  - `build.py`: turns the built page into `index.html` + `sw.js` + `catalog-<hash>.js` (the catalog in its own file, so an app update doesn't download it again).
+  - `build.py`: turns the built page into `index.html` + `sw.js` + `catalog-<hash>.js` (the catalog in its own file, so an app update doesn't download it again). It minifies the app's scripts with `minify.js` (terser; code protection step 2, 21.12): top-level names stay, local names shrink, comments go. Locally it needs `npm i --no-save terser@5.37.0`, or it makes the site unminified with a warning; on GitHub a missing terser stops the publish. `browser_check.js` runs on the minified site.
   - `standalone.js`: Firebase glue, the shared catalog (`shared/<house>`).
   - The published page has a Content-Security-Policy (`build.py`, launch audit A5): its own scripts by fingerprint, and only these outside it: gstatic (Firebase), apis.google.com (Google sign-in), cdnjs, Google Fonts. A new outside address must be added there, or the browser blocks it (`browser_check.js` catches that).
   - `firestore.rules`.
