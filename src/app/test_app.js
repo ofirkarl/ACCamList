@@ -2300,6 +2300,9 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(["utopia", "fitussi", "different", "ag", "glikson"].every(h => A.impMatch(h, "AC Power for FX6").kind === "none") && /AC Power Adapter/.test(nm("ag", "DJI TB50 AC Power Adapter")) && /PXW-FX6/.test(nm("utopia", "Sony FX6")),
     "import: AC power (mains) for a camera is never the camera itself");
   ok(["utopia", "fitussi", "different", "glikson"].every(h => A.impMatch(h, "גלגלת חשמל").kind === "none"), "import: גלגלת חשמל is a power cable drum, not a power pack or a video cable");
+  ok(/NiSi Variable ND 4X5\.6/.test(nm("utopia", "V-ND 4x5.6")) && ["fitussi", "different", "ag", "glikson"].every(h => A.impMatch(h, "V-ND 4x5.6").kind === "none")
+    && /Fader ND/.test(nm("glikson", "Variable ND 82mm")) && /ND Fader/.test(nm("different", "ND Fader 77mm")) && /Variable ND 77mm/.test(nm("utopia", "ND Fader 77mm")) && /ND 0\.6/.test(nm("glikson", "ND 0.6 4x5.6")),
+    "import: V-ND, VND, Variable ND, ND Fader, Vario ND are one thing, never a plain ND, a Pola or a Clear");
   ok(["Camera Acssesories", "Camera Accesories:", "Acessories", "Accessory"].every(t => (A.impLine(t) || {}).head), "import: Accessories spelled loosely is still a heading"); }
 { // the menu's search narrows by every word typed (Ofir 21.12: "75mm tipod" shows tripods with 75, never a 75mm lens)
   const nm = id => A.ITEM.get(id).it.name, t = A.impSearch("utopia", "75mm tripod", 50), l = A.impSearch("utopia", "laptop", 50);

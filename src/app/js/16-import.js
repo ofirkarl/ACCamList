@@ -251,7 +251,7 @@ const IMP_CANON = [[/\bhi(?:gh)?[\s-]?hat\b/g, "hihat"], [/\bmatte[\s-]?box\b/g,
   [/\bdzo(?:[\s-]?film)?\b/g, "dzofilm"], [/\bassis+t\b/g, "assist"], [/\bsteady[\s-]?bag\b/g, "steadybag"], [/\bdirector'?s?\s+kit\b/g, "directorkit"], /* "SmallHD 702 Directors Kit": the 702; the kit a help where the house has it */ [/\b(?:b\.?|black)[\s.-]*satin\b/g, "blacksatin"], [/\bgold[\s-]?diffusion(?:\s*\/\s*fx)?\b/g, "golddiffusion"], [/\bsoft[\s-]?fx\b/g, "softfx"], [/\bglimmer(?:[\s-]?glass|\s+fx)?\b/g, "glimmerglass"], [/\busb[\s-]?(?:\d(?:\.\d)?|c)\b/g, "usb"], [/\bcubes?\b/g, "apple box"], [/\bisraeli[\s-]?arms?\b/g, "ut arm"], [/\bbatteries\b/g, "battery"],
   [/\bbp[\s-]?([au])(?![a-z])/g, "bp$1 "], [/\bcharging\s+(?:station|hub|dock)\b/g, "charger"], [/\bpan[\s-]?bar\b/g, "panbar"], [/\btipods?\b/g, "tripod"],
   [/\b(?:ac[\s-]?(?:power(?:\s+(?:supply|adapter|adaptor|unit|cable))?|adapters?|adaptors?|mains)|mains(?:\s+power)?)\b/g, "acpower"],   // AC is mains power: an AC adapter, not the camera it is for (Ofir 21.12)   // Canon's BP-A is not Sony's BP-U; a charging station is a charger (Ofir 21.12)
-  [/\bv[\s-]?nd\b|\bvari(?:able)?[\s-]?nd\b/g, "variable nd"], [/\b(\d+)\s?t\b(?!\s?\d)/g, "$1tb"],
+  [/\bv[\s-]?nd\b|\bvari(?:able|o)?[\s-]?nd\b|\bnd[\s-]?(?:fader|vario)\b|\bfader[\s-]?nd\b/g, "vnd"], [/\b(\d+)\s?t\b(?!\s?\d)/g, "$1tb"],   // a variable ND by any name (V-ND, VND, ND Fader, Vario ND): one thing, never a plain ND (Ofir 21.12)
   [/\b(\d{1,3})\s?[-\u2013]\s?(\d{1,3})(?=\s?mm\b)/g, "$1 $2 rng$1x$2 "],   [/\(\d+\s*lens(?:es)?\)/g, " "]];   // a zoom's range is one word too: 22-60mm is that zoom   // "Set of 10 Lenses", "9 Lens Set", "(8 Lens)"
 function impCanon(t) {
   for (const [re, to] of IMP_CANON) t = t.replace(re, to);
@@ -288,9 +288,9 @@ function impToks(s) {
 const impNum = w => /^\d+(?:\.\d+)?$/.test(w);
 // words of one kind that exclude each other: a battery mount, a card, a grad's edge, a plain ND or a grad
 const IMP_GFAM = new Set(["blacksatin", "softfx", "golddiffusion", "glimmerglass", "blackpromist", "whitepromist", "warmpromist"]);   // kinds of diffusion: a line naming one is that kind
-const IMP_KINDS = [["vmount", "goldmount", "bmount"], ["cfast", "cfexpress", "sd", "microsd", "sxs", "xqd", "codex", "ssd", "redmag", "axs"], ["softedge", "hardedge"], ["nd", "ndg"], ["blackpromist", "whitepromist", "warmpromist"], ["bpa", "bpu"],["mkone", "mktwo", "mkthree", "mkfour", "mkfive"]].map(a => new Set(a));   // a version: IS III is not the IS II
+const IMP_KINDS = [["vmount", "goldmount", "bmount"], ["cfast", "cfexpress", "sd", "microsd", "sxs", "xqd", "codex", "ssd", "redmag", "axs"], ["softedge", "hardedge"], ["nd", "ndg", "vnd"], ["blackpromist", "whitepromist", "warmpromist"], ["bpa", "bpu"],["mkone", "mktwo", "mkthree", "mkfour", "mkfive"]].map(a => new Set(a));   // a version: IS III is not the IS II
 // what a thing is for, beside what it is: a line and an item that differ in one of these are different things
-const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "plate", "stand", "hub", "cage", "rod", "bracket", "remote", "housing", "underwater", "acpower"];
+const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "plate", "stand", "hub", "cage", "rod", "bracket", "remote", "housing", "underwater", "acpower", "vnd"];
 /* a kind of thing a list names without a model, and how the houses' items of that kind are called */
 const IMP_TYPES = [{ w: /\b(?:laptops?|notebooks?|computers?)\b/i, it: /\b(?:macbook|laptop|notebook|zenbook|thinkbook|latitude)\b(?!\s*(?:stand|case|bag))/i },
   { w: /\bmotors?\b[^]*\bpan[\s-]?bar\b/i, it: /\bc[\s-]?force\s+mini\b/i }];   // the motor of a cmotion Pan-Bar: a cforce mini or mini RF, nothing else (Ofir 21.12)
