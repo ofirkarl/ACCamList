@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-szwjS4q7ixHoRnIN3CGs2KBuC071wDVAdWaQaa0+khs=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-hz/icY2sq2jA109xb8uZ58QpbTilaA8G4saKi6mj4ig=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-p+PPhJIWinO+CUYtd822pH+AefxPsATVY4k+u3QnbuQ=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-+h06CwTwH4oGvZCOXiwvZxuaMrYA1SYQv+2rKaa91II=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
@@ -29,7 +29,7 @@
 <script>
 // never inside another site's frame (launch audit A5): a page that frames the app could make a tap do something else than it shows
 if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) { document.documentElement.style.display = 'none'; } }
-window.AC_BUILD = "202612211225";
+window.AC_BUILD = "202612211228";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -16050,7 +16050,8 @@ function impParse(text, hid) {
     const k = impKey(name), had = Object.prototype.hasOwnProperty.call(learned, k) ? learned[k] : undefined;
     m = m || impMatch(hid, name, r.sec);
     const base = { i: 0, raw: r.raw, name, qty: r.qty, note: r.note || "", on: true, ndc: m.nd || [] };
-    if (had !== undefined && (had === "" || ITEM.has(had))) return named({ ...base, kind: had ? "sure" : "none", id: had, init: had, opts: [...new Set([...(had ? [had] : []), ...m.opts.map(o => o.id)])], learned: true }, k);   // matched before, by you
+    // typed in before: so while the catalog still has nothing for it; once it offers something (a new item, a kind it now knows), that is shown to check
+    if (had !== undefined && ((had === "" && m.kind === "none") || ITEM.has(had))) return named({ ...base, kind: had ? "sure" : "none", id: had, init: had, opts: [...new Set([...(had ? [had] : []), ...m.opts.map(o => o.id)])], learned: true }, k);   // matched before, by you
     const id = m.kind === "none" ? "" : m.id, x = { ...base, kind: m.kind, id, init: id, opts: m.opts.map(o => o.id) };
     if (x.kind !== "sure") { const o = impElsewhere(hid, k); if (o) Object.assign(x, { kind: "maybe", id: o, init: o, opts: [o, ...x.opts.filter(v => v !== o)], seen: true }); }   // what you matched it to at another house: the same model here, to check
     return named(x, k);
