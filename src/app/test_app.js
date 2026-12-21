@@ -2297,6 +2297,9 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
     "import: 'FX3 Batteries' is the FX3's battery (NP-FZ100) in every house that has it, a C70's a BP-A and never a BP-U; the camera alone stays the camera");
   ok(M.opts.length === 2 && M.opts.every(o => /cforce mini/i.test(A.ITEM.get(o.id).it.name)), "import: the motor of a cmotion Pan-Bar is a cforce mini or mini RF, nothing else");
   ok(/Pan-Bar/.test(nm("utopia", "Cmotion PanBar")) && A.impToks("75mm tipod").includes("tripod"), "import: PanBar is the Pan-Bar; tipod is a tripod");
+  ok(["utopia", "fitussi", "different", "ag", "glikson"].every(h => A.impMatch(h, "AC Power for FX6").kind === "none") && /AC Power Adapter/.test(nm("ag", "DJI TB50 AC Power Adapter")) && /PXW-FX6/.test(nm("utopia", "Sony FX6")),
+    "import: AC power (mains) for a camera is never the camera itself");
+  ok(["utopia", "fitussi", "different", "glikson"].every(h => A.impMatch(h, "גלגלת חשמל").kind === "none"), "import: גלגלת חשמל is a power cable drum, not a power pack or a video cable");
   ok(["Camera Acssesories", "Camera Accesories:", "Acessories", "Accessory"].every(t => (A.impLine(t) || {}).head), "import: Accessories spelled loosely is still a heading"); }
 { // the menu's search narrows by every word typed (Ofir 21.12: "75mm tipod" shows tripods with 75, never a 75mm lens)
   const nm = id => A.ITEM.get(id).it.name, t = A.impSearch("utopia", "75mm tripod", 50), l = A.impSearch("utopia", "laptop", 50);

@@ -249,7 +249,8 @@ const IMP_CANON = [[/\bhi(?:gh)?[\s-]?hat\b/g, "hihat"], [/\bmatte[\s-]?box\b/g,
   /* Ofir's lists (21.12): O'Conor, FX-Lion, Nano 3, DZO, Assisst, a cube, an Israeli arm (Utopia's UT Arm), V-ND, a card's "1T" */
   [/\bocon+or\b/g, "oconnor"], [/\bfx[\s-]?lion\b/g, "fxlion"], [/\bnano[\s-]?(?:one|1)\b/g, "nano one"], [/\bnano[\s-]?(?:two|2)\b/g, "nano two"], [/\bnano[\s-]?(?:three|3)\b/g, "nano three"],
   [/\bdzo(?:[\s-]?film)?\b/g, "dzofilm"], [/\bassis+t\b/g, "assist"], [/\bsteady[\s-]?bag\b/g, "steadybag"], [/\bdirector'?s?\s+kit\b/g, "directorkit"], /* "SmallHD 702 Directors Kit": the 702; the kit a help where the house has it */ [/\b(?:b\.?|black)[\s.-]*satin\b/g, "blacksatin"], [/\bgold[\s-]?diffusion(?:\s*\/\s*fx)?\b/g, "golddiffusion"], [/\bsoft[\s-]?fx\b/g, "softfx"], [/\busb[\s-]?(?:\d(?:\.\d)?|c)\b/g, "usb"], [/\bcubes?\b/g, "apple box"], [/\bisraeli[\s-]?arms?\b/g, "ut arm"], [/\bbatteries\b/g, "battery"],
-  [/\bbp[\s-]?([au])(?![a-z])/g, "bp$1 "], [/\bcharging\s+(?:station|hub|dock)\b/g, "charger"], [/\bpan[\s-]?bar\b/g, "panbar"], [/\btipods?\b/g, "tripod"],   // Canon's BP-A is not Sony's BP-U; a charging station is a charger (Ofir 21.12)
+  [/\bbp[\s-]?([au])(?![a-z])/g, "bp$1 "], [/\bcharging\s+(?:station|hub|dock)\b/g, "charger"], [/\bpan[\s-]?bar\b/g, "panbar"], [/\btipods?\b/g, "tripod"],
+  [/\b(?:ac[\s-]?(?:power(?:\s+(?:supply|adapter|adaptor|unit|cable))?|adapters?|adaptors?|mains)|mains(?:\s+power)?)\b/g, "acpower"],   // AC is mains power: an AC adapter, not the camera it is for (Ofir 21.12)   // Canon's BP-A is not Sony's BP-U; a charging station is a charger (Ofir 21.12)
   [/\bv[\s-]?nd\b|\bvari(?:able)?[\s-]?nd\b/g, "variable nd"], [/\b(\d+)\s?t\b(?!\s?\d)/g, "$1tb"],
   [/\b(\d{1,3})\s?[-\u2013]\s?(\d{1,3})(?=\s?mm\b)/g, "$1 $2 rng$1x$2 "],   [/\(\d+\s*lens(?:es)?\)/g, " "]];   // a zoom's range is one word too: 22-60mm is that zoom   // "Set of 10 Lenses", "9 Lens Set", "(8 Lens)"
 function impCanon(t) {
@@ -288,7 +289,7 @@ const impNum = w => /^\d+(?:\.\d+)?$/.test(w);
 // words of one kind that exclude each other: a battery mount, a card, a grad's edge, a plain ND or a grad
 const IMP_KINDS = [["vmount", "goldmount", "bmount"], ["cfast", "cfexpress", "sd", "microsd", "sxs", "xqd", "codex", "ssd", "redmag", "axs"], ["softedge", "hardedge"], ["nd", "ndg"], ["blackpromist", "whitepromist", "warmpromist"], ["bpa", "bpu"],["mkone", "mktwo", "mkthree", "mkfour", "mkfive"]].map(a => new Set(a));   // a version: IS III is not the IS II
 // what a thing is for, beside what it is: a line and an item that differ in one of these are different things
-const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "plate", "stand", "hub", "cage", "rod", "bracket", "remote", "housing", "underwater"];
+const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "plate", "stand", "hub", "cage", "rod", "bracket", "remote", "housing", "underwater", "acpower"];
 /* a kind of thing a list names without a model, and how the houses' items of that kind are called */
 const IMP_TYPES = [{ w: /\b(?:laptops?|notebooks?|computers?)\b/i, it: /\b(?:macbook|laptop|notebook|zenbook|thinkbook|latitude)\b(?!\s*(?:stand|case|bag))/i },
   { w: /\bmotors?\b[^]*\bpan[\s-]?bar\b/i, it: /\bc[\s-]?force\s+mini\b/i }];   // the motor of a cmotion Pan-Bar: a cforce mini or mini RF, nothing else (Ofir 21.12)
@@ -347,6 +348,7 @@ function impScore(ix, toks, f, it, role = toks) {   // role: the words of what t
   { const rz = w => /^\d{1,2}k$/.test(w), a = toks.filter(rz); if (a.length && [...it.toks].some(rz) && !a.some(w => it.toks.has(w))) sc *= 0.5; }   // a 12K is not the 6K
   for (const fam of IMP_KINDS) if (toks.some(w => fam.has(w) && !it.toks.has(w)) && [...it.toks].some(w => fam.has(w) && !toks.includes(w))) sc *= 0.5;   // V-Mount is not B-Mount
   if (IMP_ROLE.some(w => role.includes(w) !== it.toks.has(w))) sc *= 0.7;   /* an SD card is not an SD card reader, nor a camera its cable */
+  if (role.includes("acpower") && !it.toks.has("acpower")) sc *= 0.6;   // AC power for a camera is never the camera (Ofir 21.12)
   if (inSet && !toks.includes("set")) sc = Math.min(sc, IMP_SURE - 0.01);   // one lens of a set: never taken for the whole set without asking
   return Math.min(0.99, sc);
 }
@@ -493,6 +495,7 @@ Object.assign(IMP_HEB, {
   "\u05de\u05e2\u05d1\u05d9\u05e8\u05d9\u05dd": "adapter", "\u05de\u05ea\u05d0\u05de\u05d9\u05dd": "adapter", "\u05e4\u05d9\u05e0\u05d1\u05d5\u05e7\u05e1\u05d9\u05dd": "pinbox",
   "\u05e4\u05d9\u05df-\u05d1\u05d5\u05e7\u05e1": "pinbox", "\u05e4\u05d0\u05d6\u05d9": "phase", "\u05ea\u05dc\u05ea-\u05e4\u05d0\u05d6\u05d9": "3 phase",
   "\u05d7\u05d3-\u05e4\u05d0\u05d6\u05d9": "1 phase", "\u05de\u05d0\u05e8\u05d9\u05db\u05d5\u05df": "extension", "\u05de\u05e2\u05d1\u05e8-\u05db\u05d1\u05d9\u05e9": "cable cover",
+  "\u05d2\u05dc\u05d2\u05dc\u05ea": "cable drum", "\u05d2\u05dc\u05d2\u05dc\u05d5\u05ea": "cable drum",   // \u05d2\u05dc\u05d2\u05dc\u05ea \u05d7\u05e9\u05de\u05dc: a power cable drum (Ofir 21.12)
   "\u05ea\u05d5\u05e3": "drum", "\u05ea\u05d5\u05e4\u05d9\u05dd": "drum", "\u05ea\u05d5\u05e4\u05d9": "drum", "\u05d2'\u05de\u05e4\u05e8": "jumper", "\u05d2\u05d0\u05de\u05e4\u05e8": "jumper",
   "\u05d2'\u05d0\u05de\u05e4\u05e8\u05d9\u05dd": "jumper", "\u05d2'\u05de\u05e4\u05e8\u05d9\u05dd": "jumper", "\u05d2\u05e0\u05e8\u05d8\u05d5\u05e8": "generator",
   "\u05d2\u05e0\u05e8\u05d8\u05d5\u05e8\u05d9\u05dd": "generator", "\u05d2\u05e0\u05e8\u05d9\u05d9\u05d8\u05d5\u05e8": "generator", "\u05d9\u05d5-\u05e4\u05d9-\u05d0\u05e1": "ups",
