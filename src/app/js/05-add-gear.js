@@ -482,7 +482,8 @@ const LENS_MOD = [
   ["zeiss-slr", /^(carl )?zeiss (ze (\d+ ?mm|macro)|\d+mm (f\/|macro)|distagon t\* 135mm|slr prime)/i, {"15": "10\"", "21": "9\"", "25": "10\"", "35": "1'", "50 f/1.4": "1'6\"", "50 f/2": "9\"", "50 macro": "9\"", "100": "1'5\"", "135": "2'7\""}],
   ["canon-ts-e", /^canon ts-e/i, {"45": "1'4\"", "90": "1'8\"", "90 macro": "1'3\""}],
   ["cooke-mini-s4i", /^cooke mini ?s4/i, {"18": "10\"", "21": "10\"", "25": "10\"", "32": "1'", "40": "1'4\"", "50": "1'8\"", "65": "2'3\"", "75": "2'6\"", "100": "3'", "135": "3'3\""}],
-  ["leica-r", /^leica r (p\+s technik|elmarit ef|summicron ef|cinemod)/i, {"24": "1'", "28": "1'", "35 f/1.4": "1'8\"", "35 f/2": "1'", "50": "1'8\"", "80": "2'7\"", "90": "2'4\"", "135": "4'11\""}]];
+  ["leica-r", /^leica r (p\+s technik|elmarit ef|summicron ef|cinemod)/i, {"24": "1'", "28": "1'", "35 f/1.4": "1'8\"", "35 f/2": "1'", "50": "1'8\"", "80": "2'7\"", "90": "2'4\"", "135": "4'11\""}],
+  ["zeiss-super-speed-mk2", /^zeiss super speed (mark|mk) ?ii\b/i, {"35": "1'2\""}]];
 /* @@END */
 const LENS_SPEC = new WeakMap();
 /* focal lengths (one, a set's list, or a zoom range), stop range, format, mounts and kind of a lens */

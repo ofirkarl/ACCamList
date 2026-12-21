@@ -2480,3 +2480,6 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
 { // Utopia spells it "Blazer Lens Remus": its Remus set and Remus II 50 get the Blazar figures (Data Research 22.12)
   const r2 = { name: "Blazer Lens Remus II 50mm T2.4 Full Frame 1.5X Anamorphic Lens (ARRI PL, Silver Flare)", lens: { focals: "50mm", stop: "T2.4", coverage: "FF" } }, sp = A.lensSpec(r2, "primes");
   ok(A.lensMod(r2, sp).one === "2'5\"" && A.frontOf(r2, sp).text === "Ø80" && A.lensThread(r2, sp).one === "77", "Remus II 50 (Utopia's \"Blazer\"): close focus 2'5\", front 80, thread 77"); }
+{ // Super Speed MK II: only the 35, where the two houses that name the MK II agree; never the MK III figures (Data Research 22.12)
+  const mk2 = { name: "Zeiss Super Speed Mark II T1.3 (Super 35 - PL Mount)", lens: { set: true, focals: "18, 25, 35, 50, 85mm", count: 5, stop: "T1.3" } }, m = A.lensMod(mk2, A.lensSpec(mk2, "sets"));
+  ok(m && m.per[35] === "1'2\"" && !m.per[50] && !m.per[85], "Super Speed MK II: 35 1'2\" only (Panavision and Camaleon disagree on the rest)"); }

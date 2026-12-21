@@ -116,7 +116,7 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
 ## Open items (as of 2.12.2026)
 
 - Close focus still missing (21–22.12 research filled DZOFilm, Blazar, Thypoch, Sirui, Sony CineAlta 4K, NiSi, Laowa Nanomorph 50-100, ZEISS Milvus / SLR, Canon TS-E, Cooke Mini S4i, Leica R via P+S; see `close_focus/sources.md`, "Left out on purpose"):
-  - modern: SLR Magic Cine and APO MicroPrime (no maker or rental-house figure: left empty, Ofir 30.11), Veydra 25/35/85 (Veydra's site is gone, retailers only), Atlas DJI 15mm (no DJI page), Zeiss Super Speed Mark II (the figures found are for the MK III), ZEISS SLR 85/1.4 named without the line (Milvus 0.8 m, Classic 1 m), Sigma DG DN Art 28;
+  - modern: SLR Magic Cine and APO MicroPrime (no maker or rental-house figure: left empty, Ofir 30.11), Veydra 25/35/85 (Veydra's site is gone, retailers only), Atlas DJI 15mm (no DJI page), Zeiss Super Speed Mark II 18 / 25 / 50 / 85 (the two houses that name the MK II disagree; the 35 is in), ZEISS SLR 85/1.4 named without the line (Milvus 0.8 m, Classic 1 m), Sigma DG DN Art 28;
   - names that don't say the version: Canon RF 70-200 f/2.8, Sony 16-35 f/2.8 / 70-200 f/2.8 / 18-200, Sigma 70-200, Canon FD 50 f/1.2, Canon EF 300 f/2.8L;
   - about 60 vintage lenses (Leica R 19 / 100 / 180 / 60 macro, Cinescope Leica R, Mamiya, Minolta, Nikkor, Zeiss Jena, Helios, Richard Gale, Petzval, ISCO): no maker page or two agreeing rental houses found;
   - rehoused sets (Canon FD / V35, Iron Glass, Cooke Panchro, Zeiss Standard Speed, Zeiss S16), probes and broadcast B4 zooms: left out on purpose.

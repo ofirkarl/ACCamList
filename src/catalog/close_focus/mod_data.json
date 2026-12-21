@@ -1317,5 +1317,13 @@
   },
   "check": "maker (rehousing)",
   "note": "metres converted to the nearest inch (the sheet's own inch figures are rounded loosely). The 19 left out: the sheet gives 0.24 m and 7 in. Elmarit-R 180, 100 and the 60 macro, the 16 fisheye: no figure here. The same optics in EF conversions (Diff-e-rent's Leica R … EF) get the same figures"
+ },
+ "zeiss-super-speed-mk2": {
+  "src": "https://www.panavision.com/camera-and-optics/optics/product-detail/zss-super-speed-mkii + https://www.camaleonrental.com/gb/zeiss-lenses-hire/zeiss-super-speed-t13-mkii",
+  "mod": {
+   "35": "1'2\""
+  },
+  "check": "2 rental houses",
+  "note": "Both name the MK II. They agree only on the 35 (Panavision 14 in, Camaleon 0.35 m). 18 / 25 / 50 / 85: Panavision 10 / 10 / 16 / 24 in, Camaleon 0.30 / 0.30 / 0.71 / 0.90 m: left out"
  }
 }
