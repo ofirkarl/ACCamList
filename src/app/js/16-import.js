@@ -480,7 +480,7 @@ function impItems(rows) {
     const k = r.id ? "i:" + r.id : "c:" + flat(r.name);
     const nd = r.id ? impNd(r.id, r.name, r.ndc || []) : [];   // an ND set: the filters the lines name, all of them together
     if (by.has(k)) { const x = by.get(k); if (x.lens && impSetLine(r)) x.qty = Math.max(x.qty, r.qty); else x.qty += r.qty; x.lens = x.lens && impSetLine(r); if (nd.length) x.nd = [...new Set([...(x.nd || []), ...nd])]; }
-    else by.set(k, r.id && ITEM.has(r.id) ? { id: r.id, qty: r.qty, lens: impSetLine(r), note: (r.note || "").slice(0, 200), ...(nd.length ? { nd } : {}) } : { name: r.name.slice(0, 120), section: CAT_OTHER, qty: r.qty, note: (r.note || "").slice(0, 200) });
+    else by.set(k, r.id && ITEM.has(r.id) ? { id: r.id, qty: r.qty, lens: impSetLine(r), note: (r.note || "").slice(0, 200), ...(nd.length ? { nd } : {}), ...(r.nm ? { name: r.nm } : {}) } : { name: (r.nm || r.name).slice(0, 120), section: CAT_OTHER, qty: r.qty, note: (r.note || "").slice(0, 200) });
   }
   return [...by.values()].map(({ lens, ...x }) => ({ ...x, qty: Math.min(999, x.qty) }));
 }
@@ -595,11 +595,26 @@ const impSay = rows => { const n = k => rows.filter(r => r.kind === k).length;
   return [`${rows.length} line${rows.length === 1 ? "" : "s"}`, n("sure") && `${n("sure")} found`, n("maybe") && `${n("maybe")} to check`, n("none") && `${n("none")} not in the catalog`].filter(Boolean).join(", ") + "."; };
 const SPLIT_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7M12 14 6 8M12 14l6-6M6 3v5h5M18 3v5h-5"/></svg>`;
 const impPart = r => { if (r.grp == null) return ""; const sib = impState.rows.filter(x => x.grp === r.grp).sort((a, b) => a.part - b.part); return ` · ${sib.indexOf(r) + 1} of ${sib.length}`; };
+const IMP_PEN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>`;
+// the name a line goes in with before it's changed: its item's (an ND set's with the filters the line names), or the line's own words
+const impNmOf = r => { const e = r.id && ITEM.get(r.id); return !e ? r.name : (e.it.ndset && ndLineName(e, impNd(r.id, r.name, r.ndc || []))) || e.it.name; };
+const impFit = ta => { if (ta) { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; } };   // the field as tall as its name: nothing cut
+function impNm(i) {   // the pencil: the name opens as a field, or closes keeping what was typed
+  const r = impState && impState.rows[i]; if (!r) return;
+  r.nmOpen = !r.nmOpen;
+  const el = document.querySelector(`[data-imp-on="${i}"]`)?.closest(".imp-row"); if (!el) return;
+  el.outerHTML = impRowHtml(r);
+  if (r.nmOpen) { const ta = document.querySelector(`[data-imp-nm="${i}"]`); if (ta) { impFit(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
+}
 function impRowHtml(r) {
   const opt = (v, t, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(t)}</option>`;
   const nm = id => { const e = ITEM.get(id); return !e ? id : (e.it.ndset && ndLineName(e, impNd(id, r.name, r.ndc || []))) || e.it.name; };   // an ND set: with the filters the line names
-  const pick = r => `<select data-imp-pick="${r.i}" data-search="Search the whole catalog" aria-label="What “${esc(r.name)}” is" dir="auto">${(r.kind === "none" ? ["", ...r.opts] : [...r.opts, ""]).map(id => id ? opt(id, nm(id), id === r.id) : opt("", "Type in as written", !r.id)).join("")}</select>`;
-  return `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n">${r.kind === "sure" && r.grp == null ? `<b dir="auto">${esc(ITEM.has(r.id) ? nm(r.id) : r.name)}</b>` : pick(r)}</span><span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}</span>`
+  // the chosen item shows the name the line will go in with, when it was changed here
+  const pick = r => `<select data-imp-pick="${r.i}" data-search="Search the whole catalog" aria-label="What “${esc(r.name)}” is" dir="auto">${(r.kind === "none" ? ["", ...r.opts] : [...r.opts, ""]).map(id => id ? opt(id, id === r.id && r.nm ? r.nm : nm(id), id === r.id) : opt("", !r.id && r.nm ? r.nm : "Type in as written", !r.id)).join("")}</select>`;
+  // the name (Ofir 21.12, option A): a pencil beside it opens it as a field in the same place, to change the words the line goes into the list with
+  const name = r.nmOpen ? `<textarea class="imp-nmin" data-imp-nm="${r.i}" rows="1" maxlength="160" dir="auto" spellcheck="false" aria-label="Name on the list">${esc(r.nm || impNmOf(r))}</textarea>`
+    : r.kind === "sure" && r.grp == null ? `<b dir="auto">${esc(r.nm || (ITEM.has(r.id) ? nm(r.id) : r.name))}</b>` : pick(r);
+  return `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-nmw">${name}<button class="imp-pen" type="button" data-act="imp-nm" data-i="${r.i}" aria-pressed="${!!r.nmOpen}" aria-label="Edit the name of “${esc(r.raw)}”" title="Edit the name">${IMP_PEN}</button></span><span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}</span>`
     + `<button class="btn sm imp-split" type="button" data-act="imp-split" data-i="${r.i}" aria-label="Split “${esc(r.raw)}”: one more item from this line">${SPLIT_ICON}<span>Split</span></button>`
     + `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span>`
     // a note for the line (Ofir 21.12, option 3): what the list's line says under the item, in grey; the line's own details come in it
@@ -623,11 +638,12 @@ function impReview() {
 const impUseText = () => { const k = impOnRows().length; return `Use ${k} line${k === 1 ? "" : "s"}`; };
 function impEdit(t) {   // a tick, a choice or a count changed in the review
   if (!impState) return false;
-  const d = t.dataset, i = +(d.impOn ?? d.impPick ?? d.impQ ?? d.impNote), r = impState.rows[i];
-  if (!r || (d.impOn === undefined && d.impPick === undefined && d.impQ === undefined && d.impNote === undefined)) return false;
+  const d = t.dataset, i = +(d.impOn ?? d.impPick ?? d.impQ ?? d.impNote ?? d.impNm), r = impState.rows[i];
+  if (!r || (d.impOn === undefined && d.impPick === undefined && d.impQ === undefined && d.impNote === undefined && d.impNm === undefined)) return false;
   if (d.impNote !== undefined) { r.note = String(t.value || "").slice(0, 200); return true; }
+  if (d.impNm !== undefined) { const v = String(t.value || "").replace(/\s+/g, " ").trim().slice(0, 160); r.nm = v && v !== impNmOf(r) ? v : ""; impFit(t); return true; }   // as typed; emptied, or as it was: the item's own name again
   if (d.impOn !== undefined) r.on = !!t.checked;
-  if (d.impPick !== undefined) r.id = ITEM.has(t.value) && r.opts.includes(t.value) ? t.value : "";
+  if (d.impPick !== undefined) { r.id = ITEM.has(t.value) && r.opts.includes(t.value) ? t.value : ""; r.nm = ""; }   // another item: its own name
   if (d.impQ !== undefined) { r.qty = Math.max(1, Math.min(999, parseInt(t.value, 10) || 1)); t.value = r.qty; }
   const u = document.getElementById("impUse"); if (u) u.textContent = impUseText();
   return true;

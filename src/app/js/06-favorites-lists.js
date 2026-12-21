@@ -196,6 +196,7 @@ function applySavedList(p, L, mult, mode) {
       }
       const l = p.items[id]; if (!l) continue;
       if (it.note && !l.note) l.note = it.note;
+      if (it.id && it.name && !before.has(id)) l.name = String(it.name).slice(0, 160);   // a name changed in Check the import; the item's own stays as orig
       if ((it.kids || []).length && !(l.children || []).length) l.children = it.kids.map(c => ({ id: uid("k"), name: c.name, qty: c.qty }));
       n++;
     }

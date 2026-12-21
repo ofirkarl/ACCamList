@@ -1647,6 +1647,11 @@ ok(!A.qHit("ARRI Alexa Mini", "alxea mini") && A.qHit("ARRI Alexa Mini", "alexx 
     ok(m === "one" ? !bands && !wb : bands === 1 && wb === 2, `layout "${m}": ${m === "one" ? "no columns" : "one band of two columns"}, in the page and in Word`);
   }
   A.app.settings.docCols = keep; }
+{ const id = [...A.ITEM.keys()].find(k => k.startsWith("utopia:") && A.ITEM.get(k).s.id === "monitors"), own = A.ITEM.get(id).it.name;
+  const items = A.impItems([{ on: true, qty: 2, id, name: "x", nm: "My monitor", note: "", ndc: [] }, { on: true, qty: 1, id: "", name: "gaffer tape", nm: "Gaffer tape 2in", note: "", ndc: [] }]);
+  const q = A.newProduction({ name: "Nm", houseId: "utopia" }); A.applySavedList(q, { items }, 1, "add");
+  ok(q.items[id].name === "My monitor" && q.items[id].orig === own && q.items[id].qty === 2 && Object.values(q.items).some(l => l.name === "Gaffer tape 2in"),
+    "Check the import: a name changed with the pencil goes into the list; the item keeps its own as orig (Ofir 21.12)"); }
 { const q = A.newProduction({ name: "Disp", houseId: "different", byCat: true }); A.app.productions.push(q);
   const G = { monitors: 0, wireless_video: 1, video_distribution: 2 };
   const pick = (sub, n) => [...A.ITEM.keys()].filter(k => k.startsWith("different:") && A.ITEM.get(k).s.id === sub && A.dispGroup(k, {}) === G[sub]).slice(0, n);
