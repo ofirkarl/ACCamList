@@ -57,6 +57,7 @@ Front diameter (mm) by lens series, as each maker gives it (or rental houses / a
 | dzofilm-linglung | 10-24 80, 20-70 80 | maker | https://www.dzofilm.com/en/lens/zoom/linglung (one cell for both: ø80mm; Chinese page agrees) |
 | blazar-cato | 40 95, 55 85, 85 85, 125 85 | maker | https://blazarlens.com/products/cato-40mm-t2-2x-full-frame-anamorphic-lens + https://blazarlens.com/products/cato-55mm-t2-0-2x-full-frame-anamorphic-lens-pl-mount (and the 85, 125 pages) (every Cato page: "The 55mm, 85mm and 125mm share an 85mm front diameter and 82mm filter thread; the 40mm has a 95mm front and 86mm filter thread") |
 | cooke-mini-s4i | 18 110, 21-135 87 | maker | https://cookeoptics.com/wp-content/uploads/2021/11/Cooke-Lens-Specs-Brochure.pdf (Cooke miniS4/i: maximum front diameter 110 mm (18), 87 mm (21-135); screw-in filter M82 x 0.75 (25-135 only)) |
+| leica-r-ps | 19 110, 28 110, 35 110, 50 110, 80 110, 135 110 | maker (rehousing) | https://www.pstechnik.de/info/documents/1495-leica-r/TechnicalSpecs_PS-Rehousing_Leica-R.pdf (P+S rehousing: front diameter 110 mm on every lens) |
 
 ## Screw-in filter thread
 

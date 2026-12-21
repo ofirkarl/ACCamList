@@ -2471,3 +2471,9 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
     && one("Samyang 85mm f/1.5 EF", "85mm", "f/1.5") === "3'7\"" && one("Samyang 14mm T3.1 Vdslrii Cine Lens For Canon EF Mount", "14mm", "T3.1") === "11\""
     && A.lensMod(mini, ms).per[18] === "10\"" && A.lensMod(mini, ms).per[100] === "3'" && A.frontOf(mini, ms).fr.per[18] === "110" && A.lensThread(mini, ms).per[50] === "82",
     "ZEISS SLR primes (Milvus or Classic only where both agree; the 85/1.4 stays empty), Canon TS-E 90 L Macro 1'3\" vs the old 1'8\", EF 24 f/1.4 10\", Samyang cine, Cooke Mini S4i (front 110 / 87, thread 82)"); }
+{ // Leica R close focus from the P+S rehousing sheet, also for the same optics converted to EF (Data Research 21.12)
+  const one = (n, f, stop) => { const it = { name: n, lens: { focals: f, stop, coverage: "FF" } }; return (A.lensMod(it, A.lensSpec(it, "primes")) || {}).one; };
+  const ps = { name: "Leica R P+S Technik 80mm f/1.4", lens: { focals: "80mm", stop: "f/1.4", coverage: "FF" } };
+  ok(one("Leica R P+S Technik 135mm f/2.8", "135mm", "f/2.8") === "4'11\"" && one("Leica R Summicron EF 1:2 90mm Lens", "90mm", "f/2") === "2'4\"" && one("Leica R P+S Technik 35mm f/1.4", "35mm", "f/1.4") === "1'8\""
+    && !one("Leica R P+S Technik 19mm f/2.8", "19mm", "f/2.8") && !one("Leica R Elmarit EF 1:2.8 35mm", "35mm", "f/2.8") && A.frontOf(ps, A.lensSpec(ps, "primes")).text === "Ø110",
+    "Leica R: P+S sheet figures (135 4'11\", Summicron 90 2'4\", Summilux 35 1'8\"), front 110 on the P+S rehousing; the 19 (sheet disagrees with itself) and the Elmarit 35 (not on the sheet) stay empty"); }

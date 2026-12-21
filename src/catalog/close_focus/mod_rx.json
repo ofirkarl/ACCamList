@@ -59,5 +59,6 @@
  "sony-cinealta-4k": "^sony cinealta",
  "zeiss-slr": "^(carl )?zeiss (ze (\\d+ ?mm|macro)|\\d+mm (f\\/|macro)|distagon t\\* 135mm|slr prime)",
  "canon-ts-e": "^canon ts-e",
- "cooke-mini-s4i": "^cooke mini ?s4"
+ "cooke-mini-s4i": "^cooke mini ?s4",
+ "leica-r": "^leica r (p\\+s technik|elmarit ef|summicron ef|cinemod)"
 }

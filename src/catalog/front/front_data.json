@@ -1004,5 +1004,18 @@
   },
   "check": "maker",
   "src": "https://cookeoptics.com/wp-content/uploads/2021/11/Cooke-Lens-Specs-Brochure.pdf (Cooke miniS4/i: maximum front diameter 110 mm (18), 87 mm (21-135); screw-in filter M82 x 0.75 (25-135 only))"
+ },
+ "leica-r-ps": {
+  "rx": "^leica r p\\+s technik",
+  "fd": {
+   "19": "110",
+   "28": "110",
+   "35": "110",
+   "50": "110",
+   "80": "110",
+   "135": "110"
+  },
+  "check": "maker (rehousing)",
+  "src": "https://www.pstechnik.de/info/documents/1495-leica-r/TechnicalSpecs_PS-Rehousing_Leica-R.pdf (P+S rehousing: front diameter 110 mm on every lens)"
  }
 }

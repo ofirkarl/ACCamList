@@ -122,12 +122,13 @@ Read cell by cell (merged cells by their width) from the makers' spec tables. Th
 | canon-ts-e | 45 1'4", 90 1'8", 90 macro 1'3" | maker | Canon EF lens guide (TS-E 45, as canon-ef) + https://www.canon-europe.com/lenses/ts-e-90mm-f-2-8-l-macro-lens/specifications/ + https://global.canon/en/c-museum/product/ef464.html (TS-E 90 L Macro 0.39 m) + https://www.usa.canon.com/support/p/ts-e-90mm-f-2-8 (TS-E 90 0.5 m) |
 | cooke-mini-s4i | 18 10", 21 10", 25 10", 32 1', 40 1'4", 50 1'8", 65 2'3", 75 2'6", 100 3', 135 3'3" | maker | https://cookeoptics.com/wp-content/uploads/2021/11/Cooke-Lens-Specs-Brochure.pdf (Cooke miniS4/i, minimum marked object distance: 18 250 mm / 10", 21 250, 25 250, 32 300 / 12", 40 440 / 16", 50 500 / 20", 65 700 / 27", 75 750 / 30", 100 900 / 36", 135 1000 / 39") |
 
+| leica-r | 24 1', 28 1', 35 f/1.4 1'8", 35 f/2 1', 50 1'8", 80 2'7", 90 2'4", 135 4'11" | maker (rehousing) | https://www.pstechnik.de/info/documents/1495-leica-r/TechnicalSpecs_PS-Rehousing_Leica-R.pdf (P+S Technik rehousing sheet for Leica R, minimum marked object distance in metres: Elmarit-R 24 0.3, 28 0.3, 135 1.5; Summilux-R 35 0.5, 50 0.5, 80 0.8; Summicron-R 35 0.3, 50 0.5, 90 0.7) (metres converted to the nearest inch (the sheet's own inch figures are rounded loosely). The 19 left out: the sheet gives 0.24 m and 7 in. Elmarit-R 180, 100 and the 60 macro, the 16 fisheye: no figure here. The same optics in EF conversions (Diff-e-rent's Leica R … EF) get the same figures) |
 Name rules widened the same day: Sigma Cine FF High Speed as AG names it ("Sigma T1.5 Cine FF High-Speed Art Prime"), Samyang cine lenses named by focal and stop (Glikson, AG), Canon 100 f/2.8L Macro as Glikson names it.
 
 ## Left out on purpose
 
 Zeiss Standard Speed (houses differ by close-focus mods), Zeiss Super Speed Mark II (the figures found are for the MK III), ZEISS SLR 85/1.4 named without the line (Milvus 0.8 m, Classic 1 m), Sigma DG DN Art 28 (no DG DN 28 prime),
-vintage/rehoused sets (Cooke Speed Panchro, Canon FD/V35 rehoused, Iron Glass, Elite Optar, Cinescope Leica R, Zeiss S16, Century, Optex, Canon super-tele PL, Cooke 25-250),
+vintage/rehoused sets (Leica R 19 / 100 / 180 / 60 macro and Cinescope Leica R (no single figure), Cooke Speed Panchro, Canon FD/V35 rehoused, Iron Glass, Elite Optar, Cinescope Leica R, Zeiss S16, Century, Optex, Canon super-tele PL, Cooke 25-250),
 Sony 16-35 f/2.8, 18-200, unnamed 70-200 f/2.8 (version not named); Canon 300 f/2.8L (version not named); Canon RF 70-200 f/2.8 L (first or Z not named);
 Sigma 70-200 f/2.8 DG OS HSM (Sports or EX not named); Canon FD 50 f/1.2 (S.S.C. or New FD not named); Diff-e-rent's "Nocticron … Elmarit 200mm f/2" (two lenses in one name);
 Dulens 110mm (sources differ); probe lenses (makers give distance from the front glass);
