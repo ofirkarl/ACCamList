@@ -2086,3 +2086,10 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
 
 // --- Sign in closes with a × at its top (Ofir 20.12, option 1)
 ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="button" data-act="modal-close" aria-label="Close">/.test(A.authSheetHtml(true)) && /data-act="modal-close"/.test(A.authSheetHtml(false)), "Sign in: a × to close it, with Google and with email only");
+// "2x Full ND Filters (0.3,0.6)" (Ofir 21.12): two of each density, at every house; "Full" is a plain ND; AG's single filters ("0.3-Stop", "ND 3") are filters, not sets
+{ const ag = A.impParse("Lenses:\n2x Full ND Filters (0.3,0.6)", "ag"), ut = A.impParse("2x Full ND Filters (0.3,0.6)", "utopia"), uti = A.impItems(ut, "utopia");
+  const nm = r => r.id ? A.ITEM.get(r.id).it.name : "";
+  ok(ag.length === 2 && ag.every(r => r.qty === 2 && r.kind === "maybe") && /ND 3\b|0\.3/.test(nm(ag[0])) && /ND 6\b|0\.6/.test(nm(ag[1])), "import: a Full ND line with two densities is two filters at AG, two of each, its size left to choose");
+  ok(![...A.ITEM.values()].some(e => e.h.id === "ag" && /0\.3-Stop|ND 3 Filter/.test(e.it.name) && e.it.ndset), "AG: a single ND filter is not shown as a set of 7");
+  ok(ut.length === 1 && ut[0].kind !== "none" && uti.length === 1 && uti[0].qty === 2 && JSON.stringify(uti[0].nd) === '["0.3","0.6"]', "import: at Utopia the line is one ND set, two of it, with 0.3 and 0.6 chosen");
+  ok(["different", "fitussi", "glikson"].every(h => A.impParse("Lenses:\n2x Full ND Filters (0.3,0.6)", h).every(r => r.kind !== "none")), "import: the line is never 'not in the catalog', even under Lenses"); }

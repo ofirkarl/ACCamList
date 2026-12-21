@@ -194,7 +194,7 @@ function impRows(text) {
 
 /* --- matching a line to the house's catalog: the words they share, a rare word counting more; a number on the line (a focal length,
    a card's size, a model) must be on the item too --- */
-const IMP_STOP = new Set(["the", "and", "for", "with", "of", "to", "a", "an", "in", "on", "mm", "inch", "in.", "lens", "lenses", "camera", "body", "w", "incl", "including", "&", "+"]);
+const IMP_STOP = new Set(["the", "and", "for", "with", "of", "to", "a", "an", "in", "on", "mm", "inch", "in.", "lens", "lenses", "camera", "body", "w", "incl", "including", "&", "+", "stop", "stops"]);
 const IMP_SYN = { "4k": "4 k", "6k": "6 k", "8k": "8 k", "12k": "12 k", alexa35: "alexa 35",
   minilf: "mini lf", cfexpress: "cfexpress", "cf-express": "cfexpress", cfast2: "cfast 2.0",
   ff: "full frame", fullframe: "full frame", ultraprime: "ultra prime", masterprime: "master prime", superspeed: "super speed",
@@ -205,7 +205,7 @@ const IMP_CANON = [[/\bhi(?:gh)?[\s-]?hat\b/g, "hihat"], [/\bmatte[\s-]?box\b/g,
   [/\bhandle\s+grips?\b|\bhand\s+grips\b/g, "hand grip"], [/\bsaddle\s?bag\b/g, "cinesaddle"],
   [/\bfocus[\s-]?bugs?\b/g, "focusbug"], [/\b(?:ez|easy)[\s-]?rig\b/g, "easyrig"], [/\bc[\s-]?force\b/g, "cforce"], [/\bd[\s-]?tap\b/g, "dtap"], [/\bpro[\s-]?mist\b/g, "promist"],
   [/\bblack[\s-]?magic\b/g, "blackmagic"], [/\b(?:ball[\s-]?head|magic)[\s-]?arms?\b/g, "magicarm"], [/\bs\s?4\s?[\/]?\s?i\b/g, "s4i"], [/\bnd[\s-]?grad(?:uated)?\b|\bndg\b/g, "ndg"],
-  [/\bndf\b/g, "nd"], [/\bs\.?\s?edge\b|\bsoft[\s-]?edge\b/g, "softedge"], [/\bh\.?\s?edge\b|\bhard[\s-]?edge\b/g, "hardedge"], [/\b(?:4|four|quad)[\s-]?(?:ch|channel|way|bay)\b|\bquad\b/g, "4ch"],
+  [/\bndf\b/g, "nd"], [/\b(?:full|plain|straight)[\s-]?nd\b|\bneutral[\s-]?density\b/g, "nd"], [/\bs\.?\s?edge\b|\bsoft[\s-]?edge\b/g, "softedge"], [/\bh\.?\s?edge\b|\bhard[\s-]?edge\b/g, "hardedge"], [/\b(?:4|four|quad)[\s-]?(?:ch|channel|way|bay)\b|\bquad\b/g, "4ch"],
   [/\b(?:2|two|dual)[\s-]?(?:ch|channel|way|bay)\b/g, "2ch"], [/\b(?:standard|tall)\s+(?:tripod\s+)?legs\b/g, "tall legs"], [/\bbaby\s+tripod\b/g, "baby legs"], [/\bzeiss\s+hs\b/g, "zeiss high speed"],
   [/\bcine[\s-]?saddle\b/g, "cinesaddle"], [/\b4\s*x\s*5\.65?\b/g, "4x5.6"], [/\badaptor\b/g, "adapter"], [/\bmicro[\s-]?sd\b/g, "microsd"], [/\bcf(?:ast)?[\s-]?express\b/g, "cfexpress"],
   [/\b(?:mark|mk)[\s-]?(iv|iii|ii|i|\d)\b/g, (m, v) => "mk" + ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][{ i: 1, ii: 2, iii: 3, iv: 4 }[v] || +v]],
@@ -245,7 +245,7 @@ function impIndex(hid) {
   const items = [], df = new Map(), sku = new Map(), skuNd = new Map();   // sku: Utopia's codes, as its own lists print them after the name
   for (const [id, e] of ITEM) {
     if (e.h.id !== hid || e.it.removed) continue;
-    const name = e.it.name || "", own = impToks(name), brand = impToks(e.it.brand);
+    const name = e.it.name || "", own = impToks(/\bnd/i.test(name) && !e.it.ndset ? name.replace(/\bnd[a-z]*\b[^]*$/i, impNdDens) : name), brand = impToks(e.it.brand);
     const toks = new Set([...own, ...brand, ...(e.it.site_name ? impToks(e.it.site_name) : [])]);
     const set = e.it.lens && e.it.lens.set ? new Set(String(e.it.lens.focals || "").match(/\d+(?:\.\d+)?/g) || [])   // a lens set: the focal lengths in it
       : e.it.ndset ? new Set(e.it.ndset.map(x => String(parseFloat(x.d)))) : null;   // an ND set: its densities
@@ -286,12 +286,14 @@ function impScore(ix, toks, f, it, role = toks) {   // role: the words of what t
 }
 // how sure: "sure" goes in as it is; "maybe" asks (the best few to choose from); "none" is typed in
 const IMP_SURE = 0.8, IMP_MAYBE = 0.45;
+// ND densities as the trade writes them: 03, -0.3, (3,6,9), Tiffen's "ND 3" → 0.3 (on the line, and on the catalog's names: AG's "Tiffen ND 3 Filter")
+const impNdDens = m => m.replace(/(^|[\s(,\u2013-])-?0?\.?([369])(?=[\s),]|$)/g, "$1 0.$2").replace(/\b0([369])\b/g, "0.$1");
 /* what of a line to match on: not its notes in Hebrew, "(or similar)", "if available" */
 const impMatchName = s => String(s || "").replace(/\([^)]*[\u0590-\u05ff][^)]*\)/g, " ").replace(/\(?\b(?:or similar|or equivalent|if available|optional|spare)\b\)?/gi, " ")
   .replace(/[\u0590-\u05ff][\u0590-\u05ff"'\u05f3\u05f4.\-]*/g, " ")   // notes in Hebrew
   .replace(/\bor\s+\S+/gi, " ")   // "Teradek 750 or 1500": the first
   .replace(/\(?\b\d+(?:[.,]\d+)?\s*(?:[-\u2013]\s*\d+(?:[.,]\d+)?\s*)?(?:m|cm|ft|meters?|metres?)\b\)?/gi, " ")   // a cable's length: 20m, (30-60 cm)
-  .replace(/\bnd[a-z]*\b[^]*$/i, m => m.replace(/(^|[\s(,\u2013-])-?0?\.?([369])(?=[\s),]|$)/g, "$1 0.$2").replace(/\b0([369])\b/g, "0.$1"))   // ND densities: 03, -0.3, (3,6,9) → 0.3
+  .replace(/\bnd[a-z]*\b[^]*$/i, impNdDens)
   .replace(/\s[-\u2013]\s*$/, "").replace(/\s+/g, " ").trim();
 function impMatch(hid, name, sec) {
   const ix = impIndex(hid);
@@ -307,11 +309,14 @@ function impMatch(hid, name, sec) {
   const toks = [...new Set(impToks(clean))], f = flat(clean), role = impToks(clean.replace(/\([^)]*\)/g, " ").replace(/\s\+\s.*$/, ""));
   if (!toks.length && !only) return { kind: "none", opts: [] };
   const pool = only ? ix.items.filter(it => only.includes(it.id)) : ix.items;
-  const sc = pool.map(it => { let v = toks.length ? impScore(ix, toks, f, it, role) : 0.5; if (sec && it.sec && v < 1) v = it.sec === sec ? Math.min(0.99, v * 1.08) : sec === "camera" || sec === "lens" ? v * 0.85 : v; /* under Camera, "Canon C500" is the camera, not its finder */ if (only) v = Math.max(v, only.length === 1 ? 1 : 0.6); return { id: it.id, sc: v }; })
+  const sc = pool.map(it => { let v = toks.length ? impScore(ix, toks, f, it, role) : 0.5; if (sec && it.sec && v < 1) v = it.sec === sec ? Math.min(0.99, v * 1.08) : (sec === "camera" || sec === "lens") && !(sec === "lens" && it.sec === "filters") ? v * 0.85 : v; /* under Camera, "Canon C500" is the camera, not its finder */ if (only) v = Math.max(v, only.length === 1 ? 1 : 0.6); return { id: it.id, sc: v }; })
     .filter(x => x.sc >= 0.25).sort((a, b) => b.sc - a.sc || ITEM.get(a.id).ord - ITEM.get(b.id).ord);
   const top = sc[0], next = sc[1];
   if (!top || top.sc < IMP_MAYBE) return { kind: "none", opts: sc.slice(0, 3) };
-  const clear = top.sc === 1 || !next || top.sc - next.sc >= 0.06;
+  let clear = top.sc === 1 || !next || top.sc - next.sc >= 0.06;
+  // a filter named without its size ("2x ND 0.3"), where the house has it in two sizes: you choose (4x4 or 4x5.65)
+  const fil = id => ITEM.get(id).it.section === "filters" || ITEM.get(id).c.id === "filters";
+  if (clear && next && top.sc - next.sc < 0.15 && fil(top.id) && fil(next.id) && !/\d\s*["”]?\s*x\s*\d|\d\s*mm\b/i.test(clean)) clear = false;
   return { kind: top.sc >= IMP_SURE && clear ? "sure" : "maybe", id: top.id, opts: sc.slice(0, 4), nd };
 }
 // the filters of an ND set a line names: "– 03", "(3,6,9)", "0.3, 0.6", or a filter's own code
