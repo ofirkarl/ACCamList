@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/1bQb4T/H8MDSgO70V9yApumUqT9hQqv/DYfTnS9zsQ=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-0/8Qkafpc6/nligpVHfTkItDXxy8Y6NdRJjFwYYnyEo=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-E906Cd76oQ8J2p1cuU1OE123ofGHU9eCyDaSxnBQPu0=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-n52qjKOY0GnjnelN3cGoumKbaLBa+lXY8pGg027Auzs=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
@@ -29,7 +29,7 @@
 <script>
 // never inside another site's frame (launch audit A5): a page that frames the app could make a tap do something else than it shows
 if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) { document.documentElement.style.display = 'none'; } }
-window.AC_BUILD = "202612210944";
+window.AC_BUILD = "202612210959";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -6608,6 +6608,8 @@ function motorsFor(h) {
   }
   return out.sort((a, b) => a.ord - b.ord);
 }
+// motors already on the list (Ofir 21.12): a hand unit asks for motors only when the list has none
+const motorsOn = (p, h) => motorsFor(h).some(m => p.items[m.it.id] && lineQty(p.items[m.it.id]) > 0);
 function motorPicker(p, hostId) {
   const e = ITEM.get(hostId); if (!e) return;
   const list = motorsFor(e.h);
@@ -6705,7 +6707,7 @@ function setQty(p, id, qty, field) {
   delete p._w;
   notifyDefaults(adds);
   // an ARRI hand unit (Hi-5, WCU-4) needs motors: ask which ones
-  if (wasNew && p.items[id] && !cov && !clash && MOTOR_HOST.test(ITEM.get(id)?.it.name || "")) motorPicker(p, id);
+  if (wasNew && p.items[id] && !cov && !clash && MOTOR_HOST.test(ITEM.get(id)?.it.name || "")) { if (!bulkAdd && !motorsOn(p, ITEM.get(id).h)) motorPicker(p, id); }
   else if (wasNew && p.items[id] && !cov && !clash && !bulkAdd && ITEM.get(id)?.it.camera) { const has = pkgBrings(p, id, changed); if (!has.cards || !has.reader) cardPicker(p, id, has); }
   if (und && !p.items[id]) undoable("Removed", gone, und);
   else if (wasNew && p.items[id] && !cov && !clash) buzz("add");
@@ -9479,6 +9481,9 @@ function applySavedList(p, L, mult, mode) {
     }
   } finally { bulkAdd = false; }
   touch(p);
+  // a saved or imported list with a hand unit: asked for motors once it is all in, and only when none came with it (Ofir 21.12)
+  const host = Object.keys(p.items).find(id => !before.has(id) && MOTOR_HOST.test(ITEM.get(id)?.it.name || ""));
+  if (host && !motorsOn(p, ITEM.get(host).h)) motorPicker(p, host);
   return { n, und };
 }
 function saveListDialog(p) {
