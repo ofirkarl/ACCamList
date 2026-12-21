@@ -753,7 +753,7 @@ function impLearn(rows, hid) {
 function impHebTail(r) {
   const hb = !/[a-z]/i.test(r.name || "") && /^(.*\S)\s*\((?!\s*\+)([^()]*)\)\s*$/.exec(r.name || "");   // not "(+ בייבי + הייהט)": those are parts   // a line in Hebrew with a bracket at its end: the bracket is its note
   if (hb) return { ...r, name: hb[1], note: [hb[2].trim(), r.note].filter(Boolean).join("; ").slice(0, 200) };
-  const m = /^(.*?[a-z0-9][^֐-׿]*?)\s*[-–:,(]?\s*([֐-׿].*)$/i.exec(r.name || "");
+  const m = /^(.*?[a-z0-9][^֐-׿]*?)\s*[-–:,]?\s*([֐-׿].*)$/i.exec(r.name || "");   // a "(" before the Hebrew stays with it: "ORCA 6 (חוצצים)" (Ofir 21.12)
   if (!m || !/[a-z]{2}/i.test(m[1]) || !/[֐-׿]/.test(impHeb(m[2])) || /\+\s*$/.test(m[1])) return r;   // "X + קייג'": a part, not a note
   let head = m[1], tail = m[2]; const op = head.lastIndexOf("(");
   if (op >= 0 && head.indexOf(")", op) < 0) { tail = head.slice(op) + " " + tail; head = head.slice(0, op); }   // "(2 זהים – לא ניסי)": the whole bracket
