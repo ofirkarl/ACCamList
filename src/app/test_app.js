@@ -1946,8 +1946,8 @@ ok(A.helperFits("x".repeat(1000)) && A.helperFits("x".repeat(A.HELPER_MAX)) && !
   ok(!/isAdmin/.test(users) && /allow create, update: if [^;]*member\(\)/.test(users) && /sign_in_provider != 'anonymous'/.test(R) && /email_verified == true/.test(R) && (R.match(/&& member\(\) && statsOk/g) || []).length === 2,
     "rules: nobody reads another account's lists (the maker included); only a Google or confirmed-email account saves, a guest only reads and deletes its own (Ofir 20.12)"); }
 { const rd = f => require("fs").readFileSync(require("path").join(__dirname, "../../tools/" + f), "utf8"), sa = rd("standalone.js"), bp = rd("build.py");
-  ok(/if \(ack\)[^\n]*firebase-app-check\.js[^\n]*ReCaptchaEnterpriseProvider\(ack\)/.test(sa) && sa.indexOf("initializeAppCheck") < sa.indexOf("AU.getAuth(app)") && (bp.match(/https:\/\/www\.google\.com\/recaptcha\//g) || []).length === 2,
-    "App Check: on only with a site key in config.js, set before sign-in and the database start, and reCAPTCHA allowed by the page's CSP (21.12)"); }
+  ok(/if \(ack\)[^\n]*firebase-app-check\.js[^\n]*ReCaptchaEnterpriseProvider\(ack\)/.test(sa) && sa.indexOf("initializeAppCheck") < sa.indexOf("AU.getAuth(app)") && (bp.match(/https:\/\/www\.google\.com\/recaptcha\//g) || []).length === 3 && /"connect-src [^"]*https:\/\/www\.google\.com\/recaptcha\//.test(bp),
+    "App Check: on only with a site key in config.js, set before sign-in and the database start, and reCAPTCHA allowed by the page's CSP: its script, its frame and its calls (connect-src, 22.12)"); }
 { const rd = f => require("fs").readFileSync(require("path").join(__dirname, "../../" + f), "utf8"), sa = rd("tools/standalone.js"), cf = rd("config.js");
   const C = new Function("window", cf + "; return window.AC_CONFIG;")({});
   ok(/^6L[\w-]{38}$/.test(C.appCheck) && C.appCheckHosts.includes("accamlist.ofiwan.com") && !C.appCheckHosts.some(h => /localhost|127\./.test(h)) && /ackHosts\.indexOf\(location\.hostname\) < 0\) ack = null/.test(sa) && sa.indexOf("ack = null") < sa.indexOf("if (ack)"),
