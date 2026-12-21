@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GyVZiO6VzrJlmKl5k6B7FTsVol1AsuKyTuToqxXN1Ts=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-4sI30gSQMoce0Ay3at1WY97AuGA/1DhxivRpo8M6c18=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3cuWOpb7tRl2u9a7rAtIzLB0QrAjONhdbYXBWw6yBKI=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-sI9vCDNuveNVFUYlCDt22GVDABKrPBKyOM1Oeb3he7M=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
@@ -29,7 +29,7 @@
 <script>
 // never inside another site's frame (launch audit A5): a page that frames the app could make a tap do something else than it shows
 if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) { document.documentElement.style.display = 'none'; } }
-window.AC_BUILD = "202612211037";
+window.AC_BUILD = "202612211039";
 /* AC CamList outside Claude: the same small surface the app asks Claude for (db, user, downloads),
    answered by Firebase (Firestore + sign-in) when config.js has a project, and by nothing otherwise,
    so the app keeps everything in this browser on its own. */
@@ -11479,18 +11479,21 @@ function secRows(sid, entries) {   // a section's rows for the list; Display's g
   const many = new Set(g.map(x => x.g)).size > 1;
   return g.flatMap(x => exportRows(x.id, x.l).map(r => ({ ...r, grp: x.g }))).map((r, i, a) => !many || (i && a[i - 1].grp === r.grp) ? r : r.grp === 3 ? { ...r, hr: true } : { ...r, gl: DISP_GROUPS[r.grp] });
 }
+/* an ND set with its filters chosen, written as the trade writes it (Ofir 21.12): "Tiffen NDF 4X5.6 – 0.3, 0.6", not "… Set (0.3, 0.6)";
+   a line renamed by hand keeps its name, and the filters after it */
+const ndLineName = (e, nd) => e && e.it.ndset && (nd || []).length ? `${String(e.it.name).replace(/\s+set$/i, "")} – ${nd.join(", ")}` : "";
 function exportRows(id, l) {
   const e = ITEM.get(id);
-  const extra = [];
+  const extra = [], ndName = (!l.name || l.name === e?.it.name || l.name === l.orig) ? ndLineName(e, l.nd) : "";
   if (l.note) extra.push(l.note);
   if (e && e.it.lens && e.it.lens.set && e.it.lens.focals) extra.push(e.it.lens.focals);
-  if ((l.nd || []).length) extra.unshift(l.nd.join(", "));
+  if ((l.nd || []).length && !ndName) extra.unshift(l.nd.join(", "));
   const kids = (l.children || []).map(c => `${c.qty ? c.qty + "x " : ""}${c.name}`);
   const ndSku = e && e.it.ndset && (l.nd || []).length ? skuPack(e.it.ndset.filter(x => l.nd.includes(x.d) && x.sku).map(x => x.sku)) : "";
   const base = { extra, kids, sku: l.sku || ndSku || (e && e.it.sku) || "", l };
   // whole sets: just the sets. A set broken up: how many of each, on one line ("2x TX · 3x RX")
   if (l.tx !== undefined) return [{ ...base, kids: [wlBal(l) ? "" : [l.tx ? `${l.tx}x TX` : "", l.rx ? `${l.rx}x RX` : ""].filter(Boolean).join(" · "), ...kids].filter(Boolean), qty: wlBal(l) ? lineQty(l) : "", name: l.name }];   // a broken set has no count of sets: its TX and RX say it
-  return [{ ...base, qty: l.qty, name: l.name }];
+  return [{ ...base, qty: l.qty, name: ndName || l.name }];
 }
 function listText(p, o = {}) {
   const by = linesBySection(p);
@@ -15847,8 +15850,15 @@ function impMatch(hid, name, sec) {
   const toks = [...new Set(impToks(clean))], f = flat(clean), role = impToks(clean.replace(/\([^)]*\)/g, " ").replace(/\s\+\s.*$/, ""));
   if (!toks.length && !only) return { kind: "none", opts: [] };
   const pool = only ? ix.items.filter(it => only.includes(it.id)) : ix.items;
+  // an ND named without its size: 4x5.6, the usual one (Ofir 21.12), still to check
+  const ndBare = /\bnd/i.test(clean) && !/\d\s*["”]?\s*x\s*\d|\d\s*mm\b/i.test(clean), std = it => ndBare && /\b4\s*x\s*5\.65?\b/i.test(it.name) ? 0.05 : 0;
   const sc = pool.map(it => { let v = toks.length ? impScore(ix, toks, f, it, role) : 0.5; if (sec && it.sec && v < 1) v = it.sec === sec ? Math.min(0.99, v * 1.08) : (sec === "camera" || sec === "lens") && !(sec === "lens" && it.sec === "filters") ? v * 0.85 : v; /* under Camera, "Canon C500" is the camera, not its finder */ if (only) v = Math.max(v, only.length === 1 ? 1 : 0.6); return { id: it.id, sc: v }; })
     .filter(x => x.sc >= 0.25).sort((a, b) => b.sc - a.sc || ITEM.get(a.id).ord - ITEM.get(b.id).ord);
+  if (ndBare && sc[0]) {   // the same filters in 4x5.6, ahead of the other sizes
+    const fam = id => String(ITEM.get(id).it.name).replace(/\b\d+(?:\.\d+)?\s*x\s*\d+(?:\.\d+)?\b/i, "#").toLowerCase(), f0 = fam(sc[0].id);
+    const k = sc.findIndex(x => std(ITEM.get(x.id).it) && fam(x.id) === f0);
+    if (k > 0) { const [x] = sc.splice(k, 1); sc.unshift({ id: x.id, sc: sc[0].sc }); }
+  }
   const top = sc[0], next = sc[1];
   if (!top || top.sc < IMP_MAYBE) return { kind: "none", opts: sc.slice(0, 3) };
   let clear = top.sc === 1 || !next || top.sc - next.sc >= 0.06;
@@ -16056,8 +16066,9 @@ const SPLIT_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
 const impPart = r => { if (r.grp == null) return ""; const sib = impState.rows.filter(x => x.grp === r.grp).sort((a, b) => a.part - b.part); return ` · ${sib.indexOf(r) + 1} of ${sib.length}`; };
 function impRowHtml(r) {
   const opt = (v, t, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(t)}</option>`;
-  const pick = r => `<select data-imp-pick="${r.i}" data-search="Search the whole catalog" aria-label="What “${esc(r.name)}” is" dir="auto">${(r.kind === "none" ? ["", ...r.opts] : [...r.opts, ""]).map(id => id ? opt(id, (ITEM.get(id) || { it: { name: id } }).it.name, id === r.id) : opt("", "Type in as written", !r.id)).join("")}</select>`;
-  return `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n">${r.kind === "sure" && r.grp == null ? `<b dir="auto">${esc((ITEM.get(r.id) || { it: { name: r.name } }).it.name)}</b>` : pick(r)}</span><span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}</span>`
+  const nm = id => { const e = ITEM.get(id); return !e ? id : (e.it.ndset && ndLineName(e, impNd(id, r.name, r.ndc || []))) || e.it.name; };   // an ND set: with the filters the line names
+  const pick = r => `<select data-imp-pick="${r.i}" data-search="Search the whole catalog" aria-label="What “${esc(r.name)}” is" dir="auto">${(r.kind === "none" ? ["", ...r.opts] : [...r.opts, ""]).map(id => id ? opt(id, nm(id), id === r.id) : opt("", "Type in as written", !r.id)).join("")}</select>`;
+  return `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n">${r.kind === "sure" && r.grp == null ? `<b dir="auto">${esc(ITEM.has(r.id) ? nm(r.id) : r.name)}</b>` : pick(r)}</span><span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}</span>`
     + `<button class="btn sm imp-split" type="button" data-act="imp-split" data-i="${r.i}" aria-label="Split “${esc(r.raw)}”: one more item from this line">${SPLIT_ICON}<span>Split</span></button>`
     + `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span>`
     // a note for the line (Ofir 21.12, option 3): what the list's line says under the item, in grey; the line's own details come in it
