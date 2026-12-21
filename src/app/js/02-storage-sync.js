@@ -182,6 +182,10 @@ function flush(id) {
     const body = id === SETTINGS_ID ? app.settings : app.productions.find(x => x.id === id);
     // saved by a newer version of the app: this older one never writes over it (the page already asks for a reload)
     if (body && (body.v || 0) > SCHEMA) { dirty.delete(id); tries.delete(id); if (!dirty.size && !timers.size) setSaveState("saved"); return; }
+    // a guest (anonymous) or an email not yet confirmed may not save to the account (rules, 20.12): its changes stay on this phone
+    // and go up after sign-in (the page reloads and the first snapshot sends what the account lacks). Sending them anyway was
+    // refused and sent again, 5 s, 15 s, then every minute for as long as the app was open (ACC Boss 22.12: ~160 Firestore requests)
+    if (body && COL && !signedIn()) { tries.delete(id); dirty.delete(id); if (!dirty.size && !timers.size) setSaveState("saved"); return; }
     if (body && COL) {
       try { await COL.doc(id).set(JSON.parse(JSON.stringify(body, (k, v) => k === "_w" ? undefined : v))); }
       catch (e) {
@@ -252,7 +256,7 @@ async function initAccount() {
   let db, user;
   try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { return; }
   if (!db || !user) return;
-  // sign-in is ready now: a guest from before is asked to sign in to go on (their lists still sync meanwhile, so signing in takes them along);
+  // sign-in is ready now: a guest from before is asked to sign in to go on (their lists stay on this phone meanwhile, and signing in takes them along);
   // someone signed in leaves the sign-in screen
   if (needSignIn()) { if (app.view !== "welcome" && app.view !== "privacy") { closeModal(); app.view = "welcome"; } if (!typing()) render(); if (mailPending() !== null) mailWatch(); }
   else if (app.view === "welcome") { app.view = "home"; render(); }
