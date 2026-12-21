@@ -336,7 +336,7 @@ function impMatch(hid, name, sec) {
     if (k > 0) { const [x] = sc.splice(k, 1); sc.unshift({ id: x.id, sc: sc[0].sc }); }
   }
   const cd = !only && impCards(hid, clean);
-  if (cd && (cd.want || /(cards?|media|mags?|drives?)/i.test(clean)) && !(sc[0] && sc[0].sc >= IMP_SURE && !cd.ids.includes(sc[0].id))) {   // a card (a size or "card" named, not a camera that takes it): its kind decides, then its size
+  if (cd && (cd.want || /\b(cards?|media|mags?|drives?)\b/i.test(clean)) && !(sc[0] && sc[0].sc >= IMP_SURE && !cd.ids.includes(sc[0].id))) {   // a card (a size or "card" named, not a camera that takes it): its kind decides, then its size
     const s = new Map(sc.map(x => [x.id, x.sc])), ids = cd.ids.slice().sort((a, b) => cd.dist(a) - cd.dist(b) || (s.get(b) || 0) - (s.get(a) || 0) || ITEM.get(a).ord - ITEM.get(b).ord);
     const same = ids.filter(id => cd.dist(id) === 0), sure = same.length === 1 || (same.length > 1 && (s.get(same[0]) || 0) - (s.get(same[1]) || 0) >= 0.06);
     return { kind: sure ? "sure" : "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, cd.dist(id) ? 0.5 : 0.8) })), nd: [] };
@@ -372,7 +372,7 @@ function impSearch(hid, q, max = 8) {
 function impSearchShow(inp) {   // typing in a review line's menu
   const list = inp.closest(".nsel-list"), w = inp.closest(".nsel"), sel = w && w.querySelector("select[data-imp-pick]");
   if (!list || !sel || !impState) return;
-  const q = inp.value.trim(), ids = q ? impSearch(impState.hid, q) : [];
+  const q = inp.value.trim(), ids = q ? impSearch(impState.hid, q, Infinity) : [];   // every find, not the first few (Ofir 21.12)
   list.querySelectorAll(".imp-hit, .imp-none").forEach(b => b.remove());
   list.querySelectorAll(".nsel-opt").forEach(b => { b.hidden = !!q && b.dataset.v !== ""; });
   if (!q) return;

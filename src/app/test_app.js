@@ -2057,6 +2057,8 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
   ok(m2.kind === "sure" && /256GB/.test(nm(m2.id)), "import: a card size the house has is found");
   ok(/Type B/.test(nm(A.impMatch("utopia", "2x CFexpress B 1TB").id)) && /1TB/.test(nm(A.impMatch("utopia", "2x CFexpress B 1TB").id)), "import: CFexpress B is Type B");
   ok(/Type B/.test(nm(A.impSearch("utopia", "256GB CFexpress Type B")[0])), "import: searching a card shows its kind's cards first");
+  ok(/512GB/.test(nm(A.impMatch("utopia", "CFexpress Type B card").id)) || /Type B/.test(nm(A.impMatch("utopia", "CFexpress Type B card").id)), "import: a card named by its kind only (no size) is that kind's card");
+  ok(A.impSearch("utopia", "sony", Infinity).length > 8, "import: the search shows every find");
   ok(/FX6/.test(nm(A.impMatch("utopia", "Sony FX6 (CFexpress Type A)").id)), "import: a camera naming its card kind stays the camera");
   ok(!A.impMatch("utopia", "CFexpress Type B card reader").id || /reader/i.test(nm(A.impMatch("utopia", "CFexpress Type B card reader").id)), "import: a card reader is not a card"); }
 { // ND (Ofir 21.12): no size named is 4x5.6, still to check; a set line written as the trade writes it, "Tiffen NDF 4X5.6 – 0.3, 0.6"
