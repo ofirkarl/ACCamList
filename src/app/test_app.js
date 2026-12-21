@@ -2509,3 +2509,9 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(!/BP-U60/.test(nm("utopia", "Sony 60’’ TV (w. Stand)")) && !/Black Arm/.test(nm("utopia", "3* בד שחור גדול")) && !/Pocket/.test(nm("utopia", "Blackmagic Design Pyxis 6K")) && !/RS4 Mini/.test(nm("utopia", "Ronin RS4 Pro Combo Kit")),
     "import: a TV is no battery, בד שחור a cloth and no arm, a Pyxis no Pocket, an RS4 Pro no RS4 Mini");
   ok(A.impMatch("utopia", "Multi Card Reader").opts.every(o => /\/|multi/i.test(A.ITEM.get(o.id).it.name)), "import: a multi card reader offers the house's readers of several card kinds"); }
+{ // Learning Curve, Ofir's lists overnight round 2 (22.12): Bolt 4K is no Bolt 6, a Mirage set is the matte box, Milvus is its own line, V-Lock batteries named without a model
+  const nm = (h, t) => { const m = A.impMatch(h, t); return m.id ? A.ITEM.get(m.id).it.name : ""; }, T = t => A.impToks(t);
+  ok(T("Bolt 750 4K").includes("bolt4k") && T("Teradek Bolt 6 1:2").includes("bolt6") && T("Tilta Mirage Set").includes("mattebox") && !/CP\.3|Compact Prime/.test(nm("utopia", "Zeiss EF Milvus Set – 25mm ,50mm, 85mm")),
+    "import: Bolt 4K and Bolt 6 are two generations, a Mirage set is its matte box, a Milvus set is never a CP.3 set");
+  const vm = A.impMatch("different", "8x Medium Size V-Lock Batteries");
+  ok(vm.kind === "maybe" && vm.opts.length > 1 && vm.opts.every(o => /v[\s-]?(lock|mount)/i.test(A.ITEM.get(o.id).it.name) && !/plate|charger/i.test(A.ITEM.get(o.id).it.name)), "import: V-Lock batteries named without a model offer the house's V-Mount batteries, to choose"); }
