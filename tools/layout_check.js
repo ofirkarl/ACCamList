@@ -41,6 +41,8 @@ const SCREENS = {
   camshut: `app.pid = P.id; app.view = "production"; app.tab = "list"; allSections(P).forEach(s => app.open.add("secx/" + s.id)); render();`,
   lensfind: `app.lensFrom = null; app.view = "lensfind"; render();`,
   apk: `app.view = "home"; render(); showModal(apkSheetHtml(57));`,
+  // Check the import, one line split in 3 (Ofir 21.12): each row with its Split, the parts together under the line
+  impsplit: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["2x Alexa Mini", "24v Brick for Alexa Mini + Charger x4", "משהו שלא קיים", "Easyrig"].join(String.fromCharCode(10)), "utopia"), ready: false }; impReview(); impSplit(1); impSplit(1);`,
   lfdrop: `app.lensFrom = { browse: true, houseId: "different" }; lf.cur = 85; app.view = "lensfind"; render(); lfOpen();`,
   lenslist: `app.pid = P.id; app.lensFrom = P; app.view = "lensfind"; render();`,
   notes: `app.view = "notes"; render();`,
@@ -79,6 +81,7 @@ const STACK = [
 ];
 // things of one role that share one height: [screen, selector]
 const SAME = [
+  ["impsplit", "#modal .imp-split"], ["impsplit", "#modal .imp-row .stepper"],
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
   ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["apk", "#modal .modal-actions.pair .btn"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"], ["signin", ".wl-sign .wl-in"], ["signback", ".wl-sign .wl-in"], ["mailwait", ".wl-sign .wl-in"],
 ];

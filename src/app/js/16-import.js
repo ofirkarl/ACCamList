@@ -375,6 +375,7 @@ function impLearn(rows, hid) {
   for (const r of rows) {
     if (!r.on) continue;
     if (r.kind === "sure" && r.id === r.init && !r.learned) continue;   // found by itself: nothing to learn
+    if (r.grp != null) continue;   // a part of a split line: the line's words name more than this one item
     const k = impKey(r.name); if (!k) continue;
     const v = r.id && ITEM.has(r.id) ? r.id : "";
     if (m[k] === v) continue;
@@ -446,7 +447,7 @@ function impStartHtml(lists, pick) {
   const val = ready ? IMP_READY : pick;
   const o = (v, t) => `<option value="${esc(v)}"${v === val ? " selected" : ""}>${esc(t)}</option>`;
   return `<div class="field" id="startField"><label for="f-startlist">Start from</label>
-    <select id="f-startlist" name="startList">${o("", "Empty list")}${lists.map(L => o(L.id, `${L.name} · ${(houseById(L.houseId) || {}).name || ""}`)).join("")}${ready ? o(IMP_READY, `Imported list · ${n} line${n === 1 ? "" : "s"}`) : ""}${o(IMP_GO, "Import a list (file or text)…")}</select></div>`;
+    <select id="f-startlist" name="startList">${o("", "Empty list")}${lists.map(L => o(L.id, `${L.name} · ${(houseById(L.houseId) || {}).name || ""}`)).join("")}${ready ? o(IMP_READY, `${impState.src || "Imported list"} · ${n} line${n === 1 ? "" : "s"}`) : ""}${o(IMP_GO, "Import a list (file or text)…")}</select></div>`;
 }
 // the menu again, as the import now stands (checked lines, or none); a saved list picked stays picked
 function impSync() {
@@ -471,8 +472,11 @@ function impOpen() {
     <div class="field"><label for="imp-text">The list</label><textarea id="imp-text" rows="8" dir="auto" maxlength="60000" spellcheck="false" placeholder="2x Alexa Mini&#10;Cooke S4 25mm&#10;Easyrig">${esc(impState && impState.text || "")}</textarea></div>
     <div class="modal-actions"><label class="btn imp-file">${IMP_ICON}Choose a file<input type="file" id="imp-file" accept="${IMP_ACCEPT}" hidden></label><span class="grow"></span><button class="btn primary" type="button" data-act="imp-read">Read the list</button></div></div>`);
 }
+// the list's name on Start from, once checked (Ofir 21.12): its file's name; a pasted list stays "Imported list"
+var impFileName = "", impFileBody = null;
 async function impFile(f) {
-  try { const t = await impFileText(f); const ta = document.getElementById("imp-text"); if (ta) ta.value = String(t).slice(0, 60000); impRead(); }
+  try { const t = await impFileText(f); const ta = document.getElementById("imp-text"); if (ta) ta.value = String(t).slice(0, 60000);
+    impFileName = String(f.name || "").replace(/\.[a-z0-9]{1,5}$/i, "").trim().slice(0, 80); impFileBody = ta ? ta.value : ""; impRead(); }
   catch (e) {
     const m = e && e.message;
     toast(m === "big" ? "That file is too large (over 12 MB)." : m === "zip" ? "Word and Excel files need the internet the first time. Connect and try again, or paste the list."
@@ -485,20 +489,28 @@ function impRead() {
   if (!text.trim()) { toast("Paste a list or choose a file first."); return; }
   const rows = impParse(text, hid);
   if (!rows.length) { toast("No gear lines found in that text."); return; }
-  impState = { hid, text, rows, ready: false };
+  const src = impFileName && text === impFileBody ? impFileName : impState && impState.text === text ? impState.src || "" : "";
+  impState = { hid, text, rows, ready: false, src };
   impReview();
 }
-function impReview() {
-  const { rows, hid } = impState, h = houseById(hid) || { name: "the house" };
-  const n = k => rows.filter(r => r.kind === k).length;
-  const say = [`${rows.length} line${rows.length === 1 ? "" : "s"}`, n("sure") && `${n("sure")} found`, n("maybe") && `${n("maybe")} to check`, n("none") && `${n("none")} not in the catalog`].filter(Boolean).join(", ") + ".";
+const impSay = rows => { const n = k => rows.filter(r => r.kind === k).length;
+  return [`${rows.length} line${rows.length === 1 ? "" : "s"}`, n("sure") && `${n("sure")} found`, n("maybe") && `${n("maybe")} to check`, n("none") && `${n("none")} not in the catalog`].filter(Boolean).join(", ") + "."; };
+const SPLIT_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7M12 14 6 8M12 14l6-6M6 3v5h5M18 3v5h-5"/></svg>`;
+const impPart = r => { if (r.grp == null) return ""; const sib = impState.rows.filter(x => x.grp === r.grp).sort((a, b) => a.part - b.part); return ` · ${sib.indexOf(r) + 1} of ${sib.length}`; };
+function impRowHtml(r) {
   const opt = (v, t, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(t)}</option>`;
   const pick = r => `<select data-imp-pick="${r.i}" data-search="Search the whole catalog" aria-label="What “${esc(r.name)}” is" dir="auto">${(r.kind === "none" ? ["", ...r.opts] : [...r.opts, ""]).map(id => id ? opt(id, (ITEM.get(id) || { it: { name: id } }).it.name, id === r.id) : opt("", "Type in as written", !r.id)).join("")}</select>`;
-  const row = r => `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n">${r.kind === "sure" ? `<b dir="auto">${esc((ITEM.get(r.id) || { it: { name: r.name } }).it.name)}</b>` : pick(r)}</span><span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${r.note ? ` · ${esc(r.note)}` : ""}</span>`
+  return `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n">${r.kind === "sure" && r.grp == null ? `<b dir="auto">${esc((ITEM.get(r.id) || { it: { name: r.name } }).it.name)}</b>` : pick(r)}</span><span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${r.note ? ` · ${esc(r.note)}` : ""}${impPart(r)}</span>`
+    + `<button class="btn sm imp-split" type="button" data-act="imp-split" data-i="${r.i}" aria-label="Split “${esc(r.raw)}”: one more item from this line">${SPLIT_ICON}<span>Split</span></button>`
     + `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span></label>`;
+}
+// a split line's parts stay together, in their order, where the line was
+const impOrd = r => r.grp != null ? r.grp + r.part / 1000 : r.i;
+function impReview() {
+  const { rows, hid } = impState, h = houseById(hid) || { name: "the house" }, say = impSay(rows);
   const grp = [["To check", "maybe"], [`Not in ${h.name}'s catalog: typed in, under Other`, "none"], ["Found", "sure"]]
-    .map(([t, k]) => { const rs = rows.filter(r => r.kind === k); return rs.length ? `<div class="ck-h">${esc(t)}</div>` + rs.map(row).join("") : ""; }).join("");
-  showModal(`<div class="sheet ck-sheet imp-sheet"><h3 class="plain">Check the import</h3><p class="hint">${esc(say)}</p>
+    .map(([t, k]) => { const rs = rows.filter(r => r.kind === k).sort((a, b) => impOrd(a) - impOrd(b)); return rs.length ? `<div class="ck-h">${esc(t)}</div>` + rs.map(impRowHtml).join("") : ""; }).join("");
+  showModal(`<div class="sheet ck-sheet imp-sheet"><h3 class="plain">Check the import</h3><p class="hint" id="impSay">${esc(say)}</p>
     <div class="ck-list">${grp}</div>
     <div class="modal-actions"><button class="btn" type="button" data-act="imp-back">Back</button><span class="grow"></span><button class="btn primary" type="button" data-act="imp-use" id="impUse">${esc(impUseText())}</button></div></div>`);
 }
@@ -512,6 +524,41 @@ function impEdit(t) {   // a tick, a choice or a count changed in the review
   if (d.impQ !== undefined) { r.qty = Math.max(1, Math.min(999, parseInt(t.value, 10) || 1)); t.value = r.qty; }
   const u = document.getElementById("impUse"); if (u) u.textContent = impUseText();
   return true;
+}
+/* Split (Ofir 21.12): one more item from the same line, right under it, to set on its own (suggestions, search, or typed in); split again for
+   another. Where the line names its parts ("Brick + Charger", "with", a comma), the new part is looked for in the catalog, with the first part as
+   its context ("Charger for 24v Brick"); otherwise it starts empty, for the search */
+const IMP_PARTS = /\s+(?:\+|&|and|with|w\/)\s+|\s*[,;+]\s*/i;
+function impSplit(i) {
+  const rows = impState && impState.rows, r = rows && rows[i]; if (!r) return null;
+  if (r.grp == null) { r.grp = r.i; r.part = 0; r.whole = r.name; }
+  const sib = rows.filter(x => x.grp === r.grp).sort((a, b) => a.part - b.part), first = sib[0], hid = impState.hid;
+  const parts = impMatchName(first.whole).split(IMP_PARTS).map(s => s.trim()).filter(s => /[a-z0-9]/i.test(s));
+  if (sib.length === 1 && parts.length > 1) {   // the first split: the line is now its first part
+    first.name = parts[0];
+    if (!first.id) { const m = impMatch(hid, parts[0]), id = (m.kind !== "none" && m.id) || (m.opts[0] || {}).id; if (id) { first.id = id; first.opts = [...new Set([...m.opts.map(o => o.id), ...first.opts])]; } }
+  }
+  const text = parts.length > 1 ? parts[sib.length] || "" : "";
+  let m = { kind: "none", opts: [] };
+  if (text) {
+    const ctx = parts[0].replace(/\s+for\s+.*$/i, "").trim(), a = impMatch(hid, text), b = ctx && !impToks(text).some(w => impToks(ctx).includes(w)) ? impMatch(hid, `${text} for ${ctx}`) : null;
+    m = b && b.opts.length ? b : a;   // with its context first: "Charger for 24v Brick" is the battery's charger
+  }
+  const id = (m.kind !== "none" && m.id) || (m.opts[0] || {}).id || "";   // a part: its best guess, to check
+  const n = { i: rows.length, raw: r.raw, name: text || first.whole, qty: 1, note: "", kind: r.kind, id, init: id, opts: id || m.opts.length ? m.opts.map(o => o.id) : [...first.opts], on: true, ndc: [], grp: r.grp, part: sib[sib.length - 1].part + 1 };
+  rows.push(n);
+  if (typeof document !== "undefined" && document.querySelector) {   // drawn in place: the lines above stay where they are
+    const el = x => document.querySelector(`[data-imp-on="${x.i}"]`)?.closest(".imp-row");
+    const last = el(sib[sib.length - 1]);
+    if (last) {
+      last.insertAdjacentHTML("afterend", impRowHtml(n));
+      for (const x of sib) { const e = el(x); if (e) e.outerHTML = impRowHtml(x); }
+      const say = document.getElementById("impSay"); if (say) say.textContent = impSay(rows);
+      const u = document.getElementById("impUse"); if (u) u.textContent = impUseText();
+      el(n)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  }
+  return n;
 }
 function impStep(b, by) {
   const r = impState && impState.rows[+b.dataset.i]; if (!r) return;
