@@ -253,7 +253,8 @@ const IMP_CANON = [[/\bhi(?:gh)?[\s-]?hat\b/g, "hihat"], [/\bmatte[\s-]?box\b/g,
   /* Ofir's lists (21.12): O'Conor, FX-Lion, Nano 3, DZO, Assisst, a cube, an Israeli arm (Utopia's UT Arm), V-ND, a card's "1T" */
   [/\bocon+or\b/g, "oconnor"], [/\bfx[\s-]?lion\b/g, "fxlion"], [/\bnano[\s-]?(?:one|1)\b/g, "nano one"], [/\bnano[\s-]?(?:two|2)\b/g, "nano two"], [/\bnano[\s-]?(?:three|3)\b/g, "nano three"],
   [/\bdzo(?:[\s-]?film)?\b/g, "dzofilm"], [/\bassis+t\b/g, "assist"], [/\bsteady[\s-]?bag\b/g, "steadybag"], [/\brx\b/g, "receiver"], [/\bproxars?\b|\bclose[\s-]?up\b/g, "closeup"], [/\btx\b/g, "transmitter"], [/\b1\s*:\s*([1-4])\b/g, "wireless video set rcv$1"], [/\bdirector'?s?\s+kit\b/g, "directorkit"], /* "SmallHD 702 Directors Kit": the 702; the kit a help where the house has it */ [/\b(?:b\.?|black)[\s.-]*satin\b/g, "blacksatin"], [/\bgold[\s-]?diffusion(?:\s*\/\s*fx)?\b/g, "golddiffusion"], [/\bsoft[\s-]?fx\b/g, "softfx"], [/\bglimmer(?:[\s-]?glass|\s+fx)?\b/g, "glimmerglass"], [/\busb[\s-]?(?:\d(?:\.\d)?|c)\b/g, "usb"], [/\bcubes?\b/g, "apple box"], [/\bisraeli[\s-]?arms?\b/g, "ut arm"], [/\bbatteries\b/g, "battery"],
-  [/\bbp[\s-]?([au])(?![a-z])/g, "bp$1 "], [/\bcharging\s+(?:station|hub|dock)\b/g, "charger"], [/\bpan[\s-]?bar\b/g, "panbar"], [/\btipods?\b/g, "tripod"], [/\bsplit[\s-]?(?:fx[\s-]?)?diopters?\b/g, "splitdiopter"], [/\bdiopters?\b/g, "closeup"],   // a diopter is a close-up; a split diopter is its own (Ofir 21.12)
+  [/\bbp[\s-]?([au])(?![a-z])/g, "bp$1 "], [/\bcharging\s+(?:station|hub|dock)\b/g, "charger"], [/\bpan[\s-]?bar\b/g, "panbar"], [/\btipods?\b/g, "tripod"], [/\bsplit[\s-]?(?:fx[\s-]?)?diopters?\b/g, "splitdiopter"], [/\bdiopters?\b/g, "closeup"],
+  [/\bscrew[\s-]?(?:in|on)\b/g, "screwin"], [/\bpolari[sz](?:er|ing)\b/g, "pola"],   // a screw-in (round) filter is never a 4x4 or 4x5.6 (Ofir 21.12)   // a diopter is a close-up; a split diopter is its own (Ofir 21.12)
   [/\b(?:ac[\s-]?(?:power(?:\s+(?:supply|adapter|adaptor|unit|cable))?|adapters?|adaptors?|mains)|mains(?:\s+power)?)\b/g, "acpower"],   // AC is mains power: an AC adapter, not the camera it is for (Ofir 21.12)   // Canon's BP-A is not Sony's BP-U; a charging station is a charger (Ofir 21.12)
   [/\bv[\s-]?nd\b|\bvari(?:able|o)?[\s-]?nd\b|\bnd[\s-]?(?:fader|vario)\b|\bfader[\s-]?nd\b/g, "vnd"], [/\b(\d+)\s?t\b(?!\s?\d)/g, "$1tb"],   // a variable ND by any name (V-ND, VND, ND Fader, Vario ND): one thing, never a plain ND (Ofir 21.12)
   [/\b(\d{1,3})\s?[-\u2013]\s?(\d{1,3})(?=\s?mm\b)/g, "$1 $2 rng$1x$2 "],   [/\(\d+\s*lens(?:es)?\)/g, " "]];   // a zoom's range is one word too: 22-60mm is that zoom   // "Set of 10 Lenses", "9 Lens Set", "(8 Lens)"
@@ -337,6 +338,7 @@ function impScore(ix, toks, f, it, role = toks) {   // role: the words of what t
   let have = 0, all = 0, ownHit = 0, miss = 0, inSet = 0;
   for (const w of toks) {
     if (w[0] === "+") { const v = ix.idf(w.slice(1)); if (it.toks.has(w.slice(1))) { have += v; all += v; if (it.own.has(w.slice(1))) ownHit += v; } else if (ix.df.get(w.slice(1))) all += 0.3 * v; continue; }   // a joined pair: counts where the item has it; a little against one without it when the house has it elsewhere
+    if (w === "screwin") continue;   // a mark of the kind, not a word to find (below)
     const v = ix.idf(w); all += v;
     if (it.toks.has(w)) { have += v; if (it.own.has(w)) ownHit += v; }
     else if (impNum(w) && it.set && it.set.has(w)) { have += v * 0.8; inSet++; }
@@ -358,6 +360,7 @@ function impScore(ix, toks, f, it, role = toks) {   // role: the words of what t
   for (const fam of IMP_KINDS) if (toks.some(w => fam.has(w) && !it.toks.has(w)) && [...it.toks].some(w => fam.has(w) && !toks.includes(w))) sc *= 0.5;   // V-Mount is not B-Mount
   if (IMP_ROLE.some(w => role.includes(w) !== it.toks.has(w))) sc *= 0.7;   /* an SD card is not an SD card reader, nor a camera its cable */
   if (role.includes("acpower") && !it.toks.has("acpower")) sc *= 0.6;   // AC power for a camera is never the camera (Ofir 21.12)
+  if (toks.includes("screwin") && /\b(?:4|5\.65?|6(?:\.6)?)\s*["”]?\s*x\s*(?:4|5\.65?|6(?:\.6)?)\b/i.test(it.name)) sc *= 0.4;   // a screw-in filter is never a 4x4 or 4x5.6 (Ofir 21.12)
   if (inSet && !toks.includes("set")) sc = Math.min(sc, IMP_SURE - 0.01);   // one lens of a set: never taken for the whole set without asking
   return Math.min(0.99, sc);
 }
@@ -505,6 +508,7 @@ Object.assign(IMP_HEB, {
   "\u05e4\u05d9\u05df-\u05d1\u05d5\u05e7\u05e1": "pinbox", "\u05e4\u05d0\u05d6\u05d9": "phase", "\u05ea\u05dc\u05ea-\u05e4\u05d0\u05d6\u05d9": "3 phase",
   "\u05d7\u05d3-\u05e4\u05d0\u05d6\u05d9": "1 phase", "\u05de\u05d0\u05e8\u05d9\u05db\u05d5\u05df": "extension", "\u05de\u05e2\u05d1\u05e8-\u05db\u05d1\u05d9\u05e9": "cable cover",
   "\u05de\"\u05de": "mm", "\u05de\u05f4\u05de": "mm", "\u05de'\u05de": "mm",   // 138\u05de"\u05de is 138mm (Ofir 21.12)
+  "\u05de\u05ea\u05d1\u05e8\u05d2": "screw-in", "\u05de\u05ea\u05d1\u05e8\u05d2\u05d9\u05dd": "screw-in", "\u05de\u05ea\u05d1\u05e8\u05d2\u05ea": "screw-in", "\u05de\u05ea\u05d1\u05e8\u05d2\u05d5\u05ea": "screw-in", "\u05e2\u05d2\u05d5\u05dc": "screw-in", "\u05e2\u05d2\u05d5\u05dc\u05d9\u05dd": "screw-in",   // \u05de\u05ea\u05d1\u05e8\u05d2\u05d9\u05dd: screw-in filters (Ofir 21.12)
   "\u05e4\u05ea\u05d5\u05d7": "open", "\u05e4\u05ea\u05d5\u05d7\u05d4": "open", "\u05e4\u05ea\u05d5\u05d7\u05d9\u05dd": "open", "\u05d7\u05e6\u05d9": "half", "\u05e8\u05d1\u05e2": "quarter", "\u05e9\u05de\u05d9\u05e0\u05d9\u05ea": "eighth", "\u05de\u05dc\u05d0": "full",   // \u05e7\u05d5\u05d1 \u05e4\u05ea\u05d5\u05d7, \u05d7\u05e6\u05d9 \u05e7\u05d5\u05d1 (Ofir 21.12)
   "\u05d2\u05dc\u05d2\u05dc\u05ea": "cable drum", "\u05d2\u05dc\u05d2\u05dc\u05d5\u05ea": "cable drum",   // \u05d2\u05dc\u05d2\u05dc\u05ea \u05d7\u05e9\u05de\u05dc: a power cable drum (Ofir 21.12)
   "\u05ea\u05d5\u05e3": "drum", "\u05ea\u05d5\u05e4\u05d9\u05dd": "drum", "\u05ea\u05d5\u05e4\u05d9": "drum", "\u05d2'\u05de\u05e4\u05e8": "jumper", "\u05d2\u05d0\u05de\u05e4\u05e8": "jumper",

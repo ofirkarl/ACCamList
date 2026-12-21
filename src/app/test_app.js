@@ -2313,6 +2313,8 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
     "import: Proxar, close-up and diopter are one kind, never an ND set; 138מ\"מ is 138mm (a Hebrew proxar set opens its grades); a split diopter is its own");
   const cooke = A.impParse(A.impDocxText('<w:tbl><w:tr><w:tc><w:p><w:r><w:t>עדשות</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>1* COOKE SP3 Full-Frame 6-Lens Prime Set</w:t></w:r></w:p><w:p><w:r><w:t>) 18 מ"מ, 25 מ"מ ו-100 מ"מ)</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'), "utopia");
   ok(/Open Apple Box \(Cubico\)/.test(nm("fitussi", "קוב פתוח")) && /^Half Apple Box$/.test(nm("different", "חצי קוב")), "import: קוב פתוח is the open apple box, חצי קוב the half (פתוח, חצי, רבע, שמינית, מלא)");
+  ok(/82mm Circular Polarizing/.test(nm("different", "Pola 82mm")) && /82mm Circular Polarizing/.test(nm("ag", "Pola 82mm")) && ["utopia", "glikson", "different", "ag"].every(h => !/\dx\d|\d x \d/i.test(nm(h, "POLA מתברג")) && A.impMatch(h, "POLA מתברג").opts.every(o => !/\d\s*["”]?\s*x\s*\d/i.test(A.ITEM.get(o.id).it.name) || o.sc < 0.45)),
+    "import: Polarizer / Polarizing is a Pola; a screw-in (מתברג) filter is never a 4x4 or 4x5.6");
   ok(cooke.length === 1 && /18 מ"מ/.test(cooke[0].note), "import: a set's focal lengths in Hebrew (18 מ\"מ, 25 מ\"מ ו-100 מ\"מ) are its details, not a line");
   ok(["Camera Acssesories", "Camera Accesories:", "Acessories", "Accessory"].every(t => (A.impLine(t) || {}).head), "import: Accessories spelled loosely is still a heading"); }
 { // the menu's search narrows by every word typed (Ofir 21.12: "75mm tipod" shows tripods with 75, never a 75mm lens)
