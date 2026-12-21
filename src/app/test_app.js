@@ -2577,5 +2577,5 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
 { // דקות (ACC Boss ruling 22.12): after a battery word it's slim; after a number it's minutes and changes nothing
   const P = t => A.impParse(t, "utopia")[0] || {}, nm = r => r.id ? A.ITEM.get(r.id).it.name : "", pd = P("6* סוללות PD דקות + מטען זוגי");
   ok(!/plate/i.test(nm(pd)) && (!pd.id || /nano|slim|ultra/i.test(nm(pd))) && pd.qty === 6, "import: סוללות PD דקות are slim batteries, never the PD battery plate");
-  const a = P("Sony FX3"), b = P("Sony FX3 60 דקות");
-  ok(a.id && a.id === b.id && a.kind === b.kind && !A.impToks("60 דקות").includes("slim"), "import: '60 דקות' (minutes) changes nothing"); }
+  const a = P("Sony FX3"), b = P("Sony FX3 דקות"), c = P("סוללות 60 דקות"), d = P("סוללות 60 minutes"), e = P("סוללות דקות");
+  ok(a.id && a.id === b.id && a.kind === b.kind && c.id === d.id && c.kind === d.kind && e.id && e.id !== c.id, "import: '60 דקות' is minutes, never slim; דקות anywhere else changes nothing"); }
