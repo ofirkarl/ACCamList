@@ -752,7 +752,9 @@ function sendPrep(p, fmt) {
    A phone opens the share menu only within a few seconds of a tap: a tap while the file is still being built waits that long, then asks for one more tap */
 // the Word file can go out attached: through the Android app, or straight from the share menu off Android (iPhone)
 const wordSendable = () => useHelper("docx") || (!isAndroid() && canShareKind("docx"));
-const waFmt = () => { if (wordSendable()) return "docx"; let f = (app.settings.send && app.settings.send.fmt) || "pdf"; if (f === "docx" && !useHelper("docx") && (isAndroid() || !canShareKind("docx"))) f = "pdf"; return f; };
+/* on a computer WhatsApp gets the Word file, saved under its own name to drag into WhatsApp: Windows' share window sent a PDF there,
+   and a Hebrew file name came out garbled (Ofir 21.12, Brave) */
+const waFmt = () => { if (wordSendable() || !onPhone()) return "docx"; let f = (app.settings.send && app.settings.send.fmt) || "pdf"; if (f === "docx" && !useHelper("docx") && (isAndroid() || !canShareKind("docx"))) f = "pdf"; return f; };
 const waSet = txt => { const btn = document.getElementById("waGo"), span = btn && (btn.querySelector(".pv-l b") || btn.querySelector("span")); if (span) span.textContent = txt; return btn; };
 function waReady(p, fmt) {
   return getFile(p, fmt).then(async b => {
@@ -767,8 +769,8 @@ function waGoNow(p, fmt, hit, waited) {
   waSet("WhatsApp");
   if (useHelper(fmt) && !helperFits(hit.b64)) { helperBig(p, name, hit.blob); return; }
   if (useHelper(fmt)) { location.href = helperUrl(name, SEND_MIME.docx, "", "", hit.b64, "whatsapp"); commitVer(p); return; }  // the Android app hands it to WhatsApp
-  const file = shareable(hit.blob, name, SEND_MIME[fmt]);
-  if (!file) { saveFile(name, hit.blob).then(ok => { if (ok) { savedVer(p); toast("File saved. Attach it in WhatsApp."); } }); return; }
+  const file = onPhone() ? shareable(hit.blob, name, SEND_MIME[fmt]) : null;
+  if (!file) { saveFile(name, hit.blob).then(ok => { if (ok) { savedVer(p); toast(`${fmt === "docx" ? "Word file" : "PDF"} saved. Drag it into WhatsApp.`); } }); return; }
   navigator.share({ files: [file] }).then(() => savedVer(p, true)).catch(e => {
     if (e && e.name === "AbortError") return;  // the share menu was closed
     if (waited && e && e.name === "NotAllowedError") { waSet("Tap to send"); return; }  // the file took too long: the next tap sends it

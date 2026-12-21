@@ -955,6 +955,9 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
   ok(/modal-actions quad">.*Remove from catalog.*Duplicate.*Cancel.*Save/s.test(dlg) && !/<select id="ci-sec"/.test(dlg) && /type="hidden" id="ci-sec"/.test(dlg), "Edit item: no section field; Remove, Duplicate, Cancel, Save two by two");
   const nav = Object.getOwnPropertyDescriptor(globalThis, "navigator");
   Object.defineProperty(globalThis, "navigator", { value: { userAgent: "Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile", canShare: () => true }, configurable: true });
+  Object.defineProperty(globalThis, "navigator", { value: { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Brave", canShare: () => true }, configurable: true });
+  A.app.settings.send = { fmt: "pdf" }; ok(A.waFmt() === "docx", "WhatsApp on a computer sends the Word file, even if PDF was picked before (Ofir 21.12)");
+  Object.defineProperty(globalThis, "navigator", { value: { userAgent: "Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile", canShare: () => true }, configurable: true });
   A.app.settings.send = { fmt: "docx" }; ok(A.waFmt() === "pdf", "WhatsApp on an Android phone sends a PDF when Word is set (Chrome can't share Word files)");
   store["accam-send-helper"] = "1"; ok(A.waFmt() === "docx", "with the helper app on, WhatsApp sends the Word file");
   A.app.settings.send = { fmt: "pdf" }; ok(A.waFmt() === "docx", "with the Android app, WhatsApp sends Word even if PDF was picked before");
@@ -2308,6 +2311,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
     && /Close-Up \+1\/2/.test(nm("utopia", "Diopter +1/2 138")) && /Close Up Diopter \+1\/2/.test(nm("different", "Diopter +1/2 138")) && /Split Diopter/.test(nm("different", "Split Diopter 138 1/2")) && A.impMatch("utopia", "Split Diopter 138 1/2").kind === "none",
     "import: Proxar, close-up and diopter are one kind, never an ND set; 138מ\"מ is 138mm (a Hebrew proxar set opens its grades); a split diopter is its own");
   const cooke = A.impParse(A.impDocxText('<w:tbl><w:tr><w:tc><w:p><w:r><w:t>עדשות</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>1* COOKE SP3 Full-Frame 6-Lens Prime Set</w:t></w:r></w:p><w:p><w:r><w:t>) 18 מ"מ, 25 מ"מ ו-100 מ"מ)</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'), "utopia");
+  ok(/Open Face Apple Box/.test(nm("utopia", "קוב פתוח")) && /Open Apple Box \(Cubico\)/.test(nm("fitussi", "קוב פתוח")) && /^Half Apple Box$/.test(nm("different", "חצי קוב")), "import: קוב פתוח is the open apple box, חצי קוב the half (פתוח, חצי, רבע, שמינית, מלא)");
   ok(cooke.length === 1 && /18 מ"מ/.test(cooke[0].note), "import: a set's focal lengths in Hebrew (18 מ\"מ, 25 מ\"מ ו-100 מ\"מ) are its details, not a line");
   ok(["Camera Acssesories", "Camera Accesories:", "Acessories", "Accessory"].every(t => (A.impLine(t) || {}).head), "import: Accessories spelled loosely is still a heading"); }
 { // the menu's search narrows by every word typed (Ofir 21.12: "75mm tipod" shows tripods with 75, never a 75mm lens)
