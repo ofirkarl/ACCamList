@@ -3143,6 +3143,14 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .imp-pen[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
 .imp-row .imp-nmin { display: block; width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 9px 12px; border: 1px solid var(--accent); border-radius: var(--r-ctl); background: var(--surface); color: var(--fg); font: inherit; font-weight: 600; line-height: 1.3; resize: none; overflow: hidden; }
 .imp-row .imp-nmin:focus { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+/* Check the import, each item apart (Ofir 21.12, B): the sheet white, every item's panel (all its information) on a tint of the house
+   color with a clear edge, the fields in it white. In the dark: the sheet the page's ground, the fields its surface */
+:root { --imp-ground: #fff; --imp-field: #fff; }
+:root[data-theme="dark"] { --imp-ground: var(--bg); --imp-field: var(--surface); }
+.modal-card:has(.imp-sheet) { background: var(--imp-ground); }
+.imp-sheet .ck-list { gap: 10px; }
+.imp-sheet .imp-row { background: color-mix(in srgb, var(--accent) 11%, var(--imp-ground)); border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--field-line)); }
+.imp-sheet .imp-row :is(select, .imp-note, .imp-nmin, .imp-split, .stepper) { background: var(--imp-field); }
 /* multicam: one button until it's wanted, then the cameras open out of it */
 .cam-open { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; }
 .cam-row.cam-in > * { animation: camIn .32s cubic-bezier(.2, .8, .2, 1) both; }
