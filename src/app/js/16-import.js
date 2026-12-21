@@ -464,7 +464,24 @@ function impStartPick(sel) {
 }
 const impHid = () => (document.getElementById("housePick") || { dataset: {} }).dataset.value || "";
 // its title and a × to close it, as Sign in has (Ofir 21.12)
-const impHead = t => `<div class="au-head"><h3 class="plain">${esc(t)}</h3><button class="au-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>`;
+const impHead = (t, more = "") => `<div class="au-head"><h3 class="plain">${esc(t)}</h3>${more ? `<span class="grow"></span>${more}` : ""}<button class="au-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>`;
+/* the list as the app read it, line by line (Ofir 21.12): to hold what was understood against the list itself; the document icon of
+   Add Gear's rental forms opens it, and Back returns to the check as it was */
+const impOgBtn = () => `<button class="btn icon-btn lt-ico imp-og" type="button" data-act="imp-og" aria-label="The list as read" title="The list as read">${RF_ICON}</button>`;
+function impOgHtml() {
+  const lines = String(impState && impState.text || "").split(String.fromCharCode(10)).map(l => l.trim()).filter(Boolean);
+  const from = impState && impState.src ? `From “<bdi dir="auto">${esc(impState.src)}</bdi>”, line by line as the app read it.` : "The text you pasted, line by line as the app read it.";
+  return `<div class="sheet imp-sheet">${impHead("The list as read")}<p class="hint">${from}</p>
+    <ol class="imp-og-list">${lines.map(l => `<li dir="auto">${esc(l)}</li>`).join("")}</ol>
+    <div class="modal-actions"><button class="btn" type="button" data-act="imp-og-back">Back to the check</button></div></div>`;
+}
+function impOg() {
+  const L = document.querySelector("#modal .ck-list"); if (impState) impState.scroll = L ? L.scrollTop : 0;
+  showModal(impOgHtml());
+}
+function impOgBack() {
+  impReview(); const L = document.querySelector("#modal .ck-list"); if (L && impState && impState.scroll) L.scrollTop = impState.scroll;
+}
 function impOpen() {
   const hid = impHid();
   if (!houseById(hid)) { const err = document.getElementById("houseErr"); if (err) err.hidden = false; toast("Pick the rental house first: the list is matched to its catalog."); return; }
@@ -514,7 +531,7 @@ function impReview() {
   const { rows, hid } = impState, h = houseById(hid) || { name: "the house" }, say = impSay(rows);
   const grp = [["To check", "maybe"], [`Not in ${h.name}'s catalog: typed in, under Other`, "none"], ["Found", "sure"]]
     .map(([t, k]) => { const rs = rows.filter(r => r.kind === k).sort((a, b) => impOrd(a) - impOrd(b)); return rs.length ? `<div class="ck-h">${esc(t)}</div>` + rs.map(impRowHtml).join("") : ""; }).join("");
-  showModal(`<div class="sheet ck-sheet imp-sheet">${impHead("Check the import")}<p class="hint" id="impSay">${esc(say)}</p>
+  showModal(`<div class="sheet ck-sheet imp-sheet">${impHead("Check the import", impOgBtn())}<p class="hint" id="impSay">${esc(say)}</p>
     <div class="ck-list">${grp}</div>
     <div class="modal-actions"><button class="btn" type="button" data-act="imp-back">Back</button><span class="grow"></span><button class="btn primary" type="button" data-act="imp-use" id="impUse">${esc(impUseText())}</button></div></div>`);
 }

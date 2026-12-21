@@ -42,6 +42,7 @@ const SCREENS = {
   lensfind: `app.lensFrom = null; app.view = "lensfind"; render();`,
   apk: `app.view = "home"; render(); showModal(apkSheetHtml(57));`,
   impopen: `app.formFor = null; app.view = "form"; render(); const hp = document.getElementById("housePick"); if (hp) hp.dataset.value = "utopia"; impOpen();`,
+  impog: `app.formFor = null; app.view = "form"; render(); impState = { hid: "utopia", rows: impParse("2x Alexa Mini", "utopia"), ready: false, text: ["2x Alexa Mini", "רשימת ציוד ליום צילום ארוך מאוד עם שם ארוך", "Cooke S4 25mm"].join(String.fromCharCode(10)), src: "רשימת ציוד - יום צילום 1" }; impReview(); impOg();`,
   // Check the import, one line split in 3 (Ofir 21.12): each row with its Split, the parts together under the line
   impsplit: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["2x Alexa Mini", "24v Brick for Alexa Mini + Charger x4", "משהו שלא קיים", "Easyrig"].join(String.fromCharCode(10)), "utopia"), ready: false }; impReview(); impSplit(1); impSplit(1);`,
   lfdrop: `app.lensFrom = { browse: true, houseId: "different" }; lf.cur = 85; app.view = "lensfind"; render(); lfOpen();`,
