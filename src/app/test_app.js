@@ -2495,3 +2495,9 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
     && z("Sony 70-200mm f/2.8 GM", "70-200mm") === "3'2\"" && z("Sony FE 70-200mm f/2.8 GM OSS II Lens", "70-200mm") === "1'4\"–2'8\"" && z("Sony FE 16-35mm f/2.8 GM II Lens (Sony E)", "16-35mm") === "9\""
     && z("Sony 16-35mm f/2.8 GM", "16-35mm") === "11\"" && z("Tokina 11-16mm f/2.8 EF Mount", "11-16mm") === "1'" && z("Zeiss 21-100mm T2.9-3.9 (EF Mount Super 35)", "21-100mm") === "2'8\"",
     "AG / Glikson names: Canon zooms without EF, Sony 70-200 GM I vs II, 16-35 GM I vs II, Tokina 11-16, LWZ.3 as Zeiss 21-100"); }
+{ // the last modern photo zooms: EF 70-200 with no IS, the first RF 70-200 (no Z), RF 200-800, Tokina 50-135 / 16-50 (Data Research 22.12)
+  const z = (n, f, stop) => { const it = { name: n, lens: { focals: f, stop: stop || "f/2.8", coverage: "FF" } }; return (A.lensMod(it, A.lensSpec(it, "zooms")) || {}).one; };
+  ok(z("Canon EF 70-200mm f/2.8L Usm Lens", "70-200mm") === "4'11\"" && z("Canon EF 70-200mm f/2.8L Is II Usm Lens", "70-200mm") === "3'11\"" && z("Canon RF 70-200mm f/2.8 L Is Usm Lens", "70-200mm") === "2'4\""
+    && !z("Canon RF 70-200mm f/2.8 L Zoom Lens", "70-200mm") && z("Canon RF 200-800mm f/6.3-9 Is Usm Lens (Canon RF)", "200-800mm", "f/6.3") === "2'7\"–10'10\""
+    && z("Tokina 50-135mm f/2.8 (Nikon Mount)", "50-135mm") === "3'3\"" && z("Tokina 16-50mm f/2.8 (Nikon Mount)", "16-50mm") === "1'",
+    "EF 70-200 no IS 4'11\" (IS II stays 3'11\"), RF 70-200 first 2'4\" (a name with no version stays empty), RF 200-800, Tokina 50-135 / 16-50"); }

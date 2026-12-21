@@ -61,5 +61,8 @@
  "canon-ts-e": "^canon ts-e",
  "cooke-mini-s4i": "^cooke mini ?s4",
  "leica-r": "^leica r (p\\+s technik|elmarit ef|summicron ef|cinemod)",
- "zeiss-super-speed-mk2": "^zeiss super speed (mark|mk) ?ii\\b"
+ "zeiss-super-speed-mk2": "^zeiss super speed (mark|mk) ?ii\\b",
+ "canon-ef-70-200-nonis": "^canon ef 70-200mm f\\/2\\.8l usm",
+ "canon-rf-70-200-i": "^canon rf 70-200mm f\\/2\\.8 l is usm( lens)?$",
+ "tokina-atx-pro-dx": "^tokina (50-135|16-50)mm f\\/2\\.8"
 }

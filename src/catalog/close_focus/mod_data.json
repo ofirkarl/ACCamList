@@ -639,8 +639,16 @@
    "100": "1'10\""
   }
  },
+ "canon-rf-70-200-i": {
+  "src": "https://global.canon/en/c-museum/product/rf486.html + https://www.canon.co.uk/lenses/rf-70-200mm-f2-8l-is-usm-lens/specifications/ (RF 70-200 F2.8 L IS USM, the first: 0.7 m)",
+  "mod": {
+   "70-200": "2'4\""
+  },
+  "check": "maker",
+  "note": "only a name without \"Z\": the Z version focuses 0.49–0.68 m (https://global.canon/en/c-museum/product/rf544.html). Diff-e-rent's \"Canon RF 70-200mm f/2.8 L Zoom Lens\" names neither: left out"
+ },
  "canon-rf": {
-  "src": "https://www.canon.co.uk/lenses/rf-24-70mm-f2-8l-usm-lens/specifications/ + https://www.canon.co.uk/lenses/rf-100-500mm-f-4-5-7-1-l-is-usm/specifications/ + https://www.canon.co.uk/lenses/rf-100mm-f2-8l-macro-is-usm/specifications/ + https://www.canon.co.uk/lenses/rf-16mm-f2-8-stm/specifications/ + https://www.canon.co.uk/lenses/rf-28-70mm-f2-8-is-stm/specifications/ + https://www.canon.co.uk/lenses/rf-35mm-f1-4l-vcm/specifications/ + https://www.canon.co.uk/lenses/rf-50mm-f1-8-stm/specifications/ + https://www.canon.co.uk/lenses/rf-85mm-f1-2l-usm/specifications/ + https://www.canon.co.uk/lenses/rf-s-14-30mm-f4-6-3-is-stm-pz/specifications/ + https://www.canon.co.uk/lenses/rf-s-18-150mm-f3-5-6-3-is-stm/specifications/ + https://global.canon/en/c-museum/product/rf484.html (RF15-35 F2.8 L 0.28 m) + https://global.canon/en/c-museum/product/rf471.html (RF24-105 F4 L 0.45 m) + https://global.canon/en/c-museum/product/rf476.html (RF28-70 F2 L 0.39 m) + https://global.canon/en/c-museum/product/rf472.html (RF50 F1.2 L 0.40 m) + https://global.canon/en/c-museum/product/rf496.html (RF85 F2 Macro 0.35 m)",
+  "src": "https://www.canon.co.uk/lenses/rf-24-70mm-f2-8l-usm-lens/specifications/ + https://www.canon.co.uk/lenses/rf-100-500mm-f-4-5-7-1-l-is-usm/specifications/ + https://www.canon.co.uk/lenses/rf-100mm-f2-8l-macro-is-usm/specifications/ + https://www.canon.co.uk/lenses/rf-16mm-f2-8-stm/specifications/ + https://www.canon.co.uk/lenses/rf-28-70mm-f2-8-is-stm/specifications/ + https://www.canon.co.uk/lenses/rf-35mm-f1-4l-vcm/specifications/ + https://www.canon.co.uk/lenses/rf-50mm-f1-8-stm/specifications/ + https://www.canon.co.uk/lenses/rf-85mm-f1-2l-usm/specifications/ + https://www.canon.co.uk/lenses/rf-s-14-30mm-f4-6-3-is-stm-pz/specifications/ + https://www.canon.co.uk/lenses/rf-s-18-150mm-f3-5-6-3-is-stm/specifications/ + https://global.canon/en/c-museum/product/rf484.html (RF15-35 F2.8 L 0.28 m) + https://global.canon/en/c-museum/product/rf471.html (RF24-105 F4 L 0.45 m) + https://global.canon/en/c-museum/product/rf476.html (RF28-70 F2 L 0.39 m) + https://global.canon/en/c-museum/product/rf472.html (RF50 F1.2 L 0.40 m) + https://global.canon/en/c-museum/product/rf496.html (RF85 F2 Macro 0.35 m) + https://global.canon/en/c-museum/product/rf530.html (RF 200-800: 0.8 m at 200 mm, 3.3 m at 800 mm)",
   "check": "maker",
   "note": "Canon gives metres; converted to the nearest inch. Zooms with two values: wide–tele. RF28-70 F2.8 STM: Canon gives only the 28mm figure with AF (0.27 m; 0.24 m manual). RF 70-200 f/2.8 L: the name doesn't say which version (the first 0.70 m, the Z 0.49–0.68 m), left out.",
   "mod": {
@@ -658,7 +666,8 @@
    "85 f/1.2": "2'9\"",
    "85 f/2": "1'2\"",
    "14-30": "6\"",
-   "18-150": "7\"–1'6\""
+   "18-150": "7\"–1'6\"",
+   "200-800": "2'7\"–10'10\""
   }
  },
  "canon-ef-70-200-iii": {
@@ -668,6 +677,13 @@
   },
   "check": "maker",
   "note": "1.2 m"
+ },
+ "canon-ef-70-200-nonis": {
+  "src": "https://global.canon/en/c-museum/product/ef325.html + https://www.canon-europe.com/lenses/ef-70-200mm-f-2-8l-usm-lens/specification.html (EF 70-200 f/2.8L USM, no IS: 1.5 m)",
+  "mod": {
+   "70-200": "4'11\""
+  },
+  "check": "maker"
  },
  "canon-ef": {
   "src": "https://www.canon.co.uk/lenses/ef-16-35mm-f-2-8l-ii-usm-lens/specification.html + https://www.canon.co.uk/lenses/ef-24-70mm-f-2-8l-ii-usm-lens/specification.html + https://www.canon.co.uk/lenses/ef-24-105mm-f-4l-is-ii-usm-lens/specifications/ + https://www.canon.co.uk/lenses/ef-100mm-f-2-8l-macro-is-usm-lens/specification.html + Canon EF lens guide (TS-E 45) + https://global.canon/en/c-museum/product/ef367.html (16-35 I 0.28 m) + https://id.canon/en/business/ef16-35mm-f28l-iii-usm/specification (III 0.28 m) + https://global.canon/en/c-museum/product/ef387.html (24-105 I 0.45 m) + https://global.canon/en/c-museum/product/ef406.html (70-200 IS II 1.2 m) + https://www.canon-europe.com/lenses/ts-e-90mm-f-2-8-lens/specification.html (TS-E 90 0.5 m) + https://global.canon/en/c-museum/product/ef390.html (EF-S 17-55 0.35 m) + https://global.canon/en/c-museum/product/ef415.html (EF8-15 f/4L Fisheye 0.15 m) + https://global.canon/en/c-museum/product/ef400.html + https://global.canon/en/c-museum/product/ef341.html (EF 24 f/1.4L II and I: 0.25 m) + https://global.canon/en/c-museum/product/ef372.html (EF 24-70 f/2.8L I 0.38 m) + https://global.canon/en/c-museum/product/ef383.html (EF-S 10-22 0.24 m)",
@@ -1330,5 +1346,13 @@
   },
   "check": "2 rental houses",
   "note": "Both name the MK II. They agree only on the 35 (Panavision 14 in, Camaleon 0.35 m). 18 / 25 / 50 / 85: Panavision 10 / 10 / 16 / 24 in, Camaleon 0.30 / 0.30 / 0.71 / 0.90 m: left out"
+ },
+ "tokina-atx-pro-dx": {
+  "src": "https://tokinalens.com/product/at_x_535_pro_dx/ (AT-X 535 PRO DX 50-135 f/2.8: 1 m) + https://tokinalens.com/product/at_x_165_pro_dx/ + https://www.kenko-tokina.co.jp/discontinued/cat899/tokina/at-x_165_pro_dx.html (AT-X 165 PRO DX 16-50 f/2.8: 0.3 m)",
+  "mod": {
+   "50-135": "3'3\"",
+   "16-50": "1'"
+  },
+  "check": "maker"
  }
 }
