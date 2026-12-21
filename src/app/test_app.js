@@ -2315,6 +2315,8 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(/Open Apple Box \(Cubico\)/.test(nm("fitussi", "קוב פתוח")) && /^Half Apple Box$/.test(nm("different", "חצי קוב")), "import: קוב פתוח is the open apple box, חצי קוב the half (פתוח, חצי, רבע, שמינית, מלא)");
   ok(/82mm Circular Polarizing/.test(nm("different", "Pola 82mm")) && /82mm Circular Polarizing/.test(nm("ag", "Pola 82mm")) && ["utopia", "glikson", "different", "ag"].every(h => !/\dx\d|\d x \d/i.test(nm(h, "POLA מתברג")) && A.impMatch(h, "POLA מתברג").opts.every(o => !/\d\s*["”]?\s*x\s*\d/i.test(A.ITEM.get(o.id).it.name) || o.sc < 0.45)),
     "import: Polarizer / Polarizing is a Pola; a screw-in (מתברג) filter is never a 4x4 or 4x5.6");
+  ok(/^D-Tap Splitter$/.test(nm("different", "מפצל אנטון")) && /^D-Tap Splitter$/.test(nm("different", "Anton Bauer D-Tap splitter")) && /^D-Tap Splitter$/.test(nm("different", "מפצל די-טאפ")) && !A.impToks("HDMI Splitter 1:4").includes("wireless"),
+    "import: מפצל אנטון is an Anton/Bauer D-Tap splitter; די-טאפ is D-Tap; an HDMI splitter 1:4 is no wireless video set");
   ok(cooke.length === 1 && /18 מ"מ/.test(cooke[0].note), "import: a set's focal lengths in Hebrew (18 מ\"מ, 25 מ\"מ ו-100 מ\"מ) are its details, not a line");
   ok(["Camera Acssesories", "Camera Accesories:", "Acessories", "Accessory"].every(t => (A.impLine(t) || {}).head), "import: Accessories spelled loosely is still a heading"); }
 { // the menu's search narrows by every word typed (Ofir 21.12: "75mm tipod" shows tripods with 75, never a 75mm lens)
