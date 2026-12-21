@@ -43,6 +43,8 @@ const SCREENS = {
   apk: `app.view = "home"; render(); showModal(apkSheetHtml(57));`,
   impopen: `app.formFor = null; app.view = "form"; render(); const hp = document.getElementById("housePick"); if (hp) hp.dataset.value = "utopia"; impOpen();`,
   impog: `app.formFor = null; app.view = "form"; render(); impState = { hid: "utopia", rows: impParse("2x Alexa Mini", "utopia"), ready: false, text: ["2x Alexa Mini", "רשימת ציוד ליום צילום ארוך מאוד עם שם ארוך", "Cooke S4 25mm"].join(String.fromCharCode(10)), src: "רשימת ציוד - יום צילום 1" }; impReview(); impOg();`,
+  // Check the import, a part that came with its item (Ofir 21.12, option A): "+ USB HUB (with this item)", Own line, ×
+  impkid: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["MacBook Pro + USB HUB", "Slate + Marker", "Alexa Mini"].join(String.fromCharCode(10)), "utopia"), ready: false, showFound: true }; impReview();`,
   // Check the import, one line split in 3 (Ofir 21.12): each row with its Split, the parts together under the line
   impsplit: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["2x Alexa Mini", "24v Brick for Alexa Mini + Charger x4", "משהו שלא קיים", "Easyrig"].join(String.fromCharCode(10)), "utopia"), ready: false }; impReview(); impSplit(1); impSplit(1);`,
   lfdrop: `app.lensFrom = { browse: true, houseId: "different" }; lf.cur = 85; app.view = "lensfind"; render(); lfOpen();`,
@@ -83,7 +85,7 @@ const STACK = [
 ];
 // things of one role that share one height: [screen, selector]
 const SAME = [
-  ["impsplit", "#modal .imp-split"], ["impsplit", "#modal .imp-row .stepper"],
+  ["impkid", "#modal .imp-kid .btn, #modal .imp-kid .x"], ["impsplit", "#modal .imp-split"], ["impsplit", "#modal .imp-row .stepper"],
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
   ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["apk", "#modal .modal-actions.pair .btn"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"], ["signin", ".wl-sign .wl-in"], ["signback", ".wl-sign .wl-in"], ["mailwait", ".wl-sign .wl-in"],
 ];

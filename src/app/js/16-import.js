@@ -245,6 +245,8 @@ const impNum = w => /^\d/.test(w);
 const IMP_KINDS = [["vmount", "goldmount", "bmount"], ["cfast", "cfexpress", "sd", "microsd", "sxs", "xqd", "codex", "ssd", "redmag"], ["softedge", "hardedge"], ["nd", "ndg"]].map(a => new Set(a));
 // what a thing is for, beside what it is: a line and an item that differ in one of these are different things
 const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "plate", "stand", "hub", "cage", "rod", "bracket", "remote"];
+/* a kind of thing a list names without a model, and how the houses' items of that kind are called */
+const IMP_TYPES = [{ w: /\b(?:laptops?|notebooks?|computers?)\b/i, it: /\b(?:macbook|laptop|notebook|zenbook|thinkbook|latitude)\b(?!\s*(?:stand|case|bag))/i }];
 let IMP_IX = null;
 function impIndex(hid) {
   const key = hid + ":" + ITEM.size;
@@ -364,6 +366,13 @@ function impMatch(hid, name, sec) {
     const same = ids.filter(id => cd.dist(id) === 0), sure = same.length === 1 || (same.length > 1 && (s.get(same[0]) || 0) - (s.get(same[1]) || 0) >= 0.06);
     return { kind: sure ? "sure" : "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, cd.dist(id) ? 0.5 : 0.8) })), nd: [] };
   }
+  // a kind of thing named, not a model ("PC Laptop Station"): the house's things of that kind, to choose from (Ofir 21.12)
+  const ty = !only && !IMP_ROLE.some(w => role.includes(w)) && IMP_TYPES.find(t => t.w.test(clean) && !(sc[0] && sc[0].sc >= IMP_SURE && t.it.test(ITEM.get(sc[0].id).it.name)));   // unless the best is one of them for sure
+  if (ty) {
+    const s = new Map(sc.map(x => [x.id, x.sc])), ids = ix.items.filter(it => ty.it.test(it.name)).map(it => it.id)
+      .sort((a, b) => (s.get(b) || 0) - (s.get(a) || 0) || ITEM.get(a).ord - ITEM.get(b).ord);
+    if (ids.length) return { kind: "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, 0.5) })), nd: [] };
+  }
   const top = sc[0], next = sc[1];
   if (!top || top.sc < IMP_MAYBE) return { kind: "none", opts: sc.slice(0, 3) };
   let clear = top.sc === 1 || !next || top.sc - next.sc >= 0.06;
@@ -423,19 +432,25 @@ function impNd(id, name, nd = []) {
 const IMP_LEARN_MAX = 3000;
 const impKey = name => impToks(impMatchName(name)).join(" ");
 const impLearned = hid => ((app.settings.impLearn || {})[hid]) || {};
+const impStore = (key, hid) => { const all = app.settings[key] || (app.settings[key] = {}); return all[hid] || (all[hid] = {}); };
+const impCap = m => { const ks = Object.keys(m); for (let i = 0; i < ks.length - IMP_LEARN_MAX; i++) delete m[ks[i]]; };   // the oldest go first
 function impLearn(rows, hid) {
-  const all = app.settings.impLearn || (app.settings.impLearn = {}), m = all[hid] || (all[hid] = {});
+  const m = impStore("impLearn", hid), nms = impStore("impLearnNm", hid), drop = impStore("impLearnDrop", hid);
   let n = 0;
   for (const r of rows) {
     if (!r.on) continue;
+    for (const c of r.dropped || []) { const k = impKey(r.name) + "|" + impKey(c); if (!drop[k]) { drop[k] = 1; n++; } }   // a part you left out of this item: left out next time
+    const kn = impKey(r.name);   // a name you gave the item: given again next time, while it's the same item
+    if (kn && r.id && r.nm && (nms[kn] || {}).nm !== r.nm) { delete nms[kn]; nms[kn] = { id: r.id, nm: r.nm }; n++; }
+    else if (kn && r.id && !r.nm && nms[kn] && nms[kn].id === r.id) { delete nms[kn]; n++; }
     if (r.kind === "sure" && r.id === r.init && !r.learned) continue;   // found by itself: nothing to learn
-    if (r.grp != null) continue;   // a part of a split line: the line's words name more than this one item
+    if (r.grp != null && !r.pn) continue;   // a split line's part with no words of its own: the line's words name more than this one item
     const k = impKey(r.name); if (!k) continue;
     const v = r.id && ITEM.has(r.id) ? r.id : "";
     if (m[k] === v) continue;
     delete m[k]; m[k] = v; n++;
   }
-  const ks = Object.keys(m); for (let i = 0; i < ks.length - IMP_LEARN_MAX; i++) delete m[ks[i]];   // the oldest go first
+  impCap(m); impCap(nms); impCap(drop);
   if (n) touchSettings();
   return n;
 }
@@ -443,26 +458,62 @@ function impLearn(rows, hid) {
    "עם כבל D-Tap". Kept in the name when every Hebrew word of it is the trade's word for a thing ("Sachtler 18 רגליים") */
 function impHebTail(r) {
   const m = /^(.*?[a-z0-9][^֐-׿]*?)\s*[-–:,(]?\s*([֐-׿].*)$/i.exec(r.name || "");
-  if (!m || !/[a-z0-9]/i.test(m[1]) || !/[֐-׿]/.test(impHeb(m[2]))) return r;
+  if (!m || !/[a-z]{2}/i.test(m[1]) || !/[֐-׿]/.test(impHeb(m[2]))) return r;
   let head = m[1], tail = m[2]; const op = head.lastIndexOf("(");
   if (op >= 0 && head.indexOf(")", op) < 0) { tail = head.slice(op) + " " + tail; head = head.slice(0, op); }   // "(2 זהים – לא ניסי)": the whole bracket
-  if (!/[a-z0-9]/i.test(head)) return r;
+  if (!/[a-z]{2}/i.test(head)) return r;   // the item's name is in English; a Hebrew line with a number stays as it is
   tail = tail.replace(/^\(\s*|\s*\)$/g, "").replace(/\s+/g, " ").trim();
   return { ...r, name: head.replace(/[\s,\-–:(]+$/, ""), note: [tail, r.note].filter(Boolean).join("; ").slice(0, 200) };
 }
 /* the whole text → the review's rows: [{ raw, name, qty, note, kind, id, opts }] (headings only kept to show where the lines came from) */
 function impParse(text, hid) {
-  const rows = impRows(text).filter(r => !r.head).map(impHebTail), learned = impLearned(hid);
-  return rows.flatMap(r => impSplitNd(r, hid)).map((r, i) => {
-    const k = impKey(r.name), had = Object.prototype.hasOwnProperty.call(learned, k) ? learned[k] : undefined;
-    const m = impMatch(hid, r.name, r.sec);
-    if (had !== undefined && (had === "" || ITEM.has(had))) {   // matched before, by you
-      const opts = [...new Set([...(had ? [had] : []), ...m.opts.map(o => o.id)])];
-      return { i, raw: r.raw, name: r.name, qty: r.qty, note: r.note || "", kind: had ? "sure" : "none", id: had, init: had, opts, on: true, learned: true, ndc: m.nd || [] };
-    }
-    const id = m.kind === "none" ? "" : m.id;
-    return { i, raw: r.raw, name: r.name, qty: r.qty, note: r.note || "", kind: m.kind, id, init: id, opts: m.opts.map(o => o.id), on: true, ndc: m.nd || [] };
-  });
+  const rows = impRows(text).filter(r => !r.head).map(impHebTail), learned = impLearned(hid), out = [];
+  const nms = (app.settings.impLearnNm || {})[hid] || {}, drop = (app.settings.impLearnDrop || {})[hid] || {};
+  const named = (x, k) => { const v = nms[k]; if (v && v.id === x.id && v.nm) x.nm = String(v.nm).slice(0, 160); return x; };   // the name you gave it before
+  const one = (r, name, m) => {   // a row for one item: what you matched it to before, or the catalog's best
+    const k = impKey(name), had = Object.prototype.hasOwnProperty.call(learned, k) ? learned[k] : undefined;
+    m = m || impMatch(hid, name, r.sec);
+    const base = { i: 0, raw: r.raw, name, qty: r.qty, note: r.note || "", on: true, ndc: m.nd || [] };
+    if (had !== undefined && (had === "" || ITEM.has(had))) return named({ ...base, kind: had ? "sure" : "none", id: had, init: had, opts: [...new Set([...(had ? [had] : []), ...m.opts.map(o => o.id)])], learned: true }, k);   // matched before, by you
+    const id = m.kind === "none" ? "" : m.id, x = { ...base, kind: m.kind, id, init: id, opts: m.opts.map(o => o.id) };
+    if (x.kind !== "sure") { const o = impElsewhere(hid, k); if (o) Object.assign(x, { kind: "maybe", id: o, init: o, opts: [o, ...x.opts.filter(v => v !== o)], seen: true }); }   // what you matched it to at another house: the same model here, to check
+    return named(x, k);
+  };
+  for (const r of rows.flatMap(r => impSplitNd(r, hid))) {
+    const whole = one(r, r.name), parts = whole.kind === "sure" ? [] : impJoinParts(r.name);
+    if (parts.length < 2) { out.push(whole); continue; }
+    // "MacBook Pro + USB HUB" (Ofir 21.12): each part read; one the catalog has for sure is a line of its own, the others come with the first
+    const g = out.length, main = { ...one(r, parts[0]), grp: g, part: 0, whole: r.name, pn: true, kids: [] }; out.push(main);
+    const fw = /\s+for\s+/i.test(parts[0]) && impToks(parts[0].split(/\s+for\s+/i)[0]);   // "Block Battery for Alexa 35": a battery, not the camera
+    if (fw && !main.learned && main.id && !fw.some(w => ITEM.get(main.id).it.name.toLowerCase().includes(w))) Object.assign(main, { kind: "none", id: "", init: "" });
+    parts.slice(1).forEach((p, j) => {
+      const x = one(r, p, impPartMatch(hid, p, parts[0]));
+      if (x.kind === "sure") out.push({ ...x, qty: 1, note: "", kind: main.kind, grp: g, part: j + 1, pn: true });
+      else if (!drop[impKey(parts[0]) + "|" + impKey(p)]) main.kids.push({ name: p.slice(0, 120) });   // unless you left it out before
+    });
+  }
+  out.forEach((r, i) => { r.i = i; });
+  return out;
+}
+/* the same line matched by you at another house: that item's model here, if this house has it (found by its name) */
+function impElsewhere(hid, k) {
+  if (!k) return "";
+  for (const [h, m] of Object.entries(app.settings.impLearn || {})) {
+    if (h === hid || !m || !m[k] || !ITEM.has(m[k])) continue;
+    const e = ITEM.get(m[k]), q = impMatch(hid, [e.it.brand, e.it.name].filter(Boolean).join(" "));
+    if (q.kind !== "none" && q.id && ITEM.get(q.id).h.id === hid) return q.id;
+  }
+  return "";
+}
+/* the parts a line joins: "+", "&", "and", "with" (not commas: "0.3, 0.6", "16, 20, 24" are one thing's details) */
+const IMP_JOIN = /\s+(?:\+|&|and|with|w\/)\s+|\s*\+\s*/i;
+const impJoinParts = s => String(s || "").split(IMP_JOIN).reduce((a, x) => { const l = a[a.length - 1];   // inside a bracket: one part ("(long bars + lens support)")
+    if (l != null && (l.split("(").length > l.split(")").length)) a[a.length - 1] = l + " + " + x; else a.push(x); return a; }, []).map(x => x.replace(/^[\s,\-–:]+|[\s,\-–:]+$/g, "")).filter(x => /[a-z]{2}/i.test(x.replace(/\d\s*mm/gi, " ")));   // "& 30-80mm": the same lens's other focal, not a part
+/* a part matched with the line's first item as context: "Charger for 24v Brick" is the battery's charger */
+function impPartMatch(hid, text, first) {
+  const ctx = String(first || "").replace(/\s+for\s+.*$/i, "").trim(), a = impMatch(hid, text);
+  const b = ctx && !impToks(text).some(w => impToks(ctx).includes(w)) ? impMatch(hid, `${text} for ${ctx}`) : null;
+  return b && b.opts.length ? b : a;
 }
 /* "NDF 0.3, 0.6 (4x5.6)" at a house that has its NDs one by one (Diff-e-rent, Glikson): a line for each filter. At a house
    whose NDs come as sets (Utopia, Fitussi) the line stays one, and the set gets those filters */
@@ -490,8 +541,9 @@ function impItems(rows) {
     if (!r.on || !(r.qty > 0)) continue;
     const k = r.id ? "i:" + r.id : "c:" + flat(r.name);
     const nd = r.id ? impNd(r.id, r.name, r.ndc || []) : [];   // an ND set: the filters the lines name, all of them together
-    if (by.has(k)) { const x = by.get(k); if (x.lens && impSetLine(r)) x.qty = Math.max(x.qty, r.qty); else x.qty += r.qty; x.lens = x.lens && impSetLine(r); if (nd.length) x.nd = [...new Set([...(x.nd || []), ...nd])]; }
-    else by.set(k, r.id && ITEM.has(r.id) ? { id: r.id, qty: r.qty, lens: impSetLine(r), note: (r.note || "").slice(0, 200), ...(nd.length ? { nd } : {}), ...(r.nm ? { name: r.nm } : {}) } : { name: (r.nm || r.name).slice(0, 120), section: CAT_OTHER, qty: r.qty, note: (r.note || "").slice(0, 200) });
+    const kids = (r.kids || []).map(c => ({ name: String(c.name).slice(0, 120), qty: 0 }));   // what came with it: under it on the list
+    if (by.has(k)) { const x = by.get(k); if (kids.length) x.kids = [...(x.kids || []), ...kids]; if (x.lens && impSetLine(r)) x.qty = Math.max(x.qty, r.qty); else x.qty += r.qty; x.lens = x.lens && impSetLine(r); if (nd.length) x.nd = [...new Set([...(x.nd || []), ...nd])]; }
+    else by.set(k, r.id && ITEM.has(r.id) ? { id: r.id, qty: r.qty, lens: impSetLine(r), note: (r.note || "").slice(0, 200), ...(nd.length ? { nd } : {}), ...(r.nm ? { name: r.nm } : {}), ...(kids.length ? { kids } : {}) } : { name: (r.nm || r.name).slice(0, 120), section: CAT_OTHER, qty: r.qty, note: (r.note || "").slice(0, 200), ...(kids.length ? { kids } : {}) });
   }
   return [...by.values()].map(({ lens, ...x }) => ({ ...x, qty: Math.min(999, x.qty) }));
 }
@@ -605,7 +657,7 @@ function impFoldToggle(b) {   // the found lines, folded or open, kept as they a
 const impSay = rows => { const n = k => rows.filter(r => r.kind === k).length;
   return [`${rows.length} line${rows.length === 1 ? "" : "s"}`, n("sure") && `${n("sure")} found`, n("maybe") && `${n("maybe")} to check`, n("none") && `${n("none")} not in the catalog`].filter(Boolean).join(", ") + "."; };
 const SPLIT_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7M12 14 6 8M12 14l6-6M6 3v5h5M18 3v5h-5"/></svg>`;
-const impPart = r => { if (r.grp == null) return ""; const sib = impState.rows.filter(x => x.grp === r.grp).sort((a, b) => a.part - b.part); return ` · ${sib.indexOf(r) + 1} of ${sib.length}`; };
+const impPart = r => { if (r.grp == null) return ""; const sib = impState.rows.filter(x => x.grp === r.grp).sort((a, b) => a.part - b.part); return sib.length > 1 ? ` · ${sib.indexOf(r) + 1} of ${sib.length}` : ""; };   // one line read in parts: which part
 const IMP_PEN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>`;
 // the name a line goes in with before it's changed: its item's (an ND set's with the filters the line names), or the line's own words
 const impNmOf = r => { const e = r.id && ITEM.get(r.id); return !e ? r.name : (e.it.ndset && ndLineName(e, impNd(r.id, r.name, r.ndc || []))) || e.it.name; };
@@ -625,11 +677,20 @@ function impRowHtml(r) {
   // the name (Ofir 21.12, option A): a pencil beside it opens it as a field in the same place, to change the words the line goes into the list with
   const name = r.nmOpen ? `<textarea class="imp-nmin" data-imp-nm="${r.i}" rows="1" maxlength="160" dir="auto" spellcheck="false" aria-label="Name on the list">${esc(r.nm || impNmOf(r))}</textarea>`
     : r.kind === "sure" && r.grp == null ? `<b dir="auto">${esc(r.nm || (ITEM.has(r.id) ? nm(r.id) : r.name))}</b>` : pick(r);
-  return `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-nmw">${name}<button class="imp-pen" type="button" data-act="imp-nm" data-i="${r.i}" aria-pressed="${!!r.nmOpen}" aria-label="Edit the name of “${esc(r.raw)}”" title="Edit the name">${IMP_PEN}</button></span><span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}</span>`
+  return `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-nmw">${name}<button class="imp-pen" type="button" data-act="imp-nm" data-i="${r.i}" aria-pressed="${!!r.nmOpen}" aria-label="Edit the name of “${esc(r.raw)}”" title="Edit the name">${IMP_PEN}</button></span>${impKidsHtml(r)}<span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}</span>`
     + `<button class="btn sm imp-split" type="button" data-act="imp-split" data-i="${r.i}" aria-label="Split “${esc(r.raw)}”: one more item from this line">${SPLIT_ICON}<span>Split</span></button>`
     + `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span>`
     // a note for the line (Ofir 21.12, option 3): what the list's line says under the item, in grey; the line's own details come in it
     + `<input class="imp-note" type="text" data-imp-note="${r.i}" value="${esc(r.note || "")}" maxlength="200" dir="auto" autocomplete="off" placeholder="Note (optional)" aria-label="Note for “${esc(r.raw)}”"></label>`;
+}
+// what came with the item on its line and isn't in the catalog (Ofir 21.12, option A): goes in under it, or made a line of its own, or dropped
+const impKidsHtml = r => (r.kids || []).map((c, j) => `<span class="imp-kid"><span class="imp-kid-n" dir="auto"><b aria-hidden="true">+</b> ${esc(c.name)} <small>(with this item)</small></span>`
+  + `<button class="btn sm" type="button" data-act="imp-kid-own" data-i="${r.i}" data-k="${j}" aria-label="Make “${esc(c.name)}” a line of its own">Own line</button>`
+  + `<button class="x" type="button" data-act="imp-kid-x" data-i="${r.i}" data-k="${j}" aria-label="Leave out “${esc(c.name)}”">×</button></span>`).join("");
+function impKidX(i, j) {
+  const r = impState && impState.rows[i]; if (!r || !(r.kids || [])[j]) return;
+  const [c] = r.kids.splice(j, 1); (r.dropped || (r.dropped = [])).push(c.name);
+  const el = document.querySelector(`[data-imp-on="${i}"]`)?.closest(".imp-row"); if (el) el.outerHTML = impRowHtml(r);
 }
 // a split line's parts stay together, in their order, where the line was
 const impOrd = r => r.grp != null ? r.grp + r.part / 1000 : r.i;
@@ -663,23 +724,21 @@ function impEdit(t) {   // a tick, a choice or a count changed in the review
    another. Where the line names its parts ("Brick + Charger", "with", a comma), the new part is looked for in the catalog, with the first part as
    its context ("Charger for 24v Brick"); otherwise it starts empty, for the search */
 const IMP_PARTS = /\s+(?:\+|&|and|with|w\/)\s+|\s*[,;+]\s*/i;
-function impSplit(i) {
+function impSplit(i, kid) {   // kid: a part that came with the item ("+ USB HUB"), made a line of its own
   const rows = impState && impState.rows, r = rows && rows[i]; if (!r) return null;
   if (r.grp == null) { r.grp = r.i; r.part = 0; r.whole = r.name; }
   const sib = rows.filter(x => x.grp === r.grp).sort((a, b) => a.part - b.part), first = sib[0], hid = impState.hid;
   const parts = impMatchName(first.whole).split(IMP_PARTS).map(s => s.trim()).filter(s => /[a-z0-9]/i.test(s));
-  if (sib.length === 1 && parts.length > 1) {   // the first split: the line is now its first part
-    first.name = parts[0];
+  if (sib.length === 1 && parts.length > 1) {   // the first split: the line is now its first part, at its best guess
+    if (!first.pn) { first.name = parts[0]; first.pn = true; }
     if (!first.id) { const m = impMatch(hid, parts[0]), id = (m.kind !== "none" && m.id) || (m.opts[0] || {}).id; if (id) { first.id = id; first.opts = [...new Set([...m.opts.map(o => o.id), ...first.opts])]; } }
   }
-  const text = parts.length > 1 ? parts[sib.length] || "" : "";
-  let m = { kind: "none", opts: [] };
-  if (text) {
-    const ctx = parts[0].replace(/\s+for\s+.*$/i, "").trim(), a = impMatch(hid, text), b = ctx && !impToks(text).some(w => impToks(ctx).includes(w)) ? impMatch(hid, `${text} for ${ctx}`) : null;
-    m = b && b.opts.length ? b : a;   // with its context first: "Charger for 24v Brick" is the battery's charger
-  }
+  const kids = first.kids || [], has = new Set(sib.map(x => impKey(x.name)));
+  let text = kid != null && kids[kid] ? kids[kid].name : parts.length > 1 ? parts.slice(1).find(p => !has.has(impKey(p))) || "" : "";
+  const k = text ? kids.findIndex(c => impKey(c.name) === impKey(text)) : -1; if (k >= 0) kids.splice(k, 1);   // a part that came with the item is now its own line
+  const m = text ? impPartMatch(hid, text, first.name) : { kind: "none", opts: [] };
   const id = (m.kind !== "none" && m.id) || (m.opts[0] || {}).id || "";   // a part: its best guess, to check
-  const n = { i: rows.length, raw: r.raw, name: text || first.whole, qty: 1, note: "", kind: r.kind, id, init: id, opts: id || m.opts.length ? m.opts.map(o => o.id) : [...first.opts], on: true, ndc: [], grp: r.grp, part: sib[sib.length - 1].part + 1 };
+  const n = { i: rows.length, raw: r.raw, name: text || first.whole, qty: 1, note: "", kind: r.kind, id, init: id, opts: id || m.opts.length ? m.opts.map(o => o.id) : [...first.opts], on: true, ndc: [], grp: r.grp, part: sib[sib.length - 1].part + 1, pn: !!text };
   rows.push(n);
   if (typeof document !== "undefined" && document.querySelector) {   // drawn in place: the lines above stay where they are
     const el = x => document.querySelector(`[data-imp-on="${x.i}"]`)?.closest(".imp-row");
