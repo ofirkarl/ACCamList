@@ -739,7 +739,7 @@ function impLearn(rows, hid) {
   const m = impStore("impLearn", hid), nms = impStore("impLearnNm", hid), drop = impStore("impLearnDrop", hid);
   let n = 0;
   for (const r of rows) {
-    if (!r.on || r.set) continue;   // a set's grades: chosen each time
+    if (!r.on || r.set || r.scr) continue;   // a set's grades, the screw-in sizes: chosen each time
     for (const c of r.dropped || []) { const k = impKey(r.name) + "|" + impKey(c); if (!drop[k]) { drop[k] = 1; n++; } }   // a part you left out of this item: left out next time
     const kn = impKey(r.name);   // a name you gave the item: given again next time, while it's the same item
     if (kn && r.id && r.nm && (nms[kn] || {}).nm !== r.nm) { delete nms[kn]; nms[kn] = { id: r.id, nm: r.nm }; n++; }
@@ -848,7 +848,8 @@ function impParse(text, hid) {
 /* screw-in filters for the list's lenses (Ofir 21.12): each lens's screw-in thread (lensThread, Data Research), and the house's filter of the
    line's kind in each size: one per size; under a heading that asks for adapters ("מתברגים + מתאמים לכל העדשות"), one at the largest thread
    and a step-up ring for each smaller one (ACC Boss's ruling). A size the house lacks, or a lens with no front thread, is said, not guessed.
-   The data only (r.fsz): the review's panel for it waits for the design (A / B / C) */
+   r.fsz is what was found; r.scr the review's panel (Ofir 21.12, option B): a button for each size or ring the house has, pressed, since
+   the list asked for it; what it lacks is said under them, with no button */
 function impScrew(rows, hid) {
   const scr = rows.filter(r => r.kindA === "screw-in"); if (!scr.length) return;
   const th = new Map(), unknown = [];
@@ -871,8 +872,13 @@ function impScrew(rows, hid) {
       const max = sizes[sizes.length - 1];
       r.fsz = { kind: r.name, sizes: [{ mm: max, lenses: sizes.flatMap(k => th.get(k)), ...find(r, max) }], rings: sizes.slice(0, -1).map(k => ({ from: k, to: max, lenses: th.get(k), ...ring(k, max) })), unknown };
     } else r.fsz = { kind: r.name, sizes: sizes.map(k => ({ mm: k, lenses: th.get(k), ...find(r, k) })), rings: [], unknown };
+    const gs = [...r.fsz.sizes.filter(x => x.id).map(x => ({ id: x.id, g: `${x.mm}mm` })), ...r.fsz.rings.filter(x => x.id).map(x => ({ id: x.id, g: `${x.from}–${x.to} ring` }))];
+    if (gs.length) { r.scr = { gs, on: gs.map((x, j) => j), name: r.name }; r.kind = "maybe"; }
   }
 }
+// the lenses of one size, short: "Cooke SP3 25, 32, 50, 75" for four of one set
+const impLensKey = ls => { const by = new Map(); for (const l of ls) { const m = /^(.*\S)\s+(\d+(?:\.\d+)?)$/.exec(l), k = m ? m[1] : l; (by.get(k) || by.set(k, []).get(k)).push(m ? m[2] : ""); }
+  return [...by].map(([k, f]) => f.every(Boolean) ? `${k} ${f.sort((a, b) => a - b).join(", ")}` : k).join(" · "); };
 /* the same line matched by you at another house: that item's model here, if this house has it (found by its name) */
 function impElsewhere(hid, k) {
   if (!k) return "";
@@ -983,7 +989,7 @@ function impTxRxOf(r) {
 }
 function impItems(rows) {
   const by = new Map();
-  rows = rows.flatMap(r => r.set ? r.set.on.map(j => ({ ...r, set: null, id: r.set.gs[j].id, nm: "" })) : [r]);   // a set: each grade ticked, the set's count
+  rows = rows.flatMap(r => r.set || r.scr ? (r.set || r.scr).on.map(j => ({ ...r, set: null, scr: null, id: (r.set || r.scr).gs[j].id, nm: "" })) : [r]);   // a set: each grade ticked, the set's count; screw-in: each size pressed
   for (const r of rows) {
     if (!r.on || !(r.qty > 0)) continue;
     const k = r.id ? "i:" + r.id : "c:" + flat(r.name);
@@ -1002,8 +1008,8 @@ function impItems(rows) {
 var impState = null;   // { hid, text, rows, ready } while the New production form is open
 const IMP_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>`;
 const IMP_ACCEPT = ".docx,.xlsx,.pdf,.csv,.txt,text/plain,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-const impOnRows = () => impState ? impState.rows.filter(r => r.on && r.qty > 0 && (!r.set || r.set.on.length)) : [];
-const impLines = () => impOnRows().reduce((a, r) => a + (r.set ? r.set.on.length : 1), 0);   // a set: a line for each grade ticked
+const impOnRows = () => impState ? impState.rows.filter(r => r.on && r.qty > 0 && (!r.set || r.set.on.length) && (!r.scr || r.scr.on.length)) : [];
+const impLines = () => impOnRows().reduce((a, r) => a + (r.set || r.scr ? (r.set || r.scr).on.length : 1), 0);   // a set: a line for each grade ticked
 const IMP_GO = "__imp", IMP_READY = "__imp_ready";
 var impPrev = "";   // what Start from showed before "Import a list…" was chosen: shown again when the sheet closes
 function impStartHtml(lists, pick) {
@@ -1128,15 +1134,30 @@ function impSetHtml(r) {
     + `<span class="imp-sub"><span></span><span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many of each"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span>`
     + `<input class="imp-note" type="text" data-imp-note="${r.i}" value="${esc(r.note || "")}" maxlength="200" dir="auto" autocomplete="off" placeholder="Note (optional)" aria-label="Note for “${esc(r.raw)}”"></label>`;
 }
-function impGrTap(b, every) {   // a grade of a set ticked or not, or all of them
-  const r = impState && impState.rows[+b.dataset.i]; if (!r || !r.set) return;
-  if (every) r.set.on = r.set.on.length === r.set.gs.length ? [] : r.set.gs.map((x, j) => j);
-  else { const j = +b.dataset.g; r.set.on = r.set.on.includes(j) ? r.set.on.filter(x => x !== j) : [...r.set.on, j].sort((a, c) => a - c); }
-  const el = b.closest(".imp-row"); if (el) el.outerHTML = impSetHtml(r);
+/* screw-in filters for the list's lenses (Ofir 21.12, option B): the set panel's look; a button for each size (and step-up ring) the house
+   has, pressed; under them which lenses each is for, and what the house lacks or a lens with no front thread, said only */
+function impScrewHtml(r) {
+  const s = r.scr, f = r.fsz, n = s.gs.length, k = s.on.length, all = k === n;
+  const key = [...f.sizes.map(x => `${x.mm}mm: ${impLensKey(x.lenses)}${x.id ? "" : ` (${x.why})`}`), ...f.rings.map(x => `${x.from}–${x.to} ring: ${impLensKey(x.lenses)}${x.id ? "" : ` (${x.why})`}`),
+    ...(f.unknown.length ? [`No screw-in size: ${f.unknown.join(" · ")}`] : [])];
+  return `<label class="ck-row imp-row imp-set"><span class="imp-o" dir="auto">“${esc(r.raw)}”</span><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-set-n" dir="auto">${esc(s.name)} – screw-in</span>`
+    + `<span class="imp-set-q">${f.rings.length ? "One at the largest thread, a step-up ring for each smaller one." : "One for each thread size of the list's lenses."}</span>`
+    + `<span class="imp-grades" role="group" aria-label="Sizes for “${esc(r.raw)}”">${s.gs.map((x, j) => `<button type="button" class="imp-gr" data-act="imp-gr" data-i="${r.i}" data-g="${j}" aria-pressed="${s.on.includes(j)}" aria-label="${esc(ITEM.get(x.id).it.name)}">${esc(x.g)}</button>`).join("")}</span>`
+    + `<span class="imp-set-bar"><small>${key.map(esc).join("<br>")}</small></span>`
+    + `<span class="imp-set-bar"><small>${k} of ${n} · each a line of ${r.qty}</small><button class="btn sm" type="button" data-act="imp-gr-all" data-i="${r.i}" aria-pressed="${all}">${all ? "None" : `All ${n}`}</button></span>`
+    + `<span class="imp-sub"><span></span><span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many of each"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span>`
+    + `<input class="imp-note" type="text" data-imp-note="${r.i}" value="${esc(r.note || "")}" maxlength="200" dir="auto" autocomplete="off" placeholder="Note (optional)" aria-label="Note for “${esc(r.raw)}”"></label>`;
+}
+function impGrTap(b, every) {   // a grade of a set ticked or not, or all of them; a screw-in size the same
+  const r = impState && impState.rows[+b.dataset.i], s = r && (r.set || r.scr); if (!s) return;
+  if (every) s.on = s.on.length === s.gs.length ? [] : s.gs.map((x, j) => j);
+  else { const j = +b.dataset.g; s.on = s.on.includes(j) ? s.on.filter(x => x !== j) : [...s.on, j].sort((a, c) => a - c); }
+  const el = b.closest(".imp-row"); if (el) el.outerHTML = impRowHtml(r);
   const u = document.getElementById("impUse"); if (u) u.textContent = impUseText();
 }
 function impRowHtml(r) {
   if (r.set) return impSetHtml(r);
+  if (r.scr) return impScrewHtml(r);
   const opt = (v, t, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(t)}</option>`;
   const nm = id => { const e = ITEM.get(id); return !e ? id : (e.it.ndset && ndLineName(e, impNd(id, r.name, r.ndc || []))) || e.it.name; };   // an ND set: with the filters the line names
   // the chosen item shows the name the line will go in with, when it was changed here
@@ -1225,7 +1246,7 @@ function impStep(b, by) {
   const r = impState && impState.rows[+b.dataset.i]; if (!r) return;
   r.qty = Math.max(1, Math.min(999, r.qty + by));
   const inp = b.parentElement && b.parentElement.querySelector("input"); if (inp) inp.value = r.qty;
-  const sm = r.set && b.closest(".imp-set") && b.closest(".imp-set").querySelector(".imp-set-bar small"); if (sm) sm.textContent = sm.textContent.replace(/\d+$/, r.qty);   // "each a line of 2"
+  const sm = (r.set || r.scr) && b.closest(".imp-set") && [...b.closest(".imp-set").querySelectorAll(".imp-set-bar small")].pop(); if (sm) sm.textContent = sm.textContent.replace(/\d+$/, r.qty);   // "each a line of 2"
 }
 function impUse() {
   if (!impState || !impOnRows().length) { toast("Tick at least one line."); return; }

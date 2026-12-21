@@ -2436,3 +2436,13 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
     && llT.one === "none" && llF2.text === "Ø80" && llT2.one === "77" && gF.text === "Ø114" && gT.one === "105"
     && cF.fr.per[40] === "95" && cF.fr.per[85] === "85" && cT.per[40] === "86" && cT.per[125] === "82" && !gjF && gjT.one === "82" && !gj85,
     "DZOFilm: Arles 95 / M86 (14: no thread), Pictor 95 / 86, Ling Lung 80 (10-24 no thread, 20-70 77), Gnosis 114 / 105; Blazar Cato 40 95/86, the rest 85/82; Great Joy 35/50 thread 82, no front"); }
+{ // the screw-in panel in Check the import (Ofir 21.12, option B): a button for each size or ring the house has, pressed; the rest said only
+  const L = "1* Cooke SP3 Full-Frame 6-Lens Prime Set\n1* Sony FE 14mm f/1.8 GM\n";
+  const a = A.impParse(L + "מתברגים + מתאמים לכל העדשות:\nPOLA", "utopia").find(r => r.scr), b = A.impParse(L + "פילטרים מתברגים:\n2* POLA", "utopia").find(r => r.scr);
+  const ha = A.impRowHtml(a), hb = A.impRowHtml(b);
+  ok(a.scr.gs.length === 1 && a.scr.on.join() === "0" && (ha.match(/class="imp-gr"/g) || []).length === 1 && /58–77 ring: Cooke SP3 25, 32, 50, 75 \(Utopia has no 58–77mm step-up ring\)/.test(ha) && /No screw-in size: Sony FE 14/.test(ha),
+    "import: screw-in with adapters at Utopia: the 77mm pola as a pressed button; the missing 58–77 ring and the FE 14 said, with no button");
+  ok(b.scr.gs.map(x => x.g).join() === "58mm,77mm" && b.scr.on.length === 2 && /aria-pressed="true">None</.test(hb) && /77mm: Cooke SP3 18, 100/.test(hb), "import: screw-in without adapters: a pressed button per size, a lens key under them, None");
+  let it = A.impItems([b]); ok(it.length === 2 && it.every(x => x.qty === 2) && it.some(x => /58mm/.test(A.ITEM.get(x.id).it.name)), "import: each pressed size goes in as a line of the row's count");
+  b.scr.on = [1]; it = A.impItems([b]); ok(it.length === 1 && /77mm/.test(A.ITEM.get(it[0].id).it.name), "import: a size let go stays out of the list");
+  b.scr.on = []; ok(A.impItems([b]).length === 0, "import: no size pressed, nothing goes in"); }

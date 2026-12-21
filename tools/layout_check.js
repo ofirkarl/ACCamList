@@ -48,6 +48,8 @@ const SCREENS = {
   imptx: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["1* סט בולט 750 משדר + 2* מקלטים", "Easyrig"].join(String.fromCharCode(10)), "utopia"), ready: false }; impReview();`,
   // a filter set: what it holds, one panel (Ofir 21.12, option C)
   impset: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["2* set TIFFEN black satin", "Black Pro-Mist SETS", "Easyrig"].join(String.fromCharCode(10)), "utopia"), ready: false }; impReview(); impState.rows[0].set.on = [1]; impReview();`,
+  // screw-in filters for the list's lenses (Ofir 21.12, option B): a size button each, the lens key under them, one size let go
+  impscr: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["1* Cooke SP3 Full-Frame 6-Lens Prime Set", "1* Sony FE 14mm f/1.8 GM", "פילטרים מתברגים:", "2* POLA", "Easyrig"].join(String.fromCharCode(10)), "utopia"), ready: false }; impReview(); impState.rows.find(r => r.scr).scr.on = [1]; impReview();`,
   impkid: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["MacBook Pro + USB HUB", "Slate + Marker", "Alexa Mini"].join(String.fromCharCode(10)), "utopia"), ready: false, showFound: true }; impReview();`,
   // Check the import, one line split in 3 (Ofir 21.12): each row with its Split, the parts together under the line
   impsplit: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["2x Alexa Mini", "24v Brick for Alexa Mini + Charger x4", "משהו שלא קיים", "Easyrig"].join(String.fromCharCode(10)), "utopia"), ready: false }; impReview(); impSplit(1); impSplit(1);`,
@@ -89,7 +91,7 @@ const STACK = [
 ];
 // things of one role that share one height: [screen, selector]
 const SAME = [
-  ["imptx", "#modal .imp-row .tx-pill, #modal .imp-split"], ["impset", "#modal .imp-gr"], ["impset", "#modal .imp-set-bar .btn"],
+  ["imptx", "#modal .imp-row .tx-pill, #modal .imp-split"], ["impset", "#modal .imp-gr"], ["impset", "#modal .imp-set-bar .btn"], ["impscr", "#modal .imp-gr"], ["impscr", "#modal .imp-set-bar .btn"],
   ["impkid", "#modal .imp-kid .btn, #modal .imp-kid .x"], ["impsplit", "#modal .imp-split"], ["impsplit", "#modal .imp-row .stepper"],
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
   ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["apk", "#modal .modal-actions.pair .btn"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"], ["signin", ".wl-sign .wl-in"], ["signback", ".wl-sign .wl-in"], ["mailwait", ".wl-sign .wl-in"],
