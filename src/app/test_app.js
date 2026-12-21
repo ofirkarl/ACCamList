@@ -2325,3 +2325,8 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
     "import: a set named SETS or without a size is the house's grades in 4x5.6");
   ok(!g("set TIFFEN black satin", "glikson").some(r => /proxar/i.test(nm(r.id))) && g("Black Pro-Mist set", "different").length === 1 && /Set Of 3/.test(nm(g("Black Pro-Mist set", "different")[0].id)),
     "import: a Black Satin set is no Proxar set; a set the house has as one item is that item"); }
+{ // a size in a section's heading is its lines' size (Ofir 21.12, "פילטרים | 4x5.6 : …")
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
+  const P = A.impParse(A.impDocxText('<w:body><w:tbl><w:tr><w:tc><w:p><w:r><w:t>פילטרים</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>4x5.6 :</w:t></w:r></w:p><w:p><w:r><w:t>POLA</w:t></w:r></w:p><w:p><w:r><w:t>Pola 82mm</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body>'), "utopia");
+  const T = A.impParse("Filters: 4x5.6\nPOLA", "utopia");
+  ok(/4X5\.6/i.test(nm(P[0].id)) && /82mm/.test(nm(P[1].id)) && /4X5\.6/i.test(nm(T[0].id)), "import: a size in the section's heading is the size of its lines; a line's own size keeps"); }

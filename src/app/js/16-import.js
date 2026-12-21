@@ -147,7 +147,7 @@ const IMP_TITLE = /(?:^|[\s–-])(?:ציוד מצלמה|רשימת|רשימה|ב
 const IMP_NOTE_W = new Set("לוודא חייבים חייב חובה במידה במידת להוסיף בדיקת בדיקה סופית עוזרי עוזר הפקה ההפקה תאריך צוות אופציה אופציונלי בהמשך טסטים טסט הערה הערות לגבי נצטרך לקחת ניקח להביא לבדוק צריך צריכים נדרש בבקשה תודה אישור למקרה במקרה חירום איתי בדגש".split(" "));
 function impRows(text) {
   const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n").slice(0, IMP_MAX_LINES * 2);
-  const out = [], gsec = ["", ""]; let cols = null, pend = 0;
+  const out = [], gsec = ["", ""]; let cols = null, pend = 0, rowSz = "", secSz = "";   // a size in a section's heading: its lines' size (Ofir 21.12)
   const note = t => { const last = out[out.length - 1]; if (last && !last.head) last.note = (last.note ? last.note + " · " : "") + t; };
   // one cell (or one plain line): its first line is the item, with the count from the cell before it; the lines under it are more
   //   items, or that item's details; "A \ 2x B" is two items
@@ -155,6 +155,9 @@ function impRows(text) {
     let k = 0;
     for (const para of c.split(IMP_PARA)) for (const [j, part] of para.split(/\s*\\\\\s*/).entries()) {
       const p0 = part.trim().replace(/(\d)\\(\d)/g, "$1/$2"); if (!p0) continue;   // 1\8 is 1/8
+      const sz = p0.match(/^[:\s–-]*(\d+(?:\.\d+)?\s*["”]?\s*[x×]\s*\d+(?:\.\d+)?)["”]?[:\s–-]*$/i), hs = p0.match(/^(.+?)\s*[:：]\s*(\d+(?:\.\d+)?\s*["”]?\s*[x×]\s*\d+(?:\.\d+)?)["”]?\s*$/i);
+      if (sz) { rowSz = sz[1]; continue; }   // "פילטרים | 4x5.6 : …": the size of what this row of the list holds
+      if (hs && impSecOf(hs[1])) { gsec[0] = impSecOf(hs[1]); secSz = hs[2]; out.push({ raw: p0, head: hs[1] }); continue; }   // "Filters: 4x5.6"
       if (impIsMeta(p0)) continue;
       // "Black Pro-Mist 1/8, 1/4": one line for each strength
       const fr = p0.match(/^(.*?\D)\s*(\d\/\d{1,2}(?:[\s,]+\d\/\d{1,2})+)\s*(.*)$/);
@@ -169,13 +172,14 @@ function impRows(text) {
       if (!first && last && !last.head && ((/\+\s*$/.test(last.name) && !/^\d{1,3}\s*[x×*]/i.test(p)) || /^\+/.test(p))) { last.name = (last.name.replace(/\s*\+\s*$/, "") + " + " + p.replace(/^\+\s*/, "")).slice(0, 600); continue; }
       if (!first && (IMP_DETAIL.test(p) || impNumsOnly(p) || (j > 0 && !/^\d{1,3}\s*x\s/i.test(p)))) { note(p); continue; }
       const r = impLine(p, first && qty > 0); if (!r) continue;
-      if (r.head) { const sc = impSecOf(r.head); if (sc) gsec[0] = sc; out.push({ raw: p, ...r }); continue; }
+      if (r.head) { const sc = impSecOf(r.head); if (sc) gsec[0] = sc; secSz = ""; out.push({ raw: p, ...r }); continue; }
       if (first && qty && !r.saidQty) { r.qty = qty; r.saidQty = true; }
-      out.push({ raw: p, ...r, sec: at }); if (extra) note(extra);
+      out.push({ raw: p, ...r, sec: at, ...(rowSz || secSz ? { anchor: rowSz || secSz } : {}) }); if (extra) note(extra);
       }
     }
   };
   for (const raw of lines) {
+    rowSz = "";
     if (out.length >= IMP_MAX_LINES) break;
     const cells = raw.split("\t").map(c => c.trim()), full = cells.filter(Boolean);
     if (!full.length) continue;
@@ -751,7 +755,7 @@ function impParse(text, hid) {
   const named = (x, k) => { const v = nms[k]; if (v && v.id === x.id && v.nm) x.nm = String(v.nm).slice(0, 160); return x; };   // the name you gave it before
   const one = (r, name, m) => {   // a row for one item: what you matched it to before, or the catalog's best
     const k = impKey(name), had = Object.prototype.hasOwnProperty.call(learned, k) ? learned[k] : undefined;
-    m = m || impMatch(hid, name, r.sec);
+    m = m || impMatch(hid, r.anchor && !impSize(name) && !/\d{2,3}\s*mm/i.test(name) ? `${name} ${r.anchor}` : name, r.sec);   // the size its section's heading names
     const base = { i: 0, raw: r.raw, name, qty: r.qty, note: r.note || "", on: true, ndc: m.nd || [] };
     // typed in before: so while the catalog still has nothing for it; once it offers something (a new item, a kind it now knows), that is shown to check
     if (had !== undefined && ((had === "" && m.kind === "none") || ITEM.has(had))) return named({ ...base, kind: had ? "sure" : "none", id: had, init: had, opts: [...new Set([...(had ? [had] : []), ...m.opts.map(o => o.id)])], learned: true }, k);   // matched before, by you
@@ -814,7 +818,7 @@ function impGradeSet(r, hid) {
   if (!g0) return [r];
   const of = [];
   for (const [id, x] of ITEM) { if (x.h.id !== hid || x.it.removed || !impFil(x)) continue; const g = impGrade(x.it.name); if (g && g.fam === g0.fam) of.push({ id, ...g }); }
-  const said = impSize(t), sizes = [...new Set(of.map(x => x.size))];
+  const said = impSize(t) || impSize(r.anchor || ""), sizes = [...new Set(of.map(x => x.size))];
   const size = said ? said : sizes.includes("4x5.6") ? "4x5.6" : g0.size;   // the size the line names, else 4x5.6, the usual one
   for (const [id, x] of ITEM) if (x.h.id === hid && !x.it.removed && impFil(x) && /\bset\b/i.test(x.it.name) && impFam(x.it.name) === g0.fam && impSize(x.it.name) === size)
     return [{ ...r, forceId: id }];   // the house has that set as one item ("Black Pro-Mist Set Of 3 Filters"): that, to check
