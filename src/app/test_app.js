@@ -2501,7 +2501,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
     && !z("Canon RF 70-200mm f/2.8 L Zoom Lens", "70-200mm") && z("Canon RF 200-800mm f/6.3-9 Is Usm Lens (Canon RF)", "200-800mm", "f/6.3") === "2'7\"–10'10\""
     && z("Tokina 50-135mm f/2.8 (Nikon Mount)", "50-135mm") === "3'3\"" && z("Tokina 16-50mm f/2.8 (Nikon Mount)", "16-50mm") === "1'",
     "EF 70-200 no IS 4'11\" (IS II stays 3'11\"), RF 70-200 first 2'4\" (a name with no version stays empty), RF 200-800, Tokina 50-135 / 16-50"); }
-{ // Learning Curve, Ofir's lists overnight (22.12): plurals, the trade's names, kinds that are never another
+{ // Learning Curve, colleagues' lists overnight (22.12): plurals, the trade's names, kinds that are never another
   const nm = (h, t) => { const m = A.impMatch(h, t); return m.id ? A.ITEM.get(m.id).it.name : ""; }, T = t => A.impToks(t);
   ok(T("9x BNC cables").includes("cable") && T("Metalini").includes("matthellini") && T("Pedanini").includes("pedanin") && T("Chrosiel One Sided").includes("chrosziel") && T("EZ Rig Mini-Max").join(" ") === "easyrig minimax"
     && T("HDMI (Regular to Regular)").includes("cable") && T("Quad Splitter 4:1").includes("multiviewer") && ["axs", "512", "s48"].every(w => T("AXS-A512S48/S24").includes(w)),
@@ -2509,13 +2509,13 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(!/BP-U60/.test(nm("utopia", "Sony 60’’ TV (w. Stand)")) && !/Black Arm/.test(nm("utopia", "3* בד שחור גדול")) && !/Pocket/.test(nm("utopia", "Blackmagic Design Pyxis 6K")) && !/RS4 Mini/.test(nm("utopia", "Ronin RS4 Pro Combo Kit")),
     "import: a TV is no battery, בד שחור a cloth and no arm, a Pyxis no Pocket, an RS4 Pro no RS4 Mini");
   ok(A.impMatch("utopia", "Multi Card Reader").opts.every(o => /\/|multi/i.test(A.ITEM.get(o.id).it.name)), "import: a multi card reader offers the house's readers of several card kinds"); }
-{ // Learning Curve, Ofir's lists overnight round 2 (22.12): Bolt 4K is no Bolt 6, a Mirage set is the matte box, Milvus is its own line, V-Lock batteries named without a model
+{ // Learning Curve, colleagues' lists overnight round 2 (22.12): Bolt 4K is no Bolt 6, a Mirage set is the matte box, Milvus is its own line, V-Lock batteries named without a model
   const nm = (h, t) => { const m = A.impMatch(h, t); return m.id ? A.ITEM.get(m.id).it.name : ""; }, T = t => A.impToks(t);
   ok(T("Bolt 750 4K").includes("bolt4k") && T("Teradek Bolt 6 1:2").includes("bolt6") && T("Tilta Mirage Set").includes("mattebox") && !/CP\.3|Compact Prime/.test(nm("utopia", "Zeiss EF Milvus Set – 25mm ,50mm, 85mm")),
     "import: Bolt 4K and Bolt 6 are two generations, a Mirage set is its matte box, a Milvus set is never a CP.3 set");
   const vm = A.impMatch("different", "8x Medium Size V-Lock Batteries");
   ok(vm.kind === "maybe" && vm.opts.length > 1 && vm.opts.every(o => /v[\s-]?(lock|mount)/i.test(A.ITEM.get(o.id).it.name) && !/plate|charger/i.test(A.ITEM.get(o.id).it.name)), "import: V-Lock batteries named without a model offer the house's V-Mount batteries, to choose"); }
-{ // Learning Curve, Ofir's lists overnight round 3 (22.12, from an independent review): Stabil arm, Magliner HD XL, G.Diffusion, MD-Quad, LS-11 lens support, a 4-channel V-Mount charger, Hebrew words
+{ // Learning Curve, colleagues' lists overnight round 3 (22.12, from an independent review): Stabil arm, Magliner HD XL, G.Diffusion, MD-Quad, LS-11 lens support, a 4-channel V-Mount charger, Hebrew words
   const T = t => A.impToks(t);
   ok(T("stablearm").join(" ") === "stabil arm" && T("Magliner HD long").includes("xl") && T("Tiffen G.Diffusion 4X5.6 -1/4").includes("golddiffusion") && T("Decimator Design MD-Quad").includes("multiviewer")
     && T("adapter lens LS-11").includes("support") && T("SWIT D-3004S").includes("charger") && T("SWIT D-3004S").includes("vmount") && !T("Utopia Electric 360° Rotating Display Stand").includes("stand"),
