@@ -2704,3 +2704,13 @@ global.fsFatalTest = () => {
   const ff = t => A.impParse(t, "utopia")[0].id;
   ok(ff("פולופוקוס 2 צדדים") === ff("פולופוקוס שני צדדים") && ff("פולופוקוס צד 1") === ff("פולופוקוס צד אחד") && ff("פולופוקוס צד 1") !== ff("פולופוקוס 2 צדדים"),
     "spoken list: a follow focus said with its number in digits is still one side / double side"); }
+{ // dictated gear words as Chrome's he-IL writes them (Import list → Learning Curve, 22.12): וי לוק / וי מאונט, סמול אייץ' די, סי פאסט, סי אף אקספרס, אס די
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, P = t => A.impParse(t, "utopia"), r1 = t => P(t)[0];
+  for (const t of ["3x בטריות וי לוק", "בטריות וי מאונט"]) ok(/V-Mount/.test(nm(r1(t).id)) && !/Gel/.test(nm(r1(t).id)), `import (dictated): "${t}" is a V-Mount battery: ${nm(r1(t).id) || "nothing"}`);
+  ok(r1("3x בטריות וי לוק").qty === 3, "import (dictated): the count stays with the V-Lock batteries");
+  ok(/SmallHD/.test(nm(r1("מוניטור סמול אייץ' די 7").id)), "import (dictated): סמול אייץ' די is SmallHD");
+  ok(r1("קורא כרטיסים סי פאסט").kind === "sure" && /CFast Card Reader/.test(nm(r1("קורא כרטיסים סי פאסט").id)), "import (dictated): סי פאסט is CFast");
+  ok(/CFexpress/.test(nm(r1("כרטיס סי אף אקספרס 512").id)), "import (dictated): סי אף אקספרס is CFexpress");
+  ok(/\bSD\b/.test(nm(r1("קורא כרטיסי אס די").id)) && A.impToks("קייס פאס דיגיטלי").every(w => w !== "sd"), "import (dictated): אס די is SD, only as its own two words");
+  const rows = P("ARRI Alexa Mini\nבטריות וי לוק"), b = rows[rows.length - 1];
+  ok(!/Gel/.test(nm(b.id)) && /v-?mount|v-?lock/i.test(nm(b.id) + " " + (b.name || "") + " " + (b.text || "")), "import (dictated): V-Lock batteries under a camera keep their V-Lock"); }
