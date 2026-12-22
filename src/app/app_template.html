@@ -3618,6 +3618,25 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 @keyframes imp-rec { 50% { opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { .imp-mic[aria-pressed="true"]::after { animation: none; } }
 .imp-sheet:has(.imp-mic[aria-pressed="true"]) #imp-text { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+/* Add Gear / Favorites rows (Ofir 22.12, "+ Add" over a name's last word): the space kept for Add / the counter is the control's own
+   size (44px since the sizes round), its bottom on the row's bottom line, where Add sits; the name's lines are as tall as its letters at
+   any text size; a row with only a short name still has room for the star above Add */
+.ctl-sp { width: 104px; height: 44px; vertical-align: bottom; }
+.item.has-tx .ctl-sp { width: 118px; }
+.item > .info > .nm-row, .item > .info > .nm-row > .nm { line-height: max(22px, 1.4em); }
+#tree li.item:not(.edit), .fav-list li.item { min-height: var(--row2-h, 90px); }
+#tree .nm-tools > .cat-all { margin-block: 0; }   /* the open-all arrow, when a long name sends it to a line of its own, stays under the name, not over its last line */
+.item > .info > .tools { margin-bottom: 0; }   /* the star and the globe end where the name's next line starts, never over it */
+/* Find a lens: the houses' tabs keep each name whole on one line; when they don't all fit (a narrow phone, large text) the row
+   scrolls sideways, as the chips do ("Diff-e-rent" broke at its hyphen and its last letter fell onto the scale) */
+.lf-tabs { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; border-bottom: 0; box-shadow: inset 0 -1px 0 var(--line); }
+.lf-tabs::-webkit-scrollbar { display: none; }
+.lf-tabs button { flex: none; white-space: nowrap; }
+.lf-tabs button[aria-pressed="true"]::after { bottom: 0; }
+/* Lens cards: the reset button keeps its place while hidden, so the bar is as wide in every state; where it can't hold everything
+   (320px, large text: the zoom's + sat on its own button) the zoom takes a row of its own, at its end, in every state alike */
+.lc-bar { flex-wrap: wrap; row-gap: 8px; }
+.lc-bar > .lc-reset[hidden] { display: grid; visibility: hidden; }
 </style>
 
 <div class="app">

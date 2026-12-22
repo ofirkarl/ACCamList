@@ -7,6 +7,9 @@
 //   5. blocks stacked in a column keep one rhythm: the same space between every two, none sitting on the next (STACK below);
 //   6. on every screen, no framed block sits on a framed block of another kind (Ofir 19.12: the empty list's card sat on the
 //      first section). Blocks of one kind may touch: that is a sheet (the sections, the categories, the rows of a list).
+//   7. OVERLAP (Ofir 22.12: "+ Add" sat over the last word of a name): no control's box (a button, an icon, the star, the globe,
+//      a counter, a chip) covers another element's text ink, and no two controls cover each other. On every screen, and on Add Gear
+//      and the Camera List of every rental house with every folder open, so every real name is measured, borderline ones included.
 // Usage:  node tools/layout_check.js [src/build/ac-cam-list.html]
 // Needs playwright-core (npm i playwright-core, or NODE_PATH to a folder that has it) and Chrome or Edge (CHROME=path to override).
 const path = require("path"), fs = require("fs");
@@ -141,6 +144,39 @@ const ONE = ["primary", "secondary", "destructive", "segment", "choice", "add", 
 const INPUTS = "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea";
 // info only, not tappable (Ofir 22.12): a small label with 6px corners (--r-sm), never a pill
 const BADGE_R = "6px", BADGES = ".sel, .tab .num, .nav-tab .num, .mc-unit, .room-tag";
+// in the page: every text ink a control's box covers, and every two controls covering each other (the controls' own text, a control
+// inside another, an overlay over the page and the text it scrolls past, hidden and clipped ink are not counted)
+const OVERLAP = `(root) => {
+  const CTL = "button, [role=button]:not(.nm-btn), a.btn, label.btn, a.ext, .stepper, select, input[type=checkbox], input[type=radio]", IGN = ".ph-camb", CORNER = [[".pc-star", ".pc-head"]];
+  const cache = new Map();
+  const seen = el => { if (cache.has(el)) return cache.get(el); let v = true; const c = getComputedStyle(el);
+    const pe = el.parentElement; if (c.display === "none" || c.visibility === "hidden" || +c.opacity === 0 || pe && pe.tagName === "DETAILS" && !pe.open && el.tagName !== "SUMMARY") v = false; else if (el.parentElement && el !== root) v = seen(el.parentElement); cache.set(el, v); return v; };
+  const ccache = new Map();
+  const clip = el => { if (ccache.has(el)) return ccache.get(el); let r = el.parentElement && el !== root ? clip(el.parentElement) : { l: -1e9, t: -1e9, r: 1e9, b: 1e9 };
+    const c = getComputedStyle(el); if (c.overflowX !== "visible" || c.overflowY !== "visible" || c.clipPath !== "none" || c.clip !== "auto") { const q = el.getBoundingClientRect(); r = { l: Math.max(r.l, q.left), t: Math.max(r.t, q.top), r: Math.min(r.r, q.right), b: Math.min(r.b, q.bottom) }; }
+    ccache.set(el, r); return r; };
+  const lcache = new Map();
+  const layer = el => { if (lcache.has(el)) return lcache.get(el); const p = getComputedStyle(el).position; const v = /fixed|sticky/.test(p) ? el : el.parentElement && el !== root ? layer(el.parentElement) : null; lcache.set(el, v); return v; };
+  const B = 40, txt = new Map(), out = [];
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let t;
+  while ((t = tw.nextNode())) { const el = t.parentElement; if (!t.textContent.trim() || !el || !seen(el)) continue; const cp = clip(el); const rg = document.createRange(); rg.selectNodeContents(t);
+    for (const x of rg.getClientRects()) { const r = { l: Math.max(x.left, cp.l), t: Math.max(x.top, cp.t), r: Math.min(x.right, cp.r), b: Math.min(x.bottom, cp.b), el, s: t.textContent.trim() };
+      if (r.r - r.l < 2 || r.b - r.t < 2) continue; for (let y = Math.floor(r.t / B); y <= Math.floor(r.b / B); y++) (txt.get(y) || txt.set(y, []).get(y)).push(r); } }
+  const ctls = [...root.querySelectorAll(CTL)].filter(e => seen(e) && !e.matches(IGN) && !e.closest(IGN)).map(e => { const q = e.getBoundingClientRect(), cp = clip(e); return { e, l: Math.max(q.left, cp.l), t: Math.max(q.top, cp.t), r: Math.min(q.right, cp.r), b: Math.min(q.bottom, cp.b) }; }).filter(c => c.r - c.l > 2 && c.b - c.t > 2);
+  const name = e => e.tagName.toLowerCase() + (e.classList.length ? "." + [...e.classList].join(".") : "");
+  const hit = (a, b, tol) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > tol && Math.min(a.b, b.b) - Math.max(a.t, b.t) > tol;
+  const corner = (a, b) => CORNER.some(([x, y]) => a.matches(x) && b.matches(y) || a.matches(y) && b.matches(x));   // a control set on another's corner on purpose: the archive card's star (its name keeps clear of it)
+  const ctlOf = el => el.closest(CTL);
+  const done = new Set();
+  for (const c of ctls) { const L = layer(c.e);
+    for (let y = Math.floor(c.t / B); y <= Math.floor(c.b / B); y++) for (const r of txt.get(y) || []) {
+      if (c.e.contains(r.el) || layer(r.el) !== L || !hit(c, r, 1)) continue; const rc = ctlOf(r.el); if (rc && corner(c.e, rc)) continue; const k = name(c.e) + "|" + r.s; if (done.has(k)) continue; done.add(k);
+      out.push(\`overlap: \${name(c.e)} covers the words "\${r.s.slice(0, 40)}" (\${(Math.min(c.r, r.r) - Math.max(c.l, r.l)).toFixed(1)} x \${(Math.min(c.b, r.b) - Math.max(c.t, r.t)).toFixed(1)}px)\`); } }
+  ctls.sort((a, b) => a.t - b.t);
+  for (let i = 0; i < ctls.length; i++) for (let j = i + 1; j < ctls.length && ctls[j].t < ctls[i].b; j++) { const a = ctls[i], b = ctls[j];
+    if (a.e.contains(b.e) || b.e.contains(a.e) || layer(a.e) !== layer(b.e) || corner(a.e, b.e) || !hit(a, b, 1)) continue;
+    out.push(\`overlap: \${name(a.e)} and \${name(b.e)} cover each other\`); }
+  return out; }`;
 const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement); let s = ':root{'; for (const n of ['2xs','xs','sm','md','base','lg','xl','2xl','3xl','4xl','5xl','6xl','display']) s += '--fs-' + n + ':' + (parseFloat(cs.getPropertyValue('--fs-' + n)) * ${k}).toFixed(1) + 'px;'; const st = document.createElement('style'); st.textContent = s + '}'; document.head.appendChild(st); })()`;
 (async () => {
   if (!exe) { console.error("no Chrome or Edge found: set CHROME"); process.exit(2); }
@@ -151,7 +187,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
     await pg.evaluate(BIG(k));
     await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });   // measured at rest, not halfway through a fade
-    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, look, k1, BTN_R: btnR }) => {
+    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look, k1, BTN_R: btnR }) => {
       const BTN_R = eval(btnR);
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
@@ -290,12 +326,34 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           const lk = [c.borderTopWidth, c.borderTopStyle, c.borderTopColor, c.backgroundColor, c.boxShadow, c.color, c.borderTopLeftRadius].join(" | ");
           if (k1) INLOOKS.push(lk + " @ " + e.tagName.toLowerCase() + (e.className ? "." + String(e.className).trim().split(/\s+/)[0] : "") + (e.id ? "#" + e.id : ""));
           if (k1 && e.getBoundingClientRect().height < 43.5) out.push(`field under 44px: ${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${e.className ? "." + e.className : ""} ${Math.round(e.getBoundingClientRect().height)}px`); } }
+      // nothing covers words or another control (Ofir 22.12): on a sheet, the sheet; else the page
+      { const mo = document.getElementById("modal"); for (const x of eval(OVERLAP)(mo && vis(mo) ? mo : document.getElementById("view"))) out.push(x); }
       return { out, rows, looks, warn, inl: INLOOKS };
-    }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, look: w === 400 && k === 1, k1: k === 1, BTN_R: BTN_R.toString() });
+    }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look: w === 400 && k === 1, k1: k === 1, BTN_R: BTN_R.toString() });
     if (r.rows) rows[`@${w}px x${k}`] = Object.assign(rows[`@${w}px x${k}`] || {}, { [name]: r.rows });
     for (const x of [...new Set(r.out)]) bad.push(`${name} @${w}px x${k}: ${x}`);
     for (const x of r.looks || []) LOOKS.push({ scr: name, ...x }); for (const x of r.warn || []) WARN.add(x); for (const x of r.inl || []) INL.push(x);
     for (const e of errs) bad.push(`${name} @${w}px x${k}: page error ${e}`);
+    await pg.close();
+  }
+  // OVERLAP on every real name (Ofir 22.12): Add Gear with every folder open, and a Camera List holding every 6th item, for every house
+  for (const w of WIDTHS) for (const k of SIZES) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250); await pg.evaluate(BIG(k));
+    await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
+    const r = await pg.evaluate(async ({ OVERLAP }) => { const out = [], f = eval(OVERLAP), wait = () => new Promise(r => setTimeout(r, 60));
+      app.settings.welcomed = true; closeModal();
+      for (const h of DATA.rental_houses) { const P = newProduction({ name: "שמש של חורף בגליל העליון", houseId: h.id }); P.byCat = true; app.productions.push(P);
+        app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; app.q = ""; render(); await wait();
+        const all = document.querySelector('[data-act="tree-all"]'); if (all) all.click(); await wait();
+        const tree = document.getElementById("tree"); if (!tree) { out.push(`addgear ${h.id}: no catalog`); continue; }
+        for (const x of f(tree)) out.push(`addgear ${h.id}: ${x}`);
+        h.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 6 === 0).forEach(it => setQty(P, it.id, 1));
+        app.tab = "list"; allSections(P).forEach(s => app.open.delete("secx/" + s.id)); render(); await wait();   // every section open
+        for (const x of f(document.getElementById("view"))) out.push(`camlist ${h.id}: ${x}`); }
+      return out; }, { OVERLAP });
+    for (const x of new Set(r)) bad.push(`all names @${w}px x${k}: ${x}`);
+    for (const e of errs) bad.push(`all names @${w}px x${k}: page error ${e}`);
     await pg.close();
   }
   // Preview & export on a wide screen (Ofir 21.12): the paper's top and the panel's first line (Document) on one line, the panel's
