@@ -44,6 +44,8 @@ const SCREENS = {
   archmenu: `P.arch = "on"; app.view = "archive"; render(); prodMenu(P.id);`,
   rules: `app.view = "rules"; render();`,
   browse: `app.view = "browse"; render();`,
+  // the tool row stuck at the top while the list scrolls (Ofir 22.12): measured scrolled down, below
+  camstuck: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
   camshut: `app.pid = P.id; app.view = "production"; app.tab = "list"; allSections(P).forEach(s => app.open.add("secx/" + s.id)); render();`,
   lensfind: `app.lensFrom = null; app.view = "lensfind"; render();`,
   apk: `app.view = "home"; render(); showModal(apkSheetHtml(57));`,
@@ -181,7 +183,8 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
 (async () => {
   if (!exe) { console.error("no Chrome or Edge found: set CHROME"); process.exit(2); }
   const b = await chromium.launch({ executablePath: exe }), bad = [], rows = {}, LOOKS = [], WARN = new Set(), INL = [];
-  for (const w of WIDTHS) for (const k of SIZES) for (const [name, setup] of Object.entries(SCREENS)) {
+  const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : null;   // ONLY=camlist,camstuck runs those screens alone (allnames: the every-name sweep; wide: the wide preview)
+  for (const w of WIDTHS) for (const k of SIZES) for (const [name, setup] of Object.entries(SCREENS).filter(([n]) => !ONLY || ONLY.includes(n))) {
     const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true });
     const errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
@@ -194,6 +197,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 60 === 0).forEach(it => setQty(P, it.id, 1));
       closeModal(); eval(setup); if (!/showModal|impReview|impOpen|prodMenu/.test(setup)) closeModal(); window.scrollTo(0, 0);   // a screen that is a sheet keeps it open (until 22.12 every sheet was closed here and checked empty)
       await (document.fonts ? document.fonts.ready : Promise.resolve()); await new Promise(r => setTimeout(r, 120));
+      if (name === "camstuck") { window.scrollTo(0, 700); await new Promise(r => setTimeout(r, 150)); }
       const IGNORE = ".ph-camb";   // the camera button's + badge sits on its corner on purpose
       const out = [], vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
       if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`page scrolls sideways (${document.documentElement.scrollWidth}px)`);
@@ -257,11 +261,11 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       for (const [scr, sel, ico, bar] of ROWS) { if (scr !== name) continue;
         const rs = [...document.querySelectorAll(sel)].filter(vis).slice(1, 4), tb = document.querySelector(bar);
         if (!rs.length || !tb) { out.push(`rows: nothing found for ${rs.length ? bar : sel}`); continue; }
-        const btn = [...tb.querySelectorAll("button, label.search")].filter(vis)[0];
+        const ctls = [...tb.querySelectorAll("button, label.search")].filter(vis), btn = ctls.reduce((a, e) => (e.getBoundingClientRect().bottom > a.getBoundingClientRect().bottom ? e : a), ctls[0]), first = ctls[0];   // the gap under the lowest row of controls, above the first (a narrow phone: two rows)
         rows = { h: rs.map(e => Math.round(e.getBoundingClientRect().height)), gap: Math.round(tb.getBoundingClientRect().bottom - btn.getBoundingClientRect().bottom) };
         rs.forEach(e => { const a = e.getBoundingClientRect(), i = e.querySelector(ico).getBoundingClientRect(), up = i.top - a.top - parseFloat(getComputedStyle(e).borderTopWidth), dn = a.bottom - parseFloat(getComputedStyle(e).borderBottomWidth) - i.bottom;
           if (Math.abs(up - dn) > 1) out.push(`row icon not in the middle: ${sel} ${up.toFixed(1)}px above, ${dn.toFixed(1)}px below`); });
-        const top = btn.getBoundingClientRect().top - tb.getBoundingClientRect().top;
+        const top = first.getBoundingClientRect().top - tb.getBoundingClientRect().top;
         if (Math.abs(top - rows.gap) > 1) out.push(`tool row not in the middle: ${bar} ${top.toFixed(1)}px above, ${rows.gap}px below`); }
 
       // one look per role: every tappable control has a role, the role's shape, no gradient unless the role has one
@@ -326,6 +330,20 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           const lk = [c.borderTopWidth, c.borderTopStyle, c.borderTopColor, c.backgroundColor, c.boxShadow, c.color, c.borderTopLeftRadius].join(" | ");
           if (k1) INLOOKS.push(lk + " @ " + e.tagName.toLowerCase() + (e.className ? "." + String(e.className).trim().split(/\s+/)[0] : "") + (e.id ? "#" + e.id : ""));
           if (k1 && e.getBoundingClientRect().height < 43.5) out.push(`field under 44px: ${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${e.className ? "." + e.className : ""} ${Math.round(e.getBoundingClientRect().height)}px`); } }
+      // a field's placeholder whole (Ofir 22.12: "Search li"): its words as wide as the field's text box at most
+      { const cv = document.createElement("canvas").getContext("2d");
+        for (const e of document.querySelectorAll("input[placeholder]")) { if (!vis(e) || e.value || !e.placeholder.trim()) continue;
+          const pc = getComputedStyle(e, "::placeholder"); if (/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(pc.color)) continue;
+          const c = getComputedStyle(e); cv.font = `${pc.fontStyle} ${pc.fontWeight} ${pc.fontSize} ${pc.fontFamily}`;
+          const room = e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), need = cv.measureText(e.placeholder).width;
+          if (need > room + 0.5) out.push(`placeholder cut: "${e.placeholder.slice(0, 30)}" in input${e.id ? "#" + e.id : ""} (${need.toFixed(0)}px in ${room.toFixed(0)}px)`); } }
+      // the Camera List's tool row, stuck at the top: at the top, the page's colour behind it, its controls in the middle of its band
+      if (name === "camstuck") { const lt = document.querySelector(".tabpane .list-tools.lt-one");
+        if (!lt) out.push("stuck tool row: none"); else { const r = lt.getBoundingClientRect(), bg = getComputedStyle(lt, "::before").backgroundColor, cs = [...lt.children].filter(vis).map(e => e.getBoundingClientRect());
+          if (Math.abs(r.top) > 1) out.push(`stuck tool row: at ${r.top.toFixed(1)}px, not at the top`);
+          if (/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(bg)) out.push("stuck tool row: no background while stuck");
+          const up = Math.min(...cs.map(q => q.top)) - r.top, dn = r.bottom - Math.max(...cs.map(q => q.bottom));
+          if (Math.abs(up - dn) > 1) out.push(`stuck tool row: controls not in the middle (${up.toFixed(1)}px above, ${dn.toFixed(1)}px below)`); } }
       // nothing covers words or another control (Ofir 22.12): on a sheet, the sheet; else the page
       { const mo = document.getElementById("modal"); for (const x of eval(OVERLAP)(mo && vis(mo) ? mo : document.getElementById("view"))) out.push(x); }
       return { out, rows, looks, warn, inl: INLOOKS };
@@ -337,7 +355,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     await pg.close();
   }
   // OVERLAP on every real name (Ofir 22.12): Add Gear with every folder open, and a Camera List holding every 6th item, for every house
-  for (const w of WIDTHS) for (const k of SIZES) {
+  if (!ONLY || ONLY.includes("allnames")) for (const w of WIDTHS) for (const k of SIZES) {
     const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250); await pg.evaluate(BIG(k));
     await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
@@ -358,7 +376,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
   }
   // Preview & export on a wide screen (Ofir 21.12): the paper's top and the panel's first line (Document) on one line, the panel's
   // labels inside their buttons, and the line between them moving both: dragged to its end the panel is 340 and the paper grows
-  for (const w of [1024, 1280, 1600]) for (const k of [1, 1.3]) {
+  if (!ONLY || ONLY.includes("wide")) for (const w of [1024, 1280, 1600]) for (const k of [1, 1.3]) {
     const pg = await b.newPage({ viewport: { width: w, height: 820 } }), errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250); await pg.evaluate(BIG(k));
     const r0 = await pg.evaluate(() => { app.settings.welcomed = true; closeModal(); const P = newProduction({ name: "שמש של חורף", houseId: "different" });

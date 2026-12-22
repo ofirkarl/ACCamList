@@ -3641,6 +3641,20 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
    bottom on the same line (the old one was 64px tall); an item let go within 12px of it (72px) is deleted, as before */
 #dragTrash { width: 48px; height: 48px; margin-top: 16px; padding: 0; gap: 0; justify-content: center; border-radius: var(--r-ctl); }
 #dragTrash svg { width: 22px; height: 22px; }
+/* Camera List: the tool row (search, open/close all, copy, save, clear) stays at the top while the list scrolls (Ofir 22.12). It keeps
+   its place and height (sticky: nothing reflows); only while stuck it takes the page's colour across the column, over the rows passing
+   under it, with a hairline under it */
+.tabpane .list-tools.lt-one { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; container-type: inline-size scroll-state; }
+.tabpane .list-tools.lt-one::before { content: ""; position: absolute; inset: 0 -16px; z-index: -1; pointer-events: none; }
+@container scroll-state(stuck: top) { .tabpane .list-tools.lt-one::before { background: var(--bg); box-shadow: 0 1px 0 var(--line); } }
+/* the search field beside its buttons, Camera List and Add Gear alike: where it can't hold its word ("Search", 3.4em) beside them (a
+   narrow phone, large text; at 320px the Camera List's was 18px wide, "Search list" cut) it takes the whole row and the buttons go to a
+   row under it, spread evenly. Decided by the row's width and text size only, never by a button hiding (Add Gear's open-all, while
+   searching), so typing never moves it */
+.list-tools.lt-one, .search-row { flex-wrap: wrap; justify-content: space-between; row-gap: 8px; }
+.search-row { container-type: inline-size; }
+@container (width < calc(254px + 3.4em)) { .list-tools.lt-one:has(> .clear-list) > .lsearch { flex-basis: 100%; } }
+@container (width < calc(202px + 3.4em)) { .search-row > .search { flex-basis: 100%; } }
 </style>
 
 <div class="app">
