@@ -320,6 +320,21 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           const rg = document.createRange(); rg.selectNodeContents(v); const ink = rg.getBoundingClientRect(), b = v.getBoundingClientRect();
           if ([...rg.getClientRects()].filter(x => x.width > 1).length > 1) out.push("the version line takes more than one line");
           if (Math.abs((ink.left + ink.right) / 2 - (b.left + b.right) / 2) > 1) out.push(`the version line is not in the middle (${((ink.left + ink.right) / 2 - (b.left + b.right) / 2).toFixed(1)}px)`); } }
+        // every heading and title whole (Ofir 22.12: "MULTICAM MANAGEM…"): on the page and on a sheet, never cut, never an ellipsis or a
+        // clamp, its ink inside its box, no word broken but at a hyphen
+        for (const hd of document.querySelectorAll(":is(#view, #modal) :is(h1, h2, h3, h4, h5, h6, [role=heading]):not(.sr)")) { if (!vis(hd) || !hd.textContent.trim()) continue;   // .sr: for a screen reader only, unseen on purpose
+          const t = hd.textContent.trim().replace(/\s+/g, " ").slice(0, 30);
+          // its letters, line by line, inside every box that clips them (the heading and its parts; a tap area drawn round it is not text)
+          const tw = document.createTreeWalker(hd, NodeFilter.SHOW_TEXT); let tn, cut = false, outBox = false; const hb = hd.getBoundingClientRect();
+          while ((tn = tw.nextNode()) && !cut) { if (!tn.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(tn);
+            const rs = [...rg.getClientRects()].filter(x => x.width > 1);
+            if (rs.some(x => x.left < hb.left - 0.5 || x.right > hb.right + 0.5)) outBox = true;
+            for (let e = tn.parentElement; e && !cut; e = e === hd ? null : e.parentElement) { const c = getComputedStyle(e);
+              if (c.overflowX === "visible" && c.overflowY === "visible" && c.webkitLineClamp === "none") continue;
+              const q = e.getBoundingClientRect(), L = q.left + e.clientLeft, T = q.top + e.clientTop, R = L + e.clientWidth, B = T + e.clientHeight;
+              if (rs.some(x => x.left < L - 0.5 || x.right > R + 0.5 || x.top < T - 1.5 || x.bottom > B + 1.5)) cut = true; } }
+          if (cut) out.push(`title cut: "${t}"`); else if (outBox) out.push(`title out of its box: "${t}"`);
+          const mw = midWord(hd); if (mw) out.push(`a word broken in a title: "${mw}" in "${t}"`); }
         // tiles side by side: one height
         const tiles = [...document.querySelectorAll(".house-opt, .hs-btn, .mc-tile")].filter(vis), rows = new Map();
         for (const e of tiles) { const q = e.getBoundingClientRect(), k = e.parentElement; if (!rows.has(k)) rows.set(k, new Map()); const r = rows.get(k), top = Math.round(q.top); (r.get(top) || r.set(top, []).get(top)).push(Math.round(q.height)); }

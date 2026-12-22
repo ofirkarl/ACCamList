@@ -3671,6 +3671,12 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
   .cam-row.dual.tri:not(.one) > :nth-child(3) { grid-area: 3 / 2; margin-top: 8px; }
   .cam-row.dual.tri:not(.one) > :nth-child(6) { grid-area: 4 / 2; }
 }
+/* page titles whole (Ofir 22.12: "MULTICAM MANAGEM…", and at large text every title's letters cut above and below by its 22px line):
+   the line as tall as the letters; a title wraps at a space, never with an ellipsis */
+.cam-bar h2 { line-height: max(22px, 1.2em); text-overflow: clip; }
+/* and its longest word fits its column: at 320px with large text the title's letters come down to the bar's width (no change elsewhere) */
+.cam-bar { container-type: inline-size; }
+.cam-bar h2 { font-size: min(var(--fs-3xl), 8.4cqi); }
 </style>
 
 <div class="app">

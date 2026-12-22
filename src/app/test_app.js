@@ -1152,7 +1152,7 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
   const cmp = A.camCompareHtml(pc, cs);
   ok(/class="clash"/.test(cmp) && /Same as A!/.test(cmp) && /Same as B!/.test(cmp) && (cmp.match(/<th scope="col"/g) || []).length === 3, "Compare: a column per camera; two on the same focus channel are marked");
   const h = A.viewCams();
-  ok(/Multicam management/.test(h) && !/data-act="cam-print"/.test(h) && /data-act="cam-create"/.test(h) && /data-act="cam-fold"/.test(h) && (h.match(/class="cam-chip( on)?"/g) || []).length === 3 && /data-act="cam-cmp"/.test(h) && /data-camf="op"/.test(h) && /data-k="codec"/.test(h) && /Not printed/.test(h), "the page: Multicam management, the list, A B C, Compare, the camera's card to fill in, then Create cards");
+  ok(/<h2>Multicam<\/h2>/.test(h) && !/data-act="cam-print"/.test(h) && /data-act="cam-create"/.test(h) && /data-act="cam-fold"/.test(h) && (h.match(/class="cam-chip( on)?"/g) || []).length === 3 && /data-act="cam-cmp"/.test(h) && /data-camf="op"/.test(h) && /data-k="codec"/.test(h) && /Not printed/.test(h), "the page: Multicam management, the list, A B C, Compare, the camera's card to fill in, then Create cards");
   ok(/data-k="mode"/.test(h), "4K 16:9 in ProRes makes 4K, UHD, 2K or HD: there File resolution is a menu");
   A.camSetVal(pc, cs[0], "sensor", "4.6K 3:2 Open Gate"); const h1 = A.viewCams();
   ok(!/data-k="mode"/.test(h1) && /<span class="cr-l">File resolution<\/span>[\s\S]*?<span class="cr-pv cr-info">4.6K <span class="mono">4608×3164/.test(h1), "a sensor area that makes one file: File resolution is just shown");
