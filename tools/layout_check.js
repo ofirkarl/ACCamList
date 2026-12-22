@@ -271,6 +271,11 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
             if (L < R && Math.abs((L + R) / 2 - (cl + cr) / 2) > 1.5 && R - L < cr - cl - 2) out.push(`words not in the middle: "${txt}" in ${cls} (${((L + R) / 2 - (cl + cr) / 2).toFixed(1)}px)`); }
           const g = el.parentElement, key = role; if (!groups.has(g)) groups.set(g, {}); (groups.get(g)[key] = groups.get(g)[key] || []).push([cls, Math.round(q.height)]); }
         for (const m of groups.values()) for (const [role, v] of Object.entries(m)) { const hs = new Set(v.map(x => x[1])); if (hs.size > 1) out.push(`${role} side by side, not one height: ${v.map(x => x[0] + " " + x[1]).join(", ")}`); }
+        // the version line at the end of Settings (Ofir 22.12): one line, in the middle of its column
+        if (name === "settings") { const v = document.querySelector("#view .set-ver"); if (!v || !vis(v)) out.push("no version line in Settings"); else {
+          const rg = document.createRange(); rg.selectNodeContents(v); const ink = rg.getBoundingClientRect(), b = v.getBoundingClientRect();
+          if ([...rg.getClientRects()].filter(x => x.width > 1).length > 1) out.push("the version line takes more than one line");
+          if (Math.abs((ink.left + ink.right) / 2 - (b.left + b.right) / 2) > 1) out.push(`the version line is not in the middle (${((ink.left + ink.right) / 2 - (b.left + b.right) / 2).toFixed(1)}px)`); } }
         // tiles side by side: one height
         const tiles = [...document.querySelectorAll(".house-opt, .hs-btn, .mc-tile")].filter(vis), rows = new Map();
         for (const e of tiles) { const q = e.getBoundingClientRect(), k = e.parentElement; if (!rows.has(k)) rows.set(k, new Map()); const r = rows.get(k), top = Math.round(q.top); (r.get(top) || r.set(top, []).get(top)).push(Math.round(q.height)); }

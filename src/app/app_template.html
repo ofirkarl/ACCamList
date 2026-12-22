@@ -3597,6 +3597,9 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 .prod-card .pc-star { position: absolute; top: 4px; inset-inline-end: 4px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--muted); font: inherit; font-size: var(--fs-3xl); line-height: 1; cursor: pointer; }
 .prod-card .pc-star[aria-pressed="true"] { color: var(--star); }
 .prod-card.has-star .pc-top { padding-inline-end: 30px; }
+
+/* the version line at the end of Settings (Ofir 22.12): words only, no frame, as every info-only line */
+.set-ver { margin: 0; padding-block: 18px 6px; border-top: 1px solid var(--line); text-align: center; font-family: var(--font-mono); font-size: var(--fs-sm); line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
 </style>
 
 <div class="app">

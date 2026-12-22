@@ -2767,3 +2767,10 @@ global.fsFatalTest = () => {
   const said = A.impSpoken("שתי תרנגולות פסיק תרנגולת").split("\n").filter(Boolean);
   ok(said.length === 2 && said.every(l => /Ronin 4D/.test(nm(P(l)[0].id))) && P(said[0])[0].qty === 2, "import (Ofir's slang): said aloud, שתי תרנגולות is two Ronin 4Ds");
   ok(A.impToks("chicken").includes("ronin") && !A.impToks("תרנגולת").includes("chicken"), "import (Ofir's slang): the chicken never means anything but the Ronin 4D"); }
+{ // the app's version at the end of Settings (Ofir 22.12): the site's build, "dev" without one, and the Android app's own version when it tells
+  const w = global.window, keep = [w.AC_BUILD, w.AC_APP_VERSION], last = () => (A.viewSettings().match(/<p class="set-ver" dir="ltr">([^<]*)<\/p>\s*<\/section>\s*$/) || [])[1];
+  delete w.AC_BUILD; delete w.AC_APP_VERSION; const dev = last();
+  w.AC_BUILD = "202612221343"; const site = last();
+  w.AC_APP_VERSION = "1.4"; const app = last();
+  [w.AC_BUILD, w.AC_APP_VERSION] = keep; if (keep[0] === undefined) delete w.AC_BUILD; if (keep[1] === undefined) delete w.AC_APP_VERSION;
+  ok(dev === "Version dev" && site === "Version 202612221343" && app === "App 1.4 · Site 202612221343", "Settings ends with the version: the site's build (dev locally), and the Android app's with it"); }

@@ -889,8 +889,12 @@ function viewSettings() {
       <div><a class="btn" href="${HELPER_APK}" rel="noopener">${SAVE_ICON}<span>Get the Android app</span></a></div>
       <label class="check"><input type="checkbox" name="helperOn" ${helperOn() ? "checked" : ""}> The Android app is installed on this phone</label>
       <span class="hint">Once downloaded, open the file to install it. Android asks once to allow installs from your browser.</span></div>` : ""}
+    <p class="set-ver" dir="ltr">${esc(verLine())}</p>
   </section>`;
 }
+/* the app's version, the last line of Settings (Ofir 22.12): the site's build, and in the Android app its own version too */
+const verLine = () => { const w = typeof window !== "undefined" ? window : {}, s = w.AC_BUILD || "dev", a = w.AC_APP_VERSION;
+  return a ? `App ${a} · Site ${s}` : `Version ${s}`; };
 
 /* a new default: an item, chosen by category and subcategory, and what comes with it */
 const dd = { house: "", when: {}, add: {} };
