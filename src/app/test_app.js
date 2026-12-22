@@ -2591,3 +2591,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(!/Fluid Head/.test(nm(P("2* קוויק-רליס רונפורד."))) && !P("Quick Release").id && /Ut Arm/.test(nm(P("15x Israeli Arm (5x Quick Release)"))), "import: a quick-release plate is no head and no shoulder pad");
   ok(!/Macro/.test(nm(P("Zeiss Milvus 50mm"))) && !/HDMI To SDI/.test(nm(P("HDMI/SDI ממיר דו כיווני"))), "import: a Milvus 50 is not the 50 Macro; a two-way converter is not the one-way HDMI To SDI"); }
 ok(!/Cable/.test((A.ITEM.get((A.impParse("2* תוף BNC", "utopia")[0] || {}).id) || { it: { name: "" } }).it.name), "import: a BNC drum (תוף BNC) is never the BNC cable");
+{ // ACC Boss 22.12, after Catalog's 43e178c: בד שחור / duvetyne offers the house's black solids to choose; a BNC drum and a monitor stand are Utopia's
+  const m = A.impMatch("utopia", "3* בד שחור גדול"), d = A.impMatch("utopia", "Duvetyne 8x8"), n = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
+  ok(m.kind === "maybe" && m.opts.length > 1 && m.opts.every(o => /solid black/i.test(n(o.id))) && d.kind === "maybe" && /Solid Black 8X8/.test(n(d.opts[0].id)),
+    "import: בד שחור and duvetyne offer the house's black solids, to choose the size (8x8 first when named)"); }
