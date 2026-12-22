@@ -2828,3 +2828,10 @@ global.fsFatalTest = () => {
     Date.now = now; global.document.visibilityState = "visible"; global.document.getElementById = gid; delete W.webkitSpeechRecognition;
     if (nv) Object.defineProperty(global, "navigator", nv); else delete global.navigator; });
 }
+{ // ACC Boss 22.12 (Ofir): an item whose main part is a monitor (director's kit, monitor + RX, monitor with built-in TX/RX) is in Monitors, never Wireless Video, in every house
+  const sub = id => ((A.ITEM.get(id) || {}).s || {}).id, ids = [...A.ITEM.keys()];
+  const moved = ["fitussi:smallhd-702-directors-kit-bolt-750", "fitussi:smallhd-703-ultrabright-directors-kit-bolt-750", "utopia:hollyland-pyro-7-wireless-transceiver-monitor",
+    "ag:hollyland-pyro-7-wireless-transceiver-monitor", "glikson:smallhd-702-teradek-bolt-rx"];
+  ok(moved.every(id => sub(id) === "monitors"), "catalog: SmallHD director's kits with Bolt, a monitor + Bolt RX and the Pyro 7 monitor are in Monitors");
+  const bad = ids.filter(id => sub(id) === "wireless_video" && /monitor|directors? ?kit|director's kit|smallhd/i.test(A.ITEM.get(id).it.name));
+  ok(!bad.length, "catalog: no monitor or monitor kit is placed in Wireless Video" + (bad.length ? " (" + bad.join(", ") + ")" : "")); }

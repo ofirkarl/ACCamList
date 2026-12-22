@@ -158,6 +158,8 @@ CATALOG = [
             'Telescopic Riser 70-105 cm',
         ]),
         ("monitors", "Monitors", [
+            'Hollyland Mars M1 Enhanced 5.5" 1:1 (2x Monitors)',
+            'SmallHD 702 + Teradek Bolt RX',
             'Atomos Shogun Inferno 7" 4K Recording Monitor',
             'Convergent Design Odyssey7Q+',
             'Atomos Sumo 19',
@@ -272,13 +274,11 @@ CATALOG = [
             'Bartech Wireless Follow Focus',
         ]),
         ("wireless_video", "Wireless Video", [
-            'SmallHD 702 + Teradek Bolt RX',
             'Teradek Bolt 4K LT 750 1:2 (1x TX + 2x RX)',
             'Teradek Bolt 4K LT 750 1:1 (1x TX + 1x RX)',
             'Hollyland Cosmo 1200 SDI/HDMI Wireless Video',
             'Hollyland Cosmo 600 SDI/HDMI Wireless Video',
             'Hollyland Cosmo 1000 SDI Wireless Video',
-            'Hollyland Mars M1 Enhanced 5.5" 1:1 (2x Monitors)',
             'Hollyland Mars 400S PRO',
         ]),
         ("intercoms", "Intercoms", [

@@ -305,6 +305,7 @@ CATALOG = [
             "Vinten Osprey Plus Pedestal System with Integrated Manual Pump", "Vinten ENG Studio Dolly Spreader", "MANFROTTO Monopod Belt Pouch",
         ]),
         ("monitors", "מוניטורים ו־EVF", [
+            "HOLLYLAND Pyro 7 Wireless Transceiver Monitor",
             "SmallHD Cine 24″ 4K High Bright Pro Monitor", "SmallHD Cine 13″ 4K High-Bright Monitor",
             "SmallHD 1303 HDR 13", "SmallHD ULTRA 10 Bolt 6 RX 750 Monitor (V-Mount)",
             "SmallHD ULTRA 7 Bolt 6 RX 1500 Monitor", "SmallHD Ultra 7 UHD 4K On-Camera Touchscreen Monitor",
@@ -481,7 +482,7 @@ CATALOG = [
             "TERADEK Antenna Array for Bolt 4K", "TERADEK Serv Pro", "TERADEK Serv 4K",
             ("TERADEK Serv Micro", "TERADEK Teradek Serv Micro"), "TERADEK Link Dual-Band Wi-Fi Router", "TERADEK Vidiu GO",
             "HOLLYLAND Pyro Ultra 4K HDMI/SDI Wireless Video Transmission System", "HOLLYLAND Pyro S 4K HDMI/SDI Wireless Video",
-            "HOLLYLAND Pyro 7 Wireless Transceiver Monitor", "HOLLYLAND COSMO-1200-IL HDMI&SDI Video Set",
+            "HOLLYLAND COSMO-1200-IL HDMI&SDI Video Set",
             "HOLLYLAND COSMO-1000-IL HDMI\\SDI Video Set", "HOLLYLAND COSMO-600-IL HDMI&SDI Video Set",
             "HOLLYLAND COSMO-400-IL HDMI\\SDI Video Set", "HOLLYLAND Cosmo C2 SDI Wireless Video SET",
             "HOLLYLAND Cosmo C1 SDI/HDMI Wireless Video Transmission System", "HOLLYLAND MARS 400S PRO HDMI&SDI Video Set",

@@ -204,6 +204,8 @@ CATALOG = [
             'Sachtler aktiv8T flowtech75 MS Tripod System',
         ]),
         ("monitors", "Monitors", [
+            'Hollyland Mars M1 Enhanced 5.5" Wireless Transceiver Monitor Kit (Set of 2)',
+            'Hollyland Pyro 7 Wireless Transceiver Monitor',
             'Atomos Shinobi GO 5.2" Touchscreen HDR Video/Photo Monitor',
             'Sony DVF-EL1 Electronic Viewfinder',
             'Atomos AtomX SDI Module for Ninja V',
@@ -341,10 +343,8 @@ CATALOG = [
         ("wireless_video", "Wireless Video", [
             'OR800 Plus Full HD Video Transmission System',
             'Super Mini Stubby 5.8G 3.5dBi RHCP Antenna',
-            'Hollyland Pyro 7 Wireless Transceiver Monitor',
             'Hollyland Pyro S 4K HDMI/SDI Wireless Video Transmission System',
             'DJI Ronin 4D TX2 Video Transmitter',
-            'Hollyland Mars M1 Enhanced 5.5" Wireless Transceiver Monitor Kit (Set of 2)',
             'Pro200 Wireless HD Multifunctional Video Transmission System',
             'OR800 HD Wireless Video System',
             'Hollyland Cosmo C2 HDMI/SDI Wireless Video Transmission System',

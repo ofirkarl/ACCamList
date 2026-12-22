@@ -88,6 +88,8 @@ CATALOG = [
             "SACHTLER ACE",
         ]),
         ("monitors", "מוניטורים", [
+            "SmallHD 703 UltraBright Directors Kit + Bolt 750",
+            "SmallHD 702 Directors Kit + Bolt 750",
             "SmallHD Cine 13 UHD 4K High-Bright", "SmallHD CINE 5", "SmallHD 703 UltraBright Directors Kit",
             "SmallHD 703 UltraBright", "SmallHD 702 Touch", 'SmallHD 7" Cine', "Blackmagic video assist 7",
             'Sony 18.4" Full HD Monitor', 'SONY LMD-A240 24"', 'SONY LMD-A170 17"',
@@ -119,7 +121,6 @@ CATALOG = [
         ]),
         ("wireless_video", "וידאו אלחוטי", [
             "TERADEK Bolt 4K LT 750", "TERADEK Serv Pro",
-            "SmallHD 702 Directors Kit + Bolt 750", "SmallHD 703 UltraBright Directors Kit + Bolt 750",
             "HOLLYLAND COSMO 400 Wireless Transmission System", "HOLLYLAND COSMO 600 WIRELESS",
             "HOLLYLAND COSMO 1000 Wireless Video Set", "HOLLYLAND COSMO 1500 Wireless Video Set",
         ]),
