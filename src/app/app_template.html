@@ -3541,6 +3541,36 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 .star::after { inset: -7px; }
 .pv-mini .btn { position: relative; min-width: 44px; }
 .pv-mini .btn::after { content: ""; position: absolute; inset: -3px 0; }
+
+/* One look per role (Ofir 22.12, approved from the preview "One look per role"): every control of one role has the same border,
+   background, shadows, text colour and weight, all over the app; layout_check fails a control off its role's look (ROLE there).
+   The rest state only: hover, armed and the other states keep their own rules. Kept on purpose: a house's colour on its tile,
+   a camera's colour on its chip, the dashed "+ New section". */
+:root { --sh-btn: 0 1px 2px rgba(48, 40, 28, .05); --sh-field: 0 1px 2px rgba(24, 23, 29, .06), 0 6px 14px -10px rgba(24, 23, 29, .3); }
+/* primary */
+:is(.btn.primary, .btn.pri):not(:hover) { border: 1px solid var(--accent); background: var(--accent); box-shadow: var(--sh-btn); color: var(--accent-fg); }
+:is(.btn.primary, .btn.pri) { font-weight: 600; }
+/* secondary */
+:is(.btn:not(.primary):not(.pri):not(.danger):not(.clear-list):not(.icon-btn):not(.ghost), .pdates1, .tx-pill, .ac-head, label.btn):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh-btn); color: var(--fg); }
+:is(.btn:not(.primary):not(.pri):not(.danger):not(.clear-list):not(.icon-btn):not(.ghost), .pdates1, .tx-pill, .ac-head, label.btn) { font-weight: 600; }
+/* a button that looks like a field */
+:is(.nsel-btn, .date-btn, #prodForm .date-btn):not(:hover) { border: 1px solid var(--field-line); background: var(--surface); box-shadow: var(--sh-field); color: var(--fg); font-weight: 400; }
+/* icon */
+:is(.btn.icon-btn:not(.clear-list):not(.primary), .iconbtn.theme-btn, .iconbtn.cb-cmp):not(:hover) { border: 1px solid transparent; background: var(--accent-soft); box-shadow: none; color: var(--accent); font-weight: 500; }
+/* destructive */
+:is(.btn.danger, .btn.clear-list):not(.armed):not(:hover) { border: 1px solid transparent; background: color-mix(in srgb, var(--danger) 8%, var(--surface)); box-shadow: none; color: var(--danger); }
+:is(.btn.danger, .btn.clear-list) { font-weight: 600; }
+/* tile */
+:is(.hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--frame-shadow); color: var(--fg); }
+.house-opt:not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { background: var(--surface); box-shadow: var(--frame-shadow); color: var(--fg); }   /* its border keeps the house's colour */
+.add-head:not(:hover) { box-shadow: var(--frame-shadow); color: var(--fg); }   /* dashed and open, an empty place */
+/* segment */
+:is(.seg > button, .pc-tabs > button):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 78%, transparent); box-shadow: none; color: var(--fg); font-weight: 500; }
+:is(.seg > button, .pc-tabs > button):is([aria-pressed="true"], [aria-selected="true"], .on) { border: 1px solid var(--accent); background: var(--surface); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); font-weight: 600; }
+/* choice */
+:is(.chip, .imp-gr, .f-cmp, .cl-chip, .f-fold-btn):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { border: 1px solid var(--line); background: var(--surface); box-shadow: none; color: var(--fg); font-weight: 600; }
+:is(.imp-gr, .f-cmp, .cl-chip, .f-fold-btn):is([aria-pressed="true"], [aria-selected="true"], .on) { border: 1px solid var(--accent); background: var(--accent); box-shadow: none; color: var(--accent-fg); font-weight: 600; }
+:is(.cam-chip, .cam-ring) { box-shadow: none; font-weight: 600; }   /* a camera's own colour stays, as a category's on its chip when picked */
 </style>
 
 <div class="app">

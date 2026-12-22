@@ -120,6 +120,12 @@ const ROLE = [
 ];
 const LOOK = { circle: { r: "circle", grad: true }, bare: { bare: true }, row: { r: "0px" }, scale: { r: "0px", grad: true },
   segment: { r: "btn" }, field: { r: "btn" }, primary: { r: "btn" }, destructive: { r: "btn" }, icon: { r: "btn" }, tile: { r: "btn" }, choice: { r: "btn" }, add: { r: "btn" }, secondary: { r: "btn" } };
+// one look per role (Ofir 22.12): border, background, shadows, text colour and weight the same for every control of a role, in each
+// state (on: pressed or selected). What carries a meaning keeps its colour, left out of the look:
+// (a camera's chip and ring are its colour, border included; a tile's words have their own weights, set by its parts)
+const KEEP = [[".house-opt", ["bc"]], [".cam-chip, .cam-ring", ["bw", "bs", "bc", "bg", "col", "fw"]], [".chip[aria-pressed=\"true\"]", ["bc", "bg", "col"]], [".add-head", ["bc", "bs", "bg"]],
+  [".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head", ["fw"]]];
+const STRICT = ["primary", "secondary", "field", "icon", "destructive", "tile", "segment", "choice", "add"];
 // info only, not tappable (Ofir 22.12): a small label with 6px corners (--r-sm), never a pill
 const BADGE_R = "6px", BADGES = ".sel, .tab .num, .nav-tab .num, .mc-unit, .room-tag";
 const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement); let s = ':root{'; for (const n of ['2xs','xs','sm','md','base','lg','xl','2xl','3xl','4xl','5xl','6xl','display']) s += '--fs-' + n + ':' + (parseFloat(cs.getPropertyValue('--fs-' + n)) * ${k}).toFixed(1) + 'px;'; const st = document.createElement('style'); st.textContent = s + '}'; document.head.appendChild(st); })()`;
@@ -131,7 +137,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     const errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
     await pg.evaluate(BIG(k));
-    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, look, BTN_R: btnR }) => {
+    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, KEEP, look, BTN_R: btnR }) => {
       const BTN_R = eval(btnR);
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
@@ -220,12 +226,13 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           if (L.r === "circle") { if (Math.abs(q.width - q.height) > 1.5 || r !== "50%" && parseFloat(r) < q.height / 2 - 1) out.push(`not a circle: ${cls} ${Math.round(q.width)}x${Math.round(q.height)}, radius ${r}`); }
           else { const want = L.r === "btn" ? BTN_R(q.height) : L.r; if (r !== want) out.push(`shape: ${cls} (${role}, ${Math.round(q.height)}px tall) has radius ${r}, should be ${want}${parseFloat(r) >= q.height / 2 - 1 && q.width > q.height + 3 ? ": a pill" : ""}`); }
           if (!L.grad && c.backgroundImage !== "none") out.push(`gradient on ${cls} (${role})`);
-          looks.push({ role, on: el.getAttribute("aria-pressed") === "true" || el.classList.contains("on"), cls, txt: (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 24),
-            look: [`${c.borderTopWidth} ${c.borderTopStyle} ${c.borderTopColor}`, c.backgroundImage !== "none" ? c.backgroundImage : c.backgroundColor, c.boxShadow, c.color, c.fontWeight].join(" | ") }); }
+          const kept = KEEP.filter(([s]) => el.matches(s)).flatMap(([, k]) => k), v = (k, x) => (kept.includes(k) ? "kept" : x);
+          looks.push({ role, on: el.getAttribute("aria-pressed") === "true" || el.getAttribute("aria-selected") === "true" || el.classList.contains("on"), cls, txt: (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 24),
+            look: [v("bw", c.borderTopWidth), v("bs", c.borderTopStyle), v("bc", c.borderTopColor), v("bg", c.backgroundImage !== "none" ? c.backgroundImage : c.backgroundColor), c.boxShadow, v("col", c.color), v("fw", c.fontWeight)].join(" | ") }); }
         for (const el of document.querySelectorAll(BADGES)) { if (!vis(el)) continue; const r = getComputedStyle(el).borderTopLeftRadius;
           if (r !== BADGE_R) out.push(`info badge: ${el.className} has radius ${r}, should be ${BADGE_R}`); } }
       return { out, rows, looks, warn };
-    }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, look: w === 400 && k === 1, BTN_R: BTN_R.toString() });
+    }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, KEEP, look: w === 400 && k === 1, BTN_R: BTN_R.toString() });
     if (r.rows) rows[`@${w}px x${k}`] = Object.assign(rows[`@${w}px x${k}`] || {}, { [name]: r.rows });
     for (const x of [...new Set(r.out)]) bad.push(`${name} @${w}px x${k}: ${x}`);
     for (const x of r.looks || []) LOOKS.push({ scr: name, ...x }); for (const x of r.warn || []) WARN.add(x);
@@ -266,8 +273,12 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     if (Math.abs(a.gap - c.gap) > 1) bad.push(`tool row ${at}: ${a.gap}px under it on ${ROWS[0][0]}, ${c.gap}px on ${ROWS[1][0]}`); }
   // the looks of each role, to decide (report only for now: Ofir picks one look per role, then they fail here too)
   const byRole = {}; for (const x of LOOKS) { const k = x.role + (x.on ? " (on)" : ""); ((byRole[k] = byRole[k] || {})[x.look] = byRole[k][x.look] || new Set()).add(x.cls); }
-  const many = Object.entries(byRole).filter(([, v]) => Object.keys(v).length > 1);
-  if (many.length) console.log("looks to decide (not failed yet): " + many.map(([k, v]) => `${k} ${Object.keys(v).length}`).join(", "));
+  const NAMES = ["border width", "border style", "border colour", "background", "shadow", "text colour", "weight"];
+  for (const [k, v] of Object.entries(byRole)) { if (!STRICT.includes(k.split(" ")[0]) || Object.keys(v).length < 2) continue;
+    // the role's look: the one most of its controls have, those that keep nothing first; every other look is held to it, but for what it keeps
+    const ls = Object.entries(v).map(([l, cs]) => [l.split(" | "), cs]).sort((a, b) => (a[0].includes("kept") - b[0].includes("kept")) || b[1].size - a[1].size), ref = ls[0][0];
+    for (const [l, cs] of ls.slice(1)) { const off = l.map((x, i) => (x !== "kept" && ref[i] !== "kept" && x !== ref[i] ? `${NAMES[i]} ${x} (the role's: ${ref[i]})` : "")).filter(Boolean);
+      if (off.length) bad.push(`not its role's look: ${[...cs].join(", ")} (${k}): ${off.join("; ")}`); } }
   if (process.env.LOOK_OUT) fs.writeFileSync(process.env.LOOK_OUT, JSON.stringify(Object.fromEntries(Object.entries(byRole).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([l, c]) => [l, [...c]]))])), null, 1));
   for (const x of WARN) console.log("warning: " + x);
   const uniq = [...new Set(bad)];
