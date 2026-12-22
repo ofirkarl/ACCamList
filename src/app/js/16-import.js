@@ -257,7 +257,7 @@ const IMP_CANON = [[/\bhi(?:gh)?[\s-]?hat\b/g, "hihat"], [/\bmatte[\s-]?box\b/g,
   [/\b(?:mark|mk)[\s-]?(iv|iii|ii|i|\d)\b/g, (m, v) => "mk" + ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][{ i: 1, ii: 2, iii: 3, iv: 4 }[v] || +v]],
   [/\b(iv|iii|ii)\b/g, (m, v) => "mk" + { ii: "two", iii: "three", iv: "four" }[v]],   // "GM II" is the MK2   // MK3 / Mark III / MKIII: a version, not a number to match
   [/\bset of \d+(?: lens(?:es)?)?\b|\b\d+[\s-]?lens(?:es)? set\b/g, "set"], [/\b\d+[\s-]?lens(?:es)?\s+(prime|zoom|cine)\s+set\b/g, "$1 set"],   // "7-Lens Prime Set" and the house's "8-Lens Prime Set": the same set, to check
-  /* Ofir's lists (21.12): O'Conor, FX-Lion, Nano 3, DZO, Assisst, a cube, an Israeli arm (Utopia's UT Arm), V-ND, a card's "1T" */
+  /* colleagues' lists in AC_Lists (21.12): O'Conor, FX-Lion, Nano 3, DZO, Assisst, a cube, an Israeli arm (Utopia's UT Arm), V-ND, a card's "1T" */
   [/\bocon+or\b/g, "oconnor"], [/\bfx[\s-]?lion\b/g, "fxlion"], [/\bnano[\s-]?(?:one|1)\b/g, "nano one"], [/\bnano[\s-]?(?:two|2)\b/g, "nano two"], [/\bnano[\s-]?(?:three|3)\b/g, "nano three"],
   [/\bdzo(?:[\s-]?film)?\b/g, "dzofilm"], [/\bassis+t\b/g, "assist"], [/\bsteady[\s-]?bag\b/g, "steadybag"], [/\brx\b/g, "receiver"], [/\bproxars?\b|\bclose[\s-]?up\b/g, "closeup"], [/\btx\b/g, "transmitter"], [/\b1\s*:\s*([1-4])\b/g, (m, n, at, s) => /splitter|switch|distribut|multi|matrix|converter|hub/.test(s) ? "1x" + n : "wireless video set rcv" + n] /* an HDMI splitter 1:4 is no wireless set (Ofir 21.12) */, [/\bdirector'?s?\s+kit\b/g, "directorkit"], /* "SmallHD 702 Directors Kit": the 702; the kit a help where the house has it */ [/\b(?:b\.?|black)[\s.-]*satin\b/g, "blacksatin"], [/\bgold[\s-]?diffusion(?:\s*\/\s*fx)?\b/g, "golddiffusion"], [/\bsoft[\s-]?fx\b/g, "softfx"], [/\bglimmer(?:[\s-]?glass|\s+fx)?\b/g, "glimmerglass"], [/\busb[\s-]?(?:\d(?:\.\d)?|c)\b/g, "usb"], [/\bcubes?\b/g, "apple box"], [/\bisraeli[\s-]?arms?\b/g, "ut arm"], [/\bbatteries\b/g, "battery"],
   [/\bbp[\s-]?([au])(?![a-z])/g, "bp$1 "], [/\bcharging\s+(?:station|hub|dock)\b/g, "charger"], [/\bpan[\s-]?bar\b/g, "panbar"], [/\btipods?\b/g, "tripod"], [/\bsplit[\s-]?(?:fx[\s-]?)?diopters?\b/g, "splitdiopter"], [/\bdiopters?\b/g, "closeup"],
@@ -406,7 +406,7 @@ const IMP_HEB = { "\u05e1\u05d8": "set", "\u05de\u05ea\u05d0\u05dd": "adapter", 
   "\u05e4\u05d5\u05dc\u05d4": "pola", "\u05e4\u05d5\u05dc\u05d0\u05e8\u05d9\u05d9\u05d6\u05e8": "polarizer", "\u05d3\u05d9\u05d5\u05e4\u05d8\u05e8": "diopter", "\u05d3\u05d9\u05d5\u05e4\u05d8\u05e8\u05d9\u05dd": "diopters", "\u05de\u05e6\u05dc\u05de\u05d4": "camera", "\u05de\u05e6\u05dc\u05de\u05ea": "camera", "\u05e7\u05d5\u05de\u05d1\u05d5": "combo", "\u05d5\u05d9\u05d3\u05d0\u05d5": "video", "\u05d0\u05d9\u05e0\u05d8\u05e8\u05e7\u05d5\u05dd": "intercom",
   "\u05d0\u05d5\u05d6\u05e0\u05d9\u05d5\u05ea": "headset", "\u05de\u05d9\u05e7\u05e8\u05d5\u05e4\u05d5\u05df": "microphone", "\u05d8\u05d9\u05d9\u05de\u05e7\u05d5\u05d3": "timecode", "\u05db\u05d9\u05e1\u05d5\u05d9": "cover", "\u05d2\u05e9\u05dd": "rain", "\u05de\u05d2\u05e9": "tray" };
 /* more of the trade's Hebrew (21.12): brands and models as crews spell them, grip and power slang, optics, filters, media and units.
-   Gathered from the catalogs, Utopia's Hebrew pages and the words in Ofir's lists; words that are also everyday Hebrew are left out */
+   Gathered from the catalogs, Utopia's Hebrew pages and the words in colleagues' lists (AC_Lists); words that are also everyday Hebrew are left out */
 Object.assign(IMP_HEB, {
   "\u05d0\u05e8\u05d9": "arri", "\u05d0\u05d0\u05e8\u05d9": "arri", "\u05d0\u05e8\u05e8\u05d9": "arri", "\u05d0\u05dc\u05e7\u05e1\u05d4": "alexa", "\u05d0\u05dc\u05db\u05e1\u05d4": "alexa",
   "\u05d0\u05dc\u05e7\u05e1\u05d0": "alexa", "\u05d0\u05dc\u05e7\u05e1\u05d4-\u05de\u05d9\u05e0\u05d9": "alexa mini", "\u05d4\u05d9\u05d9\u05e4\u05d9\u05d9\u05d1": "hi-5",
@@ -649,6 +649,9 @@ function impCards(hid, text) {
   const want = impGB(t), dist = id => { const g = impGB(ITEM.get(id).it.name); return !want ? (!g ? 2e6 : 1e6 + (g >= 512 ? g - 512 : 1e5 + 512 - g)) : !g ? 1e6 : g === want ? 0 : g > want ? g - want : 1e5 + want - g; };
   return { kind, want, ids: kinds.get(kind), dist };
 }
+// the line's words are all in the item, but for the generic ones ("Cosmo 600 1:1" is its wireless set): it names this item, not another model ("SmallHD Ultra 5" is no Cine 5)
+const IMP_GENERIC = new Set(["wireless", "video", "set", "kit", "rcv1", "rcv2", "rcv3", "rcv4", "receiver", "transmitter", "monitor", "lens", "support", "adapter", "camera", "stand", "cable", "case", "with", "for", "the", "and", "unit"]);
+const impLoneOk = (toks, id) => { const it = new Set(impToks(ITEM.get(id).it.name)); return toks.every(w => w[0] === "+" || it.has(w) || IMP_GENERIC.has(w)); };
 function impMatch(hid, name, sec) {
   const ix = impIndex(hid);
   const clean0 = impBattFor(impMatchName(name)); let clean = clean0;
@@ -690,6 +693,7 @@ function impMatch(hid, name, sec) {
   }
   /* Learning Curve 22.12: one focal named ("Simera-C 35mm") is a single lens, never the house's set for sure; a line that names no version is
      not the "II" for sure when the house has the lens without it too (that first); an extender that names no mount is to check */
+  const pre = sc[0] ? sc[0].id + ":" + sc[0].sc : "";   // what the caps below leave alone
   const isSet = id => !!(ITEM.get(id).it.lens && ITEM.get(id).it.lens.set), ver = t => /\b(?:ii|iii|iv|mk\s?(?:ii|iii|2|3)|mark\s?(?:ii|iii|2|3))\b/i.test(t);
   if (sc[0] && isSet(sc[0].id) && (clean.match(/\b\d{1,3}(?:\.\d)?\s*mm\b/gi) || []).length === 1 && !/\d\s*[-–]\s*\d/.test(clean) && !/\b(?:sets?|kits?)\b|סט/i.test(clean)) sc[0].sc = Math.min(sc[0].sc, IMP_SURE - 0.01);
   if (sc[0] && ITEM.get(sc[0].id).it.lens && ver(ITEM.get(sc[0].id).it.name) && !ver(clean)) {
@@ -703,6 +707,8 @@ function impMatch(hid, name, sec) {
   // a line in Hebrew only is read through the trade's words; a weak likeness there is a guess, not a match ("גביע … 100ממ" is no 100mm lens)
   if (!top || top.sc < (/[a-z]/i.test(String(name).replace(/\([^)]*\)/g, " ").replace(/\d\s*mm\b/gi, " ")) ? IMP_MAYBE : 0.6)) return { kind: "none", opts: sc.slice(0, 3) };
   let clear = top.sc === 1 || !next || top.sc - next.sc >= 0.06;
+  // the house's only item of the kind the line names ("UPS", "Cosmo 600 1:1", "LS-11"; ACC Boss's ruling 22.12): found for sure, unless a cap above held it
+  if (top.sc < IMP_SURE && top.sc >= 0.6 && (!next || next.sc < 0.3) && pre === top.id + ":" + top.sc && !name.includes("+") && !/\sfor\s/i.test(name) && impLoneOk(toks, top.id) && !(isSet(top.id) && !/\b(?:sets?|kits?)\b|סט/i.test(clean))) return { kind: "sure", id: top.id, opts: sc.slice(0, 4), nd };
   // a filter named without its size ("2x ND 0.3"), where the house has it in two sizes: you choose (4x4 or 4x5.65)
   const fil = id => ITEM.get(id).it.section === "filters" || ITEM.get(id).c.id === "filters";
   if (clear && next && top.sc - next.sc < 0.15 && fil(top.id) && fil(next.id) && !/\d\s*["”]?\s*x\s*\d|\d\s*mm\b/i.test(clean)) clear = false;
@@ -859,8 +865,16 @@ function impParse(text, hid) {
   const camMount = (() => { const ms = new Set(); for (const r of rows) { const m = impMatch(hid, r.name, r.sec), e = m.kind === "sure" && ITEM.get(m.id); if (!e || !e.it.camera) continue;
     const n = e.it.name, x = /\b(lpl|pl|ef|rf|e|l|g|x|z)[\s-]?mount\b/i.exec(n); ms.add(x ? x[1].toUpperCase() : /^sony\b/i.test(n) ? "E" : /alexa (?:35|mini lf|lf)/i.test(n) ? "LPL" : /lumix|panasonic s/i.test(n) ? "L" : "?"); }
     return ms.size === 1 ? [...ms][0] : ""; })();
+  // the mount the list's lenses share ("DZOFilm Arles … PL-Mount", "Angenieux … PL/E/EF Mount"): PL when they all take it
+  const lensMount = (() => { let all = null; for (const r of rows) { const m = impMatch(hid, r.name, r.sec), e = m.kind === "sure" && ITEM.get(m.id); if (!e || !e.it.lens || /extender|converter|adapter/i.test(e.it.name)) continue;
+    const ms = new Set((e.it.name.match(/(?:^|[^a-z])(lpl|pl|ef|rf|e|l)(?=[^a-z]|$)/gi) || []).map(x => x.replace(/[^a-z]/gi, "").toUpperCase())); if (!ms.size) continue;
+    all = all ? new Set([...all].filter(x => ms.has(x))) : ms; }
+    return !all || !all.size ? "" : all.has("PL") ? "PL" : all.size === 1 ? [...all][0] : ""; })();
   const ctxPick = name => {
     const t = impMatchName(name).toLowerCase();
+    if (lensMount && /\b(?:extender|tele-?converter|doubler)\b/.test(t) && !/\b(?:ef|pl|lpl|e[\s-]?mount|fe|rf|canon|sony|ibe|angenieux|fujinon|zeiss|nikon)\b/.test(t)) {   // an extender for the list's lenses: PL lenses, the PL one (ACC Boss's ruling 22.12)
+      const c = impMatch(hid, name), re = new RegExp("(^|[^a-z])" + lensMount + "(?![a-wyz])", "i"), o = c.opts.find(x => re.test(ITEM.get(x.id).it.name) && /extender|converter|doubler/i.test(ITEM.get(x.id).it.name));   // "PLx2" too; an extender, never a probe lens "2x"
+      if (o) return { ...c, kind: "maybe", id: o.id, opts: [o, ...c.opts.filter(x => x !== o)] }; }
     if (bowls.size === 1 && /\bhi(?:gh)?[\s-]?hat\b|\bhighhat\b/.test(t) && !/\d{3}\s*mm|mitchell/.test(t)) { const b = [...bowls][0], c = impMatch(hid, `${name} ${b}mm bowl`); if (c.kind !== "none" && new RegExp(b + " *mm").test(ITEM.get(c.id).it.name)) return c; }
     if (camMount && camMount !== "PL" && camMount !== "?" && /\bpl\b/.test(t) && /\badapt/.test(t) && !/\b(?:lpl|ef|rf|e|l|g|x|z|m4\/3|micro)\b(?![\s-]*pl)/.test(t.replace(/\bpl\b/, ""))) {
       const c = impMatch(hid, `PL to ${camMount}-Mount adapter`); if (c.kind !== "none" && new RegExp("(^|[^a-z])" + camMount + "[ -]?mount", "i").test(ITEM.get(c.id).it.name)) return c; }
@@ -889,7 +903,7 @@ function impParse(text, hid) {
     const base = { i: 0, raw: r.raw, name, qty: r.qty, note: nt, on: true, ndc: m.nd || [], ...(r.txrx ? { txrx: r.txrx } : {}), ...(r.kindA ? { kindA: r.kindA, adapt: !!r.adapt } : {}) };
     // typed in before: so while the catalog still has nothing for it; once it offers something (a new item, a kind it now knows), that is shown to check
     if (had !== undefined && ((had === "" && m.kind === "none") || ITEM.has(had))) return named({ ...base, kind: had ? "sure" : "none", id: had, init: had, opts: [...new Set([...(had ? [had] : []), ...m.opts.map(o => o.id)])], learned: true }, k);   // matched before, by you
-    const id = m.kind === "none" ? "" : m.id, x = { ...base, kind: r.cap && m.kind === "sure" ? "maybe" : m.kind, id, init: id, opts: m.opts.map(o => o.id) };   // a set's lens taken as a single: to check
+    const id = m.kind === "none" ? "" : m.id, x = { ...base, kind: m.kind, id, init: id, opts: m.opts.map(o => o.id) };
     if (x.kind !== "sure") { const o = impElsewhere(hid, k); if (o) Object.assign(x, { kind: "maybe", id: o, init: o, opts: [o, ...x.opts.filter(v => v !== o)], seen: true }); }   // what you matched it to at another house: the same model here, to check
     return named(x, k);
   };
@@ -1055,7 +1069,7 @@ function impSplitFocals(r, hid) {
   if (fs.length < 2 || !/[a-z]{2}/i.test(head)) return [r];
   const out = fs.map(f => ({ ...r, name: `${head} ${f}mm` }));
   const singles = out.filter(x => { const m = impMatch(hid, x.name, r.sec), e = m.kind !== "none" && m.id && ITEM.get(m.id); return e && e.it.lens && !e.it.lens.set; }).length;   // a single lens of it, not the house's own set
-  return singles >= (other ? 2 : 1) ? out.map(x => other ? { ...x, cap: true } : x) : [r];
+  return singles >= (other ? 2 : 1) ? out : [r];   // each single as found (ACC Boss's ruling 22.12)
 }
 function impSplitNd(r, hid) {
   const ds = impDens(r.name); if (ds.length < 2) return [r];

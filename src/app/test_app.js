@@ -2301,7 +2301,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   const P = A.impParse(["1 x", "USB Hub - Media", "2 x", "Low Boy Stand - grip", "1 x", "גביע אמצע לתושבת 2 קיי לראש 100ממ (לקומבו סטנד) - grip", "1 x", "Pin Adaptor - display (for monitor stand)"].join(String.fromCharCode(10)), "different");
   ok(P.length === 4 && P[0].name === "USB Hub" && P[1].name === "Low Boy Stand" && P[1].qty === 2 && P[3].name === "Pin Adaptor" && P[3].note === "for monitor stand" && /Pin Adapter/.test(A.ITEM.get(P[3].id).it.name), "import: a count on its own line, a section after a dash, a note in brackets");
   ok(P[2].kind === "none" && !P[2].id, "import: a Hebrew line only weakly like an item is typed in, not guessed"); }
-{ // Ofir's 2026 lists (21.12): a model's letters and digits, the trade's spellings, ranges, stops, sets of another count, Hebrew phrases
+{ // colleagues' 2026 lists in AC_Lists (21.12): a model's letters and digits, the trade's spellings, ranges, stops, sets of another count, Hebrew phrases
   const nm = (h, t) => { const m = A.impMatch(h, t); return m.kind + ":" + (A.ITEM.get(m.id) || { it: { name: "" } }).it.name; };
   ok(nm("utopia", 'SONY LMD-A240 24" HD+') === 'sure:Sony LMD-A240 24"' && nm("utopia", "Sony FX3") === "sure:Sony ILME-FX3", "import: LMD-A240 is not the B240; an FX3 is the camera, not its underwater housing");
   ok(nm("utopia", "O'CONOR 2575D") === "sure:O'Connor Ultimate 2575D" && nm("utopia", "Israeli Arm") === "sure:Utopia Ut Arm" && /^(?:sure|maybe):FXLion Nano Three/.test(nm("utopia", "FX-Lion V-Lock Batteries Nano 3")),
@@ -2350,7 +2350,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   const nm = id => A.ITEM.get(id).it.name, t = A.impSearch("utopia", "75mm tripod", 50), l = A.impSearch("utopia", "laptop", 50);
   ok(t.length && t.every(id => /tripod|legs/i.test(nm(id)) && /75/.test(nm(id))) && l.length && l.every(id => /macbook|laptop|notebook/i.test(nm(id))),
     "import: search keeps only what has every word typed (a near word counts: a laptop is a MacBook)"); }
-{ // Ofir's lists (21.12), the rest: remarks in Hebrew, "+" joining paragraphs, a set of single grades, sizes, a director's kit
+{ // colleagues' lists in AC_Lists (21.12), the rest: remarks in Hebrew, "+" joining paragraphs, a set of single grades, sizes, a director's kit
   const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
   const P = A.impParse("ציוד מצלמה – 23.12.26\n1* ARRI Alexa Mini\n(חייבים להיות מאותו הסוג)\nבמידה והרונין לא מתאים – ניקח את המקסימה.", "utopia");
   ok(P.length === 1 && /חייבים/.test(P[0].note) && /במידה/.test(P[0].note), "import: the list's title and date are let go; a remark in Hebrew is the note of the line above it");
@@ -2566,7 +2566,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, P1 = t => A.impParse(t, "utopia");
   let r = P1("2* SmallHD 702 + Bolt RX 750 + מיני גריפ-סטנד – פוקוס+במאי/צלם")[0]; ok(r.kids.some(k => k.name === "מיני גריפ-סטנד – פוקוס+במאי/צלם"), "import: a \"+\" inside a Hebrew note after a dash doesn't split it");
   r = P1("1* מגליינר HDארוכה (+ בול 100 לראש חצובה)+ רמפה")[0]; ok(/Magliner HD XL/.test(nm(r.id)) && !r.note && r.kids.map(k => k.name).join() === "בול 100 לראש חצובה,רמפה", "import: \"(+ …)\" mid-line and \"+ רמפה\" are parts; the word after the model makes it the XL");
-  r = P1("Zeiss Supreme Prime Radiance T1.5 Lens (21mm, 29mm, 40mm, 65mm)"); ok(r.length === 4 && r.every(x => x.kind === "maybe" && /Radiance \d+mm/.test(nm(x.id))), "import: four focals against the house's 5-lens set are its four singles, to check");
+  r = P1("Zeiss Supreme Prime Radiance T1.5 Lens (21mm, 29mm, 40mm, 65mm)"); ok(r.length === 4 && r.every(x => x.kind === "sure" && /Radiance \d+mm/.test(nm(x.id))), "import: four focals against the house's 5-lens set are its four singles, each found (ACC Boss 22.12)");
   ok(P1("1* Cooke SP3 Full-Frame 6-Lens Prime Set (18mm, 25mm, 32mm, 50mm, 75mm, 100mm)").length === 1, "import: a set the house has, with its focals, stays the set"); }
 { // the list's other lines decide (Learning Curve 22.12, ACC Boss's ruling): a high hat by the head's bowl, a PL adapter by the camera's mount
   const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, P1 = t => A.impParse(t, "utopia");
@@ -2595,3 +2595,8 @@ ok(!/Cable/.test((A.ITEM.get((A.impParse("2* תוף BNC", "utopia")[0] || {}).id
   const m = A.impMatch("utopia", "3* בד שחור גדול"), d = A.impMatch("utopia", "Duvetyne 8x8"), n = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
   ok(m.kind === "maybe" && m.opts.length > 1 && m.opts.every(o => /solid black/i.test(n(o.id))) && d.kind === "maybe" && /Solid Black 8X8/.test(n(d.opts[0].id)),
     "import: בד שחור and duvetyne offer the house's black solids, to choose the size (8x8 first when named)"); }
+{ // ACC Boss's ruling on the colleagues' lists (22.12): the house's only item of the kind named is found; an extender follows the list's lens mount
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, P1 = t => A.impParse(t, "utopia");
+  for (const [t, re] of [["UPS", /UPS/], ["Hollyland Cosmo 600 1:1", /COSMO-600/], ["תומך עדשה LS-11", /LS-11/]]) { const r = P1(t)[0]; ok(r.kind === "sure" && re.test(nm(r.id)), `import: "${t}", the house's only item of its kind, is found for sure`); }
+  let P = P1("2* DZO ARLES ZOOM 25-75mm\n1* אקסטנדר כפול 2"); ok(/IBE PLx2/.test(nm(P[1].id)) && !/Canon/.test(nm(P[1].id)), "import: with PL lenses on the list, an extender is the PL one, never the Canon EF");
+  ok(/Canon X2 EF/.test(nm(P1("Canon EF 70-200mm f/2.8L IS III USM\nאקסטנדר X2")[1].id)), "import: with EF lenses, the EF extender"); }
