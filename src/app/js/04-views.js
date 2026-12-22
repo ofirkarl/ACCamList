@@ -893,7 +893,7 @@ function viewSettings() {
   </section>`;
 }
 /* the app's version, the last line of Settings (Ofir 22.12): the site's build, and in the Android app its own version too */
-const verLine = () => { const w = typeof window !== "undefined" ? window : {}, s = w.AC_BUILD || "dev", a = w.AC_APP_VERSION;
+const verLine = () => { const w = typeof window !== "undefined" ? window : {}, s = w.AC_BUILD || "dev", a = typeof apkVersion === "function" ? apkVersion() : "";   // apkVersion (Build): the Android app's own, "" in a browser
   return a ? `App ${a} · Site ${s}` : `Version ${s}`; };
 
 /* a new default: an item, chosen by category and subcategory, and what comes with it */
