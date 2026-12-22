@@ -346,6 +346,9 @@ const IMP_KINDS = [["aks", "sand", "sandbag", "flag", "steadybag", "rat"], ["one
 // what a thing is for, beside what it is: a line and an item that differ in one of these are different things
 const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "plate", "stand", "hub", "cage", "rod", "bracket", "remote", "housing", "underwater", "acpower", "vnd", "closeup", "tv", "cloth", "monitortree", "macro"];
 /* a kind of thing a list names without a model, and how the houses' items of that kind are called */
+/* a camera named by its body alone ("תרנגולת", "DJI Ronin 4D"; ACC Boss ruling 22.12): the house's bodies of it, not its Flex or accessories.
+   One body is found for sure; two or more (6K and 8K) are to check; a line naming the 6K or 8K takes that one. w: the line, it: the body's name */
+const IMP_BODY = [{ w: /^(?:dji\s+)?ronin\s*4d(?:\s+(?:4[\s-]?axis|cinema|camera|[68]k))*$/i, it: /\bronin\s*4d\b/i, not: /flex|extension|handgrip|grip|plate|kit|cage|motor|transmitter|tx\d?\b|battery|backpack|bag|headlock|lens|focus/i }];
 const IMP_TYPES = [{ w: /^(?!.*\btop[\s-]*handle).*\bhandles?\b/i, it: /\b(?:hand\s*grip|handgrip|handles?)\b/i, not: /gimbal|\brs[\s-]?\d|ronin|nucleus|wireless|power|control|top handle/i },   // "זוג ידיות טילטה ספוג": the house's camera handles, to choose (Ofir 21.12)
   { w: /^(?!.*\b(?:nano|mini|micro)\b).*\bv[\s-]?(?:lock|mount|look)\b(?:.*\bbatter(?:y|ies)\b|\s*\d{2,3}\s*(?:wh?\b)?(?![\d.]|\s*mm))|^(?!.*\b(?:nano|mini|micro|charger|plate)\b).*\b\d{2,3}\s*wh?\b.*\bv[\s-]?(?:lock|look)\b/i, it: /\bv[\s-]?(?:lock|mount)\b.*\bbatter|\bbatter.*\bv[\s-]?(?:lock|mount)\b|\b\d{2,3}\s*wh\b.*\bv[\s-]?(?:lock|mount)\b|\bv[\s-]?(?:lock|mount)\b.*\b\d{2,3}\s*wh\b/i, not: /plate|charger|adapter|cable|dummy|tilta|holder/i },
   { w: /\bshoulder\s*(?:rigs?|sets?|kits?)\b/i, it: /\bshoulder\s*(?:rig|set|kit|pad)\b/i, not: /strap|gimbal|ronin/i }, { w: /\bnp[\s-]?f\b(?![\s-]?\d)/i, it: /\bnp-?f\d/i },   // "כותפת" (a shoulder rig), "סוללה NP-F": the house's of that kind (Utopia's forms, 22.12)
@@ -743,8 +746,11 @@ function impMatch(hid, name, sec) {
     const same = ids.filter(id => cd.dist(id) === 0), sure = same.length === 1 || (same.length > 1 && (s.get(same[0]) || 0) - (s.get(same[1]) || 0) >= 0.06);
     return { kind: sure ? "sure" : "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, cd.dist(id) ? 0.5 : 0.8) })), nd: [] };
   }
+  { const bd = !only && IMP_BODY.find(t => t.w.test(clean.trim()));   // a camera by its body alone: the house's bodies of it (IMP_BODY)
+    if (bd) { const k = (clean.match(/\b([68]k)\b/i) || [])[1], all = ix.items.filter(it => bd.it.test(it.name) && !bd.not.test(it.name)), hasK = it => (" " + it.name.toLowerCase() + " ").includes(" " + String(k).toLowerCase() + " "), ids = (k && all.some(hasK) ? all.filter(hasK) : all).map(it => it.id);
+      if (ids.length) return { kind: ids.length === 1 ? "sure" : "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: ids.length === 1 ? 1 : 0.7 })), nd: [] }; } }
   // a kind of thing named, not a model ("PC Laptop Station"): the house's things of that kind, to choose from (Ofir 21.12)
-  const ty = !only && !IMP_ROLE.some(w => role.includes(w)) && IMP_TYPES.find(t => t.w.test(clean) && !(sc[0] && sc[0].sc >= IMP_SURE && t.it.test(ITEM.get(sc[0].id).it.name)));   // unless the best is one of them for sure
+  const ty =!only && !IMP_ROLE.some(w => role.includes(w)) && IMP_TYPES.find(t => t.w.test(clean) && !(sc[0] && sc[0].sc >= IMP_SURE && t.it.test(ITEM.get(sc[0].id).it.name)));   // unless the best is one of them for sure
   if (ty) {
     // batteries: the nearest in Wh to what the line asks ("260w" → the 240Wh; "Medium" ≈ 150, "small" / "mini" ≈ 75; Learning Curve 22.12)
     const wh = t => +((String(t).match(/\b(\d{2,3})\s*w(?:h|att)?\b/i) || [])[1] || 0), want = wh(clean) || +((clean.match(/\bv[\s-]?(?:lock|mount|look)\s*(\d{2,3})\b(?![.\d]|\s*mm)/i) || [])[1] || 0) || (/\bmedium\b/i.test(clean) ? 150 : /\b(?:small|mini|compact)\b/i.test(clean) ? 75 : /\b(?:large|big)\b/i.test(clean) ? 250 : 0);

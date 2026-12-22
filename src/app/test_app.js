@@ -2774,3 +2774,13 @@ global.fsFatalTest = () => {
   w.AC_APP_VERSION = "1.4"; const app = last();
   [w.AC_BUILD, w.AC_APP_VERSION] = keep; if (keep[0] === undefined) delete w.AC_BUILD; if (keep[1] === undefined) delete w.AC_APP_VERSION;
   ok(dev === "Version dev" && site === "Version 202612221343" && app === "App 1.4 · Site 202612221343", "Settings ends with the version: the site's build (dev locally), and the Android app's with it"); }
+{ // the chicken, corrected (ACC Boss ruling 22.12): the Flex and the 4D accessories are no cameras; one Ronin 4D body is found for sure, two or more are to check
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, r1 = t => A.impParse(t, "utopia")[0];
+  for (const t of ["תרנגולת", "2 תרנגולות", "DJI Ronin 4D"]) ok(r1(t).kind === "sure" && /Ronin 4D.*Camera/.test(nm(r1(t).id)), `import (Ofir's slang): "${t}" at a house with one 4D body is that body, for sure: ${r1(t).kind} ${nm(r1(t).id)}`);
+  ok(!/Flex/.test(nm(r1("בטריות לתרנגולת").id)) && /Flex/.test(nm(r1("DJI Ronin 4D Flex Extension Unit").id) || "Flex"), "import (Ofir's slang): the chicken's batteries or Flex are not the body");
+  const id6 = r1("תרנגולת").id, e = A.ITEM.get(id6), id8 = "utopia:test-ronin-4d-8k";
+  A.ITEM.set(id8, { ...e, it: { ...e.it, name: "DJI Ronin 4D 4-Axis Cinema Camera 8K" } });
+  const two = r1("תרנגולת"), k8 = r1("Ronin 4D 8K");
+  ok(two.kind === "maybe" && two.opts.includes(id6) && two.opts.includes(id8), "import (Ofir's slang): with a 6K and an 8K body, the chicken is to check, both offered");
+  ok(k8.kind === "sure" && k8.id === id8, "import: a Ronin 4D line naming the 8K takes the 8K body");
+  A.ITEM.delete(id8); ok(r1("תרנגולת").id === id6 && r1("תרנגולת").kind === "sure", "import: (test body removed) the chicken is the 6K again"); }
