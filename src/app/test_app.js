@@ -652,7 +652,7 @@ ok(rdr && rdr[1].qty === 1 && /CFast/.test(rdr[1].autoWhy || ""), `a CFast reade
 // --- production header and Cam list
 A.app.pid = p.id; A.app.view = "production"; A.app.tab = "list";
 const vp = A.viewProduction();
-ok(/data-act="preview"/.test(vp) && /class="btn primary sm ph-export"[^>]*>Export</.test(vp) && !/data-act="dup"/.test(vp) && !/>Details</.test(vp) && !/data-act="copy"/.test(vp), "header: Preview & export at the top; no Details, Duplicate or Copy text");
+ok(/data-act="preview"/.test(vp) && /class="btn primary sm ph-export"[^>]*>Preview &amp; export</.test(vp) && !/data-act="dup"/.test(vp) && !/>Details</.test(vp) && !/data-act="copy"/.test(vp), "header: Preview & export at the top; no Details, Duplicate or Copy text");
 ok(/class="ph-name"/.test(vp) && !/data-act="pinfo"/.test(vp) && !/class="pinfo/.test(vp) && /Camera List/.test(vp), "header: name and a slim dates bar, no Info panel; tab named Camera List");
 ok(/id="lq"/.test(vp) && /data-act="sec-toggle"/.test(vp) && /data-act="sec-all"/.test(vp) && !/Wireless video/.test(vp), "Cam list: search, sections that close, no wireless box");
 A.app.tab = "add"; A.fin().on = true; ok(!/class="prod-head"/.test(A.viewProduction()), "the lens finder hides everything above the tabs"); A.fin().on = false;
@@ -1028,7 +1028,7 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
   A.app.pid = q.id; A.app.view = "production"; A.app.tab = "list"; const v = A.viewProduction();
   ok((v.match(/class="nav-tab" role="tab"/g) || []).length === 3 && !/data-act="tools"/.test(v), "the work bar: Add Gear, Camera List, Favorites, nothing else");
   ok([...v.matchAll(/data-tab="(\w+)"/g)].map(m => m[1]).join(",") === "add,list,fav", "the work bar's order, left to right: Add Gear, Camera List, Favorites (the swipe goes the same way)");
-  ok(/class="prod-head ph-stack"/.test(v) && /class="ph-nav"><button class="iconbtn ph-back"[^]*?Export<\/button><\/div>\s*<h2 class="ph-name"/.test(v) && /ph-co" dir="auto">Keshet/.test(v), "the production's top: back and Preview & export, the name on its own line, the company under it");
+  ok(/class="prod-head ph-stack"/.test(v) && /class="ph-nav"><button class="iconbtn ph-back"[^]*?Preview &amp; export<\/button><\/div>\s*<h2 class="ph-name"/.test(v) && /ph-co" dir="auto">Keshet/.test(v), "the production's top: back and Preview & export, the name on its own line, the company under it");
   A.app.tab = "media"; A.viewProduction(); ok(A.app.tab === "list", "a production never opens on the old Media tab");
   ok(A.pageKey() === "p:" + q.id, "a production is one page whatever its tab");
   A.app.view = "home"; const hm = A.viewHome();
@@ -2876,3 +2876,16 @@ global.fsFatalTest = () => {
   const l5 = A.addCustomLine(qb, "Zqxv Other", ""); d = open(qb, { name: "Zqxv Other", section: "", lineId: l5 });
   ok(/data-fromname="Zqxv Other"/.test(d), "a typed line under Other: the dialog opens with today's guess");
   A.app.view = "home"; }
+
+// a Camera List section's name never runs into its count (Ofir 23.12): the count breaks only between "N ·" and "N pcs"; the heading's CSS
+// lets the name keep its longest word and the count shrink; "Preview & export" is the header button's full name again (Ofir 23.12)
+{
+  const qs = A.newProduction({ name: "TsC", houseId: "utopia", byCat: true }); A.app.productions.push(qs); A.app.pid = qs.id; A.app.view = "production"; A.app.tab = "list";
+  const it = [...A.ITEM.values()].find(e => e.h.id === "utopia" && e.c.id === "camera").it; A.setQty(qs, it.id, 2);
+  const v = A.viewProduction();
+  ok(/class="cnt">1&nbsp;· 2&nbsp;pcs</.test(v), "Camera List: a section's count is \"1&nbsp;· 2&nbsp;pcs\" (breaks only between its two parts)");
+  ok(/\.section h3 > span:first-child \{ flex: 1 1 0; min-width: min-content; \}/.test(builtHtml) && /\.section h3 \.sumr \.cnt \{ white-space: normal;/.test(builtHtml) && /\.section > h3 \{ min-width: 0; \}/.test(builtHtml), "Camera List heading: the name keeps its longest word, the count may break, the heading never widens the section");
+  ok(/class="btn primary sm ph-export"[^>]*>Preview &amp; export</.test(v), "production header: \"Preview & export\" in full");
+  ok(/@container \(width < calc\(188px \+ 8\.35em\)\) \{ \.ph-stack \.ph-nav > \.ph-export \{ flex: 1 0 100%; \} \}/.test(builtHtml), "Preview & export: a row of its own where it doesn't fit beside the icons");
+  A.app.view = "home";
+}

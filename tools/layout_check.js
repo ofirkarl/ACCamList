@@ -8,7 +8,8 @@
 //   6. on every screen, no framed block sits on a framed block of another kind (Ofir 19.12: the empty list's card sat on the
 //      first section). Blocks of one kind may touch: that is a sheet (the sections, the categories, the rows of a list).
 //   7. OVERLAP (Ofir 22.12: "+ Add" sat over the last word of a name): no control's box (a button, an icon, the star, the globe,
-//      a counter, a chip) covers another element's text ink, and no two controls cover each other. On every screen, and on Add Gear
+//      a counter, a chip) covers another element's text ink, no two controls cover each other, and no two texts run into each other
+//      (Ofir 23.12: a Camera List heading over its count). On every screen, and on Add Gear
 //      and the Camera List of every rental house with every folder open, so every real name is measured, borderline ones included.
 // Usage:  node tools/layout_check.js [src/build/ac-cam-list.html]
 // Needs playwright-core (npm i playwright-core, or NODE_PATH to a folder that has it) and Chrome or Edge (CHROME=path to override).
@@ -174,6 +175,14 @@ const OVERLAP = `(root) => {
     for (let y = Math.floor(c.t / B); y <= Math.floor(c.b / B); y++) for (const r of txt.get(y) || []) {
       if (c.e.contains(r.el) || layer(r.el) !== L || !hit(c, r, 1)) continue; const rc = ctlOf(r.el); if (rc && corner(c.e, rc)) continue; const k = name(c.e) + "|" + r.s; if (done.has(k)) continue; done.add(k);
       out.push(\`overlap: \${name(c.e)} covers the words "\${r.s.slice(0, 40)}" (\${(Math.min(c.r, r.r) - Math.max(c.l, r.l)).toFixed(1)} x \${(Math.min(c.b, r.b) - Math.max(c.t, r.t)).toFixed(1)}px)\`); } }
+  // text on text (Ofir 23.12: a Camera List heading's name ran over its count at 320 x1.5): the ink of two different texts never meets.
+  // Two lines of one paragraph only graze (their boxes are a little taller than the line), so a real hit covers a third of the lower line
+  const tdone = new Set();
+  for (const rs of txt.values()) for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], b = rs[j];
+    if (a.el === b.el && a.s === b.s) continue; const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+    if (w <= 1 || h <= Math.max(2, Math.min(a.b - a.t, b.b - b.t) / 3) || layer(a.el) !== layer(b.el)) continue;
+    const k = a.s + "|" + b.s; if (tdone.has(k)) continue; tdone.add(k);
+    out.push(\`overlap: the words "\${a.s.slice(0, 30)}" and "\${b.s.slice(0, 30)}" run into each other (\${w.toFixed(1)} x \${h.toFixed(1)}px)\`); }
   ctls.sort((a, b) => a.t - b.t);
   for (let i = 0; i < ctls.length; i++) for (let j = i + 1; j < ctls.length && ctls[j].t < ctls[i].b; j++) { const a = ctls[i], b = ctls[j];
     if (a.e.contains(b.e) || b.e.contains(a.e) || layer(a.e) !== layer(b.e) || corner(a.e, b.e) || !hit(a, b, 1)) continue;

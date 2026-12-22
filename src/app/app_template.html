@@ -3677,6 +3677,21 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 /* and its longest word fits its column: at 320px with large text the title's letters come down to the bar's width (no change elsewhere) */
 .cam-bar { container-type: inline-size; }
 .cam-bar h2 { font-size: min(var(--fs-3xl), 8.4cqi); }
+/* "Preview & export" back in full (Ofir 23.12): where it doesn't fit beside the icons (320/360 with large text) it takes a row of its own, the
+   whole width, under back and the icons; the row is chosen by width alone, so disabled or not, nothing moves. 188px = the icons, back and gaps
+   plus the button's padding; 8.35em = the words at the button's size */
+.ph-stack .ph-nav { flex-wrap: wrap; row-gap: 8px; font-size: var(--fs-md); container-type: inline-size; }
+.ph-stack .ph-export { white-space: nowrap; }
+@container (width < calc(188px + 8.35em)) { .ph-stack .ph-nav > .ph-export { flex: 1 0 100%; } }
+/* a section's name never runs into its count (Ofir 23.12: "Cameras" over "1" at 320 x1.5): the name keeps at least its longest word and
+   breaks only between words; where the row is short, the count breaks at its spaces instead ("12 ·" over "12 pcs"), so the row keeps one height */
+.section h3 > span:first-child { flex: 1 1 0; min-width: min-content; }
+.section h3 > span:first-child ~ * { flex: 0 1 auto; min-width: min-content; }
+.section h3 .sumr .cnt { white-space: normal; text-align: end; line-height: 1.2; }   /* "12&nbsp;·" and "12&nbsp;pcs" stay whole */
+.section h3 .sumr > .sec-tog { flex: none; }
+.section > h3 { min-width: 0; }   /* its width is the section's, never its words' (the name and the count share it as above) */
+/* a camera field's label on two lines (large text: "Frame / rate") keeps its lines apart: the line grows with the letters */
+.cr-l { line-height: max(14px, 1.2em); }
 </style>
 
 <div class="app">

@@ -37,7 +37,7 @@ const HELP = [
       "<b>Add to …</b> at the end of a section types in a line of your own.",
       "<b>Copy from another list</b>, <b>Save as a list</b>, <b>Clear list</b>."], []],
     ["send", "send", "Send", "Word, PDF, WhatsApp, Email", [
-      "<b>Export</b> at the top of a production: Word, PDF, Copy, WhatsApp or Email.",
+      "<b>Preview & export</b> at the top of a production: Word, PDF, Copy, WhatsApp or Email.",
       "<b>Main Unit</b>, <b>2nd Unit</b> or <b>Both</b>. With several cameras: one, or <b>All</b> added up.",
       "<b>Edit document</b>: three layouts and your logo.",
       "Each time a changed list is sent, its version goes up."], []]]],
