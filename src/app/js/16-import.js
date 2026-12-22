@@ -305,7 +305,7 @@ const IMP_CANON = [[/\bhi(?:gh)?[\s-]?hat\b/g, "hihat"], [/\bmatte[\s-]?box\b/g,
   [/\bsplitter\s+anton(?:[\s-]?bauer)?\b|\banton(?:[\s-]?bauer)?\s+(?:d[\s-]?tap\s+)?splitter\b/g, "dtap splitter"],   // מפצל אנטון: an Anton/Bauer D-Tap splitter (Ofir 21.12)   // a screw-in (round) filter is never a 4x4 or 4x5.6 (Ofir 21.12)   // a diopter is a close-up; a split diopter is its own (Ofir 21.12)
   [/\b(?:ac[\s-]?(?:power(?:\s+(?:supply|adapter|adaptor|unit|cable))?|adapters?|adaptors?|mains)|mains(?:\s+power)?)\b/g, "acpower"],   // AC is mains power: an AC adapter, not the camera it is for (Ofir 21.12)   // Canon's BP-A is not Sony's BP-U; a charging station is a charger (Ofir 21.12)
   [/\bv[\s-]?nd\b|\bvari(?:able|o)?[\s-]?nd\b|\bnd[\s-]?(?:fader|vario)\b|\bfader[\s-]?nd\b/g, "vnd"], [/\b(\d+)\s?t\b(?!\s?\d)/g, "$1tb"],   // a variable ND by any name (V-ND, VND, ND Fader, Vario ND): one thing, never a plain ND (Ofir 21.12)
-  [/\bmillimet(?:er|re)s?\b|(?<=\d\s?)mils?\b/g, "mm"], [/\binches\b/g, "inch"],   /* spoken units (a list said aloud, Import list 22.12): Chrome writes "35 millimeters", "35 mil"; mil only after a number */
+  [/\bmillimet(?:er|re)s?\b|(?<=\d\s?)mils?\b/g, "mm"], [/\binches\b/g, "inch"], [/\bchickens?\b/g, "dji ronin 4d camera"],   /* Ofir's slang 22.12: the chicken is the Ronin 4D (see IMP_HEB) */ /* spoken units (a list said aloud, Import list 22.12): Chrome writes "35 millimeters", "35 mil"; mil only after a number */
   [/\b(\d{1,3})\s?[-\u2013]\s?(\d{1,3})(?=\s?mm\b)/g, "$1 $2 rng$1x$2 "],   [/\(\d+\s*lens(?:es)?\)/g, " "]];   // a zoom's range is one word too: 22-60mm is that zoom   // "Set of 10 Lenses", "9 Lens Set", "(8 Lens)"
 function impCanon(t) {
   for (const [re, to] of IMP_CANON) t = t.replace(re, to);
@@ -657,7 +657,10 @@ Object.assign(IMP_HEB, {
   "\u05e9\u05dc\u05d9\u05e9\u05d9\u05d9\u05d4": "3", "\u05de\u05d9\u05e0\u05d9": "mini",
   "\u05dc\u05d1\u05df": "white", "\u05dc\u05d1\u05e0\u05d4": "white", "\u05e1\u05d9\u05dc\u05d1\u05e8": "silver", "\u05db\u05e1\u05d5\u05e3": "silver",
   "\u05de\"\u05de": "mm", "\u05de\u05f4\u05de": "mm", "\u05de\u05de": "mm", "\u05de\u05d9\u05dc\u05d9\u05de\u05d8\u05e8": "mm", "\u05de'\u05de": "mm", "\u05e1\"\u05de": "cm",
-  "\u05e1\u05f4\u05de": "cm", "\u05e1\u05e0\u05d8\u05d9\u05de\u05d8\u05e8": "cm", "\u05de\u05d8\u05e8": "m", "\u05de\u05d8\u05e8\u05d9\u05dd": "m", "\u05de'": "m", "\u05de\u05d9\u05dc\u05d9\u05de\u05d8\u05e8\u05d9\u05dd": "mm", "\u05de\u05d9\u05dc\u05d9": "mm", "\u05d0\u05d9\u05e0\u05e6'\u05d9\u05dd": "inch" });
+  "\u05e1\u05f4\u05de": "cm", "\u05e1\u05e0\u05d8\u05d9\u05de\u05d8\u05e8": "cm", "\u05de\u05d8\u05e8": "m", "\u05de\u05d8\u05e8\u05d9\u05dd": "m", "\u05de'": "m", "\u05de\u05d9\u05dc\u05d9\u05de\u05d8\u05e8\u05d9\u05dd": "mm", "\u05de\u05d9\u05dc\u05d9": "mm", "\u05d0\u05d9\u05e0\u05e6'\u05d9\u05dd": "inch",
+  /* Ofir's own trade slang (each with its date; ACC Boss rulings):
+     - \u05ea\u05e8\u05e0\u05d2\u05d5\u05dc\u05ea / \u05ea\u05e8\u05e0\u05d2\u05d5\u05dc\u05d5\u05ea / \u05d4\u05ea\u05e8\u05e0\u05d2\u05d5\u05dc\u05ea, "chicken": the DJI Ronin 4D camera (22.12) */
+  "\u05ea\u05e8\u05e0\u05d2\u05d5\u05dc\u05ea": "dji ronin 4d camera", "\u05ea\u05e8\u05e0\u05d2\u05d5\u05dc\u05d5\u05ea": "dji ronin 4d camera" });
 /* a list said aloud (ACC Boss ruling 22.12; impSpoken, Import list): number words anywhere in a line, turned into digits by impSpoken
    (a run of them adds up: \u05e2\u05e9\u05e8\u05d9\u05dd \u05d5\u05d7\u05de\u05e9 25, one hundred thirty five 135; a unit then \u05e2\u05e9\u05e8/\u05e2\u05e9\u05e8\u05d4 adds 10; \u05de\u05d0\u05d4/hundred and \u05d0\u05dc\u05e3/thousand multiply).
    No \u05d5 forms: impSpoken strips a leading \u05d5. "\u05e9\u05e0\u05d9\u05dd" is left out (it's years); \u05d0\u05e4\u05e1/zero for an ND said "\u05d0\u05e4\u05e1 \u05e0\u05e7\u05d5\u05d3\u05d4 \u05e9\u05e9". */

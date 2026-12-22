@@ -2760,3 +2760,10 @@ global.fsFatalTest = () => {
   ok(S("פילטר ND אפס נקודה שש") === "פילטר ND 0.6" && S("stop two point eight period three CFast cards") === "stop 2.8\n3x CFast cards", "voice: נקודה / point between numbers is a decimal point; elsewhere it ends the item");
   ok(S("A cam Alexa Mini comma a Sachtler tripod") === "A cam Alexa Mini\n1x Sachtler tripod", "voice: \"A cam\" is the camera's letter, \"a tripod\" is one");
   ok(A.impParse(S("שתי אלקסה מיני פסיק ששה וי לוק מאה חמישים"), "different").map(r => r.qty).join() === "2,6", "voice: a Hebrew dictated list reaches the import with its counts"); }
+{ // Ofir's slang (ACC Boss ruling 22.12): תרנגולת / תרנגולות / התרנגולת / chicken is the DJI Ronin 4D camera, typed, pasted or said aloud
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, P = t => A.impParse(t, "utopia");
+  for (const t of ["תרנגולת", "התרנגולת", "2 תרנגולות", "Chicken"]) { const r = P(t)[0]; ok(/Ronin 4D/.test(nm(r.id)) && !/Flex|Battery|Handgrip/.test(nm(r.id)), `import (Ofir's slang): "${t}" is the Ronin 4D camera: ${nm(r.id) || "nothing"}`); }
+  ok(P("2 תרנגולות")[0].qty === 2, "import (Ofir's slang): two chickens are two Ronin 4Ds");
+  const said = A.impSpoken("שתי תרנגולות פסיק תרנגולת").split("\n").filter(Boolean);
+  ok(said.length === 2 && said.every(l => /Ronin 4D/.test(nm(P(l)[0].id))) && P(said[0])[0].qty === 2, "import (Ofir's slang): said aloud, שתי תרנגולות is two Ronin 4Ds");
+  ok(A.impToks("chicken").includes("ronin") && !A.impToks("תרנגולת").includes("chicken"), "import (Ofir's slang): the chicken never means anything but the Ronin 4D"); }
