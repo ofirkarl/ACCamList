@@ -2579,3 +2579,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(!/plate/i.test(nm(pd)) && (!pd.id || /nano|slim|ultra/i.test(nm(pd))) && pd.qty === 6, "import: סוללות PD דקות are slim batteries, never the PD battery plate");
   const a = P("Sony FX3"), b = P("Sony FX3 דקות"), c = P("סוללות 60 דקות"), d = P("סוללות 60 minutes"), e = P("סוללות דקות");
   ok(a.id && a.id === b.id && a.kind === b.kind && c.id === d.id && c.kind === d.kind && e.id && e.id !== c.id, "import: '60 דקות' is minutes, never slim; דקות anywhere else changes nothing"); }
+{ const it = id => (A.ITEM.get(id) || { it: {} }).it;
+  ok(it("utopia:utopia-bnc-drum").sku === "CBL-BNW" && it("utopia:matthews-monitor-wheels-stand").sku === "STD-MON"
+    && ["6x6", "8x8", "12x12", "20x20"].every(s => it("utopia:matthews-solid-black-" + s).section === "grip") && it("utopia:modern-studio-solid-black-8x48").sku === "FLG-848",
+    "catalog: Utopia's BNC drum, Matthews monitor wheels stand and black solids (duvetyne) are in, each with its link and SKU"); }

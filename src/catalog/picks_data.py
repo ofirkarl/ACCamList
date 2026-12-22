@@ -25,7 +25,7 @@ ADD = {
             "MATTHEWS Suction Pump Cup with Camera Mount – 4.5″", "MATTHEWS 4.5″ Vacuum Cup with 5/8″-Pin", "Androokie 88mm Magnet Kit",
             "FILM DEVICES Camera Magnetic Car Mount Kit", "Androokie LED Bulb Magnet Kit", "Androokie Medium Kit", "Androokie Mini Pro Magnet Combo Kit",
             "Androokie Pro Magnet Kit #1", "Androokie Pro Magnet Kit #2"]),
-        (*CA, "monitors", "Monitors", ["HOLLYLAND Monitor Cage V1"]),
+        (*CA, "monitors", "Monitors", ["HOLLYLAND Monitor Cage V1", ("MATTHEWS Monitor Wheels Stand", "MATTHEWS Monitor wheels stand")]),
         (*CA, "underwater", "Underwater", ["SONY FX3 Underwater camera housing"]),
         (*CA, "general", "General Accessories", ["Tilta Boulder Camera Cart XL", "UTOPIA Magliner Cart"]),
         (*CA, "intercoms", "Intercoms", [
@@ -46,6 +46,8 @@ ADD = {
         (*GRIP, "clamps", "Clamps & Grip Heads", ["MANFROTTO Nano Clamp", "MATTHEWS Matthellini Clamp", "MATTHEWS Mafer Clamp"]),
         (*GRIP, "boxes", "Apple Boxes & Hardware", ["UTOPIA Apple Box 50X30X5", "UTOPIA Apple Box 50X30X10", "UTOPIA Apple Box 50X30X20",
             "UTOPIA Apple Box 50X30X30", "UTOPIA Apple Box 50X30X40", "UTOPIA Sand bag"]),
+        (*GRIP, "fabrics_frames", "Fabrics & Frames", ["MATTHEWS Solid Black 6X6", "MATTHEWS Solid Black 8X8", "MATTHEWS Solid Black 12X12",
+            "MATTHEWS Solid Black 20X20", ("MODERN STUDIO Solid Black 8X48", "MODERN STUDIO SOLID 8X48")]),
         (*SOUND, "sound_recorders", "Mixers & Recorders", ["ZOOM F4", "ZOOM H6essential 6", "ZOOM F8"]),
         (*SOUND, "sound_speakers", "Speakers", ["CHIAYO CHALLENGER 1000"]),
     ],

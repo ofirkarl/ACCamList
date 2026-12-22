@@ -530,7 +530,7 @@ CATALOG = [
             "DATAVIDEO DVK-100 Chroma Keyer", "DATAVIDEO RMC-140 Preview Tally Box/Tally Light",
             "UTOPIA VGA to Compozit converter", "UTOPIA Compozit to VGA converter", "ATOMOS Connect 4K",
             "Elgato Stream Deck MK2", "SONY CCU RM-B150", "Remote Control Unit RCU-4",
-            "UTOPIA BNC Cable", "UTOPIA HDMI Cable",
+            "UTOPIA BNC Cable", ("UTOPIA BNC Drum", "BNC DRUM"), "UTOPIA HDMI Cable",
             ("TOPX 30m HDMI Active Cable", "TopX 30m HDMI Active Cable"), ("TOPX 40m HDMI Active Cable", "TopX 40m HDMI Active Cable"), ("TOPX 75m HDMI Active Cable Pulley", "TopX 75m HDMI Active Cable Pulley"), "UTOPIA 150m Optic Fiber Pulley", "UTOPIA 400m Optic Fiber Pulley", "UTOPIA Triax Cable Pulley",
         ]),
         ("rigs_stabilizers", "מכתופים ומייצבים", [
