@@ -2835,3 +2835,15 @@ global.fsFatalTest = () => {
   ok(moved.every(id => sub(id) === "monitors"), "catalog: SmallHD director's kits with Bolt, a monitor + Bolt RX and the Pyro 7 monitor are in Monitors");
   const bad = ids.filter(id => sub(id) === "wireless_video" && /monitor|directors? ?kit|director's kit|smallhd/i.test(A.ITEM.get(id).it.name));
   ok(!bad.length, "catalog: no monitor or monitor kit is placed in Wireless Video" + (bad.length ? " (" + bad.join(", ") + ")" : "")); }
+
+// a battery copied from Utopia into a Fitussi list (Fitussi has no batteries): it goes to a Power category added by hand, not Other (Ofir 22.12)
+{
+  const hF = A.houseById("fitussi"), hadPow = [...A.ITEM.values()].some(e => e.h.id === "fitussi" && e.it.section === "power");
+  A.addCategory(hF, "Power", "Batteries");
+  const pc = hF.categories.find(c => c.name === "Power");
+  const q = A.newProduction({ name: "Bt", houseId: "fitussi", byCat: true });
+  A.applySavedList(q, { items: [{ name: "FXLion Nano Three Ultracompact V-Mount Battery (150Wh)", section: "power", qty: 6 }] }, 1, "add");
+  const [bid, bl] = Object.entries(q.items).find(([, l]) => /Nano Three/.test(l.name));
+  ok(hadPow || A.lineSec(q, bid, bl) === "c:" + pc.id, `a typed battery in a house without batteries sits in its Power category (${A.lineSec(q, bid, bl)})`);
+  ok(A.lineSec(q, "x", { name: "Thing", section: "", custom: true }) === A.CAT_OTHER, "a typed line with no section stays in Other");
+}

@@ -1195,14 +1195,16 @@ const secName = id => (app.settings.sections || {})[id] || (String(id).startsWit
    the fixed sections of the Word layout (Ofir, 2.12) */
 /* the fixed list section a new category or subcategory's items go to on an older list: the one its name says (Power, Display,
    Lenses...), else the one its category's items mostly go to, else Camera Accessories. No picker: the name is the place (Ofir, 2.12) */
+function secOfName(n) {   // the fixed section a name says (Power, Batteries, Monitors...), or ""
+  const k = norm(n || "");
+  if (!k) return "";
+  const s = SECTIONS.concat(app.settings.customSections || []).find(x => { const a = norm(secName(x.id)), b = norm(x.name); return k === a || k === b || k === a + "s" || k + "s" === a || k === b + "s" || k + "s" === b; });
+  if (s) return s.id;
+  const syn = [[/monitor|display|viewfinder/, "display"], [/power|batter|charger/, "power"], [/tripod|head|support|legs/, "support"], [/lens/, "lens"], [/filter|nd\b|diffus/, "filters"], [/media|card|ssd|drive/, "media"], [/grip/, "grip"], [/camera$|cameras/, "camera"]].find(([re]) => re.test(k));
+  return syn ? syn[1] : "";
+}
 function sectionByName(h, names, cid) {
-  for (const n of names.filter(Boolean)) {
-    const k = norm(n);
-    const s = SECTIONS.concat(app.settings.customSections || []).find(x => { const a = norm(secName(x.id)), b = norm(x.name); return k === a || k === b || k === a + "s" || k + "s" === a || k === b + "s" || k + "s" === b; });
-    if (s) return s.id;
-    const syn = [[/monitor|display|viewfinder/, "display"], [/power|batter|charger/, "power"], [/tripod|head|support|legs/, "support"], [/lens/, "lens"], [/filter|nd\b|diffus/, "filters"], [/media|card|ssd|drive/, "media"], [/grip/, "grip"], [/camera$|cameras/, "camera"]].find(([re]) => re.test(k));
-    if (syn) return syn[1];
-  }
+  for (const n of names.filter(Boolean)) { const s = secOfName(n); if (s) return s; }
   return cid ? typicalSection(h, cid, "_", "accessories") : "accessories";
 }
 const byCat = p => { const m = p && (typeof mainOf === "function" ? mainOf(p) : p); return !!(m && m.byCat); };
@@ -1220,8 +1222,15 @@ function lineSec(p, id, l) {
   if (e && !l.secSet && e.h.id === p.houseId) return "c:" + e.c.id;
   const s0 = String(l.section || "");
   if (s0.startsWith("c:")) return s0;
-  const c = secCatOf(p.houseId, s0);   // a line typed in (or a card reader) with an old section: the category most of that section's items are in
+  const c = secCatOf(p.houseId, s0) || secCatByName(p.houseId, s0);   // a line typed in (or a card reader) with an old section: the category most of that section's items are in
   return c ? "c:" + c : CAT_OTHER;
+}
+/* a house with no items of that section (Fitussi has no batteries): the category whose name says it, e.g. a Power category
+   added by hand, for batteries copied from another house's list (Ofir 22.12) */
+function secCatByName(hid, sec) {
+  const h = sec && houseById(hid);
+  const c = h && h.categories.find(x => secOfName(x.name) === sec);
+  return c ? c.id : "";
 }
 let secCatMemo = { key: "", map: new Map() };
 function secCatOf(hid, sec) {
