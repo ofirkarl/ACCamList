@@ -220,6 +220,8 @@ function isArchived(p) {
   if (p.arch === "on") return true; if (p.arch === "off") return false;
   const e = lastDayOf(p); return !!e && dayGap(e, todayIso()) >= 1;
 }
+/* the Archive's order (Ofir 22.12): the starred first, then the rest; each as on the start page, the last changed first */
+const archOrder = list => [...list.filter(p => p.star), ...list.filter(p => !p.star)];
 function viewHome(archPage) {
   const list = app.productions.filter(p => !(p.mainOf && findProd(p.mainOf))).sort((a, b) => Math.max(b.updatedAt || 0, unit2Of(b)?.updatedAt || 0) - Math.max(a.updatedAt || 0, unit2Of(a)?.updatedAt || 0));
   const sel = app.sel;
@@ -241,12 +243,14 @@ function viewHome(archPage) {
       ${group && !openG ? `<span class="pc-units">${unitRow(p, "Main Unit")}${unitRow(q, "2nd Unit")}</span>` : ""}
       ${openG ? "" : mixBar(group ? [p, q] : shown)}</button>`;
     const sub = openG ? `<div class="pc-subs">${[[p, "Main Unit"], [q, "2nd Unit"]].map(([x, label]) => `<button class="pc-sub" type="button" data-act="open" data-id="${esc(x.id)}"><span class="pc-top"><b>${label}</b>${x.docVer ? `<span class="pc-ver">Version ${x.docVer}</span>` : ""}</span><span class="meta"><span>${cnt(x)}</span></span>${mixBar(x)}</button>`).join("")}</div>` : "";
-    return `<li><div class="prod-card${sel ? " picking" : ""}${on ? " picked" : ""}${group ? " grouped" : ""}${openG ? " expanded" : ""}" data-id="${esc(p.id)}">${head}${sub}</div></li>`;
+    // the Archive: a star on each card (Ofir 22.12); the starred come first. Its place is kept whether on or off: nothing moves
+    const star = archPage ? `<button class="pc-star" type="button" data-act="pm-star" data-id="${esc(p.id)}" aria-pressed="${!!p.star}" aria-label="${p.star ? "Unstar" : "Star"} ${esc(p.name || "Untitled production")}"${sel ? " hidden" : ""}>${p.star ? "★" : "☆"}</button>` : "";
+    return `<li><div class="prod-card${archPage ? " has-star" : ""}${sel ? " picking" : ""}${on ? " picked" : ""}${group ? " grouped" : ""}${openG ? " expanded" : ""}" data-id="${esc(p.id)}">${head}${sub}${star}</div></li>`;
   };
   const active = list.filter(p => !isArchived(p)), archived = list.filter(isArchived);
   const cards = active.map(cardOf).join("");
   if (archPage) return `${pageHead("Archive", `<span><span class="num">${archived.length}</span> past production${archived.length === 1 ? "" : "s"} · nothing is deleted</span>`)}
-    <section class="pad">${archived.length ? `<ul class="prod-list">${archived.map(cardOf).join("")}</ul><p class="hint lp-hint">Press and hold a production to duplicate it, delete it, or select several.</p>` : `<p class="hint">When a production's shoot is over it moves here. Nothing is deleted.</p>`}</section>${(() => { const n = sel ? sel.size : 0; return sel ? `<div class="dock pad sel-dock"><div class="dock-in"><span class="summary-line"><b class="num">${n}</b> selected</span>
+    <section class="pad">${archived.length ? `<ul class="prod-list">${archOrder(archived).map(cardOf).join("")}</ul><p class="hint lp-hint">Press and hold a production to duplicate it, delete it, or select several.</p>` : `<p class="hint">When a production's shoot is over it moves here. Nothing is deleted.</p>`}</section>${(() => { const n = sel ? sel.size : 0; return sel ? `<div class="dock pad sel-dock"><div class="dock-in"><span class="summary-line"><b class="num">${n}</b> selected</span>
     <span class="grp"><button class="btn" type="button" data-act="sel-dup" ${n ? "" : "disabled"}>Duplicate</button><button class="btn danger" type="button" data-act="sel-del" ${n ? "" : "disabled"}>Delete</button><button class="btn ghost" type="button" data-act="sel-cancel">Cancel</button></span></div></div>` : ""; })()}`;
   const archOpen = false;
   const archRow = archived.length && !sel ? `<button class="arch-row" type="button" data-act="archive"><span><b>Archive</b> <span class="num">${archived.length}</span></span><span class="hint">Past productions</span>${CHEV_R}</button>` : "";
@@ -297,6 +301,7 @@ function prodMenu(id) {
   const p = app.productions.find(x => x.id === id); if (!p) return;
   showModal(`<div class="sheet"><h3 class="plain">${esc(p.name || "Untitled production")}</h3>
     <div class="sheet-acts"><button class="btn" type="button" data-act="pm-edit" data-id="${esc(id)}">Edit details</button><button class="btn" type="button" data-act="pm-dup" data-id="${esc(id)}">Duplicate</button>
+      <button class="btn" type="button" data-act="pm-savelist" data-id="${esc(id)}">Save as a list</button>
       <button class="btn" type="button" data-act="pm-select" data-id="${esc(id)}">Select several</button>
       <button class="btn" type="button" data-act="pm-arch" data-id="${esc(id)}">${isArchived(p) ? "Restore from Archive" : "Move to Archive"}</button>
       <button class="btn danger" type="button" data-act="pm-del" data-id="${esc(id)}">Delete</button>

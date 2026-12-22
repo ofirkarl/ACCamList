@@ -541,7 +541,7 @@ body.finder-on .app > main > .pad:first-child .tabs { margin-top: 12px; }
 .sel-dock .grp { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .sheet { display: grid; gap: 12px; }
 .sheet-acts { display: grid; gap: 8px; }
-.sheet-acts .btn { justify-content: center; padding-block: 12px; }
+.sheet-acts .btn { justify-content: center; padding-block: 0; }   /* 44px as every one-line button (22.12) */
 /* form: the shoot dates button and calendar */
 .err { font-size: var(--fs-md); color: var(--danger); font-weight: 500; }
 .row-dates { display: grid; gap: 14px; }
@@ -3592,6 +3592,11 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 .pc-tabs button .num:empty { display: none; }   /* no count, no gap: the word in the middle */
 /* the input role: every text field, select and box looks like the field buttons */
 :is(.field input, .field textarea, .field select, .f-field select, .f-inp, #prodForm input:not([type=hidden]):not([type=checkbox]), #prodForm select, .nt-pane .pc-addrow .lc-in, .imp-row .imp-note, #imp-text, .pc-note-in, #ci-note, #nt-text, #sd-msg) { border: 1px solid var(--field-line); background: var(--surface); box-shadow: var(--sh-field); color: var(--fg); border-radius: var(--r-ctl); min-height: 44px; }
+
+/* the Archive's star (Ofir 22.12): 44 square at the card's top end, its place kept on every card so the name never moves */
+.prod-card .pc-star { position: absolute; top: 4px; inset-inline-end: 4px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--muted); font: inherit; font-size: var(--fs-3xl); line-height: 1; cursor: pointer; }
+.prod-card .pc-star[aria-pressed="true"] { color: var(--star); }
+.prod-card.has-star .pc-top { padding-inline-end: 30px; }
 </style>
 
 <div class="app">

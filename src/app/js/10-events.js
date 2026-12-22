@@ -119,6 +119,8 @@ document.addEventListener("click", e => {
     }
     /* home: press-and-hold menu and selecting several */
     case "pm-dup": closeModal(); startDuplicate(id); break;
+    case "pm-savelist": { const x = findProd(id); if (!x) break; closeModal(); app.saveFor = x.id; saveListDialog(x); break; }   // a whole list, from its card's menu (Ofir 22.12)
+    case "pm-star": { const x = findProd(id); if (!x) break; if (x.star) delete x.star; else x.star = true; touch(x); render(); break; }
     case "pm-edit": closeModal(); app.pid = id; app.formFor = id; app.dupFrom = null; app.view = "form"; render(); window.scrollTo(0, 0); break;
     case "cam-open": app.camOpen = p.id; app.camAnim = true; rerenderKeepScroll(); app.camAnim = false; break;   // the button opens into the cameras: A and +
     case "cam-close": app.camOpen = null; rerenderKeepScroll(); break;
@@ -276,7 +278,7 @@ document.addEventListener("click", e => {
       break;
     }
     case "fav-tab": app.openList = null; app.favTab = b.dataset.v === "lists" ? "lists" : "items"; rerenderKeepScroll(); break;
-    case "list-save": saveListDialog(p); break;
+    case "list-save": app.saveFor = null; saveListDialog(p); break;
     case "list-edit": editListDialog(id); break;
     case "list-open": app.openList = id; rerenderKeepScroll(); window.scrollTo(0, 0); break;
     case "list-back": app.openList = null; rerenderKeepScroll(); break;
@@ -1053,7 +1055,7 @@ document.addEventListener("submit", e => {
     return;
   }
   if (f.id === "saveListForm") {
-    const p = cur(); if (!p) return;
+    const p = (app.saveFor && findProd(app.saveFor)) || cur(); app.saveFor = null; if (!p) return;
     const name = f.elements.name.value.trim(); if (!name) return;
     const arr = savedLists(), ex = arr.find(x => x.houseId === p.houseId && x.name.toLowerCase() === name.toLowerCase());
     const note = f.elements.note.value.trim();

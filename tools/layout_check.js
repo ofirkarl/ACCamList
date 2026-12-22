@@ -36,6 +36,9 @@ const SCREENS = {
   cams: `app.pid = P.id; app.view = "cams"; render();`,
   lenscard: `app.pid = P.id; app.view = "lenscard"; render();`,
   archive: `app.view = "archive"; render();`,
+  // the Archive with past productions, one starred (Ofir 22.12): the star on each card, the starred first; and a card's menu with Save as a list
+  archlist: `P.arch = "on"; P.star = true; for (const [n, h] of [["פרסומת קפה - יום צילום ארוך", "different"], ["Short film, night exteriors", "ag"]]) { const x = newProduction({ name: n, houseId: h }); x.arch = "on"; app.productions.push(x); } app.view = "archive"; render();`,
+  archmenu: `P.arch = "on"; app.view = "archive"; render(); prodMenu(P.id);`,
   rules: `app.view = "rules"; render();`,
   browse: `app.view = "browse"; render();`,
   camshut: `app.pid = P.id; app.view = "production"; app.tab = "list"; allSections(P).forEach(s => app.open.add("secx/" + s.id)); render();`,
@@ -88,11 +91,13 @@ const BETWEEN = [
 // blocks stacked in a column: [screen, column, its blocks, the space]; each block is measured by what you see of it (its frame,
 //   or for a frameless block the frames inside it, such as the search box in the tool row); every gap must be the same
 const STACK = [
+  ["archlist", "#view .prod-list", ":scope > li", 12],   // the Archive's cards, one rhythm (Ofir 22.12)
   ["camempty", "section.pad:has(> #listSecs)", ":scope > .list-tools, :scope > .empty-state, :scope > #listSecs", 16],
   ["camstack", "section.pad:has(> #listSecs)", ":scope > .list-tools, :scope > .bycat-ask, :scope > .warnbox, :scope > .cov-done, :scope > #listSecs", 16],
 ];
 // things of one role that share one height: [screen, selector]
 const SAME = [
+  ["archlist", "#view .pc-star"],   // the Archive's stars, one size
   ["imptx", "#modal .imp-row .tx-pill, #modal .imp-split"], ["impset", "#modal .imp-gr"], ["impset", "#modal .imp-set-bar .btn"], ["impscr", "#modal .imp-gr"], ["impscr", "#modal .imp-set-bar .btn"],
   ["impkid", "#modal .imp-kid .btn, #modal .imp-kid .x"], ["impsplit", "#modal .imp-split"], ["impsplit", "#modal .imp-row .stepper"],
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
@@ -106,7 +111,7 @@ const SAME = [
 const BTN_R = h => (Math.round(h) >= 40 ? "12px" : "10px");
 const ROLE = [
   ["circle", ".stepper button:not(.st-n), .mc-step button, .cx-x, .ub-btn, .lc-sw, .look-dot, .ch-sw, .nt-sw, .lc-line button, .pk-qdone, .cc-hide, .ok-tick"],
-  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .handle, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button"],
+  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .handle, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star"],
   ["segment", ".seg > button, .pc-tabs > button"],
   ["row", ".lf-row"], ["scale", ".lf-tk"],
   ["primary", ".btn.primary, .btn.pri"],
@@ -147,7 +152,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
       app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 60 === 0).forEach(it => setQty(P, it.id, 1));
-      closeModal(); eval(setup); if (!/showModal|impReview|impOpen/.test(setup)) closeModal(); window.scrollTo(0, 0);   // a screen that is a sheet keeps it open (until 22.12 every sheet was closed here and checked empty)
+      closeModal(); eval(setup); if (!/showModal|impReview|impOpen|prodMenu/.test(setup)) closeModal(); window.scrollTo(0, 0);   // a screen that is a sheet keeps it open (until 22.12 every sheet was closed here and checked empty)
       await (document.fonts ? document.fonts.ready : Promise.resolve()); await new Promise(r => setTimeout(r, 120));
       const IGNORE = ".ph-camb";   // the camera button's + badge sits on its corner on purpose
       const out = [], vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };

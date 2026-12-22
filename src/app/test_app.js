@@ -2672,3 +2672,17 @@ global.fsFatalTest = () => {
   ok((st.errs || 0) - was === 2 && A.getCOL() === null && A.app.storage === "local", "the same error over and over is counted once; a Firestore internal assertion stops Firestore for this open (the lists stay in this browser)");
   for (let i = 0; i < 40; i++) A.errNote(new Error("distinct " + "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMN"[i]), "x");
   ok((st.errs || 0) - was <= 20, "at most 20 different errors are counted in one open"); global.document.body = body; A.setCOL(null); };
+{ // the Archive (Ofir 22.12): a star on each card, the starred first (then as before, the last changed first); Save as a list in a card's menu
+  const keep = A.app.productions.slice(), mk = (n, star) => { const x = A.newProduction({ name: n, houseId: "utopia" }); x.arch = "on"; if (star) x.star = true; return x; };
+  const a = mk("Archived A"), b = mk("Archived B", true), c = mk("Archived C"); a.updatedAt = 3; b.updatedAt = 1; c.updatedAt = 2;
+  A.app.productions.splice(0, A.app.productions.length, a, b, c);
+  const h = A.viewHome(true), at = n => h.indexOf(`>${n}</b>`);
+  ok(at("Archived B") > 0 && at("Archived B") < at("Archived A") && at("Archived A") < at("Archived C"), "archive: the starred first, then the rest, the last changed first");
+  ok((h.match(/class="pc-star" type="button" data-act="pm-star"/g) || []).length === 3 && /aria-pressed="true" aria-label="Unstar Archived B">★</.test(h) && /aria-pressed="false" aria-label="Star Archived A">☆</.test(h) && !/class="pc-star"/.test(A.viewHome()),
+    "archive: a star on every archived card, pressed on the starred, none on the start page");
+  const src = f => require("fs").readFileSync(__dirname + "/js/" + f, "utf8");
+  ok(/data-act="pm-savelist" data-id="\$\{esc\(id\)\}">Save as a list</.test(src("04-views.js")) && /case "pm-savelist": \{[^}]*app\.saveFor = x\.id; saveListDialog\(x\)/.test(src("10-events.js"))
+    && /const p = \(app\.saveFor && findProd\(app\.saveFor\)\) \|\| cur\(\); app\.saveFor = null;/.test(src("10-events.js")) && /case "list-save": app\.saveFor = null;/.test(src("10-events.js")),
+    "a card's menu: Save as a list saves that production's whole list (not the one open), Camera List's own button its own");
+  ok(/case "pm-star": \{[^}]*if \(x\.star\) delete x\.star; else x\.star = true; touch\(x\)/.test(src("10-events.js")), "archive: the star is a field of the production, synced as any (no empty value left)");
+  A.app.productions.splice(0, A.app.productions.length, ...keep); }
