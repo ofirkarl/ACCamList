@@ -2600,3 +2600,4 @@ ok(!/Cable/.test((A.ITEM.get((A.impParse("2* תוף BNC", "utopia")[0] || {}).id
   for (const [t, re] of [["UPS", /UPS/], ["Hollyland Cosmo 600 1:1", /COSMO-600/], ["תומך עדשה LS-11", /LS-11/]]) { const r = P1(t)[0]; ok(r.kind === "sure" && re.test(nm(r.id)), `import: "${t}", the house's only item of its kind, is found for sure`); }
   let P = P1("2* DZO ARLES ZOOM 25-75mm\n1* אקסטנדר כפול 2"); ok(/IBE PLx2/.test(nm(P[1].id)) && !/Canon/.test(nm(P[1].id)), "import: with PL lenses on the list, an extender is the PL one, never the Canon EF");
   ok(/Canon X2 EF/.test(nm(P1("Canon EF 70-200mm f/2.8L IS III USM\nאקסטנדר X2")[1].id)), "import: with EF lenses, the EF extender"); }
+ok(!A.impParse("4x 1K Stand", "utopia")[0].id && /Monitor Wheels Stand/.test((A.ITEM.get(A.impParse("2x Monitor stand", "utopia")[0].id) || { it: { name: "" } }).it.name), "import: a 1K / 650W stand is a light stand, never the monitor stand (Learning Curve 22.12)");
