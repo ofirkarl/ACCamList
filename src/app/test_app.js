@@ -2629,3 +2629,23 @@ ok(!A.impParse("4x 1K Stand", "utopia")[0].id && /Monitor Wheels Stand/.test((A.
   const o = A.impFormText(form, "fitussi");
   ok(o.split("\n")[0] === "2\tמצלמה ARRI Alexa" && !/CAM-/.test(o), "import: a form read for another house: Utopia's codes left out, its names matched there");
   ok(A.impFormText([[W("Camera list", 40, 700, 60, false), W("2x Alexa Mini", 40, 680, 60, false)]], "utopia") === "", "import: a PDF that isn't Utopia's form is read as any list"); }
+
+{ // Utopia's form, read on real forms (22.12): an ND set's row per filter becomes one line with its densities; a bag of a maker's accessories
+  // is typed in; a camera's licence (4:3) is no model number; the PDF's right-to-left marks are put back. A made-up form, fake details
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
+  const W = (s, x, y, w, r, f, h) => ({ s, x, y, w, r: r !== undefined ? r : /[֐-׿]/.test(s), f: f || "F3", h: h || 7.15 }), B = (s, x, y, w) => W(s, x, y, w, true, "F2", 6.95);
+  const row = (q, y, ...ws) => [W(String(q), 560, y, 4, false, "F1"), ...ws];
+  const form = [[W("אוטופיה", 441, 730, 30),
+    B("כמות", 548, 547, 14), B("דגם", 512, 547, 11), B("תכולה", 375, 547, 18), B("פיסית", 356, 547, 17), B("הערות", 193, 547, 18), B("מספר", 86, 547, 16), B("אוטופי", 66, 547, 18),
+    ...row(1, 520, W("ARRI Alexa Mini 4:3", 420, 520, 80, false)),
+    ...row(2, 510, W("ND IR 4X5.6 - 0.3", 440, 510, 60, false)), ...row(2, 500, W("ND IR 4X5.6 - 0.6", 440, 500, 60, false)), ...row(1, 490, W("ND IR 4X5.6 - 0.9", 440, 490, 60, false)),
+    ...row(3, 480, W("אביזרי", 503, 480, 20), W("ריג", 485, 480, 12), W("Tilta", 450, 480, 25, false)),
+    ...row(16, 470, W("כרטיס", 503, 470, 20), W("CFast 256GB", 400, 470, 50, false), W(")ARRI(", 455, 470, 25, false))]];
+  const t = A.impFormText(form, "utopia"), L = t.split("\n");
+  ok(L.length === 4 && L[1] === "2\tND IR 4X5.6 0.3, 0.6, 0.9", "import: a form's ND rows, one per filter, become one line with the densities (the most of any as its count)");
+  ok(/\(ARRI\)/.test(L[3]) && !/\)ARRI\(/.test(L[3]), "import: a form's brackets turned by the right-to-left order are put back");
+  const P = A.impParse(t, "utopia");
+  ok(P[0].kind === "sure" && /^ARRI Alexa Mini$/.test(nm(P[0].id)), "import: a camera with its licence (4:3) is still the camera");
+  ok(/ND.* 4X5.6 Set/.test(nm(P[1].id)) && P[1].qty === 2, "import: the ND line with its densities is one ND set, its count kept");
+  ok(P[2].kind === "none" && P[2].qty === 3, "import: \"אביזרי ריג Tilta\" (a maker's accessories) is typed in, not one of its items");
+  ok(A.impParse("Hollyland Cosmo 600 1:1", "utopia")[0].kind === "sure", "import: a wireless set's 1:1 is still read"); }

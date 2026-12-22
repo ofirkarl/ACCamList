@@ -78,13 +78,21 @@ function impFormText(pages, hid) {
   if (!f.ok || f.house !== "utopia") return "";
   const ix = impIndex("utopia"), CODE = /\b[A-Z0-9]{2,4}-[A-Za-z0-9]{2,6}\b/g, isCode = c => ix.sku.has(c.toLowerCase());
   const out = f.rows.filter(r => r.qty > 0 && /[\p{L}\d]/u.test(r.model)).map(r => {
-    let model = r.model.replace(/\s+/g, " ").trim();
+    // the PDF's right-to-left order leaves its marks: "ברידג ' פלייט", ")ARRI(", "95Mb\s"
+    let model = r.model.replace(/([֐-׿])\s+(['׳])/g, "$1$2").replace(/\)([^()]+)\(/g, "($1)").replace(/\\/g, "/").replace(/\s+/g, " ").trim();
     if (hid !== "utopia") return `${r.qty}\t${model.replace(CODE, c => isCode(c) ? " " : c).replace(/\s+/g, " ").trim()}`;   // another house: Utopia's codes mean nothing there, the name is matched
     const code = !(model.match(CODE) || []).some(isCode) && [...[model, ...r.cont, r.note].join(" ").matchAll(CODE)].map(m => m[0]).find(isCode);
     return `${r.qty}\t${model}${code ? " " + code : ""}`;
   });
   if (hid && hid !== "utopia") impIndex(hid);   // the index back on the chosen house
-  return out.join("\n");
+  // the form gives an ND set a row per filter ("ND IR 4X5.6 - 0.3", "- 0.6" …): one line with its densities, so the set is found with them
+  const nd = /^(\d+)\t(.*\bnd\w*\b.*?)\s*[-–]\s*(\d\.\d)$/i, lines = [];
+  for (const l of out) {
+    const m = nd.exec(l), last = lines[lines.length - 1];
+    if (m && last && last.base === m[2].toLowerCase()) { last.q = Math.max(last.q, +m[1]); last.d.push(m[3]); continue; }
+    lines.push(m ? { base: m[2].toLowerCase(), name: m[2], q: +m[1], d: [m[3]] } : { l });
+  }
+  return lines.map(x => x.l || `${x.q}\t${x.name} ${x.d.join(", ")}`).join("\n");
 }
 async function impFileText(file) {
   const name = String(file.name || "").toLowerCase(), type = String(file.type || "");
@@ -647,6 +655,7 @@ const impMatchName = s => impHeb(String(s || "").replace(/\((?:w\/?\.?|with)\s[^
   .replace(/[\u0590-\u05ff][\u0590-\u05ff"'\u05f3\u05f4.\-]*/g, " ")   // notes in Hebrew
   .replace(/\bor\s+\S+/gi, " ")   // "Teradek 750 or 1500": the first
   .replace(/\(?\b\d+(?:[.,]\d+)?\s*(?:[-\u2013]\s*\d+(?:[.,]\d+)?\s*)?(?:m|cm|ft|meters?|metres?)\b\)?/gi, " ")   // a cable's length: 20m, (30-60 cm)
+  .replace(/(^|[^\d.:])(?:[2-9]|1\d):\d{1,2}(?![\d:])/g, "$1 ")   // a frame's shape (4:3, 16:9: a camera's licence, Utopia's form), not a model's number; a set's 1:2 stays
   .replace(/\bnd[a-z]*\b[^]*$/i, impNdDens)
   .replace(/\s[-\u2013]\s*$/, "").replace(/\s+/g, " ").trim();
 /* a card named by its kind and size (Ofir 21.12, "256GB CFexpress Type B Media" at Utopia, which has a 512GB): the house's cards of
@@ -673,6 +682,7 @@ function impMatch(hid, name, sec) {
   const ix = impIndex(hid);
   const clean0 = impBattFor(impMatchName(name)); let clean = clean0;
   if (!/[a-z]/i.test(clean0)) return { kind: "none", opts: [] };   // Hebrew only, or numbers: typed in as written
+  if (/^\s*אביזרי\s/.test(name)) return { kind: "none", opts: [] };   // "אביזרי ריג Tilta", a bag of a maker's accessories (Utopia's form): no one item, typed in as written
   // a code of the house's own (Utopia prints its SKU after the name): the item itself, or the best of the few that share it
   let only = null, nd = [];
   for (const m of clean.matchAll(/\b([A-Z0-9]{2,4})-[A-Za-z0-9]{2,6}\b/g)) {
