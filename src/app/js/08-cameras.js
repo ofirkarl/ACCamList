@@ -329,7 +329,7 @@ function viewCamPrint() {
       ${list.length ? `<button type="button" class="ct-prev${app.ctZoom ? " zoom" : ""}" data-act="ct-zoom" aria-label="${app.ctZoom ? "Fit the table to the screen" : "Zoom in on the table"}">${camTableHtml(p, o.ink === "bw")}</button><p class="hint ct-tip">${app.ctZoom ? "Swipe to see it all. Tap to fit it back." : "Tap the table to zoom in."}</p>` : `<p class="hint">No cameras chosen yet.</p>`}
       <div class="cp-opts"><span class="cr-l">Colors</span><div class="seg cp-seg">${seg("ink", "color", "Color")}${seg("ink", "bw", "Black & white")}</div></div>
       <p class="hint cp-note">One A4 page, landscape. Two cameras on the same focus channel, or with the same video serial, are marked in red.</p>
-      <div class="co-acts"><button class="btn primary" type="button" data-act="cam-save" ${list.length ? "" : "disabled"}>Save PDF</button><button class="btn" type="button" data-act="cam-share" ${list.length ? "" : "disabled"}>Share</button></div>
+      <div class="co-acts"><button class="btn primary" type="button" data-act="cam-save" ${list.length ? "" : "disabled"}>PDF</button><button class="btn" type="button" data-act="cam-share" ${list.length ? "" : "disabled"}>Share</button></div>
     </section>`;
   return `${head}
     <section class="pad cam-out${o.size === "sm" ? " sm" : ""}">${what}
@@ -337,7 +337,7 @@ function viewCamPrint() {
       <div class="cp-opts"><span class="cr-l">Size</span><div class="seg cp-seg">${seg("size", "std", CAM_SIZES.std.t, CAM_SIZES.std.d)}${seg("size", "sm", CAM_SIZES.sm.t, CAM_SIZES.sm.d)}</div>
         <span class="cr-l">Colors</span><div class="seg cp-seg">${seg("ink", "color", "Color")}${seg("ink", "bw", "Black & white")}</div></div>
       <p class="hint cp-note"><span class="num">${list.length}</span> card${list.length === 1 ? "" : "s"} on <span class="num">${pages}</span> A4 page${pages === 1 ? "" : "s"}, with lines to cut along. Print at actual size (100%).</p>
-      <div class="co-acts"><button class="btn primary" type="button" data-act="cam-save" ${list.length ? "" : "disabled"}>Save PDF</button><button class="btn" type="button" data-act="cam-share" ${list.length ? "" : "disabled"}>Share</button></div>
+      <div class="co-acts"><button class="btn primary" type="button" data-act="cam-save" ${list.length ? "" : "disabled"}>PDF</button><button class="btn" type="button" data-act="cam-share" ${list.length ? "" : "disabled"}>Share</button></div>
     </section>`;
 }
 function camTableHtml(p, bw) {
@@ -457,7 +457,7 @@ function viewList(p, h) {
       ${t.lines ? allBtn("sec-all", anyOpen) : ""}<button class="btn icon-btn lt-ico" type="button" data-act="cpf-open" aria-label="Copy from another list" title="Copy from another list">${COPY_ICON}</button>${t.lines ? `<button class="btn icon-btn lt-ico" type="button" data-act="list-save" aria-label="Save as a list in Favorites" title="Save as a list">${LIST_ICON}</button><button class="btn icon-btn lt-ico clear-list" type="button" data-act="reset-gear" id="resetBtn" aria-label="Clear list" title="Clear list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg></button>` : ""}</div>
     ${!t.lines && ou && Object.keys(ou.items || {}).length ? `<button class="btn ghost sm u2-pull" type="button" data-act="cpf-open" data-from="${esc(ou.id)}">${COPY_ICON}<span>Copy from ${ou.mainOf ? "2nd Unit" : "Main Unit"}</span></button>` : ""}
     <div id="copyFallback"></div>
-    ${byCat(p) ? "" : `<div class="bycat-ask"><span class="hint">This list uses the old fixed sections.</span><button class="btn sm" type="button" data-act="list-bycat">Use Add Gear's categories</button></div>`}
+    ${byCat(p) ? "" : `<div class="bycat-ask"><span class="hint">This list uses the old fixed sections.</span><button class="btn sm" type="button" data-act="list-bycat">Use categories</button></div>`}
     ${covBoxHtml(p, issues)}
     ${clashes.map(i => `<div class="warnbox" role="alert"><b>Doesn't work together</b><p>${clashPair(i)}${i.r.why ? ` · ${esc(i.r.why)}` : ""}</p>${clashActs(i, false)}</div>`).join("")}
     ${t.lines ? "" : `<div class="empty-state"><h3>The list is empty</h3><p>Open Add Gear to pick items from ${esc(h.name)}'s catalog, or type items into any section below.</p><button class="btn primary" type="button" data-act="tab" data-tab="add">Add Gear</button></div>`}

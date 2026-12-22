@@ -126,18 +126,23 @@ const LOOK = { circle: { r: "circle", grad: true }, bare: { bare: true }, row: {
 const KEEP = [[".house-opt", ["bc"]], [".cam-chip, .cam-ring", ["bw", "bs", "bc", "bg", "col", "fw"]], [".chip[aria-pressed=\"true\"]", ["bc", "bg", "col"]], [".add-head", ["bc", "bs", "bg"]],
   [".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head", ["fw"]]];
 const STRICT = ["primary", "secondary", "field", "icon", "destructive", "tile", "segment", "choice", "add"];
+// one size per role (Ofir 22.12, approved from "Button sizes and wrapping"): a one-line control is 44px tall at text x1 (taller only with
+// larger text, and then the same as the others of its role beside it), one line of words broken only at a space, never cut, its words
+// in its middle, the same padding on both sides; an icon 44 square; tiles side by side one height; every framed field one look
+const ONE = ["primary", "secondary", "destructive", "segment", "choice", "add", "icon"], CENTRED = ".btn, .pdates1, .tx-pill, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .add, .chip";
+const INPUTS = "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea";
 // info only, not tappable (Ofir 22.12): a small label with 6px corners (--r-sm), never a pill
 const BADGE_R = "6px", BADGES = ".sel, .tab .num, .nav-tab .num, .mc-unit, .room-tag";
 const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement); let s = ':root{'; for (const n of ['2xs','xs','sm','md','base','lg','xl','2xl','3xl','4xl','5xl','6xl','display']) s += '--fs-' + n + ':' + (parseFloat(cs.getPropertyValue('--fs-' + n)) * ${k}).toFixed(1) + 'px;'; const st = document.createElement('style'); st.textContent = s + '}'; document.head.appendChild(st); })()`;
 (async () => {
   if (!exe) { console.error("no Chrome or Edge found: set CHROME"); process.exit(2); }
-  const b = await chromium.launch({ executablePath: exe }), bad = [], rows = {}, LOOKS = [], WARN = new Set();
+  const b = await chromium.launch({ executablePath: exe }), bad = [], rows = {}, LOOKS = [], WARN = new Set(), INL = [];
   for (const w of WIDTHS) for (const k of SIZES) for (const [name, setup] of Object.entries(SCREENS)) {
     const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true });
     const errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
     await pg.evaluate(BIG(k));
-    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, KEEP, look, BTN_R: btnR }) => {
+    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, look, k1, BTN_R: btnR }) => {
       const BTN_R = eval(btnR);
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
@@ -215,7 +220,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         if (Math.abs(top - rows.gap) > 1) out.push(`tool row not in the middle: ${bar} ${top.toFixed(1)}px above, ${rows.gap}px below`); }
 
       // one look per role: every tappable control has a role, the role's shape, no gradient unless the role has one
-      const looks = [], warn = [], seeA = c => !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(c);
+      const looks = [], warn = [], INLOOKS = [], seeA = c => !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(c);
       if (look) {
         for (const el of document.querySelectorAll("button, [role=button], a.btn, label.btn, select")) {
           const c = getComputedStyle(el); if (!vis(el) || el.disabled || +c.opacity < 0.5) continue;
@@ -231,11 +236,51 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
             look: [v("bw", c.borderTopWidth), v("bs", c.borderTopStyle), v("bc", c.borderTopColor), v("bg", c.backgroundImage !== "none" ? c.backgroundImage : c.backgroundColor), c.boxShadow, v("col", c.color), v("fw", c.fontWeight)].join(" | ") }); }
         for (const el of document.querySelectorAll(BADGES)) { if (!vis(el)) continue; const r = getComputedStyle(el).borderTopLeftRadius;
           if (r !== BADGE_R) out.push(`info badge: ${el.className} has radius ${r}, should be ${BADGE_R}`); } }
-      return { out, rows, looks, warn };
-    }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, KEEP, look: w === 400 && k === 1, BTN_R: BTN_R.toString() });
+      // one size per role, at every width and text size
+      { const lineCount = el => { const rs = []; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t;
+          while ((t = tw.nextNode())) { if (!t.textContent.trim() || getComputedStyle(t.parentElement).visibility === "hidden") continue; const rg = document.createRange(); rg.selectNodeContents(t);
+            for (const x of rg.getClientRects()) if (x.width > 1) rs.push([x.top, x.bottom]); }
+          rs.sort((a, b) => a[0] - b[0]); let n = 0, bot = -1e9; for (const [tp, bt] of rs) { if (tp >= bot - 2) { n++; bot = bt; } else bot = Math.max(bot, bt); } return n; };
+        const midWord = el => { const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t;
+          while ((t = tw.nextNode())) { if (getComputedStyle(t.parentElement).visibility === "hidden") continue; const re = /[^\s\-\/\u2011]+/g; let m;
+            while ((m = re.exec(t.textContent))) { const r2 = document.createRange(); r2.setStart(t, m.index); r2.setEnd(t, m.index + m[0].length); const rr = [...r2.getClientRects()].filter(x => x.width > 1).sort((a, b) => a.top - b.top);
+              if (rr.length > 1 && rr[rr.length - 1].top >= rr[0].bottom - 2) return m[0]; } } return ""; };
+        const groups = new Map();
+        for (const el of document.querySelectorAll("button, [role=button], a.btn, label.btn")) {
+          const c = getComputedStyle(el); if (!vis(el) || +c.opacity < 0.5) continue;
+          const role = (ROLE.find(([, s]) => el.matches(s)) || [])[0]; if (!role || /circle|bare|row|scale/.test(role)) continue;
+          const q = el.getBoundingClientRect(), cls = el.tagName.toLowerCase() + (el.classList.length ? "." + [...el.classList].join(".") : ""), txt = (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 28);
+          const pl = parseFloat(c.paddingLeft), pr = parseFloat(c.paddingRight), af = getComputedStyle(el, "::after");
+          const iconEnd = af.content !== "none" && af.position === "absolute" && Math.abs(parseFloat(af.right) - pl) < 1;   // a chevron drawn at the end, as far in as the start
+          if (Math.abs(pl - pr) > 0.5 && !iconEnd) out.push(`padding not even: ${cls} ${pl}/${pr}px`);
+          const mw = midWord(el); if (mw) out.push(`a word broken: "${mw}" in ${cls}`);
+          for (const d of el.querySelectorAll("*")) { const dc = getComputedStyle(d); if (d.scrollWidth > d.clientWidth + 1 && (dc.textOverflow === "ellipsis" || dc.overflow === "hidden") && d.textContent.trim()) { out.push(`words cut: "${txt}" in ${cls}`); break; } }
+          if (!ONE.includes(role)) continue;
+          if (k1 && Math.round(q.height) !== 44) out.push(`not 44px tall: ${cls} "${txt}" is ${Math.round(q.height)}px`);
+          if (role === "icon" && Math.abs(q.width - q.height) > 1) out.push(`icon not square: ${cls} ${Math.round(q.width)}x${Math.round(q.height)}`);
+          if (txt && lineCount(el) > 1) out.push(`more than one line: "${txt}" in ${cls}`);
+          if (el.matches(CENTRED) && role !== "icon" && txt) { let L = 1e9, R = -1e9; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t;
+            while ((t = tw.nextNode())) { if (!t.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(t); const b = rg.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } }
+            el.querySelectorAll("svg").forEach(sv => { const b = sv.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } });
+            const cl = q.left + parseFloat(c.borderLeftWidth) + pl, cr = q.right - parseFloat(c.borderRightWidth) - pr;
+            if (L < R && Math.abs((L + R) / 2 - (cl + cr) / 2) > 1.5 && R - L < cr - cl - 2) out.push(`words not in the middle: "${txt}" in ${cls} (${((L + R) / 2 - (cl + cr) / 2).toFixed(1)}px)`); }
+          const g = el.parentElement, key = role; if (!groups.has(g)) groups.set(g, {}); (groups.get(g)[key] = groups.get(g)[key] || []).push([cls, Math.round(q.height)]); }
+        for (const m of groups.values()) for (const [role, v] of Object.entries(m)) { const hs = new Set(v.map(x => x[1])); if (hs.size > 1) out.push(`${role} side by side, not one height: ${v.map(x => x[0] + " " + x[1]).join(", ")}`); }
+        // tiles side by side: one height
+        const tiles = [...document.querySelectorAll(".house-opt, .hs-btn, .mc-tile")].filter(vis), rows = new Map();
+        for (const e of tiles) { const q = e.getBoundingClientRect(), k = e.parentElement; if (!rows.has(k)) rows.set(k, new Map()); const r = rows.get(k), top = Math.round(q.top); (r.get(top) || r.set(top, []).get(top)).push(Math.round(q.height)); }
+        for (const r of rows.values()) for (const [top, hs] of r) if (Math.max(...hs) - Math.min(...hs) > 1) out.push(`tiles side by side, not one height: ${[...new Set(hs)].join("/")}px`);
+        // every framed field one look
+        const ins = [...document.querySelectorAll(INPUTS)].filter(e => vis(e) && !e.closest(".stepper") && !e.matches(".imp-nmin, .nsel-q") && getComputedStyle(e).display !== "none");
+        for (const e of ins) { const c = getComputedStyle(e), framed = parseFloat(c.borderTopWidth) > 0 && seeA(c.borderTopColor) || seeA(c.backgroundColor); if (!framed) continue;
+          const lk = [c.borderTopWidth, c.borderTopStyle, c.borderTopColor, c.backgroundColor, c.boxShadow, c.color, c.borderTopLeftRadius].join(" | ");
+          if (k1) INLOOKS.push(lk + " @ " + e.tagName.toLowerCase() + (e.className ? "." + String(e.className).trim().split(/\s+/)[0] : "") + (e.id ? "#" + e.id : ""));
+          if (k1 && e.getBoundingClientRect().height < 43.5) out.push(`field under 44px: ${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${e.className ? "." + e.className : ""} ${Math.round(e.getBoundingClientRect().height)}px`); } }
+      return { out, rows, looks, warn, inl: INLOOKS };
+    }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, look: w === 400 && k === 1, k1: k === 1, BTN_R: BTN_R.toString() });
     if (r.rows) rows[`@${w}px x${k}`] = Object.assign(rows[`@${w}px x${k}`] || {}, { [name]: r.rows });
     for (const x of [...new Set(r.out)]) bad.push(`${name} @${w}px x${k}: ${x}`);
-    for (const x of r.looks || []) LOOKS.push({ scr: name, ...x }); for (const x of r.warn || []) WARN.add(x);
+    for (const x of r.looks || []) LOOKS.push({ scr: name, ...x }); for (const x of r.warn || []) WARN.add(x); for (const x of r.inl || []) INL.push(x);
     for (const e of errs) bad.push(`${name} @${w}px x${k}: page error ${e}`);
     await pg.close();
   }
@@ -280,6 +325,10 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     for (const [l, cs] of ls.slice(1)) { const off = l.map((x, i) => (x !== "kept" && ref[i] !== "kept" && x !== ref[i] ? `${NAMES[i]} ${x} (the role's: ${ref[i]})` : "")).filter(Boolean);
       if (off.length) bad.push(`not its role's look: ${[...cs].join(", ")} (${k}): ${off.join("; ")}`); } }
   if (process.env.LOOK_OUT) fs.writeFileSync(process.env.LOOK_OUT, JSON.stringify(Object.fromEntries(Object.entries(byRole).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([l, c]) => [l, [...c]]))])), null, 1));
+  // every framed field the same look
+  { const byLook = {}; for (const x of INL) { const [l, where] = x.split(" @ "); (byLook[l] = byLook[l] || new Set()).add(where); }
+    const ls = Object.entries(byLook).sort((a, b) => b[1].size - a[1].size);
+    for (const [l, ws] of ls.slice(1)) bad.push(`field not the fields' look: ${[...ws].slice(0, 4).join(", ")}: ${l}; the fields' look is ${ls[0][0]}`); }
   for (const x of WARN) console.log("warning: " + x);
   const uniq = [...new Set(bad)];
   console.log(uniq.length ? uniq.join("\n") + `\n\n${uniq.length} problem(s)` : "layout check: all clear");

@@ -37,7 +37,7 @@ const HELP = [
       "<b>Add to …</b> at the end of a section types in a line of your own.",
       "<b>Copy from another list</b>, <b>Save as a list</b>, <b>Clear list</b>."], []],
     ["send", "send", "Send", "Word, PDF, WhatsApp, Email", [
-      "<b>Preview & export</b> at the top of a production: Word, PDF, Copy, WhatsApp or Email.",
+      "<b>Export</b> at the top of a production: Word, PDF, Copy, WhatsApp or Email.",
       "<b>Main Unit</b>, <b>2nd Unit</b> or <b>Both</b>. With several cameras: one, or <b>All</b> added up.",
       "<b>Edit document</b>: three layouts and your logo.",
       "Each time a changed list is sent, its version goes up."], []]]],
@@ -207,7 +207,7 @@ function viewPrep() {
     <section class="pad pc-page">
       <div class="field lc-top"><select id="pc-list" aria-label="Which list"${listDir(curL && curL.name)}>${opts}</select></div>
       ${unitSw}
-      <div class="pc-tabs" role="tablist">${p ? tabBtn("gear", "Gear", `${c.ok}/${c.n}`) : ""}${tabBtn("todo", "To-do", td.length ? `${tdOk}/${td.length}` : "")}${tabBtn("notes", "Notes", d.pad.trim() ? "•" : "")}</div>
+      <div class="pc-tabs" role="tablist">${p ? tabBtn("gear", "Gear", `${c.ok}/${c.n}`) : ""}${tabBtn("todo", "To‑do", td.length ? `${tdOk}/${td.length}` : "")}${tabBtn("notes", "Notes", d.pad.trim() ? "•" : "")}</div>
       ${body}
     </section>`;
 }
@@ -249,7 +249,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
    as what's on it; its corner drags it bigger or smaller like a window, everything on it in proportion. The PDF is the card's own size */
 /* a list named in Hebrew (most are) reads right to left in its picker */
 const listDir = s => /[\u0590-\u05FF]/.test(s || "") ? ' dir="rtl"' : "";
-const LC_LAYOUTS = { compact: "Compact", one: "One table" };
+const LC_LAYOUTS = { compact: "Compact", one: "Table" };
 const LC_K = [0.5, 4];  // how much smaller or bigger the card may be made
 const LC_Z = [1, 1.25, 1.5, 2, 2.5, 3];  // the preview's zoom steps, over the card fitted to it
 const lcZ = () => LC_Z[Math.max(0, Math.min(LC_Z.length - 1, app.lcZi | 0))];
@@ -383,7 +383,7 @@ function viewLensCard() {
       <div class="lc-opts"><span class="cr-l">Layout</span><div class="seg cp-seg lc-lay">${Object.entries(LC_LAYOUTS).map(([k, t]) => seg("lay", k, t)).join("")}</div>
         <span class="cr-l">Design</span><div class="seg cp-seg lc-sty">${Object.entries(LC_STYLES).map(([v, t]) => seg("style", v, t)).join("")}</div>
         <span class="cr-l">Colors</span><div class="lc-swatches" role="radiogroup" aria-label="Colors">${Object.entries(LC_COLS).map(([v, c]) => `<button type="button" class="lc-sw${v === "black" ? " bw" : ""}" role="radio" data-act="lc-opt" data-k="col" data-v="${v}" aria-checked="${o.col === v}" aria-label="${c[3]}" title="${c[3]}" style="--sw:${c[1]}"></button>`).join("")}</div></div>
-      <div class="co-acts"><button class="btn primary" type="button" data-act="lc-save" ${card.n ? "" : "disabled"}>Save PDF</button><button class="btn" type="button" data-act="lc-share" ${card.n ? "" : "disabled"}>Share</button></div>
+      <div class="co-acts"><button class="btn primary" type="button" data-act="lc-save" ${card.n ? "" : "disabled"}>PDF</button><button class="btn" type="button" data-act="lc-share" ${card.n ? "" : "disabled"}>Share</button></div>
       ${card.n ? `<p class="hint cp-note lc-note"><span class="num">${card.n}</span> lens${card.n === 1 ? "" : "es"} · Print the PDF at 100%.</p>` : ""}
     </section>`;
 }

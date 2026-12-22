@@ -652,7 +652,7 @@ ok(rdr && rdr[1].qty === 1 && /CFast/.test(rdr[1].autoWhy || ""), `a CFast reade
 // --- production header and Cam list
 A.app.pid = p.id; A.app.view = "production"; A.app.tab = "list";
 const vp = A.viewProduction();
-ok(/data-act="preview"/.test(vp) && /class="btn primary sm ph-export"[^>]*>Preview &amp; export</.test(vp) && !/data-act="dup"/.test(vp) && !/>Details</.test(vp) && !/data-act="copy"/.test(vp), "header: Preview & export at the top; no Details, Duplicate or Copy text");
+ok(/data-act="preview"/.test(vp) && /class="btn primary sm ph-export"[^>]*>Export</.test(vp) && !/data-act="dup"/.test(vp) && !/>Details</.test(vp) && !/data-act="copy"/.test(vp), "header: Preview & export at the top; no Details, Duplicate or Copy text");
 ok(/class="ph-name"/.test(vp) && !/data-act="pinfo"/.test(vp) && !/class="pinfo/.test(vp) && /Camera List/.test(vp), "header: name and a slim dates bar, no Info panel; tab named Camera List");
 ok(/id="lq"/.test(vp) && /data-act="sec-toggle"/.test(vp) && /data-act="sec-all"/.test(vp) && !/Wireless video/.test(vp), "Cam list: search, sections that close, no wireless box");
 A.app.tab = "add"; A.fin().on = true; ok(!/class="prod-head"/.test(A.viewProduction()), "the lens finder hides everything above the tabs"); A.fin().on = false;
@@ -780,7 +780,7 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
     ok(!/Delete my account/.test(A.viewPrivacy()) && /Tel Aviv/.test(A.viewPrivacy()) && /never what is in your lists/.test(A.viewPrivacy()), "privacy: what, where, who; no delete while not signed in");
     who = { name: "N", email: "n@x.y" };
     ok(!A.needSignIn() && !A.needsWelcome() && A.signedIn(), "signed in: straight into the app");
-    ok(/data-act="acct-del">Delete my account and data/.test(A.viewPrivacy()) && /data-act="acct-del">Delete my account and data/.test(A.viewSettings()) && /data-act="privacy">Privacy/.test(A.viewSettings()), "signed in: Privacy and Delete my account in Settings and on the Privacy page");
+    ok(/data-act="acct-del">Delete my account</.test(A.viewPrivacy()) && /data-act="acct-del">Delete my account</.test(A.viewSettings()) && /data-act="privacy">Privacy/.test(A.viewSettings()) && /Removes your lists, settings, forms and numbers[^<]*and the account itself\. It can't be undone\./.test(A.viewPrivacy()), "signed in: Delete my account in Settings and on the Privacy page, which says lists, settings, forms, numbers and the account go, for good");
     who = null; ok(A.needSignIn() && !A.signedIn(), "signed out: the sign-in screen again");
     who = { name: "", email: "noa@x.y", verified: false };
     const mw = A.viewWelcome();
@@ -1028,7 +1028,7 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
   A.app.pid = q.id; A.app.view = "production"; A.app.tab = "list"; const v = A.viewProduction();
   ok((v.match(/class="nav-tab" role="tab"/g) || []).length === 3 && !/data-act="tools"/.test(v), "the work bar: Add Gear, Camera List, Favorites, nothing else");
   ok([...v.matchAll(/data-tab="(\w+)"/g)].map(m => m[1]).join(",") === "add,list,fav", "the work bar's order, left to right: Add Gear, Camera List, Favorites (the swipe goes the same way)");
-  ok(/class="prod-head ph-stack"/.test(v) && /class="ph-nav"><button class="iconbtn ph-back"[^]*?Preview &amp; export<\/button><\/div>\s*<h2 class="ph-name"/.test(v) && /ph-co" dir="auto">Keshet/.test(v), "the production's top: back and Preview & export, the name on its own line, the company under it");
+  ok(/class="prod-head ph-stack"/.test(v) && /class="ph-nav"><button class="iconbtn ph-back"[^]*?Export<\/button><\/div>\s*<h2 class="ph-name"/.test(v) && /ph-co" dir="auto">Keshet/.test(v), "the production's top: back and Preview & export, the name on its own line, the company under it");
   A.app.tab = "media"; A.viewProduction(); ok(A.app.tab === "list", "a production never opens on the old Media tab");
   ok(A.pageKey() === "p:" + q.id, "a production is one page whatever its tab");
   A.app.view = "home"; const hm = A.viewHome();
@@ -1075,7 +1075,7 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
   A.app.settings.pcList = "none"; ok(A.pcListId() === "", "No list: to-dos and notes only"); delete A.app.settings.pcList;
   pr.items.x1 = { qty: 2, name: "Gear one" }; pr.items.x2 = { qty: 1, name: "Gear two" }; const d = A.pcData(pr); d.ok.x1 = 1; d.note.x2 = "Battery plate loose";
   delete pr.items.x0; const c = A.pcCount(pr); ok(c.n === 2 && c.ok === 1 && c.att === 1, "gear counted: 2 items, 1 checked, 1 to look at");
-  A.app.view = "prep"; const h = A.viewPrep(); ok(/Prep Checklist/.test(h) && /aria-checked="true"/.test(h) && /Battery plate loose/.test(h) && />To-do</.test(h) && />Notes</.test(h), "the page shows the gear with its check and its note, and the To-do and Notes tabs");
+  A.app.view = "prep"; const h = A.viewPrep(); ok(/Prep Checklist/.test(h) && /aria-checked="true"/.test(h) && /Battery plate loose/.test(h) && />To‑do</.test(h) && />Notes</.test(h), "the page shows the gear with its check and its note, and the To-do and Notes tabs");
   { d.todo.push({ id: "q1", t: "Call the house", done: true }); d.pad = "שורה ראשונה\nSecond line"; A.app.settings.pcList = pr.id;
     A.app.pcTab = "todo"; const ht = A.viewPrep(); ok(/data-act="pc-reset"[^>]*>[\s\S]*?Reset/.test(ht) && /placeholder="Add a line: order 20 cards"/.test(ht), "the Prep Checklist's To-do: the Notes checklist's own rules (the same line to add, Reset under it)");
     d.todo[0].done = false; ok(/data-act="pc-clear"[^>]*>[\s\S]*?Delete list/.test(A.viewPrep()), "nothing ticked: the same button deletes the list");
@@ -1164,7 +1164,7 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
   ok((h.match(/class="cam-chip( on)?"/g) || []).length === 3 && /grid-template-columns|cam-chips/.test(h) && /class="iconbtn cb-cmp"/.test(h) && !/ph-sub/.test(h), "the letters in a row of their own; Compare a small button at the top, beside back");
   ok(A.CAM_COLORS.slice(0, 6).join() === "#3ee24b,#e8f20c,#ff2e93,#ff6a10,#e5484d,#1e9be8" && A.camInk("#e8f20c") === "#18171d" && A.camInk("#1e9be8") === "#fff", "colors: fluorescent green, yellow, pink, orange, then red and blue; a dark letter on the bright ones");
   A.app.view = "camprint"; const pr = A.viewCamPrint(); A.app.view = "cams";
-  ok(/Camera cards/.test(pr) && (pr.match(/class="ccard/g) || []).length === 3 && /data-act="cam-save"[^>]*>Save PDF/.test(pr) && /data-act="cam-share"[^>]*>Share/.test(pr) && /8.6 × 5.7 cm/.test(pr) && /7.4 × 4.9 cm/.test(pr) && /Black &amp; white|Black & white/.test(pr), "Create cards: every camera's card, the size and colors, Save PDF and Share");
+  ok(/Camera cards/.test(pr) && (pr.match(/class="ccard/g) || []).length === 3 && /data-act="cam-save"[^>]*>PDF</.test(pr) && /data-act="cam-share"[^>]*>Share/.test(pr) && /8.6 × 5.7 cm/.test(pr) && /7.4 × 4.9 cm/.test(pr) && /Black &amp; white|Black & white/.test(pr), "Create cards: every camera's card, the size and colors, Save PDF and Share");
   A.app.settings.camList = "none"; const fp = A.camCur();
   ok(fp.browse && A.camsOf(fp).length >= 1 && A.camsOf(fp)[0].L === "A", "with no list: cameras of your own, starting with A");
   A.app.settings.camsMeta = { name: "Pilot", date: "2026-12-01" }; A.camsOf(fp)[0].id = a35;
@@ -1964,7 +1964,7 @@ ok(A.helperFits("x".repeat(1000)) && A.helperFits("x".repeat(A.HELPER_MAX)) && !
 { const h = A.houseById("utopia"), id = [...A.ITEM].find(([, x]) => x.h.id === "utopia")[0]; A.catEdits("utopia").hidden[id] = true; A.applyCatalog();
   const mk = A.viewSettings(); const was = global.window.AC_STATS, adm = A.app.isAdmin; global.window.AC_STATS = { uid: "u" }; A.app.isAdmin = false; const user = A.viewSettings(); global.window.AC_STATS = was; A.app.isAdmin = adm;
   A.restoreCatItem(h, id);
-  ok(/data-act="removed-list" data-house="utopia">Utopia: removed items \(\d+\)/.test(mk) && !/removed-list/.test(user), "Removed items, to bring catalog items back: in the maker's Settings only, never a user's"); }
+  ok(/data-act="removed-list" data-house="utopia">Utopia removed \(\d+\)<\/button>/.test(mk) && !/removed-list/.test(user), "Removed items, to bring catalog items back: in the maker's Settings only, never a user's"); }
 { // the maker sees what a publish will send: each change by its item's name
   const h = A.houseById("utopia"), ids = [...A.ITEM].filter(([, x]) => x.h.id === "utopia").map(([id]) => id).slice(0, 2), nm = A.ITEM.get(ids[0]).it.name;
   const keep = JSON.stringify(A.app.settings.catalog.utopia || {});

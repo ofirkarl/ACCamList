@@ -3571,6 +3571,27 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :is(.chip, .imp-gr, .f-cmp, .cl-chip, .f-fold-btn):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { border: 1px solid var(--line); background: var(--surface); box-shadow: none; color: var(--fg); font-weight: 600; }
 :is(.imp-gr, .f-cmp, .cl-chip, .f-fold-btn):is([aria-pressed="true"], [aria-selected="true"], .on) { border: 1px solid var(--accent); background: var(--accent); box-shadow: none; color: var(--accent-fg); font-weight: 600; }
 :is(.cam-chip, .cam-ring) { box-shadow: none; font-weight: 600; }   /* a camera's own colour stays, as a category's on its chip when picked */
+
+/* One size per role (Ofir 22.12, approved from "Button sizes and wrapping"): every one-line control 44px tall (the tap target),
+   the same padding on both sides, one line, broken only at a space and never cut; icons 44 square; fields as the field buttons.
+   layout_check measures all of it at 400/360/320px and text x1/x1.3/x1.5. */
+:is(.btn:not(.ghost), .pdates1, .tx-pill, .ac-head, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .f-fold-btn, .add, .chip) { min-height: 44px; box-sizing: border-box; }
+:is(.btn:not(.ghost):not(.icon-btn):not(.clear-list), label.btn) { padding-inline: 16px; }
+:is(.seg > button, .pc-tabs > button) { padding-inline: 12px; }
+:is(.imp-gr, .f-cmp, .cl-chip, .f-fold-btn, .add, .chip) { padding-inline: 14px; }
+:is(.btn, .pdates1, .tx-pill, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .add, .chip) { justify-content: center; text-align: center; overflow-wrap: normal; word-break: normal; }
+:is(.iconbtn.theme-btn, .iconbtn.cb-cmp, .btn.icon-btn) { width: 44px; height: 44px; min-height: 44px; padding: 0; }
+:is(.cam-top .cam-chip, .cam-head .cam-ring) { width: 44px; height: 44px; }
+:is(.lf-df .btn, .lf-acts .btn, .btn.wl-in) { min-height: 44px; }
+.tool-row { padding-inline: 14px; }
+.cam-fold { padding-inline: 12px; }
+.date-btn { min-height: calc(2.7em + 20px); }   /* a field holds two lines, as Start from */
+:is(.iconbtn.theme-btn, .seg > button, .pc-tabs > button, .btn.sm, .add, .chip, .f-cmp, .cl-chip, .f-fold-btn, .tx-pill, .pdates1) { border-radius: var(--r-ctl); }   /* 44px tall now: the regular button's corners */
+:is(.lc-page .cp-seg button, .nt-tabs button) { min-height: 44px; }
+.lc-page .cp-seg button { min-width: 0; }   /* a word too wide spills, so the options go one under the other (boxFit) rather than past the card */
+.pc-tabs button .num:empty { display: none; }   /* no count, no gap: the word in the middle */
+/* the input role: every text field, select and box looks like the field buttons */
+:is(.field input, .field textarea, .field select, .f-field select, .f-inp, #prodForm input:not([type=hidden]):not([type=checkbox]), #prodForm select, .nt-pane .pc-addrow .lc-in, .imp-row .imp-note, #imp-text, .pc-note-in, #ci-note, #nt-text, #sd-msg) { border: 1px solid var(--field-line); background: var(--surface); box-shadow: var(--sh-field); color: var(--fg); border-radius: var(--r-ctl); min-height: 44px; }
 </style>
 
 <div class="app">

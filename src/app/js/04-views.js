@@ -185,7 +185,7 @@ function viewPrivacy() {
       <div class="set-group"><h3>Where</h3><p>On Google Firebase, in its Tel Aviv data center, and on this phone.</p></div>
       <div class="set-group"><h3>Who sees it</h3><p>Only you. The app's maker sees your account's name or email and the numbers about your use, never what is in your lists.</p></div>
       <div class="set-group"><h3>Your account</h3><p>You sign in with Google, or with an email and a password. Your lists stay in your account and come with you to every phone you sign in on.</p></div>
-      ${signed ? `<div class="set-group"><h3>Delete everything</h3><p>Removes your lists, settings, forms and numbers from the app's server and from this phone, and the account itself. It can't be undone.</p><div><button class="btn danger" type="button" data-act="acct-del">Delete my account and data</button></div></div>` : ""}
+      ${signed ? `<div class="set-group"><h3>Delete everything</h3><p>Removes your lists, settings, forms and numbers from the app's server and from this phone, and the account itself. It can't be undone.</p><div><button class="btn danger" type="button" data-act="acct-del">Delete my account</button></div></div>` : ""}
     </div></section>`;
 }
 /* your name and phone, asked once right after signing up: they go at the top of every list as the 1st AC */
@@ -653,7 +653,7 @@ function viewForm() {
         <span class="hint">Printed on the camera list, under the production's details.</span>
         <input type="hidden" name="notes" value="${esc(ntPlain(docNote))}"><input type="hidden" name="notesRich" value="${esc(JSON.stringify(docNote))}"></div>
       <div class="form-actions">
-        <div class="grow"><button class="btn primary" type="submit">${editing ? "Save details" : "Create production"}</button>
+        <div class="grow"><button class="btn primary" type="submit">${editing ? "Save details" : "Create"}</button>
         <button class="btn" type="button" ${back}>Cancel</button></div>
         ${editing ? `<button class="btn danger" type="button" data-act="delete" id="delBtn">Delete production${u2 ? " (both units)" : ""}</button>` : ""}
       </div>
@@ -837,7 +837,7 @@ const rulesCounts = () => { const w = new Set(app.settings.rules.map(r => r.kind
 function viewRules() {
   const clash = app.rulesTo === "clash";
   return `${pageHead("Packages &amp; rules", `<span>${clash ? "What doesn't work together, and what to swap in" : "What comes with an item"}</span>`)}
-    <section class="pad"><div class="seg sm house-seg rules-seg" role="group" aria-label="Packages or rules">${[["pkg", "Packages"], ["clash", "Doesn't work with"]].map(([v, t]) => `<button type="button" data-act="rules-open" data-to="${v}" aria-pressed="${(clash ? "clash" : "pkg") === v}">${t}</button>`).join("")}</div>
+    <section class="pad"><div class="seg sm house-seg rules-seg" role="group" aria-label="Packages or rules">${[["pkg", "Packages"], ["clash", "Conflicts"]].map(([v, t]) => `<button type="button" data-act="rules-open" data-to="${v}" aria-pressed="${(clash ? "clash" : "pkg") === v}">${t}</button>`).join("")}</div>
     <div class="settings rules-page">${rulesGroups(clash ? "clash" : "pkg")}</div></section>`;
 }
 const PKG_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>`;
@@ -857,12 +857,12 @@ function viewSettings() {
         <span class="hint">Filled in on every new production. You can still change them on each one. <b id="meSaved" class="me-saved" hidden>✓ Saved</b></span></form></div>
     ${lookPickerHtml()}
     <div class="set-group"><h3>Privacy</h3><p class="hint" style="margin:0">What the app keeps, where, and who sees it.</p>
-      <div class="cat-io"><button class="btn sm" type="button" data-act="privacy">Privacy</button>${signInOn() && signedIn() ? `<button class="btn sm danger" type="button" data-act="acct-del">Delete my account and data</button>` : ""}</div></div>
+      <div class="cat-io"><button class="btn sm" type="button" data-act="privacy">Privacy</button>${signInOn() && signedIn() ? `<button class="btn sm danger" type="button" data-act="acct-del">Delete my account</button>` : ""}</div></div>
     ${app.settings.noCardAsk ? `<div class="set-group"><h3>Cards after a camera</h3><div class="cat-tools"><span class="hint">Off: adding a camera doesn't suggest its cards.</span><button class="btn sm" type="button" data-act="card-ask">Turn on</button></div></div>` : ""}
     ${(() => { const rows = `<div class="cat-dates">${HOUSES.map(h => `<b>${esc(h.name)}</b><span>Updated</span><span class="cd-d">${esc(catUpdated(h))}</span>`).join("")}</div>`;
       const maker = !window.AC_STATS || app.isAdmin;   // the shared catalog and removed items are the maker's
       // the items taken out of a catalog, to bring back: the maker's only (Ofir, 16.12)
-      const removed = maker ? HOUSES.map(h => { const n = hiddenItems(h).length; return n ? `<button class="btn sm" type="button" data-act="removed-list" data-house="${h.id}">${esc(h.name)}: removed items (${n})</button>` : ""; }).join("") : "";
+      const removed = maker ? HOUSES.map(h => { const n = hiddenItems(h).length; return n ? `<button class="btn sm" type="button" data-act="removed-list" data-house="${h.id}">${esc(h.name)} removed (${n})</button>` : ""; }).join("") : "";
       return `${maker ? sharedHtml() : ""}<div class="set-group"><h3>Catalog</h3>${rows}${removed ? `<div class="cat-io">${removed}</div>` : ""}</div>`; })()}
     ${window.AC_STATS && (app.isAdmin || app.showIds) ? `<div class="set-group"><h3>About your use</h3>
       <p class="hint" style="margin:0">The app tells its maker how much it is used: your name, how many lists you made, exported and shared, and your time in the app. Never what is in your lists.</p>
@@ -1122,7 +1122,7 @@ function viewProduction() {
   const ou2 = otherUnit(p), ost = ou2 ? prodStatus(ou2) : null;
   const sub = (p.company ? `<span class="ph-co" dir="auto">${esc(p.company)}</span>` : "") + (st ? `<span class="ph-st ${st.k}">${esc(st.t)}</span>` : "");
   const head = finder ? "" : `<div class="prod-head ph-stack">
-      <div class="ph-nav"><button class="iconbtn ph-back" type="button" data-act="back" aria-label="Back" title="Back">${BACK_ICON_L}</button><span class="grow"></span><button class="btn icon-btn lt-ico ph-camb" type="button" data-act="cam-add" aria-label="Add a camera (multicam)" title="Add a camera">${CAM_SM}<b aria-hidden="true">+</b></button><button class="btn icon-btn lt-ico ph-forms" type="button" data-act="rf-list" aria-label="Rental forms${formsOf(p).length ? ": " + formsOf(p).length : ""}" title="Rental forms">${RF_ICON}${formsOf(p).length ? `<i class="num">${formsOf(p).length}</i>` : ""}</button><button class="btn primary sm ph-export" type="button" data-act="preview" ${t.lines ? "" : "disabled"}>Preview &amp; export</button></div>
+      <div class="ph-nav"><button class="iconbtn ph-back" type="button" data-act="back" aria-label="Back" title="Back">${BACK_ICON_L}</button><span class="grow"></span><button class="btn icon-btn lt-ico ph-camb" type="button" data-act="cam-add" aria-label="Add a camera (multicam)" title="Add a camera">${CAM_SM}<b aria-hidden="true">+</b></button><button class="btn icon-btn lt-ico ph-forms" type="button" data-act="rf-list" aria-label="Rental forms${formsOf(p).length ? ": " + formsOf(p).length : ""}" title="Rental forms">${RF_ICON}${formsOf(p).length ? `<i class="num">${formsOf(p).length}</i>` : ""}</button><button class="btn primary sm ph-export" type="button" data-act="preview" ${t.lines ? "" : "disabled"}>Export</button></div>
       <h2 class="ph-name" dir="auto">${esc(p.name || "Untitled production")}</h2>
       ${sub ? `<p class="ph-sub">${sub}</p>` : ou2 && (ou2.company || ost) ? `<p class="ph-sub" aria-hidden="true">&nbsp;</p>` : ""}
     </div>`;
