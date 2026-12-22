@@ -79,6 +79,7 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
   - each tool lives in one place;
   - uniform heights and sizes;
   - tap targets of at least 44px;
+  - one shape across the whole app (Ofir 22.12): no pill/ellipse buttons; a control is a rounded rectangle at the app's button radius, or a true circle (icon buttons, swatches). `tools/layout_check.js` checks this (SHAPE);
   - nothing he didn't intend gets added automatically.
 - Palette "56": one cyan-blue plus its complement.
   - One color per element role.
