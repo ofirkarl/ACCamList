@@ -1553,14 +1553,14 @@ function impSpoken(raw) {
 }
 // where it works: Chrome (also the Android app, a Trusted Web Activity) and Safari; not Firefox, not a plain Android WebView
 let impSrDead = false, impMicSt = null;
-var impMicOn = false;   // the buttons stay off until Ofir picks their look and place (Design's preview, 22.12); the logic is in
+var impMicOn = true;    // the buttons stay off until Ofir picks their look and place (Design's preview, 22.12); the logic is in
 const impSr = () => !impSrDead && typeof window !== "undefined" && !/; wv\)/.test((typeof navigator !== "undefined" && navigator.userAgent) || "")
   && (window.SpeechRecognition || window.webkitSpeechRecognition) || null;
 const impSayLang = () => app.settings.impSay || (/^(he|iw)\b/i.test((typeof navigator !== "undefined" && navigator.language) || "") ? "he-IL" : "en-US");
 const IMP_MIC = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
 const impLangLabel = () => impSayLang() === "he-IL" ? "Dictation language: Hebrew. Tap for English" : "Dictation language: English. Tap for Hebrew";
-const impMicHtml = () => !impMicOn || !impSr() ? "" : `<button class="btn icon-btn imp-mic" type="button" data-act="imp-mic" aria-pressed="false" aria-label="Dictate the list" title="Dictate the list">${IMP_MIC}</button>`
-  + `<button class="btn imp-lang" type="button" data-act="imp-lang" aria-label="${impLangLabel()}" title="${impLangLabel()}">${impSayLang() === "he-IL" ? "עב" : "EN"}</button>`;
+const impMicHtml = () => !impMicOn || !impSr() ? "" : `<span class="imp-voice"><button class="btn icon-btn imp-mic" type="button" data-act="imp-mic" aria-pressed="false" aria-label="Dictate the list" title="Dictate the list">${IMP_MIC}</button>`
+  + `<span class="seg sm imp-lang" role="group" aria-label="Dictation language">${[["he-IL", "עב", "Hebrew"], ["en-US", "EN", "English"]].map(([l, t, n]) => `<button type="button" data-act="imp-lang" data-lang="${l}" aria-pressed="${(impSayLang() === "he-IL") === (l === "he-IL")}" aria-label="Dictation language: ${n}">${t}</button>`).join("")}</span></span>`;   // the look and place: Design, option A (Ofir 22.12)
 const impMicBtn = () => document.querySelector && document.querySelector('[data-act="imp-mic"]');
 function impMicShow(on) { const b = impMicBtn(); if (!b) return; b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", on ? "Stop dictating" : "Dictate the list"); b.title = on ? "Stop dictating" : "Dictate the list"; }
 function impMicGone(msg) {   // the recogniser refused here: no dead button

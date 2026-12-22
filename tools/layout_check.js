@@ -45,6 +45,8 @@ const SCREENS = {
   lensfind: `app.lensFrom = null; app.view = "lensfind"; render();`,
   apk: `app.view = "home"; render(); showModal(apkSheetHtml(57));`,
   impopen: `app.formFor = null; app.view = "form"; render(); const hp = document.getElementById("housePick"); if (hp) hp.dataset.value = "utopia"; impOpen();`,
+  // dictation, recording (Ofir 22.12, A): the mic pressed, the box ringed; nothing moves
+  impmic: `app.formFor = null; app.view = "form"; render(); const hp = document.getElementById("housePick"); if (hp) hp.dataset.value = "utopia"; impOpen(); const m = document.querySelector('[data-act="imp-mic"]'); if (m) m.setAttribute("aria-pressed", "true");`,
   impog: `app.formFor = null; app.view = "form"; render(); impState = { hid: "utopia", rows: impParse("2x Alexa Mini", "utopia"), ready: false, text: ["2x Alexa Mini", "רשימת ציוד ליום צילום ארוך מאוד עם שם ארוך", "Cooke S4 25mm"].join(String.fromCharCode(10)), src: "רשימת ציוד - יום צילום 1" }; impReview(); impOg();`,
   // Check the import, a part that came with its item (Ofir 21.12, option A): "+ USB HUB (with this item)", Own line, ×
   // a wireless set's TX / RX in the review (Ofir 21.12, option B)
@@ -97,6 +99,7 @@ const STACK = [
 ];
 // things of one role that share one height: [screen, selector]
 const SAME = [
+  ["impopen", "#modal .imp-sheet .modal-actions > *, #modal .imp-voice > *, #modal .imp-lang > button"], ["impmic", "#modal .imp-sheet .modal-actions > *, #modal .imp-voice > *, #modal .imp-lang > button"],   // the dictation row, one height (Ofir 22.12, A)
   ["archlist", "#view .pc-star"],   // the Archive's stars, one size
   ["imptx", "#modal .imp-row .tx-pill, #modal .imp-split"], ["impset", "#modal .imp-gr"], ["impset", "#modal .imp-set-bar .btn"], ["impscr", "#modal .imp-gr"], ["impscr", "#modal .imp-set-bar .btn"],
   ["impkid", "#modal .imp-kid .btn, #modal .imp-kid .x"], ["impsplit", "#modal .imp-split"], ["impsplit", "#modal .imp-row .stepper"],
@@ -147,6 +150,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     const errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
     await pg.evaluate(BIG(k));
+    await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });   // measured at rest, not halfway through a fade
     const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, look, k1, BTN_R: btnR }) => {
       const BTN_R = eval(btnR);
       app.settings.welcomed = true; closeModal();
@@ -281,7 +285,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         for (const e of tiles) { const q = e.getBoundingClientRect(), k = e.parentElement; if (!rows.has(k)) rows.set(k, new Map()); const r = rows.get(k), top = Math.round(q.top); (r.get(top) || r.set(top, []).get(top)).push(Math.round(q.height)); }
         for (const r of rows.values()) for (const [top, hs] of r) if (Math.max(...hs) - Math.min(...hs) > 1) out.push(`tiles side by side, not one height: ${[...new Set(hs)].join("/")}px`);
         // every framed field one look
-        const ins = [...document.querySelectorAll(INPUTS)].filter(e => vis(e) && !e.closest(".stepper") && !e.matches(".imp-nmin, .nsel-q") && getComputedStyle(e).display !== "none");
+        const ins = [...document.querySelectorAll(INPUTS)].filter(e => vis(e) && !e.closest(".stepper") && !e.matches(".imp-nmin, .nsel-q") && !e.closest(".imp-sheet:has(.imp-mic[aria-pressed=\"true\"])") && getComputedStyle(e).display !== "none");
         for (const e of ins) { const c = getComputedStyle(e), framed = parseFloat(c.borderTopWidth) > 0 && seeA(c.borderTopColor) || seeA(c.backgroundColor); if (!framed) continue;
           const lk = [c.borderTopWidth, c.borderTopStyle, c.borderTopColor, c.backgroundColor, c.boxShadow, c.color, c.borderTopLeftRadius].join(" | ");
           if (k1) INLOOKS.push(lk + " @ " + e.tagName.toLowerCase() + (e.className ? "." + String(e.className).trim().split(/\s+/)[0] : "") + (e.id ? "#" + e.id : ""));

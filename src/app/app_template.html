@@ -3600,6 +3600,24 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 
 /* the version line at the end of Settings (Ofir 22.12): words only, no frame, as every info-only line */
 .set-ver { margin: 0; padding-block: 18px 6px; border-top: 1px solid var(--line); text-align: center; font-family: var(--font-mono); font-size: var(--fs-sm); line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+
+/* Import a list: dictation (Ofir 22.12, option A). Choose a file, the mic and the language on one row, Read the list under them;
+   where the row is too narrow the language takes a row of its own, its two halves equal (a planned wrap, never an uneven one).
+   Recording: the mic filled with the accent and a dot that blinks in its corner, the box's border in the accent; nothing changes size */
+.imp-sheet .modal-actions:has(.imp-voice) { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.imp-sheet .modal-actions:has(.imp-voice) > .grow { display: none; }
+.imp-sheet .modal-actions:has(.imp-voice) > .imp-file { flex: 1 0 auto; }
+.imp-sheet .modal-actions:has(.imp-voice) > .btn.primary { flex: 1 0 100%; }
+.imp-sheet .modal-actions:has(.imp-voice) > :is(.btn, label.btn) { padding-block: 0; }   /* 44 tall as the mic beside them, with large text too */
+.imp-voice { display: contents; }
+.imp-voice .imp-mic { flex: none; position: relative; }
+.imp-voice .imp-lang { flex: 1 0 auto; display: flex; gap: 6px; }
+.imp-voice .imp-lang button { flex: 1 0 52px; }
+.imp-mic[aria-pressed="true"]:not(:hover) { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.imp-mic[aria-pressed="true"]::after { content: ""; position: absolute; top: 6px; inset-inline-end: 6px; width: 8px; height: 8px; border-radius: 50%; background: #ff6b5e; box-shadow: 0 0 0 2px var(--accent); animation: imp-rec 1.2s ease-in-out infinite; }
+@keyframes imp-rec { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .imp-mic[aria-pressed="true"]::after { animation: none; } }
+.imp-sheet:has(.imp-mic[aria-pressed="true"]) #imp-text { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
 </style>
 
 <div class="app">

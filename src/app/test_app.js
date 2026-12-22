@@ -2789,3 +2789,8 @@ global.fsFatalTest = () => {
   A.impLang(en); ok(A.app.settings.impSay === "en-US", "voice: tapping the language in use keeps it (not a toggle)");
   A.impLang(he); ok(A.app.settings.impSay === "he-IL" && he.attrs["aria-pressed"] === "true" && en.attrs["aria-pressed"] === "false", "voice: tapping עב makes Hebrew the language");
   global.document.querySelectorAll = qa; }
+{ // dictation's look and place (Ofir 22.12, option A): the mic and a two-way language switch beside Choose a file, the one in use pressed
+  const src = require("fs").readFileSync(__dirname + "/js/16-import.js", "utf8"), m = src.slice(src.indexOf("const impMicHtml"), src.indexOf("const impMicBtn"));
+  ok(/`<span class="imp-voice"><button class="btn icon-btn imp-mic" type="button" data-act="imp-mic" aria-pressed="false"/.test(m) && /class="seg sm imp-lang" role="group"/.test(m)
+    && /\[\["he-IL", "עב", "Hebrew"\], \["en-US", "EN", "English"\]\]/.test(m) && /data-act="imp-lang" data-lang="\$\{l\}" aria-pressed="\$\{\(impSayLang\(\) === "he-IL"\) === \(l === "he-IL"\)\}"/.test(m),
+    "dictation: the mic, then עב | EN as one switch with the language in use pressed"); }
