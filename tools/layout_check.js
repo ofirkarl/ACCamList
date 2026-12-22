@@ -120,8 +120,8 @@ const ROLE = [
 ];
 const LOOK = { circle: { r: "circle", grad: true }, bare: { bare: true }, row: { r: "0px" }, scale: { r: "0px", grad: true },
   segment: { r: "btn" }, field: { r: "btn" }, primary: { r: "btn" }, destructive: { r: "btn" }, icon: { r: "btn" }, tile: { r: "btn" }, choice: { r: "btn" }, add: { r: "btn" }, secondary: { r: "btn" } };
-// info only, not tappable: reported while Ofir decides their shape, not failed
-const BADGES = ".sel, .tab .num, .nav-tab .num, .mc-unit, .room-tag";
+// info only, not tappable (Ofir 22.12): a small label with 6px corners (--r-sm), never a pill
+const BADGE_R = "6px", BADGES = ".sel, .tab .num, .nav-tab .num, .mc-unit, .room-tag";
 const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement); let s = ':root{'; for (const n of ['2xs','xs','sm','md','base','lg','xl','2xl','3xl','4xl','5xl','6xl','display']) s += '--fs-' + n + ':' + (parseFloat(cs.getPropertyValue('--fs-' + n)) * ${k}).toFixed(1) + 'px;'; const st = document.createElement('style'); st.textContent = s + '}'; document.head.appendChild(st); })()`;
 (async () => {
   if (!exe) { console.error("no Chrome or Edge found: set CHROME"); process.exit(2); }
@@ -131,7 +131,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     const errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
     await pg.evaluate(BIG(k));
-    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, look, BTN_R: btnR }) => {
+    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, look, BTN_R: btnR }) => {
       const BTN_R = eval(btnR);
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
@@ -222,10 +222,10 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           if (!L.grad && c.backgroundImage !== "none") out.push(`gradient on ${cls} (${role})`);
           looks.push({ role, on: el.getAttribute("aria-pressed") === "true" || el.classList.contains("on"), cls, txt: (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 24),
             look: [`${c.borderTopWidth} ${c.borderTopStyle} ${c.borderTopColor}`, c.backgroundImage !== "none" ? c.backgroundImage : c.backgroundColor, c.boxShadow, c.color, c.fontWeight].join(" | ") }); }
-        for (const el of document.querySelectorAll(BADGES)) { if (!vis(el)) continue; const q = el.getBoundingClientRect(), r = parseFloat(getComputedStyle(el).borderTopLeftRadius);
-          if (r >= q.height / 2 - 1 && q.width > q.height + 3) warn.push(`badge is a pill: ${el.className}`); } }
+        for (const el of document.querySelectorAll(BADGES)) { if (!vis(el)) continue; const r = getComputedStyle(el).borderTopLeftRadius;
+          if (r !== BADGE_R) out.push(`info badge: ${el.className} has radius ${r}, should be ${BADGE_R}`); } }
       return { out, rows, looks, warn };
-    }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, look: w === 400 && k === 1, BTN_R: BTN_R.toString() });
+    }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, look: w === 400 && k === 1, BTN_R: BTN_R.toString() });
     if (r.rows) rows[`@${w}px x${k}`] = Object.assign(rows[`@${w}px x${k}`] || {}, { [name]: r.rows });
     for (const x of [...new Set(r.out)]) bad.push(`${name} @${w}px x${k}: ${x}`);
     for (const x of r.looks || []) LOOKS.push({ scr: name, ...x }); for (const x of r.warn || []) WARN.add(x);

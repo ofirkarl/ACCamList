@@ -181,7 +181,7 @@ summary { list-style: none; cursor: pointer; display: flex; align-items: center;
 summary::-webkit-details-marker { display: none; }
 .sumr { display: inline-flex; align-items: center; gap: 8px; flex: none; }
 .cnt { font-family: var(--font-mono); color: var(--muted); }
-.sel { font-family: var(--font-mono); color: var(--fg); border-radius: var(--r-pill); }   /* info only (G6): plain ink text, no fill */
+.sel { font-family: var(--font-mono); color: var(--fg); border-radius: var(--r-sm); }   /* info only (G6): plain ink text, no fill */
 .chev { color: var(--muted); }
 details[open] > summary .chev { transform: rotate(180deg); }
 
@@ -959,7 +959,7 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
   color: color-mix(in srgb, var(--accent) 50%, var(--muted)); transition: background-color .2s, color .2s, box-shadow .2s; }
 .tab:not([aria-selected="true"]):hover { background: color-mix(in srgb, var(--accent) 6%, transparent); color: var(--accent); }
 .tab[aria-selected="true"] { color: var(--accent); }
-.tab .num { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 600;
+.tab .num { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: var(--r-sm); font-size: var(--fs-xs); font-weight: 600;
   background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); vertical-align: 0; position: static; border: 0; }
 .tab[aria-selected="true"] .num { background: var(--accent); color: var(--accent-fg); }
 /* no track behind the tabs either: each tab framed on the page, the open one in the house color's frame (as every choice of a few) */
@@ -1236,7 +1236,7 @@ a.btn { text-decoration: none; }
 .nav-tab[aria-selected="true"] { color: var(--accent); }
 .nav-tab[aria-selected="true"] .nt-i { background: color-mix(in srgb, var(--accent) 13%, transparent); }
 .nav-tab:active .nt-i { transform: scale(.94); }
-.nav-tab .num { position: absolute; top: -2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 600; line-height: 18px; text-align: center; }
+.nav-tab .num { position: absolute; top: -2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: var(--r-sm); font-size: var(--fs-xs); font-weight: 600; line-height: 18px; text-align: center; }
 
 .nav-tab .num:empty { display: none; }
 body.nav-on .app { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
@@ -1530,7 +1530,7 @@ body.kb-room.kb-room-top .app { padding-bottom: 70vh; }
 
 .tabpane > section > .list-tools + .fav-group, .tabpane > section > .list-tools + .empty + .fav-group { padding-top: 16px; }
 .prod-head.ph-extra:empty { display: none; }
-.mc-name .mc-unit { display: inline-block; padding: 2px 8px; border-radius: var(--r-pill); background: var(--accent-soft); color: var(--accent); font-size: var(--fs-sm); font-weight: 500; vertical-align: middle; }
+.mc-name .mc-unit { display: inline-block; padding: 2px 8px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent); font-size: var(--fs-sm); font-weight: 500; vertical-align: middle; }
 .pk-q .field { gap: 6px; }
 /* Sub-items in the line editor: the name gets the full width, the quantity stepper sits under it, same height as the other controls */
 .children { gap: 10px; }
@@ -2368,7 +2368,7 @@ body { overflow-x: clip; }
 .room-user { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--frame-shadow); }
 .room-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .room-top > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xl); }
-.room-tag { flex: none; padding: 1px 7px; border-radius: var(--r-pill); border: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
+.room-tag { flex: none; padding: 1px 7px; border-radius: var(--r-sm); border: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
 .room-tag.on { border-color: var(--sf-line); background: var(--sf-tint); color: var(--sf-ink); }
 .room-last { margin-inline-start: auto; flex: none; font-size: var(--fs-sm); color: var(--muted); }
 .room-sub { font-size: var(--fs-sm); color: var(--muted); }
