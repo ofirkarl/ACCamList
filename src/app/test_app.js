@@ -2649,3 +2649,16 @@ ok(!A.impParse("4x 1K Stand", "utopia")[0].id && /Monitor Wheels Stand/.test((A.
   ok(/ND.* 4X5.6 Set/.test(nm(P[1].id)) && P[1].qty === 2, "import: the ND line with its densities is one ND set, its count kept");
   ok(P[2].kind === "none" && P[2].qty === 3, "import: \"אביזרי ריג Tilta\" (a maker's accessories) is typed in, not one of its items");
   ok(A.impParse("Hollyland Cosmo 600 1:1", "utopia")[0].kind === "sure", "import: a wireless set's 1:1 is still read"); }
+{ // Utopia's rental forms (Import list → Learning Curve, 22.12): the forms' Hebrew gear words, each read as the item it names
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, P1 = t => A.impParse(t, "utopia")[0];
+  for (const [t, re, k] of [["היי הט 100mm", /High Hat With 100mm Bowl/, "sure"], ["V-LOCK 250", /250Wh V-Mount/, "sure"], ["ND IR 4X5.6", /IRND 4X5.6 Set/, "sure"],
+    ["מג׳יק ארם", /Magic Arm/, "sure"], ["פולופוקוס צד אחד", /Follow Focus One Side/, "sure"], ["קורא כרטיסים CFast 2.0", /Lexar CFast Card Reader/, "sure"],
+    ["קוואד ספליטר", /MD-Quad/, "sure"], ["גלגלת BNC", /BNC Drum/, "sure"],
+    ["רגלי 150mm", /Tripod Legs.*150mm|Tripod 150mm/, "maybe"], ["לפטופ מקבוק אייר", /MacBook Air/, "maybe"], ["V-LOCK 290", /V-Mount Battery/, "maybe"],
+    ["Fxlion BP-300S 294W V-Look", /FXLion.*V-Mount Battery/, "maybe"], ["סוללה NP-F", /NP-F\d/, "maybe"], ["כותפת", /Shoulder/, "maybe"]]) {
+    const r = P1(t); ok(r.kind === k && re.test(nm(r.id)), `import (Utopia's form): "${t}" is ${k}: ${nm(r.id) || "nothing"}`); }
+  // what the item is for is not the item: rods, a bridge plate, a balance plate are not the pad, lens support or battery plate made for them
+  for (const t of ["בארז 15mm", "ברידג' פלייט 15mm", "באלאנס פלייט", "תיק מצלמה OR-10"]) { const r = P1(t); ok(r.kind !== "sure" && !/Shoulder Pad For|LS-10|Battery Plate|Orca bag 132/.test(nm(r.id)), `import (Utopia's form): "${t}" is not ${nm(r.id)}`); }
+  ok(!/Angenieux/.test(nm(P1("V-LOCK 290").id)), "import: V-Lock 290 is a 290Wh battery, not the 24-290 zoom");
+  ok(A.impToks("תיק מצלמה OR-10").includes("orca") && !A.impToks("Orca OR-6 bag").includes("orcaorca"), "import: OR-10 on a bag line is an Orca bag");
+  ok(A.impParse("ND IR 4x5.6", "ag")[0].id && !/Polarizer/.test(nm(A.impParse("ND IR 4x5.6", "ag")[0].id)), "import: at a house with no IRND, ND IR offers its NDs, not a polarizer"); }
