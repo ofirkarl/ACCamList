@@ -1077,7 +1077,7 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
   delete pr.items.x0; const c = A.pcCount(pr); ok(c.n === 2 && c.ok === 1 && c.att === 1, "gear counted: 2 items, 1 checked, 1 to look at");
   A.app.view = "prep"; const h = A.viewPrep(); ok(/Prep Checklist/.test(h) && /aria-checked="true"/.test(h) && /Battery plate loose/.test(h) && />To‑do</.test(h) && />Notes</.test(h), "the page shows the gear with its check and its note, and the To-do and Notes tabs");
   { d.todo.push({ id: "q1", t: "Call the house", done: true }); d.pad = "שורה ראשונה\nSecond line"; A.app.settings.pcList = pr.id;
-    A.app.pcTab = "todo"; const ht = A.viewPrep(); ok(/data-act="pc-reset"[^>]*>[\s\S]*?Reset/.test(ht) && /placeholder="Add a line: order 20 cards"/.test(ht), "the Prep Checklist's To-do: the Notes checklist's own rules (the same line to add, Reset under it)");
+    A.app.pcTab = "todo"; const ht = A.viewPrep(); ok(/data-act="pc-reset"[^>]*>[\s\S]*?Reset/.test(ht) && /placeholder="Add a line"/.test(ht), "the Prep Checklist's To-do: the Notes checklist's own rules (the same line to add, Reset under it)");
     d.todo[0].done = false; ok(/data-act="pc-clear"[^>]*>[\s\S]*?Delete list/.test(A.viewPrep()), "nothing ticked: the same button deletes the list");
     A.app.pcTab = "notes"; const hn = A.viewPrep(); ok(/class="nt-bar-row"/.test(hn) && /id="f-notes" contenteditable="true"/.test(hn) && /<div dir="auto">שורה ראשונה<\/div><div dir="auto">Second line<\/div>/.test(hn) && !/pc-pad/.test(hn), "its Notes: the Notes page's notepad (toolbar, each line its own direction), its text as it was");
     ok(/<div class="nt-box"><div class="nt-bar-row"[\s\S]*?<\/div>\s*<div class="nt-ed[^"]*" id="f-notes"/.test(hn), "the notepad: its tools and its page in one frame (option A, 21.12)");
@@ -2846,6 +2846,8 @@ global.fsFatalTest = () => {
   const [bid, bl] = Object.entries(q.items).find(([, l]) => /Nano Three/.test(l.name));
   ok(hadPow || A.lineSec(q, bid, bl) === "c:" + pc.id, `a typed battery in a house without batteries sits in its Power category (${A.lineSec(q, bid, bl)})`);
   ok(A.lineSec(q, "x", { name: "Thing", section: "", custom: true }) === A.CAT_OTHER, "a typed line with no section stays in Other");
+}
+
 // the drag trash: the icon alone, named Delete for a screen reader (Ofir 22.12, option B)
 {
   const path = require("path"), src = fs.readFileSync(path.join(__dirname, "js", "11-drag.js"), "utf8"), f = src.slice(src.indexOf("function trashShow"), src.indexOf("function trashHide"));

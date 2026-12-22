@@ -515,7 +515,7 @@ function ntTodo() { const p = ntCur(); return { p, list: pcData(p).todo }; }
 const ntTodoN = () => { const { list } = ntTodo(); return list.length ? `${list.filter(x => x.done).length}/${list.length}` : ""; };
 /* a checklist (the Notes page's, the Prep Checklist's To-do: the same lines), drawn the same on both: a line to add, the lines
    still to do first, and one button under them: Reset unticks every line; with nothing ticked it's Delete list. Undo brings either back */
-const CK_PH = "Add a line: order 20 cards";
+const CK_PH = "Add a line";
 function ckListHtml(list, pre, hint) {
   const order = [...list.filter(x => !x.done), ...list.filter(x => x.done)];
   return `<div class="pc-addrow"><input class="lc-in" id="${pre}-add" type="text" dir="auto" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="${CK_PH}" aria-label="New checklist line"><button class="btn primary lc-addbtn" type="button" data-act="${pre}-add" aria-label="Add the line">+</button></div>
