@@ -2854,3 +2854,25 @@ global.fsFatalTest = () => {
   ok(/b\.innerHTML = TRASH_ICON;/.test(f) && !/<span>Delete<\/span>/.test(f), "drag trash: the icon alone, no Delete text");
   ok(/setAttribute\("aria-label", "Delete"\)/.test(f) && !/aria-hidden/.test(f), "drag trash: named Delete for a screen reader");
 }
+
+// "Add to catalog" on a typed-in line opens on the category the line already sits in (Ofir 22.12, ACC Boss ruling)
+{ const U = A.houseById("utopia"), pick = (d, id) => (((d.match(new RegExp('<select id="' + id + '"[^>]*>([^]*?)</select>')) || [])[1] || "").match(/value="([^"]*)" selected/) || [])[1];
+  const open = (q, o) => { modals.length = 0; A.toCatalog(q, o); return modals.pop() || ""; };
+  const qb = A.newProduction({ name: "TcB", houseId: "utopia", byCat: true }); A.app.productions.push(qb); A.app.pid = qb.id; A.app.view = "production";
+  const l1 = A.addCustomLine(qb, "Zqxv Gadget", "c:display"); qb.items[l1].secSet = true;
+  let d = open(qb, { name: "Zqxv Gadget", section: "c:display", lineId: l1 });
+  ok(pick(d, "ci-c") === "display" && pick(d, "ci-s") === U.categories.find(c => c.id === "display").subcategories[0].key, `a byCat line in Display with no word match: the dialog opens on Display, its first subcategory (${pick(d, "ci-c")}/${pick(d, "ci-s")})`);
+  const l2 = A.addCustomLine(qb, "SmallHD Cine 7 monitor zq", "display"), g2 = A.catalogGuess(U, "SmallHD Cine 7 monitor zq", "display");
+  d = open(qb, { name: "SmallHD Cine 7 monitor zq", section: "display", lineId: l2 });
+  ok(g2.sub && pick(d, "ci-c") === "display" && pick(d, "ci-s") === g2.sub.key, `a guess inside the line's category is kept (${pick(d, "ci-s")})`);
+  const e3 = [...A.ITEM.values()].find(e => e.h === U && e.it.section === "media" && e.c.id !== "media"), n3 = e3.it.name + " zq", g3 = A.catalogGuess(U, n3, "media");
+  ok(g3.sub && g3.sub !== U.categories.find(c => c.id === "media").subcategories.find(s => s === g3.sub), "the test's guess lands outside Media");
+  d = open(qb, { name: n3, section: "media", favKey: A.favKeyCustom(n3, "media") });
+  ok(pick(d, "ci-c") === "media", `a favorite stored under Media: a guess in another category is ignored, Media wins (${pick(d, "ci-c")})`);
+  const qo = A.newProduction({ name: "TcO", houseId: "utopia" }); A.app.productions.push(qo); A.app.pid = qo.id;
+  const l4 = A.addCustomLine(qo, "Zqxv Thing", "power");
+  d = open(qo, { name: "Zqxv Thing", section: "power", lineId: l4 });
+  ok(!A.byCat(qo) && pick(d, "ci-c") === "power", `an older list's Power section maps to the Power category (${pick(d, "ci-c")})`);
+  const l5 = A.addCustomLine(qb, "Zqxv Other", ""); d = open(qb, { name: "Zqxv Other", section: "", lineId: l5 });
+  ok(/data-fromname="Zqxv Other"/.test(d), "a typed line under Other: the dialog opens with today's guess");
+  A.app.view = "home"; }

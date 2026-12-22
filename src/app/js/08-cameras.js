@@ -508,7 +508,18 @@ function toCatalog(p, o) {
   const h = houseById(p.houseId); if (!h || !o.name) return;
   const g = catalogGuess(h, o.name, o.section) || {};
   if (g.match) { fromCustomDone(p, o, g.match, false); return; }
-  catEditDialog(h, null, g.sub ? g.sub.key + (g.group ? "/" + g.group : "") : null, { name: o.name, brand: g.brand, fromName: o.name, fromSec: o.section, fromFav: o.favKey, fromLine: o.lineId });
+  // the line's own place wins for the category (Ofir 22.12): the guess stays only inside it, else that category's first subcategory
+  let sub = g.sub, group = g.group; const cid = placeCat(p, h, o);
+  if (cid && (!sub || (catOfSub(h, sub) || {}).id !== cid)) { const c = h.categories.find(x => x.id === cid); sub = c.subcategories[0] || c.direct; group = undefined; }
+  catEditDialog(h, null, sub ? sub.key + (group ? "/" + group : "") : null, { name: o.name, brand: g.brand, fromName: o.name, fromSec: o.section, fromFav: o.favKey, fromLine: o.lineId });
+}
+/* the catalog category a typed-in line (or favorite) already sits in: on a byCat list its section (dragged there or not), on an older
+   list its fixed section's category, a favorite's stored section the same way; "" for Other or a category with nothing to put it in */
+function placeCat(p, h, o) {
+  const l = o.lineId && p.items[o.lineId], s = String((l ? lineSec(p, o.lineId, l) : o.section) || "");
+  if (!s || s === CAT_OTHER) return "";
+  const cid = s.startsWith("c:") ? s.slice(2) : secCatOf(h.id, s) || secCatByName(h.id, s);
+  return h.categories.some(c => c.id === cid && (c.subcategories.length || c.direct)) ? cid : "";
 }
 /* the star and this production's lines move from the typed-in item to the catalog item; nothing is left twice */
 function fromCustomDone(p, o, id, made) {
