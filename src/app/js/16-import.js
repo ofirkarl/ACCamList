@@ -1523,8 +1523,49 @@ function impNumWords(line) {
   }
   return out.join(" ").replace(/(\d) \u2024 (\d)/g, "$1.$2").replace(/ ?\u2024 ?/g, " ");
 }
-// a dictated run (no line breaks, numbers as words) to one item a line, each with its count first: "2x Alexa Mini"
-function impSpoken(raw) {
+/* a run said without a pause or a word between items ("שתי אלקסה מיני סט עדשות קוק מוניטור סמול"): cut by the house's catalog (ACC Boss 22.12).
+   A cut may come before a count (1-99), a count word, a maker the house has, or a Hebrew gear word its names use. Of the ways to cut, the one
+   with the most items found for sure wins, then the one found best in all (each line less a little: a weak line on its own is worth less than
+   none), then the fewest lines. "with"/"עם"/"for" never end an item; numbers in a row, a number and its unit, a set's receivers and
+   transmitter stay together. An item is at most 10 words */
+const IMP_SEG_GLUE = /^(?:with|w\/|for|of|and|plus|incl\.?|including|\+|&|-|–|עם|של|ל|בשביל|כולל|ו|וגם|ועוד)$/i;
+function impSegCut(w, i, ix) {
+  const prev = w[i - 1], cur = w[i], next = w[i + 1] || "";
+  if (IMP_SEG_GLUE.test(prev) || /,$/.test(prev) || IMP_UNIT.test(cur) || /^[,(]/.test(cur)) return false;
+  if (IMP_QTYW[prev.toLowerCase()] != null || (/^\d{1,2}$/.test(prev) && !/^\d/.test(cur))) return false;   // "a pair", "2 Alexa": the cut comes before the count
+  if (/^\d/.test(cur)) return /^\d{1,2}$/.test(cur) && +cur > 0 && !/^\d/.test(next) && !/^(?:and|ו|-|–|to)$/i.test(next) && !IMP_UNIT.test(next) && !/^(?:transmitters?|receivers?|tx|rx|משדרים|משדר|מקלטים|מקלט)$/i.test(next) && /\D/.test(next);
+  if (IMP_QTYW[cur.toLowerCase()] != null) return !/^an?$/i.test(cur) || !/^(?:cam|camera|unit)$/i.test(next);
+  // the words from here, Hebrew read as the import reads it: do they start with this word, and is it a maker or a Hebrew gear word the house's names use?
+  const t = impToks(impHeb(w.slice(i, i + 3).join(" ")));
+  if (!t.length || t.length <= impToks(impHeb(w.slice(i + 1, i + 3).join(" "))).length) return false;
+  return (ix.brands.has(t[0]) ||(/[\u0590-\u05ff]/.test(cur) && ix.df.has(t[0])));   // a maker, or a Hebrew gear word the house's names use
+}
+function impSeg(line, hid) {
+  const w = line.split(/\s+/).filter(Boolean); if (w.length < 3 || !hid) return [line];
+  const ix = impIndex(hid), P = [0];
+  for (let i = 1; i < w.length; i++) if (impSegCut(w, i, ix)) P.push(i);
+  P.push(w.length); if (P.length < 3) return [line];
+  const byId = new Map(ix.items.map(x => [x.id, x])), memo = new Map(), sc = (a, b) => {
+    const k = a + ":" + b; if (memo.has(k)) return memo.get(k);
+    const ws = w.slice(a, b).join(" ").replace(/^\d+x?\s+/i, "").split(" ");
+    while (ws.length > 1 && (IMP_QTYW[ws[0].toLowerCase()] != null || /^(?:of|של)$/i.test(ws[0]))) ws.shift();
+    const nm = ws.join(" "), m = /[a-z\u0590-\u05ff]/i.test(nm) ? impMatch(hid, nm) : { kind: "none" };
+    const it = m.id && byId.get(m.id), cov = it ? impToks(impMatchName(nm)).filter(t => it.toks.has(t)).length : 0;   // the words of the line its item has
+    const v = (m.kind === "sure" ? cov + 0.5 : m.kind === "maybe" ? 0.8 * Math.min(1, (m.opts && m.opts[0] && m.opts[0].sc) || 0) * cov : 0) - 0.3;   // by how well it was found; a little less for each line
+    memo.set(k, v); return v; };
+  const best = [{ v: 0, c: 0, from: -1 }];   // per cut: the best value up to it, its lines
+  for (let k = 1; k < P.length; k++) {
+    let b = null;
+    for (let j = k - 1; j >= 0 && (j === k - 1 || P[k] - P[j] <= 10); j--) {
+      const p = best[j], c = { v: Math.round((p.v + sc(P[j], P[k])) * 100) / 100, c: p.c + 1, from: j };
+      if (!b || c.v > b.v || (c.v === b.v && c.c < b.c)) b = c; }
+    best.push(b);
+  }
+  const out = []; for (let k = P.length - 1; k > 0; k = best[k].from) out.unshift(w.slice(P[best[k].from], P[k]).join(" "));
+  return out;
+}
+// a dictated run (no line breaks, numbers as words) to one item a line, each with its count first: "2x Alexa Mini"; with the house, cut by its catalog
+function impSpoken(raw, hid) {
   let s = " " + String(raw || "").replace(/\s+/g, " ") + " ";
   const isN = w => /^\d+$/.test(w) || !!impSayNum(w);   // "אפס נקודה שש" 0.6, "two point eight" 2.8: a decimal point, not the end of an item
   s = s.replace(/(\S+) (?:נקודה|point|dot) (?=(\S+))/gi, (m, a, b) => isN(a) && isN(b.replace(/[,.;:!?]+$/, "")) ? a + " ․ " : m);
@@ -1542,7 +1583,7 @@ function impSpoken(raw) {
     lines.push(...l.split("\n"));
   }
   const Q = IMP_QTYW;
-  return lines.map(l => {
+  return lines.flatMap(l => hid ? impSeg(l.trim(), hid) : [l]).map(l => {
     l = l.trim().replace(/^[,\s]+|[,\s]+$/g, "").replace(/^(?:and|plus|וגם|ועוד)\s+/i, "").replace(/^ו-?(?=\d)/, ""); if (!l) return "";   // a phrase that began "ושלוש …"
     let q = 0, m;
     while ((m = l.match(/^(\S+)\s+(.*)$/)) && Q[m[1].toLowerCase()] != null && !(/^an?$/i.test(m[1]) && /^(?:cam|camera|unit)\b/i.test(m[2]))) { q = Q[m[1].toLowerCase()]; l = m[2]; }   // "a pair of": the last word's count; "A cam" is the camera's letter
@@ -1576,7 +1617,7 @@ function impMicWrite(ta, finals, interim) {
   for (const f of finals) {
     // Chrome on Android may send a phrase again, grown: the longer one replaces it
     if (st.lastRaw && st.lastOut && f.startsWith(st.lastRaw) && v.endsWith(st.lastOut)) v = v.slice(0, v.length - st.lastOut.length).replace(/\n$/, "");
-    const out = impSpoken(f); if (!out) continue;
+    const out = impSpoken(f, impHid()); if (!out) continue;
     const sep = v && !/\n$/.test(v) ? "\n" : "";
     v += sep + out; st.lastRaw = f; st.lastOut = sep + out;
   }
@@ -1586,11 +1627,11 @@ function impMicWrite(ta, finals, interim) {
 }
 function impMicStart() {
   const SR = impSr(); if (!SR) return;
-  const rec = new SR(), st = impMicSt = { rec, on: true, tail: "", lastRaw: "", lastOut: "", idle: 0 };
+  const rec = new SR(), st = impMicSt = { rec, on: true, tail: "", lastRaw: "", lastOut: "", at: Date.now() };
   rec.lang = impSayLang(); rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
   rec.onresult = e => {
     const ta = document.getElementById("imp-text"); if (!ta || impMicSt !== st) { impMicStop(); return; }
-    st.idle = 0; const fin = []; let mid = "";
+    const fin = []; let mid = "";
     for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i], t = r[0] && r[0].transcript || ""; if (r.isFinal) fin.push(t.trim()); else mid += t; }
     impMicWrite(ta, fin, mid);
   };
@@ -1601,21 +1642,35 @@ function impMicStart() {
     else if (c === "network") { impMicStop(); toast("Dictation needs the internet. Paste or type the list."); }
     else if (c === "audio-capture") { impMicStop(); toast("No microphone found."); }
   };
-  rec.onend = () => {   // the recogniser stops after a pause: it goes on until you tap the mic again, or three quiet stops in a row
+  // Chrome ends a recognition by itself after a silence or about a minute: it starts again, the text kept, until you tap stop (Ofir's test, 22.12)
+  rec.onend = () => {
     if (impMicSt !== st || !st.on) return;
-    const ta = document.getElementById("imp-text");
-    if (!ta || ++st.idle > 3) { impMicStop(); return; }
+    const ta = document.getElementById("imp-text"); if (!ta) { impMicStop(); return; }
     if (st.tail) { const v = ta.value; if (v.endsWith(st.tail)) { ta.value = v.slice(0, v.length - st.tail.length); impMicWrite(ta, [st.tail.trim()], ""); } st.tail = ""; }
-    try { rec.start(); } catch (err) { impMicStop(); }
+    st.lastRaw = ""; st.lastOut = "";   // a new recognition: its phrases are new
+    const go = () => { if (impMicSt !== st || !st.on) return; try { st.at = Date.now(); rec.start(); } catch (err) { impMicStop(); } };
+    if (Date.now() - st.at < 1000) setTimeout(go, 400); else go();   // one that ends at once (no speech) waits a moment
   };
-  try { rec.start(); impMicShow(true); } catch (err) { impMicStop(); }
+  try { rec.start(); impMicShow(true); impWakeOn(); } catch (err) { impMicStop(); }
 }
+// the screen stays on while you dictate (its turning off cut the recording, Ofir 22.12); a page sent to the back stops cleanly, what was said kept
+let impWake = null, impWakeSet = false;
+function impMicVis() { if (!impMicSt) return; if (document.visibilityState === "hidden") impMicStop(); else impWakeOn(); }
+async function impWakeOn() {
+  if (!impWakeSet && typeof document !== "undefined" && document.addEventListener) { impWakeSet = true;
+    document.addEventListener("visibilitychange", impMicVis); }
+  try { if (impWake || typeof navigator === "undefined" || !navigator.wakeLock || document.visibilityState === "hidden") return;
+    const w = await navigator.wakeLock.request("screen");
+    if (!impMicSt) { w.release(); return; }
+    impWake = w; if (w.addEventListener) w.addEventListener("release", () => { if (impWake === w) impWake = null; }); } catch (e) {}   // no wake lock (an old browser, battery saver): it records as before
+}
+function impWakeOff() { const w = impWake; impWake = null; if (w) try { w.release(); } catch (e) {} }
 function impMicStop() {
   const st = impMicSt; impMicSt = null; if (!st) return;
   st.on = false; try { st.rec.stop(); } catch (e) {}
   const ta = document.getElementById("imp-text");
   if (ta && st.tail && ta.value.endsWith(st.tail)) { ta.value = ta.value.slice(0, ta.value.length - st.tail.length); impMicSt = st; impMicWrite(ta, [st.tail.trim()], ""); impMicSt = null; }   // words still being heard stay, as said
-  impMicShow(false);
+  impMicShow(false); impWakeOff();
 }
 function impMic() { if (impMicSt) impMicStop(); else impMicStart(); }
 function impLang(b) {   // the language segment (עב | EN, Ofir 22.12): the tapped one is the language; an older single button toggles
