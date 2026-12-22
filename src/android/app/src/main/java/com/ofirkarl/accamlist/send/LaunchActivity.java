@@ -17,6 +17,7 @@ public class LaunchActivity extends LauncherActivity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        UpdateActivity.clear(this);   // an update downloaded before is no longer needed (ACC Boss 22.12: none left behind)
         if (isFinishing()) return;
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.splash_logo);   // the logo about two and a half times the icon's size (Ofir, 17.12)

@@ -2,6 +2,10 @@
 <resources>
     <string name="app_name">AC CamList</string>
     <string name="failed">The file couldn\'t be opened for sending. Try again from AC CamList.</string>
+    <string name="update_getting">Downloading the new version…</string>
+    <string name="update_allow">Allow AC CamList to install its updates, then come back.</string>
+    <string name="update_not_allowed">The update needs that permission. Tap Update again to try once more.</string>
+    <string name="update_failed">The update did not download. Check the connection and tap Update again.</string>
     <!-- the site that vouches for this app (it lists this app's signing key in /.well-known/assetlinks.json) -->
     <string name="asset_statements">[{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "web", "site": "https://accamlist.ofiwan.com"}}]</string>
 </resources>

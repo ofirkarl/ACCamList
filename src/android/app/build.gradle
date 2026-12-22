@@ -8,7 +8,7 @@ android {
         targetSdk 34
         versionCode((System.getenv("VERSION_CODE") ?: "1") as int)
         versionName "1." + (System.getenv("VERSION_CODE") ?: "1")
-        manifestPlaceholders = [apkVersion: (System.getenv("VERSION_CODE") ?: "1")]   // the site is opened with ?apk=<this>, to offer a newer version (Ofir, 18.12)
+        manifestPlaceholders = [apkVersion: (System.getenv("VERSION_CODE") ?: "1"), appLabel: "AC CamList"]   // the site is opened with ?apk=<this>, to offer a newer version (Ofir, 18.12)
     }
     // on GitHub, never without the key (launch audit B2, 20.12): a debug-signed build published as the latest release can't update
     // any installed copy (another signature) and loses the full-screen app (assetlinks). The build stops, and nothing is published
@@ -35,6 +35,9 @@ android {
         }
         buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
     }
+    // a debug build is a separate app beside the real one (its own id, name and file authorities), to test on a phone without touching
+    // the installed AC CamList (ACC Boss 22.12: the update test)
+    buildTypes { debug { applicationIdSuffix ".test"; manifestPlaceholders = [apkVersion: (System.getenv("VERSION_CODE") ?: "1"), appLabel: "AC CamList TEST"] } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 

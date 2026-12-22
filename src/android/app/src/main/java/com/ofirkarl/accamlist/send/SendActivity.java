@@ -17,7 +17,6 @@ import java.util.List;
 
 /** Takes the file AC CamList hands over (name, type, message, the file itself in base64) and opens the share menu with it attached. */
 public class SendActivity extends Activity {
-    static final String AUTHORITY = "com.ofirkarl.accamlist.send.files";
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -35,7 +34,7 @@ public class SendActivity extends Activity {
             if (old != null) for (File f : old) if (System.currentTimeMillis() - f.lastModified() > 86400000L) f.delete();
             File file = new File(dir, name);
             try (FileOutputStream out = new FileOutputStream(file)) { out.write(bytes); }
-            Uri uri = Uri.parse("content://" + AUTHORITY + "/" + Uri.encode(name));
+            Uri uri = Uri.parse("content://" + getPackageName() + ".files/" + Uri.encode(name));
             Intent send = new Intent(Intent.ACTION_SEND);
             send.setType(mime);
             send.putExtra(Intent.EXTRA_STREAM, uri);

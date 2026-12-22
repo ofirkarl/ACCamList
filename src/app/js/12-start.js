@@ -16,6 +16,7 @@ unitRepair();
   if (recent && ui.view === "production" && app.productions.some(p => p.id === ui.pid)) { app.view = "production"; app.pid = ui.pid; app.tab = ["add", "fav", "list", "media"].includes(ui.tab) ? ui.tab : "add"; }
   else if (needsWelcome()) app.view = "welcome";
   inAppCheck();
+  try { const av = apkVersion(); if (av) window.AC_APP_VERSION = av; } catch (e) {}   // the Android app's version, for Settings (Design 22.12)
   try { if (localStorage.getItem("accam-del-said")) { localStorage.removeItem("accam-del-said"); setTimeout(() => toast("Your data is deleted. To remove the sign-in too, sign in and delete once more."), 800); } } catch (e) {}
   sendAppBack(false);
 }
@@ -24,12 +25,20 @@ function inAppCheck() {
   if (typeof document === "undefined" || !/^android-app:\/\/com\.ofirkarl\.accamlist\.send/.test(document.referrer || "")) return;
   setHelper(true); try { localStorage.setItem(LS_APP, "1"); } catch (e) {}
   if (typeof location === "undefined" || typeof fetch !== "function") return;
-  const v = +((/[?&]apk=(\d+)/.exec(location.search || "") || [])[1] || 0);   // the app opens the site with ?apk=<its version>; older ones without (0)
+  const v = +((/[?&]apk=(\d+)/.exec(location.search || "") || [])[1] || 0);
+  if (v) try { localStorage.setItem(LS_APK_VER, String(v)); } catch (e) {}   // the app opens the site with ?apk=<its version>; older ones without (0). For Settings: apkVersion()
   setTimeout(() => apkCheck(v), 2500);
 }
 /* the Android app: a newer version on GitHub → "Update needed", Later | Update (option A, Ofir 18.12). Update downloads it, Android asks to install.
    Later: not again that day */
 const APK_URL = "https://github.com/ofirkarl/ACCamList/releases/latest/download/AC_CamList.apk", LS_APK_LATER = "accam-apk-later";
+/* Update: the Android app downloads the new version into its own cache and opens the installer, so nothing piles up in Downloads
+   (ACC Boss 22.12). An app from before that (no update screen in it) gets the old way: the browser downloads it */
+const apkUpdateUrl = () => `intent://update?url=${encodeURIComponent(APK_URL)}#Intent;scheme=accamlist;package=${SEND_PKG};S.browser_fallback_url=${encodeURIComponent(APK_URL)};end`;
+/* the Android app's version, as Android shows it ("1.42"), or "" outside the app: the app opens the site with ?apk=<its build>, kept
+   here for the pages opened after (Design shows it in Settings, 22.12) */
+const LS_APK_VER = "accam-apk-ver";
+function apkVersion() { if (!hasAndroidApp()) return ""; let v = ""; try { v = localStorage.getItem(LS_APK_VER) || ""; } catch (e) {} return /^\d+$/.test(v) ? "1." + v : ""; }
 const apkLatest = tag => +((/^send-app-(\d+)$/.exec(tag || "") || [])[1] || 0);
 const apkOffer = (have, latest, later, now) => latest > have && !(later && later.v === latest && now - later.at < 864e5);
 const apkSheetHtml = latest => `<div class="sheet"><h3 class="plain">Update needed</h3><p class="hint">Version 1.${latest} is ready. Tap Update, then Install.</p>
