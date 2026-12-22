@@ -1565,7 +1565,8 @@ const impMicBtn = () => document.querySelector && document.querySelector('[data-
 function impMicShow(on) { const b = impMicBtn(); if (!b) return; b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", on ? "Stop dictating" : "Dictate the list"); b.title = on ? "Stop dictating" : "Dictate the list"; }
 function impMicGone(msg) {   // the recogniser refused here: no dead button
   impSrDead = true; impMicStop();
-  for (const sel of ['[data-act="imp-mic"]', '[data-act="imp-lang"]']) { const b = document.querySelector && document.querySelector(sel); if (b) b.remove(); }
+  const all = document.querySelectorAll ? [...document.querySelectorAll('.imp-voice, [data-act="imp-mic"], [data-act="imp-lang"]')] : [];   // the mic and its language, whole
+  for (const b of all) if (b.isConnected !== false) b.remove();
   toast(msg);
 }
 // what was said lands at the end of the box: each finished phrase its own lines, the words still being heard after them
@@ -1617,8 +1618,13 @@ function impMicStop() {
   impMicShow(false);
 }
 function impMic() { if (impMicSt) impMicStop(); else impMicStart(); }
-function impLang(b) {
-  app.settings.impSay = impSayLang() === "he-IL" ? "en-US" : "he-IL"; touchSettings();
-  b.textContent = impSayLang() === "he-IL" ? "עב" : "EN"; b.setAttribute("aria-label", impLangLabel()); b.title = impLangLabel();
-  if (impMicSt) { impMicStop(); impMicStart(); }   // recording: goes on in the new language
+function impLang(b) {   // the language segment (עב | EN, Ofir 22.12): the tapped one is the language; an older single button toggles
+  const was = impSayLang(), v = b && b.dataset && b.dataset.lang;
+  app.settings.impSay = v === "he-IL" || v === "en-US" ? v : was === "he-IL" ? "en-US" : "he-IL";
+  if (app.settings.impSay !== was) touchSettings();
+  for (const x of (document.querySelectorAll ? document.querySelectorAll('[data-act="imp-lang"]') : [])) {
+    if (x.dataset && x.dataset.lang) x.setAttribute("aria-pressed", String(x.dataset.lang === impSayLang()));
+    else { x.textContent = impSayLang() === "he-IL" ? "עב" : "EN"; x.setAttribute("aria-label", impLangLabel()); x.title = impLangLabel(); }
+  }
+  if (impMicSt && impSayLang() !== was) { impMicStop(); impMicStart(); }   // recording: goes on in the new language
 }

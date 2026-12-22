@@ -2784,3 +2784,10 @@ global.fsFatalTest = () => {
   ok(two.kind === "maybe" && two.opts.includes(id6) && two.opts.includes(id8), "import (Ofir's slang): with a 6K and an 8K body, the chicken is to check, both offered");
   ok(k8.kind === "sure" && k8.id === id8, "import: a Ronin 4D line naming the 8K takes the 8K body");
   A.ITEM.delete(id8); ok(r1("תרנגולת").id === id6 && r1("תרנגולת").kind === "sure", "import: (test body removed) the chicken is the 6K again"); }
+{ // the dictation language as a segment, עב | EN (Ofir 22.12, Design's layout A): the tapped button is the language, the one in use pressed
+  const mk = lang => ({ dataset: { lang }, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }), he = mk("he-IL"), en = mk("en-US"), qa = global.document.querySelectorAll;
+  global.document.querySelectorAll = sel => /imp-lang/.test(sel) ? [he, en] : [];
+  A.impLang(en); ok(A.app.settings.impSay === "en-US" && en.attrs["aria-pressed"] === "true" && he.attrs["aria-pressed"] === "false", "voice: tapping EN makes English the language, EN pressed");
+  A.impLang(en); ok(A.app.settings.impSay === "en-US", "voice: tapping the language in use keeps it (not a toggle)");
+  A.impLang(he); ok(A.app.settings.impSay === "he-IL" && he.attrs["aria-pressed"] === "true" && en.attrs["aria-pressed"] === "false", "voice: tapping עב makes Hebrew the language");
+  global.document.querySelectorAll = qa; }
