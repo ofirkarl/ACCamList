@@ -2846,4 +2846,9 @@ global.fsFatalTest = () => {
   const [bid, bl] = Object.entries(q.items).find(([, l]) => /Nano Three/.test(l.name));
   ok(hadPow || A.lineSec(q, bid, bl) === "c:" + pc.id, `a typed battery in a house without batteries sits in its Power category (${A.lineSec(q, bid, bl)})`);
   ok(A.lineSec(q, "x", { name: "Thing", section: "", custom: true }) === A.CAT_OTHER, "a typed line with no section stays in Other");
+// the drag trash: the icon alone, named Delete for a screen reader (Ofir 22.12, option B)
+{
+  const path = require("path"), src = fs.readFileSync(path.join(__dirname, "js", "11-drag.js"), "utf8"), f = src.slice(src.indexOf("function trashShow"), src.indexOf("function trashHide"));
+  ok(/b\.innerHTML = TRASH_ICON;/.test(f) && !/<span>Delete<\/span>/.test(f), "drag trash: the icon alone, no Delete text");
+  ok(/setAttribute\("aria-label", "Delete"\)/.test(f) && !/aria-hidden/.test(f), "drag trash: named Delete for a screen reader");
 }

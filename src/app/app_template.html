@@ -3637,6 +3637,10 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
    (320px, large text: the zoom's + sat on its own button) the zoom takes a row of its own, at its end, in every state alike */
 .lc-bar { flex-wrap: wrap; row-gap: 8px; }
 .lc-bar > .lc-reset[hidden] { display: grid; visibility: hidden; }
+/* the drag trash, the icon alone (Ofir 22.12, B): a 48px square at the icon buttons' corners, centred where the old one was, its
+   bottom on the same line (the old one was 64px tall); an item let go within 12px of it (72px) is deleted, as before */
+#dragTrash { width: 48px; height: 48px; margin-top: 16px; padding: 0; gap: 0; justify-content: center; border-radius: var(--r-ctl); }
+#dragTrash svg { width: 22px; height: 22px; }
 </style>
 
 <div class="app">

@@ -372,8 +372,8 @@ function trashShow() {
   if (!TRASH_KINDS.includes(drag.kind)) return;
   trashHide(true);
   const b = document.createElement("div");
-  b.id = "dragTrash"; b.setAttribute("aria-hidden", "true");
-  b.innerHTML = `${TRASH_ICON}<span>Delete</span>`;
+  b.id = "dragTrash"; b.setAttribute("role", "img"); b.setAttribute("aria-label", "Delete");
+  b.innerHTML = TRASH_ICON;   // the icon alone (Ofir 22.12)
   const { bot } = dragBounds();
   b.style.top = Math.round(bot - 44 - 64 - 16) + "px";   // above the band at the bottom that scrolls the page
   document.body.appendChild(b);
