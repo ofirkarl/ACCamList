@@ -1262,17 +1262,19 @@ function impOgBack() {
   impReview(); const L = document.querySelector("#modal .ck-list"); if (L && impState && impState.scroll) L.scrollTop = impState.scroll;
 }
 function impOpen() {
+  impMicStop();
   const hid = impHid();
   if (!houseById(hid)) { const err = document.getElementById("houseErr"); if (err) err.hidden = false; toast("Pick the rental house first: the list is matched to its catalog."); return; }
   const h = houseById(hid);
   showModal(`<div class="sheet imp-sheet">${impHead("Import a list")}
     <p class="hint">Paste a gear list (from WhatsApp, mail, anywhere) or choose a file: Word, Excel, PDF, CSV or text. Each line is matched to ${esc(h.name)}'s catalog, and you check it before anything is added.</p>
     <div class="field"><label for="imp-text">The list</label><textarea id="imp-text" rows="8" dir="auto" maxlength="60000" spellcheck="false" placeholder="2x Alexa Mini&#10;Cooke S4 25mm&#10;Easyrig">${esc(impState && !impState.list && impState.text || "")}</textarea></div>
-    <div class="modal-actions"><label class="btn imp-file">${IMP_ICON}Choose a file<input type="file" id="imp-file" accept="${IMP_ACCEPT}" hidden></label><span class="grow"></span><button class="btn primary" type="button" data-act="imp-read">Read the list</button></div></div>`);
+    <div class="modal-actions"><label class="btn imp-file">${IMP_ICON}Choose a file<input type="file" id="imp-file" accept="${IMP_ACCEPT}" hidden></label>${impMicHtml()}<span class="grow"></span><button class="btn primary" type="button" data-act="imp-read">Read the list</button></div></div>`);
 }
 // the list's name on Start from, once checked (Ofir 21.12): its file's name; a pasted list stays "Imported list"
 var impFileName = "", impFileBody = null, impFileObj = null;
 async function impFile(f) {
+  impMicStop();
   try { const t = await impFileText(f); const ta = document.getElementById("imp-text"); if (ta) ta.value = String(t).slice(0, 60000);
     impFileName = String(f.name || "").replace(/\.[a-z0-9]{1,5}$/i, "").trim().slice(0, 80); impFileBody = ta ? ta.value : ""; impFileObj = f; impRead(); }
   catch (e) {
@@ -1283,6 +1285,7 @@ async function impFile(f) {
   }
 }
 function impRead() {
+  impMicStop();
   const ta = document.getElementById("imp-text"), text = ta ? ta.value : "", hid = impHid();
   if (!text.trim()) { toast("Paste a list or choose a file first."); return; }
   const rows = impParse(text, hid);
@@ -1471,4 +1474,142 @@ function impApply(p) {
   const r = applySavedList(p, { items }, 1, "add"); impState = null;
   for (const x of items) if (x.nd && p.items[x.id]) { const all = (ITEM.get(x.id)?.it.ndset || []).map(n => n.d); p.items[x.id].nd = all.filter(d => x.nd.includes(d)); touch(p); }   // the set's filters, in its own order
   return { n: r.n, typed };
+}
+
+/* ---- a list by voice (ACC Boss ruling 22.12, approved by Ofir) ----
+   The mic in the Import sheet writes what you say into the paste box, live; you can edit it, then Read the list as always.
+   Privacy: the audio goes to the browser's own speech recogniser (Google's, in Chrome), the same as keyboard dictation.
+   The app stores and sends nothing of it: only the words the recogniser returns land in the box, as if typed. */
+// the vocabulary is Learning Curve's (IMP_NUMW: number words, IMP_QTYW: a count only at an item's start, IMP_SAYNL: "next item")
+const IMP_UNIT = /^(?:mm|מ"מ|מ״מ|מילימטר|millimet(?:er|re)s?|inch(?:es)?|אינץ['׳]?|"|%|kg|wh|w|ק"ג|ft|m|מטר|meters?|metres?)\b|^(?:mm|")/i;
+const impSayNum = w => { const N = IMP_NUMW, k = String(w).toLowerCase();
+  if (N[k] != null) return { v: N[k], vav: false };
+  if (/^ו/.test(k) && N[k.slice(1)] != null) return { v: N[k.slice(1)], vav: true };
+  return null; };
+// number words to digits: "thirty five" 35, "עשרים וחמש" 25, "one hundred thirty five" 135, "שלוש מאות" 300, "fifteen hundred" 1500,
+// "one thousand" 1000, "שתים עשרה" 12; "ושתי" keeps its ו (a new item may start there)
+const IMP_MULT = /^(?:hundreds?|thousands?|מאות|אלפים)$/i;
+const impP10 = n => { let p = 10; while (p <= n) p *= 10; return p; };
+function impNumWords(line) {
+  const t = line.replace(/\b([a-z]+)-([a-z]+)\b/gi, (m, a, b) => impSayNum(a) && impSayNum(b) ? a + " " + b : m).split(/\s+/).filter(Boolean), out = [];
+  for (let i = 0; i < t.length; i++) {
+    const p = t[i].match(/^(.*?)([,.;:!?]*)$/), a = impSayNum(p[1]);
+    if (!a) { out.push(t[i]); continue; }
+    let big = 0, cur = 0, tail = "", j = i;
+    for (; j < t.length; j++) {
+      let q = t[j].match(/^(.*?)([,.;:!?]*)$/), w = q[1];
+      if (j > i && /^and$/i.test(w) && cur >= 100 && j + 1 < t.length && impSayNum(t[j + 1].replace(/[,.;:!?]+$/, ""))) { j++; q = t[j].match(/^(.*?)([,.;:!?]*)$/); w = q[1]; }
+      const n = impSayNum(w); if (!n || (j > i && n.vav && n.v >= 100)) break;
+      const k = w.replace(/^ו/, "");
+      if (IMP_MULT.test(k)) { if (/^(?:thousands?|אלפים)$/i.test(k)) { big += (cur || 1) * 1000; cur = 0; } else if (cur < 100) cur = (cur || 1) * 100; else break; }
+      else if (n.v >= 1000) { if (big || cur) break; big = n.v; }
+      else if (j === i || (!cur && big)) cur = n.v;
+      else if (cur && cur % impP10(n.v) === 0) cur += n.v;
+      else if (cur < 10 && n.v === 10 && !n.vav) cur += 10;
+      else if (cur < 10 && !big && out.length && /^[a-z]+$/i.test(p[1] + w) && n.v >= 20 && n.v < 100 && n.v % 10 === 0) cur = cur * 100 + n.v;   // "Bolt seven fifty" 750, "V-Lock one fifty" 150; never as a count ("two fifty mm lenses")
+      else break;
+      tail = q[2]; if (tail) { j++; break; }
+    }
+    out.push((a.vav ? "ו" : "") + (big + cur) + tail); i = j - 1;
+  }
+  return out.join(" ").replace(/(\d) \u2024 (\d)/g, "$1.$2").replace(/ ?\u2024 ?/g, " ");
+}
+// a dictated run (no line breaks, numbers as words) to one item a line, each with its count first: "2x Alexa Mini"
+function impSpoken(raw) {
+  let s = " " + String(raw || "").replace(/\s+/g, " ") + " ";
+  const isN = w => /^\d+$/.test(w) || !!impSayNum(w);   // "אפס נקודה שש" 0.6, "two point eight" 2.8: a decimal point, not the end of an item
+  s = s.replace(/(\S+) (?:נקודה|point|dot) (?=(\S+))/gi, (m, a, b) => isN(a) && isN(b.replace(/[,.;:!?]+$/, "")) ? a + " ․ " : m);
+  for (const w of IMP_SAYNL) s = s.replace(new RegExp(`(^|\\s)${String(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=[\\s,.]|$)`, "gi"), "$1\n");
+  const lines = [];
+  for (let l of s.replace(/[.!?;]+(?=\s|$)/g, "\n").split("\n")) {
+    l = impNumWords(l);
+    // a comma ends an item unless a list of numbers goes on ("Cooke S4 18, 25, 32 and 50 mm")
+    l = l.replace(/\s*,\s*/g, (m, off, str) => /^\d+(?:\.\d+)?(?:\s*(?:,|$)|\s+(?:and\b|ו)|\s*(?:mm|מ"מ|מ״מ|מילימטר|millimet))/i.test(str.slice(off + m.length)) ? ", " : "\n");
+    // "and" / "ו" / "plus" with a count after it starts the next item ("Alexa Mini ושלוש עדשות קוק"); "18 and 25 mm" stays
+    // ("3 receivers and 1 transmitter" stays one line: the set's TX and RX)
+    l = l.replace(/(?:\s+(?:and|plus|וגם|ועוד)\s+|\s+ו-?)(?=(\d+)\s+(\S+))/gi, (m, d, w) => IMP_UNIT.test(w) || /^\d/.test(w) || /^(?:transmitters?|receivers?|tx|rx|משדרים|משדר|מקלטים|מקלט)$/i.test(w) ? m : "\n");
+    // "חצובה סאכלטר וראש אוקונור": a ו on a gear word the import knows starts the next item (not "וי לוק", "וידאו")
+    l = l.replace(/\s+ו-?([֐-׿]{2,}["'׳״]?)(?=\s|$)/g, (m, w) => IMP_HEB[w] && !IMP_HEB["ו" + w] ? "\n" + w : m);
+    lines.push(...l.split("\n"));
+  }
+  const Q = IMP_QTYW;
+  return lines.map(l => {
+    l = l.trim().replace(/^[,\s]+|[,\s]+$/g, "").replace(/^(?:and|plus|וגם|ועוד)\s+/i, "").replace(/^ו-?(?=\d)/, ""); if (!l) return "";   // a phrase that began "ושלוש …"
+    let q = 0, m;
+    while ((m = l.match(/^(\S+)\s+(.*)$/)) && Q[m[1].toLowerCase()] != null && !(/^an?$/i.test(m[1]) && /^(?:cam|camera|unit)\b/i.test(m[2]))) { q = Q[m[1].toLowerCase()]; l = m[2]; }   // "a pair of": the last word's count; "A cam" is the camera's letter
+    if (q) { l = l.replace(/^(?:of|של)\s+/i, ""); return `${q}x ${l}`; }
+    if ((m = l.match(/^(\d{1,2})\s+(\S.*)$/)) && +m[1] > 0 && !IMP_UNIT.test(m[2])) return `${m[1]}x ${m[2]}`;
+    return l;
+  }).filter(Boolean).join("\n");
+}
+// where it works: Chrome (also the Android app, a Trusted Web Activity) and Safari; not Firefox, not a plain Android WebView
+let impSrDead = false, impMicSt = null;
+var impMicOn = false;   // the buttons stay off until Ofir picks their look and place (Design's preview, 22.12); the logic is in
+const impSr = () => !impSrDead && typeof window !== "undefined" && !/; wv\)/.test((typeof navigator !== "undefined" && navigator.userAgent) || "")
+  && (window.SpeechRecognition || window.webkitSpeechRecognition) || null;
+const impSayLang = () => app.settings.impSay || (/^(he|iw)\b/i.test((typeof navigator !== "undefined" && navigator.language) || "") ? "he-IL" : "en-US");
+const IMP_MIC = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+const impLangLabel = () => impSayLang() === "he-IL" ? "Dictation language: Hebrew. Tap for English" : "Dictation language: English. Tap for Hebrew";
+const impMicHtml = () => !impMicOn || !impSr() ? "" : `<button class="btn icon-btn imp-mic" type="button" data-act="imp-mic" aria-pressed="false" aria-label="Dictate the list" title="Dictate the list">${IMP_MIC}</button>`
+  + `<button class="btn imp-lang" type="button" data-act="imp-lang" aria-label="${impLangLabel()}" title="${impLangLabel()}">${impSayLang() === "he-IL" ? "עב" : "EN"}</button>`;
+const impMicBtn = () => document.querySelector && document.querySelector('[data-act="imp-mic"]');
+function impMicShow(on) { const b = impMicBtn(); if (!b) return; b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", on ? "Stop dictating" : "Dictate the list"); b.title = on ? "Stop dictating" : "Dictate the list"; }
+function impMicGone(msg) {   // the recogniser refused here: no dead button
+  impSrDead = true; impMicStop();
+  for (const sel of ['[data-act="imp-mic"]', '[data-act="imp-lang"]']) { const b = document.querySelector && document.querySelector(sel); if (b) b.remove(); }
+  toast(msg);
+}
+// what was said lands at the end of the box: each finished phrase its own lines, the words still being heard after them
+function impMicWrite(ta, finals, interim) {
+  const st = impMicSt; let v = ta.value;
+  if (st.tail && v.endsWith(st.tail)) v = v.slice(0, v.length - st.tail.length);
+  for (const f of finals) {
+    // Chrome on Android may send a phrase again, grown: the longer one replaces it
+    if (st.lastRaw && st.lastOut && f.startsWith(st.lastRaw) && v.endsWith(st.lastOut)) v = v.slice(0, v.length - st.lastOut.length).replace(/\n$/, "");
+    const out = impSpoken(f); if (!out) continue;
+    const sep = v && !/\n$/.test(v) ? "\n" : "";
+    v += sep + out; st.lastRaw = f; st.lastOut = sep + out;
+  }
+  st.tail = interim.trim() ? (v && !/\n$/.test(v) ? "\n" : "") + interim.trim() : "";
+  ta.value = (v + st.tail).slice(0, 60000);
+  ta.scrollTop = ta.scrollHeight;
+}
+function impMicStart() {
+  const SR = impSr(); if (!SR) return;
+  const rec = new SR(), st = impMicSt = { rec, on: true, tail: "", lastRaw: "", lastOut: "", idle: 0 };
+  rec.lang = impSayLang(); rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+  rec.onresult = e => {
+    const ta = document.getElementById("imp-text"); if (!ta || impMicSt !== st) { impMicStop(); return; }
+    st.idle = 0; const fin = []; let mid = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i], t = r[0] && r[0].transcript || ""; if (r.isFinal) fin.push(t.trim()); else mid += t; }
+    impMicWrite(ta, fin, mid);
+  };
+  rec.onerror = e => {
+    const c = e && e.error;
+    if (c === "service-not-allowed" || c === "language-not-supported") impMicGone("Dictation isn't available here. Paste or type the list.");
+    else if (c === "not-allowed") { impMicStop(); toast("The microphone is blocked. Allow it in the browser's site settings, then tap the mic again."); }
+    else if (c === "network") { impMicStop(); toast("Dictation needs the internet. Paste or type the list."); }
+    else if (c === "audio-capture") { impMicStop(); toast("No microphone found."); }
+  };
+  rec.onend = () => {   // the recogniser stops after a pause: it goes on until you tap the mic again, or three quiet stops in a row
+    if (impMicSt !== st || !st.on) return;
+    const ta = document.getElementById("imp-text");
+    if (!ta || ++st.idle > 3) { impMicStop(); return; }
+    if (st.tail) { const v = ta.value; if (v.endsWith(st.tail)) { ta.value = v.slice(0, v.length - st.tail.length); impMicWrite(ta, [st.tail.trim()], ""); } st.tail = ""; }
+    try { rec.start(); } catch (err) { impMicStop(); }
+  };
+  try { rec.start(); impMicShow(true); } catch (err) { impMicStop(); }
+}
+function impMicStop() {
+  const st = impMicSt; impMicSt = null; if (!st) return;
+  st.on = false; try { st.rec.stop(); } catch (e) {}
+  const ta = document.getElementById("imp-text");
+  if (ta && st.tail && ta.value.endsWith(st.tail)) { ta.value = ta.value.slice(0, ta.value.length - st.tail.length); impMicSt = st; impMicWrite(ta, [st.tail.trim()], ""); impMicSt = null; }   // words still being heard stay, as said
+  impMicShow(false);
+}
+function impMic() { if (impMicSt) impMicStop(); else impMicStart(); }
+function impLang(b) {
+  app.settings.impSay = impSayLang() === "he-IL" ? "en-US" : "he-IL"; touchSettings();
+  b.textContent = impSayLang() === "he-IL" ? "עב" : "EN"; b.setAttribute("aria-label", impLangLabel()); b.title = impLangLabel();
+  if (impMicSt) { impMicStop(); impMicStart(); }   // recording: goes on in the new language
 }

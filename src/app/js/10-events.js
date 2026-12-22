@@ -95,6 +95,8 @@ document.addEventListener("click", e => {
     }
     case "imp-open": impOpen(); break;
     case "imp-read": impRead(); break;
+    case "imp-mic": impMic(); break;
+    case "imp-lang": impLang(b); break;
     case "imp-back": impOpen(); break;
     case "imp-use": impUse(); break;
     case "imp-split": impSplit(+b.dataset.i); break;
