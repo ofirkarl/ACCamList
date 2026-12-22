@@ -210,6 +210,15 @@ function flush(id) {
   chains.set(id, run);
   return run;
 }
+/* the Firestore SDK failed an internal assertion: every later call fails too, until the page is opened again. The app stops using it
+   (the lists stay saved in this browser, as offline) and the next open starts a fresh one, which sends up what the account lacks */
+let fsDeadAt = 0;
+function fsDead() {
+  if (fsDeadAt) return; fsDeadAt = Date.now();
+  COL = null; FCOL = null; ICOL = null; app.storage = "local";
+  for (const t of timers.values()) clearTimeout(t); timers.clear();
+  try { setSaveState("offline"); } catch (e) {}
+}
 async function removeRemote(id) {
   if (!COL) return;
   const run = (chains.get(id) || Promise.resolve()).then(() => COL.doc(id).delete()).catch(() => {});

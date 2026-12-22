@@ -9,9 +9,14 @@ const SECTIONS = DATA.sections;
    Control room. Noise from the browser itself (a share that was cancelled, a resize warning) is let go. ---------- */
 const LS_ERR = "accam-errors-v1", ERR_SKIP = /ResizeObserver loop|^Script error\.?$|AbortError|NotAllowedError|share (was )?cancel|The user aborted|Load failed|Failed to fetch|NetworkError/i;
 let errLast = 0;
+/* the same error again and again (a dead Firestore fails every call: 259,781 on Ofir's devices, 22.12) is counted once per open,
+   and at most ERR_MAX different ones are; the rest are let go */
+const errSeen = new Set(), ERR_MAX = 20, FS_FATAL = /FIRESTORE \([^)]*\) INTERNAL (ASSERTION FAILED|UNHANDLED ERROR)/;
 function errText(e) { try { const x = e && e.reason !== undefined ? e.reason : e; return String((x && (x.message || x.name)) || x || "").replace(/\s+/g, " ").slice(0, 200); } catch (_) { return ""; } }
 function errNote(e, where) {
   const m = errText(e); if (!m || ERR_SKIP.test(m)) return;
+  if (FS_FATAL.test(m)) { try { fsDead(); } catch (_) {} }   // Firestore is dead in this page: stop using it (02-storage-sync.js)
+  const key = m.replace(/\d+/g, "#").slice(0, 120); if (errSeen.has(key) || errSeen.size >= ERR_MAX) return; errSeen.add(key);
   let view = ""; try { view = app.view || ""; } catch (_) {}
   const rec = { t: Date.now(), m, w: String(where || "").slice(0, 120), view, v: (typeof window !== "undefined" && window.AC_BUILD) || "" };
   try { const list = JSON.parse(localStorage.getItem(LS_ERR) || "[]"); list.push(rec); localStorage.setItem(LS_ERR, JSON.stringify(list.slice(-20))); } catch (_) {}

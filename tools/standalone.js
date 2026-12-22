@@ -29,7 +29,11 @@
       if (ackHosts.indexOf(location.hostname) < 0) ack = null;
       if (ack) { try { var AC = await import(SDK + 'firebase-app-check.js'); AC.initializeAppCheck(app, {provider: new AC.ReCaptchaEnterpriseProvider(ack), isTokenAutoRefreshEnabled: true}); } catch (e) { console.warn(e); } }
       var auth = AU.getAuth(app), fs;
-      try { fs = F.initializeFirestore(app, {ignoreUndefinedProperties: true, localCache: F.persistentLocalCache({tabManager: F.persistentMultipleTabManager()})}); }
+      // Firestore's own cache in memory, not shared between tabs (ACC Boss 22.12): the multi-tab cache (the Android app and a Chrome tab
+      // share it) hit the SDK's INTERNAL ASSERTION b815 in removeAndCleanupTarget, which kills Firestore until a reload (firebase-js-sdk
+      // #10822, #10614; 13.5.1 is the newest). Nothing is lost: the lists are kept in this browser's own storage, and the first snapshot
+      // of every open sends up whatever the account lacks
+      try { fs = F.initializeFirestore(app, {ignoreUndefinedProperties: true, localCache: F.memoryLocalCache()}); }
       catch (e) { fs = F.initializeFirestore(app, {ignoreUndefinedProperties: true}); }
       var redirectErr = null;
       try { await AU.getRedirectResult(auth); } catch (e) { redirectErr = e; }
