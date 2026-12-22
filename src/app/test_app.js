@@ -2686,3 +2686,21 @@ global.fsFatalTest = () => {
     "a card's menu: Save as a list saves that production's whole list (not the one open), Camera List's own button its own");
   ok(/case "pm-star": \{[^}]*if \(x\.star\) delete x\.star; else x\.star = true; touch\(x\)/.test(src("10-events.js")), "archive: the star is a field of the production, synced as any (no empty value left)");
   A.app.productions.splice(0, A.app.productions.length, ...keep); }
+{ // a list said aloud (ACC Boss ruling 22.12; impSpoken is Import list's, the tables Learning Curve's): number words, counts, "next item", spoken units
+  const lit = n => new Function("return " + js.split("const " + n + " = ")[1].split(/;\r?\n/)[0])(), T = { IMP_NUMW: lit("IMP_NUMW"), IMP_QTYW: lit("IMP_QTYW"), IMP_SAYNL: lit("IMP_SAYNL") }, N = T.IMP_NUMW;
+  const want = { "אחד": 1, "אחת": 1, "שניים": 2, "שתיים": 2, "שני": 2, "שתי": 2, "שתים": 2, "שלוש": 3, "שלושה": 3, "שלושת": 3, "ארבע": 4, "ארבעה": 4, "ארבעת": 4, "חמש": 5, "חמישה": 5, "חמשת": 5,
+    "שש": 6, "שישה": 6, "ששת": 6, "שבע": 7, "שבעה": 7, "שבעת": 7, "שמונה": 8, "שמונת": 8, "תשע": 9, "תשעה": 9, "תשעת": 9, "עשר": 10, "עשרה": 10, "עשרת": 10, "עשרים": 20, "שלושים": 30,
+    "ארבעים": 40, "חמישים": 50, "שישים": 60, "שבעים": 70, "שמונים": 80, "תשעים": 90, "מאה": 100, "מאתיים": 200, one: 1, nine: 9, eleven: 11, twelve: 12, nineteen: 19, twenty: 20, ninety: 90, hundred: 100 };
+  ok(Object.entries(want).every(([w, n]) => N[w] === n) && Object.values(N).every(n => Number.isInteger(n)) && !("שנים" in N) && !Object.keys(N).some(w => /^ו/.test(w)),
+    "spoken list: every number word in every gender and construct form is its number (no ו forms, no שנים, which is years)");
+  ok(T.IMP_QTYW.a === 1 && T.IMP_QTYW.an === 1 && T.IMP_QTYW.pair === 2 && T.IMP_QTYW.couple === 2 && T.IMP_QTYW["זוג"] === 2 && T.IMP_QTYW["זוגות"] === 2, "spoken list: a / an / pair / couple / זוג(ות) are counts at an item's start");
+  const names = [...A.ITEM.values()].map(x => x.it.name).join("\n");
+  ok(["פסיק", "שורה חדשה", "נקודה", "הבא", "new line", "next line", "comma", "period", "next item"].every(w => T.IMP_SAYNL.includes(w))
+    && T.IMP_SAYNL.every(w => !new RegExp("(^|[^a-z֐-׿])" + w + "($|[^a-z֐-׿])", "i").test(names)), "spoken list: the next-item commands, none of them a word in an item's name");
+  const id = t => A.impParse(t, "utopia")[0].id, l35 = id("Zeiss Loxia 35mm");
+  ok(l35 && ["Zeiss Loxia 35 millimeters", "Zeiss Loxia 35 millimetre", "Zeiss Loxia 35 mil", "Zeiss Loxia 35 מילימטר", "Zeiss Loxia 35 מילימטרים", "Zeiss Loxia 35 מ\"מ", "Zeiss Loxia 35 מילי"].every(t => id(t) === l35),
+    "spoken list: millimeters / mil / מילימטר(ים) / מ\"מ / מילי are mm");
+  ok(A.impToks("Sony 16-35 millimeter").join(" ") === A.impToks("Sony 16-35mm").join(" ") && A.impToks("Zeiss Milvus 50").includes("milvus") && A.impToks("mil spec").includes("mil") && !A.impToks("35 mil").includes("mil"), "spoken list: a zoom said in millimeters is that zoom; mil is mm only after a number");
+  const ff = t => A.impParse(t, "utopia")[0].id;
+  ok(ff("פולופוקוס 2 צדדים") === ff("פולופוקוס שני צדדים") && ff("פולופוקוס צד 1") === ff("פולופוקוס צד אחד") && ff("פולופוקוס צד 1") !== ff("פולופוקוס 2 צדדים"),
+    "spoken list: a follow focus said with its number in digits is still one side / double side"); }
