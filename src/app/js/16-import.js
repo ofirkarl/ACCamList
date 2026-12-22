@@ -69,6 +69,23 @@ function impPdfText(pages) {
   }
   return out.join("\n");
 }
+/* Utopia's rental form (Ofir 22.12): known by its table (כמות · דגם · תכולה פיסית · הערות · מספר אוטופי, read by rfParse), it becomes
+   its gear lines alone, "quantity <tab> model", the house's code after it when a row carries one (matched by it first, at Utopia).
+   The rest of the form (customer, ID numbers, phones, addresses, prices, dates, signatures, terms, the house's own numbers and notes)
+   is never taken: not shown, kept or learned. "" when the file isn't such a form */
+function impFormText(pages, hid) {
+  let f; try { f = rfParse(pages); } catch (e) { return ""; }
+  if (!f.ok || f.house !== "utopia") return "";
+  const ix = impIndex("utopia"), CODE = /\b[A-Z0-9]{2,4}-[A-Za-z0-9]{2,6}\b/g, isCode = c => ix.sku.has(c.toLowerCase());
+  const out = f.rows.filter(r => r.qty > 0 && /[\p{L}\d]/u.test(r.model)).map(r => {
+    let model = r.model.replace(/\s+/g, " ").trim();
+    if (hid !== "utopia") return `${r.qty}\t${model.replace(CODE, c => isCode(c) ? " " : c).replace(/\s+/g, " ").trim()}`;   // another house: Utopia's codes mean nothing there, the name is matched
+    const code = !(model.match(CODE) || []).some(isCode) && [...[model, ...r.cont, r.note].join(" ").matchAll(CODE)].map(m => m[0]).find(isCode);
+    return `${r.qty}\t${model}${code ? " " + code : ""}`;
+  });
+  if (hid && hid !== "utopia") impIndex(hid);   // the index back on the chosen house
+  return out.join("\n");
+}
 async function impFileText(file) {
   const name = String(file.name || "").toLowerCase(), type = String(file.type || "");
   if (file.size > IMP_MAX_BYTES) throw new Error("big");
@@ -84,7 +101,7 @@ async function impFileText(file) {
     if (!sheets.length) throw new Error("kind");
     return impXlsxText(sh ? await sh.async("string") : "", await Promise.all(sheets.map(n => z.file(n).async("string"))));
   }
-  if (/\.pdf$/.test(name) || /pdf$/.test(type)) return impPdfText((await rfRead(new Uint8Array(await file.arrayBuffer()))).pages);
+  if (/\.pdf$/.test(name) || /pdf$/.test(type)) { const pg = (await rfRead(new Uint8Array(await file.arrayBuffer()))).pages; return impFormText(pg, impHid()) || impPdfText(pg); }
   if (/\.csv$/.test(name) || /csv/.test(type)) return impCsvText(await file.text());
   if (/\.(txt|text|md)$/.test(name) || /^text\//.test(type)) return await file.text();
   throw new Error("kind");
