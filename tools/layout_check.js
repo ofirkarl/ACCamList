@@ -98,20 +98,45 @@ const SAME = [
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
   ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["apk", "#modal .modal-actions.pair .btn"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"], ["signin", ".wl-sign .wl-in"], ["signback", ".wl-sign .wl-in"], ["mailwait", ".wl-sign .wl-in"],
 ];
+// One look per role (Ofir 22.12, via ACC Boss: no pill buttons; the same look for every control of one role, all over the app).
+// Every tappable control gets a role here, by its class (the first match wins); a control with no role fails, so a new kind of
+// control is a decision. The allowed radii, the only ones a control may have:
+//   12px (--r-ctl, the regular button) for a control 40px tall and up, 10px (--r-lg, as .btn.sm) below it;
+//   50% for a true circle (width = height); 0 for the rows of a list; no frame at all for a bare control (text or icon only).
+const BTN_R = h => (Math.round(h) >= 40 ? "12px" : "10px");
+const ROLE = [
+  ["circle", ".stepper button:not(.st-n), .mc-step button, .cx-x, .ub-btn, .lc-sw, .look-dot, .ch-sw, .nt-sw, .lc-line button, .pk-qdone, .cc-hide, .ok-tick"],
+  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .handle, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button"],
+  ["segment", ".seg > button, .pc-tabs > button"],
+  ["row", ".lf-row"], ["scale", ".lf-tk"],
+  ["primary", ".btn.primary, .btn.pri"],
+  ["destructive", ".btn.danger, .btn.clear-list"],
+  ["icon", ".btn.icon-btn, .iconbtn.theme-btn, .iconbtn.cb-cmp"],
+  ["tile", ".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head"],
+  ["choice", ".chip, .imp-gr, .f-cmp, .cl-chip, .cam-chip, .cam-ring, .f-fold-btn"],
+  ["field", ".nsel-btn, .date-btn"],
+  ["add", ".add"],
+  ["secondary", ".btn, .pdates1, .tx-pill, .ac-head, label.btn, select"],
+];
+const LOOK = { circle: { r: "circle", grad: true }, bare: { bare: true }, row: { r: "0px" }, scale: { r: "0px", grad: true },
+  segment: { r: "btn" }, field: { r: "btn" }, primary: { r: "btn" }, destructive: { r: "btn" }, icon: { r: "btn" }, tile: { r: "btn" }, choice: { r: "btn" }, add: { r: "btn" }, secondary: { r: "btn" } };
+// info only, not tappable: reported while Ofir decides their shape, not failed
+const BADGES = ".sel, .tab .num, .nav-tab .num, .mc-unit, .room-tag";
 const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement); let s = ':root{'; for (const n of ['2xs','xs','sm','md','base','lg','xl','2xl','3xl','4xl','5xl','6xl','display']) s += '--fs-' + n + ':' + (parseFloat(cs.getPropertyValue('--fs-' + n)) * ${k}).toFixed(1) + 'px;'; const st = document.createElement('style'); st.textContent = s + '}'; document.head.appendChild(st); })()`;
 (async () => {
   if (!exe) { console.error("no Chrome or Edge found: set CHROME"); process.exit(2); }
-  const b = await chromium.launch({ executablePath: exe }), bad = [], rows = {};
+  const b = await chromium.launch({ executablePath: exe }), bad = [], rows = {}, LOOKS = [], WARN = new Set();
   for (const w of WIDTHS) for (const k of SIZES) for (const [name, setup] of Object.entries(SCREENS)) {
     const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true });
     const errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
     await pg.evaluate(BIG(k));
-    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK }) => {
+    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, look, BTN_R: btnR }) => {
+      const BTN_R = eval(btnR);
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
       app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 60 === 0).forEach(it => setQty(P, it.id, 1));
-      eval(setup); closeModal(); window.scrollTo(0, 0);
+      closeModal(); eval(setup); if (!/showModal|impReview|impOpen/.test(setup)) closeModal(); window.scrollTo(0, 0);   // a screen that is a sheet keeps it open (until 22.12 every sheet was closed here and checked empty)
       await (document.fonts ? document.fonts.ready : Promise.resolve()); await new Promise(r => setTimeout(r, 120));
       const IGNORE = ".ph-camb";   // the camera button's + badge sits on its corner on purpose
       const out = [], vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
@@ -182,10 +207,28 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           if (Math.abs(up - dn) > 1) out.push(`row icon not in the middle: ${sel} ${up.toFixed(1)}px above, ${dn.toFixed(1)}px below`); });
         const top = btn.getBoundingClientRect().top - tb.getBoundingClientRect().top;
         if (Math.abs(top - rows.gap) > 1) out.push(`tool row not in the middle: ${bar} ${top.toFixed(1)}px above, ${rows.gap}px below`); }
-      return { out, rows };
-    }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK });
+
+      // one look per role: every tappable control has a role, the role's shape, no gradient unless the role has one
+      const looks = [], warn = [], seeA = c => !/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(c);
+      if (look) {
+        for (const el of document.querySelectorAll("button, [role=button], a.btn, label.btn, select")) {
+          const c = getComputedStyle(el); if (!vis(el) || el.disabled || +c.opacity < 0.5) continue;
+          const q = el.getBoundingClientRect(), cls = el.tagName.toLowerCase() + (el.classList.length ? "." + [...el.classList].join(".") : ""), role = (ROLE.find(([, s]) => el.matches(s)) || [])[0];
+          if (!role) { out.push(`no role: ${cls} ("${(el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 24)}"): give it one in ROLE`); continue; }
+          const L = LOOK[role], r = c.borderTopLeftRadius, bg = seeA(c.backgroundColor) || c.backgroundImage !== "none", bd = parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== "none" && seeA(c.borderTopColor), sh = c.boxShadow !== "none";
+          if (L.bare) { if (bg || bd || sh) out.push(`bare control with a frame: ${cls}`); continue; }
+          if (L.r === "circle") { if (Math.abs(q.width - q.height) > 1.5 || r !== "50%" && parseFloat(r) < q.height / 2 - 1) out.push(`not a circle: ${cls} ${Math.round(q.width)}x${Math.round(q.height)}, radius ${r}`); }
+          else { const want = L.r === "btn" ? BTN_R(q.height) : L.r; if (r !== want) out.push(`shape: ${cls} (${role}, ${Math.round(q.height)}px tall) has radius ${r}, should be ${want}${parseFloat(r) >= q.height / 2 - 1 && q.width > q.height + 3 ? ": a pill" : ""}`); }
+          if (!L.grad && c.backgroundImage !== "none") out.push(`gradient on ${cls} (${role})`);
+          looks.push({ role, on: el.getAttribute("aria-pressed") === "true" || el.classList.contains("on"), cls, txt: (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 24),
+            look: [`${c.borderTopWidth} ${c.borderTopStyle} ${c.borderTopColor}`, c.backgroundImage !== "none" ? c.backgroundImage : c.backgroundColor, c.boxShadow, c.color, c.fontWeight].join(" | ") }); }
+        for (const el of document.querySelectorAll(BADGES)) { if (!vis(el)) continue; const q = el.getBoundingClientRect(), r = parseFloat(getComputedStyle(el).borderTopLeftRadius);
+          if (r >= q.height / 2 - 1 && q.width > q.height + 3) warn.push(`badge is a pill: ${el.className}`); } }
+      return { out, rows, looks, warn };
+    }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, look: w === 400 && k === 1, BTN_R: BTN_R.toString() });
     if (r.rows) rows[`@${w}px x${k}`] = Object.assign(rows[`@${w}px x${k}`] || {}, { [name]: r.rows });
     for (const x of [...new Set(r.out)]) bad.push(`${name} @${w}px x${k}: ${x}`);
+    for (const x of r.looks || []) LOOKS.push({ scr: name, ...x }); for (const x of r.warn || []) WARN.add(x);
     for (const e of errs) bad.push(`${name} @${w}px x${k}: page error ${e}`);
     await pg.close();
   }
@@ -221,6 +264,12 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     // the one-line rows (the lowest) must match; a long name may wrap on one page and not the other, as the two rows carry different counts
     if (Math.abs(Math.min(...a.h) - Math.min(...c.h)) > 1) bad.push(`rows ${at}: ${ROWS[0][0]} ${a.h.join("/")}px, ${ROWS[1][0]} ${c.h.join("/")}px`);
     if (Math.abs(a.gap - c.gap) > 1) bad.push(`tool row ${at}: ${a.gap}px under it on ${ROWS[0][0]}, ${c.gap}px on ${ROWS[1][0]}`); }
+  // the looks of each role, to decide (report only for now: Ofir picks one look per role, then they fail here too)
+  const byRole = {}; for (const x of LOOKS) { const k = x.role + (x.on ? " (on)" : ""); ((byRole[k] = byRole[k] || {})[x.look] = byRole[k][x.look] || new Set()).add(x.cls); }
+  const many = Object.entries(byRole).filter(([, v]) => Object.keys(v).length > 1);
+  if (many.length) console.log("looks to decide (not failed yet): " + many.map(([k, v]) => `${k} ${Object.keys(v).length}`).join(", "));
+  if (process.env.LOOK_OUT) fs.writeFileSync(process.env.LOOK_OUT, JSON.stringify(Object.fromEntries(Object.entries(byRole).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([l, c]) => [l, [...c]]))])), null, 1));
+  for (const x of WARN) console.log("warning: " + x);
   const uniq = [...new Set(bad)];
   console.log(uniq.length ? uniq.join("\n") + `\n\n${uniq.length} problem(s)` : "layout check: all clear");
   process.exit(uniq.length ? 1 : 0);

@@ -740,7 +740,7 @@ body { font-size: var(--fs-lg); line-height: 1.5; -webkit-font-smoothing: antial
 .brandmark { position: relative; font-family: var(--font-body); font-weight: 700; font-size: var(--fs-5xl); letter-spacing: -.015em; text-transform: none; padding-bottom: 11px; }
 .brandmark span { color: inherit; font-weight: 700; }
 .brandmark::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 2px; background: var(--bars); }
-.theme-btn, .topbar .icon-btn { border-radius: var(--r-ctl); }
+.theme-btn { border-radius: var(--r-lg); } .topbar .icon-btn { border-radius: var(--r-ctl); }   /* one look per role (22.12): 12px at 40px and up, 10px below */
 /* the logo over the name (Ofir 21.12, B): the app icon's camera, the name under it with the color bars beneath; the side buttons on its top line */
 .brandmark { display: grid; justify-items: center; gap: 4px; padding-bottom: 0; }
 .brandmark::after { display: none; }
@@ -822,7 +822,7 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 /* Add gear: search, category chips, the category list */
 .bar { padding-block: 10px 12px; border-bottom-color: transparent; box-shadow: 0 8px 12px -12px rgba(48, 40, 28, .25); }
 .search { border-radius: var(--r-xl); min-height: 46px; }
-.spec-btn, .icon-btn { border-radius: var(--r-xl); }
+.spec-btn, .icon-btn { border-radius: var(--r-ctl); }
 .chips { gap: 8px; padding-block: 2px; }
 .chip { border-radius: var(--r-lg); padding: 7px 14px 7px 10px; font-size: var(--fs-md); font-weight: 500; border-color: var(--line); box-shadow: 0 1px 2px rgba(48, 40, 28, .04); transition: background-color .15s, border-color .15s, transform .12s var(--ease); }
 .chip .dot { width: 10px; height: 10px; border-radius: 50%; }
@@ -877,7 +877,7 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 .l-top .nm { font-weight: 500; }
 .custom-add input, .custom-add button { border-radius: var(--r-ctl); }
 .custom-add button { font-weight: 500; }
-.add-head { border-radius: var(--r-xl); font-weight: 500; }
+.add-head { border-radius: var(--r-ctl); font-weight: 500; }
 .warnbox { border-radius: var(--r-xl); border-color: color-mix(in srgb, var(--warn) 45%, transparent); padding: 14px 16px; }
 .inote { border-radius: var(--r-md); }
 
@@ -1428,7 +1428,7 @@ body.kb-room.kb-room-top .app { padding-bottom: 70vh; }
 .topbar .save-state:empty { display: none; }
 /* Your details: filled in once, then folded to one line */
 .me-group { gap: 0; }
-.me-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); color: var(--fg); font: inherit; text-align: start; cursor: pointer; }
+.me-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); color: var(--fg); font: inherit; text-align: start; cursor: pointer; }
 .me-group.open .me-head { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .me-av { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: var(--fs-lg); }
 .me-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
@@ -1687,7 +1687,7 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .tool-row .num { font-weight: 600; color: var(--fg); }
 /* the start page: four shortcuts above the productions; the archive as one row */
 .home-shorts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 2px 0 20px; }
-.hs-btn { display: grid; justify-items: center; gap: 6px; padding: 10px 2px 9px; border-radius: var(--r-xl); border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--fs-sm); font-weight: 500; line-height: 15px; box-shadow: var(--frame-shadow); cursor: pointer; min-width: 0; }
+.hs-btn { display: grid; justify-items: center; gap: 6px; padding: 10px 2px 9px; border-radius: var(--r-ctl); border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--fs-sm); font-weight: 500; line-height: 15px; box-shadow: var(--frame-shadow); cursor: pointer; min-width: 0; }
 .hs-btn .hs-i { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--r-lg); background: var(--accent-soft); color: var(--accent); }
 .hs-btn .hs-i svg { width: 21px; height: 21px; }
 .hs-btn .hs-t { max-width: 100%; }
@@ -1715,7 +1715,7 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .prod-head.ph-stack { display: grid; justify-items: center; padding-block: calc(env(safe-area-inset-top, 0px) + 8px) 2px; }
 .ph-stack .ph-nav { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; }
 .ph-stack .ph-back { width: 44px; height: 44px; margin-inline-start: -10px; display: grid; place-items: center; color: var(--accent); border-radius: var(--r-ctl); }
-.ph-stack .ph-export { min-height: var(--h-btn); padding-inline: 16px; }
+.ph-stack .ph-export { min-height: var(--h-btn); padding-inline: 16px; border-radius: var(--r-ctl); }
 .prod-head.ph-stack .ph-name { margin: 2px 0 0; max-width: 100%; font-size: var(--fs-6xl); line-height: 1.15; text-align: center; overflow-wrap: break-word; }   /* the list name is never cut */
 .ph-stack .ph-sub { margin-top: 4px; max-width: 100%; }
 /* Find a lens from the start page: the page's own title row replaces the finder's (no Done: back goes home) */
@@ -1799,7 +1799,7 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 
 /* r22 · More tools, Favorites from the start page, Camera cards */
 .tools-list { display: grid; gap: 12px; padding-top: 12px; }
-.tool-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 18px; align-items: center; gap: 12px; width: 100%; min-height: 72px; box-sizing: border-box; padding: 12px 14px 12px 16px; border-radius: var(--r-xl); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--frame-shadow); color: var(--fg); font: inherit; text-align: start; }
+.tool-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 18px; align-items: center; gap: 12px; width: 100%; min-height: 72px; box-sizing: border-box; padding: 12px 14px 12px 16px; border-radius: var(--r-ctl); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--frame-shadow); color: var(--fg); font: inherit; text-align: start; }
 .tool-row .hs-i { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--r-lg); background: var(--accent-soft); color: var(--accent); }
 .tool-row .hs-i svg { width: 21px; height: 21px; }
 .tool-row .tl-t { display: grid; gap: 2px; min-width: 0; }
@@ -2189,11 +2189,11 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .cam-useg button[aria-pressed="true"] i { background: var(--accent); color: var(--accent-fg); }
 .cam-useg i.zero { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
 .cam-top .cam-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.cam-top .cam-chip { width: 40px; height: 40px; aspect-ratio: auto; border-radius: 11px; font-size: var(--fs-3xl); }
+.cam-top .cam-chip { width: 40px; height: 40px; aspect-ratio: auto; border-radius: var(--r-ctl); font-size: var(--fs-3xl); }
 .cam-top .cam-chip.add { font-size: var(--fs-4xl); }
 .cam-page .cam-none { margin: 2px 2px 0; font-size: var(--fs-base); color: var(--muted); }
 .cam-head { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; padding: 6px 4px 6px 8px; }
-.cam-head .cam-ring { width: 40px; height: 40px; font-size: var(--fs-5xl); border-radius: 11px; }
+.cam-head .cam-ring { width: 40px; height: 40px; font-size: var(--fs-5xl); border-radius: var(--r-ctl); }
 .cam-head .ch-cam { min-height: 40px; }
 /* TX SN and RX SN look the same width: RX's column ends at the card's edge, past the row's 16px padding, so the line between them sits 16px further right (Ofir 20.12) */
 .cam-row.dual.tri { grid-template-columns: minmax(0, 1fr) 68px 52px; }
@@ -2452,7 +2452,7 @@ body { overflow-x: clip; }
 .wl-andbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--r-lg); background: var(--surface); }   /* the Android app, offered on Android in the browser (Ofir 20.12) */
 .wl-andbar > span { display: grid; gap: 2px; min-width: 0; }
 .wl-andbar small { color: var(--muted); font-size: var(--fs-md); }
-.wl-andbar .btn { flex: none; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--accent); }
+.wl-andbar .btn { flex: none; min-height: 44px; border-radius: var(--r-ctl); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--accent); }
 .au-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }   /* Sign in: its title and a × to close it (Ofir 20.12, option 1) */
 .au-head h3 { margin: 0; }
 .au-x { flex: none; width: 44px; height: 44px; margin-inline-end: -10px; display: inline-grid; place-items: center; border: 0; background: none; color: var(--muted); font-size: var(--fs-4xl); line-height: 1; cursor: pointer; }
@@ -3165,7 +3165,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .imp-og-list li::marker { color: var(--muted); }
 .imp-row .imp-note { grid-column: 2; width: 100%; min-width: 0; min-height: 46px; box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--field-line); border-radius: var(--r-ctl); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--fs-md); }
 .imp-row .imp-note:focus { border-color: var(--accent); outline: none; }
-.imp-row .imp-split { flex: none; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.imp-row .imp-split { flex: none; min-height: 44px; border-radius: var(--r-ctl); display: inline-flex; align-items: center; gap: 6px; }
 .imp-row .imp-o { flex: 1; min-width: 0; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
 .imp-row > .imp-o { grid-column: 2; margin-bottom: -2px; }   /* the list's own words, over the suggestion; the checkbox and the name on the line under it */
 .imp-row .imp-nmw { display: flex; align-items: center; gap: 4px; }   /* the name, and its pencil (Ofir 21.12, option A) */
@@ -3175,7 +3175,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .imp-kid-n { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .imp-kid-n b { color: var(--accent); }
 .imp-kid-n small { color: var(--muted); font-size: var(--fs-sm); }
-.imp-kid .btn { flex: none; min-height: 44px; }
+.imp-kid .btn { flex: none; min-height: 44px; border-radius: var(--r-ctl); }
 .imp-kid .x { flex: none; width: 44px; height: 44px; }
 /* a wireless set's TX / RX in the review (Ofir 21.12, option B): Add Gear's pill, its counters sliding out over the panel */
 .imp-row { position: relative; }
@@ -3190,7 +3190,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .imp-gr[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
 .imp-row .imp-set-bar { grid-column: 2; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .imp-set-bar small { flex: 1; min-width: 0; color: var(--muted); font-size: var(--fs-sm); overflow-wrap: anywhere; }
-.imp-set-bar .btn { flex: none; min-height: 44px; min-width: 5.5em; background: var(--imp-field); }
+.imp-set-bar .btn { flex: none; min-height: 44px; border-radius: var(--r-ctl); min-width: 5.5em; background: var(--imp-field); }
 .imp-set .imp-sub > span:first-child { flex: 1; }
 .imp-pen { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-md); background: none; color: var(--accent); cursor: pointer; }
 .imp-pen[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
@@ -3439,7 +3439,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lf-w[aria-pressed="true"] small { background: var(--accent); color: var(--accent-fg); }
 .lf-w.lens { color: var(--accent); text-decoration: underline dashed var(--comp) 2px; }
 .lf-df { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; padding: 12px 0 16px; background: var(--surface); }
-.lf-df .btn { min-height: 48px; border-radius: 4px; }
+.lf-df .btn { min-height: 48px; border-radius: var(--r-ctl); }
 .lf-df .btn.primary { flex: 1; justify-content: center; }
 .lf-sheet { display: grid; gap: 4px; }
 .lf-sh { display: flex; align-items: flex-start; gap: 8px; }
@@ -3452,7 +3452,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lf-dl dd.fl { color: var(--accent); font-weight: 600; }
 .lf-dl dd.sp { color: color-mix(in srgb, var(--comp-ink) 80%, var(--fg)); font-family: var(--font-mono); }
 .lf-acts { display: flex; gap: 8px; padding-top: 12px; }
-.lf-acts .btn { min-height: 48px; border-radius: 4px; justify-content: center; font-size: var(--fs-lg); font-weight: 600; text-decoration: none; }
+.lf-acts .btn { min-height: 48px; border-radius: var(--r-ctl); justify-content: center; font-size: var(--fs-lg); font-weight: 600; text-decoration: none; }
 .lf-acts .btn.primary { flex: 1; }
 .lf-acts .f-cmp[aria-pressed="true"]::after { content: " ✓"; }
 /* Ofir 18.12: Compare keeps its words when on (the generic "on" colour lost to the filled button); Add to the list, when it came from a list */
