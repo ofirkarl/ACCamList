@@ -2304,7 +2304,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
 { // Ofir's 2026 lists (21.12): a model's letters and digits, the trade's spellings, ranges, stops, sets of another count, Hebrew phrases
   const nm = (h, t) => { const m = A.impMatch(h, t); return m.kind + ":" + (A.ITEM.get(m.id) || { it: { name: "" } }).it.name; };
   ok(nm("utopia", 'SONY LMD-A240 24" HD+') === 'sure:Sony LMD-A240 24"' && nm("utopia", "Sony FX3") === "sure:Sony ILME-FX3", "import: LMD-A240 is not the B240; an FX3 is the camera, not its underwater housing");
-  ok(nm("utopia", "O'CONOR 2575D") === "sure:O'Connor Ultimate 2575D" && nm("utopia", "Israeli Arm") === "sure:Utopia Ut Arm" && /^maybe:FXLion Nano Three/.test(nm("utopia", "FX-Lion V-Lock Batteries Nano 3")),
+  ok(nm("utopia", "O'CONOR 2575D") === "sure:O'Connor Ultimate 2575D" && nm("utopia", "Israeli Arm") === "sure:Utopia Ut Arm" && /^(?:sure|maybe):FXLion Nano Three/.test(nm("utopia", "FX-Lion V-Lock Batteries Nano 3")),
     "import: O'Conor, an Israeli arm (Utopia's UT Arm), FX-Lion Nano 3");
   ok(/^sure:DZOFilm Arles Zoom 25-75mm/.test(nm("utopia", "DZO ARLES ZOOM 25-75mm")) && /^sure:Sigma Cine FF High Speed Prime/.test(nm("utopia", "Sigma FF High-Speed Prime T1.5 SET")) && /^sure:Sony 1TB CFexpress/.test(nm("utopia", "CFexpress Type B 1T")),
     "import: DZO is DZOFilm and its range the zoom; a stop the house doesn't name is no other lens; a card's 1T is 1TB");
@@ -2583,3 +2583,11 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(it("utopia:utopia-bnc-drum").sku === "CBL-BNW" && it("utopia:matthews-monitor-wheels-stand").sku === "STD-MON"
     && ["6x6", "8x8", "12x12", "20x20"].every(s => it("utopia:matthews-solid-black-" + s).section === "grip") && it("utopia:modern-studio-solid-black-8x48").sku === "FLG-848",
     "catalog: Utopia's BNC drum, Matthews monitor wheels stand and black solids (duvetyne) are in, each with its link and SKU"); }
+{ // Learning Curve, the gap breakdown (ACC Boss 22.12): Hi-5, Nano One/Two/Three, one or double side, a BNC (jumper) is a cable, a quick-release plate is no head, macro is its own kind, a two-way converter
+  const P = t => A.impParse(t, "utopia")[0] || {}, nm = r => r.id ? A.ITEM.get(r.id).it.name : "", T = t => A.impToks(t);
+  ok(T("Arri HI5").includes("hi5") && T("ARRI Hi-5 Hand Unit").includes("hi5") && T("FXLion Nano Three Ultracompact").join(" ").includes("nano 3") && T("One Sided Follow Focus").includes("oneside") && T("Follow Focus Double Side").includes("doubleside"),
+    "import: Hi-5 is HI5, Nano Three is Nano 3, one-sided and double-sided are one side and double side");
+  ok(/BNC Cable/.test(nm(P("8* BNC קצרים וארוכים"))) && /BNC Cable/.test(nm(P("8* ג'אמפר BNC עבה 30-40 ס\"מ"))) && /One Side/.test(nm(P("Chrosiel One Sided Follow Focus"))), "import: a BNC with a lengths note, and a BNC jumper, are the BNC cable; a one-sided follow focus is never the double");
+  ok(!/Fluid Head/.test(nm(P("2* קוויק-רליס רונפורד."))) && !P("Quick Release").id && /Ut Arm/.test(nm(P("15x Israeli Arm (5x Quick Release)"))), "import: a quick-release plate is no head and no shoulder pad");
+  ok(!/Macro/.test(nm(P("Zeiss Milvus 50mm"))) && !/HDMI To SDI/.test(nm(P("HDMI/SDI ממיר דו כיווני"))), "import: a Milvus 50 is not the 50 Macro; a two-way converter is not the one-way HDMI To SDI"); }
+ok(!/Cable/.test((A.ITEM.get((A.impParse("2* תוף BNC", "utopia")[0] || {}).id) || { it: { name: "" } }).it.name), "import: a BNC drum (תוף BNC) is never the BNC cable");
