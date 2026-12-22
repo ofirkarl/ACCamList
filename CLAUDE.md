@@ -79,7 +79,7 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
   - each tool lives in one place;
   - uniform heights and sizes;
   - tap targets of at least 44px;
-  - one style across the whole app (Ofir 22.12): no pill/ellipse buttons; a control is a rounded rectangle at the app's button radius, or a true circle (icon buttons, swatches). Controls of one role (primary, secondary, destructive, toggle, choice, icon, info-only) share the same radius, border, inner and outer shadow, colour and gradient everywhere. `tools/layout_check.js` checks this against one style table per role (STYLE);
+  - one style across the whole app (Ofir 22.12): no pill/ellipse buttons; a control is a rounded rectangle at the app's button radius, or a true circle (icon buttons, swatches). Controls of one role (primary, secondary, destructive, toggle, choice, icon, info-only) share the same radius, border, inner and outer shadow, colour and gradient everywhere, and the same height, padding, width policy and text-wrap policy (one line or a set number; never mid-word, never clipped). `tools/layout_check.js` checks this against one style table per role (STYLE);
   - nothing he didn't intend gets added automatically.
 - Palette "56": one cyan-blue plus its complement.
   - One color per element role.
