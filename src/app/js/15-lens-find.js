@@ -92,9 +92,18 @@ function lfRowFor(mm) {
   return rs.find(r => r.dataset.hit === String(mm)) || rs.reduce((a, r) => Math.abs(+r.dataset.k - mm) < Math.abs(+a.dataset.k - mm) ? r : a, rs[0]);
 }
 const lfCalm = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+/* all the lenses at the ruler's focal length (Ofir 23.12): the middle of their block, from the first one's top to the last one's bottom, goes to
+   the middle of what shows of the list; a block taller than that starts at the list's top. Room before the first lens and after the last
+   (lfRoom) lets the ends come to the middle too: half the list's view, set once and only ever grown, so the ruler moving never moves it */
+function lfRoom() {
+  const l = document.getElementById("fRes"); if (!l) return;
+  const need = Math.ceil(Math.max(0, innerHeight - lfStickH()) / 2); if (need > (lf.room || 0)) lf.room = need;
+  if (l.style.getPropertyValue("--lf-room") !== lf.room + "px") l.style.setProperty("--lf-room", lf.room + "px");
+}
 function lfGoList(mm, smooth) {
-  const r = lfRowFor(mm); lf.tgt = r ? r.dataset.id : null; if (!r) return;
-  const b = r.getBoundingClientRect(), v = lfView(), y = window.scrollY + b.top + b.height / 2 - (v.top + v.bot) / 2;
+  const r = lfRowFor(mm); lf.tgt = r ? r.dataset.id : null; if (!r) return; lfRoom();
+  const hs = [...document.querySelectorAll("#fRes .lf-row")].filter(x => !x.hidden && x.dataset.hit === String(mm)), bs = (hs.length ? hs : [r]).map(x => x.getBoundingClientRect());
+  const top = bs[0].top, h = bs[bs.length - 1].bottom - top, v = lfView(), y = window.scrollY + (h > v.bot - v.top ? top - v.top : top + h / 2 - (v.top + v.bot) / 2);
   window.scrollTo({ top: Math.max(0, y), behavior: smooth && !lfCalm() ? "smooth" : "auto" });
 }
 /* the ruler follows the list: the lens in the middle of what shows, by its band's mark */

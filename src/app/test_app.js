@@ -3070,7 +3070,7 @@ global.fsFatalTest = () => {
   const p = A.newProduction({ name: "T", houseId: "utopia" }); A.app.productions.push(p); A.app.pid = p.id; A.app.lensFrom = p; A.app.view = "lensfind";
   const v = A.viewLensFind(); A.app.productions.pop(); A.app.view = "home"; A.app.lensFrom = null;
   ok(/class="lf-row" data-act="lf-lens" data-id="[^"]+" data-k="\d+(\.\d+)?"/.test(v), "Find a lens: each row carries its focal length (data-k)");
-  ok(/b\.top \+ b\.height \/ 2 - \(v\.top \+ v\.bot\) \/ 2/.test(builtHtml) && /prefers-reduced-motion: reduce/.test(builtHtml) && /visualViewport/.test(builtHtml), "Find a lens: the row's centre goes to the middle of the list's view (above the keyboard), smooth unless less motion is asked");
+  ok(/top \+ h \/ 2 - \(v\.top \+ v\.bot\) \/ 2/.test(builtHtml) && /prefers-reduced-motion: reduce/.test(builtHtml) && /visualViewport/.test(builtHtml), "Find a lens: the row's centre goes to the middle of the list's view (above the keyboard), smooth unless less motion is asked");
   ok(/!exact && r\.dataset\.id === lf\.tgt/.test(builtHtml), "Find a lens: no lens shown at the ruler's focal length: the nearest, centred, is marked");
 }
 
@@ -3156,4 +3156,12 @@ global.fsFatalTest = () => {
     && /:root \.imp-review \.imp-row \.imp-sub \{ row-gap: 12px; \}/.test(builtHtml) && /:root \.imp-review \.imp-grp > \.ck-h \{ padding: 12px 12px 0; \}/.test(builtHtml), "the check's rows: one rhythm of 12, the divider's 1.5px not taken from it");
   ok(/:root \.imp-review \.imp-row \+ \.imp-row::before \{ content: ""; position: absolute; top: 0; inset-inline: 12px; height: 1\.5px;[^}]*background: var\(--accent\);/.test(builtHtml), "the check's rows: an inset divider in the accent, the colour of the row's icon buttons");
   ok(!/(^|[\s,}])(\.cat-body|#tree|#listSecs)[^{]*\.imp-row/.test(builtHtml), "the check's divider stays in the review: Add Gear and the Camera List untouched");
+}
+// Find a lens, the whole matching block in the middle (Ofir 23.12, via ACC Boss; extends the centring above): all the lenses at the ruler's
+// focal length, from the first one's top to the last one's bottom, centred in the list's view; taller than the view, it starts at its top;
+// room before and after the list (half the view, only ever grown) lets the ends come to the middle. Measured in layout_check (lfmid)
+{
+  ok(/x\.dataset\.hit === String\(mm\)\), bs = \(hs\.length \? hs : \[r\]\)/.test(builtHtml) && /h > v\.bot - v\.top \? top - v\.top : top \+ h \/ 2 - \(v\.top \+ v\.bot\) \/ 2/.test(builtHtml), "Find a lens: the matching block's middle goes to the list's middle; a taller block starts at its top");
+  ok(/if \(need > \(lf\.room \|\| 0\)\) lf\.room = need;/.test(builtHtml) && /:root \.lf-list \{ margin-block: var\(--lf-room, 0px\); \}/.test(builtHtml), "Find a lens: room around the list so the ends come to the middle too, only ever grown (nothing moves as the ruler does)");
+  ok(/behavior: smooth && !lfCalm\(\) \? "smooth" : "auto"/.test(builtHtml), "Find a lens: the list glides there, unless less motion is asked");
 }

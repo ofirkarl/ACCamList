@@ -507,6 +507,28 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     for (const e of errs) bad.push(`home drag @${w}px x${k}: page error ${e}`);
     await pg.close();
   }
+  // Find a lens, the matching block in the middle (Ofir 23.12, via ACC Boss): the lenses at the ruler's focal length (1, 2, 3, many, the
+  //   nearest one when none, and the marks at both ends) have the middle of their block within 0.5px of the middle of the list's view; a
+  //   block taller than the view starts at its top; the room around the list doesn't change as the ruler moves
+  if (!ONLY || ONLY.includes("lfmid")) for (const w of [400, 320]) for (const k of [1, 1.5]) for (const hid of ["utopia", "different"]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true, reducedMotion: "reduce" }), errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250); await pg.evaluate(BIG(k));
+    await pg.evaluate(hid => { app.settings.welcomed = true; closeModal(); app.lensFrom = { browse: true, houseId: hid }; app.view = "lensfind"; render(); }, hid); await pg.waitForTimeout(600);
+    const r = await pg.evaluate(async hid => { const out = [], M = lfMarks1(), rs = [...document.querySelectorAll("#fRes .lf-row")], n = m => rs.filter(x => x.dataset.hit === String(m)).length;
+      const by = {}; for (const m of M) { const c = n(m), key = c > 3 ? "many" : String(c); (by[key] = by[key] || []).push(m); }
+      const pick = new Set([M[0], M[M.length - 1]]); for (const key of ["0", "1", "2", "3", "many"]) if (by[key]) { pick.add(by[key][0]); pick.add(by[key][by[key].length - 1]); }
+      if (hid === "utopia" && !["1", "2", "3", "many"].every(key => by[key])) out.push(`not every kind of block to measure: ${Object.keys(by).join(",")}`);
+      let room = null;
+      for (const mm of pick) { lf.drive = "ruler"; lf.cur = mm; lfGoRuler(mm, false); lfGoList(mm, false); await new Promise(q => setTimeout(q, 40));
+        const v = lfView(), hs = [...document.querySelectorAll("#fRes .lf-row")].filter(x => !x.hidden && x.dataset.hit === String(mm)), t = hs.length ? hs : [document.querySelector(`#fRes .lf-row[data-id="${lf.tgt}"]`)];
+        const a = t[0].getBoundingClientRect(), z = t[t.length - 1].getBoundingClientRect(), tall = z.bottom - a.top > v.bot - v.top, off = tall ? a.top - v.top : (a.top + z.bottom) / 2 - (v.top + v.bot) / 2;
+        if (Math.abs(off) > .5) out.push(`${mm}mm (${hs.length} at it${tall ? ", taller than the view" : ""}): the block is ${off.toFixed(1)}px off the middle`);
+        const m = getComputedStyle(document.getElementById("fRes")).marginTop; if (room == null) room = m; else if (m !== room) out.push(`${mm}mm: the room before the list moved, ${room} -> ${m}`); }
+      lf.drive = null; return out; }, hid);   // Utopia has blocks of 1, 2, 3 and many
+    for (const x of r) bad.push(`lens middle @${w}px x${k} ${hid}: ${x}`);
+    for (const e of errs) bad.push(`lens middle @${w}px x${k} ${hid}: page error ${e}`);
+    await pg.close();
+  }
   // Preview & export on a wide screen (Ofir 21.12): the paper's top and the panel's first line (Document) on one line, the panel's
   // labels inside their buttons, and the line between them moving both: dragged to its end the panel is 340 and the paper grows
   if (!ONLY || ONLY.includes("wide")) for (const w of [1024, 1280, 1600]) for (const k of [1, 1.3]) {

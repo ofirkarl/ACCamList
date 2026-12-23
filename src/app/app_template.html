@@ -3874,6 +3874,9 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root .imp-review .imp-row .imp-set-n { padding-block: 0; }
 :root .imp-review .imp-row > .imp-o { margin-bottom: 0; }   /* a set's words over its name: the same 12 */
 :root .imp-review .imp-grp > .ck-h { padding: 12px 12px 0; }
+/* ===== Find a lens, the matching block in the middle (Ofir 23.12, via ACC Boss): room before the first lens and after the last, unseen
+   (the page's own ground, not the list's), so a block near either end still comes to the middle of the list's view (lfRoom) */
+:root .lf-list { margin-block: var(--lf-room, 0px); }
 </style>
 
 <div class="app">
