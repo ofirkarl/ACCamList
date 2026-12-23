@@ -2917,7 +2917,7 @@ global.fsFatalTest = () => {
   const find = (h, re, not) => [...C.ITEM.values()].find(e => e.h.id === h && re.test(e.it.name) && !(not && not.test(e.it.name)));
   const mk = (h, n) => { const p = C.newProduction({ name: n, houseId: h }); C.app.productions.push(p); return p; };
   const add = (p, e, q) => { C.setQty(p, e.it.id, q); return p.items[e.it.id]; };
-  const nm = id => id ? C.ITEM.get(id).it.name : "";
+  const nm = id => id && C.ITEM.get(id) ? C.ITEM.get(id).it.name : "";
   const rowOf = (rows, e) => rows.find(r => r.src === e.it.id);
   ok(C.getCvOn() === false, "Copy to: the buttons stay off until Design's look is approved (cvOn)");
 
@@ -3012,6 +3012,14 @@ global.fsFatalTest = () => {
   C.cvAddGo();
   ok(TF.items[rowOf(C.cvRows(U, "fitussi"), lf).id] && Object.values(TF.items).some(l => l.custom && l.name === "Zq cine tape 1 inch") && C.app.pid === TF.id, "Add: the checked lines are in that list (typed lines too), and it opens");
   ok(JSON.stringify(U.items) === before, "and the list copied from is still as it was");
+  // ACC Boss 23.12: into one of your lists at another house, that list's house wins; a 2nd Unit and cameras go into its main list, asking nothing
+  const TP = mk("fitussi", "Zq Copy TP"); C.app.dupFrom = P.id; modals.length = 0; C.cvPick(TP.id);
+  const st = C.impStateGet();
+  ok(st && st.hid === "fitussi" && st.rows.some(r => r.tag === "2nd Unit") && st.rows.some(r => r.tag === "Main Unit · Cam B"), "into a list at another house: checked against that list's house, each row tagged with its unit and camera");
+  C.cvAddGo();
+  ok(Object.keys(TP.items).some(id => /Cooke S4i/.test(nm(id))) && Object.keys(TP.items).some(id => /^ARRI Alexa Mini$/.test(nm(id))) && !C.unit2Of(TP) && !TP.cams, "the 2nd Unit's and Cam B's lines are in the list's main one, nothing asked");
+  const TU = mk("utopia", "Zq Copy TU"); C.app.dupFrom = P.id; C.cvPick(TU.id);
+  ok(TU.items[s4.it.id] && TU.items[lf.it.id] && TU.items[mini.it.id], "the same house: both units' and every camera's lines in at once");
   C.setCvOn(false); C.app.dupFrom = null; C.app.view = "home"; global.window = W0;
 }
 { // families for Copy a list (Import list → Learning Curve, 23.12): a drive's dock is not the drive; a hi-hat is never baby, short or tall legs

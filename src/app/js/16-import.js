@@ -1868,17 +1868,30 @@ function cvPickHtml(src) {
   return `<div class="sheet cpf-sheet">${impHead("Copy to one of your lists")}<p class="hint">The lines of <b dir="auto">${esc(cpfName(src))}</b> go into the list you pick. A line already there gets the count added. A list at another house is checked against its catalog first.</p>${body}
     <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button></div></div>`;
 }
+// a production's lines, both units and every camera, as one list: the same item once, its counts added (as applySavedList wants it)
+function cvAllItems(src) {
+  const m = mainOf(src), by = new Map();
+  for (const u of [m, unit2Of(m)].filter(Boolean)) for (const it of listItemsOf(multicam(u) ? camMerged(u) : u)) {
+    const k = it.id || "c:" + flat(it.name) + "|" + it.section, x = by.get(k);
+    if (!x) { by.set(k, { ...it, ...(it.kids ? { kids: it.kids.map(c => ({ ...c })) } : {}) }); continue; }
+    x.qty += it.qty; if (it.note && it.note !== x.note) x.note = [x.note, it.note].filter(Boolean).join(" / ");
+    if ((it.kids || []).length) x.kids = [...(x.kids || []), ...it.kids.map(c => ({ ...c }))];
+  }
+  return [...by.values()];
+}
 function cvTo(v) {
   const src = app.dupFrom && findProd(app.dupFrom); if (!src) return;
   if (v === "old") showModal(cvPickHtml(src));
 }
 function cvPick(id) {
   const src = app.dupFrom && findProd(app.dupFrom), t = findProd(id); if (!src || !t) return;
+  // the list's own house is the one it's checked against (ACC Boss 23.12), whatever the form's house says. Its 2nd Unit and every camera go
+  // into that list's main one, asking nothing; each row of the check says where it came from
   if (t.houseId === src.houseId) {   // the same house: in at once, Undo takes it out
-    const items = listItemsOf(multicam(src) ? camMerged(src) : src), r = applySavedList(t, { items }, 1, "add");
+    const r = applySavedList(t, { items: cvAllItems(src) }, 1, "add");
     closeModal(); cvGoTo(t, r.n, 0, r.und); return;
   }
-  const rows = cvRows(src, t.houseId, false);
+  const rows = cvRows(src, t.houseId);
   if (!rows.length) { toast("The list is empty."); return; }
   impState = { hid: t.houseId, text: cvText(rows), rows, ready: false, src: cpfName(src), file: null, cv: { from: src.id, into: t.id } };
   impReview();
