@@ -53,7 +53,8 @@ const SCREENS = {
   homeone: `const mk = (n, h) => { const x = newProduction({ name: n, houseId: h }); app.productions.push(x); return x; }; const Q = [mk("Night exteriors - short film", "ag"), mk("סדרה - דרמה עונה 2", "different"), mk("Glikson test day", "glikson"), mk("Old list", "gone")]; app.view = "home"; app.sel = new Set([P.id]); render();`,   // selecting, one: every action of the bar
   homesel: `const mk = (n, h) => { const x = newProduction({ name: n, houseId: h }); app.productions.push(x); return x; }; const Q = [mk("Night exteriors - short film", "ag"), mk("סדרה - דרמה עונה 2", "different"), mk("Glikson test day", "glikson"), mk("Old list", "gone")]; app.view = "home"; app.sel = new Set([P.id, Q[1].id]); render();`,   // selecting, several: the one-only actions dimmed in place
   rules: `app.view = "rules"; render();`,
-  browse: `app.view = "browse"; render();`,
+  browse: `app.browseP = { id: "browse", browse: true, name: "", houseId: "different", items: {} }; app.view = "browse"; app.tab = "add"; app.cat = "all"; render();`,   // until 23.12 this opened Home (no browseP)
+  favout: `app.view = "favs"; render();`,   // Favorites from Home, with the house picker
   // the tool row stuck at the top while the list scrolls (Ofir 22.12): measured scrolled down, below
   camstuck: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
   camshut: `app.pid = P.id; app.view = "production"; app.tab = "list"; allSections(P).forEach(s => app.open.add("secx/" + s.id)); render();`,
@@ -125,6 +126,12 @@ const STACK = [
 const LINES = [
   ["cvrev", "#modal .imp-review .imp-row", 12, ".imp-sub"], ["impsplit", "#modal .imp-review .imp-row", 12, ".imp-sub"], ["impset", "#modal .imp-review .imp-row", 12, ".imp-sub"], ["impkid", "#modal .imp-review .imp-row", 12, ".imp-sub"],   // the check's rows (option B)
   ["cvrev", "#modal .imp-review > .au-head", null], ["impsplit", "#modal .imp-review > .au-head", null],   // its head: as much above as below
+];
+// things in one column of a grid keep a mark at one x (Ofir 23.12, via ACC Boss: each house's dot in line with the dots above and
+//   below it): [screen, the items, the mark in each]; items whose left edges match are a column, and a column of one (a house alone
+//   on its row, centred) is not measured
+const COLX = [
+  ["browse", ".house-seg > button", ".hz-dot"], ["favout", ".house-seg > button", ".hz-dot"],
 ];
 // things of one role that share one height: [screen, selector]
 const SAME = [
@@ -224,7 +231,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
     await pg.evaluate(BIG(k));
     await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });   // measured at rest, not halfway through a fade
-    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK, LINES, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look, k1, BTN_R: btnR }) => {
+    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, COLX, ROWS, BETWEEN, STACK, LINES, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look, k1, BTN_R: btnR }) => {
       const BTN_R = eval(btnR);
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
@@ -301,6 +308,12 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       // one height
       for (const [scr, sel] of SAME) { if (scr !== name) continue; const hs = [...document.querySelectorAll(sel)].filter(vis).map(e => Math.round(e.getBoundingClientRect().height));
         if (hs.length > 1 && Math.max(...hs) - Math.min(...hs) > 1) out.push(`not one height: ${sel} ${[...new Set(hs)].join("/")}px`); }
+      // a mark at one x down each column
+      for (const [scr, sel, mk] of COLX) { if (scr !== name) continue; const cols = new Map();
+        for (const e of [...document.querySelectorAll(sel)].filter(vis)) { const m = e.querySelector(mk); if (!m) { out.push(`no mark: ${sel} ${mk}`); continue; }
+          const k = Math.round(e.getBoundingClientRect().left); if (!cols.has(k)) cols.set(k, []); cols.get(k).push(m.getBoundingClientRect().left); }
+        if (!cols.size) out.push(`nothing to measure: ${sel}`);
+        for (const [k, xs] of cols) if (xs.length > 1 && Math.max(...xs) - Math.min(...xs) > 0.5) out.push(`not in one column: ${mk} in ${sel} at ${k}px: ${xs.map(x => x.toFixed(1)).join("/")}`); }
       // rows: one pitch, the icon in the middle, the same gap under the tool row
       let rows = null;
       for (const [scr, sel, ico, bar] of ROWS) { if (scr !== name) continue;
@@ -354,8 +367,8 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           if (role === "icon" && Math.abs(q.width - q.height) > 1) out.push(`icon not square: ${cls} ${Math.round(q.width)}x${Math.round(q.height)}`);
           if (txt && lineCount(el) > 1) out.push(`more than one line: "${txt}" in ${cls}`);
           if (el.matches(CENTRED) && role !== "icon" && txt) { let L = 1e9, R = -1e9; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t;
-            while ((t = tw.nextNode())) { if (!t.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(t); const b = rg.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } }
-            el.querySelectorAll("svg").forEach(sv => { const b = sv.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } });
+            while ((t = tw.nextNode())) { if (!t.textContent.trim() || getComputedStyle(t.parentElement).visibility === "hidden") continue; const rg = document.createRange(); rg.selectNodeContents(t); const b = rg.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } }
+            el.querySelectorAll("svg, .hz-dot, .hz-nm").forEach(sv => { const b = sv.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } });   // an icon counts; so do the house picker's dot and its name's cell (as wide as the column's widest name, Ofir 23.12)
             const cl = q.left + parseFloat(c.borderLeftWidth) + pl, cr = q.right - parseFloat(c.borderRightWidth) - pr;
             if (L < R && Math.abs((L + R) / 2 - (cl + cr) / 2) > 1.5 && R - L < cr - cl - 2) out.push(`words not in the middle: "${txt}" in ${cls} (${((L + R) / 2 - (cl + cr) / 2).toFixed(1)}px)`); }
           const g = el.parentElement, key = role; if (!groups.has(g)) groups.set(g, {}); (groups.get(g)[key] = groups.get(g)[key] || []).push([cls, Math.round(q.height)]); }
@@ -412,7 +425,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       // nothing covers words or another control (Ofir 22.12): on a sheet, the sheet; on the preview, the preview; else the page
       { const mo = document.getElementById("modal"), pv = document.getElementById("preview"); for (const x of eval(OVERLAP)(mo && vis(mo) ? mo : pv && vis(pv) ? pv : document.getElementById("view"))) out.push(x); }
       return { out, rows, looks, warn, inl: INLOOKS };
-    }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK, LINES, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look: w === 400 && k === 1, k1: k === 1, BTN_R: BTN_R.toString() });
+    }, { setup, name, SYM, SAME, COLX, ROWS, BETWEEN, STACK, LINES, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look: w === 400 && k === 1, k1: k === 1, BTN_R: BTN_R.toString() });
     if (r.rows) rows[`@${w}px x${k}`] = Object.assign(rows[`@${w}px x${k}`] || {}, { [name]: r.rows });
     for (const x of [...new Set(r.out)]) bad.push(`${name} @${w}px x${k}: ${x}`);
     for (const x of r.looks || []) LOOKS.push({ scr: name, ...x }); for (const x of r.warn || []) WARN.add(x); for (const x of r.inl || []) INL.push(x);

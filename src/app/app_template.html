@@ -3880,6 +3880,11 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 /* Lens by lens, a set whose threads (or fronts) differ (Ofir 23.12): one more row, THREAD or Ø; the table's closing line moves under it */
 :root .lt.x-fd > .r-cf { border-bottom: 0; }
 :root .lt > .r-fd { border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent); }
+/* the house picker: each dot in line with the dot above and below it (Ofir 23.12, via ACC Boss); the name's cell is as wide as the
+   widest name of its column in the pressed weight, every name of the column stacked in it unseen */
+.house-seg .hz-nm { display: inline-grid; justify-items: start; text-align: start; }
+.house-seg .hz-nm > * { grid-area: 1 / 1; white-space: nowrap; }
+.house-seg .hz-sz { visibility: hidden; font-weight: 600; }
 </style>
 
 <div class="app">

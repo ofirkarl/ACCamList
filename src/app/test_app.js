@@ -3199,3 +3199,12 @@ global.fsFatalTest = () => {
   ok(/fd: x\.fd && x\.fd\.per \? x\.fd\.at\(f\) : ""/.test(builtHtml) && /esc\(x\.fd\.same \? x\.fd\.kind === "t" \? x\.fd\.at\(x\.sp\.per \? x\.sp\.per\[0\]\.f : null\) : x\.fd\.words : "lens by lens below"\)/.test(builtHtml),
     "Compare: a set all alike shows its figure, one whose figures differ says lens by lens below; lens by lens shows each one (Thread 77, Ø114)");
 }
+{ // the house picker (Ofir 23.12, via ACC Boss): each colour dot in line with the dots above and below it; the house alone on the last row centred
+  A.app.browseP = { id: "browse", browse: true, name: "", houseId: "different", items: {} }; A.app.view = "browse"; const br = A.viewBrowse();
+  const btn = id => (br.match(new RegExp(`<button[^>]*data-house="${id}".*?</button>`)) || [""])[0], sz = id => [...btn(id).matchAll(/<span class="hz-sz" aria-hidden="true">([^<]*)<\/span>/g)].map(m => m[1]);
+  ok(/<span class="hz-nm"><span>Utopia<\/span>/.test(btn("utopia")) && sz("utopia").join() === "Utopia,Diff-e-rent" && sz("different").join() === "Utopia,Diff-e-rent" && sz("fitussi").join() === "Fitussi,AG" && sz("ag").join() === "Fitussi,AG",
+    "each name's cell holds every name of its column unseen, so the dots of a column line up");
+  ok(sz("glikson").join() === "Glikson", "the house alone on the last row: only its own name, centred on its own");
+  ok(/\.house-seg \.hz-sz \{ visibility: hidden; font-weight: 600; \}/.test(builtHtml) && /\.house-seg \.hz-nm > \* \{ grid-area: 1 \/ 1; white-space: nowrap; \}/.test(builtHtml), "the unseen names stack in one cell, in the pressed weight, so pressing moves nothing");
+  ok(/data-act="browse" data-house="different" aria-pressed="true"/.test(br), "the house picker still says which house is on");
+  A.app.view = "home"; }

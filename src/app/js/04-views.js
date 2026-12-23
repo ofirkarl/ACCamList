@@ -273,7 +273,13 @@ function viewHome(archPage) {
    (a short line under it only where it says something the page doesn't) */
 const pageHead = (title, sub, end) => `<section class="pad" data-keep="head"><div class="cam-bar"><button class="iconbtn cb-back" type="button" data-act="back" aria-label="Back" title="Back">${BACK_ICON_L}</button><h2>${title}</h2>${end || "<span></span>"}</div>${sub ? `<p class="pg-sub">${sub}</p>` : ""}</section>`;
 /* a rental house's catalog, to look through without a production: search, filters and stars work; nothing is added here */
-const houseSeg = (act, hid) => `<div class="seg sm house-seg" role="group" aria-label="Rental house">${HOUSES.map(x => `<button type="button" data-act="${act}" data-house="${esc(x.id)}" aria-pressed="${x.id === hid}" style="--hc:var(--house-${esc(x.id)}, var(--accent))"><span class="hz-dot" style="background:var(--house-${esc(x.id)}, var(--muted))" aria-hidden="true"></span>${esc(x.name.split(" ")[0])}</button>`).join("")}</div>`;
+// The house picker: two to a row, and each colour dot in line with the dot above and below it (Ofir 23.12, via ACC Boss). The name
+//   sits in a cell as wide as the widest name of its column: every name of the column is stacked in it unseen, in the pressed
+//   weight, so the dot+name pair is centred, its dot at one x down the column at any text size, and pressing moves nothing. One
+//   house alone on the last row is centred on its own
+const houseSeg = (act, hid) => { const nm = x => x.name.split(" ")[0], n = HOUSES.length, solo = n % 2 ? n - 1 : -1;
+  return `<div class="seg sm house-seg" role="group" aria-label="Rental house">${HOUSES.map((x, i) => { const col = i === solo ? [x] : HOUSES.filter((y, j) => j !== solo && j % 2 === i % 2);
+    return `<button type="button" data-act="${act}" data-house="${esc(x.id)}" aria-pressed="${x.id === hid}" style="--hc:var(--house-${esc(x.id)}, var(--accent))"><span class="hz-dot" style="background:var(--house-${esc(x.id)}, var(--muted))" aria-hidden="true"></span><span class="hz-nm"><span>${esc(nm(x))}</span>${col.map(y => `<span class="hz-sz" aria-hidden="true">${esc(nm(y))}</span>`).join("")}</span></button>`; }).join("")}</div>`; };
 function viewBrowse() {
   const p = cur(), h = houseById(p.houseId);
   return `${pageHead("Catalogs", `<span>${esc(h.name)} · <span class="num">${houseCount(h)}</span> items · to look through</span>`)}
