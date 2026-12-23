@@ -1841,7 +1841,7 @@ function cvToHtml(src) {
   const tag = x => x.houseId !== src.houseId && houseById(x.houseId) ? `<span class="cpf-h" style="${hc(x.houseId)}">${esc(houseById(x.houseId).name)}</span>` : "";
   const its = x => { const n = totals(x).lines; return `${n} item${n === 1 ? "" : "s"}`; };
   const n = totals(src).lines;
-  const tgl = `<div class="seg sm cv-tgt" role="group" aria-label="Copy to"><button type="button" data-act="cv-tgt" data-v="old" aria-pressed="${t === "old"}">One of my lists</button><button type="button" data-act="cv-tgt" data-v="new" aria-pressed="${t === "new"}">A new list</button></div>`;
+  const tgl = `<div class="seg sm cv-tgt" role="group" aria-label="Copy to"><button type="button" data-act="cv-tgt" data-v="old" aria-pressed="${t === "old"}" aria-label="One of my lists">My lists</button><button type="button" data-act="cv-tgt" data-v="new" aria-pressed="${t === "new"}" aria-label="A new list">New list</button></div>`;
   const body = t === "old"
     ? (lists.length ? `<div class="cpf-list">${lists.map(x => `<button type="button" class="cpf-src" data-act="cv-pick" data-id="${esc(x.id)}" style="${hc(x.houseId)}"><b dir="auto">${esc(cpfName(x))}</b><span class="hint">${[cpfUnit(x), tag(x), its(x)].filter(Boolean).join(" · ")}</span></button>`).join("")}</div>` : `<p class="hint">There's no other list yet.</p>`)
       + `<div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button></div>`
