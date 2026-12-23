@@ -13,20 +13,84 @@ function trimSpacer() {
   const base = docH() - h, need = window.scrollY + window.innerHeight - base; s.style.height = Math.max(0, Math.min(h, Math.ceil(need))) + "px";
 }
 if (typeof addEventListener === "function") addEventListener("scroll", () => trimSpacer(), { passive: true });
-/* press and hold (a production card): a menu instead of opening it */
+/* press and hold (a production card): selecting starts, with that production selected (Ofir 23.12; the menu it opened is gone,
+   its actions are in the selection's bar). Held on while selecting, it is selected too; the finger moved on drags what's selected */
 const lp = { t: 0, h: 0, x: 0, y: 0, el: null, fired: false };
-/* how it feels: a moment into the press the card sinks a little, as it is held; when the menu comes it springs back, with one soft tick */
+/* how it feels: a moment into the press the card sinks a little, as it is held; when selecting starts it springs back, with one soft tick */
 const lpCard = el => el && el.closest && el.closest(".prod-card");
 function lpRelease() { clearTimeout(lp.t); clearTimeout(lp.h); const c = lpCard(lp.el); if (c) c.classList.remove("lp-hold"); lp.el = null; }
 function longPress(el) {
   const c = lpCard(el); if (c) { c.classList.remove("lp-hold"); replay(c, "lp-pop"); }
   buzz("hold");
-  if (el.dataset.lp === "prod" && !app.sel) prodMenu(el.dataset.id);
+  if (el.dataset.lp === "prod") selStart(el, el.dataset.pid || el.dataset.id);
 }
+function selStart(el, id) {
+  if (!findProd(id)) return;
+  const fresh = !app.sel; if (fresh) { app.sel = new Set(); }
+  app.sel.add(id);
+  hdHold(el);   // the finger's own element stays in the page while it is drawn again, or a phone stops sending the drag
+  app.selIn = fresh; rerenderKeepScroll();   // the marks and the bar come in once (render clears selIn)
+  hdArm(id, lp.x, lp.y);
+}
+/* dragging what's selected to the trash (Ofir 23.12): after the long press, the finger moved on lifts the selected productions as a
+   stack under it, with their count; the trash floats up; let go on it and they're deleted, with Undo. Let go anywhere else and they
+   go back. With less motion asked for, nothing flies: the stack just follows the finger */
+const hd = { armed: false, on: false, x0: 0, y0: 0, x: 0, y: 0, ghost: null, ids: [] };
+function hdHold(el) {
+  let hold = document.getElementById("dragHold");
+  if (!hold) { hold = document.createElement("div"); hold.id = "dragHold"; hold.setAttribute("aria-hidden", "true"); hold.style.cssText = "position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden;"; document.body.appendChild(hold); }
+  if (el && el.isConnected) { el.replaceWith(el.cloneNode(true)); hold.appendChild(el); }   // the element itself, out of the page drawn again (a copy keeps its place till then): touch events keep coming to it
+}
+function hdArm(id, x, y) { Object.assign(hd, { armed: true, on: false, x0: x, y0: y, x, y, ids: [] }); }
+function hdStart() {
+  hd.on = true; hd.ids = [...(app.sel || [])].filter(findProd);
+  const cards = hd.ids.map(i => document.querySelector(`#view .prod-card[data-id="${CSS.escape(i)}"]`)).filter(Boolean);
+  const first = cards[0], r = first ? first.getBoundingClientRect() : { left: 16, top: hd.y - 40, width: innerWidth - 32 };
+  const g = document.createElement("div"); g.className = "hd-ghost"; g.style.width = Math.round(Math.min(r.width, innerWidth - 32) * .72) + "px";
+  cards.slice(0, 3).reverse().forEach((c, k, all) => { const k2 = c.cloneNode(true); k2.removeAttribute("data-id"); k2.querySelectorAll("[data-act], [data-lp], [id]").forEach(x => { x.removeAttribute("data-act"); x.removeAttribute("data-lp"); x.removeAttribute("id"); }); k2.style.setProperty("--k", all.length - 1 - k); g.appendChild(k2); });
+  g.insertAdjacentHTML("beforeend", `<span class="hd-badge">${hd.ids.length}</span>`);
+  g.setAttribute("aria-hidden", "true"); document.body.appendChild(g); hd.ghost = g;
+  cards.forEach(c => c.classList.add("lifted")); document.body.classList.add("is-dragging");
+  trashShow(true); buzz("hold"); hdMove();
+}
+function hdMove() {
+  const g = hd.ghost; if (!g) return;
+  const w = g.offsetWidth, hh = g.firstElementChild ? g.firstElementChild.offsetHeight : 60;
+  g.style.transform = `translate(${Math.round(Math.max(8, Math.min(innerWidth - w - 8, hd.x - w / 2)))}px, ${Math.round(Math.max(4, hd.y - hh - 28))}px)`;   // above the finger: the trash under it stays in sight
+  g.classList.toggle("over", trashOver(hd.x, hd.y));
+}
+function hdEnd(drop) {
+  const was = hd.on, over = was && drop && trashOver(hd.x, hd.y), ids = hd.ids;
+  Object.assign(hd, { armed: false, on: false, ids: [] });
+  document.getElementById("dragHold")?.remove();
+  if (!was) return;
+  const g = hd.ghost; hd.ghost = null; document.body.classList.remove("is-dragging");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (over && ids.length) {
+    if (g && !calm) { g.classList.add("into"); setTimeout(() => g.remove(), 260); } else g?.remove();
+    trashHide(); hdSwallow();
+    const und = snapProds(ids), what = ids.length === 1 ? findProd(ids[0])?.name || "1 production" : `${ids.length} productions`;
+    deleteProductions(ids); app.sel = null; rerenderKeepScroll(); buzz("hold"); undoable("Deleted", what, und);
+    return;
+  }
+  g?.remove(); trashHide(); hdSwallow();
+  document.querySelectorAll("#view .prod-card.lifted").forEach(c => c.classList.remove("lifted"));
+}
+function hdSwallow() { drag.until = Date.now() + 400; drag.ux = hd.x; drag.uy = hd.y; }   // the click that follows the drop
+document.addEventListener("pointermove", e => {
+  if (!hd.armed) return;
+  if (e.pointerType === "mouse" && !(e.buttons & 1)) { hdEnd(false); return; }   // a mouse: only while its button is held
+  hd.x = e.clientX; hd.y = e.clientY;
+  if (!hd.on) { if (Math.hypot(hd.x - hd.x0, hd.y - hd.y0) < 8) return; hdStart(); }
+  e.preventDefault(); hdMove();
+}, { passive: false });
+document.addEventListener("pointerup", () => { if (hd.armed) hdEnd(true); });
+document.addEventListener("pointercancel", () => { if (hd.armed) hdEnd(false); });
+document.addEventListener("touchmove", e => { if (hd.armed) e.preventDefault(); }, { passive: false });   // after the long press the finger drags, not the page
 document.addEventListener("pointerdown", e => {
   lp.fired = false; lpRelease();
   const el = e.target.closest && e.target.closest("[data-lp]");
-  if (!el || e.button > 0 || app.sel) return;
+  if (!el || e.button > 0) return;
   lp.el = el; lp.x = e.clientX; lp.y = e.clientY;
   lp.h = setTimeout(() => { const c = lpCard(lp.el); if (c && lp.el === el) c.classList.add("lp-hold"); }, 120);   // not on a quick tap or the start of a scroll
   lp.t = setTimeout(() => { if (lp.el === el && el.isConnected) { lp.fired = true; lpRelease(); longPress(el); } }, 480);
@@ -34,7 +98,7 @@ document.addEventListener("pointerdown", e => {
 document.addEventListener("pointermove", e => { if (lp.el && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) lpRelease(); });
 for (const t of ["pointerup", "pointercancel", "scroll"]) document.addEventListener(t, lpRelease, true);
 document.addEventListener("contextmenu", e => {
-  const el = e.target.closest && e.target.closest("[data-lp]"); if (!el || app.sel) return;
+  const el = e.target.closest && e.target.closest("[data-lp]"); if (!el) return;
   e.preventDefault();
   if (!lp.fired) { clearTimeout(lp.t); lp.el = null; lp.fired = true; longPress(el); }
 });
@@ -126,8 +190,7 @@ document.addEventListener("click", e => {
       break;
     }
     /* home: press-and-hold menu and selecting several */
-    case "pm-dup": closeModal(); startDuplicate(id); break;
-    case "pm-savelist": { const x = findProd(id); if (!x) break; closeModal(); app.saveFor = x.id; saveListDialog(x); break; }   // a whole list, from its card's menu (Ofir 22.12)
+    case "pm-savelist": { const x = findProd(id); if (!x) break; closeModal(); app.sel = null; rerenderKeepScroll(); app.saveFor = x.id; saveListDialog(x); break; }   // a whole list, from the selection's bar (Ofir 22.12, 23.12)
     case "pm-star": { const x = findProd(id); if (!x) break; if (x.star) delete x.star; else x.star = true; touch(x); render(); break; }
     case "pm-edit": closeModal(); app.pid = id; app.formFor = id; app.dupFrom = null; app.view = "form"; render(); window.scrollTo(0, 0); break;
     case "cam-open": app.camOpen = p.id; app.camAnim = true; rerenderKeepScroll(); app.camAnim = false; break;   // the button opens into the cameras: A and +
@@ -277,12 +340,11 @@ document.addEventListener("click", e => {
     case "lens-house": if (app.settings.lensHouse !== b.dataset.house) { app.settings.lensHouse = b.dataset.house; touchSettings(); fin().more = {}; render(); } break;
     case "catalogs": { const hid = houseById(app.settings.catHouse) ? app.settings.catHouse : HOUSES[0].id; app.browseP = { id: "browse", browse: true, name: "", houseId: hid, items: {} }; app.view = "browse"; app.tab = "add"; app.q = ""; app.cat = "all"; render(); window.scrollTo(0, 0); break; }
     case "arch-toggle": app.archOpen = !app.archOpen; rerenderKeepScroll(); break;
-    case "pm-arch": { const x = findProd(id); if (!x) break; const was = x.arch, to = isArchived(x) ? "off" : "on"; x.arch = to; touch(x); closeModal(); render(); undoable(to === "on" ? "Archived" : "Restored", `“${x.name || "production"}”`, () => { if (was === undefined) delete x.arch; else x.arch = was; touch(x); render(); }); break; }
-    case "pm-select": closeModal(); app.sel = new Set([id]); render(); break;
-    case "pm-del": {
-      if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Confirm delete"; break; }
-      const nm = app.productions.find(x => x.id === id)?.name || "Production";
-      const und = snapProds([id]); closeModal(); deleteProductions([id]); render(); undoable("Deleted", nm, und);
+    case "sel-arch": {   // to the Archive, or back from it: each selected one, with Undo
+      const xs = [...(app.sel || [])].map(findProd).filter(Boolean); if (!xs.length) break;
+      const was = xs.map(x => [x, x.arch]), to = app.view === "archive" ? "off" : "on";
+      xs.forEach(x => { x.arch = to; touch(x); }); app.sel = null; render();
+      undoable(to === "on" ? "Archived" : "Restored", xs.length === 1 ? `“${xs[0].name || "production"}”` : `${xs.length} productions`, () => { for (const [x, a] of was) { if (a === undefined) delete x.arch; else x.arch = a; touch(x); } render(); });
       break;
     }
     case "fav-tab": app.openList = null; app.favTab = b.dataset.v === "lists" ? "lists" : "items"; rerenderKeepScroll(); break;
@@ -311,13 +373,15 @@ document.addEventListener("click", e => {
     case "sel-cancel": app.sel = null; rerenderKeepScroll(); break;
     case "sel-dup": {
       const ids = [...(app.sel || [])]; if (!ids.length) break;
+      if (ids.length === 1) { startDuplicate(ids[0]); break; }   // one: its details first, as a new production
       for (const sid of ids) { const src = findProd(sid); if (src) dupWithUnit(src, { name: (src.name || "Production") + " (copy)" }); }
       app.sel = null; rerenderKeepScroll(); toast(`Duplicated ${ids.length} production${ids.length === 1 ? "" : "s"}`);
       break;
     }
     case "sel-del": {
       const ids = [...(app.sel || [])]; if (!ids.length) break;
-      if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = `Tap again to delete ${ids.length}`; setTimeout(() => { if (b.isConnected) { b.classList.remove("armed"); b.textContent = "Delete"; } }, 4000); break; }
+      const w = b.querySelector("span") || b;   // its word, in the same box (nothing moves)
+      if (!b.classList.contains("armed")) { b.classList.add("armed"); w.textContent = "Tap again"; setTimeout(() => { if (b.isConnected) { b.classList.remove("armed"); w.textContent = "Delete"; } }, 4000); break; }
       const und = snapProds(ids), what = ids.length === 1 ? findProd(ids[0])?.name || "1 production" : `${ids.length} productions`;
       deleteProductions(ids); app.sel = null; rerenderKeepScroll(); undoable("Deleted", what, und);
       break;

@@ -534,11 +534,8 @@ body.finder-on .app > main > .pad:first-child .tabs { margin-top: 12px; }
 /* home: press and hold, selecting several */
 .prod-card { position: relative; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
-.prod-card .pick { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; box-sizing: border-box; border-radius: var(--r-sm); border: 2px solid var(--line); display: grid; place-items: center; font-size: var(--fs-md); font-weight: 700; color: var(--accent-fg); }
 .prod-card.picked { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.prod-card.picked .pick { background: var(--accent); border-color: var(--accent); }
 .lp-hint { margin: 10px 2px 0; }
-.sel-dock .grp { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .sheet { display: grid; gap: 12px; }
 .sheet-acts { display: grid; gap: 8px; }
 .sheet-acts .btn { justify-content: center; padding-block: 0; }   /* 44px as every one-line button (22.12) */
@@ -1553,8 +1550,6 @@ body.kb-room.kb-room-top .app { padding-bottom: 70vh; }
 .prod-card .pc-sub b { font-size: var(--fs-lg); font-weight: 500; }
 .prod-card .pc-sub .meta { font-size: var(--fs-md); }
 .prod-card .pc-sub .mix { margin-top: 4px; background: var(--surface); }
-.prod-card.picking .pc-head { padding-inline-start: 34px; }
-.prod-card.picking { padding-inline-start: 18px; }
 /* saved lists (Favorites > Lists) */
 .fav-tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 14px; width: 100%; }
 
@@ -3592,7 +3587,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
    the same padding on both sides, one line, broken only at a space and never cut; icons 44 square; fields as the field buttons.
    layout_check measures all of it at 400/360/320px and text x1/x1.3/x1.5. */
 :is(.btn:not(.ghost), .pdates1, .tx-pill, .ac-head, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .f-fold-btn, .add, .chip) { min-height: 44px; box-sizing: border-box; }
-:is(.btn:not(.ghost):not(.icon-btn):not(.clear-list):not(.pv-b), label.btn) { padding-inline: 16px; }   /* not Preview's save and send tiles: an icon over a word, 2px each side (Ofir 23.12: 16px left WhatsApp 32px of a 68px tile) */
+:is(.btn:not(.ghost):not(.icon-btn):not(.clear-list):not(.pv-b):not(.sel-b), label.btn) { padding-inline: 16px; }   /* not Preview's save and send tiles: an icon over a word, 2px each side (Ofir 23.12: 16px left WhatsApp 32px of a 68px tile) */
 :is(.seg > button, .pc-tabs > button) { padding-inline: 12px; }
 :is(.imp-gr, .f-cmp, .cl-chip, .f-fold-btn, .add, .chip) { padding-inline: 14px; }
 :is(.btn, .pdates1, .tx-pill, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .add, .chip) { justify-content: center; text-align: center; overflow-wrap: normal; word-break: normal; }
@@ -3819,6 +3814,55 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root .imp-review .imp-ctl > :is(.imp-split, .imp-nb) > span { display: none; }   /* icons only: the name is in aria-label */
 :root .imp-review .imp-ctl > .imp-nb.icon-btn:is([aria-pressed="true"], [aria-expanded="true"]) { border-color: var(--accent); box-shadow: inset 0 0 0 .5px var(--accent); }   /* a note written or open: ringed, the same box (nothing moves) */
 :root .imp-review .imp-row .imp-note[hidden] { display: none; }
+
+/* ===== The start page, option B (Ofir 23.12): each production its own block, as the categories are: a 4px bar on top in its rental
+   house's colour (--hc, set on the card: a house the app doesn't know is neutral), the frame and the shadow. Selecting (a long
+   press) moves nothing: the choice mark takes the chevron's place in the same 44px box, the tools above dim instead of going,
+   + Create list keeps its place unseen under "Tap to select" */
+:root .prod-list.home-list { background: none; border-radius: 0; overflow: visible; display: grid; gap: 12px; box-shadow: none; }
+:root .prod-list.home-list .prod-card, :root .prod-list.home-list > li:last-child .prod-card { border: 0; border-top: 4px solid var(--hc, var(--field-line)); border-radius: var(--blk-r); background: var(--surface); box-shadow: 0 0 0 1px var(--line), var(--frame-shadow); padding: 12px 52px 14px 16px; }
+:root .prod-list.home-list .prod-card.picked { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); box-shadow: 0 0 0 2px var(--accent), var(--frame-shadow); }
+:root .prod-list:not(.home-list) .prod-card.picked { border-color: var(--accent); }   /* the start page keeps its house's bar on top when selected (Ofir 23.12) */
+:root .prod-list.home-list .prod-card.grouped::after { display: none; }   /* a group has its own chevron by its name */
+:root .home-sel .prod-list.home-list .prod-card::after, :root .home-sel .prod-card .pc-chev { visibility: hidden; }
+/* the head reaches the card's end, so the mark (in the chevron's 44px box) is inside what's tapped */
+:root .prod-list.home-list .prod-card .pc-head { position: relative; margin-inline-end: -52px; padding-inline-end: 52px; width: calc(100% + 52px); box-sizing: border-box; }
+.pc-head { position: relative; }
+.pc-mark { position: absolute; top: 50%; inset-inline-end: 0; width: 44px; height: 44px; margin-top: -22px; display: grid; place-items: center; pointer-events: none; }
+.prod-list:not(.home-list) .pc-mark { top: -10px; margin-top: 0; inset-inline-end: -10px; }   /* the Archive: in the star's corner (the star rests while selecting) */
+.pc-mark i { width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--field-line); background: var(--surface); display: grid; place-items: center; color: var(--accent-fg); font: 700 14px/1 system-ui, sans-serif; font-style: normal; }
+.prod-card.picked .pc-mark i { background: var(--accent); border-color: var(--accent); }
+.home-sel :is(.home-shorts, .arch-row, .lp-hint, .home-auth, .wl-in, .wl-why, .wl-or), .home-sel .prod-card .pc-sub { opacity: .35; pointer-events: none; }
+.home-sel .lp-hint[hidden] { display: block; visibility: hidden; }
+.home-head .hh-end { position: relative; display: inline-flex; }
+.home-sel .home-head .hh-end > .btn { visibility: hidden; }
+.home-head .sel-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; margin: 0; white-space: nowrap; }
+.home-sel, .archive-sel { padding-bottom: 220px; }   /* room under the last card for the bar over it */
+/* the selection's bar: the count and Cancel; under it what can be done, each an icon over its word (the tiles' look) */
+.sel-dock .dock-in { display: grid; gap: 8px; justify-content: stretch; }
+.sel-dock .sel-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.sel-dock .sel-top .btn.ghost { margin-inline-end: -8px; }
+.sel-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(60px, calc(5em + 1px)), 1fr)); gap: 6px; font-size: var(--fs-xs); }   /* 5em: "Duplicate" (4.7em), the longest word, fits a tile with room; 320px at text x1.5 is three a row */
+:root .sel-acts .btn.sel-b { display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: calc(20px + 3px + 2.4em + 14px); padding: 7px 0; border-radius: var(--r-ctl); font-size: var(--fs-xs); font-weight: 600; line-height: 1.2; text-align: center; white-space: normal; box-shadow: var(--frame-shadow); }
+#view .sel-acts .btn.sel-b { box-shadow: var(--frame-shadow); }   /* the tiles' one shadow (Ofir 22.12: one style per role) */
+.sel-acts { grid-auto-rows: 1fr; }   /* a second row as tall as the first */
+.sel-acts .sel-b svg { width: 20px; height: 20px; flex: none; }
+.sel-acts .sel-b span { max-width: 100%; overflow-wrap: normal; word-break: keep-all; hyphens: none; letter-spacing: -.01em; }
+.sel-acts .sel-b.sel-del svg { color: var(--danger); }
+.sel-acts .sel-b:disabled { opacity: .4; }
+/* coming in: the marks grow in, the bar rises; dragging: the selected lift as a stack under the finger, with their count */
+@keyframes pc-mark-in { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes sel-up { from { transform: translateY(100%); } to { transform: none; } }
+.sel-in .pc-mark i { animation: pc-mark-in .22s cubic-bezier(.2, .9, .3, 1.2) both; }
+.sel-in + .sel-dock { animation: sel-up .24s cubic-bezier(.2, .8, .2, 1) both; }
+.prod-card.lifted { opacity: .25; transition: opacity .15s; }
+.hd-ghost { position: fixed; left: 0; top: 0; z-index: 61; pointer-events: none; }
+.hd-ghost > .prod-card { position: absolute; left: 0; top: 0; width: 100%; box-sizing: border-box; margin: 0; border-radius: var(--blk-r); background: var(--surface); border-top: 4px solid var(--hc, var(--field-line)); box-shadow: 0 0 0 1px var(--line), 0 12px 28px -8px rgba(16, 33, 42, .35); padding: 10px 14px 12px; transform: translate(calc(var(--k, 0) * 6px), calc(var(--k, 0) * 6px)); animation: hd-lift .18s ease-out both; }
+.hd-ghost > .prod-card .pc-mark, .hd-ghost > .prod-card::after, .hd-ghost > .prod-card .pc-units, .hd-ghost > .prod-card .mix { display: none; }
+@keyframes hd-lift { from { opacity: .4; transform: scale(.96); } to { opacity: 1; } }
+.hd-badge { position: absolute; top: -10px; inset-inline-end: -10px; z-index: 3; min-width: 28px; height: 28px; padding: 0 8px; box-sizing: border-box; border-radius: var(--r-sm); background: var(--accent); color: var(--accent-fg); font: 700 var(--fs-sm)/28px var(--font-mono, ui-monospace, monospace); text-align: center; }
+.hd-ghost.into { scale: .3; opacity: 0; transition: scale .25s ease-in, opacity .25s ease-in; }
+@media (prefers-reduced-motion: reduce) { .sel-in .pc-mark i, .sel-in + .sel-dock, .hd-ghost > .prod-card { animation: none; } .prod-card.lifted, .hd-ghost.into { transition: none; } }
 </style>
 
 <div class="app">

@@ -2681,9 +2681,9 @@ global.fsFatalTest = () => {
   ok((h.match(/class="pc-star" type="button" data-act="pm-star"/g) || []).length === 3 && /aria-pressed="true" aria-label="Unstar Archived B">★</.test(h) && /aria-pressed="false" aria-label="Star Archived A">☆</.test(h) && !/class="pc-star"/.test(A.viewHome()),
     "archive: a star on every archived card, pressed on the starred, none on the start page");
   const src = f => require("fs").readFileSync(__dirname + "/js/" + f, "utf8");
-  ok(/data-act="pm-savelist" data-id="\$\{esc\(id\)\}">Save as a list</.test(src("04-views.js")) && /case "pm-savelist": \{[^}]*app\.saveFor = x\.id; saveListDialog\(x\)/.test(src("10-events.js"))
+  ok(/b\("pm-savelist", "list", "Save as a list", one, ` data-id="\$\{esc\(id\)\}"`\)/.test(src("04-views.js")) && /case "pm-savelist": \{[^}]*app\.saveFor = x\.id; saveListDialog\(x\)/.test(src("10-events.js"))
     && /const p = \(app\.saveFor && findProd\(app\.saveFor\)\) \|\| cur\(\); app\.saveFor = null;/.test(src("10-events.js")) && /case "list-save": app\.saveFor = null;/.test(src("10-events.js")),
-    "a card's menu: Save as a list saves that production's whole list (not the one open), Camera List's own button its own");
+    "the selection's bar (was a card's menu): Save as a list saves that production's whole list (not the one open), Camera List's own button its own");
   ok(/case "pm-star": \{[^}]*if \(x\.star\) delete x\.star; else x\.star = true; touch\(x\)/.test(src("10-events.js")), "archive: the star is a field of the production, synced as any (no empty value left)");
   A.app.productions.splice(0, A.app.productions.length, ...keep); }
 { // a list said aloud (ACC Boss ruling 22.12; impSpoken is Import list's, the tables Learning Curve's): number words, counts, "next item", spoken units
@@ -2904,7 +2904,7 @@ global.fsFatalTest = () => {
   A.app.lfq = ""; ok(UL.filter(x => A.lfPass(base, x)).length === UL.length, "Find a lens: an empty search, every lens");
   ok(/\.lf-q \{ padding: 8px 16px;/.test(builtHtml) && /\.lf-q \.search \{ width: 100%; \}/.test(builtHtml), "Find a lens: the search row's CSS, the whole width");
   ok(/const WA_LBL = \{ idle: "WhatsApp", busy: "Loading…", again: "Send now" \};/.test(builtHtml) && !/waSet\("/.test(builtHtml), "WhatsApp button: its words in WA_LBL only");
-  ok(/:not\(\.pv-b\), label\.btn\) \{ padding-inline: 16px; \}/.test(builtHtml) && /\.pv-go \.btn span \{ font-size: min\(var\(--fs-sm\), 100cqi \/ 4\.95\);/.test(builtHtml) && !/clamp\(9\.5px, 2\.8vw, 12px\)/.test(builtHtml), "Preview: the save and send tiles keep their 2px padding; the words at the small size, never wider than the tile");
+  ok(/:not\(\.pv-b\)(?::not\(\.sel-b\))?, label\.btn\) \{ padding-inline: 16px; \}/.test(builtHtml) && /\.pv-go \.btn span \{ font-size: min\(var\(--fs-sm\), 100cqi \/ 4\.95\);/.test(builtHtml) && !/clamp\(9\.5px, 2\.8vw, 12px\)/.test(builtHtml), "Preview: the save and send tiles keep their 2px padding; the words at the small size, never wider than the tile");
   A.app.view = "home";
 }
 
@@ -3122,4 +3122,30 @@ global.fsFatalTest = () => {
   ok(/:root \.modal:has\(\.imp-review\) > \.modal-card \{ position: fixed; inset: 0;/.test(builtHtml), "the check: a full-screen page (option C)");
   ok(/:root \.imp-review \.imp-grp \{ background: var\(--surface\);[^}]*border-top: 4px solid/.test(builtHtml) && /:root \.imp-review \.imp-grp:is\(\.imp-chk, \.cv-sim\) \{ border-top-color: var\(--comp\); \}/.test(builtHtml), "the check: each group a block with its colour bar, in import and copy");
   ok(/:root \.imp-review \.imp-ctl > :is\(\.imp-split, \.imp-nb\) > span \{ display: none; \}/.test(builtHtml) && /:root \.imp-review \.imp-row \.imp-sub > \.imp-o \{ flex: 1 1 9em;[^}]*word-break: normal; \}/.test(builtHtml), "the check: Split and Note as icons; the list's words never broken mid-word");
+}
+// the start page, option B (Ofir 23.12, via ACC Boss): each production a block with its rental house's colour on top; a long press
+// selects (the menu it opened is gone); the selection's bar holds what the menu did
+{
+  const keep = A.app.productions.slice(), sel0 = A.app.sel, mk = (n, h) => A.newProduction({ name: n, houseId: h });
+  const ps = ["utopia", "fitussi", "different", "ag", "glikson"].map(h => mk("P " + h, h)), odd = mk("P odd", "no-such-house"), none = mk("P none", "x"); delete none.houseId;
+  A.app.productions.splice(0, A.app.productions.length, ...ps, odd, none); A.app.sel = null;
+  let h = A.viewHome();
+  const hcOf = n => (h.match(new RegExp(`data-id="${n.id}" style="--hc:([^"]*)"`)) || [])[1];
+  ok(ps.every(p => hcOf(p) === `var(--house-${p.houseId})`), "home B: each production's bar is its own rental house's colour (Utopia, Fitussi, Diff-e-rent, AG, Glikson)");
+  ok(hcOf(odd) === "var(--field-line)" && hcOf(none) === "var(--field-line)", "home B: a list whose house is unknown or missing gets the neutral colour, never another house's");
+  ok(!/prodMenu|Select several/.test(js) && /if \(el\.dataset\.lp === "prod"\) selStart\(el, el\.dataset\.pid \|\| el\.dataset\.id\);/.test(js), "home: a long press starts selecting with that production; the old menu and Select several are gone");
+  ok(!/sel-dock/.test(h) && /class="btn primary" type="button" data-act="new">\+ Create list</.test(h) && /class="hint lp-hint">Press and hold a production to select it/.test(h), "home at rest: no bar; + Create list; the hint says what a long press does");
+  A.app.sel = new Set([ps[2].id]); h = A.viewHome();
+  const acts = () => [...h.matchAll(/<button class="btn sel-b[^"]*" type="button" data-act="([a-z-]+)"[^>]*?( disabled)?>/g)].map(m => m[1] + (m[2] ? "-" : "+")).join(" ");
+  ok(acts() === "pm-edit+ sel-dup+ pm-savelist+ sel-arch+ sel-del+" && /data-act="sel-cancel">Cancel</.test(h) && /<b class="num">1<\/b> selected/.test(h), "the bar, one selected: Edit details, Duplicate, Save as a list, Move to Archive, Delete, and Cancel");
+  ok(/class="pad home-sel"/.test(h) && /class="home-shorts"/.test(h) && /data-act="new" tabindex="-1" aria-hidden="true">\+ Create list<\/button><span class="hint sel-hint">Tap to select<\/span>/.test(h) && /class="pc-mark" aria-hidden="true"><i>✓<\/i>/.test(h),
+    "selecting: nothing goes away (the tools dim), + Create list keeps its place unseen under the hint, the mark sits in the chevron's box");
+  A.app.sel = new Set([ps[0].id, ps[3].id]); h = A.viewHome();
+  ok(acts() === "pm-edit- sel-dup+ pm-savelist- sel-arch+ sel-del+", "the bar, several: Duplicate, Archive, Delete; Edit details and Save as a list dimmed in place, never removed");
+  ps[0].arch = "on"; A.app.sel = new Set([ps[0].id]); h = A.viewHome(true);
+  ok(/aria-label="Restore from Archive"[^>]*><svg[^]*?<span>Restore<\/span>/.test(h) && /class="pad home-sel archive-sel"/.test(h), "the Archive selects too, its bar restoring from the Archive");
+  ok(/case "sel-arch": \{[^]*?undoable\(to === "on" \? "Archived" : "Restored"/.test(js) && /deleteProductions\(ids\); app\.sel = null; rerenderKeepScroll\(\); buzz\("hold"\); undoable\("Deleted", what, und\);/.test(js), "archiving several, and the drop on the trash, both with Undo");
+  ok(/:root \.prod-list\.home-list \.prod-card, :root \.prod-list\.home-list > li:last-child \.prod-card \{ border: 0; border-top: 4px solid var\(--hc, var\(--field-line\)\);/.test(builtHtml)
+    && /@media \(prefers-reduced-motion: reduce\) \{ \.sel-in \.pc-mark i, \.sel-in \+ \.sel-dock, \.hd-ghost > \.prod-card \{ animation: none; \}/.test(builtHtml), "home B's blocks in CSS; with less motion asked for, nothing animates");
+  ps[0].arch = undefined; A.app.sel = sel0; A.app.productions.splice(0, A.app.productions.length, ...keep);
 }

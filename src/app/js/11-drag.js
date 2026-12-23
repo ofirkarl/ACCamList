@@ -368,8 +368,8 @@ function endDrag(drop) {
    In the catalog, everything inside goes with it: rental house items are removed (Settings → Removed items brings them back),
    items the user made are deleted, and the user's own folders and headings go too */
 const TRASH_KINDS = ["cat", "cgrp", "csub", "ccat", "cmfr", "line"];
-function trashShow() {
-  if (!TRASH_KINDS.includes(drag.kind)) return;
+function trashShow(any) {   // any: the start page's productions, dragged while selected (10-events.js)
+  if (!any && !TRASH_KINDS.includes(drag.kind)) return;
   trashHide(true);
   const b = document.createElement("div");
   b.id = "dragTrash"; b.setAttribute("role", "img"); b.setAttribute("aria-label", "Delete");

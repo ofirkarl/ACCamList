@@ -32,7 +32,8 @@ function render() {
   else if (app.view === "camprint" && cur()) v.innerHTML = viewCamPrint();
   else if (app.view === "lenscard") { v.innerHTML = viewLensCard(); boxFit(); lcFit(); }  // fitted before it is painted: no flash of a card at the wrong size
   else { app.view = "home"; v.innerHTML = viewHome(); }
-  if (app.view !== "home") { app.sel = null; app.justWelcomed = false; }
+  if (app.view !== "home") { if (app.view !== "archive") app.sel = null; app.justWelcomed = false; }   // the Archive selects as the start page does
+  app.selIn = false;   // the selection's marks come in once, as it starts; not again on every tap
   document.body.classList?.toggle("welcome-on", app.view === "welcome");
   document.body.classList?.toggle("form-on", app.view === "form" && !app.formFor);   // making a production (new, or a copy): the page wears the rental house picked
   document.body.classList?.toggle("nav-on", app.view === "production");
@@ -233,41 +234,39 @@ function viewHome(archPage) {
     const st = prodStatus(p) || (q && prodStatus(q));
     // a production with a 2nd Unit is a group of lists; one whose Main list is empty shows just the 2nd Unit's, marked 2nd Unit
     const only2 = q && !totals(p).lines && totals(q).lines > 0;
-    const group = !!q && !only2, openG = group && !sel && !!(app.openProds && app.openProds.has(p.id));
+    const group = !!q && !only2, openG = group && !!(app.openProds && app.openProds.has(p.id));   // selecting keeps a group open as it was: nothing moves
     const shown = only2 ? q : p, t = totals(shown);
     const act = sel ? "pick-prod" : group ? "prod-toggle" : "open", target = sel || group ? p.id : shown.id;
     const unitRow = (x, label) => `<span class="pc-u"><span class="pc-un">${label}</span><span class="pc-uc">${cnt(x)}</span></span>`;
     const head = `<button class="pc-head" type="button" data-act="${act}" data-lp="prod" data-id="${esc(target)}" data-pid="${esc(p.id)}"${sel ? ` aria-pressed="${on}"` : group ? ` aria-expanded="${openG}"` : ""}>
-      ${sel ? `<span class="pick" aria-hidden="true">${on ? "✓" : ""}</span>` : ""}<span class="pc-top"><b dir="auto">${esc(p.name || "Untitled production")}</b>${group ? (sel ? "" : `<span class="pc-chev${openG ? " open" : ""}" aria-hidden="true"></span>`) : shown.docVer ? `<span class="pc-ver">Version ${shown.docVer}</span>` : ""}</span>
+      <span class="pc-top"><b dir="auto">${esc(p.name || "Untitled production")}</b>${group ? `<span class="pc-chev${openG ? " open" : ""}" aria-hidden="true"></span>` : shown.docVer ? `<span class="pc-ver">Version ${shown.docVer}</span>` : ""}</span>
       ${st ? `<span class="pc-status ${st.k}">${esc(st.t)}</span>` : ""}<span class="meta">${h ? `<span class="pc-house" data-house="${esc(h.id)}">${esc(h.name)}</span>` : ""}${only2 ? `<span class="unit-tag">2nd Unit</span>` : ""}${when ? `<span>Shoot ${esc(when)}</span>` : ""}${group ? "" : `<span>${cnt(shown)}</span>`}</span>
       ${group && !openG ? `<span class="pc-units">${unitRow(p, "Main Unit")}${unitRow(q, "2nd Unit")}</span>` : ""}
-      ${openG ? "" : mixBar(group ? [p, q] : shown)}</button>`;
+      ${openG ? "" : mixBar(group ? [p, q] : shown)}${sel ? `<span class="pc-mark" aria-hidden="true"><i>${on ? "✓" : ""}</i></span>` : ""}</button>`;
     const sub = openG ? `<div class="pc-subs">${[[p, "Main Unit"], [q, "2nd Unit"]].map(([x, label]) => `<button class="pc-sub" type="button" data-act="open" data-id="${esc(x.id)}"><span class="pc-top"><b>${label}</b>${x.docVer ? `<span class="pc-ver">Version ${x.docVer}</span>` : ""}</span><span class="meta"><span>${cnt(x)}</span></span>${mixBar(x)}</button>`).join("")}</div>` : "";
     // the Archive: a star on each card (Ofir 22.12); the starred come first. Its place is kept whether on or off: nothing moves
     const star = archPage ? `<button class="pc-star" type="button" data-act="pm-star" data-id="${esc(p.id)}" aria-pressed="${!!p.star}" aria-label="${p.star ? "Unstar" : "Star"} ${esc(p.name || "Untitled production")}"${sel ? " hidden" : ""}>${p.star ? "★" : "☆"}</button>` : "";
-    return `<li><div class="prod-card${archPage ? " has-star" : ""}${sel ? " picking" : ""}${on ? " picked" : ""}${group ? " grouped" : ""}${openG ? " expanded" : ""}" data-id="${esc(p.id)}">${head}${sub}${star}</div></li>`;
+    // the start page (Ofir 23.12, option B): each production its own block, a bar on top in its rental house's colour
+    return `<li><div class="prod-card${archPage ? " has-star" : ""}${sel ? " picking" : ""}${on ? " picked" : ""}${group ? " grouped" : ""}${openG ? " expanded" : ""}" data-id="${esc(p.id)}" style="--hc:${prodHc(p)}">${head}${sub}${star}</div></li>`;
   };
   const active = list.filter(p => !isArchived(p)), archived = list.filter(isArchived);
   const cards = active.map(cardOf).join("");
   if (archPage) return `${pageHead("Archive", `<span><span class="num">${archived.length}</span> past production${archived.length === 1 ? "" : "s"} · nothing is deleted</span>`)}
-    <section class="pad">${archived.length ? `<ul class="prod-list">${archOrder(archived).map(cardOf).join("")}</ul><p class="hint lp-hint">Press and hold a production to duplicate it, delete it, or select several.</p>` : `<p class="hint">When a production's shoot is over it moves here. Nothing is deleted.</p>`}</section>${(() => { const n = sel ? sel.size : 0; return sel ? `<div class="dock pad sel-dock"><div class="dock-in"><span class="summary-line"><b class="num">${n}</b> selected</span>
-    <span class="grp"><button class="btn" type="button" data-act="sel-dup" ${n ? "" : "disabled"}>Duplicate</button><button class="btn danger" type="button" data-act="sel-del" ${n ? "" : "disabled"}>Delete</button><button class="btn ghost" type="button" data-act="sel-cancel">Cancel</button></span></div></div>` : ""; })()}`;
+    <section class="pad${sel ? " home-sel archive-sel" : ""}${sel && app.selIn ? " sel-in" : ""}">${archived.length ? `<ul class="prod-list">${archOrder(archived).map(cardOf).join("")}</ul><p class="hint lp-hint"${sel ? " hidden" : ""}>${LP_HINT}</p>` : `<p class="hint">When a production's shoot is over it moves here. Nothing is deleted.</p>`}</section>${selDockHtml(sel, true)}`;
   const archOpen = false;
-  const archRow = archived.length && !sel ? `<button class="arch-row" type="button" data-act="archive"><span><b>Archive</b> <span class="num">${archived.length}</span></span><span class="hint">Past productions</span>${CHEV_R}</button>` : "";
-  const archHtml = archived.length && sel ? `<div class="arch"><button class="arch-h" type="button" data-act="arch-toggle" aria-expanded="${archOpen}"><span>Archive</span><span class="num">${archived.length}</span><span class="pc-chev${archOpen ? " open" : ""}" aria-hidden="true"></span></button>${archOpen ? `<ul class="prod-list">${archived.map(cardOf).join("")}</ul>` : `<span class="hint">Past productions are kept here. Nothing is deleted.</span>`}</div>` : "";
-  const n = sel ? sel.size : 0;
-  const selDock = sel ? `<div class="dock pad sel-dock"><div class="dock-in"><span class="summary-line"><b class="num">${n}</b> selected</span>
-    <span class="grp"><button class="btn" type="button" data-act="sel-dup" ${n ? "" : "disabled"}>Duplicate</button><button class="btn danger" type="button" data-act="sel-del" ${n ? "" : "disabled"}>Delete</button><button class="btn ghost" type="button" data-act="sel-cancel">Cancel</button></span></div></div>` : "";
-  return `<section class="pad">
+  const archRow = archived.length ? `<button class="arch-row" type="button" data-act="archive"><span><b>Archive</b> <span class="num">${archived.length}</span></span><span class="hint">Past productions</span>${CHEV_R}</button>` : "";
+  // selecting (Ofir 23.12, a long press): nothing on the page goes away or moves; what can't be used meanwhile dims (.home-sel),
+  // the + Create list button keeps its place unseen under the hint
+  return `<section class="pad${sel ? " home-sel" : ""}${sel && app.selIn ? " sel-in" : ""}">
     ${greetHtml()}
-    ${sel ? "" : homeShortcuts()}
-    ${list.length ? `<div class="home-head"><h3 class="home-sec">Productions <span class="num">${active.length}</span></h3>${sel ? `<span class="hint">Tap productions to select them</span>` : `<button class="btn primary" type="button" data-act="new">+ Create list</button>`}</div>` : ""}
-    ${list.length ? `${cards ? `<ul class="prod-list home-list">${cards}</ul>` : `<p class="hint">No current productions.</p>`}${archRow}${archHtml}${sel ? "" : `<p class="hint lp-hint">Press and hold a production to duplicate it, delete it, or select several.</p>`}` :
+    ${homeShortcuts()}
+    ${list.length ? `<div class="home-head"><h3 class="home-sec">Productions <span class="num">${active.length}</span></h3><span class="hh-end"><button class="btn primary" type="button" data-act="new"${sel ? ` tabindex="-1" aria-hidden="true"` : ""}>+ Create list</button>${sel ? `<span class="hint sel-hint">Tap to select</span>` : ""}</span></div>` : ""}
+    ${list.length ? `${cards ? `<ul class="prod-list home-list">${cards}</ul>` : `<p class="hint">No current productions.</p>`}${archRow}<p class="hint lp-hint">${LP_HINT}</p>` :
     `<div class="empty-state"><h3>Start your first equipment list</h3>
       <p>Create a production, pick the rental house you're working with, then add gear from their catalog with a quantity for each item. Send the finished list as a PDF or a Word file.</p>
       <button class="btn primary" type="button" data-act="new">+ Create list</button>${homeAuthHtml(true)}</div>`}
-    ${list.length && !sel ? homeAuthHtml(false) : ""}
-  </section>${selDock}`;
+    ${list.length ? homeAuthHtml(false) : ""}
+  </section>${selDockHtml(sel, false)}`;
 }
 /* the top of a page outside a production: back, the title, and a line under it (the same row as a production's) */
 /* a page's head, the same on every page off the start page: back, the page's name, a small button at the end; one row
@@ -296,16 +295,27 @@ function viewMcalc() {
 /* the start page's tools, four at most: the Media Calculator, the catalogs, Favorites and More tools (the rest, each in one place) */
 const homeShortcuts = () => { const s = (act, icon, t) => `<button class="hs-btn" type="button" data-act="${act}">${tile(icon, "hs-i")}<span class="hs-t">${t}</span></button>`;
   return `<div class="home-shorts">${s("notes", "note", "Notes")}${s("catalogs", "book", "Catalogs")}${s("favs", "star", "Favorites")}${s("tools", "grid", "More tools")}</div>`; };
-/* press and hold a production: duplicate, delete, or start selecting several */
-function prodMenu(id) {
-  const p = app.productions.find(x => x.id === id); if (!p) return;
-  showModal(`<div class="sheet"><h3 class="plain">${esc(p.name || "Untitled production")}</h3>
-    <div class="sheet-acts"><button class="btn" type="button" data-act="pm-edit" data-id="${esc(id)}">Edit details</button><button class="btn" type="button" data-act="pm-dup" data-id="${esc(id)}">Duplicate</button>
-      <button class="btn" type="button" data-act="pm-savelist" data-id="${esc(id)}">Save as a list</button>
-      <button class="btn" type="button" data-act="pm-select" data-id="${esc(id)}">Select several</button>
-      <button class="btn" type="button" data-act="pm-arch" data-id="${esc(id)}">${isArchived(p) ? "Restore from Archive" : "Move to Archive"}</button>
-      <button class="btn danger" type="button" data-act="pm-del" data-id="${esc(id)}">Delete</button>
-      <button class="btn ghost" type="button" data-act="modal-close">Cancel</button></div></div>`);
+/* a production's colour (Ofir 23.12): its rental house's, so a list's block says whose it is at a glance; a list whose house the
+   app doesn't know is neutral, never another house's colour */
+const prodHc = p => p && houseById(p.houseId) ? `var(--house-${p.houseId})` : "var(--field-line)";
+const LP_HINT = "Press and hold a production to select it: then edit, duplicate, archive or delete.";
+/* the selection's bar (Ofir 23.12, ACC Boss ruling): what the long press's menu did, for what's selected. One selected: Edit
+   details, Duplicate, Save as a list, Move to Archive (Restore, in the Archive), Delete; several: what works on several, the rest
+   dimmed in place (never taken away: nothing moves). Cancel always. Each an icon over its word; the row wraps to a second row only
+   where the screen is too narrow for its words (320px, large text) */
+const SEL_ICONS = {
+  edit: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+  dup: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>`,
+  list: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h7M3 6h.01M3 12h.01M3 18h.01"/><path d="M19 15v6M16 18h6"/></svg>`,
+  arch: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg>`,
+  del: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg>`,
+};
+function selDockHtml(sel, archPage) {
+  if (!sel) return "";
+  const n = sel.size, one = n === 1, id = one ? [...sel][0] : "";
+  const b = (act, ic, word, ok, more = "", cls = "") => `<button class="btn sel-b${cls}" type="button" data-act="${act}"${more}${ok ? "" : " disabled"}>${SEL_ICONS[ic]}<span>${word}</span></button>`;
+  return `<div class="dock pad sel-dock"><div class="dock-in"><div class="sel-top"><span class="summary-line"><b class="num">${n}</b> selected</span><button class="btn ghost" type="button" data-act="sel-cancel">Cancel</button></div>
+    <div class="sel-acts" role="group" aria-label="With what's selected">${b("pm-edit", "edit", "Edit details", one, ` data-id="${esc(id)}"`)}${b("sel-dup", "dup", "Duplicate", n > 0)}${b("pm-savelist", "list", "Save as a list", one, ` data-id="${esc(id)}"`)}${b("sel-arch", "arch", archPage ? "Restore" : "Archive", n > 0, ` aria-label="${archPage ? "Restore from Archive" : "Move to Archive"}"`)}${b("sel-del", "del", "Delete", n > 0, "", " sel-del")}</div></div></div>`;
 }
 function deleteProductions(ids) {
   const set = new Set(ids);

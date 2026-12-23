@@ -49,7 +49,9 @@ const SCREENS = {
   archive: `app.view = "archive"; render();`,
   // the Archive with past productions, one starred (Ofir 22.12): the star on each card, the starred first; and a card's menu with Save as a list
   archlist: `P.arch = "on"; P.star = true; for (const [n, h] of [["פרסומת קפה - יום צילום ארוך", "different"], ["Short film, night exteriors", "ag"]]) { const x = newProduction({ name: n, houseId: h }); x.arch = "on"; app.productions.push(x); } app.view = "archive"; render();`,
-  archmenu: `P.arch = "on"; app.view = "archive"; render(); prodMenu(P.id);`,
+  archsel: `P.arch = "on"; app.view = "archive"; app.sel = new Set([P.id]); render();`,   // the Archive while selecting (the long press's menu is gone, Ofir 23.12)
+  homeone: `const mk = (n, h) => { const x = newProduction({ name: n, houseId: h }); app.productions.push(x); return x; }; const Q = [mk("Night exteriors - short film", "ag"), mk("סדרה - דרמה עונה 2", "different"), mk("Glikson test day", "glikson"), mk("Old list", "gone")]; app.view = "home"; app.sel = new Set([P.id]); render();`,   // selecting, one: every action of the bar
+  homesel: `const mk = (n, h) => { const x = newProduction({ name: n, houseId: h }); app.productions.push(x); return x; }; const Q = [mk("Night exteriors - short film", "ag"), mk("סדרה - דרמה עונה 2", "different"), mk("Glikson test day", "glikson"), mk("Old list", "gone")]; app.view = "home"; app.sel = new Set([P.id, Q[1].id]); render();`,   // selecting, several: the one-only actions dimmed in place
   rules: `app.view = "rules"; render();`,
   browse: `app.view = "browse"; render();`,
   // the tool row stuck at the top while the list scrolls (Ofir 22.12): measured scrolled down, below
@@ -107,6 +109,7 @@ const BETWEEN = [
 //   or for a frameless block the frames inside it, such as the search box in the tool row); every gap must be the same
 const STACK = [
   ["archlist", "#view .prod-list", ":scope > li", 12],   // the Archive's cards, one rhythm (Ofir 22.12)
+  ["homesel", "#view .prod-list.home-list", ":scope > li", 12],   // the start page's blocks, one rhythm (option B, Ofir 23.12)
   ["cvrev", "#modal .imp-review .ck-list", ":scope > .imp-fold, :scope > .imp-found:not([hidden]), :scope > .imp-grp", 14], ["impsplit", "#modal .imp-review .ck-list", ":scope > .imp-fold, :scope > .imp-found:not([hidden]), :scope > .imp-grp", 14],   // the check, full screen: its blocks one rhythm (option C, Ofir 23.12)
   ["camempty", "section.pad:has(> #listSecs)", ":scope > .list-tools, :scope > .empty-state, :scope > #listSecs", 16],
   ["camstack", "section.pad:has(> #listSecs)", ":scope > .list-tools, :scope > .bycat-ask, :scope > .warnbox, :scope > .cov-done, :scope > #listSecs", 16],
@@ -116,6 +119,7 @@ const SAME = [
   ["impopen", "#modal .imp-sheet .modal-actions > *, #modal .imp-voice > *, #modal .imp-lang > button"], ["impmic", "#modal .imp-sheet .modal-actions > *, #modal .imp-voice > *, #modal .imp-lang > button"],   // the dictation row, one height (Ofir 22.12, A)
   ["archlist", "#view .pc-star"],   // the Archive's stars, one size
   ["imptx", "#modal .imp-row .tx-pill, #modal .imp-split"], ["impset", "#modal .imp-gr"], ["impset", "#modal .imp-set-bar .btn"], ["impscr", "#modal .imp-gr"], ["impscr", "#modal .imp-set-bar .btn"],
+  ["homeone", ".sel-dock .sel-b"], ["homesel", ".sel-dock .sel-b"], ["archsel", ".sel-dock .sel-b"],   // the selection's tiles, one height
   ["impkid", "#modal .imp-kid .btn, #modal .imp-kid .x"], ["impsplit", "#modal .imp-split"], ["impsplit", "#modal .imp-row .stepper"],
   ["impsplit", "#modal .imp-ctl > .icon-btn"], ["cvrev", "#modal .imp-ctl > .icon-btn"], ["impset", "#modal .imp-ctl > .icon-btn"],   // Split and Note, one square (option C)
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
@@ -135,7 +139,7 @@ const ROLE = [
   ["primary", ".btn.primary, .btn.pri"],
   ["destructive", ".btn.danger, .btn.clear-list"],
   ["icon", ".btn.icon-btn, .iconbtn.theme-btn, .iconbtn.cb-cmp"],
-  ["tile", ".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head, .pv-b, .cpf-src"],   // .cpf-src: a list to copy from or to; .pv-b: Preview's save and send, an icon over its word
+  ["tile", ".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head, .pv-b, .cpf-src, .sel-b"],   // .sel-b: the selection's bar, an icon over its word   // .cpf-src: a list to copy from or to; .pv-b: Preview's save and send, an icon over its word
   ["choice", ".chip, .imp-gr, .f-cmp, .cl-chip, .cam-chip, .cam-ring, .f-fold-btn"],
   ["field", ".nsel-btn, .date-btn"],
   ["add", ".add"],
@@ -449,6 +453,39 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       await T("touchEnd"); await pg.waitForTimeout(300);
       if ((await pg.evaluate(() => document.querySelectorAll("#listSecs .line").length)) !== t0.n - 1) bad.push(`drag @${w}px: the line dropped on the trash is still there`); }
     for (const e of errs) bad.push(`drag @${w}px: page error ${e}`);
+    await pg.close();
+  }
+  // the start page with a finger (Ofir 23.12, option B): a long press selects that production and moves no card; a tap selects
+  // another; held and moved on, the selected lift as a stack under the finger, the trash arms under it, and let go there they're gone
+  if (!ONLY || ONLY.includes("drag")) for (const w of [400, 320]) for (const k of [1, 1.5]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250); await pg.evaluate(BIG(k));
+    await pg.evaluate(() => { app.settings.welcomed = true; closeModal(); app.productions.length = 0;
+      for (const [n, h] of [["שמש של חורף - פרסומת", "utopia"], ["Night exteriors", "ag"], ["סדרה - דרמה", "different"], ["קליפ", "fitussi"]]) app.productions.push(newProduction({ name: n, houseId: h }));
+      app.productions.forEach((x, i) => { x.updatedAt = Date.now() - i * 1000; }); app.view = "home"; app.sel = null; render(); });
+    await pg.waitForTimeout(300); await pg.evaluate(() => { closeModal(); window.scrollTo(0, 0); });
+    const cdp = await pg.context().newCDPSession(pg), T = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
+    const at = i => pg.evaluate(i => { const h = document.querySelectorAll(".prod-list.home-list .pc-head")[i]; h.scrollIntoView({ block: "center" }); const r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 24 }; }, i);
+    await pg.addStyleTag({ content: ".prod-card { transform: none !important; transition: none !important; animation: none !important; }" });   // the layout, not a press's little scale
+    const tops = () => pg.evaluate(() => scrollY + "|" + [...document.querySelectorAll(".prod-list.home-list .prod-card")].map(c => { const r = c.getBoundingClientRect(); return Math.round(r.top + scrollY) + "," + Math.round(r.height); }).join(" "));
+    const c1 = await at(1), t0 = await tops();
+    await T("touchStart", c1.x, c1.y); await pg.waitForTimeout(650); await T("touchEnd"); await pg.waitForTimeout(250);
+    const s1 = await pg.evaluate(() => [app.sel ? app.sel.size : 0, !!document.querySelector(".sel-dock"), document.querySelectorAll(".prod-card.picked").length].join());
+    if (s1 !== "1,true,1") bad.push(`home drag @${w}px x${k}: a long press doesn't select that production (${s1})`);
+    const t1 = await tops(); if (t1.split("|")[1] !== t0.split("|")[1]) bad.push(`home drag @${w}px x${k}: the cards move when selecting starts (${t0} -> ${t1})`);
+    const c0 = await at(0); await pg.touchscreen.tap(c0.x, c0.y); await pg.waitForTimeout(200);
+    if ((await pg.evaluate(() => app.sel ? app.sel.size : 0)) !== 2) bad.push(`home drag @${w}px x${k}: a tap doesn't select another`);
+    await T("touchStart", c0.x, c0.y); await pg.waitForTimeout(650);
+    for (let i = 1; i <= 6; i++) { await T("touchMove", c0.x, c0.y + i * 15); await pg.waitForTimeout(20); }
+    const tb = await pg.evaluate(() => { const t = document.getElementById("dragTrash"); if (!t) return null; const r = t.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    if (!tb) bad.push(`home drag @${w}px x${k}: no trash while dragging what's selected`); else {
+      for (let i = 1; i <= 10; i++) { await T("touchMove", c0.x + (tb.x - c0.x) * i / 10, c0.y + 90 + (tb.y - c0.y - 90) * i / 10); await pg.waitForTimeout(20); }
+      const st = await pg.evaluate(() => [document.querySelector(".hd-ghost .hd-badge")?.textContent, !!document.querySelector("#dragTrash.hot")].join());
+      if (st !== "2,true") bad.push(`home drag @${w}px x${k}: over the trash: the stack's count and the armed trash (${st})`);
+      await T("touchEnd"); await pg.waitForTimeout(400);
+      const end = await pg.evaluate(() => [app.productions.length, app.sel === null, !document.querySelector(".hd-ghost")].join());
+      if (end !== "2,true,true") bad.push(`home drag @${w}px x${k}: let go on the trash: ${end}`); }
+    for (const e of errs) bad.push(`home drag @${w}px x${k}: page error ${e}`);
     await pg.close();
   }
   // Preview & export on a wide screen (Ofir 21.12): the paper's top and the panel's first line (Document) on one line, the panel's
