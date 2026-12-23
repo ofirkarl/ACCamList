@@ -266,7 +266,7 @@ function treeHtml(p, h) {
         const open = searching || groups.length === 1 || app.open.has(kB);
         const sub = tree.list.filter(([x]) => gUnder(x, b)).flatMap(([, x]) => x), nSel = sub.filter(it => p.items[it.id]).length, nAll = sub.length;
         // every folder, the house's own too, gets its own "+ New item", which lands in it (Ofir 23.12)
-        const addHere = ed && !searching ? `<li class="add-li"><button class="add-head" type="button" data-act="new-item" data-k="${esc(kB)}">+ New item in ${esc(label)}</button><button class="add-head" type="button" data-act="new-folder" data-k="${esc(kB)}">+ New folder in ${esc(label)}</button></li>` : "";   // folders inside folders, as deep as wanted
+        const addHere = ed && !searching ? addPlus("li", "add-li", kB, kB, label) : "";   // folders inside folders, as deep as wanted
         return `<details class="brand" data-k="${esc(kB)}"${dz(kB)} ${open ? "open" : ""}><summary${dz(kB)}><span class="bname">${ed ? `<button class="handle" type="button" data-drag="cgrp" data-id="${esc(kB)}" data-label="${esc(label)}" aria-label="Move ${esc(label)}: drag, or use the arrow keys">${GRIP}</button>` : ""}${hl(label, q)}${pen(kB, label)}</span><span class="sumr">${selBadge(nSel, kB)}<span class="cnt">${nAll}</span>${CHEV}</span></summary>${inner}<ul class="items">` +
           (its.length ? (splitByBrand(h, s, b) ? brandRows(its, (it, br) => ed ? editRowHtml(it, kB, q, br) : rowHtml(p, it, q), ed, kB, null, kB, (peekEdits(h.id).brandOrder || {})[kB], searching) : its.map(it => ed ? editRowHtml(it, kB, q) : rowHtml(p, it, q)).join("")) : inner ? "" : `<li class="drop-empty"${dz(kB)}>Empty folder. Drag items here.</li>`) + addHere + `</ul></details>`;
       };
@@ -297,7 +297,7 @@ function treeHtml(p, h) {
       brands = looseUl(lb.get("")) + brands + folders.map(g => renderGroup(g) + looseUl(lb.get(g[0]))).join("");
       const nSel = selCount(p, e => e.s === s && e.h.id === h.id);
       const sHandle = ed ? `<button class="handle" type="button" data-drag="csub" data-id="${esc(kS)}" data-label="${esc(s.name)}" aria-label="Move ${esc(s.name)}: drag, or use the arrow keys">${GRIP}</button>` : "";
-      const addItem = ed && !searching ? `<div class="add-row inset"><button class="add-head" type="button" data-act="new-item" data-k="${esc(kS)}">+ New item in ${esc(s.name)}</button><button class="add-head" type="button" data-act="new-folder" data-k="${esc(kS)}">+ New folder in ${esc(s.name)}</button></div>` : "";
+      const addItem = ed && !searching ? addPlus("div", "add-row inset", kS, kS, s.name) : "";
       // open or close everything inside at once, when there are a few headings to go through
       const nHeads = (brands.match(/<details class="brand|class="mfr-head/g) || []).length;
       const anyClosed = /<details class="brand[^>]*" >/.test(brands) || brands.includes('class="mfr-head closed"');
@@ -315,7 +315,7 @@ function treeHtml(p, h) {
     if (!subs.length && !dItems.length && (!ed || searching)) continue;
     const nSel = selCount(p, e => e.c.id === c.id && e.h.id === h.id);
     const open = searching || app.cat === c.id || app.open.has(c.id);
-    const addSub = ed ? `<div class="add-row"><button class="add-head" type="button" data-act="new-item" data-k="${esc(c.direct.key)}">+ New item in ${esc(c.name)}</button><button class="add-head" type="button" data-act="new-folder" data-k="${esc(c.id)}">+ New folder in ${esc(c.name)}</button></div>` : "";
+    const addSub = ed ? addPlus("div", "add-row", c.direct.key, c.id, c.name) : "";
     out.push(`<details class="cat" data-k="${esc(c.id)}"${dz(c.direct.key)} style="--tape: ${catTape(c)}" ${open ? "open" : ""}><summary${dz(c.direct.key)}><span class="cat-title">${ed ? `<button class="handle" type="button" data-drag="ccat" data-id="${esc(c.id)}" data-label="${esc(c.name)}" aria-label="Move ${esc(c.name)}: drag, or use the arrow keys">${GRIP}</button>` : ""}${tapeIcon(c.merged || STD_BY_NAME[String(c.name || "").trim().toLowerCase()] || c.id, c.name)}<span class="cat-nm" lang="en">${esc(c.name)}<span class="nm-tools">${pen(c.id, c.name)}${!searching && subs.length >= 2 ? `<button class="iconbtn all-tog cat-all deep-all" type="button" data-act="deep-all" data-open="1" aria-label="Open all of ${esc(c.name)}" title="Open all">${UNFOLD_ICON}</button>` : ""}</span></span></span><span class="sumr">${selBadge(nSel, c.id)}<span class="cnt">${cn}</span>${CHEV}</span></summary><div class="cat-body">${direct}${subs.map((x, i) => x + dUl(dlb.get(subKeys[i]))).join("")}${addSub}</div></details>`);
   }
   if (ed && !searching) out.push(`<button class="add-head big" type="button" data-act="new-cat">+ Add category or subcategory</button>`);
@@ -324,6 +324,58 @@ function treeHtml(p, h) {
   const nHits = searching ? (out.join("").match(/<li class="item[ "]/g) || []).length : 0;
   const qsum = searching && out.length ? `<p class="q-sum"><b>${nHits}</b> result${nHits === 1 ? "" : "s"}</p>` : "";
   return banner + qsum + (out.length ? out.join("") : (app.q ? `<p class="empty">Nothing in ${esc(h.name)} matches "${esc(app.q)}". Try part of the model name, the brand, or a focal length like 35mm.</p>` : `<p class="empty">Nothing in this category yet.</p>`));
+}
+/* the end of an open category, subcategory or folder in edit mode (Ofir 24.12, option B): one "+" in the icon role's look, the
+   folder's name beside it (info only), and a small menu under the "+" with New item and New folder in that folder. The menu is
+   drawn hidden in the row and floats when open (fixed, under the "+"; above it near the bottom bar), so nothing around it moves;
+   a tap elsewhere, Escape or Back closes it, the arrow keys move in it, and the focus goes back to the "+" */
+const ADD_SVG = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const PLUS_ICON = ADD_SVG(`<path d="M12 5v14M5 12h14"/>`);
+const DOC_PLUS_ICON = ADD_SVG(`<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11.5v6M9 14.5h6"/>`);
+const FOLDER_PLUS_ICON = ADD_SVG(`<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6M9 14h6"/>`);
+const addPlus = (tag, cls, kItem, kFolder, label) => { const l = esc(label);
+  return `<${tag} class="${cls} add-plus"><button class="btn icon-btn add-pl" type="button" data-act="add-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Add to ${l}">${PLUS_ICON}</button><span class="add-in" aria-hidden="true">in <b>${l}</b></span>` +
+    `<div class="add-menu" role="menu" aria-label="Add to ${l}" hidden><button type="button" role="menuitem" data-act="new-item" data-k="${esc(kItem)}">${DOC_PLUS_ICON}<span>New item in <b>${l}</b></span></button><button type="button" role="menuitem" data-act="new-folder" data-k="${esc(kFolder)}">${FOLDER_PLUS_ICON}<span>New folder in <b>${l}</b></span></button></div></${tag}>`; };
+let addMenuBtn = null;   // the "+" whose menu is open
+const addMenuEl = () => addMenuBtn && addMenuBtn.parentNode ? addMenuBtn.parentNode.querySelector(".add-menu") : null;
+function addMenuPlace() {
+  const b = addMenuBtn, m = addMenuEl(); if (!m || !b.isConnected) return false;
+  const r = b.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, h = m.offsetHeight, w = m.offsetWidth;
+  const nav = document.querySelector(".navbar:not([hidden]), .dock:not([hidden])"), floor = nav ? nav.getBoundingClientRect().top : vh;
+  const bar = document.querySelector(".bar.pad"), br = bar ? bar.getBoundingClientRect() : null, roof = br && br.top <= 1 ? br.bottom : 0;
+  if (r.bottom < roof + 4 || r.top > floor - 4) return false;   // the "+" scrolled out of sight: the menu goes with it
+  const up = r.bottom + 6 + h > floor - 4 && r.top - 6 - h > roof;
+  m.style.top = (up ? r.top - 6 - h : r.bottom + 6) + "px";
+  m.style.left = Math.max(12, Math.min(r.left, vw - 12 - w)) + "px";
+  return true;
+}
+function addMenuClose(back) {
+  const b = addMenuBtn; if (!b) return; addMenuBtn = null;
+  const m = b.parentNode && b.parentNode.querySelector(".add-menu"); if (m) m.hidden = true;
+  b.setAttribute("aria-expanded", "false");
+  if (back && b.isConnected) b.focus({ preventScroll: true });
+}
+function addMenuOpen(b) {
+  addMenuClose(); addMenuBtn = b;
+  const m = addMenuEl(); if (!m) { addMenuBtn = null; return; }
+  m.hidden = false; b.setAttribute("aria-expanded", "true");
+  if (!addMenuPlace()) { addMenuClose(); return; }
+  const f = m.querySelector('[role="menuitem"]'); if (f) f.focus({ preventScroll: true });
+  requestAnimationFrame(() => { if (addMenuBtn === b && !addMenuPlace()) addMenuClose(); });   // once more on the next frame, its words laid out in their font
+}
+if (typeof document !== "undefined" && document.addEventListener) {
+  document.addEventListener("keydown", e => {
+    if (!addMenuBtn) return;
+    if (!addMenuBtn.isConnected) { addMenuBtn = null; return; }   // the page was drawn again: its menus are closed
+    const m = addMenuEl(), its = m ? [...m.querySelectorAll('[role="menuitem"]')] : [], i = its.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); addMenuClose(true); return; }
+    if (e.key === "Tab") { addMenuClose(); return; }
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: its.length - 1 }[e.key];
+    if (to === undefined || !its.length) return;
+    e.preventDefault(); its[(to + its.length) % its.length].focus({ preventScroll: true });
+  }, true);
+  const keep = () => { if (addMenuBtn && !addMenuPlace()) addMenuClose(); };
+  window.addEventListener("scroll", keep, { passive: true, capture: true }); window.addEventListener("resize", keep);
 }
 /* ----- Lens search: a lens by focal length and stop, plus lens type, mount and format.
    The exact match sits in the middle of a ruler, shorter lenses to the left, longer to the right. ----- */

@@ -3594,6 +3594,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :is(.chip, .imp-gr, .f-cmp, .cl-chip, .f-fold-btn):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { border: 1px solid var(--line); background: var(--surface); box-shadow: none; color: var(--fg); font-weight: 600; }
 :is(.imp-gr, .f-cmp, .cl-chip, .f-fold-btn):is([aria-pressed="true"], [aria-selected="true"], .on) { border: 1px solid var(--accent); background: var(--accent); box-shadow: none; color: var(--accent-fg); font-weight: 600; }
 :is(.cam-chip, .cam-ring) { box-shadow: none; font-weight: 600; }   /* a camera's own colour stays, as a category's on its chip when picked */
+.chip[aria-pressed="true"] { box-shadow: none; font-weight: 600; }   /* a picked category chip (edit mode's chip row): its colour stays, the rest is the choice's look; the same weight as unpicked, so picking moves nothing (24.12) */
 
 /* One size per role (Ofir 22.12, approved from "Button sizes and wrapping"): every one-line control 44px tall (the tap target),
    the same padding on both sides, one line, broken only at a space and never cut; icons 44 square; fields as the field buttons.
@@ -3900,6 +3901,21 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 /* the house picker: the pressed house in its own colour, its border, ring and name (Ofir 23.12, via ACC Boss); the shared toggle look
    gave it the app's cyan; only a house's button (the Packages / Conflicts switch shares the class) */
 :root .house-seg > button[data-house][aria-pressed="true"] { border-color: var(--hc); box-shadow: inset 0 0 0 1px var(--hc); color: var(--hci, var(--hc)); }
+/* the end of an open block in edit mode (Ofir 24.12, option B): one "+" in the icon role's look, the folder's name beside it in the
+   quiet ink (info only), and its menu floating under it in the menus' look (the select's list), each choice 44px */
+#tree .add-plus { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; min-width: 0; margin: 0; padding: 6px 14px 8px; list-style: none; }
+#tree li.add-plus { padding-inline-start: 46px; } #tree .add-row.inset.add-plus { padding-inline-start: 36px; } #tree .cat-body > .add-row.add-plus { padding-inline-start: 38px; }   /* the "+" starts where the text above it starts: a folder's items, a subcategory's folders, a category's subcategories */
+#tree .add-plus .add-pl { flex: none; }
+#tree .add-plus .add-in { min-width: 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.3; overflow-wrap: anywhere; }
+#tree .add-plus .add-in b { font-weight: 600; }
+.add-menu { position: fixed; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; box-sizing: border-box; width: max-content; min-width: min(240px, calc(100vw - 24px)); max-width: calc(100vw - 24px); padding: 4px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); box-shadow: 0 16px 40px rgba(0, 0, 0, .22); animation: nsel-in .18s var(--ease) both; }
+.add-menu[hidden] { display: none; }
+.add-menu > button { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; box-sizing: border-box; min-height: 44px; padding: 8px 12px; border: 0; border-radius: var(--r-md); background: none; color: var(--fg); font: inherit; font-size: var(--fs-lg); text-align: start; cursor: pointer; }
+.add-menu > button:hover, .add-menu > button:focus-visible { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.add-menu > button > svg { flex: none; color: var(--accent); }
+.add-menu > button > span { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+.add-menu b { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .add-menu { animation: none; } }
 </style>
 
 <div class="app">

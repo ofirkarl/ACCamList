@@ -55,6 +55,10 @@ const SCREENS = {
   rules: `app.view = "rules"; render();`,
   browse: `app.browseP = { id: "browse", browse: true, name: "", houseId: "different", items: {} }; app.view = "browse"; app.tab = "add"; app.cat = "all"; render();`,   // until 23.12 this opened Home (no browseP)
   favout: `app.view = "favs"; render();`,   // Favorites from Home, with the house picker
+  // Add Gear's edit mode three deep (Ofir 24.12, option B): Diff-e-rent's Filters › Diffusers › Black Pro-Mist open, each open block ending in
+  // one "+" with its folder's name; and the same with the folder's "+" menu open (New item / New folder in Black Pro-Mist), floating
+  editdeep: `const E = newProduction({ name: "T", houseId: "different" }); app.productions.push(E); app.pid = E.id; app.view = "production"; app.tab = "add"; app.cat = "filters"; app.editCat = true; app.open = new Set(["filters", "filters/diffusers", "filters/diffusers/Black Pro-Mist"]); render();`,
+  editmenu: `const E = newProduction({ name: "T", houseId: "different" }); app.productions.push(E); app.pid = E.id; app.view = "production"; app.tab = "add"; app.cat = "filters"; app.editCat = true; app.open = new Set(["filters", "filters/diffusers", "filters/diffusers/Black Pro-Mist"]); render(); const pb = document.querySelector('details[data-k="filters/diffusers/Black Pro-Mist"] > ul.items > li.add-plus .add-pl'); pb.scrollIntoView({ block: "center" }); addMenuOpen(pb);`,
   // the tool row stuck at the top while the list scrolls (Ofir 22.12): measured scrolled down, below
   camstuck: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
   camshut: `app.pid = P.id; app.view = "production"; app.tab = "list"; allSections(P).forEach(s => app.open.add("secx/" + s.id)); render();`,
@@ -141,6 +145,7 @@ const SAME = [
   ["homeone", ".sel-dock .sel-b"], ["homesel", ".sel-dock .sel-b"], ["archsel", ".sel-dock .sel-b"],   // the selection's tiles, one height
   ["impkid", "#modal .imp-kid .btn, #modal .imp-kid .x"], ["impsplit", "#modal .imp-split"], ["impsplit", "#modal .imp-row .stepper"],
   ["impsplit", "#modal .imp-ctl > .icon-btn"], ["cvrev", "#modal .imp-ctl > .icon-btn"], ["impset", "#modal .imp-ctl > .icon-btn"],   // Split and Note, one square (option C)
+  ["editdeep", "#tree .add-plus .add-pl"], ["editmenu", "#tree .add-menu:not([hidden]) > button"],   // the "+" at every level one square; its menu's two choices one height (Ofir 24.12, B)
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
   ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["apk", "#modal .modal-actions.pair .btn"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"], ["signin", ".wl-sign .wl-in"], ["signback", ".wl-sign .wl-in"], ["mailwait", ".wl-sign .wl-in"],
 ];
@@ -152,7 +157,7 @@ const SAME = [
 const BTN_R = h => (Math.round(h) >= 40 ? "12px" : "10px");
 const ROLE = [
   ["circle", ".stepper button:not(.st-n), .mc-step button, .cx-x, .ub-btn, .lc-sw, .look-dot, .ch-sw, .nt-sw, .lc-line button, .pk-qdone, .cc-hide, .ok-tick"],
-  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .pv-fold, .handle, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star"],
+  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .pv-fold, .handle, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star, .add-menu > button"],
   ["segment", ".seg > button, .pc-tabs > button"],
   ["row", ".lf-row"], ["scale", ".lf-tk"],
   ["primary", ".btn.primary, .btn.pri"],
@@ -368,7 +373,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           if (txt && lineCount(el) > 1) out.push(`more than one line: "${txt}" in ${cls}`);
           if (el.matches(CENTRED) && role !== "icon" && txt) { let L = 1e9, R = -1e9; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t;
             while ((t = tw.nextNode())) { if (!t.textContent.trim() || getComputedStyle(t.parentElement).visibility === "hidden") continue; const rg = document.createRange(); rg.selectNodeContents(t); const b = rg.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } }
-            el.querySelectorAll("svg, .hz-dot, .hz-nm").forEach(sv => { const b = sv.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } });   // an icon counts; so do the house picker's dot and its name's cell (as wide as the column's widest name, Ofir 23.12)
+            el.querySelectorAll("svg, .hz-dot, .hz-nm, .chip > .dot").forEach(sv => { const b = sv.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } });   // an icon counts; so do the house picker's dot and its name's cell, and a category chip's colour dot (edit mode's chip row, first measured 24.12) (as wide as the column's widest name, Ofir 23.12)
             const cl = q.left + parseFloat(c.borderLeftWidth) + pl, cr = q.right - parseFloat(c.borderRightWidth) - pr;
             if (L < R && Math.abs((L + R) / 2 - (cl + cr) / 2) > 1.5 && R - L < cr - cl - 2) out.push(`words not in the middle: "${txt}" in ${cls} (${((L + R) / 2 - (cl + cr) / 2).toFixed(1)}px)`); }
           const g = el.parentElement, key = role; if (!groups.has(g)) groups.set(g, {}); (groups.get(g)[key] = groups.get(g)[key] || []).push([cls, Math.round(q.height)]); }
@@ -444,6 +449,9 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         const all = document.querySelector('[data-act="tree-all"]'); if (all) all.click(); await wait();
         const tree = document.getElementById("tree"); if (!tree) { out.push(`addgear ${h.id}: no catalog`); continue; }
         for (const x of f(tree)) out.push(`addgear ${h.id}: ${x}`);
+        // edit mode, every folder still open (Ofir 24.12): each block's "+" and its folder's name beside it, on every real folder name
+        app.editCat = true; render(); document.querySelectorAll("#tree details[data-k]").forEach(d => app.open.add(d.dataset.k)); render(); await wait();
+        for (const x of f(document.getElementById("tree"))) out.push(`addgear edit ${h.id}: ${x}`); app.editCat = false;
         h.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 6 === 0).forEach(it => setQty(P, it.id, 1));
         app.tab = "list"; allSections(P).forEach(s => app.open.delete("secx/" + s.id)); render(); await wait();   // every section open
         for (const x of f(document.getElementById("view"))) out.push(`camlist ${h.id}: ${x}`); }

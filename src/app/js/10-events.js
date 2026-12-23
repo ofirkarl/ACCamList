@@ -106,7 +106,8 @@ document.addEventListener("click", e => {
   if (lp.fired && e.target.closest && e.target.closest("[data-lp]")) { lp.fired = false; e.preventDefault(); return; }
   const b = e.target.closest("[data-act]");
   if (mcOpen && !(e.target.closest && e.target.closest(".mc-panel, [data-act='mc-open']"))) mcClose();
-  if (txPop && !(e.target.closest && e.target.closest("#txPop, .q-sets"))) txClose();   // the wireless set's little drawer: a tap anywhere else closes it
+  if (txPop && !(e.target.closest && e.target.closest("#txPop, .q-sets"))) txClose();
+  if (addMenuBtn && !(e.target.closest && e.target.closest(".add-menu, [data-act='add-menu']"))) addMenuClose();   // the "+"'s menu: a tap anywhere else closes it   // the wireless set's little drawer: a tap anywhere else closes it
   if (!b || b.disabled) return;
   const act = b.dataset.act, id = b.dataset.id, f = b.dataset.f;
   buzz("tap");
@@ -578,8 +579,9 @@ document.addEventListener("click", e => {
     case "note": noteDialog(id); break;
     case "note-clear": setNote(id, ""); closeModal(); rerenderKeepScroll(); toast("Note deleted"); break;
     case "rename-mfr": e.preventDefault(); mfrDialog(houseById(p.houseId), b.dataset.k, b.dataset.b); break;
-    case "new-folder": folderDialog(houseById(p.houseId), b.dataset.k); break;
-    case "new-item": catEditDialog(houseById(p.houseId), null, b.dataset.k); break;
+    case "add-menu": if (addMenuBtn === b) addMenuClose(true); else addMenuOpen(b); break;
+    case "new-folder": addMenuClose(true); folderDialog(houseById(p.houseId), b.dataset.k); break;   // from the "+"'s menu: the focus is back on the "+", so the dialog returns it there
+    case "new-item": addMenuClose(true); catEditDialog(houseById(p.houseId), null, b.dataset.k); break;
     case "cat-item-remove": {
       if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Tap again to remove"; break; }
       const h = houseById(p.houseId), name = ITEM.get(id)?.it.name || "";

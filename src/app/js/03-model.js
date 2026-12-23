@@ -1288,6 +1288,7 @@ function histPop() {
   window.scrollTo(0, s.scroll || 0);
 }
 function stepBack() {
+  if (typeof addMenuBtn !== "undefined" && addMenuBtn) { addMenuClose(true); return; }   // Add Gear's "+" menu: Back closes it first
   if (document.getElementById("modal")) { closeModal(); return; }
   if (document.getElementById("preview")) { closePreview(); return; }
   if (app.view === "production" && app.tab === "add" && fin().on) { fin().on = false; render(); return; }

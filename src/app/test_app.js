@@ -3263,3 +3263,33 @@ global.fsFatalTest = () => {
   ok(inG() && A.ITEM.get(id).it.name === "Zqxv Folder Thing 2", "editing it keeps it in the house folder");
   A.deleteOwnItem(D, id); ok(!A.ITEM.get(id), "deleting it works the same");
   A.setShared({}); A.app.settings.catalog.different = JSON.parse(keep); if (!A.app.settings.catalog.different) delete A.app.settings.catalog.different; A.applyCatalog(); A.app.view = "home"; }
+
+// Add Gear edit mode, the end of an open block (Ofir 24.12, option B via ACC Boss): one "+" with the folder's name beside it, and a
+// floating menu with New item / New folder in that folder, at the category, the subcategory and the folder, three deep
+{ const D = A.houseById("different"), p = A.newProduction({ name: "Plus", houseId: "different" }); A.app.productions.push(p); A.app.pid = p.id; A.app.view = "production";
+  const was = new Set(A.app.open); Object.assign(A.app, { editCat: true, cat: "filters", q: "" });
+  ["filters", "filters/diffusers", "filters/diffusers/Black Pro-Mist"].forEach(k => A.app.open.add(k));
+  const t = A.treeHtml(p, D), c = D.categories.find(x => x.id === "filters");
+  const row = nm => { const i = t.indexOf(`aria-label="Add to ${nm}"`); return i < 0 ? "" : t.slice(t.lastIndexOf("<", t.lastIndexOf("add-plus", i)), t.indexOf("</div>", t.indexOf('role="menu"', i)) + 6); };
+  for (const [nm, ki, kf] of [["Black Pro-Mist", "filters/diffusers/Black Pro-Mist", "filters/diffusers/Black Pro-Mist"], ["Diffusers", "filters/diffusers", "filters/diffusers"], [c.name, c.direct.key, "filters"]]) {
+    const r = row(nm);
+    ok(/<button class="btn icon-btn add-pl" type="button" data-act="add-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Add to [^"]+">/.test(r), `edit mode: ${nm} ends in one "+" (the icon role, a menu, its name "Add to ${nm}")`);
+    ok(r.includes(`<span class="add-in" aria-hidden="true">in <b>${nm}</b></span>`), `the folder's name beside the "+": in ${nm}`);
+    ok(/<div class="add-menu" role="menu" aria-label="Add to [^"]+" hidden>/.test(r) && (r.match(/role="menuitem"/g) || []).length === 2, `${nm}: its menu, drawn hidden, two choices`);
+    ok(r.includes(`role="menuitem" data-act="new-item" data-k="${ki}">`) && r.includes(`<span>New item in <b>${nm}</b></span>`), `${nm}: New item in ${nm}, landing in ${ki}`);
+    ok(r.includes(`role="menuitem" data-act="new-folder" data-k="${kf}">`) && r.includes(`<span>New folder in <b>${nm}</b></span>`), `${nm}: New folder in ${nm}, landing in ${kf}`);
+  }
+  ok(!/class="add-head"[^>]*data-act="new-(item|folder)"/.test(t) && (t.match(/data-act="add-menu"/g) || []).length === (t.match(/data-act="new-item"/g) || []).length, "no dashed New item / New folder rows left: one \"+\" for each menu");
+  A.app.q = "pro-mist"; ok(!A.treeHtml(p, D).includes('aria-label="Add to Black Pro-Mist"'), "searching: no \"+\" in the folders");
+  A.app.editCat = false; A.app.q = ""; ok(!A.treeHtml(p, D).includes('data-act="add-menu"'), "out of edit mode: no \"+\"");
+  A.app.open = was; A.app.cat = "all"; A.app.view = "home";
+  const css = builtHtml;
+  ok(/\.add-menu \{ position: fixed;[^}]*border-radius: var\(--r-ctl\);[^}]*background: var\(--surface\);/.test(css) && /\.add-menu\[hidden\] \{ display: none; \}/.test(css), "the menu floats (fixed), in the menus' look, hidden until opened: nothing below it moves");
+  ok(/\.add-menu > button \{[^}]*min-height: 44px;/.test(css), "each choice is 44px high");
+  ok(/#tree \.add-plus \{[^}]*flex-wrap: nowrap;/.test(css) && /#tree \.add-plus \.add-in \{[^}]*color: var\(--muted\);[^}]*overflow-wrap: anywhere;/.test(css), "the folder's name: quiet ink, info only, a long name wraps beside the \"+\"");
+  const src = require("fs").readdirSync(require("path").join(__dirname, "js")).map(f => require("fs").readFileSync(require("path").join(__dirname, "js", f), "utf8")).join("\n");
+  ok(/function stepBack\(\) \{\r?\n  if \(typeof addMenuBtn !== "undefined" && addMenuBtn\) \{ addMenuClose\(true\); return; \}/.test(src), "Back closes the menu first, the focus back on the \"+\"");
+  ok(/if \(addMenuBtn && !\(e\.target\.closest && e\.target\.closest\("\.add-menu, \[data-act='add-menu'\]"\)\)\) addMenuClose\(\);/.test(src), "a tap anywhere else closes it");
+  ok(/e\.key === "Escape"\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); addMenuClose\(true\);/.test(src) && /ArrowDown: i \+ 1, ArrowUp: i - 1, Home: 0, End: its\.length - 1/.test(src), "Escape closes it (focus back on the \"+\"); the arrow keys, Home and End move in it");
+  ok(/case "new-item": addMenuClose\(true\); catEditDialog/.test(src) && /case "new-folder": addMenuClose\(true\); folderDialog/.test(src), "a choice closes the menu and opens its dialog, which returns the focus to the \"+\"");
+}
