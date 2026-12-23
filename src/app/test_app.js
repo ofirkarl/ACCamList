@@ -2908,12 +2908,12 @@ global.fsFatalTest = () => {
   A.app.view = "home";
 }
 
-// Copy a list to another rental house (Ofir 23.12, ACC Boss's ruling): Duplicate › Copy to, a new list or one of yours. At another house the
+// Copy a list to another rental house (Ofir 23.12, ACC Boss's ruling): the Camera List's copy sheet, Copy from | Copy to, a new list or one of yours. At another house the
 // lines are checked first (Same / Similar / Not in the house, with alternatives); nothing is written before Create or Add, the source untouched.
 // Its own app instance, so this block adds nothing to the shared export line
 {
   const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
-  const C = new Function(js + `;return { app, ITEM, newProduction, setQty, addCustomLine, findProd, viewForm, cvRows, cvAlts, cvMake, cvLearn, cvHouse, cvPick, cvAddGo, cvPickHtml, cvReady, cvSame, impUse, impRowHtml, impStateGet: () => impState, setImp: v => { impState = v; }, setCvOn: v => { cvOn = v; }, getCvOn: () => cvOn, getUndo: () => undoFn, camAdd, camSwitch, camItems, unit2Of, totals, listItemsOf };`)();
+  const C = new Function(js + `;return { app, ITEM, newProduction, setQty, addCustomLine, findProd, viewForm, cvRows, cvAlts, cvMakeUnit, cvLearn, cvPick, cvAddGo, cvToHtml, cvNew, cvSame, cpfOpen, cpfRender, impUse, impRowHtml, impStateGet: () => impState, setImp: v => { impState = v; }, setCvOn: v => { cvOn = v; }, getCvOn: () => cvOn, getUndo: () => undoFn, camAdd, camSwitch, camItems, unit2Of, totals, listItemsOf };`)();
   const find = (h, re, not) => [...C.ITEM.values()].find(e => e.h.id === h && re.test(e.it.name) && !(not && not.test(e.it.name)));
   const mk = (h, n) => { const p = C.newProduction({ name: n, houseId: h }); C.app.productions.push(p); return p; };
   const add = (p, e, q) => { C.setQty(p, e.it.id, q); return p.items[e.it.id]; };
@@ -2970,56 +2970,55 @@ global.fsFatalTest = () => {
   ok(back && back.kind === "sure" && back.id === lf.it.id, "and the other way: that Diff-e-rent item copied to Utopia is the Utopia item it was picked for");
   ok(JSON.stringify(U.items) === before, "the source list is never touched by the check");
 
-  // a new list at another house: both units, each camera, the details; Create only
+  // a list with cameras, and a 2nd Unit (a production's other list): the copy sheet sends this list only, each camera tagged
   const P = mk("utopia", "Zq Copy P"); add(P, lf, 1); const kb = C.camAdd(P); C.camSwitch(P, kb); add(P, mini, 1); C.camSwitch(P, "A");
   const Q = C.newProduction({ name: "Zq Copy P", houseId: "utopia", mainOf: P.id, unit: "2nd Unit" }); C.app.productions.push(Q); P.unit2 = Q.id; P.unit = "Main Unit"; add(Q, s4, 1);
   const pb = JSON.stringify([P.items, P.cams, Q.items]);
   rows = C.cvRows(P, "fitussi");
-  ok(rows.some(r => r.tag === "Main Unit · Cam A") && rows.some(r => r.tag === "Main Unit · Cam B") && rows.some(r => r.tag === "2nd Unit"), `each row knows its unit and camera (${[...new Set(rows.map(r => r.tag))].join(" | ")})`);
-  C.setImp({ hid: "fitussi", rows, ready: false, text: "", cv: { from: P.id } });
-  ok(/imp-unit">Main Unit · Cam B</.test(C.impRowHtml(rows.find(r => r.tag === "Main Unit · Cam B"))), "the check shows the row's unit and camera");
-  const made = C.cvMake(P, { name: "Zq Copy P (Fitussi)", houseId: "fitussi" }, rows);
-  ok(made.p.houseId === "fitussi" && made.p.camKeys.join() === "A,B" && Object.keys(made.p.cams.B.items).length > 0 && Object.keys(made.p.items).some(id => /Alexa Mini LF/.test(nm(id))) && Object.keys(made.p.cams.B.items).some(id => /Alexa Mini/.test(nm(id))), "the copy keeps its cameras, each with its own lines, at the new house");
-  ok(made.q && made.q.mainOf === made.p.id && made.q.houseId === "fitussi" && Object.keys(made.q.items).every(id => made.q.items[id].custom || C.ITEM.get(id).h.id === "fitussi") && Object.keys(made.q.items).some(id => /Cooke S4i/.test(nm(id))), "its 2nd Unit is copied too, checked against the same house");
-  ok(Object.keys(made.p.items).every(id => made.p.items[id].custom || C.ITEM.get(id).h.id === "fitussi"), "every line of the copy is the new house's");
-  ok(JSON.stringify([P.items, P.cams, Q.items]) === pb && !C.findProd(made.p.id), "nothing is written by making the copy until Create puts it in, and the source is untouched");
+  ok(rows.some(r => r.tag === "Cam A") && rows.some(r => r.tag === "Cam B") && !rows.some(r => /Cooke S4i/.test(r.raw)), `this list's rows, each knowing its camera; the other unit's list not in them (${[...new Set(rows.map(r => r.tag))].join(" | ")})`);
+  C.setImp({ hid: "fitussi", rows, ready: false, text: "", cv: { from: P.id, into: "x" } });
+  ok(/imp-unit">Cam B</.test(C.impRowHtml(rows.find(r => r.tag === "Cam B"))), "the check shows the row's camera");
+  C.setImp(null);
+  const made = C.cvMakeUnit(P, { name: "Zq Copy P – Fitussi", houseId: "fitussi" }, rows);
+  ok(made.p.houseId === "fitussi" && made.p.camKeys.join() === "A,B" && Object.keys(made.p.items).some(id => /Alexa Mini LF/.test(nm(id))) && Object.keys(made.p.cams.B.items).some(id => /^ARRI Alexa Mini$/.test(nm(id))), "a new list keeps the cameras, each with its own lines, at the new house");
+  ok(Object.keys(made.p.items).every(id => made.p.items[id].custom || C.ITEM.get(id).h.id === "fitussi") && made.p.byCat && !made.p.unit2 && !made.p.mainOf, "every line is the new house's; the new list is a production of its own, laid out by categories");
+  ok(JSON.stringify([P.items, P.cams, Q.items]) === pb && !C.findProd(made.p.id), "nothing is written by making it until it's put in, and the source is untouched");
 
-  // the form: Copy to shows only with the flag; the house can then be changed, and another house opens the check
-  C.app.dupFrom = U.id; C.app.formFor = null;
-  let f = C.viewForm();
-  ok(!/data-act="cv-to"/.test(f) && /The rental house is locked/.test(f), "flag off: Duplicate is as it was (no Copy to, the house locked)");
-  C.setCvOn(true); f = C.viewForm();
-  ok(/data-act="cv-to" data-v="new"/.test(f) && /data-act="cv-to" data-v="old"/.test(f) && /id="dupHint"/.test(f), "flag on: Copy to, New list | Existing list, and the line under the title to update");
-  ok(!/data-house="fitussi"[^>]*disabled/.test(f) && /checked against its catalog first/.test(f), "flag on: the other houses can be picked on Duplicate");
-  modals.length = 0; C.setImp(null);
-  ok(C.cvHouse("fitussi") && C.impStateGet().cv && C.impStateGet().hid === "fitussi" && /Copy to Fitussi/.test(modals.join("")), "picking Fitussi opens the check, titled Copy to Fitussi");
-  ok(/Similar · check|Not in Fitussi: pick another/.test(modals.join("")) && /the same<\/b>/.test(modals.join("")), "the check's groups: the same (folded), Similar, Not in Fitussi");
-  ok(!C.cvReady("fitussi", U), "not ready before Use");
-  C.impUse();
-  ok(C.cvReady("fitussi", U), "Use: the checked lines wait for Create");
-  ok(C.cvHouse("utopia") && C.impStateGet() === null, "back to the list's own house: a straight copy again");
+  // the sheet: Copy from | Copy to only with the flag; Copy to: your lists, a new list (name, house)
+  C.app.pid = U.id; modals.length = 0; C.cpfOpen(U); let sh = modals.pop() || "";
+  ok(!/data-act="cpf-dir"/.test(sh) && /Copy from another list/.test(sh), "flag off: the copy sheet is Copy from, as it was");
+  C.setCvOn(true); modals.length = 0; C.cpfRender(); sh = modals.pop() || "";
+  ok(/data-act="cpf-dir" data-v="from" aria-pressed="true"/.test(sh) && /data-act="cpf-dir" data-v="to" aria-pressed="false"/.test(sh), "flag on: Copy from | Copy to on the copy sheet");
+  C.app.cpf.dir = "to"; modals.length = 0; C.cpfRender(); sh = modals.pop() || "";
+  ok(/Copy to another list/.test(sh) && /data-act="cpf-dir" data-v="to" aria-pressed="true"/.test(sh) && /data-act="cv-pick" data-id="/.test(sh) && !sh.includes(`data-act="cv-pick" data-id="${U.id}"`), "Copy to: your other lists to pick, not this one");
+  ok(/id="cv-name"[^>]*value="Zq Copy U – Utopia"/.test(sh) && /data-act="cv-house" data-house="fitussi"/.test(sh) && /data-act="cv-new"/.test(sh), "Copy to: a new list, its name \"<name> – <house>\", the house to pick");
+  C.app.dupFrom = U.id; ok(!/data-act="cv-to"|dupHint/.test(C.viewForm()), "the Duplicate form has no Copy to"); C.app.dupFrom = null;
 
-  // one of your lists: the same house adds at once; another house is checked, then Add
+  // one of your lists: the same house in at once, Undo; another house checked, then Add (that list's house wins; cameras into its main list)
   const T = mk("utopia", "Zq Copy T"); add(T, lf, 1);
-  modals.length = 0; const ph = C.cvPickHtml(U);
-  ok(/data-act="cv-pick" data-id="/.test(ph) && ph.includes(`data-id="${T.id}"`) && !ph.includes(`data-id="${U.id}"`), "the list picker: your other lists, not the one copied");
   C.cvPick(T.id);
-  ok(T.items[lf.it.id].qty === 3 && T.items[s4.it.id] && C.app.pid === T.id, "the same house: in at once, a line already there gets the count added (1 + 2)");
+  ok(T.items[lf.it.id].qty === 3 && T.items[s4.it.id] && C.app.pid === T.id && !C.app.cpf, "the same house: in at once, a line already there gets the count added (1 + 2), and that list opens");
   C.getUndo()(); ok(T.items[lf.it.id].qty === 1 && !T.items[s4.it.id], "Undo takes it out again");
-  const TF = mk("fitussi", "Zq Copy TF"); C.app.dupFrom = U.id; modals.length = 0;
+  const TF = mk("fitussi", "Zq Copy TF"); C.app.pid = U.id; C.cpfOpen(U); C.app.cpf.dir = "to"; C.app.cpf.house = "different"; modals.length = 0;
   C.cvPick(TF.id);
-  ok(C.impStateGet() && C.impStateGet().cv.into === TF.id && /Add \d+ lines?/.test(modals.join("")) && !Object.keys(TF.items).length, "another house: checked first, the button says Add, nothing in yet");
-  C.cvAddGo();
+  ok(C.impStateGet() && C.impStateGet().hid === "fitussi" && C.impStateGet().cv.into === TF.id && /Add \d+ lines?/.test(modals.join("")) && /Copy to Fitussi/.test(modals.join("")) && !Object.keys(TF.items).length, "another house: checked against that list's house (not the one picked for a new list), the button says Add, nothing in yet");
+  ok(/Similar · check|Not in Fitussi: pick another/.test(modals.join("")) && /the same<\/b>/.test(modals.join("")), "the check's groups: the same (folded), Similar, Not in Fitussi");
+  C.impUse();
   ok(TF.items[rowOf(C.cvRows(U, "fitussi"), lf).id] && Object.values(TF.items).some(l => l.custom && l.name === "Zq cine tape 1 inch") && C.app.pid === TF.id, "Add: the checked lines are in that list (typed lines too), and it opens");
+  const TP = mk("fitussi", "Zq Copy TP"); C.cpfOpen(P); C.app.cpf.dir = "to"; C.cvPick(TP.id); C.impUse();
+  ok(Object.keys(TP.items).some(id => /Alexa Mini LF/.test(nm(id))) && Object.keys(TP.items).some(id => /^ARRI Alexa Mini$/.test(nm(id))) && !TP.cams, "a list's cameras go into the other list's main one, nothing asked");
+
+  // a new list: the same house at once; another house checked, then Create
+  const n0 = C.app.productions.length; C.cpfOpen(U); C.app.cpf.dir = "to"; C.app.cpf.house = "utopia"; C.cvNew();
+  const NU = C.app.productions[n0];
+  ok(NU && NU.name === "Zq Copy U – Utopia" && NU.houseId === "utopia" && NU.items[lf.it.id]?.qty === 2 && C.app.pid === NU.id, "a new list at the same house: made at once, named, its lines copied, opened");
+  C.getUndo()(); ok(!C.findProd(NU.id), "Undo takes the new list away");
+  C.cpfOpen(U); C.app.cpf.dir = "to"; C.app.cpf.house = "different"; modals.length = 0; const n1 = C.app.productions.length; C.cvNew();
+  ok(C.impStateGet() && C.impStateGet().cv.make && C.impStateGet().cv.make.houseId === "different" && C.app.productions.length === n1 && /Create with \d+ lines?/.test(modals.join("")), "a new list at another house: checked first, nothing made yet, the button says Create");
+  C.impUse();
+  const ND = C.app.productions[n1];
+  ok(ND && ND.houseId === "different" && ND.name === "Zq Copy U – Diff-e-rent" && Object.keys(ND.items).some(id => !ND.items[id].custom && C.ITEM.get(id).h.id === "different") && C.app.pid === ND.id, "Create: the new list at Diff-e-rent, its lines as checked");
   ok(JSON.stringify(U.items) === before, "and the list copied from is still as it was");
-  // ACC Boss 23.12: into one of your lists at another house, that list's house wins; a 2nd Unit and cameras go into its main list, asking nothing
-  const TP = mk("fitussi", "Zq Copy TP"); C.app.dupFrom = P.id; modals.length = 0; C.cvPick(TP.id);
-  const st = C.impStateGet();
-  ok(st && st.hid === "fitussi" && st.rows.some(r => r.tag === "2nd Unit") && st.rows.some(r => r.tag === "Main Unit · Cam B"), "into a list at another house: checked against that list's house, each row tagged with its unit and camera");
-  C.cvAddGo();
-  ok(Object.keys(TP.items).some(id => /Cooke S4i/.test(nm(id))) && Object.keys(TP.items).some(id => /^ARRI Alexa Mini$/.test(nm(id))) && !C.unit2Of(TP) && !TP.cams, "the 2nd Unit's and Cam B's lines are in the list's main one, nothing asked");
-  const TU = mk("utopia", "Zq Copy TU"); C.app.dupFrom = P.id; C.cvPick(TU.id);
-  ok(TU.items[s4.it.id] && TU.items[lf.it.id] && TU.items[mini.it.id], "the same house: both units' and every camera's lines in at once");
   C.setCvOn(false); C.app.dupFrom = null; C.app.view = "home"; global.window = W0;
 }
 { // families for Copy a list (Import list → Learning Curve, 23.12): a drive's dock is not the drive; a hi-hat is never baby, short or tall legs

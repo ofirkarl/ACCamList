@@ -598,7 +598,7 @@ function viewForm() {
   const stale = !!src && !!lastDayOf(src) && dayGap(lastDayOf(src), todayIso()) >= 1, NODATES = { prep: "", shootStart: "", shootEnd: "", days: {}, shootDays: "" };
   const p = editing || (src ? { ...src, name: (src.name || "Production") + " (copy)", ...(stale ? NODATES : {}) } : newProduction({ ac: me.name || "", acPhone: me.phone || "", ...(app.formHouse && houseById(app.formHouse) ? { houseId: app.formHouse } : {}) }));
   const hasItems = (editing || src) && totals(editing || src).lines > 0;
-  const houses = HOUSES.map(h => `<button class="house-opt" type="button" data-act="pick-house" data-house="${h.id}" aria-pressed="${h.id === p.houseId}" style="--hc:var(--house-${esc(h.id)}, var(--accent))" ${hasItems && h.id !== p.houseId && !(cvOn && src) ? "disabled" : ""}><b>${esc(h.name.split(" ")[0])}</b><span><span class="num">${houseCount(h)}</span> items</span></button>`).join("");   // all of one size, two to a row in a row: the short name, as elsewhere (Ofir, 17.12)
+  const houses = HOUSES.map(h => `<button class="house-opt" type="button" data-act="pick-house" data-house="${h.id}" aria-pressed="${h.id === p.houseId}" style="--hc:var(--house-${esc(h.id)}, var(--accent))" ${hasItems && h.id !== p.houseId ? "disabled" : ""}><b>${esc(h.name.split(" ")[0])}</b><span><span class="num">${houseCount(h)}</span> items</span></button>`).join("");   // all of one size, two to a row in a row: the short name, as elsewhere (Ofir, 17.12)
   // an old list with a typed-in day count keeps it until its dates are picked again
   const days = p.shootDays && !Object.keys(p.days || {}).length ? null : p.days || {};
   const back = editing ? `data-act="open" data-id="${esc(app.pid && findProd(app.pid) ? app.pid : editing.id)}" data-keep="1"` : `data-act="home" data-id=""`;
@@ -607,13 +607,12 @@ function viewForm() {
   const docNote = ntModel(p);   // the note printed on the list, under the production's details (the Notes page's notepad is another thing)   // the 2nd Unit's details folded away (its fold arrow), as last left
   return `<section class="pad">
     <div class="prod-head"><div class="cam-bar in-app"><button class="iconbtn cb-back" type="button" ${back} aria-label="${editing ? "Back to list" : "Productions"}" title="${editing ? "Back to list" : "Productions"}">${BACK_ICON_L}</button><h2>${editing ? "Production details" : src ? "Duplicate production" : "New production"}</h2><span></span></div>
-    ${src ? `<p class="hint" id="dupHint" style="margin:0">A copy of ${esc(src.name || "the production")} with all ${totals(src).lines} items. Nothing is made until you tap Create.</p>` : ""}</div>
+    ${src ? `<p class="hint" style="margin:0">A copy of ${esc(src.name || "the production")} with all ${totals(src).lines} items. Nothing is made until you tap Create.</p>` : ""}</div>
     <form class="form" id="prodForm" autocomplete="off">
       ${acCardHtml(p.ac, p.acPhone)}
-      ${cvOn && src ? `<div class="field cv-to"><span class="lbl" id="cvto-lbl">Copy to</span><div class="seg sm" role="group" aria-labelledby="cvto-lbl"><button type="button" data-act="cv-to" data-v="new" aria-pressed="true">New list</button><button type="button" data-act="cv-to" data-v="old" aria-pressed="false">Existing list</button></div></div>` : ""}
       <div class="field"><span class="lbl" id="house-lbl">Rental house</span><div class="house-pick" id="housePick" role="group" aria-labelledby="house-lbl" data-value="${esc(p.houseId || "")}">${houses}</div>
         <span class="err" id="houseErr" hidden>Pick the rental house this list is for.</span>
-        ${hasItems && cvOn && src ? `<span class="hint">Another house: each line is checked against its catalog first.</span>` : hasItems ? `<span class="hint">The rental house is locked while the list has items, since each list uses that house's catalog.</span>` : ""}</div>
+        ${hasItems ? `<span class="hint">The rental house is locked while the list has items, since each list uses that house's catalog.</span>` : ""}</div>
       ${!editing && !src ? impStartHtml(savedLists()) : ""}
       <div class="row2">
         <div class="field"><label for="f-name">Production</label><input data-sug="prod" id="f-name" name="name" required value="${esc(p.name)}"></div>

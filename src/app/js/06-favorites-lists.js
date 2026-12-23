@@ -112,6 +112,7 @@ function cpfItems(p, src) {
 function cpfOpen(p, from) { app.cpf = { to: p.id, from: from || "", mode: "add" }; app.cpf.cam = from ? cpfCamPick(p, findProd(from)) : ""; cpfRender(); }
 function cpfRender() {
   const c = app.cpf, p = c && findProd(c.to); if (!p) return;
+  if (cvOn && c.dir === "to") { showModal(cvToHtml(p)); return; }   // Copy to: this list's lines sent out (Ofir 23.12; 16-import.js)
   const src0 = c.from ? findProd(c.from) : null, h = houseById(p.houseId), src = src0 && c.cam ? cpfView(src0, c.cam) : src0;
   const camTxt = x => x === p ? "Other cameras" : multicam(x) ? "Cameras " + camKeys(x).join(" + ") : "";
   const sub = x => { const n = Object.keys(x.items || {}).length, xh = houseById(x.houseId);
@@ -142,7 +143,7 @@ function cpfRender() {
       <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="button" data-act="cpf-go">Copy</button></div>`;
   }
   showModal(`<div class="sheet cpf-sheet"><div class="cs-head"><h3 class="plain">Copy from another list</h3><button class="iconbtn cs-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>
-    <p class="hint cpf-to">Into <b dir="ltr"><bdi>${esc(cpfName(p))}</bdi>${cpfUnit(p) ? " · " + cpfUnit(p) : ""}${multicam(p) ? " · Camera " + camActive(p) : ""}</b></p>${body}</div>`);
+    ${cvDirHtml("from")}<p class="hint cpf-to">Into <b dir="ltr"><bdi>${esc(cpfName(p))}</bdi>${cpfUnit(p) ? " · " + cpfUnit(p) : ""}${multicam(p) ? " · Camera " + camActive(p) : ""}</b></p>${body}</div>`);
 }
 function cpfGo() {
   const c = app.cpf, p = c && findProd(c.to), src0 = c && findProd(c.from); if (!p || !src0) return;

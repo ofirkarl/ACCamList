@@ -1409,7 +1409,7 @@ function impReview() {
     <div class="ck-list">${fold}${grp}</div>
     <div class="modal-actions"><button class="btn" type="button" data-act="imp-back">Back</button><span class="grow"></span><button class="btn primary" type="button" data-act="imp-use" id="impUse">${esc(impUseText())}</button></div></div>`);
 }
-const impUseText = () => { const k = impLines(); return `${impState && impState.cv && impState.cv.into ? "Add" : "Use"} ${k} line${k === 1 ? "" : "s"}`; };
+const impUseText = () => { const k = impLines(); return impState && impState.cv && impState.cv.make ? `Create with ${k} line${k === 1 ? "" : "s"}` : `${impState && impState.cv ? "Add" : "Use"} ${k} line${k === 1 ? "" : "s"}`; };
 function impEdit(t) {   // a tick, a choice or a count changed in the review
   if (!impState) return false;
   const d = t.dataset, i = +(d.impOn ?? d.impPick ?? d.impQ ?? d.impNote ?? d.impNm), r = impState.rows[i];
@@ -1462,9 +1462,8 @@ function impStep(b, by) {
   const sm = (r.set || r.scr) && b.closest(".imp-set") && [...b.closest(".imp-set").querySelectorAll(".imp-set-bar small")].pop(); if (sm) sm.textContent = sm.textContent.replace(/\d+$/, r.qty);   // "each a line of 2"
 }
 function impUse() {
-  if (impState && impState.cv && impState.cv.into) { cvAddGo(); return; }   // Copy to one of your lists: in now
+  if (impState && impState.cv) { if (impState.cv.into) cvAddGo(); else cvMakeGo(); return; }   // Copy to: into one of your lists, or a new one, now
   if (!impState || !impOnRows().length) { toast("Tick at least one line."); return; }
-  if (impState.cv) { impState.ready = true; closeModal(); cvHint(findProd(impState.cv.from)); toast(`${impLines()} lines go into the copy when you tap Create.`); return; }
   impState.ready = true; closeModal(); impSync();
   toast(`${impLines()} lines go into the list when you tap Create production.`);
 }
@@ -1783,14 +1782,12 @@ function cvLine(sh, hid, it, l) {
   if (alts[0] && alts[0].sc >= CV_SIMILAR && alts[0].w) return one("maybe", alts[0].id, ids);
   return [{ ...base, raw: nm, name: nm, kind: "none", id: "", init: "", opts: ids, src: it.id }];
 }
-/* the lists a copy is made of: a production's lists (the Main Unit and the 2nd Unit) and each one's cameras, or one list with its cameras
-   added up (into a list you have, which has its own cameras) */
-function cvRows(src, hid, whole = true) {
+/* the list a copy is made of: the Camera List it is sent from, each of its cameras (or a whole production: both units, for the tests and later) */
+function cvRows(src, hid, whole = false) {
   const m = whole ? mainOf(src) : src, units = whole ? [m, unit2Of(m)].filter(Boolean) : [src], rows = [], many = units.length > 1 || units.some(multicam);
   units.forEach((u, ui) => {
-    const cams = whole && multicam(u) ? camKeys(u) : [""];
-    for (const k of cams) {
-      const v = k ? camView(u, k) : whole ? u : (multicam(u) ? camMerged(u) : u);
+    for (const k of multicam(u) ? camKeys(u) : [""]) {
+      const v = k ? camView(u, k) : u;
       for (const it of listItemsOf(v)) {
         const l = v.items[it.id] || Object.values(v.items).find(x => x.custom && x.name === it.name && x.section === it.section);
         const base = rows.length;
@@ -1827,85 +1824,102 @@ function cvInto(p, k, rows) {
   try { return put(); } finally { p.cams[k].items = p.items; p.items = keep; }
 }
 const cvAt = (rows, u, k) => rows.filter(r => r.at && r.at.u === u && r.at.k === k);
-// a new list made at another house: the source's details, its lines checked against that house's catalog; its 2nd Unit the same
-function cvMake(src, fields, rows) {
-  const m = mainOf(src), mk = (u, f) => { const c = copyProduction(u, f); c.items = {}; for (const k of Object.keys(c.cams || {})) c.cams[k].items = {}; delete c.clashOk; return c; };
-  const p = mk(m, fields); delete p.unit2; if (p.mainOf) { delete p.mainOf; p.unit = ""; }
-  let n = 0;
-  for (const k of multicam(m) ? camKeys(m) : [""]) n += cvInto(p, k, cvAt(rows, 0, k));
-  const q0 = unit2Of(m); let q = null;
-  if (q0) { q = mk(q0, { houseId: p.houseId, name: p.name, company: p.company, mainOf: p.id }); for (const k of multicam(q0) ? camKeys(q0) : [""]) n += cvInto(q, k, cvAt(rows, 1, k)); }
-  return { p, q, n, typed: rows.filter(r => r.on && !r.id && !(r.set || r.scr)).length };
-}
-// the house picked on Duplicate: another house's catalog checks the lines first; the source's own house is a straight copy again
-function cvHouse(hid) {
-  const src = app.dupFrom && !app.formFor && findProd(app.dupFrom);
-  if (!cvOn || !src) return false;
-  if (hid === mainOf(src).houseId) { impState = null; cvHint(src); return true; }
-  if (impState && impState.cv && impState.hid === hid) { impReview(); return true; }
-  const rows = cvRows(src, hid);
-  if (!rows.length) { impState = null; return true; }
-  impState = { hid, text: cvText(rows), rows, ready: false, src: cpfName(src), file: null, cv: { from: src.id } };
-  impReview(); return true;
-}
-// the line under the form's title: a copy, or a copy checked against the other house's catalog
-function cvHint(src) {
-  const el = document.getElementById("dupHint"); if (!el || !src) return;
-  const h = impState && impState.cv && impState.ready && houseById(impState.hid);
-  el.textContent = h ? `${cpfName(src)} converted to ${h.name} · ${impLines()} line${impLines() === 1 ? "" : "s"}. Nothing is made until you tap Create.` : `A copy of ${cpfName(src)} with all ${totals(src).lines} items. Nothing is made until you tap Create.`;
-}
-const cvHas = src => { const m = mainOf(src); return [m, unit2Of(m)].filter(Boolean).some(u => camKeys(u).some(k => Object.keys(camItems(u, k)).length)); };
-const cvReady = (hid, src) => !!(impState && impState.cv && impState.ready && impState.hid === hid && impState.cv.from === src.id && !impState.cv.into);
-/* Copy to › one of your lists: picked from a sheet. The same house adds the lines at once (a line already there gets the count added);
-   another house checks them first, and Add to list puts them in */
-function cvPickHtml(src) {
-  const at = x => x.updatedAt || x.createdAt || 0, mine = new Set([mainOf(src).id, (unit2Of(src) || {}).id]);
-  const lists = app.productions.filter(x => !x.browse && !mine.has(mainOf(x).id)).sort((a, z) => at(mainOf(z)) - at(mainOf(a)) || (a.mainOf ? 1 : 0) - (z.mainOf ? 1 : 0));
+/* Copy to (Ofir 23.12): the Camera List's copy sheet, Copy from | Copy to. Copy to sends this list's lines out: into one of your lists, or a new
+   list at a house you pick. The same house: in at once (a line already there gets the count added). Another house: checked first, then Add
+   to list / Create list. The list's own house is the one it's checked against (ACC Boss 23.12); its cameras go into a list's main one,
+   asking nothing, each row of the check saying where it came from. The list sent from is never touched */
+const cvSrc = () => app.cpf && findProd(app.cpf.to);
+const cvDirHtml = dir => cvOn ? `<div class="seg sm cpf-dir" role="group" aria-label="Copy direction"><button type="button" data-act="cpf-dir" data-v="from" aria-pressed="${dir !== "to"}">Copy from</button><button type="button" data-act="cpf-dir" data-v="to" aria-pressed="${dir === "to"}">Copy to</button></div>` : "";
+const cvNewName = (src, hid) => `${cpfName(src)} – ${((houseById(hid) || {}).name || "").split(" ")[0]}`.slice(0, 80);
+function cvToHtml(src) {
+  const at = x => x.updatedAt || x.createdAt || 0, hid = (app.cpf && app.cpf.house) || src.houseId;
+  const lists = app.productions.filter(x => !x.browse && x !== src).sort((a, z) => at(mainOf(z)) - at(mainOf(a)) || (a.mainOf ? 1 : 0) - (z.mainOf ? 1 : 0));
   const tag = x => { const xh = houseById(x.houseId); return x.houseId !== src.houseId && xh ? `<span class="cpf-h" style="--hc:var(--house-${esc(x.houseId)}, var(--accent))">${esc(xh.name)}</span>` : ""; };
   const its = x => { const n = totals(x).lines; return `${n} item${n === 1 ? "" : "s"}`; };
-  const body = lists.length ? `<div class="cpf-list">${lists.map(x => `<button type="button" class="cpf-src" data-act="cv-pick" data-id="${esc(x.id)}"><b dir="auto">${esc(cpfName(x))}</b><span class="hint">${[cpfUnit(x), tag(x), its(x)].filter(Boolean).join(" · ")}</span></button>`).join("")}</div>`
-    : `<p class="hint">There's no other list yet. Copy to a new list instead.</p>`;
-  return `<div class="sheet cpf-sheet">${impHead("Copy to one of your lists")}<p class="hint">The lines of <b dir="auto">${esc(cpfName(src))}</b> go into the list you pick. A line already there gets the count added. A list at another house is checked against its catalog first.</p>${body}
-    <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button></div></div>`;
+  const rows = lists.length ? `<div class="cpf-list">${lists.map(x => `<button type="button" class="cpf-src" data-act="cv-pick" data-id="${esc(x.id)}"><b dir="auto">${esc(cpfName(x))}</b><span class="hint">${[cpfUnit(x), tag(x), its(x)].filter(Boolean).join(" · ")}</span></button>`).join("")}</div>` : `<p class="hint">There's no other list yet.</p>`;
+  const houses = HOUSES.map(h => `<button class="house-opt" type="button" data-act="cv-house" data-house="${h.id}" aria-pressed="${h.id === hid}" style="--hc:var(--house-${esc(h.id)}, var(--accent))"><b>${esc(h.name.split(" ")[0])}</b></button>`).join("");
+  const n = totals(src).lines;
+  return `<div class="sheet cpf-sheet"><div class="cs-head"><h3 class="plain">Copy to another list</h3><button class="iconbtn cs-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>
+    ${cvDirHtml("to")}
+    <p class="hint cpf-to">From <b dir="ltr"><bdi>${esc(cpfName(src))}</bdi>${cpfUnit(src) ? " · " + cpfUnit(src) : ""}</b> · ${n} item${n === 1 ? "" : "s"}. A list at another house is checked against its catalog first.</p>
+    <div class="ck-h">One of your lists</div>${rows}
+    <div class="ck-h">A new list</div>
+    <div class="field"><label for="cv-name">Name</label><input id="cv-name" maxlength="80" dir="auto" autocomplete="off" value="${esc((app.cpf && app.cpf.name) || cvNewName(src, hid))}"></div>
+    <div class="field"><span class="lbl" id="cv-house-lbl">Rental house</span><div class="house-pick" id="cvHouse" role="group" aria-labelledby="cv-house-lbl" data-value="${esc(hid)}">${houses}</div></div>
+    <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="button" data-act="cv-new" id="cvNewGo">${hid === src.houseId ? "Create list" : "Check and create"}</button></div></div>`;
 }
-// a production's lines, both units and every camera, as one list: the same item once, its counts added (as applySavedList wants it)
+// a house picked for the new list: its name follows it, unless you typed one
+function cvHouseTap(b) {
+  const src = cvSrc(); if (!src || !app.cpf) return;
+  const inp = document.getElementById("cv-name"), was = cvNewName(src, app.cpf.house || src.houseId);
+  app.cpf.house = b.dataset.house;
+  if (inp && inp.value.trim() === was) inp.value = cvNewName(src, app.cpf.house);
+  const w = document.getElementById("cvHouse"); if (w) { w.dataset.value = app.cpf.house; w.querySelectorAll(".house-opt").forEach(o => o.setAttribute("aria-pressed", String(o === b))); }
+  const go = document.getElementById("cvNewGo"); if (go) go.textContent = app.cpf.house === src.houseId ? "Create list" : "Check and create";
+}
+// this list's lines, every camera's, as one list: the same item once, its counts added (as applySavedList wants it)
 function cvAllItems(src) {
-  const m = mainOf(src), by = new Map();
-  for (const u of [m, unit2Of(m)].filter(Boolean)) for (const it of listItemsOf(multicam(u) ? camMerged(u) : u)) {
-    const k = it.id || "c:" + flat(it.name) + "|" + it.section, x = by.get(k);
-    if (!x) { by.set(k, { ...it, ...(it.kids ? { kids: it.kids.map(c => ({ ...c })) } : {}) }); continue; }
-    x.qty += it.qty; if (it.note && it.note !== x.note) x.note = [x.note, it.note].filter(Boolean).join(" / ");
-    if ((it.kids || []).length) x.kids = [...(x.kids || []), ...it.kids.map(c => ({ ...c }))];
+  const by = new Map();
+  for (const it of listItemsOf(multicam(src) ? camMerged(src) : src)) {
+    const k = it.id || "c:" + flat(it.name) + "|" + it.section;
+    if (!by.has(k)) by.set(k, { ...it, ...(it.kids ? { kids: it.kids.map(c => ({ ...c })) } : {}) });
   }
   return [...by.values()];
 }
-function cvTo(v) {
-  const src = app.dupFrom && findProd(app.dupFrom); if (!src) return;
-  if (v === "old") showModal(cvPickHtml(src));
-}
 function cvPick(id) {
-  const src = app.dupFrom && findProd(app.dupFrom), t = findProd(id); if (!src || !t) return;
-  // the list's own house is the one it's checked against (ACC Boss 23.12), whatever the form's house says. Its 2nd Unit and every camera go
-  // into that list's main one, asking nothing; each row of the check says where it came from
+  const src = cvSrc(), t = findProd(id); if (!src || !t) return;
   if (t.houseId === src.houseId) {   // the same house: in at once, Undo takes it out
     const r = applySavedList(t, { items: cvAllItems(src) }, 1, "add");
-    closeModal(); cvGoTo(t, r.n, 0, r.und); return;
+    app.cpf = null; closeModal(); cvGoTo(t, r.n, 0, r.und, "Added"); return;
   }
   const rows = cvRows(src, t.houseId);
   if (!rows.length) { toast("The list is empty."); return; }
   impState = { hid: t.houseId, text: cvText(rows), rows, ready: false, src: cpfName(src), file: null, cv: { from: src.id, into: t.id } };
   impReview();
 }
-// Add to list: the checked lines into the list picked, learned, and that list opened
+// a new list: named, at the house picked; at another house the lines are checked first
+function cvNew() {
+  const src = cvSrc(); if (!src || !app.cpf) return;
+  const inp = document.getElementById("cv-name"), hid = app.cpf.house || src.houseId, name = String((inp && inp.value) || "").replace(/\s+/g, " ").trim().slice(0, 80) || cvNewName(src, hid);
+  app.cpf.name = name;
+  const rows = cvRows(src, hid);
+  if (hid === src.houseId) { impState = null; cvCreate(src, { name, houseId: hid }, rows); return; }
+  if (!rows.length) { cvCreate(src, { name, houseId: hid }, rows); return; }
+  impState = { hid, text: cvText(rows), rows, ready: false, src: cpfName(src), file: null, cv: { from: src.id, make: { name, houseId: hid } } };
+  impReview();
+}
+// the new list: this one's production details (its dates unless they have passed), each camera with its own lines
+function cvMakeUnit(src, fields, rows) {
+  const m = mainOf(src), stale = !!lastDayOf(src) && dayGap(lastDayOf(src), todayIso()) >= 1;
+  const p = newProduction({ company: m.company || "", dp: src.dp || "", ac: src.ac || "", acPhone: src.acPhone || "", ...(stale ? {} : { prep: src.prep || "", shootStart: src.shootStart || "", shootEnd: src.shootEnd || "", days: clone(src.days || {}), shootDays: src.shootDays || "" }), byCat: true, ...fields });
+  if (multicam(src)) { p.camKeys = [...camKeys(src)]; p.cam = camActive(src); p.cams = {}; for (const k of camKeys(src)) if (k !== p.cam) p.cams[k] = { items: {} }; }
+  let n = 0;
+  for (const k of multicam(src) ? camKeys(src) : [""]) n += cvInto(p, k, cvAt(rows, 0, k));
+  return { p, n, typed: rows.filter(r => r.on && !r.id && !(r.set || r.scr)).length };
+}
+function cvCreate(src, fields, rows) {
+  if (rows.length && !rows.some(r => r.on && r.qty > 0)) { toast("Tick at least one line."); return; }
+  cvLearn(rows, src.houseId, fields.houseId);
+  const r = cvMakeUnit(src, fields, rows); app.productions.push(r.p); touch(r.p);
+  impState = null; app.cpf = null; closeModal();
+  cvGoTo(r.p, r.n, r.typed, () => { deleteProductions([r.p.id]); }, "Made");
+}
+// Add to list: the checked lines into the list picked (every camera's into its main one), learned, and that list opened
 function cvAddGo() {
   const c = impState && impState.cv, t = c && findProd(c.into), src = c && findProd(c.from); if (!t || !src) { impState = null; closeModal(); return; }
   if (!impOnRows().length) { toast("Tick at least one line."); return; }
   const und = snapItems(t), rows = impState.rows;
   cvLearn(rows, src.houseId, t.houseId);
   const n = cvInto(t, "", rows), typed = rows.filter(r => r.on && !r.id && !(r.set || r.scr)).length;
-  touch(t); impState = null; closeModal(); cvGoTo(t, n, typed, und);
+  touch(t); impState = null; app.cpf = null; closeModal(); cvGoTo(t, n, typed, und, "Added");
 }
-function cvGoTo(t, n, typed, und) {
-  app.dupFrom = null; app.formFor = null; app.pid = t.id; app.view = "production"; app.tab = "list"; app.editing = null; render(); window.scrollTo(0, 0);
-  undoable("Added", `${n} line${n === 1 ? "" : "s"} to ${cpfName(t)}${typed ? ` · ${typed} typed in, under Other` : ""}`, () => { und(); rerenderKeepScroll(); });
+// Create list, from the check
+function cvMakeGo() {
+  const c = impState && impState.cv, src = c && findProd(c.from); if (!src || !c.make) { impState = null; closeModal(); return; }
+  if (!impOnRows().length) { toast("Tick at least one line."); return; }
+  cvCreate(src, c.make, impState.rows);
+}
+function cvGoTo(t, n, typed, und, verb) {
+  app.pid = t.id; app.view = "production"; app.tab = "list"; app.editing = null; render(); window.scrollTo(0, 0);
+  undoable(verb, `${n} line${n === 1 ? "" : "s"}${verb === "Made" ? ` in ${cpfName(t)}` : ` to ${cpfName(t)}`}${typed ? ` · ${typed} typed in, under Other` : ""}`, () => { und(); if (verb === "Made") { app.view = "home"; app.pid = null; render(); } else rerenderKeepScroll(); });
 }
