@@ -31,8 +31,8 @@ function lfPass(s, x) {
 const lfN = s => (numIn(s.t) > 0 ? 1 : 0) + finList(s.kind).length + finList(s.mount).length + finList(s.brand).length + (s.cov ? 1 : 0) + (s.cfOn ? 1 : 0);
 const lfFl = sp => sp.zoom ? `${fmtN(sp.zoom[0])}–${fmtN(sp.zoom[1])}` : sp.zooms ? `${fmtN(sp.zooms[0][0])}–${fmtN(sp.zooms[sp.zooms.length - 1][1])}` : sp.focals.length > 1 ? `${fmtN(sp.focals[0])}–${fmtN(sp.focals[sp.focals.length - 1])}` : fmtN(sp.focals[0]);
 function lfRowHtml(x, g) {   // g: the ruler mark of its band; a lens that is exactly that focal length carries it (data-hit)
-  const sp = x.sp, it = x.e.it, md = lensMod(it, sp), fd = frontOf(it, sp);
-  const meta = [sp.cov, sp.mounts.filter(m => m !== "Other").join("/"), sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "", md && md.one ? "CF " + modText(md) : "", fd && fd.fr && fd.fr.one ? "Ø" + fd.fr.one : ""].filter(Boolean);
+  const sp = x.sp, it = x.e.it, md = lensMod(it, sp), fd = frontShow(it, sp);
+  const meta = [sp.cov, sp.mounts.filter(m => m !== "Other").join("/"), sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "", md && md.one ? "CF " + modText(md) : "", fd && fd.one ? fd.at() : ""].filter(Boolean);
   const hit = g != null && (sp.zoom ? sp.zoom[0] <= g && g <= sp.zoom[1] : sp.focals.includes(g));
   return `<button type="button" class="lf-row" data-act="lf-lens" data-id="${esc(x.id)}" data-k="${x.k}"${hit ? ` data-hit="${g}"` : ""}><span class="l1"><span class="nm" dir="auto">${esc(lensShortName(it, sp))}</span><span class="st num">${esc(sp.label || "–")}</span></span><span class="l2"><span class="f num">${lfFl(sp)}mm</span>${meta.length ? " · " + esc(meta.join(" · ")) : ""}</span></button>`;
 }
@@ -218,17 +218,17 @@ function lfRefocus() { if (lf.cur == null) return; lf.drive = "ruler"; lfGoList(
 /* ---------- a lens's full card, from below ---------- */
 function lfSheet(id) {
   const p = cur(); if (!p) return; const x = lfLenses(houseById(p.houseId)).find(y => y.id === id); if (!x) return;
-  const it = x.e.it, sp = x.sp, md = lensMod(it, sp), fd = frontOf(it, sp);
+  const it = x.e.it, sp = x.sp, md = lensMod(it, sp), fd = frontShow(it, sp);
   const per = sp.per && md ? sp.per.map(q => ({ ...q, mod: md.per ? md.per[q.f] || "" : md.one ? modText(md) : "" })) : sp.per;
   const facts = [
     ["Focal length", sp.zoom ? `${fmtN(sp.zoom[0])}–${fmtN(sp.zoom[1])}mm zoom` : sp.zooms ? `${sp.zooms.length} zooms, ${fmtN(sp.zooms[0][0])}–${fmtN(sp.zooms[sp.zooms.length - 1][1])}mm` : sp.per ? `${sp.focals.length} lenses, ${fmtN(sp.focals[0])}–${fmtN(sp.focals[sp.focals.length - 1])}mm` : `${fmtN(sp.focals[0])}mm`, "fl"],
     ["Stop", sp.label ? sp.label + (sp.per ? (sp.zooms ? " (the kit)" : " (the set)") : "") : "", "sp"],
     ["Covers", COV_LABEL[sp.cov] || sp.cov], ["Mount", sp.mounts.filter(m => m !== "Other").join(", ")],
     ["Type", [sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "Spherical", sp.probe ? "probe" : sp.tilt ? "tilt and shift" : sp.macro ? "macro" : sp.fisheye ? "fisheye" : ""].filter(Boolean).join(", ")],
-    ["Maker", it.brand || ""], ["Close focus", md ? md.one ? modText(md) : md.per ? "Lens by lens, below" : "" : ""], ["Front diameter", fd ? fd.words : ""]].filter(f => f[1]);
+    ["Maker", it.brand || ""], ["Close focus", md ? md.one ? modText(md) : md.per ? "Lens by lens, below" : "" : ""], [fd ? fd.label : "", fd ? { html: frontDd(fd) } : ""]].filter(f => f[1]);
   const on = finCmp().includes(id), url = safeUrl(it.url), lst = !p.browse && app.lensFrom, n = lst && p.items[id] ? lineQty(p.items[id]) : 0;
   showModal(`<div class="sheet lf-sheet"><div class="lf-sh"><h3 class="plain" dir="auto">${esc(it.name)}</h3><button class="iconbtn lf-x" type="button" data-act="modal-close" aria-label="Close">${XS_ICON}</button></div>
-    <dl class="lf-dl">${facts.map(([k, v, c]) => `<div><dt>${esc(k)}</dt><dd${c ? ` class="${c}"` : ""}>${esc(v)}</dd></div>`).join("")}</dl>
+    <dl class="lf-dl">${facts.map(([k, v, c]) => `<div><dt>${esc(k)}</dt><dd${c ? ` class="${c}"` : ""}>${v && v.html != null ? v.html : esc(v)}</dd></div>`).join("")}</dl>
     ${sp.per ? `<div class="f-set"><span class="f-set-h">${sp.zooms ? "Zoom by zoom" : "Lens by lens"}</span>${perTableHtml(per, null)}</div>` : ""}
     ${noteOf(id) ? `<p class="inote">${esc(noteOf(id))}</p>` : ""}
     <div class="lf-acts">${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Product page</a>` : ""}<button type="button" class="btn${lst ? "" : " primary"} f-cmp" data-act="fin-cmp" data-id="${esc(id)}" aria-pressed="${on}">Compare</button>

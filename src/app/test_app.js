@@ -3169,3 +3169,25 @@ global.fsFatalTest = () => {
   const FD = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "catalog", "front", "front_data.json"), "utf8")), bad = [];
   for (const [k, v] of Object.entries(FD)) for (const [f, t] of Object.entries(v.ft || {})) { const d = (v.fd || {})[f]; if (/^\d+$/.test(t) && /^\d+$/.test(d || "") && !(+d - +t >= 3 && +d - +t <= 20)) bad.push(`${k} ${f}: front ${d}, thread ${t}`); }
   ok(!bad.length, "every lens with a front and a thread has the front 3–20 mm wider (a thread filed as a front, or a barrel figure as a front, fails)" + (bad.length ? ": " + bad.join("; ") : "")); }
+// the front shown (Ofir 23.12, via ACC Boss: "the thread is the only figure that matters"): a lens with a screw-in thread shows the thread
+// (Thread 58, the lenses that differ on lines of their own), never its Ø; a lens with no thread ("none", or none known) its front Ø exactly as before
+{
+  const L = (name, lens, sub) => { const it = { name, lens }; return [it, A.lensSpec(it, sub)]; }, chip = it => (A.specsHtml(it, "", {}).match(/<span class="fd[^"]*"[^>]*>([^<]*)</) || [])[1] || "";
+  const [sp3] = L("Cooke SP3 Full-Frame 6-Lens Prime Set", { set: true, focals: "18, 25, 32, 50, 75, 100mm", count: 6, stop: "T2.4", coverage: "FF" }, "sets");
+  const [s100] = L("Thypoch Simera-C 100mm T1.9 FF E-Mount", { focals: "100mm", stop: "T1.9", coverage: "FF" }, "primes");
+  const [fe14] = L("Sony FE 14mm f/1.8 FF GM E-Mount", { focals: "14mm", stop: "f/1.8", coverage: "FF" }, "primes");
+  const [sig25] = L("ARRI Signature Prime T1.8/25mm LPL-Mount", { focals: "25mm", stop: "T1.8", coverage: "FF" }, "primes");
+  const [sig15] = L("ARRI Signature Prime T1.8/15mm LPL-Mount", { focals: "15mm", stop: "T1.8", coverage: "FF" }, "primes");
+  ok(chip(sp3) === "Thread 58–77" && !/Ø/.test(A.specsHtml(sp3, "", {})), "Cooke SP3: the thread (58, 77 on the 18 and 100), never its Ø 64/82");
+  ok(chip(s100) === "Thread 67", "Thypoch Simera-C 100: its thread shows (Thread 67); it had no front row before");
+  ok(chip(fe14) === "Rear filter", "Sony FE 14 GM: a rear sheet filter says so");
+  ok(chip(sig25) === "Ø114" && chip(sig15) === "Ø156 · 6x6 matte box / adapter", "a lens with no thread: its front Ø exactly as before, with the matte box note");
+  const bad = [];
+  for (const [id, e] of A.ITEM) { if (!e.it.lens) continue; const sp = A.lensSpec(e.it, e.s.id); if (!sp) continue; const t = A.lensThread(e.it, sp), f = A.lensFront(e.it, sp);
+    const ts = t ? (t.one ? [t.one] : Object.values(t.per || {})) : [], hasT = ts.some(v => v && v !== "none"), c = chip(e.it);
+    if (hasT ? !/^(Thread \d|Rear filter)/.test(c) || /Ø/.test(c) : f && !/^Ø\d/.test(c)) bad.push(`${id}: "${c}"`); }
+  ok(!bad.length, "every lens in every house: one with a screw-in thread shows the thread and never its Ø; one without shows its Ø" + (bad.length ? ": " + bad.slice(0, 8).join("; ") : ""));
+  ok(/\[fd \? fd\.label : "", fd \? \{ html: frontDd\(fd\) \} : ""\]/.test(builtHtml) && /fd && fd\.one \? fd\.at\(\) : ""/.test(builtHtml), "Find a lens: its card and its rows show the same figure (the thread, or the Ø)");
+  ok(/fd: x\.fd && x\.fd\.per \? x\.fd\.at\(f\) : ""/.test(builtHtml) && /L\.some\(x => x\.fd && x\.fd\.kind === "t"\) \? "Front" : "Front diameter"/.test(builtHtml), "Compare: lens by lens and its Front row show the thread for a threaded lens");
+  ok(/`<span class="fdl">\$\{f \? `<b>\$\{esc\(f\)\}<\/b> ` : ""\}<i>\$\{esc\(v\)\}<\/i><\/span>`/.test(builtHtml) && /:root \.fdl > i \{ font-style: normal; white-space: nowrap; \}/.test(builtHtml), "a threaded lens's front line by line (Thread 58, then 18mm  Thread 77), a figure never broken");
+}

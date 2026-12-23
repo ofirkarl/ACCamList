@@ -672,6 +672,36 @@ function frontOf(it, sp) {
     words: (() => { if (fr.one || lo === hi) return `${lo} mm`; const n = new Map(); for (const v of vals) n.set(v, (n.get(v) || 0) + 1); const main = [...n.entries()].sort((a, b) => b[1] - a[1])[0][0];
       return `${main} mm; ${Object.entries(fr.per).filter(([, v]) => +v !== main).map(([f, v]) => `${f}mm: ${v}`).join(", ")}`; })() };
 }
+// what the app shows for a lens's front (Ofir 23.12, "the thread is the only figure that matters"): a lens with a screw-in thread shows the thread (Ofir 23.12: "the thread is the only figure that matters"): Thread 58, never its Ø too;
+// (Thread 58), never its Ø too; "rear" is a rear sheet filter, "none" no thread: the front Ø then, as before (frontOf), as for a clamp-on cine lens
+const fdFig = (d, t) => t && t !== "none" ? { t: String(t) } : d ? { d: String(d) } : null;
+const fdShort = g => g.t ? (g.t === "rear" ? "Rear filter" : `Thread ${g.t}`) : `Ø${g.d}`;
+function frontShow(it, sp) {
+  const fr = lensFront(it, sp), th = lensThread(it, sp); if (!fr && !th) return null;
+  let one = null, per = null;
+  if ((fr && fr.per) || (th && th.per)) { per = {}; const fs = [...new Set([...(sp && sp.per ? sp.per.map(x => String(x.f)) : []), ...Object.keys((fr && fr.per) || {}), ...Object.keys((th && th.per) || {})])];
+    for (const f of fs) { const g = fdFig(fr && (fr.per ? fr.per[f] : fr.one), th && (th.per ? th.per[f] : th.one)); if (g) per[f] = g; }
+    if (!Object.keys(per).length) per = null; }
+  else one = fdFig(fr && fr.one, th && th.one);
+  if (!one && !per) return null;
+  const figs = one ? [one] : Object.values(per), kind = figs.some(g => g.t) ? "t" : "d";
+  const at = f => { const g = one || (per && per[String(f)]); return g ? fdShort(g) : ""; };
+  // lines: the set's usual figure, then each lens that differs on a line of its own ([focal, text])
+  const lines = (() => { if (one) return [[null, fdShort(one)]]; const n = new Map(); for (const g of figs) { const k = fdShort(g); n.set(k, (n.get(k) || 0) + 1); }
+    const main = [...n.entries()].sort((a, b) => b[1] - a[1])[0][0]; return [[null, main], ...Object.entries(per).filter(([, g]) => fdShort(g) !== main).map(([f, g]) => [f + "mm", fdShort(g)])]; })();
+  if (kind === "t") {
+    const ts = [...new Set(figs.filter(g => g.t).map(g => g.t))], nums = ts.filter(t => t !== "rear").map(Number).sort((a, b) => a - b);
+    const text = nums.length ? (nums[0] === nums[nums.length - 1] ? `Thread ${nums[0]}` : `Thread ${nums[0]}–${nums[nums.length - 1]}`) : "Rear filter";
+    return { fr, one, per, kind, at, lines, need: false, label: "Front", text, words: lines[0][1] + (lines.length > 1 ? "; " + lines.slice(1).map(([f, v]) => `${f}: ${v}`).join(", ") : "") };
+  }
+  const vals = figs.map(g => +g.d), lo = Math.min(...vals), hi = Math.max(...vals), need = vals.some(fdNeeds);
+  return { fr, one, per, kind, at, lines, lo, hi, need, label: "Front diameter", text: lo === hi ? `Ø${lo}` : `Ø${lo}–${hi}`,
+    // in words, for the lens's facts: one figure; a set's usual one, and the lenses that differ
+    words: (() => { if (one || lo === hi) return `${lo} mm`; const n = new Map(); for (const v of vals) n.set(v, (n.get(v) || 0) + 1); const main = [...n.entries()].sort((a, b) => b[1] - a[1])[0][0];
+      return `${main} mm; ${Object.entries(per).filter(([, g]) => +g.d !== main).map(([f, g]) => `${f}mm: ${g.d}`).join(", ")}`; })() };
+}
+/* the front in a lens's facts: a threaded lens line by line ("Thread 58", then "18mm  Thread 77"); a clamp-on one in words, as before */
+const frontDd = fd => fd.kind === "t" ? fd.lines.map(([f, v]) => `<span class="fdl">${f ? `<b>${esc(f)}</b> ` : ""}<i>${esc(v)}</i></span>`).join("") : esc(fd.words);
 /* the close focus written short: 1'2" (and the macro setting's, where the lens has one) */
 const modText = m => m && m.one ? m.one + (m.macro ? ` (macro ${m.macro})` : "") : "";
 const lensType = sp => sp.zoom ? "zoom" : sp.set ? "set" : "prime";
@@ -758,15 +788,15 @@ function finderCard(p, m, T) {
   const md = lensMod(it, sp), cf = md ? md.one ? modText(md) : m.pos != null && md.per ? md.per[m.pos] || "" : "" : "";
   const per = sp.per && md ? sp.per.map(x => ({ ...x, mod: md.per ? md.per[x.f] || "" : md.one ? modText(md) : "" })) : sp.per;
   if (cf) meta.push("CF\u00a0" + cf);
-  const fd = frontOf(it, sp), fdHere = fd && m.pos != null && fd.fr.per && fd.fr.per[m.pos] ? +fd.fr.per[m.pos] : null;
-  if (fd) meta.push(fdHere != null ? `Ø${fdHere}` : fd.text);
-  const fdNeed = fd && (fdHere != null ? fdNeeds(fdHere) : fd.need);
+  const fd = frontShow(it, sp), fdG = fd && m.pos != null && fd.per ? fd.per[String(m.pos)] : null;
+  if (fd) meta.push(fdG ? fdShort(fdG) : fd.text);
+  const fdNeed = fd && (fdG ? !!fdG.d && fdNeeds(fdG.d) : fd.need);
   const facts = [["Covers", COV_LABEL[sp.cov] || sp.cov], ["Mount", sp.mounts.filter(x => x !== "Other").join(", ")],
     ["Stop", sp.label ? sp.label + (sp.per && m.type === "set" ? sp.zooms ? " (the kit)" : " (the set)" : "") : ""],
     ["Focal length", sp.zoom ? `${fmtN(sp.zoom[0])}–${fmtN(sp.zoom[1])}mm zoom` : sp.zooms ? `${sp.zooms.length} zooms, ${fmtN(sp.zooms[0][0])}–${fmtN(sp.zooms[sp.zooms.length - 1][1])}mm` : sp.per ? `${sp.focals.length} lenses, ${fmtN(sp.focals[0])}–${fmtN(sp.focals[sp.focals.length - 1])}mm` : `${fmtN(sp.focals[0])}mm`],
     ["Type", [sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "Spherical", sp.probe ? "probe" : sp.tilt ? "tilt and shift" : sp.macro ? "macro" : sp.fisheye ? "fisheye" : ""].filter(Boolean).join(", ")],
     ["Close focus", md ? md.one ? modText(md) : m.pos != null && md.per && md.per[m.pos] ? `${md.per[m.pos]} (the ${pn(m.pos)})` : md.per ? "Lens by lens, below" : "" : ""],
-    ["Front diameter", fd ? (fdHere != null ? `${fdHere} mm (the ${pn(m.pos)})` : fd.words) + (fdNeed ? ` · ${MB_NEED}` : "") : ""]].filter(([, v]) => v);
+    [fd ? fdG ? fdG.t ? "Front" : "Front diameter" : fd.label : "", fd ? { html: (fdG ? esc(fdG.t ? `${fdShort(fdG)} (the ${pn(m.pos)})` : `${fdG.d} mm (the ${pn(m.pos)})`) : frontDd(fd)) + (fdNeed ? ` · ${MB_NEED}` : "") } : ""]].filter(([, v]) => v);
   return `<li class="f-card${on ? " on" : ""}${m.exact ? " exact" : ""}${open ? " open" : ""}" data-fcard="${esc(m.id)}">
     <button class="fv-tap" type="button" data-act="fv-row" data-id="${esc(m.id)}" aria-expanded="${open}" aria-label="${open ? "Less" : "More"} about ${esc(it.name)}"></button>
     <span class="f-nm" title="${esc(it.name)}">${nameHtml(lensShortName(it, sp), "")}</span>
@@ -777,7 +807,7 @@ function finderCard(p, m, T) {
     ${sp.per ? `<span class="f-per">${perHtml(per, m.pos, 2)}</span>` : ""}
     <span class="f-info"><span class="f-info-in"><span class="f-info-body">
       ${it.name !== lensShortName(it, sp) ? `<span class="f-full">${esc(it.name)}</span>` : ""}
-      <dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+      <dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v && v.html != null ? v.html : esc(v)}</dd></div>`).join("")}</dl>
       ${sp.per ? `<span class="f-set"><span class="f-set-h">${sp.zooms ? "Zoom by zoom" : "Lens by lens"}</span>${perTableHtml(per, m.pos)}</span>` : ""}
       ${noteOf(m.id) ? `<span class="inote">${esc(noteOf(m.id))}</span>` : ""}
     </span></span></span>
@@ -855,7 +885,7 @@ const finCmp = () => { const s = fin(); return Array.isArray(s.cmp) ? s.cmp : (s
 const cmpBarHtml = () => { const n = finCmp().length; return n ? `<div class="f-cmpbar" id="fCmpBar"><span>${CMP_ICON}<b class="num">${n}</b> to compare${n < 2 ? " · tick one more" : ""}</span><button type="button" class="btn sm" data-act="fin-cmp-clear">Clear</button><button type="button" class="btn primary sm" data-act="fin-cmp-open"${n < 2 ? " disabled" : ""}>Compare</button></div>` : ""; };
 function finCmpSheet() {
   const p = cur(), ids = finCmp().filter(id => ITEM.has(id)); if (ids.length < 2) { closeModal(); return; }
-  const L = ids.map(id => { const e = ITEM.get(id), sp = lensSpec(e.it, e.s.id); return { id, e, sp, md: sp ? lensMod(e.it, sp) : null, fd: sp ? frontOf(e.it, sp) : null }; }).filter(x => x.sp), n = L.length;
+  const L = ids.map(id => { const e = ITEM.get(id), sp = lensSpec(e.it, e.s.id); return { id, e, sp, md: sp ? lensMod(e.it, sp) : null, fd: sp ? frontShow(e.it, sp) : null }; }).filter(x => x.sp), n = L.length;
   const best = (vals, low) => { const nums = vals.map(v => v == null ? null : +v); const ok = nums.filter(v => v != null && !isNaN(v)); if (ok.length < 2) return -1; const b = low ? Math.min(...ok) : Math.max(...ok); return nums.filter(v => v === b).length === ok.length ? -1 : b; };
   const cell = (a, s, on) => `<td${on ? ' class="best"' : ""}>${a ? `<span class="cv">${a}</span>` : `<span class="na">—</span>`}${s ? `<span class="s">${s}</span>` : ""}</td>`;
   const stopN = x => x.sp.stop ? x.sp.stop[0] : null, cfMin = x => { const v = x.md ? (x.md.one ? [cfInches(x.md.one)] : Object.values(x.md.per || {}).map(cfInches)) : []; const k = v.filter(y => y != null); return k.length ? Math.min(...k) : null; };
@@ -869,14 +899,14 @@ function finCmpSheet() {
     ["Focal length", x => cell(esc(focalTxt(x.sp)))],
     ["Type", x => cell(esc([x.sp.ana ? (x.sp.squeeze ? x.sp.squeeze + " anamorphic" : "Anamorphic") : "Spherical", x.sp.probe ? "probe" : x.sp.macro ? "macro" : ""].filter(Boolean).join(", ")))],
     ["Close focus", x => cell(esc(x.md ? x.md.one ? modText(x.md) : "lens by lens below" : ""), "", bC >= 0 && cfMin(x) === bC)],
-    ["Front diameter", x => cell(x.fd ? esc(x.fd.words.replace(/;.*$/, "")) : "", x.fd && x.fd.need ? MB_SHORT : "", false)]];
+    [L.some(x => x.fd && x.fd.kind === "t") ? "Front" : "Front diameter", x => cell(x.fd ? esc(x.fd.kind === "t" ? x.fd.lines[0][1] : x.fd.words.replace(/;.*$/, "")) : "", x.fd && x.fd.need ? MB_SHORT : "", false)]];
   // lens by lens: every focal length any of them has, each on its own line (a set's lens, a prime, a zoom covering it)
   const fs = [...new Set(L.flatMap(x => x.sp.zoom ? [] : x.sp.focals || []))].sort((a, b) => a - b).slice(0, 24);
   const at = (x, f) => { const sp = x.sp; if (sp.zoom) return null;
-    if (sp.per) { const q = sp.per.find(y => y.f === f); if (!q) return null; return { t: q.label || sp.label || "", cf: x.md && x.md.per ? x.md.per[f] || "" : "", fd: x.fd && x.fd.fr.per ? x.fd.fr.per[f] || "" : "" }; }
-    return sp.focals && sp.focals[0] === f ? { t: sp.label || "", cf: x.md && x.md.one || "", fd: x.fd && x.fd.fr.one || "" } : null; };
+    if (sp.per) { const q = sp.per.find(y => y.f === f); if (!q) return null; return { t: q.label || sp.label || "", cf: x.md && x.md.per ? x.md.per[f] || "" : "", fd: x.fd && x.fd.per ? x.fd.at(f) : "" }; }
+    return sp.focals && sp.focals[0] === f ? { t: sp.label || "", cf: x.md && x.md.one || "", fd: x.fd && x.fd.one ? x.fd.at() : "" } : null; };
   const perRows = fs.length && L.some(x => x.sp.per) ? fs.map(f => { const v = L.map(x => at(x, f)), bt = best(v.map(y => y && y.t ? parseFloat(y.t.replace(/^[^\d]*/, "")) : null), true);
-    return `<tr class="band"><th colspan="${n}" scope="colgroup">${fmtN(f)}mm</th></tr><tr>${v.map(y => y ? cell(esc(y.t || "–"), esc([y.cf && "CF " + y.cf, y.fd && "Ø" + y.fd].filter(Boolean).join(" · ")), bt >= 0 && parseFloat((y.t || "").replace(/^[^\d]*/, "")) === bt) : cell("")).join("")}</tr>`; }).join("") : "";
+    return `<tr class="band"><th colspan="${n}" scope="colgroup">${fmtN(f)}mm</th></tr><tr>${v.map(y => y ? cell(esc(y.t || "–"), esc([y.cf && "CF " + y.cf, y.fd].filter(Boolean).join(" · ")), bt >= 0 && parseFloat((y.t || "").replace(/^[^\d]*/, "")) === bt) : cell("")).join("")}</tr>`; }).join("") : "";
   const head = x => { const on = p && p.items[x.id] ? lineQty(p.items[x.id]) : 0;
     return `<th scope="col"><div class="fc-h"><span class="md">${esc(lensShortName(x.e.it, x.sp))}</span><button type="button" class="iconbtn sm fc-x" data-act="fin-cmp-del" data-id="${esc(x.id)}" aria-label="Take ${esc(x.e.it.name)} out of the comparison">×</button></div>
       ${p && !p.browse ? `<button type="button" class="btn sm fc-add${on ? " on" : ""}" data-act="fin-cmp-add" data-id="${esc(x.id)}">${on ? `On the list · ${on}` : "+ Add"}</button>` : ""}</th>`; };

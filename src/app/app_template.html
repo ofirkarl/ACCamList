@@ -3877,6 +3877,11 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 /* ===== Find a lens, the matching block in the middle (Ofir 23.12, via ACC Boss): room before the first lens and after the last, unseen
    (the page's own ground, not the list's), so a block near either end still comes to the middle of the list's view (lfRoom) */
 :root .lf-list { margin-block: var(--lf-room, 0px); }
+/* a threaded lens's front, line by line (Ofir 23.12): "Thread 58", then each lens that differs on a line of its own; a pair never breaks */
+:root .fdl { display: block; }
+:root .fdl + .fdl { margin-top: 4px; }
+:root .fdl > b { font-weight: 600; color: var(--muted); display: inline-block; min-width: 4.2em; margin-inline-end: 6px; }
+:root .fdl > i { font-style: normal; white-space: nowrap; }
 </style>
 
 <div class="app">

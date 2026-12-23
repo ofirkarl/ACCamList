@@ -281,7 +281,7 @@ function specsHtml(it, extra, o = {}) {
     if (L.note && !perStops) out.push(`<span>${esc(L.note)}</span>`);
     else if (L.note && !/standard speed/i.test(L.note)) out.push(`<span>${esc(L.note)}</span>`);
     if (md && md.one && !set) out.push(`<span class="mod" title="Close focus">CF ${esc(modText(md))}</span>`);
-    { const fd = frontOf(it, sp); if (fd) out.push(`<span class="fd${fd.need ? " adapt" : ""}" title="Front diameter ${esc(fd.words)}${fd.need ? ` · bigger than a standard ${MB_STD} mm matte box: ${MB_NEED}` : ""}">${fd.text}${fd.need ? ` · ${MB_SHORT}` : ""}</span>`); }
+    { const fd = frontShow(it, sp); if (fd) out.push(`<span class="fd${fd.need ? " adapt" : ""}" title="${fd.kind === "t" ? "Screw-in filter" : "Front diameter"} ${esc(fd.words)}${fd.need ? ` · bigger than a standard ${MB_STD} mm matte box: ${MB_NEED}` : ""}">${fd.text}${fd.need ? ` · ${MB_SHORT}` : ""}</span>`); }
     if (set) per = perTableHtml(sp.per.map(x => ({ ...x, label: x.label || L.stop || "", mod: md ? md.per ? md.per[x.f] || "" : md.one ? modText(md) : "" : "" })));
   }
   if (it.camera) out.push(`<span class="cov">${esc(it.camera.sensor === "fixed" ? "Fixed lens" : it.camera.sensor)}</span>`);
