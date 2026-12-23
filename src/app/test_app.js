@@ -2985,7 +2985,7 @@ global.fsFatalTest = () => {
   ok(JSON.stringify([P.items, P.cams, Q.items]) === pb && !C.findProd(made.p.id), "nothing is written by making it until it's put in, and the source is untouched");
 
   // the sheet: Copy from | Copy to only with the flag; Copy to: your lists, a new list (name, house)
-  C.app.pid = U.id; modals.length = 0; C.cpfOpen(U); let sh = modals.pop() || "";
+  C.setCvOn(false); C.app.pid = U.id; modals.length = 0; C.cpfOpen(U); let sh = modals.pop() || "";
   ok(!/data-act="cpf-dir"/.test(sh) && /Copy from another list/.test(sh), "flag off: the copy sheet is Copy from, as it was");
   C.setCvOn(true); modals.length = 0; C.cpfRender(); sh = modals.pop() || "";
   ok(/data-act="cpf-dir" data-v="from" aria-pressed="true"/.test(sh) && /data-act="cpf-dir" data-v="to" aria-pressed="false"/.test(sh), "flag on: Copy from | Copy to on the copy sheet");
