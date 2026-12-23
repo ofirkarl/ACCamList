@@ -3863,6 +3863,17 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 .hd-badge { position: absolute; top: -10px; inset-inline-end: -10px; z-index: 3; min-width: 28px; height: 28px; padding: 0 8px; box-sizing: border-box; border-radius: var(--r-sm); background: var(--accent); color: var(--accent-fg); font: 700 var(--fs-sm)/28px var(--font-mono, ui-monospace, monospace); text-align: center; }
 .hd-ghost.into { scale: .3; opacity: 0; transition: scale .25s ease-in, opacity .25s ease-in; }
 @media (prefers-reduced-motion: reduce) { .sel-in .pc-mark i, .sel-in + .sel-dock, .hd-ghost > .prod-card { animation: none; } .prod-card.lifted, .hd-ghost.into { transition: none; } }
+/* ===== The check, clearer rows (Ofir 23.12, option B, via ACC Boss): between two rows an inset divider in the accent (the colour of
+   the row's Split and Note icons: 3:1 and more on the block, light and dark), and one rhythm of 12 inside every block: the bar ->
+   the group's title -> the first row, the divider -> a row's first line, between its lines, its last line -> the next divider.
+   The review only (import and Copy to); Add Gear and the Camera List keep theirs */
+:root .imp-review .imp-row { border-top: 0; padding-block: 12px; row-gap: 12px; }
+:root .imp-review .imp-row + .imp-row { padding-top: calc(12px + 1.5px); }   /* the divider's own 1.5px, so 12 are seen under it */
+:root .imp-review .imp-row + .imp-row::before { content: ""; position: absolute; top: 0; inset-inline: 12px; height: 1.5px; border-radius: 1px; background: var(--accent); pointer-events: none; }
+:root .imp-review .imp-row .imp-sub { row-gap: 12px; }   /* the list's words on a line of their own (320px, large text): the same 12 */
+:root .imp-review .imp-row .imp-set-n { padding-block: 0; }
+:root .imp-review .imp-row > .imp-o { margin-bottom: 0; }   /* a set's words over its name: the same 12 */
+:root .imp-review .imp-grp > .ck-h { padding: 12px 12px 0; }
 </style>
 
 <div class="app">

@@ -114,6 +114,14 @@ const STACK = [
   ["camempty", "section.pad:has(> #listSecs)", ":scope > .list-tools, :scope > .empty-state, :scope > #listSecs", 16],
   ["camstack", "section.pad:has(> #listSecs)", ":scope > .list-tools, :scope > .bycat-ask, :scope > .warnbox, :scope > .cov-done, :scope > #listSecs", 16],
 ];
+// the lines inside a row keep one rhythm (Ofir 23.12): the space from the row's top line (its border, or a divider drawn by its
+//   ::before) to its first line, between every two of its lines, and from its last line to its bottom are all the same: [screen,
+//   rows, the space or null for "all the same as each other", the parts whose own children are lines when they wrap]. A line is
+//   a band of what's in the row; things side by side are one band, and a wrapping group of chips stays one line
+const LINES = [
+  ["cvrev", "#modal .imp-review .imp-row", 12, ".imp-sub"], ["impsplit", "#modal .imp-review .imp-row", 12, ".imp-sub"], ["impset", "#modal .imp-review .imp-row", 12, ".imp-sub"], ["impkid", "#modal .imp-review .imp-row", 12, ".imp-sub"],   // the check's rows (option B)
+  ["cvrev", "#modal .imp-review > .au-head", null], ["impsplit", "#modal .imp-review > .au-head", null],   // its head: as much above as below
+];
 // things of one role that share one height: [screen, selector]
 const SAME = [
   ["impopen", "#modal .imp-sheet .modal-actions > *, #modal .imp-voice > *, #modal .imp-lang > button"], ["impmic", "#modal .imp-sheet .modal-actions > *, #modal .imp-voice > *, #modal .imp-lang > button"],   // the dictation row, one height (Ofir 22.12, A)
@@ -212,7 +220,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
     await pg.evaluate(BIG(k));
     await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });   // measured at rest, not halfway through a fade
-    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look, k1, BTN_R: btnR }) => {
+    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, ROWS, BETWEEN, STACK, LINES, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look, k1, BTN_R: btnR }) => {
       const BTN_R = eval(btnR);
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
@@ -258,6 +266,17 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         if (bs.length < 3) { out.push(`stack: only ${bs.length} block(s) in ${col}`); continue; }
         for (let i = 1; i < bs.length; i++) { const g = seen(bs[i]).top - seen(bs[i - 1]).bottom;
           if (Math.abs(g - gap) > 1) out.push(`not one rhythm: ${(bs[i - 1].className || bs[i - 1].id).split(" ")[0]} -> ${(bs[i].className || bs[i].id).split(" ")[0]} ${g.toFixed(1)}px, should be ${gap}px`); } }
+      for (const [scr, rowSel, gap, split] of LINES) { if (scr !== name) continue; const rows = [...document.querySelectorAll(rowSel)].filter(vis);
+        if (!rows.length) { out.push(`lines: nothing found for ${rowSel}`); continue; }
+        for (const row of rows) { const rr = row.getBoundingClientRect(), rc = getComputedStyle(row), bf = getComputedStyle(row, "::before");
+          const top = rr.top + parseFloat(rc.borderTopWidth) + (bf.content !== "none" && bf.position === "absolute" && parseFloat(bf.top) === 0 ? parseFloat(bf.height) || 0 : 0), bot = rr.bottom - parseFloat(rc.borderBottomWidth);
+          const items = []; for (const c of row.children) { if (!vis(c)) continue; 
+            if (split && c.matches(split)) { for (const d of c.children) if (vis(d)) items.push(d.getBoundingClientRect()); } else items.push(c.getBoundingClientRect()); }
+          items.sort((x, y) => x.top - y.top); const bands = [];
+          for (const q of items) { const l = bands[bands.length - 1]; if (l && q.top < l.b - .5) l.b = Math.max(l.b, q.bottom); else bands.push({ t: q.top, b: q.bottom }); }
+          if (!bands.length) continue; const gs = [bands[0].t - top]; for (let i = 1; i < bands.length; i++) gs.push(bands[i].t - bands[i - 1].b); gs.push(bot - bands[bands.length - 1].b);
+          const want = gap == null ? gs[0] : gap;
+          if (gs.some(g => Math.abs(g - want) > 1)) out.push(`lines not one rhythm: ${rowSel} "${row.textContent.trim().slice(0, 24)}" ${gs.map(g => g.toFixed(1)).join(" / ")}${gap == null ? "" : `, should be ${gap}px`}`); } }
       // nothing framed sits on a framed block of another kind
       const edge = (el, side) => { const c = getComputedStyle(el); return parseFloat(c["border" + side + "Width"]) > 0 && c["border" + side + "Style"] !== "none" || !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor) || c.boxShadow !== "none"; };
       const kind = el => el.id === "listSecs" ? "section" : (el.classList[0] || el.tagName);
@@ -389,7 +408,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       // nothing covers words or another control (Ofir 22.12): on a sheet, the sheet; on the preview, the preview; else the page
       { const mo = document.getElementById("modal"), pv = document.getElementById("preview"); for (const x of eval(OVERLAP)(mo && vis(mo) ? mo : pv && vis(pv) ? pv : document.getElementById("view"))) out.push(x); }
       return { out, rows, looks, warn, inl: INLOOKS };
-    }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look: w === 400 && k === 1, k1: k === 1, BTN_R: BTN_R.toString() });
+    }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK, LINES, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look: w === 400 && k === 1, k1: k === 1, BTN_R: BTN_R.toString() });
     if (r.rows) rows[`@${w}px x${k}`] = Object.assign(rows[`@${w}px x${k}`] || {}, { [name]: r.rows });
     for (const x of [...new Set(r.out)]) bad.push(`${name} @${w}px x${k}: ${x}`);
     for (const x of r.looks || []) LOOKS.push({ scr: name, ...x }); for (const x of r.warn || []) WARN.add(x); for (const x of r.inl || []) INL.push(x);

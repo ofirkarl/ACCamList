@@ -3149,3 +3149,11 @@ global.fsFatalTest = () => {
     && /@media \(prefers-reduced-motion: reduce\) \{ \.sel-in \.pc-mark i, \.sel-in \+ \.sel-dock, \.hd-ghost > \.prod-card \{ animation: none; \}/.test(builtHtml), "home B's blocks in CSS; with less motion asked for, nothing animates");
   ps[0].arch = undefined; A.app.sel = sel0; A.app.productions.splice(0, A.app.productions.length, ...keep);
 }
+// the check's rows, option B (Ofir 23.12, via ACC Boss): an inset divider in the accent between two rows, and one rhythm of 12 in each
+// row (the divider -> its first line = between its lines = its last line -> the next); the review only, Add Gear and the Camera List keep theirs
+{
+  ok(/:root \.imp-review \.imp-row \{ border-top: 0; padding-block: 12px; row-gap: 12px; \}/.test(builtHtml) && /:root \.imp-review \.imp-row \+ \.imp-row \{ padding-top: calc\(12px \+ 1\.5px\); \}/.test(builtHtml)
+    && /:root \.imp-review \.imp-row \.imp-sub \{ row-gap: 12px; \}/.test(builtHtml) && /:root \.imp-review \.imp-grp > \.ck-h \{ padding: 12px 12px 0; \}/.test(builtHtml), "the check's rows: one rhythm of 12, the divider's 1.5px not taken from it");
+  ok(/:root \.imp-review \.imp-row \+ \.imp-row::before \{ content: ""; position: absolute; top: 0; inset-inline: 12px; height: 1\.5px;[^}]*background: var\(--accent\);/.test(builtHtml), "the check's rows: an inset divider in the accent, the colour of the row's icon buttons");
+  ok(!/(^|[\s,}])(\.cat-body|#tree|#listSecs)[^{]*\.imp-row/.test(builtHtml), "the check's divider stays in the review: Add Gear and the Camera List untouched");
+}
