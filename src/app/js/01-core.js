@@ -246,9 +246,9 @@ function perHtml(per, hi, around, cf) {
 /* a set lens by lens as a small table, like the Lens Cards: the same three rows in every set, focal length, stop and close focus
    (a figure not known: a dash).
    At most 6 lenses a row; a bigger set in even rows (8: 4 + 4), the columns lined up from row to row */
-function perTableHtml(per, hi) {   // hi: the focal length looked for (Find a lens), its column marked
+function perTableHtml(per, hi, fd) {   // hi: the focal length looked for (Find a lens), its column marked; fd (frontShow): a row of threads, or fronts, where the set's differ
   if (!per || !per.length) return "";
-  const n = per.length, rows = Math.ceil(n / 6), k = Math.ceil(n / rows);
+  const n = per.length, rows = Math.ceil(n / 6), k = Math.ceil(n / rows), fr = !!(fd && fd.per && !fd.same);
   let out = "";
   for (let r = 0; r < rows; r++) {
     const part = per.slice(r * k, r * k + k), pad = k - part.length;
@@ -256,8 +256,9 @@ function perTableHtml(per, hi) {   // hi: the focal length looked for (Find a le
     const line = (cls, head, val, first) => { const top = first && r ? " top" : "";
       return `<span class="lt-h r-${cls}${top}">${head}</span>` + part.map((x, i) => `<span class="${cls} r-${cls}${i % 2 ? " z" : ""}${hi != null && x.f === hi ? " on" : ""}${top}">${esc(val(x))}</span>`).join("") + `<span class="${cls} r-${cls} pad${top}"></span>`.repeat(pad); };
     out += line("mm", "MM", perMM, true) + line("t", "T", x => (x.label || "").replace(/^T\s*/i, "") || "–") + line("cf", "CF", x => x.mod || "–");
+    if (fr) out += line("fd", fd.kind === "t" ? "THREAD" : "Ø", x => fd.cellOf(x.f));
   }
-  return `<span class="lt-row"><span class="lt" style="--k:${k}" title="Lens by lens: focal length, stop, close focus">${out}</span></span>`;
+  return `<span class="lt-row"><span class="lt${fr ? " x-fd" : ""}" style="--k:${k}" title="Lens by lens: focal length, stop, close focus">${out}</span></span>`;
 }
 /* ---------- specs: lens coverage, camera sensor ---------- */
 const COV_LABEL = { FF: "Full frame", LF: "Large format", S35: "Super 35", "APS-C": "APS-C / S35", S16: "Super 16", MFT: "MFT", MF: "Medium format", "2/3": '2/3" B4' };

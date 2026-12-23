@@ -3187,7 +3187,15 @@ global.fsFatalTest = () => {
     const ts = t ? (t.one ? [t.one] : Object.values(t.per || {})) : [], hasT = ts.some(v => v && v !== "none"), c = chip(e.it);
     if (hasT ? !/^(Thread \d|Rear filter)/.test(c) || /Ø/.test(c) : f && !/^Ø\d/.test(c)) bad.push(`${id}: "${c}"`); }
   ok(!bad.length, "every lens in every house: one with a screw-in thread shows the thread and never its Ø; one without shows its Ø" + (bad.length ? ": " + bad.slice(0, 8).join("; ") : ""));
-  ok(/\[fd \? fd\.label : "", fd \? \{ html: frontDd\(fd\) \} : ""\]/.test(builtHtml) && /fd && fd\.one \? fd\.at\(\) : ""/.test(builtHtml), "Find a lens: its card and its rows show the same figure (the thread, or the Ø)");
-  ok(/fd: x\.fd && x\.fd\.per \? x\.fd\.at\(f\) : ""/.test(builtHtml) && /L\.some\(x => x\.fd && x\.fd\.kind === "t"\) \? "Front" : "Front diameter"/.test(builtHtml), "Compare: lens by lens and its Front row show the thread for a threaded lens");
-  ok(/`<span class="fdl">\$\{f \? `<b>\$\{esc\(f\)\}<\/b> ` : ""\}<i>\$\{esc\(v\)\}<\/i><\/span>`/.test(builtHtml) && /:root \.fdl > i \{ font-style: normal; white-space: nowrap; \}/.test(builtHtml), "a threaded lens's front line by line (Thread 58, then 18mm  Thread 77), a figure never broken");
+  // Ofir 23.12: the whole set alike, its figure on its own row (B: "Filter thread 58 mm", "Front diameter 95 mm"); figures that differ, a row in Lens by lens (C)
+  const lt = it => A.specsHtml(it, "", {});
+  ok(!/r-fd/.test(lt(sp3)), "the Add Gear line keeps its table as it was (the chip says Thread 58–77)");
+  ok(/\[fd \? fd\.label : "", fd \? frontDd\(fd\) : ""\]/.test(builtHtml) && /perTableHtml\(per, null, fd\)/.test(builtHtml) && /perTableHtml\(per, m\.pos, fd\)/.test(builtHtml),
+    "Find a lens's card and the finder's card: the front row from frontDd, and Lens by lens given the figures");
+  ok(/const frontDd = fd => fd\.same \? fdVal\(fd\.one \|\| Object\.values\(fd\.per\)\[0\]\) : "Lens by lens, below";/.test(builtHtml) && /label: "Filter thread"/.test(builtHtml)
+    && /const fdVal = g => g\.t \? \(g\.t === "rear" \? "Rear filter" : `\$\{g\.t\} mm`\) : `\$\{g\.d\} mm`;/.test(builtHtml), "a set all alike: Filter thread 58 mm (or Front diameter 95 mm); figures that differ: Lens by lens, below");
+  ok(/fr = !!\(fd && fd\.per && !fd\.same\)/.test(builtHtml) && /if \(fr\) out \+= line\("fd", fd\.kind === "t" \? "THREAD" : "Ø", x => fd\.cellOf\(x\.f\)\);/.test(builtHtml)
+    && /:root \.lt\.x-fd > \.r-cf \{ border-bottom: 0; \}/.test(builtHtml), "Lens by lens: a THREAD row (or Ø, in a set with no thread) only where the set's figures differ; its closing line under it");
+  ok(/fd: x\.fd && x\.fd\.per \? x\.fd\.at\(f\) : ""/.test(builtHtml) && /esc\(x\.fd\.same \? x\.fd\.kind === "t" \? x\.fd\.at\(x\.sp\.per \? x\.sp\.per\[0\]\.f : null\) : x\.fd\.words : "lens by lens below"\)/.test(builtHtml),
+    "Compare: a set all alike shows its figure, one whose figures differ says lens by lens below; lens by lens shows each one (Thread 77, Ø114)");
 }

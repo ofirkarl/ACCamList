@@ -225,11 +225,11 @@ function lfSheet(id) {
     ["Stop", sp.label ? sp.label + (sp.per ? (sp.zooms ? " (the kit)" : " (the set)") : "") : "", "sp"],
     ["Covers", COV_LABEL[sp.cov] || sp.cov], ["Mount", sp.mounts.filter(m => m !== "Other").join(", ")],
     ["Type", [sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "Spherical", sp.probe ? "probe" : sp.tilt ? "tilt and shift" : sp.macro ? "macro" : sp.fisheye ? "fisheye" : ""].filter(Boolean).join(", ")],
-    ["Maker", it.brand || ""], ["Close focus", md ? md.one ? modText(md) : md.per ? "Lens by lens, below" : "" : ""], [fd ? fd.label : "", fd ? { html: frontDd(fd) } : ""]].filter(f => f[1]);
+    ["Maker", it.brand || ""], ["Close focus", md ? md.one ? modText(md) : md.per ? "Lens by lens, below" : "" : ""], [fd ? fd.label : "", fd ? frontDd(fd) : ""]].filter(f => f[1]);
   const on = finCmp().includes(id), url = safeUrl(it.url), lst = !p.browse && app.lensFrom, n = lst && p.items[id] ? lineQty(p.items[id]) : 0;
   showModal(`<div class="sheet lf-sheet"><div class="lf-sh"><h3 class="plain" dir="auto">${esc(it.name)}</h3><button class="iconbtn lf-x" type="button" data-act="modal-close" aria-label="Close">${XS_ICON}</button></div>
-    <dl class="lf-dl">${facts.map(([k, v, c]) => `<div><dt>${esc(k)}</dt><dd${c ? ` class="${c}"` : ""}>${v && v.html != null ? v.html : esc(v)}</dd></div>`).join("")}</dl>
-    ${sp.per ? `<div class="f-set"><span class="f-set-h">${sp.zooms ? "Zoom by zoom" : "Lens by lens"}</span>${perTableHtml(per, null)}</div>` : ""}
+    <dl class="lf-dl">${facts.map(([k, v, c]) => `<div><dt>${esc(k)}</dt><dd${c ? ` class="${c}"` : ""}>${esc(v)}</dd></div>`).join("")}</dl>
+    ${sp.per ? `<div class="f-set"><span class="f-set-h">${sp.zooms ? "Zoom by zoom" : "Lens by lens"}</span>${perTableHtml(per, null, fd)}</div>` : ""}
     ${noteOf(id) ? `<p class="inote">${esc(noteOf(id))}</p>` : ""}
     <div class="lf-acts">${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Product page</a>` : ""}<button type="button" class="btn${lst ? "" : " primary"} f-cmp" data-act="fin-cmp" data-id="${esc(id)}" aria-pressed="${on}">Compare</button>
       ${lst ? `<button type="button" class="btn primary lf-add" data-act="lf-add" data-id="${esc(id)}">${lfAddTxt(n)}</button>` : ""}</div></div>`);

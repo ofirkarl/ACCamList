@@ -77,7 +77,7 @@ const SCREENS = {
   impsplit: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["2x Alexa Mini", "24v Brick for Alexa Mini + Charger x4", "משהו שלא קיים", "Easyrig"].join(String.fromCharCode(10)), "utopia"), ready: false }; impReview(); impSplit(1); impSplit(1);`,
   lfdrop: `app.lensFrom = { browse: true, houseId: "different" }; lf.cur = 85; app.view = "lensfind"; render(); lfOpen();`,
   lenslist: `app.pid = P.id; app.lensFrom = P; app.view = "lensfind"; render();`,
-  // a lens's card, its front (Ofir 23.12): a threaded set line by line (SP3: Thread 58, 18mm / 100mm Thread 77), a threaded single lens, a set with no thread (its Ø)
+  // a lens's card, its front (Ofir 23.12): figures that differ in Lens by lens (SP3: a THREAD row; Radiance: a Ø row), a single lens on its own row (Filter thread 67 mm)
   lfsp3: `app.lensFrom = { browse: true, houseId: "utopia" }; app.view = "lensfind"; render(); lfSheet("utopia:cooke-sp3-full-frame-6-lens-prime-set");`,
   lfthr: `app.lensFrom = { browse: true, houseId: "utopia" }; app.view = "lensfind"; render(); lfSheet("utopia:thypoch-simera-c-100mm-t1-9-ff-e-mount");`,
   lfrad: `app.lensFrom = { browse: true, houseId: "utopia" }; app.view = "lensfind"; render(); lfSheet("utopia:zeiss-supreme-prime-radiance-diamond-6-lens-set-pl-mount");`,

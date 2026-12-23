@@ -686,22 +686,26 @@ function frontShow(it, sp) {
   if (!one && !per) return null;
   const figs = one ? [one] : Object.values(per), kind = figs.some(g => g.t) ? "t" : "d";
   const at = f => { const g = one || (per && per[String(f)]); return g ? fdShort(g) : ""; };
+  // its cell in Lens by lens: the thread (58, rear), or the Ø of a lens that has none (Ø110 beside threads; 114 in a set with no thread at all)
+  const cellOf = f => { const g = one || (per && per[String(f)]); return !g ? "–" : g.t ? (g.t === "rear" ? "rear" : g.t) : kind === "t" ? "Ø" + g.d : g.d; };
   // lines: the set's usual figure, then each lens that differs on a line of its own ([focal, text])
   const lines = (() => { if (one) return [[null, fdShort(one)]]; const n = new Map(); for (const g of figs) { const k = fdShort(g); n.set(k, (n.get(k) || 0) + 1); }
     const main = [...n.entries()].sort((a, b) => b[1] - a[1])[0][0]; return [[null, main], ...Object.entries(per).filter(([, g]) => fdShort(g) !== main).map(([f, g]) => [f + "mm", fdShort(g)])]; })();
   if (kind === "t") {
     const ts = [...new Set(figs.filter(g => g.t).map(g => g.t))], nums = ts.filter(t => t !== "rear").map(Number).sort((a, b) => a - b);
     const text = nums.length ? (nums[0] === nums[nums.length - 1] ? `Thread ${nums[0]}` : `Thread ${nums[0]}–${nums[nums.length - 1]}`) : "Rear filter";
-    return { fr, one, per, kind, at, lines, need: false, label: "Front", text, words: lines[0][1] + (lines.length > 1 ? "; " + lines.slice(1).map(([f, v]) => `${f}: ${v}`).join(", ") : "") };
+    return { fr, one, per, kind, at, cellOf, lines, same: lines.length === 1, need: false, label: "Filter thread", text, words: lines[0][1] + (lines.length > 1 ? "; " + lines.slice(1).map(([f, v]) => `${f}: ${v}`).join(", ") : "") };
   }
   const vals = figs.map(g => +g.d), lo = Math.min(...vals), hi = Math.max(...vals), need = vals.some(fdNeeds);
-  return { fr, one, per, kind, at, lines, lo, hi, need, label: "Front diameter", text: lo === hi ? `Ø${lo}` : `Ø${lo}–${hi}`,
+  return { fr, one, per, kind, at, cellOf, lines, same: lines.length === 1, lo, hi, need, label: "Front diameter", text: lo === hi ? `Ø${lo}` : `Ø${lo}–${hi}`,
     // in words, for the lens's facts: one figure; a set's usual one, and the lenses that differ
     words: (() => { if (one || lo === hi) return `${lo} mm`; const n = new Map(); for (const v of vals) n.set(v, (n.get(v) || 0) + 1); const main = [...n.entries()].sort((a, b) => b[1] - a[1])[0][0];
       return `${main} mm; ${Object.entries(per).filter(([, g]) => +g.d !== main).map(([f, g]) => `${f}mm: ${g.d}`).join(", ")}`; })() };
 }
-/* the front in a lens's facts: a threaded lens line by line ("Thread 58", then "18mm  Thread 77"); a clamp-on one in words, as before */
-const frontDd = fd => fd.kind === "t" ? fd.lines.map(([f, v]) => `<span class="fdl">${f ? `<b>${esc(f)}</b> ` : ""}<i>${esc(v)}</i></span>`).join("") : esc(fd.words);
+/* the front in a lens's facts (Ofir 23.12): the whole set alike, its figure on its own row ("Filter thread 58 mm", or "Front diameter 95 mm" as before);
+   figures that differ, "Lens by lens, below", where Lens by lens has a row of them (perTableHtml) */
+const fdVal = g => g.t ? (g.t === "rear" ? "Rear filter" : `${g.t} mm`) : `${g.d} mm`;
+const frontDd = fd => fd.same ? fdVal(fd.one || Object.values(fd.per)[0]) : "Lens by lens, below";
 /* the close focus written short: 1'2" (and the macro setting's, where the lens has one) */
 const modText = m => m && m.one ? m.one + (m.macro ? ` (macro ${m.macro})` : "") : "";
 const lensType = sp => sp.zoom ? "zoom" : sp.set ? "set" : "prime";
@@ -796,7 +800,7 @@ function finderCard(p, m, T) {
     ["Focal length", sp.zoom ? `${fmtN(sp.zoom[0])}–${fmtN(sp.zoom[1])}mm zoom` : sp.zooms ? `${sp.zooms.length} zooms, ${fmtN(sp.zooms[0][0])}–${fmtN(sp.zooms[sp.zooms.length - 1][1])}mm` : sp.per ? `${sp.focals.length} lenses, ${fmtN(sp.focals[0])}–${fmtN(sp.focals[sp.focals.length - 1])}mm` : `${fmtN(sp.focals[0])}mm`],
     ["Type", [sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "Spherical", sp.probe ? "probe" : sp.tilt ? "tilt and shift" : sp.macro ? "macro" : sp.fisheye ? "fisheye" : ""].filter(Boolean).join(", ")],
     ["Close focus", md ? md.one ? modText(md) : m.pos != null && md.per && md.per[m.pos] ? `${md.per[m.pos]} (the ${pn(m.pos)})` : md.per ? "Lens by lens, below" : "" : ""],
-    [fd ? fdG ? fdG.t ? "Front" : "Front diameter" : fd.label : "", fd ? { html: (fdG ? esc(fdG.t ? `${fdShort(fdG)} (the ${pn(m.pos)})` : `${fdG.d} mm (the ${pn(m.pos)})`) : frontDd(fd)) + (fdNeed ? ` · ${MB_NEED}` : "") } : ""]].filter(([, v]) => v);
+    [fd ? fdG ? fdG.t ? "Filter thread" : "Front diameter" : fd.label : "", fd ? (fdG ? `${fdVal(fdG)} (the ${pn(m.pos)})` : frontDd(fd)) + (fdNeed ? ` · ${MB_NEED}` : "") : ""]].filter(([, v]) => v);
   return `<li class="f-card${on ? " on" : ""}${m.exact ? " exact" : ""}${open ? " open" : ""}" data-fcard="${esc(m.id)}">
     <button class="fv-tap" type="button" data-act="fv-row" data-id="${esc(m.id)}" aria-expanded="${open}" aria-label="${open ? "Less" : "More"} about ${esc(it.name)}"></button>
     <span class="f-nm" title="${esc(it.name)}">${nameHtml(lensShortName(it, sp), "")}</span>
@@ -807,8 +811,8 @@ function finderCard(p, m, T) {
     ${sp.per ? `<span class="f-per">${perHtml(per, m.pos, 2)}</span>` : ""}
     <span class="f-info"><span class="f-info-in"><span class="f-info-body">
       ${it.name !== lensShortName(it, sp) ? `<span class="f-full">${esc(it.name)}</span>` : ""}
-      <dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v && v.html != null ? v.html : esc(v)}</dd></div>`).join("")}</dl>
-      ${sp.per ? `<span class="f-set"><span class="f-set-h">${sp.zooms ? "Zoom by zoom" : "Lens by lens"}</span>${perTableHtml(per, m.pos)}</span>` : ""}
+      <dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+      ${sp.per ? `<span class="f-set"><span class="f-set-h">${sp.zooms ? "Zoom by zoom" : "Lens by lens"}</span>${perTableHtml(per, m.pos, fd)}</span>` : ""}
       ${noteOf(m.id) ? `<span class="inote">${esc(noteOf(m.id))}</span>` : ""}
     </span></span></span>
   </li>`;
@@ -899,7 +903,7 @@ function finCmpSheet() {
     ["Focal length", x => cell(esc(focalTxt(x.sp)))],
     ["Type", x => cell(esc([x.sp.ana ? (x.sp.squeeze ? x.sp.squeeze + " anamorphic" : "Anamorphic") : "Spherical", x.sp.probe ? "probe" : x.sp.macro ? "macro" : ""].filter(Boolean).join(", ")))],
     ["Close focus", x => cell(esc(x.md ? x.md.one ? modText(x.md) : "lens by lens below" : ""), "", bC >= 0 && cfMin(x) === bC)],
-    [L.some(x => x.fd && x.fd.kind === "t") ? "Front" : "Front diameter", x => cell(x.fd ? esc(x.fd.kind === "t" ? x.fd.lines[0][1] : x.fd.words.replace(/;.*$/, "")) : "", x.fd && x.fd.need ? MB_SHORT : "", false)]];
+    [L.some(x => x.fd && x.fd.kind === "t") ? L.every(x => !x.fd || x.fd.kind === "t") ? "Filter thread" : "Thread / front" : "Front diameter", x => cell(x.fd ? esc(x.fd.same ? x.fd.kind === "t" ? x.fd.at(x.sp.per ? x.sp.per[0].f : null) : x.fd.words : "lens by lens below") : "", x.fd && x.fd.need ? MB_SHORT : "", false)]];
   // lens by lens: every focal length any of them has, each on its own line (a set's lens, a prime, a zoom covering it)
   const fs = [...new Set(L.flatMap(x => x.sp.zoom ? [] : x.sp.focals || []))].sort((a, b) => a - b).slice(0, 24);
   const at = (x, f) => { const sp = x.sp; if (sp.zoom) return null;
