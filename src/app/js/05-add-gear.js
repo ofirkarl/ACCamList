@@ -219,7 +219,7 @@ const GRIP = `<svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor
 function editRowHtml(it, kB, q, brand) {
   return `<li class="item edit${catSel.has(it.id) ? " picked" : ""}" data-drop="${esc(kB)}" data-row="${esc(it.id)}"${brand ? ` data-brand="${esc(brand)}"` : ""}><button class="handle" type="button" data-drag="cat" data-id="${esc(it.id)}" aria-label="Drag ${esc(it.name)} to another heading">${GRIP}</button>
     <span class="info"><span class="nm-row"><span class="nm">${nameHtml(it.name, q)}</span></span>${q && it.sku && norm(it.sku).includes(q) ? `<span class="specs"><span class="sku">${hl(it.sku, q)}</span></span>` : ""}${noteHtml(it.id)}</span>
-    ${linkHtml(it, ITEM.get(it.id)?.h) || `<span class="ext-gap" aria-hidden="true"></span>`}<button class="btn sm" type="button" data-act="cat-edit" data-id="${esc(it.id)}">Edit</button></li>`;
+    ${linkHtml(it, ITEM.get(it.id)?.h) || `<span class="ext-gap" aria-hidden="true"></span>`}<button class="btn icon-btn ed-pen" type="button" data-act="cat-edit" data-id="${esc(it.id)}" aria-label="Edit ${esc(it.name)}">✎</button></li>`;   // a square pencil, the headers' glyph: the name keeps the width "Edit" took (Ofir 24.12)
 }
 /* a lens subcategory split by format, largest first; items without a known format go last ("Other").
    Only when it holds more than one format; folders the user made are left as they are. */

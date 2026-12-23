@@ -3293,3 +3293,15 @@ global.fsFatalTest = () => {
   ok(/e\.key === "Escape"\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); addMenuClose\(true\);/.test(src) && /ArrowDown: i \+ 1, ArrowUp: i - 1, Home: 0, End: its\.length - 1/.test(src), "Escape closes it (focus back on the \"+\"); the arrow keys, Home and End move in it");
   ok(/case "new-item": addMenuClose\(true\); catEditDialog/.test(src) && /case "new-folder": addMenuClose\(true\); folderDialog/.test(src), "a choice closes the menu and opens its dialog, which returns the focus to the \"+\"");
 }
+
+// an item's Edit in Add Gear's edit mode: a 44px square pencil (the icon role, the headers' glyph), named "Edit <item>", so the name
+// keeps the width the word took (Ofir 24.12, via ACC Boss)
+{ const D = A.houseById("different"), p = A.newProduction({ name: "Pen", houseId: "different" }); A.app.productions.push(p); A.app.pid = p.id; A.app.view = "production";
+  const was = new Set(A.app.open); Object.assign(A.app, { editCat: true, cat: "filters", q: "" }); ["filters", "filters/diffusers", "filters/diffusers/Black Pro-Mist"].forEach(k => A.app.open.add(k));
+  const t = A.treeHtml(p, D); A.app.editCat = false; A.app.open = was; A.app.cat = "all"; A.app.view = "home";
+  const rows = t.split('<li class="item edit').slice(1).map(x => x.slice(0, x.indexOf("</li>"))), pens = rows.map(x => (x.match(/<button class="btn icon-btn ed-pen" type="button" data-act="cat-edit" data-id="[^"]+" aria-label="Edit ([^"]+)">✎<\/button>/) || [])[1]);
+  ok(rows.length > 5 && pens.every(Boolean), `edit mode: every item's Edit is a square pencil (${rows.length} rows)`);
+  ok(pens.some(n => /Black Pro-Mist/.test(n)) && rows.every((x, i) => x.includes(`<span class="nm">`) && pens[i]), "named Edit <item name>");
+  ok(!rows.some(x => />Edit<\/button>/.test(x)), "no word Edit in the rows");
+  ok(/#tree li\.item\.edit > \.ed-pen \{ flex: none;/.test(builtHtml), "the pencil keeps its square");
+}

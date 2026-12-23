@@ -228,7 +228,7 @@ const OVERLAP = `(root) => {
 const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement); let s = ':root{'; for (const n of ['2xs','xs','sm','md','base','lg','xl','2xl','3xl','4xl','5xl','6xl','display']) s += '--fs-' + n + ':' + (parseFloat(cs.getPropertyValue('--fs-' + n)) * ${k}).toFixed(1) + 'px;'; const st = document.createElement('style'); st.textContent = s + '}'; document.head.appendChild(st); })()`;
 (async () => {
   if (!exe) { console.error("no Chrome or Edge found: set CHROME"); process.exit(2); }
-  const b = await chromium.launch({ executablePath: exe }), bad = [], rows = {}, LOOKS = [], WARN = new Set(), INL = [];
+  const b = await chromium.launch({ executablePath: exe }), bad = [], rows = {}, LOOKS = [], WARN = new Set(), INL = [], TWOLINE = [];
   const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : null;   // ONLY=camlist,camstuck runs those screens alone (allnames: the every-name sweep; wide: the wide preview)
   for (const w of WIDTHS) for (const k of SIZES) for (const [name, setup] of Object.entries(SCREENS).filter(([n]) => !ONLY || ONLY.includes(n))) {
     const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true });
@@ -442,21 +442,28 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250); await pg.evaluate(BIG(k));
     await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
-    const r = await pg.evaluate(async ({ OVERLAP }) => { const out = [], f = eval(OVERLAP), wait = () => new Promise(r => setTimeout(r, 60));
+    const r = await pg.evaluate(async ({ OVERLAP, TWO }) => { const out = [], tw = {}, f = eval(OVERLAP), wait = () => new Promise(r => setTimeout(r, 60));
+      // an item's name takes at most 2 lines at 400px x1 (Ofir 24.12, via ACC Boss), in Add Gear (browsing and editing) and the Camera List;
+      // REPORT ONLY for now: the count per view and house is printed, nothing fails, until the long names that remain are dealt with
+      const lines = el => { const rg = document.createRange(); rg.selectNodeContents(el); const tops = []; for (const q of rg.getClientRects()) { if (!q.width || !q.height) continue; if (!tops.some(t => Math.abs(t - q.top) < 4 || (q.top > t && q.top < t + 6))) tops.push(q.top); } return tops.length; };
+      const two = (sel, tag) => { if (TWO) for (const el of document.querySelectorAll(sel)) { if (!el.getClientRects().length) continue; const n = lines(el); (tw[tag] = tw[tag] || [0, 0])[1]++; if (n >= 3) tw[tag][0]++; } };
       app.settings.welcomed = true; closeModal();
       for (const h of DATA.rental_houses) { const P = newProduction({ name: "שמש של חורף בגליל העליון", houseId: h.id }); P.byCat = true; app.productions.push(P);
         app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; app.q = ""; render(); await wait();
         const all = document.querySelector('[data-act="tree-all"]'); if (all) all.click(); await wait();
         const tree = document.getElementById("tree"); if (!tree) { out.push(`addgear ${h.id}: no catalog`); continue; }
         for (const x of f(tree)) out.push(`addgear ${h.id}: ${x}`);
+        two("#tree li.item .nm", `addgear ${h.id}`);
         // edit mode, every folder still open (Ofir 24.12): each block's "+" and its folder's name beside it, on every real folder name
         app.editCat = true; render(); document.querySelectorAll("#tree details[data-k]").forEach(d => app.open.add(d.dataset.k)); render(); await wait();
-        for (const x of f(document.getElementById("tree"))) out.push(`addgear edit ${h.id}: ${x}`); app.editCat = false;
+        for (const x of f(document.getElementById("tree"))) out.push(`addgear edit ${h.id}: ${x}`); two("#tree li.item .nm", `addgear edit ${h.id}`); app.editCat = false;
         h.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 6 === 0).forEach(it => setQty(P, it.id, 1));
         app.tab = "list"; allSections(P).forEach(s => app.open.delete("secx/" + s.id)); render(); await wait();   // every section open
-        for (const x of f(document.getElementById("view"))) out.push(`camlist ${h.id}: ${x}`); }
-      return out; }, { OVERLAP });
-    for (const x of new Set(r)) bad.push(`all names @${w}px x${k}: ${x}`);
+        for (const x of f(document.getElementById("view"))) out.push(`camlist ${h.id}: ${x}`); two("#listSecs li.line .nm", `camlist ${h.id}`); }
+      return { out, tw }; }, { OVERLAP, TWO: w === 400 && k === 1 });
+    for (const x of new Set(r.out)) bad.push(`all names @${w}px x${k}: ${x}`);
+    // report only for now (ACC Boss 24.12): it fails once the long names that remain are dealt with
+    for (const [t, [n, all]] of Object.entries(r.tw)) if (n) TWOLINE.push(`${t}: ${n} of ${all} names in 3+ lines`);
     for (const e of errs) bad.push(`all names @${w}px x${k}: page error ${e}`);
     await pg.close();
   }
@@ -600,6 +607,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     const ls = Object.entries(byLook).sort((a, b) => b[1].size - a[1].size);
     for (const [l, ws] of ls.slice(1)) bad.push(`field not the fields' look: ${[...ws].slice(0, 4).join(", ")}: ${l}; the fields' look is ${ls[0][0]}`); }
   for (const x of WARN) console.log("warning: " + x);
+  if (TWOLINE.length) console.log("names in 3+ lines at 400px x1 (report only, not failing yet):\n  " + TWOLINE.join("\n  "));
   const uniq = [...new Set(bad)];
   console.log(uniq.length ? uniq.join("\n") + `\n\n${uniq.length} problem(s)` : "layout check: all clear");
   process.exit(uniq.length ? 1 : 0);
