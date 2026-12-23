@@ -3014,3 +3014,11 @@ global.fsFatalTest = () => {
   ok(JSON.stringify(U.items) === before, "and the list copied from is still as it was");
   C.setCvOn(false); C.app.dupFrom = null; C.app.view = "home"; global.window = W0;
 }
+{ // families for Copy a list (Import list → Learning Curve, 23.12): a drive's dock is not the drive; a hi-hat is never baby, short or tall legs
+  const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
+  const C = new Function(js + ";return { cvFamOk, impToks, impMatchName };")(), T = s => C.impToks(C.impMatchName(s)), fam = (a, b) => C.cvFamOk(T(a), T(b));
+  ok(!fam("Codex Compact Drive Dock – TB3", "Codex Compact Drive 960GB") && fam("Codex Compact Drive Dock – TB3", "Codex Drive Dock"), "copy a list: a drive's dock is never the drive, a dock is a dock");
+  ok(!fam("Ronford-Baker High Hat", "Ronford Baker Heavy Duty Baby Tripod (150mm)") && !fam("Hi-Hat With 150mm Bowl", "Ronford-Baker Tall Tripod Legs 150mm") && !fam("Baby Legs 150mm", "Ronford-Baker Heavy-Duty Tall Tripod (150mm)")
+    && !fam("Ronford-Baker Heavy-Duty Short Tripod (150mm)", "Medium Duty Baby Tripod (150mm)") && fam("Ronford-Baker High Hat", "Hi-Hat With 150mm Bowl") && fam("Baby Legs 150mm", "Ronford Baker Heavy Duty Baby Tripod (150mm)"),
+    "copy a list: a hi-hat, baby, short and tall legs are each their own kind");
+  global.window = W0; }
