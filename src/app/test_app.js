@@ -3165,3 +3165,7 @@ global.fsFatalTest = () => {
   ok(/if \(need > \(lf\.room \|\| 0\)\) lf\.room = need;/.test(builtHtml) && /:root \.lf-list \{ margin-block: var\(--lf-room, 0px\); \}/.test(builtHtml), "Find a lens: room around the list so the ends come to the middle too, only ever grown (nothing moves as the ruler does)");
   ok(/behavior: smooth && !lfCalm\(\) \? "smooth" : "auto"/.test(builtHtml), "Find a lens: the list glides there, unless less motion is asked");
 }
+{ // front vs screw-in thread: each figure filed as what it is; a front is always wider than its thread (Data Research 23.12, after Ofir's SP3 question)
+  const FD = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "catalog", "front", "front_data.json"), "utf8")), bad = [];
+  for (const [k, v] of Object.entries(FD)) for (const [f, t] of Object.entries(v.ft || {})) { const d = (v.fd || {})[f]; if (/^\d+$/.test(t) && /^\d+$/.test(d || "") && !(+d - +t >= 3 && +d - +t <= 20)) bad.push(`${k} ${f}: front ${d}, thread ${t}`); }
+  ok(!bad.length, "every lens with a front and a thread has the front 3–20 mm wider (a thread filed as a front, or a barrel figure as a front, fails)" + (bad.length ? ": " + bad.join("; ") : "")); }
