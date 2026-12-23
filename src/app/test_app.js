@@ -3239,3 +3239,27 @@ global.fsFatalTest = () => {
   ok(!/[^-]color: var\(--hc[,)]/.test(css), "no text in a bare house colour: text uses var(--hci, var(--hc))");
   ok(/html\[data-house\] body\.form-on \{ --accent: var\(--hci, var\(--hc\)\);/.test(css) && /--sf-ink: color-mix\(in srgb, var\(--hci, var\(--hc\)\) 85%, #000\);/.test(css), "New production's house theme: its accent and text ink from the house's ink");
 }
+
+// Add Gear edit mode: "+ New item in <folder>" in every folder, the house's own too; the item stays there (Ofir 23.12, ACC Boss ruling)
+{ const D = A.houseById("different"), keep = JSON.stringify((A.app.settings.catalog || {}).different || null);
+  const hasHouseFolder = x => x.items && A.groupItems(x.items, x).some(([g, its]) => g && its.some(it => !it.own)) && !A.isFlat(D, x);
+  const s = [...D._subs.values()].find(x => x.groupBy && hasHouseFolder(x)) || [...D._subs.values()].find(hasHouseFolder);   // a folder the house made (Diffusers › Black Pro-Mist)
+  const [g] = A.groupItems(s.items, s).find(([g, its]) => g && its.some(it => !it.own)), kB = s.key + "/" + g, cid = s.key.split("/")[0];
+  const p = A.newProduction({ name: "Fold", houseId: "different" }); A.app.productions.push(p); A.app.pid = p.id; A.app.view = "production";
+  Object.assign(A.app, { editCat: true, cat: cid, q: "" }); A.app.open.add(cid); A.app.open.add(s.key); A.app.open.add(kB);
+  const t = A.treeHtml(p, D); A.app.editCat = false; A.app.cat = "all";
+  ok(t.includes(`data-act="new-item" data-k="${kB.replace(/"/g, "&quot;")}"`), `edit mode: a house folder (${s.name} › ${g}) has its own + New item`);
+  modals.length = 0; A.catEditDialog(D, null, kB); const dlg = modals.pop() || "";
+  const sel = ((dlg.match(/<select id="ci-g"[^>]*>([^]*?)<\/select>/) || [])[1] || "").match(/value="([^"]*)" selected/);
+  ok(sel && sel[1] === g, `New item in a house folder: the dialog opens on that folder (${sel && sel[1]})`);
+  const id = A.createOwnItem(D, { name: "Zqxv Folder Thing", brand: "Zqxv", s: s.key, g });
+  const inG = () => { const e = A.ITEM.get(id); return !!e && e.s.key === s.key && A.grpOf(e.it, e.s) === g; };
+  ok(inG(), "saved: the new item sits in the house folder");
+  A.app.settings = JSON.parse(JSON.stringify(A.app.settings)); A.applyCatalog();
+  ok(inG(), "after a reload (or a sync of the settings to another device) it is still in that folder");
+  A.setShared({ different: { data: { newItems: [] }, at: "2026-12-23T10:00:00Z" } }); A.applyCatalog();
+  ok(inG(), "after the house's shared catalog refreshes it is still in that folder");
+  A.saveCatItem(D, id, { name: "Zqxv Folder Thing 2", brand: "Zqxv", s: s.key, g });
+  ok(inG() && A.ITEM.get(id).it.name === "Zqxv Folder Thing 2", "editing it keeps it in the house folder");
+  A.deleteOwnItem(D, id); ok(!A.ITEM.get(id), "deleting it works the same");
+  A.setShared({}); A.app.settings.catalog.different = JSON.parse(keep); if (!A.app.settings.catalog.different) delete A.app.settings.catalog.different; A.applyCatalog(); A.app.view = "home"; }
