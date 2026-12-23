@@ -101,6 +101,7 @@ document.addEventListener("click", e => {
     case "cpf-dir": if (app.cpf) { app.cpf.dir = b.dataset.v === "to" ? "to" : ""; cpfRender(); } break;   // Copy from | Copy to
     case "cv-pick": cvPick(b.dataset.id); break;
     case "cv-house": cvHouseTap(b); break;
+    case "cv-tgt": cvTgt(b.dataset.v); break;
     case "cv-new": cvNew(); break;
     case "imp-use": impUse(); break;
     case "imp-split": impSplit(+b.dataset.i); break;

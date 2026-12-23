@@ -2991,6 +2991,10 @@ global.fsFatalTest = () => {
   ok(/data-act="cpf-dir" data-v="from" aria-pressed="true"/.test(sh) && /data-act="cpf-dir" data-v="to" aria-pressed="false"/.test(sh), "flag on: Copy from | Copy to on the copy sheet");
   C.app.cpf.dir = "to"; modals.length = 0; C.cpfRender(); sh = modals.pop() || "";
   ok(/Copy to another list/.test(sh) && /data-act="cpf-dir" data-v="to" aria-pressed="true"/.test(sh) && /data-act="cv-pick" data-id="/.test(sh) && !sh.includes(`data-act="cv-pick" data-id="${U.id}"`), "Copy to: your other lists to pick, not this one");
+  ok(/data-act="cv-tgt" data-v="old" aria-pressed="true"/.test(sh) && !/id="cv-name"/.test(sh) && /class="cpf-src" data-act="cv-pick"[^>]*style="--hc:var\(--house-/.test(sh), "option C: One of my lists | A new list, the lists shown first, each in its house's colour");
+  C.app.cpf.tgt = "new"; modals.length = 0; C.cpfRender(); sh = modals.pop() || "";
+  ok(!/data-act="cv-pick"/.test(sh) && /<div class="cv-new" id="cvNew" style="--hc:var\(--house-utopia/.test(sh) && /<p class="hint cv-hint" hidden>/.test(sh), "A new list: only its part, in the house's colour; the other-house hint kept but hidden at the same house");
+  C.app.cpf.tgt = "";
   ok(/id="cv-name"[^>]*value="Zq Copy U – Utopia"/.test(sh) && /data-act="cv-house" data-house="fitussi"/.test(sh) && /data-act="cv-new"/.test(sh), "Copy to: a new list, its name \"<name> – <house>\", the house to pick");
   C.app.dupFrom = U.id; ok(!/data-act="cv-to"|dupHint/.test(C.viewForm()), "the Duplicate form has no Copy to"); C.app.dupFrom = null;
 
@@ -3001,8 +3005,8 @@ global.fsFatalTest = () => {
   C.getUndo()(); ok(T.items[lf.it.id].qty === 1 && !T.items[s4.it.id], "Undo takes it out again");
   const TF = mk("fitussi", "Zq Copy TF"); C.app.pid = U.id; C.cpfOpen(U); C.app.cpf.dir = "to"; C.app.cpf.house = "different"; modals.length = 0;
   C.cvPick(TF.id);
-  ok(C.impStateGet() && C.impStateGet().hid === "fitussi" && C.impStateGet().cv.into === TF.id && /Add \d+ lines?/.test(modals.join("")) && /Copy to Fitussi/.test(modals.join("")) && !Object.keys(TF.items).length, "another house: checked against that list's house (not the one picked for a new list), the button says Add, nothing in yet");
-  ok(/Similar · check|Not in Fitussi: pick another/.test(modals.join("")) && /the same<\/b>/.test(modals.join("")), "the check's groups: the same (folded), Similar, Not in Fitussi");
+  ok(C.impStateGet() && C.impStateGet().hid === "fitussi" && C.impStateGet().cv.into === TF.id && /Add \d+ lines?/.test(modals.join("")) && /Copy to <span class="nw">Fitussi[^<]*<\/span>/.test(modals.join("")) && !Object.keys(TF.items).length, "another house: checked against that list's house (not the one picked for a new list), the button says Add, nothing in yet");
+  ok(/<div class="cv-grp (?:cv-sim|cv-none)"><div class="ck-h">(?:Similar · check|Not in <span class="nw">Fitussi[^<]*<\/span>: pick another)/.test(modals.join("")) && /the same<\/b>/.test(modals.join("")), "the check's groups: the same (folded), Similar and Not in Fitussi each in its block, the house's name kept whole");
   C.impUse();
   ok(TF.items[rowOf(C.cvRows(U, "fitussi"), lf).id] && Object.values(TF.items).some(l => l.custom && l.name === "Zq cine tape 1 inch") && C.app.pid === TF.id, "Add: the checked lines are in that list (typed lines too), and it opens");
   const TP = mk("fitussi", "Zq Copy TP"); C.cpfOpen(P); C.app.cpf.dir = "to"; C.cvPick(TP.id); C.impUse();

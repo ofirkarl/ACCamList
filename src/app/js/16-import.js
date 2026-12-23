@@ -1242,7 +1242,7 @@ function impStartPick(sel) {
 }
 const impHid = () => (document.getElementById("housePick") || { dataset: {} }).dataset.value || "";
 // its title and a × to close it, as Sign in has (Ofir 21.12)
-const impHead = (t, more = "") => `<div class="au-head"><h3 class="plain">${esc(t)}</h3>${more ? `<span class="grow"></span>${more}` : ""}<button class="au-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>`;
+const impHead = (t, more = "", raw = false) => `<div class="au-head"><h3 class="plain">${raw ? t : esc(t)}</h3>${more ? `<span class="grow"></span>${more}` : ""}<button class="au-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>`;
 /* the list as the app read it, line by line (Ofir 21.12): to hold what was understood against the list itself; the document icon of
    Add Gear's rental forms opens it, and Back returns to the check as it was */
 const impOgBtn = () => { const t = impState && impState.file ? `Open ${impState.file.name}` : "The list as read";
@@ -1316,7 +1316,8 @@ function impFoldToggle(b) {   // the found lines, folded or open, kept as they a
   impState.showFound = !impState.showFound;
   const box = document.getElementById("impFound"); if (box) box.hidden = !impState.showFound;
   b.setAttribute("aria-expanded", String(impState.showFound));
-  const sm = b.querySelector("small"); if (sm) sm.textContent = `${impState.cv ? `The same at ${(houseById(impState.hid) || {}).name || "the house"}.` : "Matched for sure."} ${impState.showFound ? "Tap to fold them." : "Tap to see them."}`;
+  const sm = b.querySelector("small"), tap = impState.showFound ? "Tap to fold them." : "Tap to see them.";
+  if (sm) { if (impState.cv) sm.innerHTML = `The same at <span class="nw">${esc((houseById(impState.hid) || {}).name || "the house")}</span>. ${tap}`; else sm.textContent = `Matched for sure. ${tap}`; }
 }
 const impSay = rows => { const n = k => rows.filter(r => r.kind === k).length;
   return [`${rows.length} line${rows.length === 1 ? "" : "s"}`, n("sure") && `${n("sure")} found`, n("maybe") && `${n("maybe")} to check`, n("none") && `${n("none")} not in the catalog`].filter(Boolean).join(", ") + "."; };
@@ -1399,13 +1400,14 @@ function impReview() {
   const { rows, hid } = impState, h = houseById(hid) || { name: "the house" }, say = impSay(rows);
   const of = k => rows.filter(r => r.kind === k).sort((a, b) => impOrd(a) - impOrd(b));
   const cv = !!impState.cv;   // a list copied to another house: the same, similar, or not there
-  const grp = [[cv ? "Similar · check" : "To check", "maybe"], [cv ? `Not in ${h.name}: pick another, or keep it typed under Other` : `Not in ${h.name}'s catalog: typed in, under Other`, "none"]]
-    .map(([t, k]) => { const rs = of(k); return rs.length ? `<div class="ck-h">${esc(t)}</div>` + rs.map(impRowHtml).join("") : ""; }).join("");
+  const hn = `<span class="nw">${esc(h.name)}</span>`;   // Diff-e-rent never broken at its hyphens
+  const grp = [[cv ? "Similar · check" : "To check", "maybe", "cv-sim"], [cv ? `Not in ${hn}: pick another, or keep it typed under Other` : `Not in ${esc(h.name)}'s catalog: typed in, under Other`, "none", "cv-none"]]
+    .map(([t, k, g]) => { const rs = of(k); if (!rs.length) return ""; const body = `<div class="ck-h">${cv ? t : esc(t)}</div>` + rs.map(impRowHtml).join(""); return cv ? `<div class="cv-grp ${g}">${body}</div>` : body; }).join("");   // a copy's groups, each in its own block (option C)
   // what was found for sure: folded into one line at the top, opened by a tap (Ofir 21.12, option 2); only what's unsure is open
   const sure = of("sure"), open = !!impState.showFound;
-  const fold = sure.length ? `<button class="imp-fold" type="button" data-act="imp-fold" aria-expanded="${open}" aria-controls="impFound"><span class="imp-fold-ok" aria-hidden="true">✓</span><span class="imp-fold-t"><b>${sure.length} ${cv ? "the same" : "found"}</b><small>${cv ? `The same at ${esc(h.name)}.` : "Matched for sure."} ${open ? "Tap to fold them." : "Tap to see them."}</small></span><span class="imp-fold-chev" aria-hidden="true"></span></button>`
+  const fold = sure.length ? `<button class="imp-fold" type="button" data-act="imp-fold" aria-expanded="${open}" aria-controls="impFound"><span class="imp-fold-ok" aria-hidden="true">✓</span><span class="imp-fold-t"><b>${sure.length} ${cv ? "the same" : "found"}</b><small>${cv ? `The same at ${hn}.` : "Matched for sure."} ${open ? "Tap to fold them." : "Tap to see them."}</small></span><span class="imp-fold-chev" aria-hidden="true"></span></button>`
     + `<div class="imp-found" id="impFound"${open ? "" : " hidden"}>${sure.map(impRowHtml).join("")}</div>` : "";
-  showModal(`<div class="sheet ck-sheet imp-sheet">${impHead(cv ? `Copy to ${h.name}` : "Check the import", impOgBtn())}<p class="hint" id="impSay">${esc(say)}</p>
+  showModal(`<div class="sheet ck-sheet imp-sheet">${cv ? impHead(`Copy to ${hn}`, impOgBtn(), true) : impHead("Check the import", impOgBtn())}<p class="hint" id="impSay">${esc(say)}</p>
     <div class="ck-list">${fold}${grp}</div>
     <div class="modal-actions"><button class="btn" type="button" data-act="imp-back">Back</button><span class="grow"></span><button class="btn primary" type="button" data-act="imp-use" id="impUse">${esc(impUseText())}</button></div></div>`);
 }
@@ -1834,19 +1836,29 @@ const cvNewName = (src, hid) => `${cpfName(src)} – ${((houseById(hid) || {}).n
 function cvToHtml(src) {
   const at = x => x.updatedAt || x.createdAt || 0, hid = (app.cpf && app.cpf.house) || src.houseId;
   const lists = app.productions.filter(x => !x.browse && x !== src).sort((a, z) => at(mainOf(z)) - at(mainOf(a)) || (a.mainOf ? 1 : 0) - (z.mainOf ? 1 : 0));
-  const tag = x => { const xh = houseById(x.houseId); return x.houseId !== src.houseId && xh ? `<span class="cpf-h" style="--hc:var(--house-${esc(x.houseId)}, var(--accent))">${esc(xh.name)}</span>` : ""; };
+  const t = (app.cpf && app.cpf.tgt) || (lists.length ? "old" : "new");   // into one of your lists, or a new one (option C, Ofir 23.12): only the one picked is shown
+  const hc = id => `--hc:var(--house-${esc(id)}, var(--accent))`, nw = id => `<span class="nw">${esc((houseById(id) || {}).name || "")}</span>`;
+  const tag = x => x.houseId !== src.houseId && houseById(x.houseId) ? `<span class="cpf-h" style="${hc(x.houseId)}">${esc(houseById(x.houseId).name)}</span>` : "";
   const its = x => { const n = totals(x).lines; return `${n} item${n === 1 ? "" : "s"}`; };
-  const rows = lists.length ? `<div class="cpf-list">${lists.map(x => `<button type="button" class="cpf-src" data-act="cv-pick" data-id="${esc(x.id)}"><b dir="auto">${esc(cpfName(x))}</b><span class="hint">${[cpfUnit(x), tag(x), its(x)].filter(Boolean).join(" · ")}</span></button>`).join("")}</div>` : `<p class="hint">There's no other list yet.</p>`;
-  const houses = HOUSES.map(h => `<button class="house-opt" type="button" data-act="cv-house" data-house="${h.id}" aria-pressed="${h.id === hid}" style="--hc:var(--house-${esc(h.id)}, var(--accent))"><b>${esc(h.name.split(" ")[0])}</b></button>`).join("");
   const n = totals(src).lines;
+  const tgl = `<div class="seg sm cv-tgt" role="group" aria-label="Copy to"><button type="button" data-act="cv-tgt" data-v="old" aria-pressed="${t === "old"}">One of my lists</button><button type="button" data-act="cv-tgt" data-v="new" aria-pressed="${t === "new"}">A new list</button></div>`;
+  const body = t === "old"
+    ? (lists.length ? `<div class="cpf-list">${lists.map(x => `<button type="button" class="cpf-src" data-act="cv-pick" data-id="${esc(x.id)}" style="${hc(x.houseId)}"><b dir="auto">${esc(cpfName(x))}</b><span class="hint">${[cpfUnit(x), tag(x), its(x)].filter(Boolean).join(" · ")}</span></button>`).join("")}</div>` : `<p class="hint">There's no other list yet.</p>`)
+      + `<div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button></div>`
+    : `<div class="cv-new" id="cvNew" style="${hc(hid)}">
+        <div class="field"><label for="cv-name">Name</label><input id="cv-name" maxlength="80" dir="auto" autocomplete="off" value="${esc((app.cpf && app.cpf.name) || cvNewName(src, hid))}"></div>
+        <div class="field"><span class="lbl" id="cv-house-lbl">Rental house</span><div class="house-pick" id="cvHouse" role="group" aria-labelledby="cv-house-lbl" data-value="${esc(hid)}">${HOUSES.map(h => `<button class="house-opt" type="button" data-act="cv-house" data-house="${h.id}" aria-pressed="${h.id === hid}" style="${hc(h.id)}"><b>${esc(h.name.split(" ")[0])}</b></button>`).join("")}</div></div>
+        <p class="hint cv-hint"${hid === src.houseId ? " hidden" : ""}>Another house: each line is checked against its catalog first.</p></div>
+      <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="button" data-act="cv-new" id="cvNewGo">${hid === src.houseId ? "Create list" : "Check and create"}</button></div>`;
   return `<div class="sheet cpf-sheet"><div class="cs-head"><h3 class="plain">Copy to another list</h3><button class="iconbtn cs-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>
     ${cvDirHtml("to")}
-    <p class="hint cpf-to">From <b dir="ltr"><bdi>${esc(cpfName(src))}</bdi>${cpfUnit(src) ? " · " + cpfUnit(src) : ""}</b> · ${n} item${n === 1 ? "" : "s"}. A list at another house is checked against its catalog first.</p>
-    <div class="ck-h">One of your lists</div>${rows}
-    <div class="ck-h">A new list</div>
-    <div class="field"><label for="cv-name">Name</label><input id="cv-name" maxlength="80" dir="auto" autocomplete="off" value="${esc((app.cpf && app.cpf.name) || cvNewName(src, hid))}"></div>
-    <div class="field"><span class="lbl" id="cv-house-lbl">Rental house</span><div class="house-pick" id="cvHouse" role="group" aria-labelledby="cv-house-lbl" data-value="${esc(hid)}">${houses}</div></div>
-    <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="button" data-act="cv-new" id="cvNewGo">${hid === src.houseId ? "Create list" : "Check and create"}</button></div></div>`;
+    <p class="hint cpf-to">From <b dir="ltr"><bdi>${esc(cpfName(src))}</bdi>${cpfUnit(src) ? " · " + cpfUnit(src) : ""}</b> at ${nw(src.houseId)} · ${n} item${n === 1 ? "" : "s"}.</p>
+    ${tgl}${body}</div>`;
+}
+// One of my lists | A new list: the sheet again, showing the one picked (a name typed for the new list is kept)
+function cvTgt(v) {
+  if (!app.cpf) return; const inp = document.getElementById("cv-name"); if (inp) app.cpf.name = inp.value;
+  app.cpf.tgt = v === "new" ? "new" : "old"; cpfRender();
 }
 // a house picked for the new list: its name follows it, unless you typed one
 function cvHouseTap(b) {
@@ -1856,6 +1868,8 @@ function cvHouseTap(b) {
   if (inp && inp.value.trim() === was) inp.value = cvNewName(src, app.cpf.house);
   const w = document.getElementById("cvHouse"); if (w) { w.dataset.value = app.cpf.house; w.querySelectorAll(".house-opt").forEach(o => o.setAttribute("aria-pressed", String(o === b))); }
   const go = document.getElementById("cvNewGo"); if (go) go.textContent = app.cpf.house === src.houseId ? "Create list" : "Check and create";
+  const box = document.getElementById("cvNew"); if (box) box.style.setProperty("--hc", `var(--house-${app.cpf.house}, var(--accent))`);
+  const hint = box && box.querySelector(".cv-hint"); if (hint) hint.hidden = app.cpf.house === src.houseId;
 }
 // this list's lines, every camera's, as one list: the same item once, its counts added (as applySavedList wants it)
 function cvAllItems(src) {
