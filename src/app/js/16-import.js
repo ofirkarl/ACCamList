@@ -1194,7 +1194,7 @@ function impItems(rows) {
     const nd = r.id ? impNd(r.id, r.name, r.ndc || []) : [];   // an ND set: the filters the lines name, all of them together
     const kids = (r.kids || []).map(c => ({ name: String(c.name).slice(0, 120), qty: c.qty || 0 }));   // what came with it: under it on the list (a saved list's sub-lines keep their count)
     if (by.has(k)) { const x = by.get(k); if (kids.length) x.kids = [...(x.kids || []), ...kids]; if (x.lens && impSetLine(r)) x.qty = Math.max(x.qty, r.qty); else x.qty += r.qty; x.lens = x.lens && impSetLine(r); if (nd.length) x.nd = [...new Set([...(x.nd || []), ...nd])]; }
-    else by.set(k, r.id && ITEM.has(r.id) ? { id: r.id, qty: r.qty, ...(impTxOk(r) && r.tx !== undefined ? (r.tx === r.rx ? {} : { tx: r.tx, rx: r.rx }) : impTxRxOf(r)), lens: impSetLine(r), note: (r.note || "").slice(0, 200), ...(nd.length ? { nd } : {}), ...(r.nm ? { name: r.nm } : {}), ...(kids.length ? { kids } : {}) } : { name: (r.nm || r.name).slice(0, 120), section: CAT_OTHER, qty: r.qty, note: (r.note || "").slice(0, 200), ...(kids.length ? { kids } : {}) });
+    else by.set(k, r.id && ITEM.has(r.id) ? { id: r.id, qty: r.qty, ...(impTxOk(r) && r.tx !== undefined ? (r.tx === r.rx ? {} : { tx: r.tx, rx: r.rx }) : impTxRxOf(r)), lens: impSetLine(r), note: (r.note || "").slice(0, 200), ...(nd.length ? { nd } : {}), ...(r.nm ? { name: r.nm } : {}), ...(kids.length ? { kids } : {}) } : { name: (r.nm || r.name).slice(0, 120), section: r.sec || CAT_OTHER, qty: r.qty, note: (r.note || "").slice(0, 200), ...(kids.length ? { kids } : {}) });
   }
   return [...by.values()].map(({ lens, ...x }) => ({ ...x, qty: Math.min(999, x.qty) }));
 }
@@ -1316,11 +1316,12 @@ function impFoldToggle(b) {   // the found lines, folded or open, kept as they a
   impState.showFound = !impState.showFound;
   const box = document.getElementById("impFound"); if (box) box.hidden = !impState.showFound;
   b.setAttribute("aria-expanded", String(impState.showFound));
-  const sm = b.querySelector("small"); if (sm) sm.textContent = `Matched for sure. ${impState.showFound ? "Tap to fold them." : "Tap to see them."}`;
+  const sm = b.querySelector("small"); if (sm) sm.textContent = `${impState.cv ? `The same at ${(houseById(impState.hid) || {}).name || "the house"}.` : "Matched for sure."} ${impState.showFound ? "Tap to fold them." : "Tap to see them."}`;
 }
 const impSay = rows => { const n = k => rows.filter(r => r.kind === k).length;
   return [`${rows.length} line${rows.length === 1 ? "" : "s"}`, n("sure") && `${n("sure")} found`, n("maybe") && `${n("maybe")} to check`, n("none") && `${n("none")} not in the catalog`].filter(Boolean).join(", ") + "."; };
 const SPLIT_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7M12 14 6 8M12 14l6-6M6 3v5h5M18 3v5h-5"/></svg>`;
+const impTag = r => r.tag ? ` <span class="imp-unit">${esc(r.tag)}</span>` : "";   // a copied list's unit and camera, when it has more than one
 const impPart = r => { if (r.grp == null) return ""; const sib = impState.rows.filter(x => x.grp === r.grp).sort((a, b) => a.part - b.part); return sib.length > 1 ? ` · ${sib.indexOf(r) + 1} of ${sib.length}` : ""; };   // one line read in parts: which part
 const IMP_PEN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>`;
 // the name a line goes in with before it's changed: its item's (an ND set's with the filters the line names), or the line's own words
@@ -1337,7 +1338,7 @@ function impNm(i) {   // the pencil: the name opens as a field, or closes keepin
    pressed by itself, how many are ticked and All; each grade ticked goes in as a line of the set's count */
 function impSetHtml(r) {
   const h = (houseById(impState && impState.hid) || { name: "the house" }).name, n = r.set.gs.length, k = r.set.on.length, all = k === n;
-  return `<label class="ck-row imp-row imp-set"><span class="imp-o" dir="auto">“${esc(r.raw)}”</span><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-set-n" dir="auto">${esc(r.set.name)} – set</span>`
+  return `<label class="ck-row imp-row imp-set"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impTag(r)}</span><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-set-n" dir="auto">${esc(r.set.name)} – set</span>`
     + `<span class="imp-set-q">What's in this set? Tick what it holds.</span>`
     + `<span class="imp-grades" role="group" aria-label="Grades in “${esc(r.raw)}”">${r.set.gs.map((x, j) => `<button type="button" class="imp-gr" data-act="imp-gr" data-i="${r.i}" data-g="${j}" aria-pressed="${r.set.on.includes(j)}" aria-label="${esc(ITEM.get(x.id).it.name)}">${esc(x.g)}</button>`).join("")}</span>`
     + `<span class="imp-set-bar"><small>${k} of ${n} grades ${esc(h)} has · each a line of ${r.qty}</small><button class="btn sm" type="button" data-act="imp-gr-all" data-i="${r.i}" aria-pressed="${all}">${all ? "None" : `All ${n}`}</button></span>`
@@ -1351,7 +1352,7 @@ function impScrewHtml(r) {
   const ln = (t, ls, x) => `<b>${esc(t)}:</b> ${esc(impLensKey(ls) + (x.id ? "" : ` (${x.why})`))}`;   // each size in bold, as in the preview Ofir picked
   const key = [...f.sizes.map(x => ln(`${x.mm}mm`, x.lenses, x)), ...f.rings.map(x => ln(`${x.from}–${x.to} ring`, x.lenses, x)),
     ...(f.unknown.length ? [esc(`No screw-in size: ${f.unknown.join(" · ")}`)] : [])];
-  return `<label class="ck-row imp-row imp-set"><span class="imp-o" dir="auto">“${esc(r.raw)}”</span><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-set-n" dir="auto">${esc(s.name)} – screw-in</span>`
+  return `<label class="ck-row imp-row imp-set"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impTag(r)}</span><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-set-n" dir="auto">${esc(s.name)} – screw-in</span>`
     + `<span class="imp-set-q">${f.rings.length ? "One at the largest thread, a step-up ring for each smaller one." : "One for each thread size of the list's lenses."}</span>`
     + `<span class="imp-grades" role="group" aria-label="Sizes for “${esc(r.raw)}”">${s.gs.map((x, j) => `<button type="button" class="imp-gr" data-act="imp-gr" data-i="${r.i}" data-g="${j}" aria-pressed="${s.on.includes(j)}" aria-label="${esc(ITEM.get(x.id).it.name)}">${esc(x.g)}</button>`).join("")}</span>`
     + `<span class="imp-set-bar"><small>${key.join("<br>")}</small></span>`
@@ -1377,7 +1378,7 @@ function impRowHtml(r) {
   const name = r.nmOpen ? `<textarea class="imp-nmin" data-imp-nm="${r.i}" rows="1" maxlength="160" dir="auto" spellcheck="false" aria-label="Name on the list">${esc(r.nm || impNmOf(r))}</textarea>`
     : pick(r);   // found for sure too: the same menu, to put the right item in place of a wrong one (Ofir 21.12)
   // the list's own words first, over the item suggested for them (Ofir 21.12)
-  return `<label class="ck-row imp-row"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}</span><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-nmw">${name}<button class="imp-pen" type="button" data-act="imp-nm" data-i="${r.i}" aria-pressed="${!!r.nmOpen}" aria-label="Edit the name of “${esc(r.raw)}”" title="Edit the name">${IMP_PEN}</button></span>${impKidsHtml(r)}<span class="imp-sub">`
+  return `<label class="ck-row imp-row"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}${impTag(r)}</span><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-nmw">${name}<button class="imp-pen" type="button" data-act="imp-nm" data-i="${r.i}" aria-pressed="${!!r.nmOpen}" aria-label="Edit the name of “${esc(r.raw)}”" title="Edit the name">${IMP_PEN}</button></span>${impKidsHtml(r)}<span class="imp-sub">`
     + `<button class="btn sm imp-split" type="button" data-act="imp-split" data-i="${r.i}" aria-label="Split “${esc(r.raw)}”: one more item from this line">${SPLIT_ICON}<span>Split</span></button>`
     + (impTxOk(r) ? impTxHtml(r) : `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span>`) + `</span>`
     // a note for the line (Ofir 21.12, option 3): what the list's line says under the item, in grey; the line's own details come in it
@@ -1397,17 +1398,18 @@ const impOrd = r => r.grp != null ? r.grp + r.part / 1000 : r.i;
 function impReview() {
   const { rows, hid } = impState, h = houseById(hid) || { name: "the house" }, say = impSay(rows);
   const of = k => rows.filter(r => r.kind === k).sort((a, b) => impOrd(a) - impOrd(b));
-  const grp = [["To check", "maybe"], [`Not in ${h.name}'s catalog: typed in, under Other`, "none"]]
+  const cv = !!impState.cv;   // a list copied to another house: the same, similar, or not there
+  const grp = [[cv ? "Similar · check" : "To check", "maybe"], [cv ? `Not in ${h.name}: pick another, or keep it typed under Other` : `Not in ${h.name}'s catalog: typed in, under Other`, "none"]]
     .map(([t, k]) => { const rs = of(k); return rs.length ? `<div class="ck-h">${esc(t)}</div>` + rs.map(impRowHtml).join("") : ""; }).join("");
   // what was found for sure: folded into one line at the top, opened by a tap (Ofir 21.12, option 2); only what's unsure is open
   const sure = of("sure"), open = !!impState.showFound;
-  const fold = sure.length ? `<button class="imp-fold" type="button" data-act="imp-fold" aria-expanded="${open}" aria-controls="impFound"><span class="imp-fold-ok" aria-hidden="true">✓</span><span class="imp-fold-t"><b>${sure.length} found</b><small>Matched for sure. ${open ? "Tap to fold them." : "Tap to see them."}</small></span><span class="imp-fold-chev" aria-hidden="true"></span></button>`
+  const fold = sure.length ? `<button class="imp-fold" type="button" data-act="imp-fold" aria-expanded="${open}" aria-controls="impFound"><span class="imp-fold-ok" aria-hidden="true">✓</span><span class="imp-fold-t"><b>${sure.length} ${cv ? "the same" : "found"}</b><small>${cv ? `The same at ${esc(h.name)}.` : "Matched for sure."} ${open ? "Tap to fold them." : "Tap to see them."}</small></span><span class="imp-fold-chev" aria-hidden="true"></span></button>`
     + `<div class="imp-found" id="impFound"${open ? "" : " hidden"}>${sure.map(impRowHtml).join("")}</div>` : "";
-  showModal(`<div class="sheet ck-sheet imp-sheet">${impHead("Check the import", impOgBtn())}<p class="hint" id="impSay">${esc(say)}</p>
+  showModal(`<div class="sheet ck-sheet imp-sheet">${impHead(cv ? `Copy to ${h.name}` : "Check the import", impOgBtn())}<p class="hint" id="impSay">${esc(say)}</p>
     <div class="ck-list">${fold}${grp}</div>
     <div class="modal-actions"><button class="btn" type="button" data-act="imp-back">Back</button><span class="grow"></span><button class="btn primary" type="button" data-act="imp-use" id="impUse">${esc(impUseText())}</button></div></div>`);
 }
-const impUseText = () => { const k = impLines(); return `Use ${k} line${k === 1 ? "" : "s"}`; };
+const impUseText = () => { const k = impLines(); return `${impState && impState.cv && impState.cv.into ? "Add" : "Use"} ${k} line${k === 1 ? "" : "s"}`; };
 function impEdit(t) {   // a tick, a choice or a count changed in the review
   if (!impState) return false;
   const d = t.dataset, i = +(d.impOn ?? d.impPick ?? d.impQ ?? d.impNote ?? d.impNm), r = impState.rows[i];
@@ -1460,7 +1462,9 @@ function impStep(b, by) {
   const sm = (r.set || r.scr) && b.closest(".imp-set") && [...b.closest(".imp-set").querySelectorAll(".imp-set-bar small")].pop(); if (sm) sm.textContent = sm.textContent.replace(/\d+$/, r.qty);   // "each a line of 2"
 }
 function impUse() {
+  if (impState && impState.cv && impState.cv.into) { cvAddGo(); return; }   // Copy to one of your lists: in now
   if (!impState || !impOnRows().length) { toast("Tick at least one line."); return; }
+  if (impState.cv) { impState.ready = true; closeModal(); cvHint(findProd(impState.cv.from)); toast(`${impLines()} lines go into the copy when you tap Create.`); return; }
   impState.ready = true; closeModal(); impSync();
   toast(`${impLines()} lines go into the list when you tap Create production.`);
 }
@@ -1594,7 +1598,7 @@ function impSpoken(raw, hid) {
 }
 // where it works: Chrome (also the Android app, a Trusted Web Activity) and Safari; not Firefox, not a plain Android WebView
 let impSrDead = false, impMicSt = null;
-var impMicOn = true;    // the buttons stay off until Ofir picks their look and place (Design's preview, 22.12); the logic is in
+var impMicOn = true;    // the mic is on: Ofir picked its look and place (option A, 22.12)
 const impSr = () => !impSrDead && typeof window !== "undefined" && !/; wv\)/.test((typeof navigator !== "undefined" && navigator.userAgent) || "")
   && (window.SpeechRecognition || window.webkitSpeechRecognition) || null;
 const impSayLang = () => app.settings.impSay || (/^(he|iw)\b/i.test((typeof navigator !== "undefined" && navigator.language) || "") ? "he-IL" : "en-US");
@@ -1682,4 +1686,213 @@ function impLang(b) {   // the language segment (עב | EN, Ofir 22.12): the tap
     else { x.textContent = impSayLang() === "he-IL" ? "עב" : "EN"; x.setAttribute("aria-label", impLangLabel()); x.title = impLangLabel(); }
   }
   if (impMicSt && impSayLang() !== was) { impMicStop(); impMicStart(); }   // recording: goes on in the new language
+}
+
+/* ---- Copy a list to another rental house (Ofir 23.12, ACC Boss's ruling) ----
+   Duplicate › Copy to: a new list (the house can be changed) or one of your lists. At another house each line of the source is checked
+   against that house's catalog first, in the import's review: Same (the same item there), Similar (to check, with the best candidates),
+   Not in <house> (up to 3 of the same kind to pick from, or kept as a typed line under Other). Nothing is written until Create (or
+   Add to list), and the source list is never touched. A pick you change or confirm is learned for that pair of houses, both ways */
+var cvOn = false;   // the Copy to buttons: off until Design's look is approved (as the mic was)
+// what kind of thing an item is, across houses: its category ("Display", "Power"…), the same at every house
+const cvCat = e => e && e.c ? (e.c.merged || STD_BY_NAME[String(e.c.name || "").trim().toLowerCase()] || String(e.c.name || "").trim().toLowerCase()) : "";
+const cvName = e => e.it.brand && !e.it.name.toLowerCase().includes(String(e.it.brand).toLowerCase()) ? `${e.it.brand} ${e.it.name}` : e.it.name;
+const cvToks = e => impToks(impMatchName(cvName(e)));
+const cvPair = (a, b) => a + ">" + b;
+const cvLearned = (a, b) => ((app.settings.cvLearn || {})[cvPair(a, b)]) || {};
+// no kind swapped (a V-Mount battery is not a Gold Mount one, a CFast card no SD card) and no role lost or gained (a charger stays a charger)
+function cvFamOk(A, B) {
+  for (const g of IMP_KINDS) { const a = A.filter(t => g.has(t)), b = B.filter(t => g.has(t)); if (a.length && b.length && !a.some(t => b.includes(t))) return false; }
+  return IMP_ROLE.every(w => A.includes(w) === B.includes(w));
+}
+// words that say nothing of which model a thing is ("Set", "Lens", "T2", "3G-SDI", the house's own name)
+const CV_GEN = /^(?:sets?|kits?|lens|lenses|primes?|generic|cameras?|the|with|of|for|and|wireless|video|sdi|hdmi|\d+g|t\d+(?:\.\d+)?|f\d+(?:\.\d+)?|mount|monitors?|on|system|support|fluid|head|filters?|cards?|memory|box|bag|arm|rig|cart|utopia|fitussi|different|glikson|ag)$/;
+const CV_VAR = new Set(["mini", "max", "plus", "pro", "lt", "xt", "ultra", "wide", "tele", "lf", "xtreme", "hd", "ii", "iii", "iv", "mkii", "mkiii", "evo", "classic", "lite", "light", "rs"]);
+const cvModel = t => !CV_GEN.test(t) && (/\d/.test(t) || t.length <= 3 || CV_VAR.has(t));
+// the same thing at the other house, not a near one: no word of its model ("LF", "35", "Xtreme", "IL") on one side only
+function cvSame(e, x) { const A = cpfToks(cvName(e)), B = cpfToks(cvName(x)); return !A.some(t => cvModel(t) && !B.includes(t)) && !B.some(t => cvModel(t) && !A.includes(t)); }
+// one kind of thing: a lens is a lens (a set a set), a camera a camera, a wireless set a wireless set
+// (a lens with no lens data yet, a set of Diff-e-rent's without its breakdown, is still a lens or a set by its name; a mount is no lens)
+const cvIsLens = x => !!x.it.lens || (cvCat(x) === "lenses" && /\d\s*mm\b|\bsets? of\b|\blens(?:es)?\b/i.test(x.it.name) && !/\b(?:mount|adapter|extender|converter)\b/i.test(x.it.name));
+const cvIsSet = x => x.it.lens ? !!x.it.lens.set : /\b(?:sets?|kit)\b/i.test(x.it.name);
+const cvRx = x => { const t = String(x.it.name).toLowerCase(), r = /\breceivers?\b|\brx\b/.test(t), s = /\btransmitters?\b|\btx\b/.test(t); return r && !s ? "rx" : s && !r ? "tx" : ""; };   // a receiver alone is not the set
+const cvKind = (e, x) => cvIsLens(e) === cvIsLens(x) && (!cvIsLens(e) || cvIsSet(e) === cvIsSet(x)) && !!e.it.camera === !!x.it.camera && !!e.it.txrx === !!x.it.txrx && cvRx(e) === cvRx(x);
+// a lens near another: a prime of the same focal length, a zoom whose range is mostly the same ("24–290" is no "17–80"); sets go by their name
+const cvFoc = L => { const m = String((L && L.focals) || "").match(/(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)/) || String((L && L.focals) || "").match(/^(\d+(?:\.\d+)?)\s*mm$/); return m ? [+m[1], +(m[2] || m[1])] : null; };
+function cvLensNear(e, x) {
+  const a = !e.it.lens || e.it.lens.set ? null : cvFoc(e.it.lens), b = a && cvFoc(x.it.lens); if (!a) return true; if (!b) return false;
+  const lo = Math.max(a[0], b[0]), hi = Math.min(a[1], b[1]);
+  return a[0] === a[1] || b[0] === b[1] ? a[0] === b[0] && a[1] === b[1] : hi > lo && (hi - lo) / (Math.max(a[1], b[1]) - Math.min(a[0], b[0])) >= 0.5;
+}
+/* a filter set with its filters, at the other house: its set of that size (and kind: IRND is not ND) holding most of them; the filters
+   that set has are chosen. None: the import's reading, a line for each filter, at a house that has them one by one */
+function cvNdSet(hid, e, nd) {
+  const size = impSize(e.it.name), want = nd.map(parseFloat), ir = t => /\bir\s*-?nd|\birnd|\bnd\s*ir\b/i.test(t), br = flat(e.it.brand || "");
+  if (!size || !want.length) return null;
+  let best = null, bc = 0, bb = 0;
+  for (const x of ITEM.values()) {
+    if (x.h.id !== hid || x.it.removed || !x.it.ndset || impSize(x.it.name) !== size || ir(x.it.name) !== ir(e.it.name) || /grad|ndg|edge/i.test(x.it.name)) continue;
+    const c = want.filter(d => x.it.ndset.some(n => parseFloat(n.d) === d)).length, b = br && flat(x.it.brand || "") === br ? 1 : 0;
+    if (c > bc || (c === bc && c && b > bb)) { best = x; bc = c; bb = b; }
+  }
+  if (!best) return null;
+  const ndc = best.it.ndset.map(n => n.d).filter(d => want.includes(parseFloat(d)));
+  const nob = x => !x.it.brand || /^generic$/i.test(x.it.brand);   // a generic filter set is any maker's
+  return { id: best.it.id, ndc, kind: bc === want.length && (bb || nob(best) || nob(e)) ? "sure" : "maybe" };
+}
+// the house's things of the same kind, nearest first: words in common (its maker's, a model number's start: "18" in "18P"), the same
+// subcategory and maker counting more; w: how many of them are more than its maker or a bare number
+function cvAlts(hid, e, n = 3) {
+  const A = cpfToks(cvName(e)), AK = cvToks(e), BR = new Set(cpfToks(e.it.brand || "")), cat = cvCat(e), sub = cpfToks((e.s && e.s.name) || "").filter(t => t.length > 3), out = [];
+  for (const x of ITEM.values()) {
+    if (x.h.id !== hid || x.it.removed || cvCat(x) !== cat || !cvKind(e, x) || !cvFamOk(AK, cvToks(x))) continue;
+    const near = cvLensNear(e, x);
+    const B = cpfToks(cvName(x)), ext = (a, b) => /\d/.test(a) && b.length > a.length && b.length - a.length <= 2 && b.startsWith(a) && /^[a-z]+$/.test(b.slice(a.length)), pre = t => (/^\d{2,}$/.test(t) || /[a-z]/.test(t)) && B.some(b => ext(t, b) || ext(b, t));   // a model's version: "18" in "18P", "S4" in "S4i"
+    const ov = A.filter(t => B.includes(t) || pre(t)); if (!ov.length) continue;
+    const w = ov.filter(t => !BR.has(t) && !CV_GEN.test(t) && (!/^\d+(?:\.\d+)?$/.test(t) || pre(t) || t.includes("."))).length;   // (a bare number is a focal length, a count, a size: not the model)
+    let s = ov.length / B.length * 0.5 + ov.length / A.length * 0.2;
+    if (sub.length && cpfToks((x.s && x.s.name) || "").some(t => sub.includes(t))) s += 0.3;
+    if (BR.size && cpfToks(x.it.brand || B[0] || "").some(t => BR.has(t))) s += 0.15;
+    out.push({ id: x.it.id, sc: s, w: near ? w : 0 });   // a lens of other focal lengths: offered, never Similar
+  }
+  return out.sort((a, b) => b.sc - a.sc || ITEM.get(a.id).ord - ITEM.get(b.id).ord).slice(0, n);
+}
+const CV_SIMILAR = 0.6;   // an alternative this near (same subcategory and maker, most words) is Similar, not Not in the house
+/* one line of the source list, as rows of the review (an ND set with its filters may be a line for each, at a house of single NDs) */
+function cvLine(sh, hid, it, l) {
+  const kids = (it.kids || []).map(c => ({ name: String(c.name).slice(0, 120), qty: c.qty || 0 }));
+  const base = { qty: Math.max(1, Math.min(999, it.qty || 1)), note: it.note || "", on: true, ndc: [], ...(kids.length ? { kids } : {}) };
+  const e = it.id && ITEM.get(it.id);
+  if (!e) { const nm = (l && l.name) || it.name || ""; return nm ? [{ ...base, raw: nm, name: nm, kind: "sure", id: "", init: "", opts: [], sec: it.section || (l && l.section) || CAT_OTHER, typed: true }] : []; }   // a typed line: as it is
+  const nm = cvName(e), one = (kind, id, opts, more) => [{ ...base, raw: nm, name: nm, kind, id, init: id, opts: [...new Set([id, ...opts].filter(Boolean))], src: it.id, ...more }];
+  if (l && l.tx !== undefined && !wlBal(l)) Object.assign(base, { tx: l.tx, rx: l.rx });   // a set with more receivers than transmitters
+  const lr = cvLearned(sh, hid)[it.id];
+  if (lr && ITEM.has(lr)) return one("sure", lr, [], { learned: true });
+  if (e.it.ndset) {   // a filter set with its filters: that house's set of them, else read as the import reads "Tiffen ND 4x5.6 – 0.3, 0.6, 0.9"
+    const nd = l && (l.nd || []).length ? l.nd : e.it.ndset.map(n => n.d), raw = ndLineName(e, nd) || nm, ns = cvNdSet(hid, e, nd);
+    if (ns) return [{ ...base, raw, name: raw, kind: ns.kind, id: ns.id, init: ns.id, opts: [ns.id], ndc: ns.ndc, src: it.id }];
+    const rs = impParse(`1* ${raw}`, hid);
+    if (rs.some(r => r.kind !== "none")) return rs.map(r => ({ ...r, ...base, ndc: r.ndc || [], qty: Math.min(999, (r.qty || 1) * base.qty), raw, src: it.id }));
+  }
+  const tw = twinIn(hid, it.id);
+  if (tw) return one(cvSame(e, ITEM.get(tw)) ? "sure" : "maybe", tw, []);   // near, not the same ("Alexa Mini LF" → "Alexa Mini"): to check
+  const A = cvToks(e), same = id => { const x = ITEM.get(id); return !!x && cvCat(x) === cvCat(e) && cvKind(e, x) && cvLensNear(e, x) && cvFamOk(A, cvToks(x)); };
+  const m = impMatch(hid, nm, e.it.section), opts = m.opts.map(o => o.id).filter(same);
+  if (m.kind !== "none" && m.id && same(m.id)) return one(m.kind === "sure" && cvSame(e, ITEM.get(m.id)) ? "sure" : "maybe", m.id, opts, m.nd && m.nd.length ? { ndc: m.nd } : {});
+  const alts = cvAlts(hid, e), ids = [...new Set([...opts, ...alts.map(a => a.id)])].slice(0, 3);
+  if (alts[0] && alts[0].sc >= CV_SIMILAR && alts[0].w) return one("maybe", alts[0].id, ids);
+  return [{ ...base, raw: nm, name: nm, kind: "none", id: "", init: "", opts: ids, src: it.id }];
+}
+/* the lists a copy is made of: a production's lists (the Main Unit and the 2nd Unit) and each one's cameras, or one list with its cameras
+   added up (into a list you have, which has its own cameras) */
+function cvRows(src, hid, whole = true) {
+  const m = whole ? mainOf(src) : src, units = whole ? [m, unit2Of(m)].filter(Boolean) : [src], rows = [], many = units.length > 1 || units.some(multicam);
+  units.forEach((u, ui) => {
+    const cams = whole && multicam(u) ? camKeys(u) : [""];
+    for (const k of cams) {
+      const v = k ? camView(u, k) : whole ? u : (multicam(u) ? camMerged(u) : u);
+      for (const it of listItemsOf(v)) {
+        const l = v.items[it.id] || Object.values(v.items).find(x => x.custom && x.name === it.name && x.section === it.section);
+        const base = rows.length;
+        for (const r of cvLine(u.houseId, hid, it, l)) { if (r.grp != null) r.grp += base; r.at = { u: ui, k }; if (many) r.tag = [units.length > 1 ? (ui ? "2nd Unit" : "Main Unit") : "", k && multicam(u) ? "Cam " + k : ""].filter(Boolean).join(" · "); rows.push(r); }
+      }
+    }
+  });
+  rows.forEach((r, i) => { r.i = i; });
+  return rows;
+}
+const cvText = rows => rows.map(r => `${r.qty} × ${r.raw}${r.tag ? ` (${r.tag})` : ""}`).join(String.fromCharCode(10));
+// what was picked by hand, or confirmed, is found for sure next time, from either house to the other
+function cvLearn(rows, sh, hid) {
+  if (!sh || sh === hid) return 0;
+  const all = app.settings.cvLearn || (app.settings.cvLearn = {}), ab = all[cvPair(sh, hid)] || (all[cvPair(sh, hid)] = {}), ba = all[cvPair(hid, sh)] || (all[cvPair(hid, sh)] = {});
+  let n = 0;
+  for (const r of rows) {
+    if (!r.on || !r.src || r.set || r.scr || !r.id || !ITEM.has(r.id)) continue;
+    if (r.kind === "sure" && r.id === r.init) continue;   // the same item, found by itself: nothing to learn
+    if (ab[r.src] !== r.id) { delete ab[r.src]; ab[r.src] = r.id; n++; }
+    if (ba[r.id] !== r.src) { delete ba[r.id]; ba[r.id] = r.src; }
+  }
+  impCap(ab); impCap(ba);
+  if (n) touchSettings();
+  return n;
+}
+// rows of one list into a list: its active camera's lines, or another camera's
+function cvInto(p, k, rows) {
+  const put = () => { const items = impItems(rows), r = applySavedList(p, { items }, 1, "add");
+    for (const x of items) if (x.nd && p.items[x.id]) { const all = (ITEM.get(x.id)?.it.ndset || []).map(n => n.d); p.items[x.id].nd = all.filter(d => x.nd.includes(d)); }
+    return r.n; };
+  if (!k || k === camActive(p) || !(p.cams || {})[k]) return put();
+  const keep = p.items; p.items = p.cams[k].items || {};
+  try { return put(); } finally { p.cams[k].items = p.items; p.items = keep; }
+}
+const cvAt = (rows, u, k) => rows.filter(r => r.at && r.at.u === u && r.at.k === k);
+// a new list made at another house: the source's details, its lines checked against that house's catalog; its 2nd Unit the same
+function cvMake(src, fields, rows) {
+  const m = mainOf(src), mk = (u, f) => { const c = copyProduction(u, f); c.items = {}; for (const k of Object.keys(c.cams || {})) c.cams[k].items = {}; delete c.clashOk; return c; };
+  const p = mk(m, fields); delete p.unit2; if (p.mainOf) { delete p.mainOf; p.unit = ""; }
+  let n = 0;
+  for (const k of multicam(m) ? camKeys(m) : [""]) n += cvInto(p, k, cvAt(rows, 0, k));
+  const q0 = unit2Of(m); let q = null;
+  if (q0) { q = mk(q0, { houseId: p.houseId, name: p.name, company: p.company, mainOf: p.id }); for (const k of multicam(q0) ? camKeys(q0) : [""]) n += cvInto(q, k, cvAt(rows, 1, k)); }
+  return { p, q, n, typed: rows.filter(r => r.on && !r.id && !(r.set || r.scr)).length };
+}
+// the house picked on Duplicate: another house's catalog checks the lines first; the source's own house is a straight copy again
+function cvHouse(hid) {
+  const src = app.dupFrom && !app.formFor && findProd(app.dupFrom);
+  if (!cvOn || !src) return false;
+  if (hid === mainOf(src).houseId) { impState = null; cvHint(src); return true; }
+  if (impState && impState.cv && impState.hid === hid) { impReview(); return true; }
+  const rows = cvRows(src, hid);
+  if (!rows.length) { impState = null; return true; }
+  impState = { hid, text: cvText(rows), rows, ready: false, src: cpfName(src), file: null, cv: { from: src.id } };
+  impReview(); return true;
+}
+// the line under the form's title: a copy, or a copy checked against the other house's catalog
+function cvHint(src) {
+  const el = document.getElementById("dupHint"); if (!el || !src) return;
+  const h = impState && impState.cv && impState.ready && houseById(impState.hid);
+  el.textContent = h ? `${cpfName(src)} converted to ${h.name} · ${impLines()} line${impLines() === 1 ? "" : "s"}. Nothing is made until you tap Create.` : `A copy of ${cpfName(src)} with all ${totals(src).lines} items. Nothing is made until you tap Create.`;
+}
+const cvHas = src => { const m = mainOf(src); return [m, unit2Of(m)].filter(Boolean).some(u => camKeys(u).some(k => Object.keys(camItems(u, k)).length)); };
+const cvReady = (hid, src) => !!(impState && impState.cv && impState.ready && impState.hid === hid && impState.cv.from === src.id && !impState.cv.into);
+/* Copy to › one of your lists: picked from a sheet. The same house adds the lines at once (a line already there gets the count added);
+   another house checks them first, and Add to list puts them in */
+function cvPickHtml(src) {
+  const at = x => x.updatedAt || x.createdAt || 0, mine = new Set([mainOf(src).id, (unit2Of(src) || {}).id]);
+  const lists = app.productions.filter(x => !x.browse && !mine.has(mainOf(x).id)).sort((a, z) => at(mainOf(z)) - at(mainOf(a)) || (a.mainOf ? 1 : 0) - (z.mainOf ? 1 : 0));
+  const tag = x => { const xh = houseById(x.houseId); return x.houseId !== src.houseId && xh ? `<span class="cpf-h" style="--hc:var(--house-${esc(x.houseId)}, var(--accent))">${esc(xh.name)}</span>` : ""; };
+  const its = x => { const n = totals(x).lines; return `${n} item${n === 1 ? "" : "s"}`; };
+  const body = lists.length ? `<div class="cpf-list">${lists.map(x => `<button type="button" class="cpf-src" data-act="cv-pick" data-id="${esc(x.id)}"><b dir="auto">${esc(cpfName(x))}</b><span class="hint">${[cpfUnit(x), tag(x), its(x)].filter(Boolean).join(" · ")}</span></button>`).join("")}</div>`
+    : `<p class="hint">There's no other list yet. Copy to a new list instead.</p>`;
+  return `<div class="sheet cpf-sheet">${impHead("Copy to one of your lists")}<p class="hint">The lines of <b dir="auto">${esc(cpfName(src))}</b> go into the list you pick. A line already there gets the count added. A list at another house is checked against its catalog first.</p>${body}
+    <div class="modal-actions"><span class="grow"></span><button class="btn" type="button" data-act="modal-close">Cancel</button></div></div>`;
+}
+function cvTo(v) {
+  const src = app.dupFrom && findProd(app.dupFrom); if (!src) return;
+  if (v === "old") showModal(cvPickHtml(src));
+}
+function cvPick(id) {
+  const src = app.dupFrom && findProd(app.dupFrom), t = findProd(id); if (!src || !t) return;
+  if (t.houseId === src.houseId) {   // the same house: in at once, Undo takes it out
+    const items = listItemsOf(multicam(src) ? camMerged(src) : src), r = applySavedList(t, { items }, 1, "add");
+    closeModal(); cvGoTo(t, r.n, 0, r.und); return;
+  }
+  const rows = cvRows(src, t.houseId, false);
+  if (!rows.length) { toast("The list is empty."); return; }
+  impState = { hid: t.houseId, text: cvText(rows), rows, ready: false, src: cpfName(src), file: null, cv: { from: src.id, into: t.id } };
+  impReview();
+}
+// Add to list: the checked lines into the list picked, learned, and that list opened
+function cvAddGo() {
+  const c = impState && impState.cv, t = c && findProd(c.into), src = c && findProd(c.from); if (!t || !src) { impState = null; closeModal(); return; }
+  if (!impOnRows().length) { toast("Tick at least one line."); return; }
+  const und = snapItems(t), rows = impState.rows;
+  cvLearn(rows, src.houseId, t.houseId);
+  const n = cvInto(t, "", rows), typed = rows.filter(r => r.on && !r.id && !(r.set || r.scr)).length;
+  touch(t); impState = null; closeModal(); cvGoTo(t, n, typed, und);
+}
+function cvGoTo(t, n, typed, und) {
+  app.dupFrom = null; app.formFor = null; app.pid = t.id; app.view = "production"; app.tab = "list"; app.editing = null; render(); window.scrollTo(0, 0);
+  undoable("Added", `${n} line${n === 1 ? "" : "s"} to ${cpfName(t)}${typed ? ` · ${typed} typed in, under Other` : ""}`, () => { und(); rerenderKeepScroll(); });
 }

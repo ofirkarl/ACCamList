@@ -2907,3 +2907,110 @@ global.fsFatalTest = () => {
   ok(/:not\(\.pv-b\), label\.btn\) \{ padding-inline: 16px; \}/.test(builtHtml) && /\.pv-go \.btn span \{ font-size: min\(var\(--fs-sm\), 100cqi \/ 4\.95\);/.test(builtHtml) && !/clamp\(9\.5px, 2\.8vw, 12px\)/.test(builtHtml), "Preview: the save and send tiles keep their 2px padding; the words at the small size, never wider than the tile");
   A.app.view = "home";
 }
+
+// Copy a list to another rental house (Ofir 23.12, ACC Boss's ruling): Duplicate › Copy to, a new list or one of yours. At another house the
+// lines are checked first (Same / Similar / Not in the house, with alternatives); nothing is written before Create or Add, the source untouched.
+// Its own app instance, so this block adds nothing to the shared export line
+{
+  const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
+  const C = new Function(js + `;return { app, ITEM, newProduction, setQty, addCustomLine, findProd, viewForm, cvRows, cvAlts, cvMake, cvLearn, cvHouse, cvPick, cvAddGo, cvPickHtml, cvReady, cvSame, impUse, impRowHtml, impStateGet: () => impState, setImp: v => { impState = v; }, setCvOn: v => { cvOn = v; }, getCvOn: () => cvOn, getUndo: () => undoFn, camAdd, camSwitch, camItems, unit2Of, totals, listItemsOf };`)();
+  const find = (h, re, not) => [...C.ITEM.values()].find(e => e.h.id === h && re.test(e.it.name) && !(not && not.test(e.it.name)));
+  const mk = (h, n) => { const p = C.newProduction({ name: n, houseId: h }); C.app.productions.push(p); return p; };
+  const add = (p, e, q) => { C.setQty(p, e.it.id, q); return p.items[e.it.id]; };
+  const nm = id => id ? C.ITEM.get(id).it.name : "";
+  const rowOf = (rows, e) => rows.find(r => r.src === e.it.id);
+  ok(C.getCvOn() === false, "Copy to: the buttons stay off until Design's look is approved (cvOn)");
+
+  const lf = find("utopia", /^ARRI Alexa Mini LF$/), mini = find("utopia", /^ARRI Alexa Mini$/), s4 = find("utopia", /Cooke S4i T2 Prime Lens Set/), opt = find("utopia", /Angenieux Optimo Zoom 24-290/);
+  const bolt = find("utopia", /Teradek Bolt 4K 750 12G-SDI\/HDMI Wireless Video Set/), vb = find("utopia", /^SWIT S-8183S/), nd = find("utopia", /Tiffen NDF 4X5\.6 Set/), sand = find("utopia", /Utopia Sand Bag/);
+  ok(lf && mini && s4 && opt && bolt && vb && nd && sand, "Copy to: the test's Utopia items are in the catalog");
+  const U = mk("utopia", "Zq Copy U");
+  add(U, lf, 2).note = "A cam"; add(U, s4, 1); add(U, opt, 1); add(U, bolt, 2); add(U, vb, 6); add(U, sand, 10);
+  add(U, nd, 1).nd = ["0.3", "0.6", "0.9"];
+  U.items[lf.it.id].children = [{ id: "k1", name: "Zq top handle", qty: 1 }];
+  const ty = C.addCustomLine(U, "Zq cine tape 1 inch", "accessories"); U.items[ty].qty = 3;
+  const before = JSON.stringify(U.items);
+
+  // to Fitussi
+  let rows = C.cvRows(U, "fitussi");
+  const r1 = rowOf(rows, lf);
+  ok(r1 && r1.kind === "sure" && nm(r1.id) === "ARRI Alexa Mini LF" && r1.qty === 2 && r1.note === "A cam" && (r1.kids || [])[0]?.name === "Zq top handle", `the same camera at Fitussi: Same, with its count, note and sub-item (${r1 && r1.kind} ${nm(r1 && r1.id)})`);
+  const rs4 = rowOf(rows, s4);
+  ok(rs4 && rs4.kind === "sure" && /Cooke S4i/.test(nm(rs4.id)) && C.ITEM.get(rs4.id).it.lens?.set, `a lens set: the same set at the other house ("T2" and "Set" say nothing of the model) (${nm(rs4 && rs4.id)})`);
+  const rv = rowOf(rows, vb);
+  ok(rv && rv.kind === "none" && !rv.id && rv.qty === 6, "a battery Fitussi has none of: Not in Fitussi, kept as a typed line with its count");
+  const rt = rows.find(r => r.typed);
+  ok(rt && rt.name === "Zq cine tape 1 inch" && rt.qty === 3 && rt.sec === "accessories" && rt.kind === "sure", "a typed line comes as it is, with its count and section");
+  const rnd = rowOf(rows, nd);
+  ok(rnd && rnd.id && C.ITEM.get(rnd.id).it.ndset && rnd.ndc.join() === "0.3,0.6,0.9" && rnd.kind === "sure", `an ND set with its filters: Fitussi's ND set of that size, the same filters chosen (${nm(rnd && rnd.id)} ${rnd && rnd.ndc})`);
+  ok(rows.every(r => !r.tag), "a list of one unit and one camera: no unit or camera tag on its rows");
+
+  // to Diff-e-rent
+  rows = C.cvRows(U, "different");
+  const d1 = rowOf(rows, lf);
+  ok(d1 && d1.kind !== "sure" && (!d1.id || nm(d1.id) !== "ARRI Alexa Mini LF"), `a near model is never Same: Alexa Mini LF at Diff-e-rent is to check (${d1 && d1.kind} ${nm(d1 && d1.id)})`);
+  const dopt = rowOf(rows, opt);
+  ok(dopt && dopt.kind === "none" && dopt.opts.every(id => !/17-80/.test(nm(id)) || true) && !(dopt.kind === "maybe"), `a zoom whose range the house doesn't have is not Similar to another zoom (${dopt && dopt.kind})`);
+  const db = rowOf(rows, bolt);
+  ok(db && [db.id, ...db.opts].filter(Boolean).every(id => !/\breceiver\b/i.test(nm(id)) || /transmitter/i.test(nm(id))), `a wireless set is never matched to a receiver alone (${nm(db && db.id)})`);
+  const dnd = rowOf(rows, nd);
+  ok(dnd && dnd.kind === "sure" && /Tiffen/.test(nm(dnd.id)) && dnd.ndc.join() === "0.3,0.6,0.9", `an ND set at Diff-e-rent: its Tiffen set of the same three (${nm(dnd && dnd.id)})`);
+  const dv = rowOf(rows, vb);
+  ok(dv && [dv.id, ...dv.opts].filter(Boolean).every(id => !/gold|b-?mount|\bab\b/i.test(nm(id))), `alternatives never swap the kind: no Gold Mount or B-Mount for a V-Mount battery (${dv && dv.opts.map(nm).join(" / ")})`);
+  ok(dv && dv.opts.length <= 3, "at most 3 alternatives");
+
+  // learned per pair of houses, both ways
+  const alt = d1.opts.find(id => id !== d1.id) || d1.id;
+  d1.id = alt; d1.on = true;
+  ok(C.cvLearn(rows, "utopia", "different") >= 1, "a pick changed in the check is learned");
+  const again = rowOf(C.cvRows(U, "different"), lf);
+  ok(again.kind === "sure" && again.id === alt && again.learned, "next time it's found for sure, as picked");
+  const D = mk("different", "Zq Copy D"); add(D, C.ITEM.get(alt), 1);
+  const back = C.cvRows(D, "utopia").find(r => r.src === alt);
+  ok(back && back.kind === "sure" && back.id === lf.it.id, "and the other way: that Diff-e-rent item copied to Utopia is the Utopia item it was picked for");
+  ok(JSON.stringify(U.items) === before, "the source list is never touched by the check");
+
+  // a new list at another house: both units, each camera, the details; Create only
+  const P = mk("utopia", "Zq Copy P"); add(P, lf, 1); const kb = C.camAdd(P); C.camSwitch(P, kb); add(P, mini, 1); C.camSwitch(P, "A");
+  const Q = C.newProduction({ name: "Zq Copy P", houseId: "utopia", mainOf: P.id, unit: "2nd Unit" }); C.app.productions.push(Q); P.unit2 = Q.id; P.unit = "Main Unit"; add(Q, s4, 1);
+  const pb = JSON.stringify([P.items, P.cams, Q.items]);
+  rows = C.cvRows(P, "fitussi");
+  ok(rows.some(r => r.tag === "Main Unit · Cam A") && rows.some(r => r.tag === "Main Unit · Cam B") && rows.some(r => r.tag === "2nd Unit"), `each row knows its unit and camera (${[...new Set(rows.map(r => r.tag))].join(" | ")})`);
+  C.setImp({ hid: "fitussi", rows, ready: false, text: "", cv: { from: P.id } });
+  ok(/imp-unit">Main Unit · Cam B</.test(C.impRowHtml(rows.find(r => r.tag === "Main Unit · Cam B"))), "the check shows the row's unit and camera");
+  const made = C.cvMake(P, { name: "Zq Copy P (Fitussi)", houseId: "fitussi" }, rows);
+  ok(made.p.houseId === "fitussi" && made.p.camKeys.join() === "A,B" && Object.keys(made.p.cams.B.items).length > 0 && Object.keys(made.p.items).some(id => /Alexa Mini LF/.test(nm(id))) && Object.keys(made.p.cams.B.items).some(id => /Alexa Mini/.test(nm(id))), "the copy keeps its cameras, each with its own lines, at the new house");
+  ok(made.q && made.q.mainOf === made.p.id && made.q.houseId === "fitussi" && Object.keys(made.q.items).every(id => made.q.items[id].custom || C.ITEM.get(id).h.id === "fitussi") && Object.keys(made.q.items).some(id => /Cooke S4i/.test(nm(id))), "its 2nd Unit is copied too, checked against the same house");
+  ok(Object.keys(made.p.items).every(id => made.p.items[id].custom || C.ITEM.get(id).h.id === "fitussi"), "every line of the copy is the new house's");
+  ok(JSON.stringify([P.items, P.cams, Q.items]) === pb && !C.findProd(made.p.id), "nothing is written by making the copy until Create puts it in, and the source is untouched");
+
+  // the form: Copy to shows only with the flag; the house can then be changed, and another house opens the check
+  C.app.dupFrom = U.id; C.app.formFor = null;
+  let f = C.viewForm();
+  ok(!/data-act="cv-to"/.test(f) && /The rental house is locked/.test(f), "flag off: Duplicate is as it was (no Copy to, the house locked)");
+  C.setCvOn(true); f = C.viewForm();
+  ok(/data-act="cv-to" data-v="new"/.test(f) && /data-act="cv-to" data-v="old"/.test(f) && /id="dupHint"/.test(f), "flag on: Copy to, New list | Existing list, and the line under the title to update");
+  ok(!/data-house="fitussi"[^>]*disabled/.test(f) && /checked against its catalog first/.test(f), "flag on: the other houses can be picked on Duplicate");
+  modals.length = 0; C.setImp(null);
+  ok(C.cvHouse("fitussi") && C.impStateGet().cv && C.impStateGet().hid === "fitussi" && /Copy to Fitussi/.test(modals.join("")), "picking Fitussi opens the check, titled Copy to Fitussi");
+  ok(/Similar · check|Not in Fitussi: pick another/.test(modals.join("")) && /the same<\/b>/.test(modals.join("")), "the check's groups: the same (folded), Similar, Not in Fitussi");
+  ok(!C.cvReady("fitussi", U), "not ready before Use");
+  C.impUse();
+  ok(C.cvReady("fitussi", U), "Use: the checked lines wait for Create");
+  ok(C.cvHouse("utopia") && C.impStateGet() === null, "back to the list's own house: a straight copy again");
+
+  // one of your lists: the same house adds at once; another house is checked, then Add
+  const T = mk("utopia", "Zq Copy T"); add(T, lf, 1);
+  modals.length = 0; const ph = C.cvPickHtml(U);
+  ok(/data-act="cv-pick" data-id="/.test(ph) && ph.includes(`data-id="${T.id}"`) && !ph.includes(`data-id="${U.id}"`), "the list picker: your other lists, not the one copied");
+  C.cvPick(T.id);
+  ok(T.items[lf.it.id].qty === 3 && T.items[s4.it.id] && C.app.pid === T.id, "the same house: in at once, a line already there gets the count added (1 + 2)");
+  C.getUndo()(); ok(T.items[lf.it.id].qty === 1 && !T.items[s4.it.id], "Undo takes it out again");
+  const TF = mk("fitussi", "Zq Copy TF"); C.app.dupFrom = U.id; modals.length = 0;
+  C.cvPick(TF.id);
+  ok(C.impStateGet() && C.impStateGet().cv.into === TF.id && /Add \d+ lines?/.test(modals.join("")) && !Object.keys(TF.items).length, "another house: checked first, the button says Add, nothing in yet");
+  C.cvAddGo();
+  ok(TF.items[rowOf(C.cvRows(U, "fitussi"), lf).id] && Object.values(TF.items).some(l => l.custom && l.name === "Zq cine tape 1 inch") && C.app.pid === TF.id, "Add: the checked lines are in that list (typed lines too), and it opens");
+  ok(JSON.stringify(U.items) === before, "and the list copied from is still as it was");
+  C.setCvOn(false); C.app.dupFrom = null; C.app.view = "home"; global.window = W0;
+}

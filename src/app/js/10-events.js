@@ -90,14 +90,16 @@ document.addEventListener("click", e => {
       wrap.querySelectorAll(".house-opt").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
       houseTheme(b.dataset.house);
       const err = document.getElementById("houseErr"); if (err) err.hidden = true;
-      impHouse(b.dataset.house);
+      if (!cvHouse(b.dataset.house)) impHouse(b.dataset.house);   // Duplicate to another house: its catalog checks the lines first
       break;
     }
     case "imp-open": impOpen(); break;
     case "imp-read": impRead(); break;
     case "imp-mic": impMic(); break;
     case "imp-lang": impLang(b); break;
-    case "imp-back": impOpen(); break;
+    case "imp-back": if (impState && impState.cv) closeModal(); else impOpen(); break;   // a copied list's check: Back is to the form
+    case "cv-to": cvTo(b.dataset.v); break;
+    case "cv-pick": cvPick(b.dataset.id); break;
     case "imp-use": impUse(); break;
     case "imp-split": impSplit(+b.dataset.i); break;
     case "imp-kid-own": impSplit(+b.dataset.i, +b.dataset.k); break;
@@ -1093,8 +1095,14 @@ document.addEventListener("submit", e => {
       if (err) { err.textContent = `Tap Save again to remove the 2nd Unit and its ${totals(oldQ).lines} items.`; err.hidden = false; u2Fold(false); document.getElementById("u2Body").hidden = false; }
       return;
     }
-    const was = app.pid;
+    const was = app.pid; let cvQ = null;
     if (p) { Object.assign(p, fields); toast("Details saved"); }
+    else if (src && cvOn && fields.houseId !== src.houseId && !cvReady(fields.houseId, src) && cvHas(src)) { cvHouse(fields.houseId); return; }   // another house, not checked yet: check it first
+    else if (src && cvReady(fields.houseId, src)) {   // copied to another house: its lines as checked (Copy to, Ofir 23.12)
+      const rows = impState.rows, r = cvMake(src, fields, rows); cvLearn(rows, src.houseId, fields.houseId); impState = null;
+      p = r.p; cvQ = r.q; app.productions.push(p); app.tab = "list";
+      toast(`Made ${p.name} at ${houseById(p.houseId).name} with ${r.n} line${r.n === 1 ? "" : "s"}${r.typed ? ` · ${r.typed} typed in, under Other` : ""}`);
+    }
     else if (src) { p = copyProduction(src, fields); delete p.unit2; if (p.mainOf) { delete p.mainOf; p.unit = ""; } app.productions.push(p); app.tab = "list"; toast(`Made ${p.name} with ${totals(p).lines} items`); }
     else {
       p = newProduction({ ...fields, byCat: true }); app.productions.push(p); app.tab = "add";   // a new list is laid out by the catalog's categories
@@ -1114,7 +1122,7 @@ document.addEventListener("submit", e => {
       let q = oldQ;
       const srcQ = src ? unit2Of(src) : null;
       if (q) Object.assign(q, qf);
-      else { q = srcQ ? copyProduction(srcQ, qf) : newProduction(qf); app.productions.push(q); ask = !srcQ && totals(p).lines > 0; }
+      else { q = cvQ ? Object.assign(cvQ, qf) : srcQ ? copyProduction(srcQ, qf) : newProduction(qf); app.productions.push(q); ask = !srcQ && totals(p).lines > 0; }
       p.unit2 = q.id; p.unit = "Main Unit"; touch(q);
     } else if (oldQ) {
       const unitWas = p.unit; deleteProductions([oldQ.id]); delete p.unit2; p.unit = "";
