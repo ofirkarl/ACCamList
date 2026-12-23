@@ -3708,6 +3708,52 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 .section > h3 { min-width: 0; }   /* its width is the section's, never its words' (the name and the count share it as above) */
 /* a camera field's label on two lines (large text: "Frame / rate") keeps its lines apart: the line grows with the letters */
 .cr-l { line-height: max(14px, 1.2em); }
+
+/* ===== Option 3, the hybrid (every rule under :root, so it wins over the older, more specific looks) (Ofir 23.12, from the Apple-style preview): every category its own rounded block on the page, a 4px bar of
+   its colour on top, A's rails inside (an open subcategory a full rail, a folder a thin one), what's closed in the quiet ink; the
+   test-pattern bars stay behind, faint. Home's productions one block with hairlines; a page's title large and at the start; a sheet
+   rises with a grabber. CSS only. ===== */
+:root { --blk-r: 14px; --blk-gap: 16px; --blk-sep: var(--line); }   /* the buttons, tiles and Home's shortcuts keep the app's one look per role (Ofir 22.12)
+:root .bar, :root .mc-segwrap, :root .tabpane .list-tools.lt-one::before { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root .cam-bar::after, :root .brandmark::after, :root .brandmark .bm-name::after { display: none; }
+/* the page's title: large, at the start */
+:root .ph-name, :root .prod-head.ph-stack .ph-name { text-transform: none; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; font-size: calc(var(--fs-display) * 1.15); text-align: start; }
+:root .prod-head { text-align: start; }
+:root .greet .gr-hi { font-weight: 700; letter-spacing: -.02em; }
+:root .home-sec { text-transform: uppercase; font-size: var(--fs-sm); font-weight: 500; letter-spacing: .02em; color: var(--muted); }
+/* Home: the productions one block, hairlines between them, a chevron at the end of each (the Archive keeps its cards apart, with their stars) */
+:root .prod-list.home-list { background: var(--surface); border-radius: var(--blk-r); overflow: clip; gap: 0; box-shadow: none; }
+:root .prod-list.home-list > li { margin: 0; }
+:root .prod-list.home-list .prod-card { border: 0; border-radius: 0; box-shadow: inset 0 -.5px 0 var(--blk-sep); background: transparent; padding: 12px 36px 12px 16px; position: relative; }
+:root .prod-list.home-list > li:last-child .prod-card, :root .prod-list.home-list > .prod-card:last-child { box-shadow: none; }
+:root .prod-list.home-list .prod-card::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
+/* Add Gear: every category a block, in from the edges, its bar on top */
+:root #tree { padding-inline: 16px; }
+:root #tree > details.cat, :root #tree > details.cat + details.cat { background: var(--surface); border: 0; border-top: 4px solid var(--tape); border-radius: var(--blk-r); overflow: clip; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0, 0, 0, .06); margin: 0 0 var(--blk-gap); padding: 0; }
+:root #tree > details.cat > summary { padding-inline: 12px; background: var(--surface); }
+:root #tree > details.cat[open] > summary { box-shadow: inset 0 -.5px 0 var(--blk-sep); }
+:root #tree .tape { border-radius: 8px; box-shadow: none; width: 30px; height: 30px; }
+:root #tree details.sub > summary { background: var(--surface); border: 0; box-shadow: inset 0 -.5px 0 var(--blk-sep); color: var(--fg); text-transform: uppercase; font-size: var(--fs-md); font-weight: 700; letter-spacing: .03em; }
+:root #tree details.sub[open] { box-shadow: inset 4px 0 0 var(--tape); }
+:root #tree details.sub:not([open]) > summary { color: var(--muted); }
+:root #tree details.brand > summary, :root #tree .mfr-head, :root #tree .mfr-head.closed { background: var(--surface); border: 0; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--fg); box-shadow: inset 0 -.5px 0 var(--blk-sep); }
+:root #tree details.brand:not([open]) > summary, :root #tree .mfr-head.closed { color: var(--muted); font-weight: 500; }
+:root #tree details.brand[open] > ul, :root #tree details.brand[open] > details.brand { margin-inline-start: 12px; border-inline-start: 2px solid color-mix(in srgb, var(--tape) 55%, var(--surface)); }
+:root #tree .mfr-head:not(.closed) ~ li.item { margin-inline-start: 12px; }   /* a maker's items in, under its open name, flush (as in the preview) */
+:root #tree li.item { background: transparent; border: 0; box-shadow: inset 0 -.5px 0 var(--blk-sep); }
+:root #tree details.brand.fmt > summary .bname::before { display: none; }
+/* Camera List: every section a block, its bar on top */
+:root #listSecs { padding-inline: 16px; }
+:root #listSecs .section { background: var(--surface); border: 0; border-top: 4px solid var(--tape); border-radius: var(--blk-r); overflow: clip; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0, 0, 0, .06); margin: 0 0 var(--blk-gap); padding: 0; }
+:root #listSecs .section > h3 { padding-inline: 8px 12px; }
+:root #listSecs .section:not(.closed) > h3 { box-shadow: 0 .5px 0 var(--blk-sep); }
+:root #listSecs .line, :root #listSecs .custom-add { border-top: 0; box-shadow: 0 -.5px 0 var(--blk-sep); background: transparent; }
+:root #listSecs .section h3 .tape { border-radius: 8px; box-shadow: none; }
+/* a sheet: it rises from below with a grabber, its content grouped */
+:root .modal-card { background: var(--bg); border-radius: 14px 14px 0 0; padding-top: 26px; box-shadow: none; }
+:root .modal-card::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 35%, var(--surface)); }
+:root .nd-grid { background: var(--surface); border-radius: var(--blk-r); padding: 12px; }
+@media (max-width: 359px) { :root #tree { padding-inline: 8px; }:root #listSecs { padding-inline: 4px; } }
 </style>
 
 <div class="app">

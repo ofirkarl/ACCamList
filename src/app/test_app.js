@@ -3030,3 +3030,12 @@ global.fsFatalTest = () => {
     && !fam("Ronford-Baker Heavy-Duty Short Tripod (150mm)", "Medium Duty Baby Tripod (150mm)") && fam("Ronford-Baker High Hat", "Hi-Hat With 150mm Bowl") && fam("Baby Legs 150mm", "Ronford Baker Heavy Duty Baby Tripod (150mm)"),
     "copy a list: a hi-hat, baby, short and tall legs are each their own kind");
   global.window = W0; }
+// Option 3, the hybrid (Ofir 23.12): every category a block with its colour's bar on top, in Add Gear and the Camera List; Home's
+// productions one block (the Archive keeps its cards apart); the buttons and tiles keep their one look per role
+{
+  ok(/Option 3, the hybrid/.test(builtHtml) && /:root #tree > details\.cat, :root #tree > details\.cat \+ details\.cat \{[^}]*border-top: 4px solid var\(--tape\)/.test(builtHtml), "option 3: an Add Gear category is a block with its colour's bar on top");
+  ok(/:root #listSecs \.section \{[^}]*border-top: 4px solid var\(--tape\)/.test(builtHtml), "option 3: a Camera List section is a block with its colour's bar on top");
+  ok(/:root #tree details\.sub\[open\] \{ box-shadow: inset 4px 0 0 var\(--tape\); \}/.test(builtHtml), "option 3: an open subcategory carries a full rail (A)");
+  ok(/:root \.prod-list\.home-list \{/.test(builtHtml) && !/:root \.prod-list \{/.test(builtHtml), "option 3: Home's productions one block; the Archive's list untouched");
+  A.app.view = "home"; const v = A.viewHome(); ok(/<ul class="prod-list home-list">/.test(v) || !/class="prod-list/.test(v), "Home: its list of productions is marked home-list");
+}
