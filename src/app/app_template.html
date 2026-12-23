@@ -3754,6 +3754,28 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root .modal-card::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 35%, var(--surface)); }
 :root .nd-grid { background: var(--surface); border-radius: var(--blk-r); padding: 12px; }
 @media (max-width: 359px) { :root #tree { padding-inline: 8px; }:root #listSecs { padding-inline: 4px; } }
+
+/* Copy to (Ofir 23.12, option C): the copy sheet's two toggles (direction, then one of my lists | a new list) in the one segment look, two
+   even halves; each list with its house's bar at the start; a new list a block with the picked house's bar on top; the hint's two lines
+   kept (nothing moves when the house changes); in the check, each group a block with a colour bar (Similar the complement: look at it) */
+:root .cpf-sheet :is(.cpf-dir, .cv-tgt) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; margin: 0 0 10px; }
+:root .cpf-sheet :is(.cpf-dir, .cv-tgt) > button { min-height: 44px; }
+:root .cpf-src { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--frame-shadow); font-weight: 600; }   /* a list to copy: a tile, in the tiles' one look (Ofir 22.12) */
+:root .cpf-sheet .cpf-src[data-act="cv-pick"] { border-inline-start: 4px solid var(--hc, var(--line)); }   /* Copy to: each list with its house's bar at the start */
+:root .cv-new { display: grid; gap: 10px; background: var(--surface); border-radius: var(--blk-r); border-top: 4px solid var(--hc, var(--accent)); box-shadow: 0 0 0 1px var(--line); padding: 12px; }
+:root .cv-new .field { display: grid; gap: 6px; margin: 0; }
+:root .cv-new .house-pick { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5em), 1fr)); }
+:root .cv-new .house-opt { border-radius: var(--r-ctl); min-height: 44px; display: grid; place-items: center; padding: 6px 8px; text-align: center; }
+:root .cv-new .house-opt b { color: var(--hc); font-weight: 700; white-space: nowrap; }
+:root .cv-hint { display: block; min-height: calc(1.5em * 2); margin: 0; }
+:root .cv-hint[hidden] { display: block; visibility: hidden; }   /* at the same house: unseen, its room kept */
+:root .cv-grp { background: var(--surface); border-radius: var(--blk-r); border-top: 4px solid var(--line); box-shadow: 0 0 0 1px var(--line); margin: 0 0 14px; overflow: clip; }
+:root .cv-grp.cv-sim { border-top-color: var(--comp); }
+:root .cv-grp.cv-none { border-top-color: var(--field-line); }
+:root .cv-grp > .ck-h { margin: 0; padding: 10px 12px 6px; background: transparent; }
+:root .cv-grp > .imp-row { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; margin: 0; }
+:root .imp-unit { display: inline-block; margin-inline-start: 6px; padding: 0 6px; border-radius: var(--r-sm); font-size: var(--fs-xs); font-weight: 700; line-height: 1.4; vertical-align: 1px; color: var(--sf-ink); background: var(--sf-tint); box-shadow: inset 0 0 0 1px var(--sf-line); }
+:root .nw { white-space: nowrap; }   /* a house's name never breaks at its hyphens (Diff-e-rent) */
 </style>
 
 <div class="app">

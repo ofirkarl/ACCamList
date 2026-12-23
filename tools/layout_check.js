@@ -26,6 +26,11 @@ const SCREENS = {
   // Start from with a saved list and Import a list in its menu (Ofir 20.12, option A)
   formimp: `app.settings.lists = [{ id: "L1", name: "רשימה בסיסית לפרסומת של יום אחד", houseId: "utopia", items: [] }]; app.formFor = null; app.view = "form"; render();`,
   addgear: `app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; render();`,
+  // Copy to (Ofir 23.12, option C): the copy sheet's direction toggle on Copy from; Copy to one of my lists; Copy to a new list; the check
+  cvfrom: `cvOn = true; app.pid = P.id; app.view = "production"; app.tab = "list"; render(); cpfOpen(P);`,
+  cvold: `cvOn = true; for (const [n, h] of [["סדרה - דרמה עונה 2", "different"], ["Short film, night exteriors", "ag"]]) { const x = newProduction({ name: n, houseId: h }); app.productions.push(x); } app.pid = P.id; app.view = "production"; app.tab = "list"; render(); cpfOpen(P); app.cpf.dir = "to"; app.cpf.tgt = "old"; cpfRender();`,
+  cvnew: `cvOn = true; app.pid = P.id; app.view = "production"; app.tab = "list"; render(); cpfOpen(P); app.cpf.dir = "to"; app.cpf.tgt = "new"; app.cpf.house = "different"; cpfRender();`,
+  cvrev: `cvOn = true; const T = newProduction({ name: "סדרה - דרמה עונה 2", houseId: "different" }); app.productions.push(T); app.pid = P.id; app.view = "production"; app.tab = "list"; render(); cpfOpen(P); app.cpf.dir = "to"; cpfRender(); cvPick(T.id);`,
   // Preview & export on a phone (Ofir 23.12: "Tap to send" ran out of the WhatsApp button at 360px; the phone preview was never measured)
   preview: `app.pid = P.id; app.view = "production"; app.tab = "list"; render(); openPreview(P);`,
   camlist: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
@@ -128,7 +133,7 @@ const ROLE = [
   ["primary", ".btn.primary, .btn.pri"],
   ["destructive", ".btn.danger, .btn.clear-list"],
   ["icon", ".btn.icon-btn, .iconbtn.theme-btn, .iconbtn.cb-cmp"],
-  ["tile", ".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head, .pv-b"],   // .pv-b: Preview's save and send, an icon over its word
+  ["tile", ".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head, .pv-b, .cpf-src"],   // .cpf-src: a list to copy from or to; .pv-b: Preview's save and send, an icon over its word
   ["choice", ".chip, .imp-gr, .f-cmp, .cl-chip, .cam-chip, .cam-ring, .f-fold-btn"],
   ["field", ".nsel-btn, .date-btn"],
   ["add", ".add"],
@@ -206,7 +211,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
       app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 60 === 0).forEach(it => setQty(P, it.id, 1));
-      closeModal(); eval(setup); if (!/showModal|impReview|impOpen|prodMenu/.test(setup)) closeModal(); window.scrollTo(0, 0);   // a screen that is a sheet keeps it open (until 22.12 every sheet was closed here and checked empty)
+      closeModal(); eval(setup); if (!/showModal|impReview|impOpen|prodMenu|cpfOpen|cvPick/.test(setup)) closeModal(); window.scrollTo(0, 0);   // a screen that is a sheet keeps it open (until 22.12 every sheet was closed here and checked empty)
       await (document.fonts ? document.fonts.ready : Promise.resolve()); await new Promise(r => setTimeout(r, 120));
       if (name === "camstuck") { window.scrollTo(0, 700); await new Promise(r => setTimeout(r, 150)); }
       const IGNORE = ".ph-camb";   // the camera button's + badge sits on its corner on purpose

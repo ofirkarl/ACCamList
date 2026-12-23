@@ -2919,7 +2919,7 @@ global.fsFatalTest = () => {
   const add = (p, e, q) => { C.setQty(p, e.it.id, q); return p.items[e.it.id]; };
   const nm = id => id && C.ITEM.get(id) ? C.ITEM.get(id).it.name : "";
   const rowOf = (rows, e) => rows.find(r => r.src === e.it.id);
-  ok(C.getCvOn() === false, "Copy to: the buttons stay off until Design's look is approved (cvOn)");
+  ok(C.getCvOn() === true, "Copy to: the buttons are on (option C, Ofir 23.12)");
 
   const lf = find("utopia", /^ARRI Alexa Mini LF$/), mini = find("utopia", /^ARRI Alexa Mini$/), s4 = find("utopia", /Cooke S4i T2 Prime Lens Set/), opt = find("utopia", /Angenieux Optimo Zoom 24-290/);
   const bolt = find("utopia", /Teradek Bolt 4K 750 12G-SDI\/HDMI Wireless Video Set/), vb = find("utopia", /^SWIT S-8183S/), nd = find("utopia", /Tiffen NDF 4X5\.6 Set/), sand = find("utopia", /Utopia Sand Bag/);
@@ -3041,4 +3041,12 @@ global.fsFatalTest = () => {
   ok(/:root #tree details\.sub\[open\] \{ box-shadow: inset 4px 0 0 var\(--tape\); \}/.test(builtHtml), "option 3: an open subcategory carries a full rail (A)");
   ok(/:root \.prod-list\.home-list \{/.test(builtHtml) && !/:root \.prod-list \{/.test(builtHtml), "option 3: Home's productions one block; the Archive's list untouched");
   A.app.view = "home"; const v = A.viewHome(); ok(/<ul class="prod-list home-list">/.test(v) || !/class="prod-list/.test(v), "Home: its list of productions is marked home-list");
+}
+
+// Copy to, option C (Ofir 23.12): the copy sheet's toggles two even halves, each list with its house's bar, a new list a block with the
+// picked house's bar on top and the hint's room kept, the check's groups as blocks with a colour bar
+{
+  ok(/:root \.cpf-sheet :is\(\.cpf-dir, \.cv-tgt\) \{ display: grid; grid-template-columns: 1fr 1fr;/.test(builtHtml), "Copy to: the direction and target toggles, two even halves");
+  ok(/:root \.cv-new \{[^}]*border-top: 4px solid var\(--hc/.test(builtHtml) && /:root \.cv-hint\[hidden\] \{ display: block; visibility: hidden; \}/.test(builtHtml), "Copy to: a new list's block carries the house's bar; the hint keeps its room when hidden");
+  ok(/:root \.cv-grp\.cv-sim \{ border-top-color: var\(--comp\); \}/.test(builtHtml) && /:root \.nw \{ white-space: nowrap; \}/.test(builtHtml), "Copy to: Similar's block in the complement; a house name never breaks at its hyphens");
 }

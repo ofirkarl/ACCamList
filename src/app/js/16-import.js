@@ -1694,7 +1694,7 @@ function impLang(b) {   // the language segment (עב | EN, Ofir 22.12): the tap
    against that house's catalog first, in the import's review: Same (the same item there), Similar (to check, with the best candidates),
    Not in <house> (up to 3 of the same kind to pick from, or kept as a typed line under Other). Nothing is written until Create (or
    Add to list), and the source list is never touched. A pick you change or confirm is learned for that pair of houses, both ways */
-var cvOn = false;   // the Copy to buttons: off until Design's look is approved (as the mic was)
+var cvOn = true;   // the Copy to buttons: on, Design's look approved (option C, Ofir 23.12)
 // what kind of thing an item is, across houses: its category ("Display", "Power"…), the same at every house
 const cvCat = e => e && e.c ? (e.c.merged || STD_BY_NAME[String(e.c.name || "").trim().toLowerCase()] || String(e.c.name || "").trim().toLowerCase()) : "";
 const cvName = e => e.it.brand && !e.it.name.toLowerCase().includes(String(e.it.brand).toLowerCase()) ? `${e.it.brand} ${e.it.name}` : e.it.name;
