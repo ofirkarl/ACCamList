@@ -2913,7 +2913,7 @@ global.fsFatalTest = () => {
 // Its own app instance, so this block adds nothing to the shared export line
 {
   const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
-  const C = new Function(js + `;return { app, ITEM, newProduction, setQty, addCustomLine, findProd, viewForm, cvRows, cvAlts, cvMakeUnit, cvLearn, cvPick, cvAddGo, cvToHtml, cvNew, cvSame, cpfOpen, cpfRender, impUse, impRowHtml, impStateGet: () => impState, setImp: v => { impState = v; }, setCvOn: v => { cvOn = v; }, getCvOn: () => cvOn, getUndo: () => undoFn, camAdd, camSwitch, camItems, unit2Of, totals, listItemsOf };`)();
+  const C = new Function(js + `;return { app, ITEM, newProduction, setQty, addCustomLine, findProd, viewForm, cvRows, cvAlts, cvLine, HOUSES, cvMakeUnit, cvLearn, cvPick, cvAddGo, cvToHtml, cvNew, cvSame, cpfOpen, cpfRender, impUse, impRowHtml, impStateGet: () => impState, setImp: v => { impState = v; }, setCvOn: v => { cvOn = v; }, getCvOn: () => cvOn, getUndo: () => undoFn, camAdd, camSwitch, camItems, unit2Of, totals, listItemsOf };`)();
   const find = (h, re, not) => [...C.ITEM.values()].find(e => e.h.id === h && re.test(e.it.name) && !(not && not.test(e.it.name)));
   const mk = (h, n) => { const p = C.newProduction({ name: n, houseId: h }); C.app.productions.push(p); return p; };
   const add = (p, e, q) => { C.setQty(p, e.it.id, q); return p.items[e.it.id]; };
@@ -3023,6 +3023,19 @@ global.fsFatalTest = () => {
   const ND = C.app.productions[n1];
   ok(ND && ND.houseId === "different" && ND.name === "Zq Copy U – Diff-e-rent" && Object.keys(ND.items).some(id => !ND.items[id].custom && C.ITEM.get(id).h.id === "different") && C.app.pid === ND.id, "Create: the new list at Diff-e-rent, its lines as checked");
   ok(JSON.stringify(U.items) === before, "and the list copied from is still as it was");
+  // Ofir's test (23.12): a generic cart filed under Grip (Fitussi has no AKS) found nothing but a clamp and a mic at Diff-e-rent. "Generic" is no
+  // maker two things share, and a cart filed under another category is still a cart by name; a house's own name is no maker either
+  { const F = C.HOUSES.find(h => h.id === "fitussi"), D = C.HOUSES.find(h => h.id === "different"), fg = F.categories.find(c => c.id === "grip"), dg = D.categories.find(c => c.id === "grip");
+    const fake = (h, c, id, name, brand) => C.ITEM.set(id, { h, c, s: c.subcategories[0] || { name: "" }, ord: 1e6, it: { id, name, brand, section: "grip" } });
+    fake(F, fg, "fitussi:zq-cart", "Magliner Cart", "Generic"); fake(D, dg, "different:zq-gun-mic", "Camera Gun Mic", "Generic");
+    const [r] = C.cvLine("fitussi", "different", { id: "fitussi:zq-cart", qty: 1 }, {});
+    ok(r.kind === "sure" && nm(r.id) === "Magliner Cart" && r.raw === "Magliner Cart", `a generic Magliner cart under Fitussi's Grip: Diff-e-rent's Magliner Cart (under AKS), Same (${r.kind} ${nm(r.id)})`);
+    const all = ["different", "ag", "glikson", "utopia"].flatMap(h => C.cvLine("fitussi", h, { id: "fitussi:zq-cart", qty: 1 }, {}));
+    ok(all.every(x => [x.id, ...x.opts].filter(Boolean).every(id => /cart|magliner/i.test(nm(id)))), `a cart never gets a clamp or a mic, at any house (${all.map(x => [x.id, ...x.opts].filter(Boolean).map(nm).join(" / ")).join(" | ")})`);
+    ok(all.every(x => x.id && x.kind !== "none"), "and finds each house's cart, Same or Similar");
+    const um = find("utopia", /^Utopia Magliner Cart$/), [ru] = C.cvLine("utopia", "different", { id: um.it.id, qty: 1 }, {});
+    ok(ru.kind === "sure" && nm(ru.id) === "Magliner Cart" && ru.raw === "Utopia Magliner Cart", "a house's own name is no maker: Utopia Magliner Cart is Diff-e-rent's Magliner Cart, shown with its own name");
+    C.ITEM.delete("fitussi:zq-cart"); C.ITEM.delete("different:zq-gun-mic"); }
   C.setCvOn(false); C.app.dupFrom = null; C.app.view = "home"; global.window = W0;
 }
 { // families for Copy a list (Import list → Learning Curve, 23.12): a drive's dock is not the drive; a hi-hat is never baby, short or tall legs

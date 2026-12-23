@@ -1697,7 +1697,12 @@ function impLang(b) {   // the language segment (עב | EN, Ofir 22.12): the tap
 var cvOn = true;   // the Copy to buttons: on, Design's look approved (option C, Ofir 23.12)
 // what kind of thing an item is, across houses: its category ("Display", "Power"…), the same at every house
 const cvCat = e => e && e.c ? (e.c.merged || STD_BY_NAME[String(e.c.name || "").trim().toLowerCase()] || String(e.c.name || "").trim().toLowerCase()) : "";
-const cvName = e => e.it.brand && !e.it.name.toLowerCase().includes(String(e.it.brand).toLowerCase()) ? `${e.it.brand} ${e.it.name}` : e.it.name;
+// "Generic" is no maker: never part of the name matched, never a maker two things share (a generic cart is no generic clamp; Ofir 23.12)
+// so is a house's own name ("Utopia Magliner Cart" is a Magliner cart, at any house)
+const CV_HOUSEW = /^(?:generic|utopia|fitussi|diff-?e-?rent|different|glikson|ag)$/i;
+const cvBrand = e => CV_HOUSEW.test(String(e.it.brand || "").trim()) ? "" : String(e.it.brand || "");
+const cvShow = e => { const b = String(e.it.brand || ""); return b && !/^generic$/i.test(b) && !e.it.name.toLowerCase().includes(b.toLowerCase()) ? `${b} ${e.it.name}` : e.it.name; };   // as the list shows it
+const cvName = e => { const b = cvBrand(e), n = e.it.name.replace(/^(?:generic|utopia|fitussi|diff-?e-?rent|glikson)\s+/i, ""); return b && !n.toLowerCase().includes(b.toLowerCase()) ? `${b} ${n}` : n; };   // as it is matched
 const cvToks = e => impToks(impMatchName(cvName(e)));
 const cvPair = (a, b) => a + ">" + b;
 const cvLearned = (a, b) => ((app.settings.cvLearn || {})[cvPair(a, b)]) || {};
@@ -1707,9 +1712,14 @@ function cvFamOk(A, B) {
   return IMP_ROLE.every(w => A.includes(w) === B.includes(w));
 }
 // words that say nothing of which model a thing is ("Set", "Lens", "T2", "3G-SDI", the house's own name)
-const CV_GEN = /^(?:sets?|kits?|lens|lenses|primes?|generic|cameras?|the|with|of|for|and|wireless|video|sdi|hdmi|\d+g|t\d+(?:\.\d+)?|f\d+(?:\.\d+)?|mount|monitors?|on|system|support|fluid|head|filters?|cards?|memory|box|bag|arm|rig|cart|utopia|fitussi|different|glikson|ag)$/;
+const CV_GEN = /^(?:sets?|kits?|lens|lenses|primes?|generic|cameras?|the|with|of|for|and|wireless|video|sdi|hdmi|\d+g|t\d+(?:\.\d+)?|f\d+(?:\.\d+)?|mount|monitors?|on|system|support|fluid|head|filters?|cards?|memory|utopia|fitussi|different|glikson|ag)$/;
 const CV_VAR = new Set(["mini", "max", "plus", "pro", "lt", "xt", "ultra", "wide", "tele", "lf", "xtreme", "hd", "ii", "iii", "iv", "mkii", "mkiii", "evo", "classic", "lite", "light", "rs"]);
-const cvModel = t => !CV_GEN.test(t) && (/\d/.test(t) || t.length <= 3 || CV_VAR.has(t));
+const CV_KINDW = /^(?:box|bag|arm|rig|cap|leg|top|pad|tie)$/;   // short words that name a kind of thing, not a model
+const cvModel = t => !CV_GEN.test(t) && !CV_KINDW.test(t) && (/\d/.test(t) || t.length <= 3 || CV_VAR.has(t));
+/* a thing filed under another category at the other house (Fitussi has no AKS: its carts are under Grip, Diff-e-rent's under AKS): the
+   same kind still when they share a word of what it is ("cart", "magliner"), not only a maker's or a number */
+const cvWords = e => { const br = new Set(cpfToks(cvBrand(e))); return cpfToks(cvName(e)).filter(t => t.length >= 4 && /^[a-z]+$/.test(t) && !CV_GEN.test(t) && !br.has(t)); };
+const cvNear = (e, x) => cvCat(x) === cvCat(e) || cvWords(e).some(t => cvWords(x).includes(t));
 // the same thing at the other house, not a near one: no word of its model ("LF", "35", "Xtreme", "IL") on one side only
 function cvSame(e, x) { const A = cpfToks(cvName(e)), B = cpfToks(cvName(x)); return !A.some(t => cvModel(t) && !B.includes(t)) && !B.some(t => cvModel(t) && !A.includes(t)); }
 // one kind of thing: a lens is a lens (a set a set), a camera a camera, a wireless set a wireless set
@@ -1744,16 +1754,17 @@ function cvNdSet(hid, e, nd) {
 // the house's things of the same kind, nearest first: words in common (its maker's, a model number's start: "18" in "18P"), the same
 // subcategory and maker counting more; w: how many of them are more than its maker or a bare number
 function cvAlts(hid, e, n = 3) {
-  const A = cpfToks(cvName(e)), AK = cvToks(e), BR = new Set(cpfToks(e.it.brand || "")), cat = cvCat(e), sub = cpfToks((e.s && e.s.name) || "").filter(t => t.length > 3), out = [];
+  const A = cpfToks(cvName(e)), AK = cvToks(e), BR = new Set(cpfToks(cvBrand(e))), cat = cvCat(e), sub = cpfToks((e.s && e.s.name) || "").filter(t => t.length > 3), out = [];
   for (const x of ITEM.values()) {
-    if (x.h.id !== hid || x.it.removed || cvCat(x) !== cat || !cvKind(e, x) || !cvFamOk(AK, cvToks(x))) continue;
+    if (x.h.id !== hid || x.it.removed || !cvNear(e, x) || !cvKind(e, x) || !cvFamOk(AK, cvToks(x))) continue;
     const near = cvLensNear(e, x);
     const B = cpfToks(cvName(x)), ext = (a, b) => /\d/.test(a) && b.length > a.length && b.length - a.length <= 2 && b.startsWith(a) && /^[a-z]+$/.test(b.slice(a.length)), pre = t => (/^\d{2,}$/.test(t) || /[a-z]/.test(t)) && B.some(b => ext(t, b) || ext(b, t));   // a model's version: "18" in "18P", "S4" in "S4i"
-    const ov = A.filter(t => B.includes(t) || pre(t)); if (!ov.length) continue;
+    const ov = A.filter(t => !CV_GEN.test(t) && (B.includes(t) || pre(t))); if (!ov.length) continue;   // "Generic", "Set", "Lens": no likeness
     const w = ov.filter(t => !BR.has(t) && !CV_GEN.test(t) && (!/^\d+(?:\.\d+)?$/.test(t) || pre(t) || t.includes("."))).length;   // (a bare number is a focal length, a count, a size: not the model)
     let s = ov.length / B.length * 0.5 + ov.length / A.length * 0.2;
-    if (sub.length && cpfToks((x.s && x.s.name) || "").some(t => sub.includes(t))) s += 0.3;
-    if (BR.size && cpfToks(x.it.brand || B[0] || "").some(t => BR.has(t))) s += 0.15;
+    if (cvCat(x) === cat && sub.length && cpfToks((x.s && x.s.name) || "").some(t => sub.includes(t))) s += 0.3;
+    else if (cvCat(x) !== cat && cvWords(e).some(t => cvWords(x).includes(t))) s += 0.3;   // filed elsewhere, but the same kind of thing by name
+    if (BR.size && cpfToks(cvBrand(x) || B[0] || "").some(t => BR.has(t))) s += 0.15;
     out.push({ id: x.it.id, sc: s, w: near ? w : 0 });   // a lens of other focal lengths: offered, never Similar
   }
   return out.sort((a, b) => b.sc - a.sc || ITEM.get(a.id).ord - ITEM.get(b.id).ord).slice(0, n);
@@ -1765,24 +1776,24 @@ function cvLine(sh, hid, it, l) {
   const base = { qty: Math.max(1, Math.min(999, it.qty || 1)), note: it.note || "", on: true, ndc: [], ...(kids.length ? { kids } : {}) };
   const e = it.id && ITEM.get(it.id);
   if (!e) { const nm = (l && l.name) || it.name || ""; return nm ? [{ ...base, raw: nm, name: nm, kind: "sure", id: "", init: "", opts: [], sec: it.section || (l && l.section) || CAT_OTHER, typed: true }] : []; }   // a typed line: as it is
-  const nm = cvName(e), one = (kind, id, opts, more) => [{ ...base, raw: nm, name: nm, kind, id, init: id, opts: [...new Set([id, ...opts].filter(Boolean))], src: it.id, ...more }];
+  const nm = cvName(e), show = cvShow(e), one = (kind, id, opts, more) => [{ ...base, raw: show, name: nm, kind, id, init: id, opts: [...new Set([id, ...opts].filter(Boolean))], src: it.id, ...more }];
   if (l && l.tx !== undefined && !wlBal(l)) Object.assign(base, { tx: l.tx, rx: l.rx });   // a set with more receivers than transmitters
   const lr = cvLearned(sh, hid)[it.id];
   if (lr && ITEM.has(lr)) return one("sure", lr, [], { learned: true });
   if (e.it.ndset) {   // a filter set with its filters: that house's set of them, else read as the import reads "Tiffen ND 4x5.6 – 0.3, 0.6, 0.9"
-    const nd = l && (l.nd || []).length ? l.nd : e.it.ndset.map(n => n.d), raw = ndLineName(e, nd) || nm, ns = cvNdSet(hid, e, nd);
+    const nd = l && (l.nd || []).length ? l.nd : e.it.ndset.map(n => n.d), raw = ndLineName(e, nd) || show, ns = cvNdSet(hid, e, nd);
     if (ns) return [{ ...base, raw, name: raw, kind: ns.kind, id: ns.id, init: ns.id, opts: [ns.id], ndc: ns.ndc, src: it.id }];
     const rs = impParse(`1* ${raw}`, hid);
     if (rs.some(r => r.kind !== "none")) return rs.map(r => ({ ...r, ...base, ndc: r.ndc || [], qty: Math.min(999, (r.qty || 1) * base.qty), raw, src: it.id }));
   }
   const tw = twinIn(hid, it.id);
   if (tw) return one(cvSame(e, ITEM.get(tw)) ? "sure" : "maybe", tw, []);   // near, not the same ("Alexa Mini LF" → "Alexa Mini"): to check
-  const A = cvToks(e), same = id => { const x = ITEM.get(id); return !!x && cvCat(x) === cvCat(e) && cvKind(e, x) && cvLensNear(e, x) && cvFamOk(A, cvToks(x)); };
+  const A = cvToks(e), same = id => { const x = ITEM.get(id); return !!x && cvNear(e, x) && cvKind(e, x) && cvLensNear(e, x) && cvFamOk(A, cvToks(x)); };
   const m = impMatch(hid, nm, e.it.section), opts = m.opts.map(o => o.id).filter(same);
   if (m.kind !== "none" && m.id && same(m.id)) return one(m.kind === "sure" && cvSame(e, ITEM.get(m.id)) ? "sure" : "maybe", m.id, opts, m.nd && m.nd.length ? { ndc: m.nd } : {});
   const alts = cvAlts(hid, e), ids = [...new Set([...opts, ...alts.map(a => a.id)])].slice(0, 3);
   if (alts[0] && alts[0].sc >= CV_SIMILAR && alts[0].w) return one("maybe", alts[0].id, ids);
-  return [{ ...base, raw: nm, name: nm, kind: "none", id: "", init: "", opts: ids, src: it.id }];
+  return [{ ...base, raw: show, name: nm, kind: "none", id: "", init: "", opts: ids, src: it.id }];
 }
 /* the list a copy is made of: the Camera List it is sent from, each of its cameras (or a whole production: both units, for the tests and later) */
 function cvRows(src, hid, whole = false) {
