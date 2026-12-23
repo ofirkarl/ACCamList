@@ -98,6 +98,7 @@ app.productions.push(pr); app.pid = pr.id; app.view = 'production'; app.tab = 'a
 - The app is written **AC CamList**, never with a space between Cam and List (Ofir, 17.12 and 20.12): in the app, the images, the mails Firebase sends (its public-facing name) and anything new.
 - The Android app downloads from accamlist.ofiwan.com/download/ (`download/index.html` sends you on to the latest release).
 - The house is written **Diff-e-rent**.
+  - Its colour is pink (Ofir 23.12). The five house colours are his own picks (light / dark: Utopia #cd4e0a / #f89763, Fitussi #7e3af2 / #c3a4f9, Diff-e-rent #ed5ea6 / #f6b1d4, AG #1d4fd7 / #8fa9f0, Glikson #d60024 / #ff7a91); where one is too light for text in the light theme, the text uses a darker ink of the same hue (`--house-X-ink`).
   - Its catalog is items owned by people, so it's eclectic.
   - ND filters are grouped by density, not by sets.
   - Its ND sets of 3 (ARRI, Tiffen) are 0.3, 0.6, 0.9: shown after the name (`ND_SET_DENSITIES` in `meta.py`).
