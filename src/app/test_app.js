@@ -3208,3 +3208,34 @@ global.fsFatalTest = () => {
   ok(/\.house-seg \.hz-sz \{ visibility: hidden; font-weight: 600; \}/.test(builtHtml) && /\.house-seg \.hz-nm > \* \{ grid-area: 1 \/ 1; white-space: nowrap; \}/.test(builtHtml), "the unseen names stack in one cell, in the pressed weight, so pressing moves nothing");
   ok(/data-act="browse" data-house="different" aria-pressed="true"/.test(br), "the house picker still says which house is on");
   A.app.view = "home"; }
+{ // the house picker (Ofir 23.12, via ACC Boss): the pressed house's border, ring and name in that house's colour, not the app's cyan
+  ok(/:root \.house-seg > button\[data-house\]\[aria-pressed="true"\] \{ border-color: var\(--hc\); box-shadow: inset 0 0 0 1px var\(--hc\); color: var\(--hci, var\(--hc\)\); \}/.test(builtHtml), "the pressed house button in Catalogs and Favorites: border and ring in the house's colour, its name in the house's ink");
+  A.app.browseP = { id: "browse", browse: true, name: "", houseId: "glikson", items: {} }; A.app.view = "browse";
+  ok(/data-house="glikson" aria-pressed="true" style="--hc:var\(--house-glikson, var\(--accent\)\)"/.test(A.viewBrowse()), "each house button carries its own colour (--hc)");
+  A.app.view = "home"; }
+{ // the rental houses' colours, Ofir's own (23.12, via ACC Boss); text in a house's colour uses its ink, 4.5:1 or more everywhere it sits
+  const tok = (blk, n) => { const m = blk.match(new RegExp(`--house-${n}: (#[0-9a-f]{6})`)); return m && m[1]; };
+  const rootBlk = builtHtml.slice(builtHtml.indexOf(":root {"), builtHtml.indexOf(':root[data-theme="dark"] {')), darkBlk = builtHtml.slice(builtHtml.indexOf(':root[data-theme="dark"] {'));
+  const OFIR = { utopia: ["#cd4e0a", "#f89763"], fitussi: ["#7e3af2", "#c3a4f9"], different: ["#ed5ea6", "#f6b1d4"], ag: ["#1d4fd7", "#8fa9f0"], glikson: ["#d60024", "#ff7a91"] };
+  ok(Object.entries(OFIR).every(([h, [l, d]]) => tok(rootBlk, h) === l && tok(darkBlk, h) === d), "the five house colours are Ofir's, light and dark, exactly");
+  const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), toH = a => "#" + a.map(v => Math.round(v).toString(16).padStart(2, "0")).join(""), mix = (a, b, p) => toH(hx(a).map((v, i) => v * (1 - p) + hx(b)[i] * p));
+  const lin = c => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4, lum = h => { const [r, g, b] = hx(h).map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const bad = [];
+  for (const [h, [l, d]] of Object.entries(OFIR)) {
+    const ink = tok(rootBlk, h + "-ink"); if (!ink) { bad.push(h + ": no light ink"); continue; }
+    // light: --surface (#fff), --bg (#f6fafb), the pressed house's tint, New production's background (its own ink, --sf-ink, sits on the 15% tint)
+    const fbg = mix("#f8f7f4", l, 0.07), lb = { surface: "#ffffff", bg: "#f6fafb", pressed: mix("#ffffff", l, 0.10), form: fbg, formTint: mix(fbg, l, 0.10) };
+    for (const [k, b] of Object.entries(lb)) if (cr(ink, b) < 4.5) bad.push(`${h} light ink ${ink} on ${k} ${cr(ink, b).toFixed(2)}`);
+    if (cr("#ffffff", ink) < 4.5) bad.push(`${h}: white on its ink ${cr("#ffffff", ink).toFixed(2)} (New production's buttons)`);
+    const sf = mix(ink, "#000000", 0.15); if (cr(sf, mix(fbg, l, 0.15)) < 4.5) bad.push(`${h}: --sf-ink ${cr(sf, mix(fbg, l, 0.15)).toFixed(2)}`);
+    if (cr(l, "#ffffff") < 3) bad.push(`${h}: its colour under 3:1 for bars and rings`);
+    // dark: the colour itself is the ink, on --surface (measured #272e39), --bg (#0e1215), the pressed tint and New production's background
+    if (!darkBlk.includes(`--house-${h}-ink: var(--house-${h})`)) bad.push(h + ": dark ink is not its colour");
+    const db = { surface: "#272e39", bg: "#0e1215", pressed: mix("#272e39", d, 0.10), form: mix("#0f0f14", d, 0.09) };
+    for (const [k, b] of Object.entries(db)) if (cr(d, b) < 4.5) bad.push(`${h} dark ${d} on ${k} ${cr(d, b).toFixed(2)}`);
+    if (!builtHtml.includes(`:is([data-house="${h}"], [style*="--house-${h}"]):not(html), html[data-house="${h}"] body.form-on { --hci: var(--house-${h}-ink); }`)) bad.push(h + ": no ink mapping"); }
+  ok(!bad.length, "every house's text ink is 4.5:1 or more on --surface and --bg (and the pressed and New production backgrounds) in both themes; its colour 3:1 for bars" + (bad.length ? ": " + bad.join("; ") : ""));
+  const css = builtHtml.slice(0, builtHtml.indexOf("</style>"));
+  ok(!/[^-]color: var\(--hc[,)]/.test(css), "no text in a bare house colour: text uses var(--hci, var(--hc))");
+  ok(/html\[data-house\] body\.form-on \{ --accent: var\(--hci, var\(--hc\)\);/.test(css) && /--sf-ink: color-mix\(in srgb, var\(--hci, var\(--hc\)\) 85%, #000\);/.test(css), "New production's house theme: its accent and text ink from the house's ink");
+}

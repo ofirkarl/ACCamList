@@ -168,8 +168,8 @@ const LOOK = { circle: { r: "circle", grad: true }, bare: { bare: true }, row: {
   segment: { r: "btn" }, field: { r: "btn" }, primary: { r: "btn" }, destructive: { r: "btn" }, icon: { r: "btn" }, tile: { r: "btn" }, choice: { r: "btn" }, add: { r: "btn" }, secondary: { r: "btn" } };
 // one look per role (Ofir 22.12): border, background, shadows, text colour and weight the same for every control of a role, in each
 // state (on: pressed or selected). What carries a meaning keeps its colour, left out of the look:
-// (a camera's chip and ring are its colour, border included; a tile's words have their own weights, set by its parts)
-const KEEP = [[".house-opt", ["bc"]], [".cam-chip, .cam-ring", ["bw", "bs", "bc", "bg", "col", "fw"]], [".chip[aria-pressed=\"true\"]", ["bc", "bg", "col"]], [".add-head", ["bc", "bs", "bg"]],
+// (a camera's chip and ring are its colour, border included; the pressed house in the house picker, its border, ring ("sh") and name; a tile's words have their own weights, set by its parts)
+const KEEP = [[".house-opt", ["bc"]], [".house-seg > button[data-house][aria-pressed=\"true\"]", ["bc", "sh", "col"]], [".cam-chip, .cam-ring", ["bw", "bs", "bc", "bg", "col", "fw"]], [".chip[aria-pressed=\"true\"]", ["bc", "bg", "col"]], [".add-head", ["bc", "bs", "bg"]],
   [".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head", ["fw"]]];
 const STRICT = ["primary", "secondary", "field", "icon", "destructive", "tile", "segment", "choice", "add"];
 // one size per role (Ofir 22.12, approved from "Button sizes and wrapping"): a one-line control is 44px tall at text x1 (taller only with
@@ -340,7 +340,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           if (!L.grad && c.backgroundImage !== "none") out.push(`gradient on ${cls} (${role})`);
           const kept = KEEP.filter(([s]) => el.matches(s)).flatMap(([, k]) => k), v = (k, x) => (kept.includes(k) ? "kept" : x);
           looks.push({ role, on: el.getAttribute("aria-pressed") === "true" || el.getAttribute("aria-selected") === "true" || el.classList.contains("on"), cls, txt: (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 24),
-            look: [v("bw", c.borderTopWidth), v("bs", c.borderTopStyle), v("bc", c.borderTopColor), v("bg", c.backgroundImage !== "none" ? c.backgroundImage : c.backgroundColor), c.boxShadow, v("col", c.color), v("fw", c.fontWeight)].join(" | ") }); }
+            look: [v("bw", c.borderTopWidth), v("bs", c.borderTopStyle), v("bc", c.borderTopColor), v("bg", c.backgroundImage !== "none" ? c.backgroundImage : c.backgroundColor), v("sh", c.boxShadow), v("col", c.color), v("fw", c.fontWeight)].join(" | ") }); }
         for (const el of document.querySelectorAll(BADGES)) { if (!vis(el)) continue; const r = getComputedStyle(el).borderTopLeftRadius;
           if (r !== BADGE_R) out.push(`info badge: ${el.className} has radius ${r}, should be ${BADGE_R}`); } }
       // one size per role, at every width and text size
