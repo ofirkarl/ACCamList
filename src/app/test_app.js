@@ -2016,7 +2016,7 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
 { const p = A.newProduction({ name: "T", houseId: "different" }); A.app.productions.push(p); A.app.pid = p.id; A.app.lensFrom = p; A.app.view = "lensfind";
   const v = A.viewLensFind(); A.app.productions.pop(); A.app.view = "home"; A.app.lensFrom = null;
   const hits = [...v.matchAll(/data-hit="(\d+)">[^]*?<span class="f num">([^<]+)mm/g)];
-  ok(hits.length > 10 && hits.every(([, g, f]) => f.split("–").length === 2 ? +f.split("–")[0] <= +g && +g <= +f.split("–")[1] : +f === +g) && /\.lf-row\.hit::before \{[^}]*background: var\(--comp\)/.test(builtHtml) && /classList\.toggle\("hit", r\.dataset\.hit === hc\)/.test(builtHtml),
+  ok(hits.length > 10 && hits.every(([, g, f]) => f.split("–").length === 2 ? +f.split("–")[0] <= +g && +g <= +f.split("–")[1] : +f === +g) && /\.lf-row\.hit::before \{[^}]*background: var\(--comp\)/.test(builtHtml) && /classList\.toggle\("hit", r\.dataset\.hit === hc( \|\||\))/.test(builtHtml),
     "Find a lens: a lens exactly at the ruler's focal length gets an orange bar at its edge and its focal length in orange; the rest of the band (near) stays as it is"); }
 
 // --- Import a gear list (Ofir 20.12): any list's lines matched to the chosen house's catalog, with quantities; the rest typed in (Other)
@@ -3049,4 +3049,14 @@ global.fsFatalTest = () => {
   ok(/:root \.cpf-sheet :is\(\.cpf-dir, \.cv-tgt\) \{ display: grid; grid-template-columns: 1fr 1fr;/.test(builtHtml), "Copy to: the direction and target toggles, two even halves");
   ok(/:root \.cv-new \{[^}]*border-top: 4px solid var\(--hc/.test(builtHtml) && /:root \.cv-hint\[hidden\] \{ display: block; visibility: hidden; \}/.test(builtHtml), "Copy to: a new list's block carries the house's bar; the hint keeps its room when hidden");
   ok(/:root \.cv-grp\.cv-sim \{ border-top-color: var\(--comp\); \}/.test(builtHtml) && /:root \.nw \{ white-space: nowrap; \}/.test(builtHtml), "Copy to: Similar's block in the complement; a house name never breaks at its hyphens");
+}
+
+// Find a lens (Ofir 23.12): the lens at the ruler's focal length sits in the middle of what shows of the list, shorter lenses above it and
+// longer below; the rows carry their focal length; with no lens shown at that focal length the nearest one is centred and marked
+{
+  const p = A.newProduction({ name: "T", houseId: "utopia" }); A.app.productions.push(p); A.app.pid = p.id; A.app.lensFrom = p; A.app.view = "lensfind";
+  const v = A.viewLensFind(); A.app.productions.pop(); A.app.view = "home"; A.app.lensFrom = null;
+  ok(/class="lf-row" data-act="lf-lens" data-id="[^"]+" data-k="\d+(\.\d+)?"/.test(v), "Find a lens: each row carries its focal length (data-k)");
+  ok(/b\.top \+ b\.height \/ 2 - \(v\.top \+ v\.bot\) \/ 2/.test(builtHtml) && /prefers-reduced-motion: reduce/.test(builtHtml) && /visualViewport/.test(builtHtml), "Find a lens: the row's centre goes to the middle of the list's view (above the keyboard), smooth unless less motion is asked");
+  ok(/!exact && r\.dataset\.id === lf\.tgt/.test(builtHtml), "Find a lens: no lens shown at the ruler's focal length: the nearest, centred, is marked");
 }

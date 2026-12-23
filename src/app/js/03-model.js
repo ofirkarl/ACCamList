@@ -1130,6 +1130,10 @@ function kbLift() {
   const bar = [...document.querySelectorAll(".bar")].map(b => b.getBoundingClientRect()).find(r => r.height && r.top <= 1 && r.bottom > 0);
   const top = vv.offsetTop + (bar ? bar.bottom : 0) + 12, room = vv.height, bottom = vv.offsetTop + vv.height - 12;
   if (kbSearch(t)) {
+    // a search pinned at the top right now (Find a lens, Ofir 23.12): scrolling can't move it, it would only carry the list away under it.
+    // A sticky row not stuck yet (the Camera List's tools at the page's top) is lifted as before
+    for (let e = t.parentElement; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e);
+      if (c.position === "fixed" || c.position === "sticky" && e.getBoundingClientRect().top <= (parseFloat(c.top) || 0) + 1) return; }
     const r = t.getBoundingClientRect();
     if (r.top >= top && r.bottom <= top + room * 0.45) return;  // already comfortably in view (top half of what's left above the keyboard)
     window.scrollBy({ top: r.top - top, behavior: "smooth" }); return;

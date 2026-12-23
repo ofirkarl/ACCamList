@@ -34,7 +34,7 @@ function lfRowHtml(x, g) {   // g: the ruler mark of its band; a lens that is ex
   const sp = x.sp, it = x.e.it, md = lensMod(it, sp), fd = frontOf(it, sp);
   const meta = [sp.cov, sp.mounts.filter(m => m !== "Other").join("/"), sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "", md && md.one ? "CF " + modText(md) : "", fd && fd.fr && fd.fr.one ? "Ø" + fd.fr.one : ""].filter(Boolean);
   const hit = g != null && (sp.zoom ? sp.zoom[0] <= g && g <= sp.zoom[1] : sp.focals.includes(g));
-  return `<button type="button" class="lf-row" data-act="lf-lens" data-id="${esc(x.id)}"${hit ? ` data-hit="${g}"` : ""}><span class="l1"><span class="nm" dir="auto">${esc(lensShortName(it, sp))}</span><span class="st num">${esc(sp.label || "–")}</span></span><span class="l2"><span class="f num">${lfFl(sp)}mm</span>${meta.length ? " · " + esc(meta.join(" · ")) : ""}</span></button>`;
+  return `<button type="button" class="lf-row" data-act="lf-lens" data-id="${esc(x.id)}" data-k="${x.k}"${hit ? ` data-hit="${g}"` : ""}><span class="l1"><span class="nm" dir="auto">${esc(lensShortName(it, sp))}</span><span class="st num">${esc(sp.label || "–")}</span></span><span class="l2"><span class="f num">${lfFl(sp)}mm</span>${meta.length ? " · " + esc(meta.join(" · ")) : ""}</span></button>`;
 }
 function viewLensFind() {
   const p = cur(), h = houseById(p.houseId), L = lfLenses(h), M = lfMarks(L);
@@ -63,11 +63,12 @@ function lfPaint() {
   lf.shown = shown;
   if (document.getElementById("lfDrop")) lfRefresh();
 }
-/* the free search typed: the list drawn again, from its first lens, and the ruler on that lens's focal length */
+/* the free search typed: the list drawn again, the lens nearest the ruler's focal length in its middle (Ofir 23.12) */
 function lfSearch(v) {
   app.lfq = v; lfPaint();
-  const g = [...document.querySelectorAll("#fRes .lf-gh")].find(x => !x.hidden); window.scrollTo(0, 0);
-  if (g) { lf.drive = "list"; lf.cur = +g.dataset.g; lfGoRuler(lf.cur, false); clearTimeout(lf.tL); lf.tL = setTimeout(() => { lf.drive = null; lfMag(); }, 160); }
+  const r = lfRowFor(lf.cur); if (!r) return;
+  lf.drive = "list"; lfGoList(lf.cur, false); const m = lfMarkOfRow(r); if (m != null && m !== lf.cur) { lf.cur = m; lfGoRuler(m, false); }
+  clearTimeout(lf.tL); lf.tL = setTimeout(() => { lf.drive = null; lfMag(); }, 160);
 }
 /* ---------- the ruler and the list, each moving the other ---------- */
 const lfStickH = () => { const s = document.getElementById("lfStick"); return s ? s.getBoundingClientRect().height : 0; };
@@ -80,20 +81,34 @@ function lfLens() {
   return best ? +best.dataset.mm : null;
 }
 function lfGoRuler(mm, smooth) { const tr = document.getElementById("lfTrack"), t = tr && tr.querySelector(`.lf-tk[data-mm="${mm}"]`); if (t) tr.scrollTo({ left: t.offsetLeft + t.offsetWidth / 2 - tr.clientWidth / 2, behavior: smooth ? "smooth" : "auto" }); }
-function lfGoList(mm) {
-  const hs = [...document.querySelectorAll("#fRes .lf-gh")].filter(g => !g.hidden); if (!hs.length) return;
-  const g = hs.find(x => +x.dataset.g >= mm) || hs[hs.length - 1];
-  window.scrollTo(0, Math.max(0, window.scrollY + g.getBoundingClientRect().top - lfStickH() - (parseFloat(getComputedStyle(document.getElementById("lfStick")).top) || 0)));
+/* the list follows the ruler (Ofir 23.12): the lens at the ruler's focal length (or the nearest one shown) sits in the middle of what shows of
+   the list, between the pinned top and the screen's bottom (above the keyboard when it's open), with the shorter lenses above it and the
+   longer below; near the ends it goes as far as it can. Only the page's scroll changes; smooth, unless the phone asks for less motion */
+const lfView = () => { const top = document.getElementById("lfStick")?.getBoundingClientRect().bottom || 0, vv = window.visualViewport, bot = vv ? vv.offsetTop + vv.height : innerHeight; return { top, bot: Math.max(top + 1, bot) }; };
+const lfMarks1 = () => [...document.querySelectorAll("#lfTrack .lf-tk")].map(t => +t.dataset.mm);
+const lfMarkOfRow = r => { const M = lfMarks1(); return M.length ? lfMarkOf(M, +r.dataset.k) : null; };
+function lfRowFor(mm) {
+  const rs = [...document.querySelectorAll("#fRes .lf-row")].filter(r => !r.hidden); if (!rs.length || mm == null) return rs[0] || null;
+  return rs.find(r => r.dataset.hit === String(mm)) || rs.reduce((a, r) => Math.abs(+r.dataset.k - mm) < Math.abs(+a.dataset.k - mm) ? r : a, rs[0]);
 }
+const lfCalm = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+function lfGoList(mm, smooth) {
+  const r = lfRowFor(mm); lf.tgt = r ? r.dataset.id : null; if (!r) return;
+  const b = r.getBoundingClientRect(), v = lfView(), y = window.scrollY + b.top + b.height / 2 - (v.top + v.bot) / 2;
+  window.scrollTo({ top: Math.max(0, y), behavior: smooth && !lfCalm() ? "smooth" : "auto" });
+}
+/* the ruler follows the list: the lens in the middle of what shows, by its band's mark */
 function lfNow() {
-  const edge = (document.getElementById("lfStick")?.getBoundingClientRect().bottom || 0) + 2; let g = null;
-  for (const h of document.querySelectorAll("#fRes .lf-gh")) { if (h.hidden) continue; if (h.getBoundingClientRect().top <= edge) g = h; else break; }
-  return g ? +g.dataset.g : null;
+  const v = lfView(), mid = (v.top + v.bot) / 2; let best = null, bd = 1e9;
+  for (const r of document.querySelectorAll("#fRes .lf-row")) { if (r.hidden) continue; const b = r.getBoundingClientRect(); if (b.bottom < v.top - 400) continue; if (b.top > v.bot + 400) break;
+    const d = Math.abs(b.top + b.height / 2 - mid); if (d < bd) { bd = d; best = r; } }
+  return best ? lfMarkOfRow(best) : null;
 }
 /* the row in the middle of what shows grows a little, like under a magnifier (the words, not the row: nothing reaches the edge) */
 function lfMag() {
-  const top = document.getElementById("lfStick")?.getBoundingClientRect().bottom || 0, mid = (top + window.innerHeight) / 2, hc = String(lf.cur);
-  document.querySelectorAll("#fRes .lf-row").forEach(r => { r.classList.toggle("hit", r.dataset.hit === hc);   // exactly the ruler's focal length (Ofir 18.12)
+  const v = lfView(), top = v.top, mid = (v.top + v.bot) / 2, hc = String(lf.cur), rows = document.querySelectorAll("#fRes .lf-row");
+  const exact = [...rows].some(r => !r.hidden && r.dataset.hit === hc);   // no lens shown at the ruler's focal length: the nearest one, centred, is marked instead
+  rows.forEach(r => { r.classList.toggle("hit", r.dataset.hit === hc || (!exact && r.dataset.id === lf.tgt));   // exactly the ruler's focal length (Ofir 18.12)
     if (r.hidden) return; const b = r.getBoundingClientRect(), ps = r._p || (r._p = [r.querySelector(".nm"), r.querySelector(".l2"), r.querySelector(".st")]);
     if (b.bottom < top - 60 || b.top > window.innerHeight + 60) { if (r._z) { ps.forEach(q => q.style.transform = ""); r.style.boxShadow = ""; r._z = 0; } return; }
     const k = Math.max(0, 1 - Math.abs(b.top + b.height / 2 - mid) / 120), e = k * k * (3 - 2 * k), z = e > 0.01 ? `scale(${(1 + 0.07 * e).toFixed(3)})` : "";
@@ -102,8 +117,10 @@ function lfMag() {
 let lfRaf = 0;
 if (typeof addEventListener === "function") addEventListener("scroll", () => {
   if (lfRaf || app.view !== "lensfind") return;
-  lfRaf = requestAnimationFrame(() => { lfRaf = 0; lfMag(); if (lf.drive === "ruler") return;
-    const mm = lfNow(); if (mm != null && mm !== lf.cur) { lf.drive = "list"; lf.cur = mm; lfGoRuler(mm, false); }
+  lfRaf = requestAnimationFrame(() => { lfRaf = 0; lfMag();
+    // while the ruler glides the list, the list keeps following it until the page stops: a long glide never hands the ruler back halfway
+    if (lf.drive === "ruler") { clearTimeout(lf.tR); lf.tR = setTimeout(() => { if (lf.drive === "ruler") lf.drive = null; lfMag(); }, 180); return; }
+    const mm = lfNow(); if (mm != null && mm !== lf.cur) { lf.drive = "list"; lf.cur = mm; lf.tgt = null; lfGoRuler(mm, false); }
     clearTimeout(lf.tL); lf.tL = setTimeout(() => { if (lf.drive === "list") lf.drive = null; }, 160); });
 }, { passive: true });
 function lfInit() {
@@ -111,8 +128,8 @@ function lfInit() {
   lfPaint();
   let raf = 0;
   tr.addEventListener("scroll", () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const mm = lfLens();
-    if (mm != null && mm !== lf.cur) { lf.cur = mm; if (lf.drive !== "list") { buzz("tick"); lf.drive = "ruler"; lfGoList(mm); } }
-    clearTimeout(lf.tR); lf.tR = setTimeout(() => { if (lf.drive === "ruler") lf.drive = null; }, 160); }); }, { passive: true });
+    if (mm != null && mm !== lf.cur) { lf.cur = mm; if (lf.drive !== "list") { buzz("tick"); lf.drive = "ruler"; lfGoList(mm, true); } }
+    clearTimeout(lf.tR); lf.tR = setTimeout(() => { if (lf.drive === "ruler") lf.drive = null; }, lfCalm() ? 160 : 500); }); }, { passive: true });
   tr.addEventListener("click", e => { const t = e.target.closest(".lf-tk"); if (t) { lf.drive = null; lfGoRuler(+t.dataset.mm, true); } });
   let x0 = null, s0 = 0;   // a mouse drags it too; a finger slides it natively
   tr.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; x0 = e.clientX; s0 = tr.scrollLeft; tr.style.scrollSnapType = "none"; tr.setPointerCapture(e.pointerId); });
