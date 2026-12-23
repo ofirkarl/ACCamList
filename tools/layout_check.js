@@ -410,6 +410,45 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     for (const e of errs) bad.push(`all names @${w}px x${k}: page error ${e}`);
     await pg.close();
   }
+  // dragging with a finger (Ofir 23.12: "dragging an item in the Camera List doesn't work": option 3 hid the drop marks): a line dragged by
+  // its handle onto another category shows where it lands while it moves, and lands there; a line dragged onto the trash arms it and goes
+  if (!ONLY || ONLY.includes("drag")) for (const w of [400, 320]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
+    const prep = () => pg.evaluate(() => { app.settings.welcomed = true; closeModal(); app.productions.length = 0;
+      const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "T", houseId: "utopia" }); P.byCat = true; app.productions.push(P);
+      H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 80 === 0).forEach(it => setQty(P, it.id, 1));
+      app.pid = P.id; app.view = "production"; app.tab = "list"; render(); closeModal(); window.scrollTo(0, 250); });
+    const cdp = await pg.context().newCDPSession(pg), T = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
+    const go = async (from, to) => { await T("touchStart", from.x, from.y); await pg.waitForTimeout(60); for (let i = 1; i <= 12; i++) { await T("touchMove", from.x + (to.x - from.x) * i / 12, from.y + (to.y - from.y) * i / 12); await pg.waitForTimeout(25); } await pg.waitForTimeout(150); };
+    await prep();
+    // upward, from a line of a lower category onto the first line of the one above it: clear of the trash, which floats above the tab bar
+    const a = await pg.evaluate(() => { const secs = [...document.querySelectorAll("#listSecs .section")].filter(x => x.querySelector(".line [data-drag='line']")), t = secs[0], src = secs[1];
+      const h = src.querySelector(".line [data-drag='line']"); window.scrollTo(0, scrollY + h.getBoundingClientRect().top - 460);
+      const tl = [...t.querySelectorAll(".line")].pop().getBoundingClientRect(), r = h.getBoundingClientRect();
+      return { from: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, to: { x: tl.left + tl.width / 2, y: tl.top + 8 }, id: h.dataset.id, tsec: [...document.querySelectorAll("#listSecs .section")].indexOf(t) }; });
+    await go(a.from, a.to);
+    const mid = await pg.evaluate(() => { const el = document.querySelector("#listSecs .drop-before, #listSecs .drop-after, #listSecs .drop-on"); if (!drag.on) return "the drag didn't start";
+      if (!el) return `no drop mark (target ${JSON.stringify(drag.target && { s: drag.target.side, r: !!drag.target.ref, self: drag.target.self, tr: drag.target.trash })})`; const c = getComputedStyle(el), acc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+      const shows = /inset/.test(c.boxShadow) && !/0\.5px|-0\.5px/.test(c.boxShadow.split(",")[0]) || el.classList.contains("drop-on") && !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor);
+      return shows ? "" : `the drop mark doesn't show (${c.boxShadow.slice(0, 60)})`; });
+    if (mid) bad.push(`drag @${w}px: ${mid}`);
+    await T("touchEnd"); await pg.waitForTimeout(300);
+    const landed = await pg.evaluate(a => { const secs = [...document.querySelectorAll("#listSecs .section")], h = [...document.querySelectorAll("#listSecs [data-drag='line']")].find(x => x.dataset.id === a.id); return !!h && secs.indexOf(h.closest(".section")) === a.tsec; }, a);
+    if (!landed) bad.push(`drag @${w}px: the line didn't land in the category it was dropped on`);
+    await prep();
+    const t0 = await pg.evaluate(() => { const h = document.querySelectorAll("#listSecs .line [data-drag='line']")[1], r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, n: document.querySelectorAll("#listSecs .line").length }; });
+    await T("touchStart", t0.x, t0.y); await pg.waitForTimeout(60); await T("touchMove", t0.x + 4, t0.y + 30); await pg.waitForTimeout(80);
+    const tb = await pg.evaluate(() => { const b2 = document.getElementById("dragTrash"); if (!b2) return null; const r = b2.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    if (!tb) bad.push(`drag @${w}px: no trash while dragging a line`); else {
+      for (let i = 1; i <= 10; i++) { await T("touchMove", t0.x + (tb.x - t0.x) * i / 10, t0.y + 30 + (tb.y - t0.y - 30) * i / 10); await pg.waitForTimeout(25); }
+      await pg.waitForTimeout(120);
+      if (!(await pg.evaluate(() => !!document.querySelector("#dragTrash.hot")))) bad.push(`drag @${w}px: the trash isn't armed under the finger`);
+      await T("touchEnd"); await pg.waitForTimeout(300);
+      if ((await pg.evaluate(() => document.querySelectorAll("#listSecs .line").length)) !== t0.n - 1) bad.push(`drag @${w}px: the line dropped on the trash is still there`); }
+    for (const e of errs) bad.push(`drag @${w}px: page error ${e}`);
+    await pg.close();
+  }
   // Preview & export on a wide screen (Ofir 21.12): the paper's top and the panel's first line (Document) on one line, the panel's
   // labels inside their buttons, and the line between them moving both: dragged to its end the panel is 340 and the paper grows
   if (!ONLY || ONLY.includes("wide")) for (const w of [1024, 1280, 1600]) for (const k of [1, 1.3]) {

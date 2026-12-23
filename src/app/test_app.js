@@ -3073,3 +3073,9 @@ global.fsFatalTest = () => {
   ok(/b\.top \+ b\.height \/ 2 - \(v\.top \+ v\.bot\) \/ 2/.test(builtHtml) && /prefers-reduced-motion: reduce/.test(builtHtml) && /visualViewport/.test(builtHtml), "Find a lens: the row's centre goes to the middle of the list's view (above the keyboard), smooth unless less motion is asked");
   ok(/!exact && r\.dataset\.id === lf\.tgt/.test(builtHtml), "Find a lens: no lens shown at the ruler's focal length: the nearest, centred, is marked");
 }
+
+// dragging (Ofir 23.12: "dragging doesn't work"): the drop marks show over option 3's blocks and rows
+{
+  ok(/:root :is\(#tree, #listSecs\) \.drop-before\.drop-before\.drop-before \{ box-shadow: inset 0 3px 0 var\(--accent\); \}/.test(builtHtml) && /:root :is\(#tree, #listSecs\) \.drop-after\.drop-after\.drop-after \{ box-shadow: inset 0 -3px 0 var\(--accent\); \}/.test(builtHtml), "drag: the bar above or below the row it lands by shows over option 3's hairlines");
+  ok(/:root :is\(#tree, #listSecs\) \.drop-on\.drop-on\.drop-on:not\(details\.cat\) \{ background: color-mix/.test(builtHtml) && /:root #listSecs \.section\.drop-on\.drop-on\.drop-on \{ box-shadow: 0 0 0 2px var\(--accent\); \}/.test(builtHtml), "drag: a group it goes into is tinted; a category block ringed");
+}

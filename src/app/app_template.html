@@ -3755,6 +3755,17 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root .nd-grid { background: var(--surface); border-radius: var(--blk-r); padding: 12px; }
 @media (max-width: 359px) { :root #tree { padding-inline: 8px; }:root #listSecs { padding-inline: 4px; } }
 
+/* dragging (Ofir 23.12: "dragging doesn't work"): option 3's rows, blocks and hairlines above were more specific than the drop marks, so
+   while an item was dragged nothing showed where it would land. The marks come back over the blocks: a 3px bar above or below the row
+   it goes before or after, the action's tint on a group it goes into, and a block keeps its ring while marked */
+:root :is(#tree, #listSecs) .drop-before.drop-before.drop-before { box-shadow: inset 0 3px 0 var(--accent); }
+:root :is(#tree, #listSecs) .drop-after.drop-after.drop-after { box-shadow: inset 0 -3px 0 var(--accent); }
+:root #listSecs .section.drop-before.drop-before.drop-before { box-shadow: inset 0 3px 0 var(--accent), 0 0 0 1px var(--line); }
+:root #listSecs .section.drop-after.drop-after.drop-after { box-shadow: inset 0 -3px 0 var(--accent), 0 0 0 1px var(--line); }
+:root #tree > details.cat.drop-before.drop-before.drop-before { box-shadow: inset 0 3px 0 var(--accent), 0 0 0 1px var(--line); }
+:root #tree > details.cat.drop-after.drop-after.drop-after { box-shadow: inset 0 -3px 0 var(--accent), 0 0 0 1px var(--line); }
+:root :is(#tree, #listSecs) .drop-on.drop-on.drop-on:not(details.cat) { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+:root #listSecs .section.drop-on.drop-on.drop-on { box-shadow: 0 0 0 2px var(--accent); }
 /* Copy to (Ofir 23.12, option C): the copy sheet's two toggles (direction, then one of my lists | a new list) in the one segment look, two
    even halves; each list with its house's bar at the start; a new list a block with the picked house's bar on top; the hint's two lines
    kept (nothing moves when the house changes); in the check, each group a block with a colour bar (Similar the complement: look at it) */
