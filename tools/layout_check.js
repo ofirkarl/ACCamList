@@ -107,6 +107,7 @@ const BETWEEN = [
 //   or for a frameless block the frames inside it, such as the search box in the tool row); every gap must be the same
 const STACK = [
   ["archlist", "#view .prod-list", ":scope > li", 12],   // the Archive's cards, one rhythm (Ofir 22.12)
+  ["cvrev", "#modal .imp-review .ck-list", ":scope > .imp-fold, :scope > .imp-found:not([hidden]), :scope > .imp-grp", 14], ["impsplit", "#modal .imp-review .ck-list", ":scope > .imp-fold, :scope > .imp-found:not([hidden]), :scope > .imp-grp", 14],   // the check, full screen: its blocks one rhythm (option C, Ofir 23.12)
   ["camempty", "section.pad:has(> #listSecs)", ":scope > .list-tools, :scope > .empty-state, :scope > #listSecs", 16],
   ["camstack", "section.pad:has(> #listSecs)", ":scope > .list-tools, :scope > .bycat-ask, :scope > .warnbox, :scope > .cov-done, :scope > #listSecs", 16],
 ];
@@ -116,6 +117,7 @@ const SAME = [
   ["archlist", "#view .pc-star"],   // the Archive's stars, one size
   ["imptx", "#modal .imp-row .tx-pill, #modal .imp-split"], ["impset", "#modal .imp-gr"], ["impset", "#modal .imp-set-bar .btn"], ["impscr", "#modal .imp-gr"], ["impscr", "#modal .imp-set-bar .btn"],
   ["impkid", "#modal .imp-kid .btn, #modal .imp-kid .x"], ["impsplit", "#modal .imp-split"], ["impsplit", "#modal .imp-row .stepper"],
+  ["impsplit", "#modal .imp-ctl > .icon-btn"], ["cvrev", "#modal .imp-ctl > .icon-btn"], ["impset", "#modal .imp-ctl > .icon-btn"],   // Split and Note, one square (option C)
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
   ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["apk", "#modal .modal-actions.pair .btn"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"], ["signin", ".wl-sign .wl-in"], ["signback", ".wl-sign .wl-in"], ["mailwait", ".wl-sign .wl-in"],
 ];

@@ -3117,3 +3117,9 @@ global.fsFatalTest = () => {
   ok(/<div class="imp-grp imp-none"><div class="ck-h">Not in Utopia(?:'|&#39;)s catalog: typed in, under Other<\/div><label class="ck-row imp-row/.test(m) && !/cv-grp/.test(m), "check C: Not in the catalog in its own block; no copy classes in an import");
   N.setImp(null);
 }
+// the check, full screen (Ofir 23.12, option C): import's and copy's review a full page, groups as blocks, Split and Note as icons
+{
+  ok(/:root \.modal:has\(\.imp-review\) > \.modal-card \{ position: fixed; inset: 0;/.test(builtHtml), "the check: a full-screen page (option C)");
+  ok(/:root \.imp-review \.imp-grp \{ background: var\(--surface\);[^}]*border-top: 4px solid/.test(builtHtml) && /:root \.imp-review \.imp-grp:is\(\.imp-chk, \.cv-sim\) \{ border-top-color: var\(--comp\); \}/.test(builtHtml), "the check: each group a block with its colour bar, in import and copy");
+  ok(/:root \.imp-review \.imp-ctl > :is\(\.imp-split, \.imp-nb\) > span \{ display: none; \}/.test(builtHtml) && /:root \.imp-review \.imp-row \.imp-sub > \.imp-o \{ flex: 1 1 9em;[^}]*word-break: normal; \}/.test(builtHtml), "the check: Split and Note as icons; the list's words never broken mid-word");
+}
