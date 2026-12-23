@@ -3047,7 +3047,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .pv-actions.folded .pv-fold { margin-bottom: 6px; }
 .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 40px; min-width: 0; }   /* on a narrow screen (or large text) a row's tools wrap, never cut off */
 .pv-row[hidden] { display: none; }
-.pv-k { width: 68px; flex: none; font-size: var(--fs-xs); font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.pv-k { width: max(68px, 4.4em); flex: none; font-size: var(--fs-xs); font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
 .pv-mini { display: inline-flex; flex: none; }
 .pv-mini[hidden] { display: none; }
 .pv-logo-on { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
@@ -3059,9 +3059,13 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .pv-mini .btn:last-child { border-start-end-radius: 10px; border-end-end-radius: 10px; }
 .pv-mini .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); position: relative; z-index: 1; }
 .pv-mini .btn:disabled { opacity: .45; }
+/* Format and Logo's buttons in the app's one look (Ofir 22.12: one style; 23.12 layout_check now measures the preview): apart, 6px between, the regular corners, 44 tall */
+.pv-mini { gap: 6px; }
+.pv-mini .btn, .pv-mini .btn:first-child, .pv-mini .btn:last-child { border-radius: var(--r-ctl); height: 44px; }
+.pv-mini .btn + .btn { margin-inline-start: 0; }
 .pv-go { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 6px repeat(3, minmax(0, 1fr)); gap: 7px; max-width: 420px; margin: 0 auto; }
 .pv-go .btn { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 52px; padding: 7px 2px 6px; border-radius: var(--r-ctl); font-size: var(--fs-sm); font-weight: 600; }
-.pv-go .btn span { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: min(12px, 3vw); }
+.pv-go .btn span { white-space: nowrap; max-width: 100%; }
 .pv-go .btn { min-width: 0; }
 .pv-row.pv-op { flex-wrap: nowrap; }
 .pv-op input { min-width: 0; }
@@ -3304,8 +3308,17 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 #prodForm .house-opt { container-type: inline-size; }
 #prodForm .house-opt b { white-space: nowrap; font-size: min(var(--fs-lg), calc(100cqi / 6.6)); }
 #prodForm .house-opt span { white-space: nowrap; font-size: min(var(--fs-sm), calc(100cqi / 8.6)); }   /* the count stays smaller than the name */
-/* Preview's send row: WhatsApp fits */
-.pv-go .btn span { font-size: clamp(9.5px, 2.8vw, 12px); overflow: visible; text-overflow: clip; letter-spacing: -.01em; }
+/* Preview's save and send buttons on a phone (Ofir 23.12: "Tap to send" ran out of its button at 360px; the words were sized by the
+   screen's width, down to 9.5px, not by the text size): the words at the app's small size, never under it where they fit, and never
+   wider than their button (100cqi / 4.95 = the widest of WhatsApp / Loading… / Send now, measured). One row of five while WhatsApp fits
+   at that size; narrower (360px, large text), Save on one row and Send on the next, by width alone, so nothing moves while it prepares */
+#preview .pv-go .pv-b { box-shadow: var(--frame-shadow); }   /* a tile: the tiles' one shadow (Ofir 22.12: one style per role) */
+@media (max-width: 1023.98px) {
+  .pv-actions { container-type: inline-size; }   /* its em is the page size: 19.8em = 24.75 x the small size (12 of 15) */
+  .pv-go .pv-b { container-type: inline-size; }
+  .pv-go .btn span { font-size: min(var(--fs-sm), 100cqi / 4.95); letter-spacing: -.01em; }
+  @container (width < calc(19.8em + 63px)) { .pv-go { grid-template-columns: minmax(0, 1fr); } }
+}
 /* Preview & export on a wide screen (Ofir 21.12, A): Edit document a panel on the right, always open, its tools packed at its top with
    save and send right under them; the paper gets the whole height. A phone or a narrow window keeps the edit part at the bottom */
 @media (min-width: 1024px) {
@@ -3465,6 +3478,9 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 /* the title, the house tabs (or their space) and the ruler with Filter stay pinned together; the list scrolls under them */
 .lf-stick { background: var(--bg); }
 .lf-gap { height: 16px; }   /* no house tabs: the same 16px as at the sides (Ofir, 18.12) */
+/* Find a lens: the free search (Ofir 23.12), the whole width between the ruler and Filter, the page's colour around it */
+.lf-q { padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.lf-q .search { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .lf-drop, .lf-flt svg, .lf-flt .w::after { transition: none; } }
 /* Add Gear and the Camera List as one continuous sheet: no gaps between categories or sections, one line between them;
    the Camera List's "Add to …" row with air under it (Ofir, 17.12) */
@@ -3576,7 +3592,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
    the same padding on both sides, one line, broken only at a space and never cut; icons 44 square; fields as the field buttons.
    layout_check measures all of it at 400/360/320px and text x1/x1.3/x1.5. */
 :is(.btn:not(.ghost), .pdates1, .tx-pill, .ac-head, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .f-fold-btn, .add, .chip) { min-height: 44px; box-sizing: border-box; }
-:is(.btn:not(.ghost):not(.icon-btn):not(.clear-list), label.btn) { padding-inline: 16px; }
+:is(.btn:not(.ghost):not(.icon-btn):not(.clear-list):not(.pv-b), label.btn) { padding-inline: 16px; }   /* not Preview's save and send tiles: an icon over a word, 2px each side (Ofir 23.12: 16px left WhatsApp 32px of a 68px tile) */
 :is(.seg > button, .pc-tabs > button) { padding-inline: 12px; }
 :is(.imp-gr, .f-cmp, .cl-chip, .f-fold-btn, .add, .chip) { padding-inline: 14px; }
 :is(.btn, .pdates1, .tx-pill, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .add, .chip) { justify-content: center; text-align: center; overflow-wrap: normal; word-break: normal; }

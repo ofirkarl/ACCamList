@@ -2889,3 +2889,21 @@ global.fsFatalTest = () => {
   ok(/@container \(width < calc\(188px \+ 8\.35em\)\) \{ \.ph-stack \.ph-nav > \.ph-export \{ flex: 1 0 100%; \} \}/.test(builtHtml), "Preview & export: a row of its own where it doesn't fit beside the icons");
   A.app.view = "home";
 }
+
+// Find a lens: the free search (Ofir 23.12), the whole width between the ruler and Filter; a word narrows the list by the app's one search rule.
+// Preview's WhatsApp button: none of its words wider than "WhatsApp", the save and send tiles out of the 16px padding, the words at the small size (Ofir 23.12)
+{
+  A.app.settings.lensHouse = "utopia"; A.app.lensP = null; A.app.view = "lensfind"; A.app.lfq = "";
+  const v = A.viewLensFind();
+  ok(/id="lfTrack"[^]*?<\/div><span class="lf-idx"[^]*?<div class="lf-q"><label class="search" for="lfq">[^]*?id="lfq" type="search"[^]*?<div class="lf-fbar">/.test(v), "Find a lens: the search row sits under the ruler, over Filter");
+  const UL = A.lfLenses(A.houseById("utopia")), base = { t: "", kind: "", mount: "", brand: "", cov: "", cfOn: false, cfIn: 24 };
+  const br = UL.find(x => x.e.it.brand).e.it.brand;
+  A.app.lfq = br; const hit = UL.filter(x => A.lfPass(base, x));
+  ok(hit.length > 0 && hit.length < UL.length, `Find a lens: "${br}" narrows the list (${hit.length} of ${UL.length})`);
+  A.app.lfq = "zzqqxx nothing"; ok(UL.filter(x => A.lfPass(base, x)).length === 0, "Find a lens: a search that matches nothing shows none");
+  A.app.lfq = ""; ok(UL.filter(x => A.lfPass(base, x)).length === UL.length, "Find a lens: an empty search, every lens");
+  ok(/\.lf-q \{ padding: 8px 16px;/.test(builtHtml) && /\.lf-q \.search \{ width: 100%; \}/.test(builtHtml), "Find a lens: the search row's CSS, the whole width");
+  ok(/const WA_LBL = \{ idle: "WhatsApp", busy: "Loading…", again: "Send now" \};/.test(builtHtml) && !/waSet\("/.test(builtHtml), "WhatsApp button: its words in WA_LBL only");
+  ok(/:not\(\.pv-b\), label\.btn\) \{ padding-inline: 16px; \}/.test(builtHtml) && /\.pv-go \.btn span \{ font-size: min\(var\(--fs-sm\), 100cqi \/ 4\.95\);/.test(builtHtml) && !/clamp\(9\.5px, 2\.8vw, 12px\)/.test(builtHtml), "Preview: the save and send tiles keep their 2px padding; the words at the small size, never wider than the tile");
+  A.app.view = "home";
+}

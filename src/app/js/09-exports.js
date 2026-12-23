@@ -755,6 +755,8 @@ const wordSendable = () => useHelper("docx") || (!isAndroid() && canShareKind("d
 /* on a computer WhatsApp gets the Word file, saved under its own name to drag into WhatsApp: Windows' share window sent a PDF there,
    and a Hebrew file name came out garbled (Ofir 21.12, Brave) */
 const waFmt = () => { if (wordSendable() || !onPhone()) return "docx"; let f = (app.settings.send && app.settings.send.fmt) || "pdf"; if (f === "docx" && !useHelper("docx") && (isAndroid() || !canShareKind("docx"))) f = "pdf"; return f; };
+// the WhatsApp button's words, in each state: none wider than "WhatsApp", so it never leaves its button (Ofir 23.12; layout_check measures all three)
+const WA_LBL = { idle: "WhatsApp", busy: "Loading…", again: "Send now" };
 const waSet = txt => { const btn = document.getElementById("waGo"), span = btn && (btn.querySelector(".pv-l b") || btn.querySelector("span")); if (span) span.textContent = txt; return btn; };
 function waReady(p, fmt) {
   return getFile(p, fmt).then(async b => {
@@ -766,14 +768,14 @@ function waReady(p, fmt) {
 function waPrep(p) { try { waReady(p, waFmt()).catch(() => {}); } catch (e) {} }
 function waGoNow(p, fmt, hit, waited) {
   const name = fileBase(p) + (fmt === "pdf" ? ".pdf" : ".docx");
-  waSet("WhatsApp");
+  waSet(WA_LBL.idle);
   if (useHelper(fmt) && !helperFits(hit.b64)) { helperBig(p, name, hit.blob); return; }
   if (useHelper(fmt)) { location.href = helperUrl(name, SEND_MIME.docx, "", "", hit.b64, "whatsapp"); commitVer(p); return; }  // the Android app hands it to WhatsApp
   const file = onPhone() ? shareable(hit.blob, name, SEND_MIME[fmt]) : null;
   if (!file) { saveFile(name, hit.blob).then(ok => { if (ok) { savedVer(p); toast(`${fmt === "docx" ? "Word file" : "PDF"} saved. Drag it into WhatsApp.`); } }); return; }
   navigator.share({ files: [file] }).then(() => savedVer(p, true)).catch(e => {
     if (e && e.name === "AbortError") return;  // the share menu was closed
-    if (waited && e && e.name === "NotAllowedError") { waSet("Tap to send"); return; }  // the file took too long: the next tap sends it
+    if (waited && e && e.name === "NotAllowedError") { waSet(WA_LBL.again); return; }  // the file took too long: the next tap sends it
     if (fmt === "docx") { try { localStorage.setItem(LS_NODOCX, "1"); } catch (x) {} waPrep(p); toast("This phone can't share Word files. Tap WhatsApp to send a PDF."); return; }
     toast("The share menu didn't open. Tap WhatsApp again.");
   });
@@ -781,11 +783,11 @@ function waGoNow(p, fmt, hit, waited) {
 function waSend(p) {
   const fmt = waFmt(), hit = fileCache.get(fileKey(p, fmt));
   if (hit && hit.blob && (!useHelper(fmt) || hit.b64)) { waGoNow(p, fmt, hit, false); return; }
-  const t0 = Date.now(); waSet("Preparing…");
+  const t0 = Date.now(); waSet(WA_LBL.busy);
   waReady(p, fmt).then(h => {
     if (!document.getElementById("waGo")) return;
-    if (Date.now() - t0 < 4000) waGoNow(p, fmt, h, true); else waSet("Tap to send");
-  }).catch(() => { waSet("WhatsApp"); toast("Couldn't build the file. Try again."); });
+    if (Date.now() - t0 < 4000) waGoNow(p, fmt, h, true); else waSet(WA_LBL.again);
+  }).catch(() => { waSet(WA_LBL.idle); toast("Couldn't build the file. Try again."); });
 }
 const sendLabel = fmt => canShareKind(fmt) ? "Send…" : isTouch() ? "Save & email" : "Save file";
 async function sendNow(p, f) {

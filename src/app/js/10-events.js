@@ -56,7 +56,7 @@ document.addEventListener("click", e => {
   if (act !== "modal-close" && b.closest && b.closest(".help-sheet")) closeModal();   // a tool's button in How it works: the sheet closes, then the tool opens
   const p = cur();
   switch (act) {
-    case "home": closePreview(); closeModal(); app.view = "home"; app.pid = null; app.editing = null; app.dupFrom = null; app.lq = ""; app.fq = ""; render(); window.scrollTo(0, 0); break;
+    case "home": closePreview(); closeModal(); app.view = "home"; app.pid = null; app.editing = null; app.dupFrom = null; app.lq = ""; app.fq = ""; app.lfq = ""; render(); window.scrollTo(0, 0); break;
     case "settings": if (app.view === "settings") { histPop(); break; } /* a second tap closes it: back to where you were */ closePreview(); closeModal(); app.setFrom = null; app.view = "settings"; app.adminSay = ""; render(); window.scrollTo(0, 0); adminCheck(false); break;
     case "theme": cycleTheme(); break;
     case "acct-in": if (b.dataset.ask) { try { localStorage.setItem(LS_ASKME, "1"); } catch (e) {} }   // from the sign-in screen: your details come next
@@ -771,6 +771,7 @@ document.addEventListener("input", e => {
   if (t.id === "q") { app.q = t.value; clearTimeout(qT); qT = setTimeout(() => { const tr = document.getElementById("tree"), cp = cur(); if (tr && cp) tr.innerHTML = treeHtml(cp, houseById(cp.houseId)); }, Q_WAIT); return; }
   if (t.id === "lq") { app.lq = t.value; clearTimeout(qT); qT = setTimeout(applyListFilter, Q_WAIT); return; }
   if (t.id === "fq") { app.fq = t.value; applyFavFilter(); return; }
+  if (t.id === "lfq") { lfSearch(t.value); return; }   // Find a lens: the free search (Ofir 23.12)
   if (t.dataset && t.dataset.pkfind) { pkFind(t.dataset.pkfind, t.value); return; }
   if (t.id === "bq") { const q = norm(t.value.trim()); let n = 0; document.querySelectorAll("#bpList li").forEach(li => { const hit = !q || qHit(li.dataset.b, q, true); li.hidden = !hit; if (hit) n++; }); const none = document.getElementById("bpNone"); if (none) none.hidden = n > 0; return; }
   if (t.dataset && (t.dataset.impNote !== undefined || t.dataset.impNm !== undefined) && impEdit(t)) return;   // a note or a name in Check the import, kept as it is typed

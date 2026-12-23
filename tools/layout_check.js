@@ -26,6 +26,8 @@ const SCREENS = {
   // Start from with a saved list and Import a list in its menu (Ofir 20.12, option A)
   formimp: `app.settings.lists = [{ id: "L1", name: "רשימה בסיסית לפרסומת של יום אחד", houseId: "utopia", items: [] }]; app.formFor = null; app.view = "form"; render();`,
   addgear: `app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; render();`,
+  // Preview & export on a phone (Ofir 23.12: "Tap to send" ran out of the WhatsApp button at 360px; the phone preview was never measured)
+  preview: `app.pid = P.id; app.view = "production"; app.tab = "list"; render(); openPreview(P);`,
   camlist: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
   camempty: `Object.keys(P.items).forEach(k => delete P.items[k]); app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
   // an empty list with everything that can sit over its sections: a coverage warning, checked notes, the old-sections note
@@ -120,13 +122,13 @@ const SAME = [
 const BTN_R = h => (Math.round(h) >= 40 ? "12px" : "10px");
 const ROLE = [
   ["circle", ".stepper button:not(.st-n), .mc-step button, .cx-x, .ub-btn, .lc-sw, .look-dot, .ch-sw, .nt-sw, .lc-line button, .pk-qdone, .cc-hide, .ok-tick"],
-  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .handle, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star"],
+  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .pv-fold, .handle, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star"],
   ["segment", ".seg > button, .pc-tabs > button"],
   ["row", ".lf-row"], ["scale", ".lf-tk"],
   ["primary", ".btn.primary, .btn.pri"],
   ["destructive", ".btn.danger, .btn.clear-list"],
   ["icon", ".btn.icon-btn, .iconbtn.theme-btn, .iconbtn.cb-cmp"],
-  ["tile", ".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head"],
+  ["tile", ".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head, .pv-b"],   // .pv-b: Preview's save and send, an icon over its word
   ["choice", ".chip, .imp-gr, .f-cmp, .cl-chip, .cam-chip, .cam-ring, .f-fold-btn"],
   ["field", ".nsel-btn, .date-btn"],
   ["add", ".add"],
@@ -211,7 +213,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       const out = [], vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
       if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`page scrolls sideways (${document.documentElement.scrollWidth}px)`);
       // text inside its own box
-      const holders = document.querySelectorAll("#view button, #view a.btn, #view .chip, #view .tok, #view [role=tab], #view .house-opt, #view .lf-row, #view .nsel-btn, #view label.f-field, #lfDrop .lf-w");
+      const holders = document.querySelectorAll(":is(#view, #modal, #preview) :is(button, a.btn, .chip, .tok, [role=tab], .house-opt, .lf-row, .nsel-btn, label.f-field), #lfDrop .lf-w");   // a sheet's and the preview's buttons too (Ofir 23.12: every text sits inside its button)
       let n = 0;
       for (const h of holders) { if (!vis(h) || n > 400 || h.matches(IGNORE)) continue; n++;
         const hb = h.getBoundingClientRect(), cs = getComputedStyle(h), L = hb.left + parseFloat(cs.borderLeftWidth), R = hb.right - parseFloat(cs.borderRightWidth);
@@ -368,8 +370,13 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           if (/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(bg)) out.push("stuck tool row: no background while stuck");
           const up = Math.min(...cs.map(q => q.top)) - r.top, dn = r.bottom - Math.max(...cs.map(q => q.bottom));
           if (Math.abs(up - dn) > 1) out.push(`stuck tool row: controls not in the middle (${up.toFixed(1)}px above, ${dn.toFixed(1)}px below)`); } }
-      // nothing covers words or another control (Ofir 22.12): on a sheet, the sheet; else the page
-      { const mo = document.getElementById("modal"); for (const x of eval(OVERLAP)(mo && vis(mo) ? mo : document.getElementById("view"))) out.push(x); }
+      // the WhatsApp button in every state it shows (WA_LBL): each word inside the button, on one line, at the small size or the button's width
+      if (name === "preview") { const wa = document.getElementById("waGo"), lb = wa && wa.querySelector(".pv-l b"), was = lb && lb.textContent;
+        if (!wa) out.push("preview: no WhatsApp button"); else { for (const t of Object.values(WA_LBL)) { lb.textContent = t; const a = wa.getBoundingClientRect(), c = getComputedStyle(wa), rg = document.createRange(); rg.selectNodeContents(lb); const q = rg.getBoundingClientRect();
+          if (q.left < a.left + parseFloat(c.borderLeftWidth) - .5 || q.right > a.right - parseFloat(c.borderRightWidth) + .5 || rg.getClientRects().length > 1) out.push(`text out of its box: "${t}" in the WhatsApp button (${q.width.toFixed(0)}px in ${a.width.toFixed(0)}px)`);
+          if (parseFloat(getComputedStyle(lb).fontSize) < 12) out.push(`preview: "${t}" under 12px`); } lb.textContent = was; } }
+      // nothing covers words or another control (Ofir 22.12): on a sheet, the sheet; on the preview, the preview; else the page
+      { const mo = document.getElementById("modal"), pv = document.getElementById("preview"); for (const x of eval(OVERLAP)(mo && vis(mo) ? mo : pv && vis(pv) ? pv : document.getElementById("view"))) out.push(x); }
       return { out, rows, looks, warn, inl: INLOOKS };
     }, { setup, name, SYM, SAME, ROWS, BETWEEN, STACK, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look: w === 400 && k === 1, k1: k === 1, BTN_R: BTN_R.toString() });
     if (r.rows) rows[`@${w}px x${k}`] = Object.assign(rows[`@${w}px x${k}`] || {}, { [name]: r.rows });

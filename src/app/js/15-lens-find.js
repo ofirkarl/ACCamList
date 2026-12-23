@@ -17,7 +17,9 @@ function lfLenses(h) { return houseLenses(h).map(([id, e, sp]) => ({ id, e, sp, 
 const lfMarks = L => LF_MARKS0.filter((m, i, a) => L.some(x => x.k >= m && (i === a.length - 1 || x.k < a[i + 1])));
 const lfMarkOf = (M, k) => { let g = M[0]; for (const m of M) if (m <= k) g = m; return g; };
 /* the filters: the stop this fast or faster; any of the lens types, mounts and makers ticked; covering at least; close focus up to */
+const lfText = x => [x.e.it.name, lensShortName(x.e.it, x.sp), x.e.it.brand, x.sp.label, x.sp.cov, x.sp.mounts.join(" "), lfFl(x.sp) + "mm", x.sp.ana ? "anamorphic" : ""].filter(Boolean).join(" ");
 function lfPass(s, x) {
+  if (app.lfq && app.lfq.trim() && !qHit(lfText(x), app.lfq.trim(), true)) return false;   // the free search (Ofir 23.12): the app's one search rule
   const sp = x.sp, T = numIn(s.t) > 0 ? numIn(s.t) : null;
   if (T && !(sp.stop && sp.stop[0] <= T + 0.05)) return false;
   const ks = finList(s.kind); if (ks.length && !ks.some(k => kindTest(k)(sp))) return false;
@@ -40,9 +42,11 @@ function viewLensFind() {
   for (const x of L) { const g = lfMarkOf(M, x.k); if (g !== last) { rows += `<div class="lf-gh" data-g="${g}"><span><span class="num">${g}</span> mm and up</span><span class="num" data-gn></span></div>`; last = g; } rows += lfRowHtml(x, g); }
   const tabs = app.lensFrom ? `<div class="lf-gap" aria-hidden="true"></div>` : `<div class="lf-tabs" role="group" aria-label="Rental house">${HOUSES.map(x => `<button type="button" data-act="lens-house" data-house="${esc(x.id)}" aria-pressed="${x.id === h.id}">${esc(x.name.split(" ")[0])}</button>`).join("")}</div>`;
   const ruler = `<div class="lf-ruler"><div class="lf-track" id="lfTrack" aria-label="Focal length: slide to run through the lenses"><span class="pad"></span>${M.map(m => `<button type="button" class="lf-tk" data-mm="${m}" aria-label="${m} millimetres"><span>${m}</span><i></i></button>`).join("")}<span class="pad"></span></div><span class="lf-idx" aria-hidden="true"></span></div>`;
+  // the free search (Ofir 23.12): the whole width, under the ruler, over Filter
+  const q = `<div class="lf-q"><label class="search" for="lfq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input data-sug="search" id="lfq" type="search" placeholder="Search lenses" autocomplete="off" value="${esc(app.lfq || "")}" aria-label="Search the lenses at ${esc(h.name)}"></label></div>`;
   const bar = `<div class="lf-fbar"><span class="lf-cnt num" id="lfCnt"></span><button type="button" class="lf-flt" data-act="lf-filter" aria-expanded="false"><span class="w">Filter</span><span class="n num" id="lfFn"></span>${CHEV}</button></div>`;
-  return `<section class="lf-page"><div class="lf-stick" id="lfStick">${pageHead("Find a lens")}${tabs}${ruler}${bar}</div>
-      <div class="lf-list" id="fRes">${rows}<p class="lf-none" hidden>No lens at ${esc(h.name)} fits these filters.</p></div>${cmpBarHtml()}</section>`;
+  return `<section class="lf-page"><div class="lf-stick" id="lfStick">${pageHead("Find a lens")}${tabs}${ruler}${q}${bar}</div>
+      <div class="lf-list" id="fRes">${rows}<p class="lf-none" hidden>No lens at ${esc(h.name)} fits this search and these filters.</p></div>${cmpBarHtml()}</section>`;
 }
 /* the list follows the filters: rows hidden, each band's count, the total, Filter's mark */
 function lfPaint() {
@@ -58,6 +62,12 @@ function lfPaint() {
   if (fb) { fb.classList.toggle("on", !!n); fb.setAttribute("aria-expanded", String(!!document.getElementById("lfDrop"))); }
   lf.shown = shown;
   if (document.getElementById("lfDrop")) lfRefresh();
+}
+/* the free search typed: the list drawn again, from its first lens, and the ruler on that lens's focal length */
+function lfSearch(v) {
+  app.lfq = v; lfPaint();
+  const g = [...document.querySelectorAll("#fRes .lf-gh")].find(x => !x.hidden); window.scrollTo(0, 0);
+  if (g) { lf.drive = "list"; lf.cur = +g.dataset.g; lfGoRuler(lf.cur, false); clearTimeout(lf.tL); lf.tL = setTimeout(() => { lf.drive = null; lfMag(); }, 160); }
 }
 /* ---------- the ruler and the list, each moving the other ---------- */
 const lfStickH = () => { const s = document.getElementById("lfStick"); return s ? s.getBoundingClientRect().height : 0; };
