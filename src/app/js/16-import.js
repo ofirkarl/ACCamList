@@ -1329,7 +1329,7 @@ const IMP_PEN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" str
 // already written always shows. The field: same id each time, so the button names what it opens
 const IMP_NOTE_I = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M8.5 11h7M8.5 15h5"/></svg>`;
 const impNoteOpen = r => !!(r.ntOpen || String(r.note || "").trim());
-const impNbHtml = r => `<button class="btn sm imp-nb" type="button" data-act="imp-nb" data-i="${r.i}" aria-expanded="${impNoteOpen(r)}" aria-controls="impN${r.i}" aria-pressed="${!!String(r.note || "").trim()}" aria-label="Note for “${esc(r.raw)}”" title="Note">${IMP_NOTE_I}<span>Note</span></button>`;
+const impNbHtml = r => `<button class="btn sm icon-btn imp-nb" type="button" data-act="imp-nb" data-i="${r.i}" aria-expanded="${impNoteOpen(r)}" aria-controls="impN${r.i}" aria-pressed="${!!String(r.note || "").trim()}" aria-label="Note for “${esc(r.raw)}”" title="Note">${IMP_NOTE_I}<span>Note</span></button>`;
 const impNoteHtml = r => `<input class="imp-note" type="text" id="impN${r.i}" data-imp-note="${r.i}" value="${esc(r.note || "")}" maxlength="200" dir="auto" autocomplete="off" placeholder="Note (optional)" aria-label="Note for “${esc(r.raw)}”"${impNoteOpen(r) ? "" : " hidden"}>`;
 function impNb(i) {   // the Note button: the field opens under the row (focused), or closes; one with words in it stays
   const r = impState && impState.rows[i]; if (!r) return;
@@ -1394,7 +1394,7 @@ function impRowHtml(r) {
     : pick(r);   // found for sure too: the same menu, to put the right item in place of a wrong one (Ofir 21.12)
   // the list's own words first, over the item suggested for them (Ofir 21.12)
   return `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-nmw">${name}<button class="imp-pen" type="button" data-act="imp-nm" data-i="${r.i}" aria-pressed="${!!r.nmOpen}" aria-label="Edit the name of “${esc(r.raw)}”" title="Edit the name">${IMP_PEN}</button></span>${impKidsHtml(r)}<span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}${impTag(r)}</span><span class="imp-ctl">`
-    + `<button class="btn sm imp-split" type="button" data-act="imp-split" data-i="${r.i}" aria-label="Split “${esc(r.raw)}”: one more item from this line">${SPLIT_ICON}<span>Split</span></button>` + impNbHtml(r)
+    + `<button class="btn sm icon-btn imp-split" type="button" data-act="imp-split" data-i="${r.i}" aria-label="Split “${esc(r.raw)}”: one more item from this line">${SPLIT_ICON}<span>Split</span></button>` + impNbHtml(r)
     + (impTxOk(r) ? impTxHtml(r) : `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span>`) + `</span></span>`
     // a note for the line (Ofir 21.12, option 3): what the list's line says under the item, in grey; the line's own details come in it
     + impNoteHtml(r) + `</label>`;
