@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YiP7ZRh4HzS+jV7wnW/xnhLpc4YmOESGTpBr2KyjeZM=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-lWBnAyQudAWATqLztLIA2/7PwOGyFevw1tnj25IsR/A=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-25YI52GzKL94TWqShHakvMjrKh+3jipqnNHcW+kSUU8=' 'sha256-AUdsX7WkhnxkUb0vSBiToglAGI8jboiPtguQggsvemw=' 'sha256-lWBnAyQudAWATqLztLIA2/7PwOGyFevw1tnj25IsR/A=' 'sha256-8pWHnkBclCOk8PCCu0mUJcSKWsziWPKrAxC94FYpFiI=' 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com https://api.github.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AC CamList</title>
 <meta name="description" content="Camera equipment lists for camera assistants: pick the rental house, build the list, export to Word or PDF.">
@@ -29,7 +29,7 @@
 <script>
 // never inside another site's frame (launch audit A5): a page that frames the app could make a tap do something else than it shows
 if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) { document.documentElement.style.display = 'none'; } }
-window.AC_BUILD = "202612232047";
+window.AC_BUILD = "202612232118";
 !function(){var t="https://www.gstatic.com/firebasejs/13.5.1/",e=window.AC_CONFIG&&window.AC_CONFIG.firebase,a=!1;try{a=matchMedia("(display-mode: standalone)").matches||!0===navigator.standalone}catch(t){}var n={"permission-denied":"not_granted",unauthenticated:"not_granted","invalid-argument":"invalid_argument","not-found":"invalid_argument",unavailable:"unavailable","resource-exhausted":"resource_exhausted","deadline-exceeded":"unavailable"},wrapErr=function(t){return console.warn(t),{code:n[t&&t.code]||t&&t.code||"unknown"}},enc=function(t){return Array.isArray(t)?t.map((function(t){return Array.isArray(t)?{_a:enc(t)}:enc(t)})):t&&"object"==typeof t?Object.fromEntries(Object.entries(t).filter((function(t){return""!==t[0]})).map((function(t){return[t[0],enc(t[1])]}))):t},dec=function(t){return Array.isArray(t)?t.map(dec):t&&"object"==typeof t?1===Object.keys(t).length&&Array.isArray(t._a)?dec(t._a):Object.fromEntries(Object.entries(t).map((function(t){return[t[0],dec(t[1])]}))):t},r=null;function connect(){return r||(r=async function(){if(!e||!e.apiKey)return null;var n=await Promise.all([import(t+"firebase-app.js"),import(t+"firebase-auth.js"),import(t+"firebase-firestore.js")]),r=n[0],i=n[1],o=n[2],c=/\.(firebaseapp\.com|web\.app)$/.test(location.hostname),s=c?Object.assign({},e,{authDomain:location.hostname}):e,u=r.initializeApp(s),d=window.AC_CONFIG&&window.AC_CONFIG.appCheck;if((window.AC_CONFIG&&window.AC_CONFIG.appCheckHosts||[]).indexOf(location.hostname)<0&&(d=null),d)try{var l=await import(t+"firebase-app-check.js");l.initializeAppCheck(u,{provider:new l.ReCaptchaEnterpriseProvider(d),isTokenAutoRefreshEnabled:!0})}catch(t){console.warn(t)}var f,h=i.getAuth(u);try{f=o.initializeFirestore(u,{ignoreUndefinedProperties:!0,localCache:o.memoryLocalCache()})}catch(t){f=o.initializeFirestore(u,{ignoreUndefinedProperties:!0})}var m=null;try{await i.getRedirectResult(h)}catch(t){m=t}try{await h.authStateReady()}catch(t){}h.currentUser||await i.signInAnonymously(h);var v="accam-guest-to-google",docsOf=function(t){return o.collection(f,"users/"+t+"/docs")};async function adopt(t){var e=h.currentUser,a=[];if(e&&e.isAnonymous){var n=await o.getDocs(docsOf(e.uid)).catch((function(){return null}));n&&n.docs.forEach((function(t){"settings"!==t.id&&a.push([t.id,t.data()])}))}e&&e.isAnonymous&&await o.deleteDoc(o.doc(f,"stats/"+e.uid)).catch((function(){}));try{localStorage.removeItem("accam-settings-v1"),localStorage.removeItem(v)}catch(t){}var r=await i.signInWithCredential(h,t);await Promise.all(a.map((function(t){return o.setDoc(o.doc(docsOf(r.user.uid),t[0]),t[1],{merge:!0}).catch((function(){}))})))}if(m&&"auth/credential-already-in-use"===m.code){var w=i.GoogleAuthProvider.credentialFromError(m);w&&(await adopt(w),location.reload(),await new Promise((function(){})))}var p=new i.GoogleAuthProvider;try{p.setCustomParameters({prompt:"select_account"})}catch(t){}window.AC_AUTH={user:function(){var t=h.currentUser;return t&&!t.isAnonymous?{name:t.displayName||"",email:t.email||"",verified:!!t.emailVerified||!t.providerData.some((function(t){return"password"===t.providerId}))}:null},sendVerify:function(){var t=h.currentUser;return!t||t.isAnonymous?Promise.resolve():i.sendEmailVerification(t,{url:location.origin+location.pathname})},checkVerified:async function(){var t=h.currentUser;return!(!t||t.isAnonymous)&&(await i.reload(t),!!h.currentUser.emailVerified&&(await h.currentUser.getIdToken(!0).catch((function(){})),!0))},fromGuest:function(){var t=h.currentUser;try{if(t&&!t.isAnonymous&&localStorage.getItem(v))return localStorage.removeItem(v),!0}catch(t){}return!1},signIn:async function(){var t=h.currentUser;try{t&&t.isAnonymous&&localStorage.setItem(v,"1")}catch(t){}try{if(a&&c)return void(t&&t.isAnonymous?await i.linkWithRedirect(t,p):await i.signInWithRedirect(h,p));t&&t.isAnonymous?await i.linkWithPopup(t,p):await i.signInWithPopup(h,p)}catch(t){if(!t||"auth/credential-already-in-use"!==t.code){if(t&&/popup-closed-by-user|cancelled-popup-request/.test(t.code||""))return;throw t}var e=i.GoogleAuthProvider.credentialFromError(t);if(!e)throw t;await adopt(e)}location.reload()},emailUp:async function(t,e){var a=h.currentUser,n=i.EmailAuthProvider.credential(t,e);a&&a.isAnonymous?await i.linkWithCredential(a,n):await i.createUserWithEmailAndPassword(h,t,e);try{await i.sendEmailVerification(h.currentUser,{url:location.origin+location.pathname}),localStorage.setItem("accam-mail-sent",String(Date.now()))}catch(t){console.warn(t)}location.reload()},emailIn:async function(t,e){var a=h.currentUser;a&&a.isAnonymous?await adopt(i.EmailAuthProvider.credential(t,e)):await i.signInWithEmailAndPassword(h,t,e),location.reload()},reset:function(t){return i.sendPasswordResetEmail(h,t)},deleteAll:async function(){var t=h.currentUser;if(t&&!t.isAnonymous){for(var e of["docs","files","inbox"]){var a=await o.getDocs(o.collection(f,"users/"+t.uid+"/"+e));await Promise.all(a.docs.map((function(t){return o.deleteDoc(t.ref)})))}await o.deleteDoc(o.doc(f,"stats/"+t.uid)).catch((function(){}));try{return await i.deleteUser(t),"done"}catch(t){if(t&&"auth/requires-recent-login"===t.code)return await i.signOut(h),"relogin";throw t}}},signOut:async function(){await i.signOut(h);try{["accam-productions-v1","accam-settings-v1"].forEach((function(t){localStorage.removeItem(t)}))}catch(t){}location.reload()}};var y=h.currentUser.uid;window.AC_STATS={uid:y,write:function(t){return o.setDoc(o.doc(f,"stats/"+y),enc(t),{merge:!0}).catch((function(){}))},check:function(){return o.getDocFromServer(o.doc(f,"admins/"+y)).then((function(t){return t.exists()?"ok":"missing"})).catch((function(t){var e=t&&t.code||"error";return"permission-denied"===e?"denied":"unavailable"===e?"offline":e}))},isAdmin:function(){return window.AC_STATS.check().then((function(t){return"ok"===t}))},list:function(){return o.getDocs(o.query(o.collection(f,"stats"),o.orderBy("updated","desc"),o.limit(300))).then((function(t){return t.docs.map((function(t){return Object.assign({uid:t.id},dec(t.data()))}))}))}};var g={all:function(){return o.getDocs(o.collection(f,"shared")).then((function(t){var e={};return t.docs.forEach((function(t){var a=t.data();a&&a.data&&(e[t.id]={data:dec(a.data),at:a.at||"",prevAt:a.prev&&a.prev.at||""})})),e}))},publish:async function(t,e){for(var a=o.doc(f,"shared/"+t),n=await o.getDoc(a).catch((function(){return null})),r=n&&n.exists()?n.data():null,i=(new Date).toISOString(),c=(r&&r.data?[{data:r.data,at:r.at||""}]:[]).concat(r&&Array.isArray(r.hist)?r.hist:r&&r.prev&&r.prev.data?[r.prev]:[]).slice(0,5),s=c.length;;s=Math.max(0,s-2))try{await o.setDoc(a,{data:enc(e),at:i,by:y,hist:c.slice(0,s),prev:c[0]&&s?c[0]:null});break}catch(t){if(s<=1||t&&"invalid-argument"!==t.code)throw wrapErr(t)}return{at:i,prevAt:r&&r.at||""}},undo:async function(t){var e=o.doc(f,"shared/"+t),a=await o.getDoc(e).catch((function(t){throw wrapErr(t)})),n=a.exists()?a.data():null,r=n&&Array.isArray(n.hist)&&n.hist.length?n.hist:n&&n.prev&&n.prev.data?[n.prev]:[];if(r.length&&r[0].data){var i=r.slice(1);return await o.setDoc(e,{data:r[0].data,at:r[0].at||"",by:y,hist:i,prev:i[0]||null}).catch((function(t){throw wrapErr(t)})),{data:dec(r[0].data),at:r[0].at||"",prevAt:i[0]&&i[0].at||""}}return await o.deleteDoc(e).catch((function(t){throw wrapErr(t)})),null}};return{db:{collection:function(t){var e=function(t){var e=/^data\/users\/([^/]+)(?:\/f\/(files|inbox))?$/.exec(t);if(!e||e[1]!==y)throw{code:"invalid_argument"};return e[2]?o.collection(f,"users/"+y+"/"+e[2]):docsOf(y)}(t);return{doc:function(t){var a=o.doc(e,t);return{set:function(t){return o.setDoc(a,enc(t)).catch((function(t){throw wrapErr(t)}))},get:function(){return o.getDoc(a).then((function(t){return{id:t.id,exists:t.exists(),data:function(){return dec(t.data())}}})).catch((function(t){throw wrapErr(t)}))},delete:function(){return o.deleteDoc(a).catch((function(t){throw wrapErr(t)}))}}},onSnapshot:function(t,a){return o.onSnapshot(e,{includeMetadataChanges:!0},(function(e){t({docs:e.docs.map((function(t){return{id:t.id,exists:!0,data:function(){return dec(t.data())}}})),metadata:{fromCache:e.metadata.fromCache}})}),(function(t){var e=wrapErr(t);a&&a(e)}))}}}},user:{id:async function(){return y}},shared:g}}().catch((function(t){return console.warn("cloud",t),null})))}var i={save:async function(t){var e=t.data instanceof Blob?t.data:new Blob([t.data],{type:/\.csv$/i.test(t.filename)?"text/csv;charset=utf-8":"text/plain;charset=utf-8"});if((/iPad|iPhone|iPod/.test(navigator.userAgent)||"MacIntel"===navigator.platform&&navigator.maxTouchPoints>1)&&navigator.canShare&&"function"==typeof File){var a=new File([e],t.filename,{type:e.type||"application/octet-stream"});if(navigator.canShare({files:[a]}))try{return void await navigator.share({files:[a],title:t.filename})}catch(t){if(t&&"AbortError"===t.name)throw{code:"declined"}}}var n=URL.createObjectURL(e),r=document.createElement("a");r.href=n,r.download=t.filename,document.body.appendChild(r),r.click(),r.remove(),setTimeout((function(){URL.revokeObjectURL(n)}),3e4)}};e&&e.apiKey&&(window.AC_SHARED={all:async function(){var t=await connect();return t?t.shared.all():{}},publish:async function(t,e){var a=await connect();if(!a)throw{code:"offline"};return a.shared.publish(t,e)},undo:async function(t){var e=await connect();if(!e)throw{code:"offline"};return e.shared.undo(t)}}),window.claude={use:async function(t){if("downloads"===t)return i;if("db"===t){var e=await connect();return e&&e.db}if("user"===t){var a=await connect();return a&&a.user}return null}}}();</script>
 <script id="theme-boot">try{var r=document.documentElement,t=r.getAttribute("data-theme");if(!t){t=localStorage.getItem("acTheme");if(!t||t==="auto")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t!=="dark")t="light";r.setAttribute("data-theme",t);r.setAttribute("data-theme-boot","")}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -89,7 +89,11 @@ window.AC_BUILD = "202612232047";
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   --ease: cubic-bezier(.2, .8, .2, 1);
   /* the rental houses' own colors (their dot and name) and the home page's status colors */
-  --house-utopia: #cc4f0a; --house-fitussi: #7e3af2; --house-different: #0b7a55; --house-ag: #1d4ed8; --house-glikson: #c8102e;
+  /* the rental houses' colours, Ofir's own (23.12): bars, borders, rings and dots use them as they are (3:1 is enough there); a house's
+     name or any text in its colour uses its ink, the same hue darkened with --fg just enough for 4.5:1 on white, --bg, the pressed
+     tint and New production's tinted background (Utopia 21%, Fitussi 9%, Diff-e-rent 36%, AG none, Glikson 13%) */
+  --house-utopia: #cd4e0a; --house-fitussi: #7e3af2; --house-different: #ed5ea6; --house-ag: #1d4fd7; --house-glikson: #d60024;
+  --house-utopia-ink: #a7420e; --house-fitussi-ink: #7537df; --house-different-ink: #a04475; --house-ag-ink: #1d4fd7; --house-glikson-ink: #bd0323;
   --b1: #e5484d; --b2: #f5a524; --b3: #22b45e; --b4: #1e9be8; --b5: #4f46e5; --b6: #d946ef;
   /* one type scale: every font size is one of these */
   --fs-2xs: 12px; --fs-xs: 12px; --fs-sm: 12px;   /* V17: nothing to read under 12px */ --fs-md: 13px; --fs-base: 14px; --fs-lg: 15px; --fs-xl: 16px; --fs-2xl: 17px; --fs-3xl: 18px; --fs-4xl: 20px; --fs-5xl: 22px; --fs-6xl: 24px; --fs-display: 28px;
@@ -110,7 +114,8 @@ window.AC_BUILD = "202612232047";
   --bars: linear-gradient(90deg, #c8c8c8 0 14.29%, #d4d400 0 28.57%, #00cfcf 0 42.86%, #00c800 0 57.14%, #d000d0 0 71.43%, #d81c1c 0 85.71%, #3a3aff 0);
   --seg-track: #16161c; --seg-on: #2c2c38;
   --sf: #6bb6d6; --sf-ink: #a5d5ea; --sf-tint: color-mix(in srgb, #6bb6d6 9%, var(--surface)); --sf-line: color-mix(in srgb, #6bb6d6 26%, var(--line)); --sf-on: color-mix(in srgb, #6bb6d6 18%, var(--surface));
-  --house-utopia: #ff9a5c; --house-fitussi: #b39dff; --house-different: #5fd4a0; --house-ag: #7ea6ff; --house-glikson: #ff7a85;
+  --house-utopia: #f89763; --house-fitussi: #c3a4f9; --house-different: #f6b1d4; --house-ag: #8fa9f0; --house-glikson: #ff7a91;   /* dark: every colour reads as text as it is */
+  --house-utopia-ink: var(--house-utopia); --house-fitussi-ink: var(--house-fitussi); --house-different-ink: var(--house-different); --house-ag-ink: var(--house-ag); --house-glikson-ink: var(--house-glikson);
   --b1: #f2696d; --b2: #f7ba4d; --b3: #4ade80; --b4: #4cc2f1; --b5: #8b87ff; --b6: #e879f9;
   --bars-bg: .11;
   color-scheme: dark;
@@ -1182,7 +1187,7 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 .prod-card .pc-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .prod-card .pc-status.live { color: var(--ok-ink); }
 .prod-card .pc-status.done { color: var(--muted); font-weight: 400; }
-.pc-house { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--hc, var(--muted)); }
+.pc-house { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--hci, var(--hc, var(--muted))); }
 .pc-house::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
 .pc-house[data-house="utopia"] { --hc: var(--house-utopia); }
 .pc-house[data-house="fitussi"] { --hc: var(--house-fitussi); }
@@ -2403,7 +2408,7 @@ body { overflow-x: clip; }
 .room-grid b { font-size: var(--fs-lg); font-weight: 600; }
 /* Lists now opens the user's lists: the same cell, same size, told apart by the accent and an underline (Ofir, 17.12) */
 /* a user's lists: cards like the Control room's, the whole card opens the list */
-.room-house { border-color: color-mix(in srgb, var(--hc) 45%, var(--line)); color: var(--hc); }
+.room-house { border-color: color-mix(in srgb, var(--hc) 45%, var(--line)); color: var(--hci, var(--hc)); }
 .room-txt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--fs-md, 1rem); line-height: 1.5; unicode-bidi: plaintext; }
 /* App colors: the swatches in Settings, and the Custom panel over the page */
 .look-sw { display: grid; grid-template-columns: repeat(9, minmax(0, 40px)); justify-content: space-between; gap: 6px; padding: 4px 4px 2px; }
@@ -2562,23 +2567,30 @@ html[data-house="fitussi"] body.form-on { --hc: var(--house-fitussi); }
 html[data-house="different"] body.form-on { --hc: var(--house-different); }
 html[data-house="ag"] body.form-on { --hc: var(--house-ag); }
 html[data-house="glikson"] body.form-on { --hc: var(--house-glikson); }
-html[data-house] body.form-on { --accent: var(--hc); --accent-fg: #fff; --accent-soft: color-mix(in srgb, var(--hc) 10%, var(--surface));
-  --sf: var(--hc); --sf-ink: color-mix(in srgb, var(--hc) 72%, #000); --sf-tint: color-mix(in srgb, var(--hc) 7%, var(--surface)); --sf-line: color-mix(in srgb, var(--hc) 30%, var(--line)); --sf-on: color-mix(in srgb, var(--hc) 15%, var(--surface));
+/* each house's text ink beside its colour (Ofir 23.12): wherever --hc is set, by data-house or in a style attribute, --hci follows; text in
+   a house's colour is written var(--hci, var(--hc)) */
+:is([data-house="utopia"], [style*="--house-utopia"]):not(html), html[data-house="utopia"] body.form-on { --hci: var(--house-utopia-ink); }
+:is([data-house="fitussi"], [style*="--house-fitussi"]):not(html), html[data-house="fitussi"] body.form-on { --hci: var(--house-fitussi-ink); }
+:is([data-house="different"], [style*="--house-different"]):not(html), html[data-house="different"] body.form-on { --hci: var(--house-different-ink); }
+:is([data-house="ag"], [style*="--house-ag"]):not(html), html[data-house="ag"] body.form-on { --hci: var(--house-ag-ink); }
+:is([data-house="glikson"], [style*="--house-glikson"]):not(html), html[data-house="glikson"] body.form-on { --hci: var(--house-glikson-ink); }
+html[data-house] body.form-on { --accent: var(--hci, var(--hc)); --accent-fg: #fff; --accent-soft: color-mix(in srgb, var(--hc) 10%, var(--surface));
+  --sf: var(--hc); --sf-ink: color-mix(in srgb, var(--hci, var(--hc)) 85%, #000); --sf-tint: color-mix(in srgb, var(--hc) 7%, var(--surface)); --sf-line: color-mix(in srgb, var(--hc) 30%, var(--line)); --sf-on: color-mix(in srgb, var(--hc) 15%, var(--surface));
   --bg: color-mix(in srgb, var(--hc) 7%, #f8f7f4); }
 html[data-house][data-theme="dark"] body.form-on { --accent-fg: #160d08; --sf-ink: color-mix(in srgb, var(--hc) 80%, #fff); --bg: color-mix(in srgb, var(--hc) 9%, #0f0f14); }
 html[data-house] body.form-on, html[data-house] body.form-on .app { background: var(--bg) !important; }
 body.form-on, body.form-on .app, body.form-on .house-opt, body.form-on .btn, body.form-on .iconbtn, body.form-on input, body.form-on textarea, body.form-on .date-btn, body.form-on .cam-bar h2, body.form-on .check { transition: background-color .45s ease, border-color .45s ease, color .45s ease, box-shadow .45s ease; }
 /* every button that picks a rental house wears that house's color, and answers in it when picked; the page around it stays as it is */
 .house-opt { border-color: color-mix(in srgb, var(--hc) 35%, var(--line)); }
-.house-opt b { color: var(--hc); }
+.house-opt b { color: var(--hci, var(--hc)); }
 .house-opt[aria-pressed="true"] { border-color: var(--hc); box-shadow: 0 0 0 1px var(--hc), var(--frame-shadow); background: color-mix(in srgb, var(--hc) 10%, var(--surface)); }
 .house-opt:active { background: color-mix(in srgb, var(--hc) 14%, var(--surface)); }
 .house-seg button { color: var(--fg); }
-.house-seg button[aria-pressed="true"] { color: var(--hc); border-color: var(--hc); box-shadow: inset 0 0 0 1px var(--hc); background: color-mix(in srgb, var(--hc) 9%, var(--surface)); }
+.house-seg button[aria-pressed="true"] { color: var(--hci, var(--hc)); border-color: var(--hc); box-shadow: inset 0 0 0 1px var(--hc); background: color-mix(in srgb, var(--hc) 9%, var(--surface)); }
 .house-seg button:active { background: color-mix(in srgb, var(--hc) 14%, var(--surface)); }
 .browse-card { border-color: color-mix(in srgb, var(--hc) 30%, var(--line)); }
 .browse-card:active { background: color-mix(in srgb, var(--hc) 10%, var(--surface)); border-color: var(--hc); }
-.browse-card .bc-go { color: var(--hc); }
+.browse-card .bc-go { color: var(--hci, var(--hc)); }
 .pc-bar .iconbtn[disabled] { opacity: .35; }
 /* ---------- Touch: small controls keep their look, but each gets an invisible tap area around it (the finger is bigger than the
    drawing). Areas reach into free space only, never over a neighbor. ---------- */
@@ -2984,7 +2996,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .cpf-src { display: grid; gap: 2px; text-align: start; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: var(--r-ctl); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); color: var(--fg); }
 .cpf-src:hover, .cpf-src:focus-visible { border-color: var(--accent); }
 .cpf-src b { font-weight: 600; overflow-wrap: anywhere; }
-.cpf-h { color: var(--hc); font-weight: 600; }
+.cpf-h { color: var(--hci, var(--hc)); font-weight: 600; }
 .cpf-from { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: var(--r-ctl); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
 .cpf-from > span { display: grid; gap: 2px; min-width: 0; }
 .cpf-mode { display: grid; gap: 6px; padding-inline-start: 30px; }
@@ -3803,7 +3815,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root .cv-new .field { display: grid; gap: 6px; margin: 0; }
 :root .cv-new .house-pick { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5em), 1fr)); }
 :root .cv-new .house-opt { border-radius: var(--r-ctl); min-height: 44px; display: grid; place-items: center; padding: 6px 8px; text-align: center; }
-:root .cv-new .house-opt b { color: var(--hc); font-weight: 700; white-space: nowrap; }
+:root .cv-new .house-opt b { color: var(--hci, var(--hc)); font-weight: 700; white-space: nowrap; }
 :root .cv-hint { display: block; min-height: calc(1.5em * 2); margin: 0; }
 :root .cv-hint[hidden] { display: block; visibility: hidden; }   /* at the same house: unseen, its room kept */
 :root .cv-grp { background: var(--surface); border-radius: var(--blk-r); border-top: 4px solid var(--line); box-shadow: 0 0 0 1px var(--line); margin: 0 0 14px; overflow: clip; }
@@ -3916,6 +3928,9 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 .house-seg .hz-nm { display: inline-grid; justify-items: start; text-align: start; }
 .house-seg .hz-nm > * { grid-area: 1 / 1; white-space: nowrap; }
 .house-seg .hz-sz { visibility: hidden; font-weight: 600; }
+/* the house picker: the pressed house in its own colour, its border, ring and name (Ofir 23.12, via ACC Boss); the shared toggle look
+   gave it the app's cyan; only a house's button (the Packages / Conflicts switch shares the class) */
+:root .house-seg > button[data-house][aria-pressed="true"] { border-color: var(--hc); box-shadow: inset 0 0 0 1px var(--hc); color: var(--hci, var(--hc)); }
 </style>
 </head>
 <body>
