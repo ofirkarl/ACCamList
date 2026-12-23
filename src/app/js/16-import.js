@@ -1242,7 +1242,7 @@ function impStartPick(sel) {
 }
 const impHid = () => (document.getElementById("housePick") || { dataset: {} }).dataset.value || "";
 // its title and a × to close it, as Sign in has (Ofir 21.12)
-const impHead = (t, more = "", raw = false) => `<div class="au-head"><h3 class="plain">${raw ? t : esc(t)}</h3>${more ? `<span class="grow"></span>${more}` : ""}<button class="au-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>`;
+const impHead = (t, more = "", raw = false, sub = "") => `<div class="au-head">${sub ? `<div class="imp-tt">` : ""}<h3 class="plain">${raw ? t : esc(t)}</h3>${sub ? `${sub}</div>` : ""}${more ? `<span class="grow"></span>${more}` : ""}<button class="au-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>`;
 /* the list as the app read it, line by line (Ofir 21.12): to hold what was understood against the list itself; the document icon of
    Add Gear's rental forms opens it, and Back returns to the check as it was */
 const impOgBtn = () => { const t = impState && impState.file ? `Open ${impState.file.name}` : "The list as read";
@@ -1325,6 +1325,20 @@ const SPLIT_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
 const impTag = r => r.tag ? ` <span class="imp-unit">${esc(r.tag)}</span>` : "";   // a copied list's unit and camera, when it has more than one
 const impPart = r => { if (r.grp == null) return ""; const sib = impState.rows.filter(x => x.grp === r.grp).sort((a, b) => a.part - b.part); return sib.length > 1 ? ` · ${sib.indexOf(r) + 1} of ${sib.length}` : ""; };   // one line read in parts: which part
 const IMP_PEN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>`;
+// a line's note (Ofir 23.12, the full-screen check, option C): a Note button beside Split opens the field under the row; a note
+// already written always shows. The field: same id each time, so the button names what it opens
+const IMP_NOTE_I = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M8.5 11h7M8.5 15h5"/></svg>`;
+const impNoteOpen = r => !!(r.ntOpen || String(r.note || "").trim());
+const impNbHtml = r => `<button class="btn sm imp-nb" type="button" data-act="imp-nb" data-i="${r.i}" aria-expanded="${impNoteOpen(r)}" aria-controls="impN${r.i}" aria-pressed="${!!String(r.note || "").trim()}" aria-label="Note for “${esc(r.raw)}”" title="Note">${IMP_NOTE_I}<span>Note</span></button>`;
+const impNoteHtml = r => `<input class="imp-note" type="text" id="impN${r.i}" data-imp-note="${r.i}" value="${esc(r.note || "")}" maxlength="200" dir="auto" autocomplete="off" placeholder="Note (optional)" aria-label="Note for “${esc(r.raw)}”"${impNoteOpen(r) ? "" : " hidden"}>`;
+function impNb(i) {   // the Note button: the field opens under the row (focused), or closes; one with words in it stays
+  const r = impState && impState.rows[i]; if (!r) return;
+  r.ntOpen = String(r.note || "").trim() ? true : !r.ntOpen;
+  const f = document.getElementById && document.getElementById(`impN${i}`), b = document.querySelector && document.querySelector(`[data-act="imp-nb"][data-i="${i}"]`);
+  if (f) f.hidden = !impNoteOpen(r);
+  if (b) b.setAttribute("aria-expanded", String(impNoteOpen(r)));
+  if (f && r.ntOpen && f.focus) f.focus();
+}
 // the name a line goes in with before it's changed: its item's (an ND set's with the filters the line names), or the line's own words
 const impNmOf = r => { const e = r.id && ITEM.get(r.id); return !e ? r.name : (e.it.ndset && ndLineName(e, impNd(r.id, r.name, r.ndc || []))) || e.it.name; };
 const impFit = ta => { if (ta) { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; } };   // the field as tall as its name: nothing cut
@@ -1343,8 +1357,8 @@ function impSetHtml(r) {
     + `<span class="imp-set-q">What's in this set? Tick what it holds.</span>`
     + `<span class="imp-grades" role="group" aria-label="Grades in “${esc(r.raw)}”">${r.set.gs.map((x, j) => `<button type="button" class="imp-gr" data-act="imp-gr" data-i="${r.i}" data-g="${j}" aria-pressed="${r.set.on.includes(j)}" aria-label="${esc(ITEM.get(x.id).it.name)}">${esc(x.g)}</button>`).join("")}</span>`
     + `<span class="imp-set-bar"><small>${k} of ${n} grades ${esc(h)} has · each a line of ${r.qty}</small><button class="btn sm" type="button" data-act="imp-gr-all" data-i="${r.i}" aria-pressed="${all}">${all ? "None" : `All ${n}`}</button></span>`
-    + `<span class="imp-sub"><span></span><span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many of each"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span>`
-    + `<input class="imp-note" type="text" data-imp-note="${r.i}" value="${esc(r.note || "")}" maxlength="200" dir="auto" autocomplete="off" placeholder="Note (optional)" aria-label="Note for “${esc(r.raw)}”"></label>`;
+    + `<span class="imp-sub"><span class="imp-ctl">${impNbHtml(r)}<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many of each"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span></span>`
+    + impNoteHtml(r) + `</label>`;
 }
 /* screw-in filters for the list's lenses (Ofir 21.12, option B): the set panel's look; a button for each size (and step-up ring) the house
    has, pressed; under them which lenses each is for, and what the house lacks or a lens with no front thread, said only */
@@ -1358,8 +1372,8 @@ function impScrewHtml(r) {
     + `<span class="imp-grades" role="group" aria-label="Sizes for “${esc(r.raw)}”">${s.gs.map((x, j) => `<button type="button" class="imp-gr" data-act="imp-gr" data-i="${r.i}" data-g="${j}" aria-pressed="${s.on.includes(j)}" aria-label="${esc(ITEM.get(x.id).it.name)}">${esc(x.g)}</button>`).join("")}</span>`
     + `<span class="imp-set-bar"><small>${key.join("<br>")}</small></span>`
     + `<span class="imp-set-bar"><small>${k} of ${n} · each a line of ${r.qty}</small><button class="btn sm" type="button" data-act="imp-gr-all" data-i="${r.i}" aria-pressed="${all}">${all ? "None" : `All ${n}`}</button></span>`
-    + `<span class="imp-sub"><span></span><span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many of each"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span>`
-    + `<input class="imp-note" type="text" data-imp-note="${r.i}" value="${esc(r.note || "")}" maxlength="200" dir="auto" autocomplete="off" placeholder="Note (optional)" aria-label="Note for “${esc(r.raw)}”"></label>`;
+    + `<span class="imp-sub"><span class="imp-ctl">${impNbHtml(r)}<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many of each"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span></span></span>`
+    + impNoteHtml(r) + `</label>`;
 }
 function impGrTap(b, every) {   // a grade of a set ticked or not, or all of them; a screw-in size the same
   const r = impState && impState.rows[+b.dataset.i], s = r && (r.set || r.scr); if (!s) return;
@@ -1379,11 +1393,11 @@ function impRowHtml(r) {
   const name = r.nmOpen ? `<textarea class="imp-nmin" data-imp-nm="${r.i}" rows="1" maxlength="160" dir="auto" spellcheck="false" aria-label="Name on the list">${esc(r.nm || impNmOf(r))}</textarea>`
     : pick(r);   // found for sure too: the same menu, to put the right item in place of a wrong one (Ofir 21.12)
   // the list's own words first, over the item suggested for them (Ofir 21.12)
-  return `<label class="ck-row imp-row"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}${impTag(r)}</span><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-nmw">${name}<button class="imp-pen" type="button" data-act="imp-nm" data-i="${r.i}" aria-pressed="${!!r.nmOpen}" aria-label="Edit the name of “${esc(r.raw)}”" title="Edit the name">${IMP_PEN}</button></span>${impKidsHtml(r)}<span class="imp-sub">`
-    + `<button class="btn sm imp-split" type="button" data-act="imp-split" data-i="${r.i}" aria-label="Split “${esc(r.raw)}”: one more item from this line">${SPLIT_ICON}<span>Split</span></button>`
-    + (impTxOk(r) ? impTxHtml(r) : `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span>`) + `</span>`
+  return `<label class="ck-row imp-row"><input type="checkbox" data-imp-on="${r.i}"${r.on ? " checked" : ""}><span class="ck-n imp-nmw">${name}<button class="imp-pen" type="button" data-act="imp-nm" data-i="${r.i}" aria-pressed="${!!r.nmOpen}" aria-label="Edit the name of “${esc(r.raw)}”" title="Edit the name">${IMP_PEN}</button></span>${impKidsHtml(r)}<span class="imp-sub"><span class="imp-o" dir="auto">“${esc(r.raw)}”${impPart(r)}${impTag(r)}</span><span class="imp-ctl">`
+    + `<button class="btn sm imp-split" type="button" data-act="imp-split" data-i="${r.i}" aria-label="Split “${esc(r.raw)}”: one more item from this line">${SPLIT_ICON}<span>Split</span></button>` + impNbHtml(r)
+    + (impTxOk(r) ? impTxHtml(r) : `<span class="stepper sm"><button type="button" data-act="imp-dec" data-i="${r.i}" aria-label="Fewer">−</button><input type="number" min="1" max="999" inputmode="numeric" data-imp-q="${r.i}" value="${r.qty}" aria-label="How many"><button type="button" data-act="imp-inc" data-i="${r.i}" aria-label="More">+</button></span>`) + `</span></span>`
     // a note for the line (Ofir 21.12, option 3): what the list's line says under the item, in grey; the line's own details come in it
-    + `<input class="imp-note" type="text" data-imp-note="${r.i}" value="${esc(r.note || "")}" maxlength="200" dir="auto" autocomplete="off" placeholder="Note (optional)" aria-label="Note for “${esc(r.raw)}”"></label>`;
+    + impNoteHtml(r) + `</label>`;
 }
 // what came with the item on its line and isn't in the catalog (Ofir 21.12, option A): goes in under it, or made a line of its own, or dropped
 const impKidsHtml = r => (r.kids || []).map((c, j) => `<span class="imp-kid"><span class="imp-kid-n" dir="auto"><b aria-hidden="true">+</b> ${esc(c.name)} <small>(with this item)</small></span>`
@@ -1401,13 +1415,15 @@ function impReview() {
   const of = k => rows.filter(r => r.kind === k).sort((a, b) => impOrd(a) - impOrd(b));
   const cv = !!impState.cv;   // a list copied to another house: the same, similar, or not there
   const hn = `<span class="nw">${esc(h.name)}</span>`;   // Diff-e-rent never broken at its hyphens
-  const grp = [[cv ? "Similar · check" : "To check", "maybe", "cv-sim"], [cv ? `Not in ${hn}: pick another, or keep it typed under Other` : `Not in ${esc(h.name)}'s catalog: typed in, under Other`, "none", "cv-none"]]
-    .map(([t, k, g]) => { const rs = of(k); if (!rs.length) return ""; const body = `<div class="ck-h">${cv ? t : esc(t)}</div>` + rs.map(impRowHtml).join(""); return cv ? `<div class="cv-grp ${g}">${body}</div>` : body; }).join("");   // a copy's groups, each in its own block (option C)
+  // each group in its own block: a copy's (option C) and the import's (the full-screen check, option C, 23.12); imp-grp is both
+  const grp = [[cv ? "Similar · check" : "To check", "maybe", cv ? "cv-grp cv-sim" : "imp-chk"], [cv ? `Not in ${hn}: pick another, or keep it typed under Other` : `Not in ${esc(h.name)}'s catalog: typed in, under Other`, "none", cv ? "cv-grp cv-none" : "imp-none"]]
+    .map(([t, k, g]) => { const rs = of(k); if (!rs.length) return ""; return `<div class="imp-grp ${g}"><div class="ck-h">${cv ? t : esc(t)}</div>${rs.map(impRowHtml).join("")}</div>`; }).join("");
   // what was found for sure: folded into one line at the top, opened by a tap (Ofir 21.12, option 2); only what's unsure is open
   const sure = of("sure"), open = !!impState.showFound;
   const fold = sure.length ? `<button class="imp-fold" type="button" data-act="imp-fold" aria-expanded="${open}" aria-controls="impFound"><span class="imp-fold-ok" aria-hidden="true">✓</span><span class="imp-fold-t"><b>${sure.length} ${cv ? "the same" : "found"}</b><small>${cv ? `The same at ${hn}.` : "Matched for sure."} ${open ? "Tap to fold them." : "Tap to see them."}</small></span><span class="imp-fold-chev" aria-hidden="true"></span></button>`
     + `<div class="imp-found" id="impFound"${open ? "" : " hidden"}>${sure.map(impRowHtml).join("")}</div>` : "";
-  showModal(`<div class="sheet ck-sheet imp-sheet">${cv ? impHead(`Copy to ${hn}`, impOgBtn(), true) : impHead("Check the import", impOgBtn())}<p class="hint" id="impSay">${esc(say)}</p>
+  const sayP = `<p class="hint" id="impSay">${esc(say)}</p>`;   // the count under the title, in the head (the full-screen check, option C)
+  showModal(`<div class="sheet ck-sheet imp-sheet imp-review">${cv ? impHead(`Copy to ${hn}`, impOgBtn(), true, sayP) : impHead("Check the import", impOgBtn(), false, sayP)}
     <div class="ck-list">${fold}${grp}</div>
     <div class="modal-actions"><button class="btn" type="button" data-act="imp-back">Back</button><span class="grow"></span><button class="btn primary" type="button" data-act="imp-use" id="impUse">${esc(impUseText())}</button></div></div>`);
 }
@@ -1416,7 +1432,7 @@ function impEdit(t) {   // a tick, a choice or a count changed in the review
   if (!impState) return false;
   const d = t.dataset, i = +(d.impOn ?? d.impPick ?? d.impQ ?? d.impNote ?? d.impNm), r = impState.rows[i];
   if (!r || (d.impOn === undefined && d.impPick === undefined && d.impQ === undefined && d.impNote === undefined && d.impNm === undefined)) return false;
-  if (d.impNote !== undefined) { r.note = String(t.value || "").slice(0, 200); return true; }
+  if (d.impNote !== undefined) { r.note = String(t.value || "").slice(0, 200); const b = document.querySelector && document.querySelector(`[data-act="imp-nb"][data-i="${i}"]`); if (b) b.setAttribute("aria-pressed", String(!!r.note.trim())); return true; }
   if (d.impNm !== undefined) { const v = String(t.value || "").replace(/\s+/g, " ").trim().slice(0, 160); r.nm = v && v !== impNmOf(r) ? v : ""; impFit(t); return true; }   // as typed; emptied, or as it was: the item's own name again
   if (d.impOn !== undefined) r.on = !!t.checked;
   if (d.impPick !== undefined) { const was = impTxOk(r); r.id = ITEM.has(t.value) && r.opts.includes(t.value) ? t.value : ""; r.nm = ""; if (was !== impTxOk(r)) { const el = t.closest(".imp-row"); if (el) setTimeout(() => { const x = document.querySelector(`[data-imp-on="${r.i}"]`)?.closest(".imp-row"); if (x) x.outerHTML = impRowHtml(r); }, 0); } }   // another item: its own name

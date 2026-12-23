@@ -108,6 +108,7 @@ document.addEventListener("click", e => {
     case "imp-kid-own": impSplit(+b.dataset.i, +b.dataset.k); break;
     case "imp-kid-x": impKidX(+b.dataset.i, +b.dataset.k); break;
     case "imp-nm": impNm(+b.dataset.i); break;
+    case "imp-nb": impNb(+b.dataset.i); break;
     case "imp-og": impOg(); break;
     case "imp-fold": impFoldToggle(b); break;
     case "imp-gr": impGrTap(b); break;

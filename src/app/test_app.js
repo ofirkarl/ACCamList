@@ -2071,7 +2071,7 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
 { // a note on each line of Check the import (Ofir 21.12, option 3): the line's details come in it, it goes on the list's line; both sheets close with ×
   const rows = A.impParse("Easyrig (with <long> top handle)", "utopia"); A.setImp({ hid: "utopia", rows, ready: false });
   const h = A.impRowHtml(rows[0]);
-  ok(/<input class="imp-note" type="text" data-imp-note="0" value="[^"]*" maxlength="200"/.test(h) && !/<long>/.test(h), "import: every line has its note field, its text escaped");
+  ok(/<input class="imp-note" type="text" id="impN0" data-imp-note="0" value="[^"]*" maxlength="200"/.test(h) && !/<long>/.test(h), "import: every line has its note field, its text escaped");
   A.impEdit({ dataset: { impNote: "0" }, value: "with the long top handle" });
   ok(rows[0].note === "with the long top handle" && A.impItems(rows)[0].note === "with the long top handle", "import: the note typed goes with the line into the list");
   ok(/<h3 class="plain">Import a list<\/h3><button class="au-x" type="button" data-act="modal-close" aria-label="Close">×<\/button>/.test(A.impHead("Import a list")), "import: the sheets have a × to close them");
@@ -3006,7 +3006,7 @@ global.fsFatalTest = () => {
   const TF = mk("fitussi", "Zq Copy TF"); C.app.pid = U.id; C.cpfOpen(U); C.app.cpf.dir = "to"; C.app.cpf.house = "different"; modals.length = 0;
   C.cvPick(TF.id);
   ok(C.impStateGet() && C.impStateGet().hid === "fitussi" && C.impStateGet().cv.into === TF.id && /Add \d+ lines?/.test(modals.join("")) && /Copy to <span class="nw">Fitussi[^<]*<\/span>/.test(modals.join("")) && !Object.keys(TF.items).length, "another house: checked against that list's house (not the one picked for a new list), the button says Add, nothing in yet");
-  ok(/<div class="cv-grp (?:cv-sim|cv-none)"><div class="ck-h">(?:Similar · check|Not in <span class="nw">Fitussi[^<]*<\/span>: pick another)/.test(modals.join("")) && /the same<\/b>/.test(modals.join("")), "the check's groups: the same (folded), Similar and Not in Fitussi each in its block, the house's name kept whole");
+  ok(/<div class="imp-grp cv-grp (?:cv-sim|cv-none)"><div class="ck-h">(?:Similar · check|Not in <span class="nw">Fitussi[^<]*<\/span>: pick another)/.test(modals.join("")) && /the same<\/b>/.test(modals.join("")), "the check's groups: the same (folded), Similar and Not in Fitussi each in its block, the house's name kept whole");
   C.impUse();
   ok(TF.items[rowOf(C.cvRows(U, "fitussi"), lf).id] && Object.values(TF.items).some(l => l.custom && l.name === "Zq cine tape 1 inch") && C.app.pid === TF.id, "Add: the checked lines are in that list (typed lines too), and it opens");
   const TP = mk("fitussi", "Zq Copy TP"); C.cpfOpen(P); C.app.cpf.dir = "to"; C.cvPick(TP.id); C.impUse();
@@ -3078,4 +3078,42 @@ global.fsFatalTest = () => {
 {
   ok(/:root :is\(#tree, #listSecs\) \.drop-before\.drop-before\.drop-before \{ box-shadow: inset 0 3px 0 var\(--accent\); \}/.test(builtHtml) && /:root :is\(#tree, #listSecs\) \.drop-after\.drop-after\.drop-after \{ box-shadow: inset 0 -3px 0 var\(--accent\); \}/.test(builtHtml), "drag: the bar above or below the row it lands by shows over option 3's hairlines");
   ok(/:root :is\(#tree, #listSecs\) \.drop-on\.drop-on\.drop-on:not\(details\.cat\) \{ background: color-mix/.test(builtHtml) && /:root #listSecs \.section\.drop-on\.drop-on\.drop-on \{ box-shadow: 0 0 0 2px var\(--accent\); \}/.test(builtHtml), "drag: a group it goes into is tinted; a category block ringed");
+}
+
+// the full-screen check, option C (Ofir 23.12, ACC Boss's ruling): a Note button per row opens the note field under it; a written note
+// always shows; the import's groups (To check / Not in the catalog / Found) each in a block, as a copy's are. The look is Design's
+{
+  const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
+  const N = new Function(js + ";return { impParse, impRowHtml, impReview, impEdit, impNb, impHead, setImp: v => { impState = v; } };")();
+  global.window = W0;
+  const rows = N.impParse(["2x Alexa Mini LF", "Zqx Wibble <9000>", "Easyrig"].join(String.fromCharCode(10)), "utopia");
+  rows.forEach((r, j) => { r.note = ""; r.kind = ["sure", "none", "maybe"][j] || r.kind; });
+  N.setImp({ hid: "utopia", rows, ready: true });
+  let h = N.impRowHtml(rows[0]);
+  ok(/<button class="btn sm imp-nb" type="button" data-act="imp-nb" data-i="0" aria-expanded="false" aria-controls="impN0" aria-pressed="false" aria-label="Note for “[^"]*”" title="Note"><svg[^]*?<\/svg><span>Note<\/span><\/button>/.test(h), "check C: each row has a Note button that names the field it opens, closed and unpressed with no note");
+  ok(/data-act="imp-split"[^]*?<\/button><button class="btn sm imp-nb"/.test(h) && h.indexOf("imp-nb") < h.indexOf('class="stepper sm"'), "check C: the Note button sits right after Split, before the count");
+  ok(/<input class="imp-note" type="text" id="impN0" data-imp-note="0"[^>]*hidden>/.test(h), "check C: with no note, its field is hidden until the button opens it");
+  const f = { hidden: true, focused: 0, focus() { this.focused++; } }, at = {}, b = { setAttribute: (k, v) => { at[k] = v; } };
+  const gid = global.document.getElementById, qs = global.document.querySelector;
+  global.document.getElementById = id => id === "impN0" ? f : gid(id); global.document.querySelector = s => /data-act="imp-nb"\]\[data-i="0"\]/.test(s) ? b : null;
+  try {
+    N.impNb(0); ok(f.hidden === false && f.focused === 1 && at["aria-expanded"] === "true" && rows[0].ntOpen === true, "check C: a tap on Note opens the field under the row and puts the cursor in it");
+    N.impNb(0); ok(f.hidden === true && at["aria-expanded"] === "false", "check C: a second tap with nothing written closes it again");
+    N.impNb(0); N.impEdit({ dataset: { impNote: "0" }, value: "with <b>top</b> handle" });
+    ok(rows[0].note === "with <b>top</b> handle" && at["aria-pressed"] === "true", "check C: typing a note marks the button as holding one");
+    N.impNb(0); ok(f.hidden === false && at["aria-expanded"] === "true", "check C: a field with a note written in it stays open");
+  } finally { global.document.getElementById = gid; global.document.querySelector = qs; }
+  h = N.impRowHtml(rows[0]);
+  ok(!/id="impN0"[^>]*hidden/.test(h) && /aria-expanded="true" aria-controls="impN0" aria-pressed="true"/.test(h) && /value="with &lt;b&gt;top&lt;\/b&gt; handle"/.test(h) && !/<b>top/.test(h), "check C: a row drawn again with a note shows the field and a pressed button; the note escaped");
+  ok(!/<9000>/.test(N.impRowHtml(rows[1])) && /aria-label="Note for “Zqx Wibble &lt;9000&gt;”"/.test(N.impRowHtml(rows[1])), "check C: the button's label escapes the list's words");
+  const st = { i: 7, raw: "ND set", qty: 2, note: "", on: true, set: { name: "Zq ND", gs: [], on: [] } };
+  ok(/<span class="imp-sub"><span class="imp-ctl"><button class="btn sm imp-nb"[^>]*data-i="7"[^]*?<span class="stepper sm">[^]*?<\/span><\/span><\/span><input class="imp-note"/.test(N.impRowHtml(st)) && /id="impN7"[^>]*hidden>/.test(N.impRowHtml(st)) && /^<label class="ck-row imp-row imp-set"><span class="imp-o"/.test(N.impRowHtml(st)), "check C: a set row has the Note button and its count together (imp-ctl) where the spacer was; its list words stay at the top");
+  h = N.impRowHtml(rows[2]);
+  ok(/^<label class="ck-row imp-row"><input type="checkbox"/.test(h) && /<span class="imp-sub"><span class="imp-o" dir="auto">“Easyrig”[^]*?<\/span><span class="imp-ctl"><button class="btn sm imp-split"[^]*?<span>Split<\/span><\/button><button class="btn sm imp-nb"[^]*?<span class="stepper sm">[^]*?<\/span><\/span><\/span><input class="imp-note"/.test(h), "check C: a row's second line: the list's words, then Split, Note and the count together (imp-ctl); the note field last");
+  modals.length = 0; N.impReview(); const m = modals.join("");
+  ok(/<div class="ck-list"><button class="imp-fold"[^]*?<div class="imp-found" id="impFound" hidden>[^]*?<\/label><\/div><div class="imp-grp imp-chk"><div class="ck-h">To check<\/div><label class="ck-row imp-row/.test(m) && !/imp-ok/.test(m), "check C: the fold and Found stay outside the blocks (no frame on a frame), then To check in its own block");
+  ok(/<div class="sheet ck-sheet imp-sheet imp-review"><div class="au-head"><div class="imp-tt"><h3 class="plain">Check the import<\/h3><p class="hint" id="impSay">[^<]+<\/p><\/div><span class="grow"><\/span>/.test(m), "check C: the check is a full-screen sheet (imp-review), its count under the title in the head (imp-tt)");
+  ok(/^<div class="au-head"><h3 class="plain">Import a list<\/h3><button class="au-x"/.test(N.impHead("Import a list")), "check C: the other sheets' heads are as they were");
+  ok(/<div class="imp-grp imp-none"><div class="ck-h">Not in Utopia(?:'|&#39;)s catalog: typed in, under Other<\/div><label class="ck-row imp-row/.test(m) && !/cv-grp/.test(m), "check C: Not in the catalog in its own block; no copy classes in an import");
+  N.setImp(null);
 }
