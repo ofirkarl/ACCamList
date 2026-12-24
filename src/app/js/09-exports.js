@@ -667,7 +667,7 @@ const waInvite = (url = APP_URL) => "https://wa.me/?text=" + encodeURIComponent(
    about the phone the link goes to. Then the same paths as before, only the link differs */
 const DL_URL = APP_URL + "download/";
 const shareLink = os => os === "android" ? DL_URL : APP_URL;
-const shareAskHtml = () => `<div class="sheet share-ask"><h3 class="plain">Their phone</h3>
+const shareAskHtml = () => `<div class="sheet share-ask"><div class="cs-head"><h3 class="plain">Which phone do they have?</h3><button class="iconbtn cs-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>
     <div class="sheet-acts"><button class="btn" type="button" data-act="share-to" data-os="android">Android</button>
       <button class="btn" type="button" data-act="share-to" data-os="ios">iPhone</button></div></div>`;
 async function shareApp(os) {
