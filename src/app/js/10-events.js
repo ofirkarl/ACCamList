@@ -734,6 +734,7 @@ document.addEventListener("click", e => {
     }
     case "share-app": shareApp(); break;
     case "tool-share": closeModal(); shareApp(); break;
+    case "share-to": closeModal(); shareApp(b.dataset.os); break;
     case "pk-qdone": {   // done ticking: the matches close, the search empties, the keyboard goes
       const k = b.dataset.k, q = document.getElementById("pk-" + k + "-q"); if (q) { q.value = ""; q.blur(); } pkFind(k, ""); break; }
     case "pk-hit": {  // the match goes into the menus, as if picked there

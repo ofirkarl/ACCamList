@@ -662,11 +662,20 @@ const onPhone = () => typeof navigator !== "undefined" && /Android|iPhone|iPad|i
    it twice, Ofir 17.12). A phone shares it; a computer opens a new WhatsApp message with the link in it, where WhatsApp Web draws the
    card (it doesn't for a link that comes through Windows' share window, and a copy to paste wasn't wanted, Ofir 20.12) */
 const APP_BLURB = "Camera equipment lists tool for camera assistants. Pick the rental house, build the list and send it to any contact via email or WhatsApp. Anytime, anywhere.";   // Ofir's words (20.12)
-const waInvite = () => "https://wa.me/?text=" + encodeURIComponent(APP_BLURB + String.fromCharCode(10) + APP_URL);   // the description in the message itself, the link under it (Ofir 20.12)
-async function shareApp() { statCount("shares");
-  if (onPhone()) try { if (navigator.share) { await navigator.share({ title: "AC CamList", url: APP_URL }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  if (!onPhone() && typeof window !== "undefined" && window.open) { const w = window.open(waInvite(), "_blank"); if (w) { try { w.opener = null; } catch (e) {} return; } }
-  try { await navigator.clipboard.writeText(APP_URL); toast("Link copied: paste it in a message"); } catch (e) { toast(APP_URL); }
+const waInvite = (url = APP_URL) => "https://wa.me/?text=" + encodeURIComponent(APP_BLURB + String.fromCharCode(10) + url);   // the description in the message itself, the link under it (Ofir 20.12)
+/* first the recipient's phone (Ofir 24.12): Android gets the app's download page, iPhone the site itself; on every device, as it's
+   about the phone the link goes to. Then the same paths as before, only the link differs */
+const DL_URL = APP_URL + "download/";
+const shareLink = os => os === "android" ? DL_URL : APP_URL;
+const shareAskHtml = () => `<div class="sheet share-ask"><h3 class="plain">Their phone</h3>
+    <div class="sheet-acts"><button class="btn" type="button" data-act="share-to" data-os="android">Android</button>
+      <button class="btn" type="button" data-act="share-to" data-os="ios">iPhone</button></div></div>`;
+async function shareApp(os) {
+  if (os !== "android" && os !== "ios") { showModal(shareAskHtml()); return; }
+  statCount("shares"); const url = shareLink(os);
+  if (onPhone()) try { if (navigator.share) { await navigator.share({ title: "AC CamList", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  if (!onPhone() && typeof window !== "undefined" && window.open) { const w = window.open(waInvite(url), "_blank"); if (w) { try { w.opener = null; } catch (e) {} return; } }
+  try { await navigator.clipboard.writeText(url); toast("Link copied: paste it in a message"); } catch (e) { toast(url); }
 }
 // the preview, or a form open in the app (which goes back to its forms, unless something else is opening in its place)
 function closePreview(quiet) {
