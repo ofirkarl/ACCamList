@@ -6,6 +6,7 @@ android {
         applicationId "com.ofirkarl.accamlist.send"
         minSdk 26
         targetSdk 34
+        // 1.21 (25.12): a release with no change of its own, to test the quiet update from 1.20 on a phone (ACC Boss, Ofir chose)
         versionCode((System.getenv("VERSION_CODE") ?: "1") as int)
         versionName "1." + (System.getenv("VERSION_CODE") ?: "1")
         manifestPlaceholders = [apkVersion: (System.getenv("VERSION_CODE") ?: "1"), appLabel: "AC CamList"]   // the site is opened with ?apk=<this>, to offer a newer version (Ofir, 18.12)
