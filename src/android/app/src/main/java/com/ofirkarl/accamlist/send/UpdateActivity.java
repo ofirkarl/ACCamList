@@ -10,6 +10,7 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.widget.LinearLayout;
+import android.view.ViewGroup;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -30,7 +31,9 @@ public class UpdateActivity extends Activity {
 
     private File apk;
     private boolean waitingForPermission;
-    private TextView say;
+    private TextView say, pct;
+    private ProgressBar bar;
+    private final Handler main = new Handler(Looper.getMainLooper());
 
     static File dir(android.content.Context c) { File d = new File(c.getCacheDir(), DIR); d.mkdirs(); return d; }
 
@@ -48,7 +51,15 @@ public class UpdateActivity extends Activity {
         box.setGravity(Gravity.CENTER);
         int pad = (int) (24 * getResources().getDisplayMetrics().density);
         box.setPadding(pad, pad, pad, pad);
-        box.addView(new ProgressBar(this));
+        // the app's own progress (ACC Boss 25.12): a bar that fills with the percent under it, no system download notification;
+        // it turns, without a percent, while the server hasn't said the file's size
+        bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(100);
+        bar.setIndeterminate(true);
+        box.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        pct = new TextView(this);
+        pct.setGravity(Gravity.CENTER);
+        box.addView(pct);
         say = new TextView(this);
         say.setText(R.string.update_getting);
         say.setGravity(Gravity.CENTER);
@@ -63,11 +74,20 @@ public class UpdateActivity extends Activity {
         final String from = url;
         new Thread(() -> {
             boolean ok = download(from, apk);
-            new Handler(Looper.getMainLooper()).post(() -> { if (ok) install(); else fail(); });
+            main.post(() -> { if (ok) install(); else fail(); });
         }).start();
     }
 
-    private static boolean download(String from, File to) {
+    private int shown = -1;
+    private void progress(long got, long total) {
+        if (total <= 0) return;
+        int p = (int) Math.min(100, got * 100 / total);
+        if (p == shown) return;
+        shown = p;
+        main.post(() -> { bar.setIndeterminate(false); bar.setProgress(p); pct.setText(p + "%"); });
+    }
+
+    private boolean download(String from, File to) {
         File part = new File(to.getParentFile(), NAME + ".part");
         try {
             URL u = new URL(from);
@@ -86,9 +106,10 @@ public class UpdateActivity extends Activity {
                     continue;
                 }
                 if (code != 200) { c.disconnect(); return false; }
+                long total = c.getContentLengthLong(), got = 0;
                 try (InputStream is = c.getInputStream(); FileOutputStream os = new FileOutputStream(part)) {
                     byte[] buf = new byte[65536];
-                    for (int n; (n = is.read(buf)) > 0; ) os.write(buf, 0, n);
+                    for (int n; (n = is.read(buf)) > 0; ) { os.write(buf, 0, n); got += n; progress(got, total); }
                 }
                 c.disconnect();
                 to.delete();

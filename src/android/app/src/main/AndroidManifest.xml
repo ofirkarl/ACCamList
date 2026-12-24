@@ -32,6 +32,10 @@
                 <data android:scheme="accamlist" android:host="update" />
             </intent-filter>
         </activity>
+        <!-- once the new version is installed, the downloaded file goes (a system broadcast, so not exported) -->
+        <receiver android:name=".UpdateDone" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
+        </receiver>
         <!-- the app: AC CamList full screen in Chrome (a Trusted Web Activity); links to the site open here too -->
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
         <activity android:name=".LaunchActivity" android:exported="true" android:label="${appLabel}"
