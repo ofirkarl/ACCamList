@@ -3389,7 +3389,7 @@ global.shareAskTest = async () => { const nav = Object.getOwnPropertyDescriptor(
   const as = ua => Object.defineProperty(globalThis, "navigator", { configurable: true, value: { userAgent: ua, share: async d => got.push(d), clipboard: { writeText: async () => {} } } });
   w0.open = u => (opened.push(u), {});
   const sh0 = A.statsGet().shares || 0, html = A.shareAskHtml();
-  ok(/data-act="share-to" data-os="android">Android</.test(html) && /data-act="share-to" data-os="ios">iPhone</.test(html) && (html.match(/data-act="share-to"/g) || []).length === 2, "share the app: the sheet offers Android and iPhone, nothing else");
+  ok(/data-act="share-to" data-os="android">[^]*?<span>Android<\/span>/.test(html) && /data-act="share-to" data-os="ios">[^]*?<span>iPhone<\/span>/.test(html) && (html.match(/data-act="share-to"/g) || []).length === 2, "share the app: the sheet offers Android and iPhone, nothing else");
   ok(A.DL_URL === "https://accamlist.ofiwan.com/download/" && A.APP_URL === "https://accamlist.ofiwan.com/", "share the app: Android's link is the download page, iPhone's the site");
   const phone = "Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile", pc = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140";
   as(phone); await A.shareApp("android"); await A.shareApp("ios");
