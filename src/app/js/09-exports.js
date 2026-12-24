@@ -667,9 +667,11 @@ const waInvite = (url = APP_URL) => "https://wa.me/?text=" + encodeURIComponent(
    about the phone the link goes to. Then the same paths as before, only the link differs */
 const DL_URL = APP_URL + "download/";
 const shareLink = os => os === "android" ? DL_URL : APP_URL;
+/* the phone's own mark beside its name (Ofir 24.12, option B): one colour, in the button's ink, the size of the app's other button icons */
+const ANDROID_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 17.8a10 10 0 0 1 20 0zM6.9 13.4a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0zM14.5 13.4a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z"/><path d="M7.3 9.2 5.3 5.8M16.7 9.2l2-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+const APPLE_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.1 5.9c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.7-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg>`;
 const shareAskHtml = () => `<div class="sheet share-ask"><div class="cs-head"><h3 class="plain">Which phone do they have?</h3><button class="iconbtn cs-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>
-    <div class="sheet-acts"><button class="btn" type="button" data-act="share-to" data-os="android">Android</button>
-      <button class="btn" type="button" data-act="share-to" data-os="ios">iPhone</button></div></div>`;
+    <div class="modal-actions pair"><button class="btn" type="button" data-act="share-to" data-os="android">${ANDROID_ICON}<span>Android</span></button><button class="btn" type="button" data-act="share-to" data-os="ios">${APPLE_ICON}<span>iPhone</span></button></div></div>`;
 async function shareApp(os) {
   if (os !== "android" && os !== "ios") { showModal(shareAskHtml()); return; }
   statCount("shares"); const url = shareLink(os);

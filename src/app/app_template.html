@@ -1700,6 +1700,8 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 
 .modal-actions.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
 .modal-actions.pair .btn { justify-content: center; }
+/* Share AC CamList asks for the recipient's phone (Ofir 24.12, option B): the two answers as far under the title as above the sheet's end */
+.share-ask .modal-actions.pair { margin-top: 6px; }
 /* the Media Calculator on its own: which rental house's cameras */
 .mc-solo { padding-top: 6px; padding-bottom: 4px; }
 .house-seg { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); }
@@ -1973,7 +1975,7 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .cam-sheet { gap: 12px; }
 .cs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cs-head h3 { margin: 0; }
-.cs-x { width: 40px; height: 40px; margin: -8px -8px -8px 0; display: grid; place-items: center; font-size: var(--fs-display); line-height: 1; color: var(--muted); }
+.cs-x { flex: none; width: 40px; height: 40px; margin: -8px -8px -8px 0; display: grid; place-items: center; font-size: var(--fs-display); line-height: 1; color: var(--muted); }
 .cs-list { box-shadow: none; max-height: 56vh; max-height: 56dvh; overflow-y: auto; }
 .cs-note { margin: -4px 0 0; }
 .cs-search { position: static; margin: 0; }

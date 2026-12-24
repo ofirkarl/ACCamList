@@ -103,11 +103,14 @@ const SCREENS = {
   authsheet: `window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => null, emailIn() {} }; app.productions.length = 0; app.view = "welcome"; render(); authSheet(true);`,
   privacy: `window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => ({ name: "N" }), emailIn() {} }; app.view = "privacy"; render();`,
   meask: `app.view = "home"; render(); setTimeout(meAskDialog, 30);`,
+  // Share AC CamList: which phone the link goes to (Ofir 24.12, option B)
+  share: `app.view = "home"; render(); showModal(shareAskHtml());`,
 };
 // things that sit in the middle of their space: [screen, selector, what is above it, what is below it]
 //   "prev" = the element before it; "parentEnd" = the inner bottom edge of its parent section
 const SYM = [
   ["camlist", "#listSecs .sec-body > .custom-add", "prev", "#listSecs .section"],
+  ["share", "#modal .share-ask .modal-actions.pair", "prev", ".modal-card"],   // the two answers as far under the title as above the sheet's end
 ];
 // rows that must match from one screen to the next (Ofir 18.12: swiping Add Gear -> Camera List, the rows and the gap under the
 //   tool row must not change): [screen, row selector, icon in the row, tool row]; every screen in ROWS is measured and compared
@@ -151,6 +154,7 @@ const XLINE = [
 ];
 // things of one role that share one height: [screen, selector]
 const SAME = [
+  ["share", "#modal .share-ask .modal-actions.pair > .btn"],   // Android and iPhone, one height
   ["impopen", "#modal .imp-sheet .modal-actions > *, #modal .imp-voice > *, #modal .imp-lang > button"], ["impmic", "#modal .imp-sheet .modal-actions > *, #modal .imp-voice > *, #modal .imp-lang > button"],   // the dictation row, one height (Ofir 22.12, A)
   ["archlist", "#view .pc-star"],   // the Archive's stars, one size
   ["imptx", "#modal .imp-row .tx-pill, #modal .imp-split"], ["impset", "#modal .imp-gr"], ["impset", "#modal .imp-set-bar .btn"], ["impscr", "#modal .imp-gr"], ["impscr", "#modal .imp-set-bar .btn"],
