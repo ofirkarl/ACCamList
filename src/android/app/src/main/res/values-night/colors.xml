@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- the phone in dark mode (launch audit V6): the app's own dark page, no white flash at night; drawable-night-nodpi has the
-         logo with its name in light ink for it -->
+    <!-- the phone in dark mode: the bars stay dark (light icons, launch audit V6), but the opening screen is white with the
+         day logo, as in light mode (Ofir 24.12) -->
     <color name="bar">#0E1215</color>
-    <color name="splash">#0E1215</color>
+    <color name="splash">#FFFFFF</color>
 </resources>

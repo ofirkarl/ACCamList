@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12 and later, in dark mode: their own launch screen in the dark page, no icon (launch audit V6) -->
+    <!-- Android 12 and later, in dark mode: their own launch screen, white with no icon, dark bars (Ofir 24.12) -->
     <style name="Launch" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/splash</item>
         <item name="android:statusBarColor">@color/bar</item>

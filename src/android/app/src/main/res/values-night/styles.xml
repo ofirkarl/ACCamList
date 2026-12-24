@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- the launcher in dark mode: the dark page from the first frame, light icons on the bars (launch audit V6) -->
+    <!-- the launcher in dark mode: white from the first frame (Ofir 24.12), dark bars with light icons (launch audit V6) -->
     <style name="Launch" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/splash</item>
         <item name="android:statusBarColor">@color/bar</item>

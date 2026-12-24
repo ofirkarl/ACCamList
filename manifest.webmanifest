@@ -9,7 +9,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f6fafb",
+  "background_color": "#FFFFFF",
   "theme_color": "#f6fafb",
   "share_target": {
     "action": "./?share-target=1",
