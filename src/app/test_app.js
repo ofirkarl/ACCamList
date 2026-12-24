@@ -1016,7 +1016,8 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
   const v = A.viewProduction();
   ok(/ph-stack/.test(v) && /data-act="back" aria-label="Back"/.test(v) && /ph-co" dir="auto">Keshet/.test(v) && /class="ph-st soon">Prep in/.test(v), "the top: back, Export, the name, company and status under it");
   ok(/class="pdates1"/.test(v) && /Shoot 20–25 Nov/.test(v) && !/pd1-m">/.test(v) && /Prep 18 Nov/.test(v) && !/class="pdates two"|class="ph-status/.test(v), "shoot and prep on one slim row");
-  ok(/placeholder="Search"/.test(v) && /data-act="sec-all" data-open="0" aria-label="Close all"/.test(v) && /data-act="list-save" aria-label="Save as a list/.test(v) && !/class="btn save-list"|summary-line/.test(v), "search with Close all, Save as a list and Clear beside it; no big Save button");
+  A.app.editList = true; const vE = A.viewProduction(); A.app.editList = false;
+  ok(/placeholder="Search"/.test(v) && /data-act="sec-all" data-open="0" aria-label="Close all"/.test(v) && /data-act="list-save" aria-label="Save as a list/.test(vE) && !/class="btn save-list"|summary-line/.test(v), "search with Close all beside it; Save as a list and Clear on edit mode's tools line (Ofir 24.12); no big Save button");
   q.shootStart = q.shootEnd = q.prep = ""; ok(/pdates1 ph-add/.test(A.viewProduction()), "no dates: Add dates in the same row");
   A.app.view = "home"; }
 // --- the lens finder opens with the focal length empty
@@ -1092,7 +1093,7 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
 // --- round 18: a Camera List line like a Favorites row: the star before the name, the page, edit and remove in the corner
 { const q = A.newProduction({ name: "Rows", houseId: "utopia" }); A.app.productions.push(q); let id0; for (const [id, e] of A.ITEM) if (e.h.id === "utopia") { A.setQty(q, id, 1); id0 = id; break; }
   A.app.pid = q.id; A.app.view = "production"; A.app.tab = "list"; const v = A.viewProduction();
-  ok(/<div class="l-grid l-g2"><button class="handle"[^]*?<\/button>\s*<span class="nm-col">[^]*?<span class="l-right"><span class="tools"><button class="star"[^]*?data-act="edit-line"[^]*?<\/button><\/span><span class="l-bottom">[^]*?class="stepper/.test(v) && !/class="tools">[^]*?data-act="remove"[^]*?<span class="l-bottom">/.test(v), "Camera List line: the name on the left; on the right the tools (favorite, product page, edit) over the counter; Remove is in the editor");
+  ok(/<li class="line" [^>]*>\s*<div class="l-grid l-g2">\s*<span class="nm-col">[^]*?<span class="l-right"><span class="tools"><button class="star"[^]*?<\/span><span class="l-bottom">[^]*?class="stepper/.test(v) && !/class="tools">[^]*?data-act="(remove|edit-line)"[^]*?<span class="l-bottom">/.test(v), "Camera List line: the name on the left; on the right the tools (favorite, product page) over the counter; the grip, Edit and Remove are in edit mode (Ofir 24.12)");
   A.app.view = "home"; }
 
 // --- a typed-in item joins the catalog: the star and the line move to the catalog item, nothing left twice
@@ -3299,9 +3300,55 @@ global.fsFatalTest = () => {
 { const D = A.houseById("different"), p = A.newProduction({ name: "Pen", houseId: "different" }); A.app.productions.push(p); A.app.pid = p.id; A.app.view = "production";
   const was = new Set(A.app.open); Object.assign(A.app, { editCat: true, cat: "filters", q: "" }); ["filters", "filters/diffusers", "filters/diffusers/Black Pro-Mist"].forEach(k => A.app.open.add(k));
   const t = A.treeHtml(p, D); A.app.editCat = false; A.app.open = was; A.app.cat = "all"; A.app.view = "home";
-  const rows = t.split('<li class="item edit').slice(1).map(x => x.slice(0, x.indexOf("</li>"))), pens = rows.map(x => (x.match(/<button class="btn icon-btn ed-pen" type="button" data-act="cat-edit" data-id="[^"]+" aria-label="Edit ([^"]+)">✎<\/button>/) || [])[1]);
-  ok(rows.length > 5 && pens.every(Boolean), `edit mode: every item's Edit is a square pencil (${rows.length} rows)`);
+  const rows = t.split('<li class="item edit').slice(1).map(x => x.slice(0, x.indexOf("</li>"))), pens = rows.map(x => (x.match(/<span class="cap">[^]*?<button class="iconbtn ed-pen" type="button" data-act="cat-edit" data-id="[^"]+" aria-label="Edit ([^"]+)"><svg[^]*?<\/button><\/span>/) || [])[1]);
+  ok(rows.length > 5 && pens.every(Boolean), `edit mode: every item's Edit is a pencil in the row's end-cap (${rows.length} rows)`);
   ok(pens.some(n => /Black Pro-Mist/.test(n)) && rows.every((x, i) => x.includes(`<span class="nm">`) && pens[i]), "named Edit <item name>");
   ok(!rows.some(x => />Edit<\/button>/.test(x)), "no word Edit in the rows");
-  ok(/#tree li\.item\.edit > \.ed-pen \{ flex: none;/.test(builtHtml), "the pencil keeps its square");
+  ok(/:root :is\(#tree li\.item\.edit, #listSecs li\.line\.edit > \.l-g2\) > \.cap \{ position: absolute;[^}]*width: 52px;/.test(builtHtml), "the end-cap: the same width in every row");
 }
+
+// one grip and one edit mode for Add Gear and the Camera List (Ofir 24.12, via ACC Boss): the grip is three dots on a tab of the
+// category's colour at the row's start, drag works from it at any time in the Camera List; the pencil in each screen's bar turns edit
+// mode on, and only there: the line's editor (in its end-cap, like Add Gear's), a section's ✎, Clear list (in Copy's place)
+{ const src = require("fs").readdirSync(require("path").join(__dirname, "js")).map(f => require("fs").readFileSync(require("path").join(__dirname, "js", f), "utf8")).join("\n");
+  const q = A.newProduction({ name: "Grip", houseId: "utopia" }); A.app.productions.push(q); let n = 0; for (const [id, e] of A.ITEM) if (e.h.id === "utopia" && e.c.id === "camera") { A.setQty(q, id, 1); if (++n === 2) break; }
+  A.addCustomSection && A.addCustomSection(q, "Rig");
+  A.app.pid = q.id; A.app.view = "production"; A.app.tab = "list"; A.app.editList = false; const first = Object.keys(q.items)[0]; A.app.editing = first;
+  const v = A.viewProduction(), lis = v.split('<li class="line').slice(1).map(x => x.slice(0, x.indexOf("</li>")));
+  ok(lis.length >= 2 && lis.every(x => !/class="handle"/.test(x)) && !/data-drag="sec"/.test(v), "outside edit mode no grip: a line and a section can't be dragged (Ofir 24.12: drag is part of edit mode)");
+  ok(lis.every(x => /class="l-right"><span class="tools"><button class="star"/.test(x) && /class="stepper/.test(x) && !/data-act="edit-line"/.test(x) && !/class="cap"/.test(x)), "outside edit mode a line has its favorite, product page and counter, and no Edit");
+  ok(!/class="editor"/.test(v), "outside edit mode no line's editor opens, even if one was being edited");
+  const bar = v.slice(v.indexOf('<div class="list-tools'), v.indexOf('</div>', v.indexOf('<div class="list-tools')));
+  ok(/class="list-tools lt-one sbar" data-keep="tools" style="--sbn: 2"/.test(bar) && !/data-act="add-menu"|clear-list|list-save/.test(bar) && !/class="ed-tools"/.test(v) && /data-act="cpf-open"/.test(v) === false, "the bar (S2): no Lists menu and no Clear; outside edit mode no tools line");
+  ok(bar.indexOf('<label class="search') < bar.indexOf('data-act="sec-all"') && bar.indexOf('data-act="sec-all"') < bar.indexOf('data-act="list-editmode"') && bar.indexOf('data-act="list-editmode"') < bar.indexOf('data-act="sb-cancel"') && (bar.match(/class="btn icon-btn lt-ico/g) || []).length === 2, "the bar's slots: [search][Open all][Edit] then Cancel, as Add Gear's [search][Lens][Open all][Edit] with the field in Lens's slot");
+  A.app.editList = true; const w = A.viewProduction(), elis = w.split('<li class="line').slice(1).map(x => x.slice(0, x.indexOf("</li>")));
+  ok(elis.length >= 2 && elis.every(x => /^ edit"/.test(x) && /<span class="cap">[^]*?<button class="iconbtn ed-pen" type="button" data-act="edit-line" data-id="[^"]+" aria-label="Edit [^"]+"/.test(x) && !/class="star"/.test(x) && !/class="stepper/.test(x)), "edit mode: every line's end-cap holds its product page over Edit, as in Add Gear");
+  ok(/class="editor"/.test(w) && (w.match(/class="editor"/g) || []).length === 1, "edit mode: the line being edited shows its editor (name, sub-items, note, Remove, Duplicate)");
+  const wbar = w.slice(w.indexOf('<div class="list-tools'), w.indexOf('</div>', w.indexOf('<div class="list-tools'))), tl = (w.match(/<div class="ed-tools">[^]*?<\/div>/) || [""])[0];
+  ok(!/clear-list/.test(wbar) && /class="btn icon-btn lt-ico primary"[^>]*data-act="list-editmode" aria-pressed="true"/.test(wbar) && w.indexOf('class="ed-tools"') > w.indexOf('class="list-tools') && /data-act="cpf-open">[^]*?Copy from a list…/.test(tl) && /data-act="list-save" aria-label="Save as a list in Favorites"/.test(tl) && /class="btn sm danger" type="button" data-act="reset-gear"[^>]*>[^]*?Clear list/.test(tl), "edit mode: the pencil filled; Copy from, Save as a list and Clear on one line at the top of the list");
+  ok(elis.every(x => /^ edit"[^>]*><button class="handle" type="button" data-drag="line"[^>]*><\/button>\s*<div class="l-grid l-g2"><span class="gr-tab" aria-hidden="true"><i><\/i><i><\/i><i><\/i><\/span>/.test(x)) && /data-drag="sec"/.test(w), "edit mode: every line and section takes the grip; a line's lines sit in its own part, in its middle");
+  { A.app.editList = false; const eq = A.newProduction({ name: "Empty", houseId: "utopia" }); A.app.productions.push(eq); A.app.pid = eq.id; const ev = A.viewProduction(); A.app.pid = q.id;
+    ok(/class="es-acts"><button class="btn primary" type="button" data-act="tab" data-tab="add">Add Gear<\/button><button class="btn" type="button" data-act="cpf-open">/.test(ev), "an empty list: Copy a list… beside Add Gear, outside edit mode too"); A.app.editList = true; }
+  ok(/case "list-editmode": edToggle\("editList"\); break;/.test(src) && /case "cat-editmode": edToggle\("editCat"\); break;/.test(src) && /function edToggle\(flag\) \{[^]*?if \(flag === "editList" && !app\.editList\) app\.editing = null; rerenderAnchored\(\);[^]*?matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\) \{ flip\(\); return; \}[^]*?B\.classList\.add\("ed-out"\);[^]*?, 120\);/.test(src), "both pencils (M3): the old mode's controls go (120ms), then the page is drawn anchored on the top row and the new ones come; leaving closes a line's editor; reduced motion at once");
+  ok(/\$\{s\.custom && ed \? `<button class="iconbtn pen" type="button" data-act="rename-sec"/.test(src), "a section's ✎ only in edit mode");
+  A.app.editList = false; A.app.editing = null; A.app.view = "home";
+  // Add Gear: the same grip on every row and heading of edit mode
+  const D = A.houseById("different"), p = A.newProduction({ name: "G2", houseId: "different" }); A.app.productions.push(p); A.app.pid = p.id;
+  const was = new Set(A.app.open); Object.assign(A.app, { editCat: true, cat: "filters", q: "" }); ["filters", "filters/diffusers", "filters/diffusers/Black Pro-Mist"].forEach(k => A.app.open.add(k));
+  const t = A.treeHtml(p, D); A.app.editCat = false; A.app.open = was; A.app.cat = "all";
+  const tabs = (t.match(/<button class="handle" type="button" data-drag="(cat|cgrp|csub|ccat|cmfr)"[^>]*><span class="gr-tab" aria-hidden="true"><i><\/i><i><\/i><i><\/i><\/span><\/button>/g) || []).length;
+  ok(tabs > 10 && !/<button class="handle"[^>]*><svg/.test(t), `Add Gear edit mode: rows and headings take the same grip (${tabs})`);
+  ok(/^<div class="ed-tools"><button class="btn sm ed-new" type="button" data-act="new-cat">\+ New category<\/button><div class="chips bleed" role="toolbar"[^>]*>[^]*?<\/div><p class="hint ed-note">/.test(t), "Add Gear edit mode: + New category, the chips and the hint on one line at the top of the list");
+  { A.app.view = "production"; A.app.tab = "add"; A.app.editCat = true; const av = A.viewProduction(), ab = av.slice(av.indexOf('<div class="bar pad">'), av.indexOf('<div class="pad" id="tree">')); A.app.editCat = false;
+    ok(/class="search-row sbar" style="--sbn: 3"/.test(ab) && !/class="chips|ed-note|new-cat/.test(ab) && ab.indexOf('data-act="fin-open"') < ab.indexOf('data-act="tree-all"') && ab.indexOf('data-act="tree-all"') < ab.indexOf('data-act="cat-editmode"') && ab.indexOf('data-act="cat-editmode"') < ab.indexOf('data-act="sb-cancel"'), "Add Gear's bar (S2): [search][Lens][Open all][Edit] then Cancel, nothing else in it in edit mode"); A.app.view = "home"; }
+  ok(!/function gripInk|--grip-ink/.test(src + builtHtml), "no dots' ink any more (G1 uses the quiet ink)");
+  ok(/:root :is\(#tree, #listSecs\) \.gr-tab \{ position: absolute; left: calc\(var\(--gc\) - var\(--gx, 0px\) - var\(--gw\) \/ 2\); top: 50%; transform: translateY\(-50%\);[^}]*background: var\(--gko\);/.test(builtHtml) && /\.gr-tab > i \{ width: 12px; height: 1\.75px;[^}]*background: var\(--muted\); \}/.test(builtHtml), "G1: three 12px lines in the quiet ink, in the middle of the row's height");
+  ok(/details\.brand > ul > li\.item, :root #tree \.mfr-head:not\(\.closed\) ~ li\.item, :root #tree details\.brand > details\.brand > summary, :root #tree details\.brand > ul > \.mfr-head \{ --gc: calc\(var\(--gx\) \+ 4px\); --gw: 16px; --gko: var\(--row-bg\); \}/.test(builtHtml), "on a thin rail the lines sit on it, and the rail breaks around them");
+  ok(/:root \.sbar\.open > \.search \{ right: calc\(var\(--sbc, 3\.6em\) \+ 8px\); transition: right 250ms cubic-bezier\(\.32, \.72, 0, 1\); \}/.test(builtHtml) && /:root \.sbar > \.search \{[^}]*transition: right 180ms/.test(builtHtml) && /:root \.sbar\.open > \.btn \{ opacity: 0; visibility: hidden;/.test(builtHtml), "S2: the field stretches over the buttons in 250ms (iOS-like ease-out), folds back in 180ms");
+  ok(/function sbarClose\(bar\) \{[^]*?inp\.value = ""; inp\.dispatchEvent\(new Event\("input"[^]*?bar\.classList\.remove\("open"\)/.test(src) && /addEventListener\("focusin", e => \{ const bar = sbarIn\(e\.target\); if \(bar\) sbarOpen\(bar\); \}\)/.test(src) && /addEventListener\("focusout", e => \{ const bar = sbarIn\(e\.target\); if \(bar && !e\.target\.value\.trim\(\)\) bar\.classList\.remove\("open"\); \}\)/.test(src) && /case "sb-cancel":/.test(src), "S2: focus stretches it, Cancel (or Escape) empties and folds it, leaving it empty folds it");
+  ok(/@keyframes ed-in \{ from \{ opacity: 0; translate: var\(--edx, 0\) 0; \} \}/.test(builtHtml) && /body\.ed-in [^{]*\.gr-tab[^{]*\{ animation: ed-in 160ms/.test(builtHtml) && /body\.ed-out [^{]*\{ animation: ed-out 120ms/.test(builtHtml) && /@media \(prefers-reduced-motion: reduce\) \{ :root \.sbar > \*/.test(builtHtml), "M3 in the CSS: in 160ms, out 120ms, the grip from the start, the cap from the end; reduced motion still");
+  ok(/\.handle\.handle \{ position: absolute;[^}]*width: calc\(var\(--gp, 24px\) - var\(--gx, 0px\)\);[^}]*touch-action: none;/.test(builtHtml), "the grip button: the row's start padding, from the rail to the name");
+  ok(/function gripAt\(x, y\)/.test(src) && /addEventListener\("touchstart", e => \{[^]*?if \(gripAt\(t\.clientX, t\.clientY\)\) e\.preventDefault\(\);\s*\}, \{ passive: false \}\)/.test(src) && /const hd = e\.target\.closest\("\[data-drag\]"\) \|\| grip;/.test(src), "the strip: 44px before the name, the page margin included; a swipe there drags, not scrolls");
+  ok(/const top = stickyBottom\(\), H = window\.innerHeight;/.test(src), "dragging: the bar at the top (either screen's) bounds the list and its auto-scroll");
+  ok(!/To move items, tap ✎ Edit catalog first/.test(src), "outside edit mode a long press does nothing");
+  A.app.view = "home"; }

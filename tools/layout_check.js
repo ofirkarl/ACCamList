@@ -62,6 +62,11 @@ const SCREENS = {
   // the tool row stuck at the top while the list scrolls (Ofir 22.12): measured scrolled down, below
   camstuck: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
   camshut: `app.pid = P.id; app.view = "production"; app.tab = "list"; allSections(P).forEach(s => app.open.add("secx/" + s.id)); render();`,
+  // the Camera List in edit mode (Ofir 24.12, one model with Add Gear): each line's end-cap (the product page over Edit), Clear list in Copy's place; then a line's editor open
+  camedit: `app.pid = P.id; app.view = "production"; app.tab = "list"; app.editList = true; render();`,
+  camsearch: `app.pid = P.id; app.view = "production"; app.tab = "list"; app.editList = false; render(); sbarOpen(document.querySelector(".sbar"));`,   // the field stretched to Cancel (Ofir 24.12, S2)
+  addsearch: `app.pid = P.id; app.view = "production"; app.tab = "add"; app.editCat = false; render(); sbarOpen(document.querySelector(".sbar"));`,
+  cameditor: `app.pid = P.id; app.view = "production"; app.tab = "list"; app.editList = true; app.editing = Object.keys(P.items)[0]; render();`,
   lensfind: `app.lensFrom = null; app.view = "lensfind"; render();`,
   apk: `app.view = "home"; render(); showModal(apkSheetHtml(57));`,
   impopen: `app.formFor = null; app.view = "form"; render(); const hp = document.getElementById("housePick"); if (hp) hp.dataset.value = "utopia"; impOpen();`,
@@ -137,6 +142,12 @@ const LINES = [
 const COLX = [
   ["browse", ".house-seg > button", ".hz-dot"], ["favout", ".house-seg > button", ".hz-dot"],
 ];
+// things that sit at one x all down the screen, whatever row they are in (Ofir 24.12, via ACC Boss: the end-cap's two icons in one
+//   column, at every depth): [screen, selector]; every one's middle within 1px of the others'
+const XLINE = [
+  ["editdeep", "#tree li.item.edit > .cap > .ed-pen"], ["editdeep", "#tree li.item.edit > .cap > :first-child"],
+  ["camedit", "#listSecs li.line.edit .cap > .ed-pen"], ["camedit", "#listSecs li.line.edit .cap > :first-child"], ["cameditor", "#listSecs li.line.edit .cap > .ed-pen"],
+];
 // things of one role that share one height: [screen, selector]
 const SAME = [
   ["impopen", "#modal .imp-sheet .modal-actions > *, #modal .imp-voice > *, #modal .imp-lang > button"], ["impmic", "#modal .imp-sheet .modal-actions > *, #modal .imp-voice > *, #modal .imp-lang > button"],   // the dictation row, one height (Ofir 22.12, A)
@@ -145,6 +156,7 @@ const SAME = [
   ["homeone", ".sel-dock .sel-b"], ["homesel", ".sel-dock .sel-b"], ["archsel", ".sel-dock .sel-b"],   // the selection's tiles, one height
   ["impkid", "#modal .imp-kid .btn, #modal .imp-kid .x"], ["impsplit", "#modal .imp-split"], ["impsplit", "#modal .imp-row .stepper"],
   ["impsplit", "#modal .imp-ctl > .icon-btn"], ["cvrev", "#modal .imp-ctl > .icon-btn"], ["impset", "#modal .imp-ctl > .icon-btn"],   // Split and Note, one square (option C)
+  ["editdeep", "#tree li.item.edit > .cap > *"], ["camedit", "#listSecs li.line.edit .cap > *"], ["camedit", ".tabpane .list-tools > .lt-ico"], ["camlist", ".tabpane .list-tools > .lt-ico"],   // the end-cap's two icons one size; the bar's tools one size
   ["editdeep", "#tree .add-plus .add-pl"], ["editmenu", "#tree .add-menu:not([hidden]) > button"],   // the "+" at every level one square; its menu's two choices one height (Ofir 24.12, B)
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
   ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["apk", "#modal .modal-actions.pair .btn"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"], ["signin", ".wl-sign .wl-in"], ["signback", ".wl-sign .wl-in"], ["mailwait", ".wl-sign .wl-in"],
@@ -157,7 +169,7 @@ const SAME = [
 const BTN_R = h => (Math.round(h) >= 40 ? "12px" : "10px");
 const ROLE = [
   ["circle", ".stepper button:not(.st-n), .mc-step button, .cx-x, .ub-btn, .lc-sw, .look-dot, .ch-sw, .nt-sw, .lc-line button, .pk-qdone, .cc-hide, .ok-tick"],
-  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .pv-fold, .handle, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star, .add-menu > button"],
+  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .pv-fold, .handle, .sb-cancel, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star, .add-menu > button"],
   ["segment", ".seg > button, .pc-tabs > button"],
   ["row", ".lf-row"], ["scale", ".lf-tk"],
   ["primary", ".btn.primary, .btn.pri"],
@@ -236,7 +248,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250);
     await pg.evaluate(BIG(k));
     await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });   // measured at rest, not halfway through a fade
-    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, COLX, ROWS, BETWEEN, STACK, LINES, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look, k1, BTN_R: btnR }) => {
+    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, COLX, XLINE, ROWS, BETWEEN, STACK, LINES, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look, k1, BTN_R: btnR }) => {
       const BTN_R = eval(btnR);
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
@@ -319,6 +331,8 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           const k = Math.round(e.getBoundingClientRect().left); if (!cols.has(k)) cols.set(k, []); cols.get(k).push(m.getBoundingClientRect().left); }
         if (!cols.size) out.push(`nothing to measure: ${sel}`);
         for (const [k, xs] of cols) if (xs.length > 1 && Math.max(...xs) - Math.min(...xs) > 0.5) out.push(`not in one column: ${mk} in ${sel} at ${k}px: ${xs.map(x => x.toFixed(1)).join("/")}`); }
+      for (const [scr, sel] of XLINE) { if (scr !== name) continue; const xs = [...document.querySelectorAll(sel)].filter(vis).map(e => { const q = e.getBoundingClientRect(); return q.left + q.width / 2; });
+        if (xs.length < 2) out.push(`nothing to measure: ${sel}`); else if (Math.max(...xs) - Math.min(...xs) > 1) out.push(`not at one x down the screen: ${sel}: ${[...new Set(xs.map(x => x.toFixed(1)))].join("/")}`); }
       // rows: one pitch, the icon in the middle, the same gap under the tool row
       let rows = null;
       for (const [scr, sel, ico, bar] of ROWS) { if (scr !== name) continue;
@@ -430,7 +444,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       // nothing covers words or another control (Ofir 22.12): on a sheet, the sheet; on the preview, the preview; else the page
       { const mo = document.getElementById("modal"), pv = document.getElementById("preview"); for (const x of eval(OVERLAP)(mo && vis(mo) ? mo : pv && vis(pv) ? pv : document.getElementById("view"))) out.push(x); }
       return { out, rows, looks, warn, inl: INLOOKS };
-    }, { setup, name, SYM, SAME, COLX, ROWS, BETWEEN, STACK, LINES, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look: w === 400 && k === 1, k1: k === 1, BTN_R: BTN_R.toString() });
+    }, { setup, name, SYM, SAME, COLX, XLINE, ROWS, BETWEEN, STACK, LINES, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look: w === 400 && k === 1, k1: k === 1, BTN_R: BTN_R.toString() });
     if (r.rows) rows[`@${w}px x${k}`] = Object.assign(rows[`@${w}px x${k}`] || {}, { [name]: r.rows });
     for (const x of [...new Set(r.out)]) bad.push(`${name} @${w}px x${k}: ${x}`);
     for (const x of r.looks || []) LOOKS.push({ scr: name, ...x }); for (const x of r.warn || []) WARN.add(x); for (const x of r.inl || []) INL.push(x);
@@ -446,6 +460,8 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       // an item's name takes at most 2 lines at 400px x1 (Ofir 24.12, via ACC Boss), in Add Gear (browsing and editing) and the Camera List;
       // REPORT ONLY for now: the count per view and house is printed, nothing fails, until the long names that remain are dealt with
       const lines = el => { const rg = document.createRange(); rg.selectNodeContents(el); const tops = []; for (const q of rg.getClientRects()) { if (!q.width || !q.height) continue; if (!tops.some(t => Math.abs(t - q.top) < 4 || (q.top > t && q.top < t + 6))) tops.push(q.top); } return tops.length; };
+      const xline = (sel, tag) => { const xs = [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length).map(e => { const q = e.getBoundingClientRect(); return Math.round((q.left + q.width / 2) * 2) / 2; });
+        if (xs.length > 1 && Math.max(...xs) - Math.min(...xs) > 1) out.push(`the end-cap's icons not at one x: ${[...new Set(xs)].join("/")}`); };
       const two = (sel, tag) => { if (TWO) for (const el of document.querySelectorAll(sel)) { if (!el.getClientRects().length) continue; const n = lines(el); (tw[tag] = tw[tag] || [0, 0])[1]++; if (n >= 3) tw[tag][0]++; } };
       app.settings.welcomed = true; closeModal();
       for (const h of DATA.rental_houses) { const P = newProduction({ name: "שמש של חורף בגליל העליון", houseId: h.id }); P.byCat = true; app.productions.push(P);
@@ -456,10 +472,13 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         two("#tree li.item .nm", `addgear ${h.id}`);
         // edit mode, every folder still open (Ofir 24.12): each block's "+" and its folder's name beside it, on every real folder name
         app.editCat = true; render(); document.querySelectorAll("#tree details[data-k]").forEach(d => app.open.add(d.dataset.k)); render(); await wait();
-        for (const x of f(document.getElementById("tree"))) out.push(`addgear edit ${h.id}: ${x}`); two("#tree li.item .nm", `addgear edit ${h.id}`); app.editCat = false;
+        for (const x of f(document.getElementById("tree"))) out.push(`addgear edit ${h.id}: ${x}`); two("#tree li.item .nm", `addgear edit ${h.id}`); xline("#tree li.item.edit > .cap > .ed-pen", `addgear edit ${h.id}`); app.editCat = false;
         h.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 6 === 0).forEach(it => setQty(P, it.id, 1));
         app.tab = "list"; allSections(P).forEach(s => app.open.delete("secx/" + s.id)); render(); await wait();   // every section open
-        for (const x of f(document.getElementById("view"))) out.push(`camlist ${h.id}: ${x}`); two("#listSecs li.line .nm", `camlist ${h.id}`); }
+        for (const x of f(document.getElementById("view"))) out.push(`camlist ${h.id}: ${x}`); two("#listSecs li.line .nm", `camlist ${h.id}`);
+        // the Camera List in edit mode (Ofir 24.12): every line's end-cap clear of its name, its icons at one x
+        app.editList = true; render(); await wait();
+        for (const x of f(document.getElementById("view"))) out.push(`camlist edit ${h.id}: ${x}`); xline("#listSecs li.line.edit .cap > .ed-pen", `camlist edit ${h.id}`); app.editList = false; }
       return { out, tw }; }, { OVERLAP, TWO: w === 400 && k === 1 });
     for (const x of new Set(r.out)) bad.push(`all names @${w}px x${k}: ${x}`);
     // report only for now (ACC Boss 24.12): it fails once the long names that remain are dealt with
@@ -475,7 +494,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     const prep = () => pg.evaluate(() => { app.settings.welcomed = true; closeModal(); app.productions.length = 0;
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "T", houseId: "utopia" }); P.byCat = true; app.productions.push(P);
       H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 80 === 0).forEach(it => setQty(P, it.id, 1));
-      app.pid = P.id; app.view = "production"; app.tab = "list"; render(); closeModal(); window.scrollTo(0, 250); });
+      app.pid = P.id; app.view = "production"; app.tab = "list"; app.editList = true; render(); closeModal(); window.scrollTo(0, 250); });   // drag is part of edit mode (Ofir 24.12)
     const cdp = await pg.context().newCDPSession(pg), T = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
     const go = async (from, to) => { await T("touchStart", from.x, from.y); await pg.waitForTimeout(60); for (let i = 1; i <= 12; i++) { await T("touchMove", from.x + (to.x - from.x) * i / 12, from.y + (to.y - from.y) * i / 12); await pg.waitForTimeout(25); } await pg.waitForTimeout(150); };
     await prep();
@@ -504,6 +523,99 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       await T("touchEnd"); await pg.waitForTimeout(300);
       if ((await pg.evaluate(() => document.querySelectorAll("#listSecs .line").length)) !== t0.n - 1) bad.push(`drag @${w}px: the line dropped on the trash is still there`); }
     for (const e of errs) bad.push(`drag @${w}px: page error ${e}`);
+    await pg.close();
+  }
+  // the grip with a finger (Ofir 24.12, via ACC Boss): the dots are only the look; the strip is the 44px before where a row's name starts,
+  // over its start padding, its rail and the page margin. A vertical swipe that starts in the margin beside the block drags the row; one
+  // that starts on the name scrolls the page and drags nothing. In the Camera List and in Add Gear's edit mode
+  if (!ONLY || ONLY.includes("drag") || ONLY.includes("grip")) for (const w of [400, 320]) for (const k of [1, 1.5]) for (const where of ["list", "edit"]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250); await pg.evaluate(BIG(k));
+    const cdp = await pg.context().newCDPSession(pg), T = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }] });
+    const prep = () => pg.evaluate(where => { app.settings.welcomed = true; closeModal(); app.productions.length = 0; if (typeof drag !== "undefined") Object.assign(drag, { pending: false, on: false });
+      const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "T", houseId: "utopia" }); P.byCat = true; app.productions.push(P);
+      H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 40 === 0).forEach(it => setQty(P, it.id, 1));
+      app.pid = P.id; app.view = "production";
+      if (where === "list") { app.tab = "list"; app.editList = true; render(); closeModal(); }
+      else { app.tab = "add"; app.editCat = true; app.cat = "all"; render(); closeModal(); document.querySelectorAll("#tree details[data-k]").forEach(d => app.open.add(d.dataset.k)); render(); closeModal(); }
+      const rows = [...document.querySelectorAll(where === "list" ? "#listSecs li.line" : "#tree li.item.edit")], row = rows[Math.min(6, rows.length - 1)];
+      window.scrollTo(0, scrollY + row.getBoundingClientRect().top - 380);
+      const blk = row.closest(".section, details.cat").getBoundingClientRect(), tab = row.querySelector(".gr-tab").getBoundingClientRect(), nm = row.querySelector(".nm").getBoundingClientRect(), h = row.querySelector(":scope > .handle").getBoundingClientRect();
+      return { margin: { x: Math.max(2, Math.min(blk.left - 4, h.right - 40)), y: tab.top + tab.height / 2 }, name: { x: nm.left + 24, y: nm.top + 8 }, strip: Math.round(h.right - Math.max(0, blk.left - 20)), y0: scrollY }; }, where);
+    let a = await prep();
+    await T("touchStart", a.margin.x, a.margin.y); await pg.waitForTimeout(60);
+    for (let i = 1; i <= 8; i++) { await T("touchMove", a.margin.x, a.margin.y + i * 10); await pg.waitForTimeout(25); }
+    const dragged = await pg.evaluate(() => !!(typeof drag !== "undefined" && drag.on)); await T("touchEnd"); await pg.waitForTimeout(250);
+    if (!dragged) bad.push(`grip ${where} @${w}px x${k}: a vertical swipe from the page margin beside the block (x ${Math.round(a.margin.x)}) didn't drag the row`);
+    a = await prep();
+    await T("touchStart", a.name.x, a.name.y); await pg.waitForTimeout(60);
+    for (let i = 1; i <= 10; i++) { await T("touchMove", a.name.x, a.name.y - i * 18); await pg.waitForTimeout(20); }
+    const st = await pg.evaluate(() => ({ on: !!(typeof drag !== "undefined" && (drag.on || drag.pending)), y: scrollY })); await T("touchEnd"); await pg.waitForTimeout(250);
+    if (st.on) bad.push(`grip ${where} @${w}px x${k}: a swipe on the name started a drag`);
+    if (Math.abs(st.y - a.y0) < 40) bad.push(`grip ${where} @${w}px x${k}: a swipe on the name didn't scroll the page (${a.y0} -> ${st.y})`);
+    // outside edit mode (Ofir 24.12: drag is edit mode's): the same swipe from the margin drags nothing, and a long press there neither
+    a = await prep(); await pg.evaluate(where => { if (where === "list") app.editList = false; else app.editCat = false; render(); closeModal(); }, where); await pg.waitForTimeout(150);
+    await T("touchStart", a.margin.x, a.margin.y); await pg.waitForTimeout(650);
+    for (let i = 1; i <= 8; i++) { await T("touchMove", a.margin.x, a.margin.y + i * 10); await pg.waitForTimeout(25); }
+    const off = await pg.evaluate(() => !!(typeof drag !== "undefined" && (drag.on || drag.pending))); await T("touchEnd"); await pg.waitForTimeout(250);
+    if (off) bad.push(`grip ${where} @${w}px x${k}: outside edit mode a swipe (or a long press) from the margin started a drag`);
+    for (const e of errs) bad.push(`grip ${where} @${w}px x${k}: page error ${e}`);
+    await pg.close();
+  }
+  // the bar at the top (Ofir 24.12, via ACC Boss): Add Gear's search row and the Camera List's tools stay pinned at the same top all
+  // through the scroll, one height and one look in both; and on the edit toggle (a whole-screen mode switch, rows may change height)
+  // the pencil stays in place and the row that was at the top of the list stays there, just under the bar, never under it
+  if (!ONLY || ONLY.includes("sticky")) for (const w of WIDTHS) for (const k of SIZES) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForTimeout(250); await pg.evaluate(BIG(k));
+    await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+    const r = await pg.evaluate(async () => { const out = [], wait = () => new Promise(r => setTimeout(r, 80)), looks = {};
+      app.settings.welcomed = true; closeModal(); app.productions.length = 0;
+      const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "T", houseId: "utopia" }); P.byCat = true; app.productions.push(P);
+      H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 9 === 0).forEach(it => setQty(P, it.id, 1));
+      app.pid = P.id; app.view = "production";
+      for (const [tab, barSel, pen, rowSel] of [["add", ".tabpane > .bar.pad", '[data-act="cat-editmode"]', "#tree li.item[data-row], #tree details[data-k] > summary"], ["list", ".tabpane .list-tools.lt-one", '[data-act="list-editmode"]', "#listSecs li.line[data-line], #listSecs .section > h3"]]) {
+        app.tab = tab; app.editCat = false; app.editList = false; render(); closeModal(); await wait();
+        if (tab === "add") { document.querySelectorAll("#tree details[data-k]").forEach(d => app.open.add(d.dataset.k)); render(); await wait(); }
+        const bar = () => document.querySelector(barSel); if (!bar()) { out.push(`${tab}: no bar`); continue; }
+        const tops = []; for (const y of [600, 1800, 3000]) { window.scrollTo(0, y); await wait(); tops.push(Math.round(bar().getBoundingClientRect().top)); }
+        if (new Set(tops).size !== 1 || tops[0] !== 0) out.push(`${tab}: the bar doesn't stay at the top while scrolling (${tops.join("/")})`);
+        // what it paints: Add Gear's row paints its own box; the Camera List's tools paint a layer under them across the column (::before)
+        const c = getComputedStyle(bar(), tab === "list" ? "::before" : null), q = bar().getBoundingClientRect(); looks[tab] = { h: Math.round(q.height), bg: c.backgroundColor, sh: c.boxShadow };
+        // its slots (Ofir 24.12, S2): the field's start, Open all and Edit at one x in both screens, everything 44px high
+        const sb = bar().querySelector(".sbar") || bar(), fx = sb.querySelector(":scope > .search").getBoundingClientRect(), all = sb.querySelector('[data-act="tree-all"], [data-act="sec-all"]').getBoundingClientRect(), pn = sb.querySelector(pen).getBoundingClientRect();
+        looks[tab].slots = [fx.left, fx.height, all.left, all.height, pn.left, pn.height, Math.round(fx.top - q.top)].map(v => v.toFixed(1)).join(" ");
+        // the stretch: focus takes the field to Cancel over the buttons; nothing under the bar moves; Cancel folds it back
+        { const below = () => { const e = document.querySelector(tab === "add" ? "#tree" : "#listSecs"); return e.getBoundingClientRect().top; }, y0 = below(), h0 = q.height, cn = sb.querySelector(".sb-cancel");
+          sb.querySelector("input").focus(); await new Promise(r => setTimeout(r, 120));
+          const f1 = sb.querySelector(":scope > .search").getBoundingClientRect(), c1 = cn.getBoundingClientRect(), vis = [...sb.querySelectorAll(":scope > .btn")].filter(x => getComputedStyle(x).visibility !== "hidden");
+          if (Math.abs(f1.right - (c1.left - 8)) > 1 || getComputedStyle(cn).visibility === "hidden") out.push(`${tab}: focused, the field doesn't reach Cancel (${f1.right.toFixed(1)} / ${c1.left.toFixed(1)})`);
+          if (vis.length) out.push(`${tab}: focused, a button still shows beside the field`);
+          if (Math.abs(bar().getBoundingClientRect().height - h0) > 0.5 || Math.abs(below() - y0) > 0.5) out.push(`${tab}: the stretch moved the bar's height or what is under it`);
+          cn.click(); await new Promise(r => setTimeout(r, 120));
+          const f2 = sb.querySelector(":scope > .search").getBoundingClientRect();
+          if (Math.abs(f2.right - fx.right) > 0.5 || sb.classList.contains("open") || document.activeElement === sb.querySelector("input")) out.push(`${tab}: Cancel doesn't fold the field back`); }
+        // the edit toggle, from the middle of the list, there and back
+        for (const step of ["on", "off"]) {
+          const top = () => bar().getBoundingClientRect().bottom, rows = [...document.querySelectorAll(rowSel)], a = rows.find(e => { const g = e.getBoundingClientRect(); return g.height && g.bottom > top() + 1; });
+          if (!a) { out.push(`${tab}: no row under the bar`); break; }
+          const nx = el => { const n = el && el.querySelector(".nm, .cat-nm, .sub-title > span, .bname, h3 > span .tape"); return n ? n.getBoundingClientRect().left : null; }, x0 = nx(a);
+          const off = a.getBoundingClientRect().top - top(), id = a.dataset.row || a.dataset.line || (a.parentElement.dataset.k ? "k:" + a.parentElement.dataset.k : "s:" + a.parentElement.dataset.sec), p0 = document.querySelector(pen).getBoundingClientRect();
+          document.querySelector(pen).click(); await new Promise(r => setTimeout(r, 420));   // M3: out, the switch, in
+          const b2 = id.startsWith("k:") ? document.querySelector(`#tree details[data-k="${CSS.escape(id.slice(2))}"] > summary`) : id.startsWith("s:") ? document.querySelector(`#listSecs .section[data-sec="${CSS.escape(id.slice(2))}"] > h3`) : document.querySelector(`[data-row="${CSS.escape(id)}"], [data-line="${CSS.escape(id)}"]`);
+          const p1 = document.querySelector(pen).getBoundingClientRect();
+          if (!b2) { out.push(`${tab} edit ${step}: the top row is gone`); continue; }
+          const off2 = b2.getBoundingClientRect().top - top();
+          const x1 = nx(b2); if (x0 !== null && x1 !== null && Math.abs(x1 - x0) > 0.5) out.push(`${tab} edit ${step}: the name moved sideways (${x0.toFixed(1)} -> ${x1.toFixed(1)}): it starts at one x in both modes`);
+          if (Math.abs(off2 - off) > 1) out.push(`${tab} edit ${step}: the row at the top moved (${off.toFixed(1)} -> ${off2.toFixed(1)}px under the bar)`);
+          if (off >= 0 && off2 < -1) out.push(`${tab} edit ${step}: the row at the top went under the bar`);   // (a row already half under it stays as it was)
+          if (Math.abs(p1.top - p0.top) > 0.5 || Math.abs(p1.left - p0.left) > 0.5) out.push(`${tab} edit ${step}: the pencil moved (${Math.round(p0.left)},${Math.round(p0.top)} -> ${Math.round(p1.left)},${Math.round(p1.top)})`);
+        }
+      }
+      if (looks.add && looks.list) for (const key of ["h", "bg", "sh", "slots"]) if (looks.add[key] !== looks.list[key]) out.push(`the bar isn't the same in both screens: ${key} ${looks.add[key]} (Add Gear) / ${looks.list[key]} (Camera List)`);
+      return out; });
+    for (const x of r) bad.push(`sticky @${w}px x${k}: ${x}`);
+    for (const e of errs) bad.push(`sticky @${w}px x${k}: page error ${e}`);
     await pg.close();
   }
   // the start page with a finger (Ofir 23.12, option B): a long press selects that production and moves no card; a tap selects

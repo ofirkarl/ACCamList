@@ -2977,8 +2977,6 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
    line's height, whatever it holds */
 .lines li.line { padding-inline-start: 34px; }
 .line .l-grid.l-g2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n r" "m r" "c c"; column-gap: 10px; row-gap: 4px; align-items: start; position: static; }
-.line .l-g2 > .handle { grid-area: auto; position: absolute; left: 4px; top: 50%; transform: translateY(-50%); width: 26px; height: 44px; margin: 0; }   /* (auto: no grid area of the line it sits in, so the whole line is its frame) */
-.lines li.line:has(> .editor) .l-g2 > .handle { top: 8px; transform: none; }
 .line .l-g2 > .nm-col { grid-area: n; align-self: start; grid-row: auto; }
 .line .l-g2 > .nm-col .nm { overflow-wrap: anywhere; }
 .line .l-g2 > .l-meta { grid-area: m; align-self: start; }
@@ -3677,7 +3675,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
    searching), so typing never moves it */
 .list-tools.lt-one, .search-row { flex-wrap: wrap; justify-content: space-between; row-gap: 8px; }
 .search-row { container-type: inline-size; }
-@container (width < calc(254px + 3.4em)) { .list-tools.lt-one:has(> .clear-list) > .lsearch { flex-basis: 100%; } }
+/* (the bar has three tools, as Add Gear's: it wraps as Add Gear's does, Ofir 24.12) */
 @container (width < calc(202px + 3.4em)) { .search-row > .search { flex-basis: 100%; } }
 /* Multicam: TX SN and RX SN grow with the text, by what four digits need (Ofir 22.12: at large text "Last 4" and four typed digits
    were cut in their 68/52px columns; the hint is now "0000", the digits' own width). At normal text they stay 68/52 (RX's ends past
@@ -3916,7 +3914,89 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 .add-menu > button > span { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
 .add-menu b { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .add-menu { animation: none; } }
-#tree li.item.edit > .ed-pen { flex: none; font-size: var(--fs-xl); line-height: 1; }   /* an item's Edit in edit mode: the icon role's 44 square with the headers' pencil (Ofir 24.12) */
+/* ===== One grip and one edit mode for Add Gear and the Camera List (Ofir 24.12, via ACC Boss) =====
+   The grip (G1): iOS's reorder grip, three short lines in the quiet ink, in the middle of the row's height, in edit mode only. It sits in the
+   middle of the space before the name; on a folder's (or maker's) thin rail it sits on the rail, which breaks around it. The lines are only
+   the look: the button is the row's start padding, from the rail to where the name starts, and with the page margin beside it (gripAt,
+   11-drag.js) the strip is 44px. Every name starts 48px from the screen's edge (46px under 360px), in both modes. Rows keep their rails. */
+/* the start padding is the same in both modes (Ofir 24.12: the dots appear on the frame in edit mode and nothing moves) */
+:root #tree li.item, :root #tree details.cat > summary, :root #tree details.brand > summary, :root #tree details.sub:not([open]) > summary, :root #tree .mfr-head, :root #listSecs li.line, :root #listSecs .section > h3 { position: relative; }
+:root #tree li.item { --gp: 24px; --gx: 0px; padding-left: var(--gp); }
+:root #tree details.brand > ul > li.item { --gp: 14px; --gx: -5px; }
+:root #tree .mfr-head:not(.closed) ~ li.item { --gp: 14px; --gx: -12px; }
+:root #tree details.brand > ul > .mfr-head:not(.closed) ~ li.item { --gx: -17px; }
+:root #tree :is(details.cat, details.sub, details.brand) > summary, :root #tree .mfr-head { --gp: 24px; --gx: 0px; padding-left: var(--gp); }
+:root #tree details.brand > details.brand > summary, :root #tree details.brand > ul > .mfr-head { --gp: 14px; --gx: -5px; }
+:root #listSecs li.line { --gp: 24px; --gx: 0px; padding-left: var(--gp); padding-inline-start: var(--gp); }
+:root #listSecs .section > h3 { --gp: 24px; --gx: 0px; padding-left: var(--gp); padding-inline-start: var(--gp); }
+/* the bar at the top, one look in both screens (Ofir 24.12): the Camera List's tools take Add Gear's search row's shadow, stuck or not */
+:root .tabpane .list-tools.lt-one::before { box-shadow: 0 8px 12px -12px rgba(48, 40, 28, .25); }
+@container scroll-state(stuck: top) { :root .tabpane .list-tools.lt-one::before { box-shadow: 0 8px 12px -12px rgba(48, 40, 28, .25); } }
+:root .tabpane .list-tools.lt-one > .lt-ico.gone { visibility: hidden; pointer-events: none; }   /* Open all, while the list is empty: unseen, its place kept */
+:root #listSecs .section { --add-indent: 24px; }   /* "+ Add item" and "Nothing here yet" start where the names start */
+:root #listSecs .sec-body > .section-empty { padding-left: calc(var(--add-indent) - 12px); }
+@media (max-width: 359px) {
+  :root #tree li.item, :root #tree :is(details.cat, details.sub, details.brand) > summary, :root #tree .mfr-head { --gp: 30px; }
+  :root #tree details.brand > ul > li.item, :root #tree .mfr-head:not(.closed) ~ li.item, :root #tree details.brand > details.brand > summary, :root #tree details.brand > ul > .mfr-head { --gp: 16px; }
+  :root #listSecs li.line, :root #listSecs .section > h3 { --gp: 34px; }
+  :root #listSecs .section { --add-indent: 34px; }
+}
+:root :is(#tree, #listSecs) .handle.handle { position: absolute; z-index: 2; left: var(--gx, 0px); top: 0; bottom: 0; width: calc(var(--gp, 24px) - var(--gx, 0px)); height: auto; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none; display: block; color: inherit; cursor: grab; touch-action: none; grid-area: auto; }
+:root :is(#tree, #listSecs) .handle.handle::after { content: none; }
+:root #listSecs li.line.edit > .l-g2 { position: relative; }   /* the line's end-cap: the line's own part, not its sub-items or its editor */
+:root :is(#tree, #listSecs) .handle.handle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-sm); }
+:root :is(#tree li.item, #tree summary, #tree .mfr-head, #listSecs li.line, #listSecs .section > h3) { --gc: calc(var(--gp, 24px) / 2); --gw: 12px; --gko: transparent; --row-bg: var(--surface); }
+:root #tree li.item.alt { --row-bg: var(--zebra); }
+:root #tree li.item.on { --row-bg: var(--picked); }
+:root #tree li.item.edit.picked { --row-bg: color-mix(in srgb, var(--accent) 34%, var(--surface)); }
+/* on a thin rail (the rows with a negative --gx): the lines' centre on the rail, the rail broken around them by the row's own colour */
+:root #tree details.brand > ul > li.item, :root #tree .mfr-head:not(.closed) ~ li.item, :root #tree details.brand > details.brand > summary, :root #tree details.brand > ul > .mfr-head { --gc: calc(var(--gx) + 4px); --gw: 16px; --gko: var(--row-bg); }
+:root :is(#tree, #listSecs) .gr-tab { position: absolute; left: calc(var(--gc) - var(--gx, 0px) - var(--gw) / 2); top: 50%; transform: translateY(-50%); width: var(--gw); height: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.5px; background: var(--gko); pointer-events: none; }
+:root :is(#tree, #listSecs) .gr-tab > i { width: 12px; height: 1.75px; border-radius: 1px; background: var(--muted); }
+:root #listSecs li.line > .l-g2 > .gr-tab { left: calc(var(--gc) - var(--gp, 24px) - var(--gw) / 2); }   /* in the line's own part (its middle, not with the editor's height): the part starts where the name does */
+:root .bname:has(.handle) { gap: 0; }
+/* the end-cap (Ofir 24.12, b in the category's colour): an inset rounded block at the row's end, the same width in every row; the product
+   page over Edit, both bare (the cap is their frame), one column down the list. In Add Gear's edit mode and the Camera List's */
+:root #tree li.item.edit { padding-inline-end: 68px; min-height: 96px; box-sizing: border-box; }
+:root #listSecs li.line.edit > .l-g2 { position: relative; min-height: 78px; padding-inline-end: 52px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "n" "m" "c"; }
+:root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap { position: absolute; top: 4px; bottom: 4px; right: 4px; width: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--r-ctl);
+  background: color-mix(in srgb, var(--tape, var(--accent)) 14%, var(--surface)); color: color-mix(in srgb, var(--tape, var(--accent)) 60%, var(--fg)); }
+:root #listSecs li.line.edit > .l-g2 > .cap { top: -5px; bottom: -5px; right: -12px; }
+:root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap > :is(a, button, span).cap-i, :root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap > :is(.ext, .ext-gap, .ed-pen) { width: 44px; height: 44px; min-width: 0; min-height: 0; margin: 0; padding: 0; flex: none; display: grid; place-items: center; border: 0; border-radius: var(--r-ctl); background: transparent; box-shadow: none; color: inherit; font-size: inherit; }
+:root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap svg { width: 20px; height: 20px; }
+:root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap > :is(a, button):hover { background: color-mix(in srgb, var(--tape, var(--accent)) 22%, var(--surface)); }
+:root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap > :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+:root .tabpane .list-tools.lt-one { container-type: scroll-state; }   /* (the search no longer wraps to a line of its own: one bar height everywhere) */
+/* the bar (Ofir 24.12, S2): the field, then its buttons at the end, 44px high, the same slots in both screens (Add Gear: Lens, Open all,
+   Edit; the Camera List: Open all, Edit, the field taking Lens's slot). Focus stretches the field over the buttons to Cancel, 250ms on an
+   iOS-like ease-out with no overshoot; folding back takes 180ms. Only the field's width changes: the bar's height and what is under it stay */
+:root .sbar { position: relative; display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 8px; min-height: 44px; }
+:root .sbar > .search { position: absolute; z-index: 3; left: 0; right: calc(var(--sbn, 2) * 52px); width: auto; max-width: none; padding-inline: 10px; gap: 6px; top: 50%; height: 44px; min-height: 44px; margin: -22px 0 0; box-sizing: border-box; flex: none; transition: right 180ms cubic-bezier(.4, 0, .6, 1); }
+@media (max-width: 359px) { :root .sbar > .search { padding-inline: 8px; gap: 4px; } }   /* Add Gear's three buttons leave the field its placeholder whole at 320px, text x1.5 */
+:root .sbar.open > .search { right: calc(var(--sbc, 3.6em) + 8px); transition: right 250ms cubic-bezier(.32, .72, 0, 1); }
+:root .sbar > .btn { flex: none; transition: opacity 120ms linear 60ms, visibility 0s; }
+:root .sbar.open > .btn { opacity: 0; visibility: hidden; transition: opacity 100ms linear, visibility 0s linear 100ms; }
+:root .sbar > .sb-cancel { position: absolute; z-index: 4; right: 0; top: 50%; height: 44px; min-width: 44px; margin: -22px 0 0; padding: 0 4px; border: 0; border-radius: var(--r-ctl); background: transparent; box-shadow: none; color: var(--accent); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer;
+  opacity: 0; visibility: hidden; transform: translateX(16px); transition: opacity 100ms linear, transform 180ms cubic-bezier(.4, 0, .6, 1), visibility 0s linear 180ms; }
+:root .sbar.open > .sb-cancel { opacity: 1; visibility: visible; transform: none; transition: opacity 180ms linear 40ms, transform 250ms cubic-bezier(.32, .72, 0, 1), visibility 0s; }
+:root .sbar > .sb-cancel:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+:root .tabpane > .bar.pad > .search-row.sbar { margin: 0; }
+/* edit mode's tools: one line at the top of the list (Add Gear: + New category, the chips, the hint; the Camera List: Copy from, Save as
+   a list, Clear), never in the bar */
+:root .ed-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; }
+:root .ed-tools > .chips { flex: 1 1 100%; }
+:root .ed-tools > .hint { flex: 1 1 100%; margin: 0; }
+:root .ed-tools > .btn { flex: none; min-height: 44px; }
+:root .empty-state .es-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+/* M3 (Ofir 24.12): edit mode as one move. The controls of the mode being left fade and settle 4px toward their edge (120ms), then those
+   of the other mode come in the same way (160ms), all together: the grip from the start, the end-cap from the end, the rest in place */
+@keyframes ed-in { from { opacity: 0; translate: var(--edx, 0) 0; } }
+@keyframes ed-out { to { opacity: 0; translate: var(--edx, 0) 0; } }
+:root :is(#tree, #listSecs) .gr-tab { --edx: -4px; }
+:root :is(#tree, #listSecs) .cap { --edx: 4px; }
+:root body.ed-in :is(#tree, #listSecs) :is(.gr-tab, .cap, .pen, .add-pl, .add-row), :root body.ed-in .ed-tools, :root body.ed-in :is(#tree li.item:not(.edit) > :is(.info > .tools, .ctl), #listSecs li.line > .l-g2 > .l-right) { animation: ed-in 160ms cubic-bezier(.2, 0, 0, 1) both; }
+:root body.ed-out :is(#tree, #listSecs) :is(.gr-tab, .cap, .pen, .add-pl, .add-row), :root body.ed-out .ed-tools, :root body.ed-out :is(#tree li.item:not(.edit) > :is(.info > .tools, .ctl), #listSecs li.line > .l-g2 > .l-right) { animation: ed-out 120ms cubic-bezier(.3, 0, 1, 1) forwards; }
+@media (prefers-reduced-motion: reduce) { :root .sbar > *, :root .sbar > .search { transition: none !important; } :root body :is(.gr-tab, .cap, .ed-tools, .l-right, .tools, .ctl) { animation: none !important; } }
 </style>
 
 <div class="app">

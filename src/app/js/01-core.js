@@ -304,6 +304,7 @@ const app = {
   open: new Set(["camera_accessories/general"]),
   editing: null,
   editCat: false,         // Add Gear in edit mode: rename and move catalog items
+  editList: false,        // the Camera List in edit mode: the line editor, section names, Clear list (Ofir 24.12)
   storage: "local",
 };
 const selMode = { on: false };   // Add Gear edit mode: picking several items (11-drag.js), on from a long press until Done or Back

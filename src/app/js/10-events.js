@@ -1,6 +1,40 @@
 /* ---------- events ---------- */
 function kidRef(p, ref) { const [lid, kid] = ref.split("|"); const l = p.items[lid]; const c = l && (l.children || []).find(k => k.id === kid); return { l, c }; }
 function rerenderKeepScroll() { const y = window.scrollY, h0 = docH(); render(); const lost = h0 - docH(); if (lost > 0) holdHeight(lost); window.scrollTo(0, y); trimSpacer(); }
+/* the sticky bar of the page shown (Add Gear's search row, the Camera List's tools): its bottom is where the list starts to be seen */
+function stickyBottom() {
+  if (typeof document === "undefined" || !document.querySelectorAll) return 0;
+  let b = 0; for (const el of document.querySelectorAll(".bar, .tabpane .list-tools.lt-one")) { if (!el.getClientRects || !el.getClientRects().length) continue; const r = el.getBoundingClientRect(); if (r.bottom > b && r.top < 200) b = r.bottom; }
+  return Math.max(0, b);
+}
+/* a whole-screen mode switch (edit mode on or off, Ofir 24.12): rows may change height, but the row at the top of the list (just under
+   the sticky bar) stays where it was under it, and the bar with its pencil stays in place */
+/* edit mode on or off (Ofir 24.12, M3, one model in both screens): the controls of the mode being left fade and settle 4px toward their
+   edge (120ms); then the page is drawn in the other mode, anchored on the top row, and its controls come in the same way (160ms), all
+   together. Reduced motion (or no page, in the tests): at once */
+let edT = 0;
+function edToggle(flag) {
+  const flip = () => { app[flag] = !app[flag]; if (flag === "editList" && !app.editList) app.editing = null; rerenderAnchored(); };
+  const B = typeof document !== "undefined" && document.body;
+  if (!B || typeof matchMedia === "undefined" || matchMedia("(prefers-reduced-motion: reduce)").matches) { flip(); return; }
+  if (edT) return;   // one change at a time
+  B.classList.remove("ed-in"); B.classList.add("ed-out");
+  edT = setTimeout(() => { B.classList.remove("ed-out"); flip(); B.classList.add("ed-in"); edT = setTimeout(() => { edT = 0; B.classList.remove("ed-in"); }, 180); }, 120);
+}
+function rerenderAnchored() {
+  if (typeof document === "undefined" || !document.querySelectorAll) { render(); return; }
+  if (window.scrollY < 1) { render(); return; }   // at the top of the page: edit mode's tools line shows above the list, where it is drawn
+  const top = stickyBottom(), rows = [...document.querySelectorAll("#tree li.item[data-row], #tree details[data-k] > summary, #listSecs li.line[data-line], #listSecs .section[data-sec] > h3")];
+  const a = rows.find(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > top + 1; });
+  const key = a && (a.dataset.row ? `#tree li.item[data-row="${CSS.escape(a.dataset.row)}"]` : a.dataset.line ? `#listSecs li.line[data-line="${CSS.escape(a.dataset.line)}"]`
+    : a.parentElement.dataset.k ? `#tree details[data-k="${CSS.escape(a.parentElement.dataset.k)}"] > summary` : `#listSecs .section[data-sec="${CSS.escape(a.parentElement.dataset.sec)}"] > h3`);
+  const off = a ? a.getBoundingClientRect().top - top : 0, h0 = docH();
+  render();
+  const lost = h0 - docH(); if (lost > 0) holdHeight(lost);
+  const b = key && document.querySelector(key);
+  if (b) window.scrollBy(0, b.getBoundingClientRect().top - stickyBottom() - off);
+  trimSpacer();
+}
 /* closing a heading near the end of the page: the page gets shorter than where it is scrolled to and the browser pulls it all
    down (audit 17.12). A spacer at the very bottom holds the lost height, so the heading stays under the finger; it melts away
    as the page is scrolled back up. */
@@ -145,7 +179,7 @@ document.addEventListener("click", e => {
     case "open": {
       const keep = b.dataset.keep === "1" && app.pid === id;
       app.pid = id; app.view = "production"; app.editing = null; app.dupFrom = null; app.setFrom = null;
-      if (!keep) { app.editCat = false; app.tab = totals(cur() || { items: {} }).lines ? "list" : "add"; app.q = ""; app.lq = ""; app.fq = ""; app.cat = "all"; }
+      if (!keep) { app.editCat = false; app.editList = false; app.tab = totals(cur() || { items: {} }).lines ? "list" : "add"; app.q = ""; app.lq = ""; app.fq = ""; app.cat = "all"; }
       render(); window.scrollTo(0, 0); break;
     }
     case "edit": app.formFor = app.pid; app.dupFrom = null; app.view = "form"; render(); window.scrollTo(0, 0); break;
@@ -214,7 +248,7 @@ document.addEventListener("click", e => {
     }
     case "ck-skip": closeModal(); toast(`Camera ${camActive(p)}: an empty list`); break;
     case "unit-sw": if (findProd(id) && id !== app.pid) { app.pid = id; app.editing = null; rerenderKeepScroll(); toast(findProd(id).mainOf ? "2nd Unit list" : "Main Unit list"); } break;
-    case "cpf-open": cpfOpen(cur(), b.dataset.from || ""); break;
+    case "cpf-open": if (addMenuBtn) addMenuClose(true); cpfOpen(cur(), b.dataset.from || ""); break;   // (from the Lists menu too)
     case "cpf-src": if (app.cpf) { app.cpf.from = b.dataset.id || ""; const sp = findProd(app.cpf.from); app.cpf.cam = !sp ? "" : b.dataset.cam !== undefined && multicam(sp) ? b.dataset.cam || cpfCamPick(findProd(app.cpf.to), sp) : ""; cpfRender(); } break;
     case "cpf-cam": if (app.cpf) { app.cpf.cam = b.dataset.v; cpfRender(); } break;
     case "cpf-mode": if (app.cpf) { app.cpf.mode = b.dataset.v; document.querySelectorAll('[data-act="cpf-mode"]').forEach(x => x.setAttribute("aria-pressed", String(x === b))); } break;
@@ -349,7 +383,7 @@ document.addEventListener("click", e => {
       break;
     }
     case "fav-tab": app.openList = null; app.favTab = b.dataset.v === "lists" ? "lists" : "items"; rerenderKeepScroll(); break;
-    case "list-save": app.saveFor = null; saveListDialog(p); break;
+    case "list-save": app.saveFor = null; if (addMenuBtn) addMenuClose(true); saveListDialog(p); break;   // (from the Lists menu)
     case "list-edit": editListDialog(id); break;
     case "list-open": app.openList = id; rerenderKeepScroll(); window.scrollTo(0, 0); break;
     case "list-back": app.openList = null; rerenderKeepScroll(); break;
@@ -571,7 +605,9 @@ document.addEventListener("click", e => {
     case "krm": { const { l, c } = kidRef(p, id); if (c) { const und = snapItems(p); l.children = l.children.filter(k => k !== c); touch(p); rerenderKeepScroll(); undoable("Removed", c.name, und); } break; }
     case "undo": { const fn = undoFn; hideUndo(); if (fn) fn(); break; }
     /* editing the catalog and headings */
-    case "cat-editmode": app.editCat = !app.editCat; rerenderKeepScroll(); break;
+    case "cat-editmode": edToggle("editCat"); break;
+    case "list-editmode": edToggle("editList"); break;
+    case "sb-cancel": { const bar = b.closest(".sbar"); if (bar) sbarClose(bar); break; }
     case "sel-clear": selClear(); break;
     case "sel-done": selDone(); break;
     case "list-bycat": { const m = mainOf(p); if (!m) break; m.byCat = true; touch(m); rerenderKeepScroll(); undoable("Laid out", "by Add Gear's categories", () => { delete m.byCat; touch(m); rerenderKeepScroll(); }); break; }
@@ -798,6 +834,20 @@ document.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target |
 document.addEventListener("focusin", e => { const from = e.relatedTarget; if (!from || !["f-dp"].includes(from.id) || !e.target || e.target.closest?.("#acEdit")) return;
   if (!document.getElementById("prodForm")?.contains(e.target) || !e.target.matches?.("input, textarea, [contenteditable=\"true\"]")) return;
   e.target.blur?.(); document.getElementById("f-prepbtn")?.click(); });
+/* the search bar (Ofir 24.12, S2): focusing the field stretches it over the bar's buttons to Cancel (250ms, an iOS-like ease-out with no
+   overshoot); Cancel or Escape empties it and folds it back (180ms), and so does leaving it empty. Only the field's width changes, inside the
+   bar: the bar's height and everything under it stay. Reduced motion: at once (the CSS) */
+function sbarOpen(bar) { const c = bar.querySelector(".sb-cancel"); if (c) bar.style.setProperty("--sbc", c.offsetWidth + "px"); bar.classList.add("open"); }
+function sbarClose(bar) {
+  const inp = bar.querySelector("input");
+  if (inp && inp.value) { inp.value = ""; inp.dispatchEvent(new Event("input", { bubbles: true })); }
+  bar.classList.remove("open"); if (inp && document.activeElement === inp) inp.blur();
+}
+const sbarIn = t => t && t.matches && t.matches(".sbar > .search input") ? t.closest(".sbar") : null;
+document.addEventListener("focusin", e => { const bar = sbarIn(e.target); if (bar) sbarOpen(bar); });
+document.addEventListener("focusout", e => { const bar = sbarIn(e.target); if (bar && !e.target.value.trim()) bar.classList.remove("open"); });
+document.addEventListener("pointerdown", e => { if (e.target && e.target.closest && e.target.closest(".sb-cancel")) e.preventDefault(); });   // the field keeps focus until Cancel has done its work
+document.addEventListener("keydown", e => { const bar = e.key === "Escape" && sbarIn(e.target); if (bar) { e.preventDefault(); e.stopImmediatePropagation(); sbarClose(bar); } }, true);
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "bq") { e.preventDefault(); document.querySelector("#bpList li:not([hidden]) button")?.click(); return; } if (e.key === "Enter" && e.target && e.target.id === "pc-add") { e.preventDefault(); pcAdd(); return; } if (e.key === "Enter" && e.target && e.target.id === "nt-add") { e.preventDefault(); ntTodoAdd(); return; } if (e.key === "Enter" && e.target && (e.target.id === "lc-add" || e.target.id === "lc-addcf")) { e.preventDefault(); document.querySelector('[data-act="lc-add"]')?.click(); return; } if (e.key !== "Escape") return; if (document.getElementById("modal")) closeModal(); else closePreview(); });
 document.addEventListener("click", e => {
   const sm = e.target && e.target.closest && e.target.closest("summary"), d = sm && sm.parentElement;

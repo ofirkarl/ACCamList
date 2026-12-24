@@ -355,7 +355,7 @@ function lineHtml(p, id, l) {
   // the short details (format, stop, mount) sit under the name; a set's lens-by-lens line takes the whole width below
   const cut = specs.indexOf('<span class="lt-row'), chips = cut >= 0 ? specs.slice(0, cut) : specs, perL = cut >= 0 ? specs.slice(cut) : "";
   const hay = norm([l.name, l.note, l.brand, l.sku || (e && e.it.sku), ...(l.nd || []), ...(l.children || []).map(c => c.name)].filter(Boolean).join(" "));
-  const editing = app.editing === id;
+  const ed = !!app.editList, editing = ed && app.editing === id;   // the line's editor lives in edit mode only (Ofir 24.12: one model with Add Gear)
   /* the line in two columns: the name and its short details on the left, never reaching into the right one, which holds the tools
      (favorite, product page, edit; launch audit V1: Remove is in the editor, so each tool is a full 44px wide) over the counter; a set's lens-by-lens table under both. The grip: centred on the line */
   const ndBtn = e && e.it.ndset ? `<button class="nd-chip" type="button" data-act="ndpick" data-id="${esc(id)}" aria-label="Change the filters in this set">${(l.nd || []).length ? esc(l.nd.join(" · ")) : "Choose filters"} ${EDIT_ICON}</button>` : "";
@@ -365,14 +365,19 @@ function lineHtml(p, id, l) {
       <div class="field"><label for="en-${esc(id)}">Name</label><input id="en-${esc(id)}" type="text" data-ename="${esc(id)}" value="${esc(l.name)}">${e ? `<span class="hint">A new name is kept in ${esc(e.h.name)}'s catalog too, for your next lists.</span>` : ""}</div>
       <div class="field"><span class="lbl">Sub-items</span>
         <ul class="children">${(l.children || []).map(c => `<li class="child">${stepper("k", id + "|" + c.id, c.qty || "", null, true).replace('value=""', 'value="" placeholder="—" title="No quantity: − below 1, + to count again"')}<input type="text" data-kname="${esc(id + "|" + c.id)}" value="${esc(c.name)}" aria-label="Sub-item name"><button class="x" type="button" data-act="krm" data-id="${esc(id + "|" + c.id)}" aria-label="Remove ${esc(c.name)}">×</button></li>`).join("")}</ul>
-        <form class="custom-add" data-kadd="${esc(id)}" autocomplete="off"><input name="name" placeholder="Add a sub-item" aria-label="New sub-item"><button type="submit">+ Add</button></form></div>
-      <div class="field"><label for="eo-${esc(id)}">Note</label><input data-sug="note" id="eo-${esc(id)}" type="text" data-note="${esc(id)}" placeholder="Shown in brackets after the name" value="${esc(l.note)}"></div>
+        <form class="custom-add" data-kadd="${esc(id)}" autocomplete="off"><input name="name" placeholder="New sub-item" aria-label="New sub-item"><button type="submit">+ Add</button></form></div>
+      <div class="field"><label for="eo-${esc(id)}">Note</label><input data-sug="note" id="eo-${esc(id)}" type="text" data-note="${esc(id)}" aria-describedby="eoh-${esc(id)}" value="${esc(l.note)}"><span class="hint" id="eoh-${esc(id)}">Shown in brackets after the name.</span></div>
       <div class="editor-actions"><button class="btn danger" type="button" data-act="remove" data-id="${esc(id)}" aria-label="Remove ${esc(l.name)}">Remove</button><button class="btn" type="button" data-act="dup-line" data-id="${esc(id)}">Duplicate</button><button class="btn primary" type="button" data-act="edit-done">Done</button></div>
     </div>` : "";
-  return `<li class="line" data-line="${esc(id)}" data-s="${esc(hay)}">
-      <div class="l-grid l-g2"><button class="handle" type="button" data-drag="line" data-id="${esc(id)}" aria-label="Move ${esc(l.name)}: drag, or use the arrow keys">${GRIP}</button>
+  const ext = (e && linkHtml(e.it, e.h)) || `<span class="ext-gap" aria-hidden="true"></span>`;
+  /* outside edit mode: favorite and product page over the counter. In edit mode the row's end-cap, as in Add Gear: the product page
+     over Edit (the line's editor: name, sub-items, note, Remove, Duplicate) */
+  const right = ed ? `<span class="cap">${ext}<button class="iconbtn ed-pen" type="button" data-act="edit-line" data-id="${esc(id)}" aria-label="Edit ${esc(l.name)}" aria-expanded="${editing}">${PEN_ICON}</button></span>`
+    : `<span class="l-right"><span class="tools">${starBtn(key, { name: l.name, section: l.section })}${ext}</span><span class="l-bottom">${qtys}</span></span>`;
+  return `<li class="line${ed ? " edit" : ""}" data-line="${esc(id)}" data-s="${esc(hay)}">${ed ? `<button class="handle" type="button" data-drag="line" data-id="${esc(id)}" aria-label="Move ${esc(l.name)}: drag, or use the arrow keys"></button>` : ""}
+      <div class="l-grid l-g2">${ed ? GRIP : ""}
         <span class="nm-col"><span class="nm">${esc(l.name)}${l.note ? ` <span class="note">(${esc(l.note)})</span>` : ""}</span></span>
-        <span class="l-right"><span class="tools">${starBtn(key, { name: l.name, section: l.section })}${(e && linkHtml(e.it, e.h)) || `<span class="ext-gap" aria-hidden="true"></span>`}<button class="iconbtn" type="button" data-act="edit-line" data-id="${esc(id)}" aria-label="Edit ${esc(l.name)}" aria-expanded="${editing}">${EDIT_ICON}</button></span><span class="l-bottom">${qtys}</span></span>
+        ${right}
         ${meta ? `<span class="l-meta">${meta}</span>` : ""}${perL ? `<span class="l-per">${perL}</span>` : ""}</div>
       ${l.autoWhy ? `<span class="auto">${esc(`${l.auto} auto-added: ${l.autoWhy}`)}</span>` : ""}
       ${kids}

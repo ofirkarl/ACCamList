@@ -162,8 +162,8 @@ function looseZone(t, y) {
 }
 /* the part of the screen the list shows in: below the bar at the top, above the tab bar at the bottom */
 function dragBounds() {
-  const bar = document.querySelector(".bar"), nav = document.querySelector(".navbar");
-  const top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0, H = window.innerHeight;
+  const nav = document.querySelector(".navbar");
+  const top = stickyBottom(), H = window.innerHeight;   // Add Gear's search row or the Camera List's tools, pinned at the top
   const bot = nav && !nav.hidden && nav.offsetHeight ? Math.min(H, nav.getBoundingClientRect().top) : H;
   return { top, bot: bot > top + 40 ? bot : H };
 }
@@ -476,10 +476,31 @@ document.addEventListener("click", e => {   // while picking, a tap on an item's
   const id = row.dataset.row; if (catSel.has(id)) catSel.delete(id); else catSel.add(id);
   selPaint();
 }, true);
+/* the grip's touch strip (Ofir 24.12): the 44px before where a row's name starts, over its start padding, its rail and the page margin
+   beside the block. The handle button covers the part inside the row; a touch outside it (the margin, clipped by the block) finds the
+   row to its right on the same height. A vertical swipe there drags the row; anywhere else the page scrolls as ever */
+const GRIP_ROWS = "#tree li.item, #listSecs li.line, #tree details > summary, #tree .mfr-head, #listSecs .section > h3";
+function gripAt(x, y) {
+  if (typeof document === "undefined" || !document.elementFromPoint) return null;
+  for (let dx = 0; dx <= 44; dx += 4) {
+    const el = document.elementFromPoint(x + dx, y), row = el && el.closest && el.closest(GRIP_ROWS);
+    if (!row) { if (el && el.closest && el.closest("button, a, input, select, textarea, label, .chip, .navbar, .bar, .list-tools")) return null; continue; }
+    const h = row.matches("li") ? row.querySelector(":scope > .handle, :scope > span > .handle") : row.querySelector(".handle");
+    if (!h) return null;
+    const r = h.getBoundingClientRect();
+    return x >= r.right - 44 && x < r.right && y >= r.top && y < r.bottom ? h : null;
+  }
+  return null;
+}
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("touchstart", e => {   // on the strip the finger moves the row, not the page
+  const t = e.touches && e.touches[0]; if (!t || e.touches.length > 1 || (e.target.closest && e.target.closest("[data-drag]"))) return;
+  if (gripAt(t.clientX, t.clientY)) e.preventDefault();
+}, { passive: false });
 const press = { t: 0 };
 function cancelPress() { clearTimeout(press.t); press.t = 0; }
 document.addEventListener("pointerdown", e => {
-  const row = !e.target.closest("[data-drag], button:not(.nm-btn), a, input, select, textarea, summary") && e.target.closest("#tree li.item[data-row]");
+  const grip = !e.target.closest("[data-drag]") && e.button <= 0 ? gripAt(e.clientX, e.clientY) : null;
+  const row = !grip && !e.target.closest("[data-drag], button:not(.nm-btn), a, input, select, textarea, summary") && e.target.closest("#tree li.item[data-row]");
   if (row && e.button <= 0) {
     cancelPress();
     Object.assign(press, { x: e.clientX, y: e.clientY, row });
@@ -487,14 +508,14 @@ document.addEventListener("pointerdown", e => {
       press.t = 0;
       if (!row.isConnected) return;
       press.fired = Date.now();  // the click that ends this press must not open the note
-      if (!row.classList.contains("edit")) { toast("To move items, tap ✎ Edit catalog first"); return; }
+      if (!row.classList.contains("edit")) return;   // outside edit mode a long press does nothing (Ofir 24.12); its click still opens nothing
       // a long press picks the item (and starts picking: from now a tap picks or unpicks); moving the finger on drags what's picked
       catSel.add(row.dataset.row); selPaint();
       Object.assign(drag, { kind: "cat", id: row.dataset.row, brand: undefined, label: "", row, origin: row, x0: press.x, y0: press.y, x: press.x, y: press.y, pending: true, on: false, target: null, sel: true });
       if (navigator.vibrate) try { navigator.vibrate(15); } catch (err) {}
     }, 420);
   }
-  const hd = e.target.closest("[data-drag]");
+  const hd = e.target.closest("[data-drag]") || grip;
   if (!hd || e.button > 0) return;
   e.preventDefault();
   const k = hd.dataset.drag;

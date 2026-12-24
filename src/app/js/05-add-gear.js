@@ -122,15 +122,13 @@ function viewCatalog(p, h) {
   if (fin().on) return finderHtml(p, h);
   // no category row (Ofir, 18.12): the categories are the list itself; the row stays only while editing, where a dragged item is carried to another category over it
   if (!app.editCat && app.cat !== "all") app.cat = "all";
-  const chips = [`<button class="chip" type="button" data-act="chip" data-cat="all" aria-pressed="${app.cat === "all"}">All <span class="num">${houseCount(h)}</span></button>`]
-    .concat(h.categories.filter(c => app.editCat || catCount(c)).map(c => `<button class="chip" type="button" data-act="chip" data-cat="${esc(c.id)}" aria-pressed="${app.cat === c.id}" style="--tape: ${catTape(c)}"><span class="dot"></span>${esc(c.name)} <span class="num">${catCount(c)}</span></button>`)).join("");
+  /* the bar (Ofir 24.12, S2): [search][Lens][Open all][Edit], the same height and slots as the Camera List's (there the field takes
+     Lens's slot); tapping the field stretches it over the buttons to Cancel (sbar in 10-events.js) */
   return `<div class="bar pad">
-      <div class="search-row"><label class="search" for="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+      <div class="search-row sbar${app.q.trim() ? " open" : ""}" style="--sbn: 3"><label class="search" for="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
       <input data-sug="search" id="q" type="search" placeholder="Search" aria-label="Search ${esc(h.name)}" autocomplete="off" value="${esc(app.q)}"></label>
       <button class="btn icon-btn spec-btn" type="button" data-act="fin-open" aria-label="Lens search: find a lens by focal length and stop" title="Lens search">${LENS_ICON}</button>
-      <button class="btn icon-btn${app.editCat ? " primary" : ""}" type="button" data-act="cat-editmode" aria-pressed="${app.editCat}" aria-label="${app.editCat ? "Done editing the catalog" : "Edit the catalog"}" title="${app.editCat ? "Done editing" : "Edit the catalog"}">${PEN_ICON}</button><button class="btn icon-btn tree-all" type="button" data-act="tree-all" data-open="1" aria-label="Open all" title="Open all"${app.q.trim() ? " hidden" : ""}>${UNFOLD_ICON}</button></div>
-      ${app.editCat ? `<div class="chips bleed" role="toolbar" aria-label="Filter by category">${chips}</div>` : ""}
-      ${app.editCat ? `<p class="hint ed-note">The order you set here is also the order in your lists and in the document.</p>` : ""}
+      <button class="btn icon-btn tree-all" type="button" data-act="tree-all" data-open="1" aria-label="Open all" title="Open all"${app.q.trim() ? " hidden" : ""}>${UNFOLD_ICON}</button><button class="btn icon-btn${app.editCat ? " primary" : ""}" type="button" data-act="cat-editmode" aria-pressed="${app.editCat}" aria-label="${app.editCat ? "Done editing the catalog" : "Edit the catalog"}" title="${app.editCat ? "Done editing" : "Edit the catalog"}">${PEN_ICON}</button>${SB_CANCEL}</div>
     </div>
 
     <div class="pad" id="tree">${treeHtml(p, h)}</div>`;
@@ -163,6 +161,7 @@ function deepSet(root, open, self) {
 }
 let allTogT = 0;
 const allTogSoon = () => { if (allTogT) return; allTogT = setTimeout(() => { allTogT = 0; allTogSync(); }, 0); };
+const SB_CANCEL = `<button class="sb-cancel" type="button" data-act="sb-cancel">Cancel</button>`;   // the search bar's Cancel: shown while the field is stretched
 const PEN_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>`;
 function selCount(p, pred) { let n = 0; for (const id of Object.keys(p.items)) { const e = ITEM.get(id); if (e && pred(e)) n++; } return n; }
 function selBadge(n, key) { return `<span class="sel" data-sel="${esc(key)}" ${n ? "" : "hidden"}>${n}</span>`; }
@@ -215,11 +214,13 @@ function fuzzyHit(text, q) {
     return words.some(w => w.includes(t) || (tol && w[0] === t[0] && (editDist(w, t, tol) <= tol || (w.length > L && editDist(w.slice(0, L), t, tol) <= tol))));
   });
 }
-const GRIP = `<svg width="12" height="18" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg>`;
+/* the grip (Ofir 24.12, G1): iOS's reorder grip, three short lines in the quiet ink, in the middle of the row's height, shown in edit
+   mode only. The button is the row's start padding (the touch strip, 44px with the page margin beside it: gripAt in 11-drag.js); the lines are its look */
+const GRIP = `<span class="gr-tab" aria-hidden="true"><i></i><i></i><i></i></span>`;
 function editRowHtml(it, kB, q, brand) {
   return `<li class="item edit${catSel.has(it.id) ? " picked" : ""}" data-drop="${esc(kB)}" data-row="${esc(it.id)}"${brand ? ` data-brand="${esc(brand)}"` : ""}><button class="handle" type="button" data-drag="cat" data-id="${esc(it.id)}" aria-label="Drag ${esc(it.name)} to another heading">${GRIP}</button>
     <span class="info"><span class="nm-row"><span class="nm">${nameHtml(it.name, q)}</span></span>${q && it.sku && norm(it.sku).includes(q) ? `<span class="specs"><span class="sku">${hl(it.sku, q)}</span></span>` : ""}${noteHtml(it.id)}</span>
-    ${linkHtml(it, ITEM.get(it.id)?.h) || `<span class="ext-gap" aria-hidden="true"></span>`}<button class="btn icon-btn ed-pen" type="button" data-act="cat-edit" data-id="${esc(it.id)}" aria-label="Edit ${esc(it.name)}">✎</button></li>`;   // a square pencil, the headers' glyph: the name keeps the width "Edit" took (Ofir 24.12)
+    <span class="cap">${linkHtml(it, ITEM.get(it.id)?.h) || `<span class="ext-gap" aria-hidden="true"></span>`}<button class="iconbtn ed-pen" type="button" data-act="cat-edit" data-id="${esc(it.id)}" aria-label="Edit ${esc(it.name)}">${PEN_ICON}</button></span></li>`;   // the row's end-cap (Ofir 24.12, b in the category's colour): the product page over Edit, both bare, one column down the list
 }
 /* a lens subcategory split by format, largest first; items without a known format go last ("Other").
    Only when it holds more than one format; folders the user made are left as they are. */
@@ -244,6 +245,11 @@ function treeHtml(p, h) {
   const itHit = (it, sub) => { const t = hay(it, sub); return qHit(t, q) || (fz && fuzzyHit(t, q)); };
   const pen = (k, label) => ed ? `<button class="iconbtn pen" type="button" data-act="rename-head" data-k="${esc(k)}" aria-label="Rename ${esc(label)}">✎</button>` : "";
   const dz = k => ed ? ` data-drop="${esc(k)}"` : "";
+  /* edit mode's tools (Ofir 24.12): one line at the top of the list, not in the bar, so the bar keeps one height in both modes and both
+     screens: + New category, the category chips (a dragged item is carried to another category over one) and the hint */
+  const chips = ed ? [`<button class="chip" type="button" data-act="chip" data-cat="all" aria-pressed="${app.cat === "all"}">All <span class="num">${houseCount(h)}</span></button>`]
+    .concat(h.categories.map(c => `<button class="chip" type="button" data-act="chip" data-cat="${esc(c.id)}" aria-pressed="${app.cat === c.id}" style="--tape: ${catTape(c)}"><span class="dot"></span>${esc(c.name)} <span class="num">${catCount(c)}</span></button>`)).join("") : "";
+  const edTools = ed ? `<div class="ed-tools">${searching ? "" : `<button class="btn sm ed-new" type="button" data-act="new-cat">+ New category</button>`}<div class="chips bleed" role="toolbar" aria-label="Filter by category">${chips}</div><p class="hint ed-note">The order you set here is also the order in your lists and in the document.</p></div>` : "";
   const out = [];
   for (const c of h.categories) {
     if (app.cat !== "all" && app.cat !== c.id) continue;
@@ -318,12 +324,11 @@ function treeHtml(p, h) {
     const addSub = ed ? addPlus("div", "add-row", c.direct.key, c.id, c.name) : "";
     out.push(`<details class="cat" data-k="${esc(c.id)}"${dz(c.direct.key)} style="--tape: ${catTape(c)}" ${open ? "open" : ""}><summary${dz(c.direct.key)}><span class="cat-title">${ed ? `<button class="handle" type="button" data-drag="ccat" data-id="${esc(c.id)}" data-label="${esc(c.name)}" aria-label="Move ${esc(c.name)}: drag, or use the arrow keys">${GRIP}</button>` : ""}${tapeIcon(c.merged || STD_BY_NAME[String(c.name || "").trim().toLowerCase()] || c.id, c.name)}<span class="cat-nm" lang="en">${esc(c.name)}<span class="nm-tools">${pen(c.id, c.name)}${!searching && subs.length >= 2 ? `<button class="iconbtn all-tog cat-all deep-all" type="button" data-act="deep-all" data-open="1" aria-label="Open all of ${esc(c.name)}" title="Open all">${UNFOLD_ICON}</button>` : ""}</span></span></span><span class="sumr">${selBadge(nSel, c.id)}<span class="cnt">${cn}</span>${CHEV}</span></summary><div class="cat-body">${direct}${subs.map((x, i) => x + dUl(dlb.get(subKeys[i]))).join("")}${addSub}</div></details>`);
   }
-  if (ed && !searching) out.push(`<button class="add-head big" type="button" data-act="new-cat">+ Add category or subcategory</button>`);
   const lq = searching ? parseLensQuery(app.q) : null;
   const banner = lq ? `<button class="f-banner" type="button" data-act="fin-open" data-mm="${esc(lq.f)}" data-t="${esc(lq.t)}">${RULER_ICON}<span><b>${esc(lq.f)}mm${lq.t ? " · T" + esc(lq.t) : ""}</b>See the exact lens and the closest ones on a ruler</span><span aria-hidden="true">→</span></button>` : "";
   const nHits = searching ? (out.join("").match(/<li class="item[ "]/g) || []).length : 0;
   const qsum = searching && out.length ? `<p class="q-sum"><b>${nHits}</b> result${nHits === 1 ? "" : "s"}</p>` : "";
-  return banner + qsum + (out.length ? out.join("") : (app.q ? `<p class="empty">Nothing in ${esc(h.name)} matches "${esc(app.q)}". Try part of the model name, the brand, or a focal length like 35mm.</p>` : `<p class="empty">Nothing in this category yet.</p>`));
+  return edTools + banner + qsum + (out.length ? out.join("") : (app.q ? `<p class="empty">Nothing in ${esc(h.name)} matches "${esc(app.q)}". Try part of the model name, the brand, or a focal length like 35mm.</p>` : `<p class="empty">Nothing in this category yet.</p>`));
 }
 /* the end of an open category, subcategory or folder in edit mode (Ofir 24.12, option B): one "+" in the icon role's look, the
    folder's name beside it (info only), and a small menu under the "+" with New item and New folder in that folder. The menu is
