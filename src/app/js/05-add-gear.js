@@ -108,12 +108,13 @@ if (typeof window !== "undefined" && window.addEventListener) {
 }
 function rowHtml(p, it, q, extra) {
   const on = !!p.items[it.id], e = ITEM.get(it.id), link = linkHtml(it, e?.h), wl = on && p.items[it.id].tx !== undefined ? p.items[it.id] : null;
-  /* a row keeps its proportion to its text (Ofir 24.12, via ACC Boss): the name, then its favorite and product page right after its last
-     word; Add / the counter in the row's end column, beside the name; the details (tags, close focus lens by lens, the note) under it */
+  /* a row keeps its proportion to its text (Ofir 24.12, via ACC Boss): the name; its favorite and product page side by side in a fixed
+     column at the row's end, just before Add / the counter, at one x in every row (Ofir 24.12, his phone: not after the name's last word);
+     the details (tags, close focus lens by lens, the note) under it all */
   const specs = specsHtml(it, extra, { q }), note = noteHtml(it.id);
   const name = `<span class="nm nm-btn" role="button" tabindex="0" data-act="note" data-id="${esc(it.id)}" title="${esc(it.name)} · tap to add a note">${nameHtml(rowName(it), q)}</span>`;
   return `<li class="item ${on ? "on" : ""}${link ? " has-link" : ""}${wl ? " has-tx" : ""}" data-row="${esc(it.id)}">
-    <span class="info"><span class="nm-row">${name}${ROW_TOOLS(starBtn(it.id, { name: it.name, section: it.section }), link)}</span>${specs}${note}</span><span class="ctl">${ctlHtml(p, it.id)}</span></li>`;
+    <span class="info"><span class="nm-row">${name}</span>${ROW_TOOLS(starBtn(it.id, { name: it.name, section: it.section }), link)}${specs}${note}</span><span class="ctl">${ctlHtml(p, it.id)}</span></li>`;
 }
 const rowName = it => { const e = ITEM.get(it.id); return it.lens ? lensShortName(it, lensSpec(it, e?.s.id)) : it.name; };   // a lens by its short name, in both modes
 /* the favorite and the product page after a name (the page's place kept when there is none, so every row's name wraps the same); in edit
@@ -229,8 +230,8 @@ const GRIP = `<span class="gr-tab" aria-hidden="true"><i></i><i></i><i></i></spa
 /* an item in edit mode: the same name and details as outside it (Ofir 24.12: a row keeps one height in both modes), the grip, the end-cap */
 function editRowHtml(it, kB, q, brand) {
   return `<li class="item edit${catSel.has(it.id) ? " picked" : ""}" data-drop="${esc(kB)}" data-row="${esc(it.id)}"${brand ? ` data-brand="${esc(brand)}"` : ""}><button class="handle" type="button" data-drag="cat" data-id="${esc(it.id)}" aria-label="Drag ${esc(it.name)} to another heading">${GRIP}</button>
-    <span class="info"><span class="nm-row"><span class="nm">${nameHtml(rowName(it), q)}</span>${ROW_TOOLS_GAP}</span>${specsHtml(it, "", { q })}${noteHtml(it.id)}</span>
-    <span class="cap">${linkHtml(it, ITEM.get(it.id)?.h) || `<span class="ext-gap" aria-hidden="true"></span>`}<button class="iconbtn ed-pen" type="button" data-act="cat-edit" data-id="${esc(it.id)}" aria-label="Edit ${esc(it.name)}">${PEN_ICON}</button></span></li>`;   // the row's end-cap (Ofir 24.12, b in the category's colour): the product page over Edit, both bare, one column down the list
+    <span class="info"><span class="nm-row"><span class="nm">${nameHtml(rowName(it), q)}</span></span>${ROW_TOOLS_GAP}${specsHtml(it, "", { q })}${noteHtml(it.id)}</span>
+    <span class="cap"><button class="btn icon-btn ed-pen" type="button" data-act="cat-edit" data-id="${esc(it.id)}" aria-label="Edit ${esc(it.name)}">${PEN_ICON}</button></span></li>`;   // the row's end-cap (Ofir 24.12, b in the category's colour): the product page over Edit, both bare, one column down the list
 }
 /* a lens subcategory split by format, largest first; items without a known format go last ("Other").
    Only when it holds more than one format; folders the user made are left as they are. */

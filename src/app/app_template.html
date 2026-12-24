@@ -3578,8 +3578,8 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :is(.btn:not(.primary):not(.pri):not(.danger):not(.clear-list):not(.icon-btn):not(.ghost), .pdates1, .tx-pill, .ac-head, label.btn) { font-weight: 600; }
 /* a button that looks like a field */
 :is(.nsel-btn, .date-btn, #prodForm .date-btn):not(:hover) { border: 1px solid var(--field-line); background: var(--surface); box-shadow: var(--sh-field); color: var(--fg); font-weight: 400; }
-/* icon */
-:is(.btn.icon-btn:not(.clear-list):not(.primary), .iconbtn.theme-btn, .iconbtn.cb-cmp):not(:hover) { border: 1px solid transparent; background: var(--accent-soft); box-shadow: none; color: var(--accent); font-weight: 500; }
+/* icon: the home tiles' frame, the icon in the accent (Ofir 24.12, option 1: the tint alone melted into the light background) */
+:is(.btn.icon-btn:not(.clear-list):not(.primary), .iconbtn.theme-btn, .iconbtn.cb-cmp):not(:hover) { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--frame-shadow); color: var(--accent); font-weight: 500; }
 /* destructive */
 :is(.btn.danger, .btn.clear-list):not(.armed):not(:hover) { border: 1px solid transparent; background: color-mix(in srgb, var(--danger) 8%, var(--surface)); box-shadow: none; color: var(--danger); }
 :is(.btn.danger, .btn.clear-list) { font-weight: 600; }
@@ -3957,56 +3957,61 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root :is(#tree, #listSecs) .gr-tab > i { width: 12px; height: 1.75px; border-radius: 1px; background: var(--muted); }
 :root #listSecs li.line > .l-g2 > .gr-tab { left: calc(var(--gc) - var(--gp, 24px) - var(--gw) / 2); }   /* in the line's own part (its middle, not with the editor's height): the part starts where the name does */
 :root .bname:has(.handle) { gap: 0; }
-/* the end-cap (Ofir 24.12, b in the category's colour): an inset rounded block at the row's end, the same width in every row; the product
-   page over Edit, both bare (the cap is their frame), one column down the list. In Add Gear's edit mode and the Camera List's */
 /* a row keeps its proportion to its text (Ofir 24.12, via ACC Boss): its height is its text block plus 9px above and below; only a name
-   shorter than its control's 44px (Add, the counter's slot, the end-cap's slot) is centred in those 44px. The favorite and the product page follow the name's last word; Add or the counter sits in the row's end column,
-   beside the name, in the middle of its height. In edit mode the end-cap takes that column and an unseen place takes the icons' width
-   after the name, so a name wraps the same in both modes and a row keeps one height when edit mode comes or goes. The details (tags,
-   close focus, the note) run the full width under the name */
-:root :is(#tree, .fav-list) li.item { --cw: 96px; display: grid; grid-template-columns: minmax(0, 1fr) var(--cw); grid-template-rows: minmax(44px, auto); column-gap: 8px; row-gap: 0; align-items: center; min-height: 0; padding-block: 9px; padding-inline-end: 12px; box-sizing: border-box; }
-:root :is(#tree, .fav-list) li.item.has-tx { --cw: 118px; flex-wrap: nowrap; }
+   shorter than its controls' 44px is centred in those 44px. Three columns: the name; the favorite and the product page side by side in a
+   fixed column, at one x in every row and centred on the row (Ofir 24.12, his phone: never after the name's last word, never stacked);
+   Add or the counter at the row's end. In edit mode the icons' column stays, unseen, and Edit (the icon role's 44px button) takes the
+   end column, so a name wraps the same in both modes and a row keeps one height when edit mode comes or goes. The details (tags, close
+   focus, the note) run the full width under it all */
+:root :is(#tree, .fav-list) li.item { --cw: 96px; --tw: 72px; display: grid; grid-template-columns: minmax(0, 1fr) var(--tw) var(--cw); grid-template-rows: minmax(44px, auto); column-gap: 8px; row-gap: 0; align-items: center; min-height: 0; padding-block: 9px; padding-inline-end: 12px; box-sizing: border-box; }
 :root :is(#tree, .fav-list) li.item > .info { display: contents; }
 :root :is(#tree, .fav-list) li.item > .info > .nm-row { grid-row: 1; grid-column: 1; padding: 0; min-width: 0; }
-:root :is(#tree, .fav-list) li.item > .info > :not(.nm-row) { grid-column: 1 / -1; }
-:root :is(#tree, .fav-list) li.item > .ctl { grid-row: 1; grid-column: 2; position: static; inset: auto; margin: 0; justify-self: end; align-self: center; }
+:root :is(#tree, .fav-list) li.item > .info > :not(.nm-row):not(.tools) { grid-column: 1 / -1; }
+:root :is(#tree, .fav-list) li.item > .ctl { grid-row: 1; grid-column: 3; position: static; inset: auto; margin: 0; justify-self: end; align-self: center; }
 :root :is(#tree, .fav-list) li.item .ctl-sp { display: none; }
-:root .browse-on :is(#tree, .fav-list) li.item { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+:root .browse-on :is(#tree, .fav-list) li.item { grid-template-columns: minmax(0, 1fr) var(--tw); grid-template-rows: minmax(44px, auto); }
 :root #tree li.item.edit { min-height: 0; padding-inline-end: 12px; }
-:root #tree li.item.edit > .cap { grid-row: 1; grid-column: 2; justify-self: end; align-self: center; }
-/* the icons after the name: bare, 36px wide, their touch 44px around them; exactly one line high, so the line keeps its height and they
-   never reach into the line above or below */
-:root :is(#tree li.item > .info > .nm-row, #listSecs li.line .nm-col) > .nm { display: inline; }
+:root #tree li.item.edit > .cap { grid-row: 1; grid-column: 3; justify-self: end; align-self: center; }
+:root :is(#tree li.item, #listSecs li.line) .nm { display: inline; }
+:root #tree li.item .nm .u.zr { white-space: normal; overflow-wrap: anywhere; }   /* a zoom's range on its own line, whole wherever it fits; split at its dash only where the name's column is narrower than it (a narrow phone, large text), never under the icons */
 :root #listSecs li.line .nm-col { display: block; }
-:root :is(#tree li.item > .info > .nm-row, #listSecs li.line .nm-col) > .tools { display: inline-flex; vertical-align: top; align-items: center; gap: 0; height: 1lh; margin: 0 0 0 4px; float: none; position: relative; z-index: 1; white-space: nowrap; }
-:root :is(#tree li.item > .info > .nm-row, #listSecs li.line .nm-col) > .tools > :is(.star, .ext, .ext-gap) { position: relative; width: 36px; height: 100%; min-width: 0; min-height: 0; margin: 0; padding: 0; display: inline-grid; place-items: center; font-size: 22px; line-height: 1; }
-:root :is(#tree li.item > .info > .nm-row, #listSecs li.line .nm-col) > .tools svg { width: 16px; height: 16px; }
-:root :is(#tree li.item > .info > .nm-row, #listSecs li.line .nm-col) > .tools > :is(.star, .ext)::after { content: ""; position: absolute; inset: -11px -4px; }
-:root :is(#tree li.item > .info > .nm-row, #listSecs li.line .nm-col) > .tools.tl-gap { width: 72px; visibility: hidden; }
-:root .browse-on #tree li.item > .info > .nm-row > .tools > .star { display: none; }
-:root #listSecs li.line > .l-g2 { --lw: 96px; grid-template-columns: minmax(0, 1fr) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n r" "m m" "c c"; row-gap: 0; align-items: center; }
+/* the icons' column: bare, 36px wide each, side by side, 44px high (their touch 44 wide too); the globe always at the column's end */
+:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools { grid-row: 1; grid-column: 2; display: flex; flex-direction: row; justify-content: flex-end; align-items: center; gap: 0; width: var(--tw); height: 44px; margin: 0; padding: 0; float: none; position: relative; z-index: 1; justify-self: end; align-self: center; white-space: nowrap; }
+:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools > :is(.star, .ext, .ext-gap) { position: relative; width: 36px; height: 44px; min-width: 0; min-height: 0; margin: 0; padding: 0; flex: none; display: inline-grid; place-items: center; font-size: 22px; line-height: 1; }
+:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools svg { width: 16px; height: 16px; }
+:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools > :is(.star, .ext)::after { content: ""; position: absolute; inset: 0 -4px; }
+:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools.tl-gap { visibility: hidden; }
+:root .browse-on #tree li.item > .info > .tools > .star { visibility: hidden; }
+:root #listSecs li.line > .l-g2 { --lw: 96px; --tw: 72px; grid-template-columns: minmax(0, 1fr) var(--tw) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n t r" "m m m" "c c c"; row-gap: 0; align-items: center; }
+:root #listSecs li.line > .l-g2 > .tools { grid-area: t; }
 :root #listSecs li.line > .l-g2 > .l-meta:not(:empty) { margin-top: 2px; }
 :root #listSecs li.line > .l-g2 > .l-per { margin-top: 4px; }
 :root #listSecs li.line > .l-g2 > .nm-col { align-self: center; }
 :root #listSecs li.line > .l-g2 > .l-right { grid-area: r; grid-row: 1; display: flex; flex-direction: row; align-items: center; justify-content: flex-end; align-self: center; margin: 0; }
-:root #listSecs li.line.edit > .l-g2 { position: relative; min-height: 0; padding-inline-end: 0; grid-template-columns: minmax(0, 1fr) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n r" "m m" "c c"; }
+:root #listSecs li.line.edit > .l-g2 { position: relative; min-height: 0; padding-inline-end: 0; grid-template-columns: minmax(0, 1fr) var(--tw) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n t r" "m m m" "c c c"; }
 :root #listSecs li.line.edit > .l-g2 > .cap { grid-area: r; justify-self: end; align-self: center; }
-/* the end-cap (Ofir 24.12, b in the category's colour; tight, 24.12): a rounded block in the category's tint around its two icons, side
-   by side (the product page, then Edit), as high as Add (34px), each icon 44px wide with its touch reaching 44px high */
-:root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap { position: relative; inset: auto; width: auto; height: 34px; display: flex; flex-direction: row; align-items: center; justify-content: flex-end; border-radius: var(--r-ctl);
-  background: color-mix(in srgb, var(--tape, var(--accent)) 14%, var(--surface)); color: color-mix(in srgb, var(--tape, var(--accent)) 60%, var(--fg)); }
-:root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap > :is(a, button, span).cap-i, :root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap > :is(.ext, .ext-gap, .ed-pen) { position: relative; width: 44px; height: 34px; min-width: 0; min-height: 0; margin: 0; padding: 0; flex: none; display: grid; place-items: center; border: 0; border-radius: var(--r-ctl); background: transparent; box-shadow: none; color: inherit; font-size: inherit; }
-:root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap svg { width: 20px; height: 20px; }
-:root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap > :is(a, button)::after { content: ""; position: absolute; inset: -5px 0; }
-:root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap > :is(a, button):hover { background: color-mix(in srgb, var(--tape, var(--accent)) 22%, var(--surface)); }
-:root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap > :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+/* edit mode's Edit (Ofir 24.12, his phone): only the pencil, the icon role's 44px button, its frame tight around it; no product page */
+:root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap { position: relative; inset: auto; width: auto; height: auto; display: flex; align-items: center; justify-content: flex-end; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 :root .tabpane .list-tools.lt-one { container-type: scroll-state; }   /* (the search no longer wraps to a line of its own: one bar height everywhere) */
 /* the bar (Ofir 24.12, S2): the field, then its buttons at the end, 44px high, the same slots in both screens (Add Gear: Lens, Open all,
-   Edit; the Camera List: Open all, Edit, the field taking Lens's slot). Focus stretches the field over the buttons to Cancel, 250ms on an
+   Edit; the Camera List: Open all, Copy, Save as a list, Clear, Edit, as before this week, Ofir 24.12). Focus stretches the field over the buttons to Cancel, 250ms on an
    iOS-like ease-out with no overshoot; folding back takes 180ms. Only the field's width changes: the bar's height and what is under it stay */
 :root .sbar { position: relative; display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 8px; min-height: 44px; }
 :root .sbar > .search { position: absolute; z-index: 3; left: 0; right: calc(var(--sbn, 2) * 52px); width: auto; max-width: none; padding-inline: 10px; gap: 6px; top: 50%; height: 44px; min-height: 44px; margin: -22px 0 0; box-sizing: border-box; flex: none; transition: right 180ms cubic-bezier(.4, 0, .6, 1); }
-@media (max-width: 359px) { :root .sbar > .search { padding-inline: 8px; gap: 4px; } }   /* Add Gear's three buttons leave the field its placeholder whole at 320px, text x1.5 */
+@media (max-width: 359px) { :root .sbar > .search { padding-inline: 8px; gap: 4px; } }
+/* the Camera List's field beside four buttons (Copy, Save, Open all, Edit; Ofir 24.12): where "Search" doesn't fit whole, the field is
+   its magnifier alone (the word unseen, never cut); a tap stretches it to Cancel, where the word shows again */
+:root .sbar > .search.lsearch { container: sbf / inline-size; }
+@container sbf (width < calc(3.3em + 24px)) { :root .sbar > .search.lsearch input::placeholder { color: transparent; } }
+/* under 360px the Camera List's five buttons (Open all, Copy, Save, Clear, Edit; Ofir 24.12: the set he had before this week) leave the
+   field no room beside them: the field takes a row of its own over them (it still stretches to Cancel); the buttons stay below */
+@media (max-width: 359px) {
+  :root .tabpane .list-tools.lt-one.sbar { padding-top: 68px; }   /* its 16px, the field's row (44) and 8 between */
+  :root .list-tools.sbar > .search { top: 16px; right: 0; margin: 0; }
+  :root .list-tools.sbar.open > .search { right: calc(var(--sbc, 3.6em) + 8px); }
+  :root .list-tools.sbar > .sb-cancel { top: 16px; margin: 0; }
+  :root .list-tools.sbar.open > .btn { opacity: 1; visibility: visible; }
+}   /* Add Gear's three buttons leave the field its placeholder whole at 320px, text x1.5 */
 :root .sbar.open > .search { right: calc(var(--sbc, 3.6em) + 8px); transition: right 250ms cubic-bezier(.32, .72, 0, 1); }
 :root .sbar > .btn { flex: none; transition: opacity 120ms linear 60ms, visibility 0s; }
 :root .sbar.open > .btn { opacity: 0; visibility: hidden; transition: opacity 100ms linear, visibility 0s linear 100ms; }
