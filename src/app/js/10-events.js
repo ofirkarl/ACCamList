@@ -7,10 +7,10 @@ function stickyBottom() {
   let b = 0; for (const el of document.querySelectorAll(".bar, .tabpane .list-tools.lt-one")) { if (!el.getClientRects || !el.getClientRects().length) continue; const r = el.getBoundingClientRect(); if (r.bottom > b && r.top < 200) b = r.bottom; }
   return Math.max(0, b);
 }
-/* a whole-screen mode switch (edit mode on or off, Ofir 24.12): rows may change height, but the row at the top of the list (just under
-   the sticky bar) stays where it was under it, and the bar with its pencil stays in place */
+/* a whole-screen mode switch (edit mode on or off, Ofir 24.12): a row keeps one height in both modes; the row in the middle of what is
+   seen stays where it was on the screen, and the bar with its pencil stays in place */
 /* edit mode on or off (Ofir 24.12, M3, one model in both screens): the controls of the mode being left fade and settle 4px toward their
-   edge (120ms); then the page is drawn in the other mode, anchored on the top row, and its controls come in the same way (160ms), all
+   edge (120ms); then the page is drawn in the other mode, anchored on the row in the middle of the screen, and its controls come in the same way (160ms), all
    together. Reduced motion (or no page, in the tests): at once */
 let edT = 0;
 function edToggle(flag) {
@@ -23,17 +23,34 @@ function edToggle(flag) {
 }
 function rerenderAnchored() {
   if (typeof document === "undefined" || !document.querySelectorAll) { render(); return; }
-  if (window.scrollY < 1) { render(); return; }   // at the top of the page: edit mode's tools line shows above the list, where it is drawn
-  const top = stickyBottom(), rows = [...document.querySelectorAll("#tree li.item[data-row], #tree details[data-k] > summary, #listSecs li.line[data-line], #listSecs .section[data-sec] > h3")];
-  const a = rows.find(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > top + 1; });
+  /* the row in the middle of what is seen of the list (Ofir 24.12: "stay exactly where I was"): where his eyes are, not the row just
+     under the bar, which may be far from them; a floating (sticky) title never moves, so it is never the anchor */
+  const top = stickyBottom(), nav = document.querySelector(".navbar:not([hidden]), .dock:not([hidden])"), floor = nav && nav.getClientRects().length ? nav.getBoundingClientRect().top : window.innerHeight, mid = (top + floor) / 2;
+  const sticky = el => typeof getComputedStyle === "function" && getComputedStyle(el).position === "sticky";
+  // (when no row is in sight, a warning filling the screen, the nearest one off it: what lies between stays put too; never one in a closed heading)
+  const shut = el => { const host = el.matches("summary") ? el.parentElement.parentElement : el; return !!(host && host.closest("details:not([open])")); };
+  const rows = [...document.querySelectorAll("#tree li.item[data-row], #tree details[data-k] > summary, #listSecs li.line[data-line], #listSecs .section[data-sec] > h3")].filter(el => el.getBoundingClientRect().height && !sticky(el) && !shut(el));
+  const dist = el => { const r = el.getBoundingClientRect(); return r.top <= mid && r.bottom > mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid)); };
+  const a = rows.reduce((m, el) => !m || dist(el) < dist(m) ? el : m, null);
   const key = a && (a.dataset.row ? `#tree li.item[data-row="${CSS.escape(a.dataset.row)}"]` : a.dataset.line ? `#listSecs li.line[data-line="${CSS.escape(a.dataset.line)}"]`
     : a.parentElement.dataset.k ? `#tree details[data-k="${CSS.escape(a.parentElement.dataset.k)}"] > summary` : `#listSecs .section[data-sec="${CSS.escape(a.parentElement.dataset.sec)}"] > h3`);
-  const off = a ? a.getBoundingClientRect().top - top : 0, h0 = docH();
+  const y0 = a ? a.getBoundingClientRect().top : 0, h0 = docH();
+  scrollHold = null;   // this scroll is the app keeping the row in place
   render();
   const lost = h0 - docH(); if (lost > 0) holdHeight(lost);
   const b = key && document.querySelector(key);
-  if (b) window.scrollBy(0, b.getBoundingClientRect().top - stickyBottom() - off);
+  if (b) { const d = b.getBoundingClientRect().top - y0, over = window.scrollY + d - (docH() - window.innerHeight); if (over > 0) holdHeight(over); window.scrollBy(0, d); }   // near the page's end: room held below, so the browser can't pull it back
   trimSpacer();
+}
+/* a tap keeps the page where it was (Ofir 24.12): for a moment after it, a scroll the app or the browser makes on its own (a field
+   brought into view as the keyboard opens) is undone; the finger or the wheel moving the page ends the hold at once */
+let scrollHold = null;
+function holdScroll(ms) { if (typeof window === "undefined" || !window.addEventListener) return; scrollHold = { y: window.scrollY, until: Date.now() + ms }; }
+if (typeof window !== "undefined" && window.addEventListener) {
+  const free = () => { scrollHold = null; };
+  for (const ev of ["touchmove", "wheel"]) window.addEventListener(ev, free, { passive: true });
+  window.addEventListener("keydown", e => { if (/^(PageUp|PageDown|Home|End|ArrowUp|ArrowDown| )$/.test(e.key) && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) free(); });
+  window.addEventListener("scroll", () => { const h = scrollHold; if (!h) return; if (Date.now() > h.until) { scrollHold = null; return; } if (Math.abs(window.scrollY - h.y) > 0.5) window.scrollTo(0, h.y); }, { passive: true });
 }
 /* closing a heading near the end of the page: the page gets shorter than where it is scrolled to and the browser pulls it all
    down (audit 17.12). A spacer at the very bottom holds the lost height, so the heading stays under the finger; it melts away
@@ -448,7 +465,6 @@ document.addEventListener("click", e => {
     case "deep-all": { e.preventDefault(); const d = b.closest("details"); if (d) deepSet(d, b.dataset.open === "1", false); break; }   // a category or a subcategory: all of it, to the last folder
     case "tree-all": { const open = b.dataset.open === "1", tree = document.getElementById("tree"); if (!tree) break;
       deepSet(tree, open, false);
-      if (!open && app.cat !== "all") { const c = document.querySelector(`#tree details.cat[data-k="${CSS.escape(app.cat)}"]`); if (c) { c.open = true; app.open.add(app.cat); allTogSync(); } }   // a category picked in the chips stays open
       break; }
     /* catalog: open or close everything inside a subcategory */
     case "sub-all": {
@@ -521,8 +537,6 @@ document.addEventListener("click", e => {
     }
     case "fv-toggle": { const mo = fin().more, kk = "o" + b.dataset.mm; mo[kk] = !mo[kk]; refreshFinder(); break; }
     case "fin-more": { const mo = fin().more; mo[b.dataset.mm] = (+mo[b.dataset.mm] || 0) + 1; refreshFinder(b.dataset.mm); break; }
-    case "chip": app.cat = b.dataset.cat; document.getElementById("tree").innerHTML = treeHtml(p, houseById(p.houseId));
-      document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c === b))); break;
     /* catalog + favorites rows */
     case "sh-pub": sharedConfirm(b.dataset.house); break;
     case "sh-pub-go": closeModal(); sharedPublish(b.dataset.house); break;
@@ -669,7 +683,7 @@ document.addEventListener("click", e => {
       if (b.dataset.scope === "section") deleteSection(b.dataset.k);
       else if (isOwnGroup(houseById(p.houseId), b.dataset.k)) deleteFolder(houseById(p.houseId), b.dataset.k);
       else if (splitKey(b.dataset.k)[1] && !customDef(houseById(p.houseId), b.dataset.k)) { const ed = catEdits(p.houseId); (ed.hideSubs || (ed.hideSubs = [])).includes(b.dataset.k) || ed.hideSubs.push(b.dataset.k); applyCatalog(); touchSettings(); }
-      else { deleteCustom(houseById(p.houseId), b.dataset.k); if (app.cat === b.dataset.k) app.cat = "all"; }
+      else deleteCustom(houseById(p.houseId), b.dataset.k);
       closeModal(); rerenderKeepScroll(); toast("Deleted");
       break;
     }
@@ -844,7 +858,7 @@ function sbarClose(bar) {
   bar.classList.remove("open"); if (inp && document.activeElement === inp) inp.blur();
 }
 const sbarIn = t => t && t.matches && t.matches(".sbar > .search input") ? t.closest(".sbar") : null;
-document.addEventListener("focusin", e => { const bar = sbarIn(e.target); if (bar) sbarOpen(bar); });
+document.addEventListener("focusin", e => { const bar = sbarIn(e.target); if (bar) { holdScroll(900); sbarOpen(bar); } });   // the page stays where it was while the keyboard opens
 document.addEventListener("focusout", e => { const bar = sbarIn(e.target); if (bar && !e.target.value.trim()) bar.classList.remove("open"); });
 document.addEventListener("pointerdown", e => { if (e.target && e.target.closest && e.target.closest(".sb-cancel")) e.preventDefault(); });   // the field keeps focus until Cancel has done its work
 document.addEventListener("keydown", e => { const bar = e.key === "Escape" && sbarIn(e.target); if (bar) { e.preventDefault(); e.stopImmediatePropagation(); sbarClose(bar); } }, true);
@@ -1095,7 +1109,7 @@ document.addEventListener("submit", e => {
       } else {
         cid = v.cat;
         if (!sub) {   // a subcategory isn't needed: the category opens, ready for items and folders (Ofir, 2.12)
-          app.open.add(cid); if (app.cat !== "all") app.cat = cid;
+          app.open.add(cid);
           closeModal(); rerenderKeepScroll();
           document.querySelector(`#tree details.cat[data-k="${CSS.escape(cid)}"]`)?.scrollIntoView({ block: "start" }); window.scrollBy(0, -barH() - 8);
           toast(`${h.categories.find(c => c.id === cid)?.name || ""} is open: drag items onto it, or add a folder in it.`); return;
@@ -1104,7 +1118,6 @@ document.addEventListener("submit", e => {
       }
       const sObj = subByKey(h, skey), c = sObj ? catOfSub(h, sObj) : null;
       app.open.add(cid); app.open.add(skey);
-      if (app.cat !== "all") app.cat = cid;
       toast(sObj && !sObj.direct ? `Added ${c ? c.name : ""} › ${sObj.name}. Drag items onto it.` : `Added ${c ? c.name : ""}. Drag items onto its heading.`);
     } else {
       if (!name) { f.elements.name.focus(); return; }

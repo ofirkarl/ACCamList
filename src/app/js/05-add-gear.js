@@ -108,20 +108,24 @@ if (typeof window !== "undefined" && window.addEventListener) {
 }
 function rowHtml(p, it, q, extra) {
   const on = !!p.items[it.id], e = ITEM.get(it.id), link = linkHtml(it, e?.h), wl = on && p.items[it.id].tx !== undefined ? p.items[it.id] : null;
-  /* the row's tools (favorite, product page) at its top-right, Add / the counter at its bottom-right, as on the Camera List; the name
-     and the details (tags, close focus lens by lens) run in full-width lines between them, the last one keeping clear of Add */
+  /* a row keeps its proportion to its text (Ofir 24.12, via ACC Boss): the name, then its favorite and product page right after its last
+     word; Add / the counter in the row's end column, beside the name; the details (tags, close focus lens by lens, the note) under it */
   const specs = specsHtml(it, extra, { q }), note = noteHtml(it.id);
-  const sp = `<span class="ctl-sp" aria-hidden="true"></span>`;
-  const name = `<span class="nm nm-btn" role="button" tabindex="0" data-act="note" data-id="${esc(it.id)}" title="${esc(it.name)} · tap to add a note">${nameHtml(it.lens ? lensShortName(it, lensSpec(it, e?.s.id)) : it.name, q)}</span>`;
+  const name = `<span class="nm nm-btn" role="button" tabindex="0" data-act="note" data-id="${esc(it.id)}" title="${esc(it.name)} · tap to add a note">${nameHtml(rowName(it), q)}</span>`;
   return `<li class="item ${on ? "on" : ""}${link ? " has-link" : ""}${wl ? " has-tx" : ""}" data-row="${esc(it.id)}">
-    <span class="info"><span class="tools">${starBtn(it.id, { name: it.name, section: it.section })}${link}</span><span class="nm-row">${name}${specs || note ? "" : sp}</span>${specs ? (note ? specs : specs.replace(/<\/span>$/, sp + "</span>")) : ""}${note ? note + `<span class="ctl-sp blk" aria-hidden="true"></span>` : ""}</span><span class="ctl">${ctlHtml(p, it.id)}</span></li>`;
+    <span class="info"><span class="nm-row">${name}${ROW_TOOLS(starBtn(it.id, { name: it.name, section: it.section }), link)}</span>${specs}${note}</span><span class="ctl">${ctlHtml(p, it.id)}</span></li>`;
 }
+const rowName = it => { const e = ITEM.get(it.id); return it.lens ? lensShortName(it, lensSpec(it, e?.s.id)) : it.name; };   // a lens by its short name, in both modes
+/* the favorite and the product page after a name (the page's place kept when there is none, so every row's name wraps the same); in edit
+   mode an unseen place of the same width, so a name wraps there as it does outside it and the row keeps its height */
+const ROW_TOOLS = (star, link) => `<span class="tools">${star}${link || `<span class="ext-gap" aria-hidden="true"></span>`}</span>`;
+const ROW_TOOLS_GAP = `<span class="tools tl-gap" aria-hidden="true"></span>`;
 
 /* ----- Add Gear: the rental house catalog ----- */
 function viewCatalog(p, h) {
   if (fin().on) return finderHtml(p, h);
   // no category row (Ofir, 18.12): the categories are the list itself; the row stays only while editing, where a dragged item is carried to another category over it
-  if (!app.editCat && app.cat !== "all") app.cat = "all";
+  app.cat = "all";   // the whole catalog, browsing and editing (Ofir 24.12: no category chips in edit mode either); app.cat is left to treeHtml's callers that draw one category
   /* the bar (Ofir 24.12, S2): [search][Lens][Open all][Edit], the same height and slots as the Camera List's (there the field takes
      Lens's slot); tapping the field stretches it over the buttons to Cancel (sbar in 10-events.js) */
   return `<div class="bar pad">
@@ -134,18 +138,22 @@ function viewCatalog(p, h) {
     <div class="pad" id="tree">${treeHtml(p, h)}</div>`;
 }
 /* the catalog's double arrows: open (or close) all subcategories of one category, or every category and subcategory at once.
-   Each shows what a tap does now, from what is open on the screen */
+   Each shows what a tap does now, from what is open on the screen (Ofir 24.12, as on the Camera List): anything open under it, and a
+   tap closes it all; only when everything is closed does a tap open it all */
 function allTogSync() {
   if (typeof document === "undefined" || !document.querySelectorAll) return;
   const set = (b, allOpen, what) => { if (!b) return; const v = allOpen ? "0" : "1"; if (b.dataset.open === v) return; b.dataset.open = v; b.innerHTML = allOpen ? FOLD_ICON : UNFOLD_ICON;
     const t = (allOpen ? "Close all" : "Open all"); b.title = t; b.setAttribute("aria-label", t + (what ? " of " + what : "")); };
-  document.querySelectorAll("#tree .deep-all").forEach(b => { const d = b.closest("details"); set(b, !!d && deepOpen(d, false), b.getAttribute("aria-label").replace(/^(Open|Close) all of /, "")); });
+  document.querySelectorAll("#tree .deep-all").forEach(b => { const d = b.closest("details"); set(b, !!d && anyOpen(d), b.getAttribute("aria-label").replace(/^(Open|Close) all of /, "")); });
   const tree = document.getElementById("tree"), top = document.querySelector(".tree-all");
   if (top && tree) {   // not needed: unseen but still in its place, so the search beside it never grows and nothing moves (audit 17.12)
     const off = tree.querySelectorAll("details[data-k]").length < 2 || !!app.q.trim();
     top.hidden = false; top.classList.toggle("gone", off); top.tabIndex = off ? -1 : 0; if (off) top.setAttribute("aria-hidden", "true"); else top.removeAttribute("aria-hidden");
-    set(top, deepOpen(tree, true), ""); }
+    set(top, anyOpen(tree), ""); }
 }
+/* anything under a heading open and seen (a category, a subcategory, a folder, a manufacturer; one in a closed heading is not seen)? */
+const seenIn = (root, el) => { for (let d = el.parentElement && el.parentElement.closest("details"); d && d !== root && root.contains(d); d = d.parentElement && d.parentElement.closest("details")) if (!d.open) return false; return true; };
+const anyOpen = root => [...root.querySelectorAll("details[data-k]")].some(d => d.open && seenIn(root, d)) || [...root.querySelectorAll("li.mfr-head[data-k]:not(.closed)")].some(li => seenIn(root, li));
 /* everything under a heading, down to the last folder and manufacturer: open? (the heading itself too, for the whole catalog) */
 function deepOpen(root, self) {
   const ds = [...root.querySelectorAll("details[data-k]")]; if (self && root.matches && root.matches("details") ) ds.push(root);
@@ -156,6 +164,7 @@ function deepSet(root, open, self) {
   for (const d of ds) { d.open = open; if (open) app.open.add(d.dataset.k); else app.open.delete(d.dataset.k); }
   const m = app.settings.closedBrands || (app.settings.closedBrands = {}); let mf = false;
   if (open) root.querySelectorAll("li.mfr-head.closed[data-k]").forEach(li => { delete m[li.dataset.k]; mf = true; });
+  else root.querySelectorAll("li.mfr-head:not(.closed)[data-k]").forEach(li => { if (seenIn(root, li)) { m[li.dataset.k] = true; mf = true; } });   // Close all closes the manufacturers seen too
   if (mf) { touchSettings(); rerenderKeepScroll(); }
   allTogSync();
 }
@@ -217,9 +226,10 @@ function fuzzyHit(text, q) {
 /* the grip (Ofir 24.12, G1): iOS's reorder grip, three short lines in the quiet ink, in the middle of the row's height, shown in edit
    mode only. The button is the row's start padding (the touch strip, 44px with the page margin beside it: gripAt in 11-drag.js); the lines are its look */
 const GRIP = `<span class="gr-tab" aria-hidden="true"><i></i><i></i><i></i></span>`;
+/* an item in edit mode: the same name and details as outside it (Ofir 24.12: a row keeps one height in both modes), the grip, the end-cap */
 function editRowHtml(it, kB, q, brand) {
   return `<li class="item edit${catSel.has(it.id) ? " picked" : ""}" data-drop="${esc(kB)}" data-row="${esc(it.id)}"${brand ? ` data-brand="${esc(brand)}"` : ""}><button class="handle" type="button" data-drag="cat" data-id="${esc(it.id)}" aria-label="Drag ${esc(it.name)} to another heading">${GRIP}</button>
-    <span class="info"><span class="nm-row"><span class="nm">${nameHtml(it.name, q)}</span></span>${q && it.sku && norm(it.sku).includes(q) ? `<span class="specs"><span class="sku">${hl(it.sku, q)}</span></span>` : ""}${noteHtml(it.id)}</span>
+    <span class="info"><span class="nm-row"><span class="nm">${nameHtml(rowName(it), q)}</span>${ROW_TOOLS_GAP}</span>${specsHtml(it, "", { q })}${noteHtml(it.id)}</span>
     <span class="cap">${linkHtml(it, ITEM.get(it.id)?.h) || `<span class="ext-gap" aria-hidden="true"></span>`}<button class="iconbtn ed-pen" type="button" data-act="cat-edit" data-id="${esc(it.id)}" aria-label="Edit ${esc(it.name)}">${PEN_ICON}</button></span></li>`;   // the row's end-cap (Ofir 24.12, b in the category's colour): the product page over Edit, both bare, one column down the list
 }
 /* a lens subcategory split by format, largest first; items without a known format go last ("Other").
@@ -246,10 +256,9 @@ function treeHtml(p, h) {
   const pen = (k, label) => ed ? `<button class="iconbtn pen" type="button" data-act="rename-head" data-k="${esc(k)}" aria-label="Rename ${esc(label)}">✎</button>` : "";
   const dz = k => ed ? ` data-drop="${esc(k)}"` : "";
   /* edit mode's tools (Ofir 24.12): one line at the top of the list, not in the bar, so the bar keeps one height in both modes and both
-     screens: + New category, the category chips (a dragged item is carried to another category over one) and the hint */
-  const chips = ed ? [`<button class="chip" type="button" data-act="chip" data-cat="all" aria-pressed="${app.cat === "all"}">All <span class="num">${houseCount(h)}</span></button>`]
-    .concat(h.categories.map(c => `<button class="chip" type="button" data-act="chip" data-cat="${esc(c.id)}" aria-pressed="${app.cat === c.id}" style="--tape: ${catTape(c)}"><span class="dot"></span>${esc(c.name)} <span class="num">${catCount(c)}</span></button>`)).join("") : "";
-  const edTools = ed ? `<div class="ed-tools">${searching ? "" : `<button class="btn sm ed-new" type="button" data-act="new-cat">+ New category</button>`}<div class="chips bleed" role="toolbar" aria-label="Filter by category">${chips}</div><p class="hint ed-note">The order you set here is also the order in your lists and in the document.</p></div>` : "";
+     screens; only "+ Category" (a small labelled button: a bare "+" didn't say what it adds). No category chips: editing shows the whole
+     catalog, as browsing does */
+  const edTools = ed && !searching ? `<div class="ed-tools"><button class="btn sm ed-new" type="button" data-act="new-cat" aria-label="New category">${PLUS_ICON}<span>Category</span></button></div>` : "";
   const out = [];
   for (const c of h.categories) {
     if (app.cat !== "all" && app.cat !== c.id) continue;
@@ -306,7 +315,7 @@ function treeHtml(p, h) {
       const addItem = ed && !searching ? addPlus("div", "add-row inset", kS, kS, s.name) : "";
       // open or close everything inside at once, when there are a few headings to go through
       const nHeads = (brands.match(/<details class="brand|class="mfr-head/g) || []).length;
-      const anyClosed = /<details class="brand[^>]*" >/.test(brands) || brands.includes('class="mfr-head closed"');
+      const anyClosed = !(/<details class="brand[^>]*\bopen>/.test(brands) || /class="mfr-head(?! closed)/.test(brands));   // nothing open in it: a tap opens it all; anything open: a tap closes it all
       const allBtn = "", subArrow = !searching && nHeads >= 1 ? `<button class="iconbtn all-tog cat-all deep-all" type="button" data-act="deep-all" data-open="${anyClosed ? 1 : 0}" aria-label="${anyClosed ? "Open" : "Close"} all of ${esc(s.name)}" title="${anyClosed ? "Open all" : "Close all"}">${anyClosed ? UNFOLD_ICON : FOLD_ICON}</button>` : "";
       subKeys.push(kS);
       subs.push(`<details class="sub" data-k="${esc(kS)}"${dz(subDrop)} ${searching || app.open.has(kS) ? "open" : ""}><summary${dz(subDrop)}><span class="sub-title">${sHandle}<span>${esc(s.name)}${pen(kS, s.name)}</span>${subArrow}</span><span class="sumr">${selBadge(nSel, kS)}<span class="cnt">${items.length}</span>${CHEV}</span></summary>${allBtn}${brands || `<p class="drop-empty"${dz(kS)}>Empty. Drag items here.</p>`}${addItem}</details>`);

@@ -177,18 +177,6 @@ function ghostSet(dest) {
 }
 function moveDrag() {
   if (trashOver(drag.x, drag.y)) { paintTarget(null); drag.target = { trash: true }; clearTimeout(drag.ht); drag.hover = null; ghostSet(trashWhat()); return; }
-  const chip = drag.kind !== "line" ? document.elementFromPoint(drag.x, drag.y)?.closest(".chip[data-cat]") : null;
-  if (chip) {
-    paintTarget(null); drag.target = null;
-    const name = chip.dataset.cat === "all" ? "all categories" : chip.textContent.replace(/\d+/g, "").trim();
-    ghostSet("show " + name);
-    if (drag.chip !== chip.dataset.cat) {
-      clearTimeout(drag.ct); drag.chip = chip.dataset.cat;
-      drag.ct = setTimeout(() => { if (drag.on && drag.chip === chip.dataset.cat) showCategoryWhileDragging(chip.dataset.cat); }, 450);
-    }
-    return;
-  }
-  clearTimeout(drag.ct); drag.chip = null;
   // a finger over the bar at the top or the tab bar at the bottom (where the page scrolls) drops at the list's edge
   const { top, bot } = dragBounds(), y = Math.min(Math.max(drag.y, top + 2), bot - 2);
   drag.target = dragTarget(drag.x, y);
@@ -204,24 +192,6 @@ function moveDrag() {
       drag.ht = setTimeout(() => { if (drag.on && drag.hover === d) { d.open = true; moveDrag(); } }, d.classList.contains("cat") ? 600 : 800);
     }
   } else { clearTimeout(drag.ht); drag.hover = null; drag.hx = undefined; }
-}
-function showCategoryWhileDragging(cat) {
-  const p = cur(), h = p && houseById(p.houseId);
-  if (!h || app.cat === cat) return;
-  app.cat = cat;
-  if (cat !== "all") app.open.add(cat);
-  // keep the element the finger started on in the page, or a phone stops sending the drag and scrolls instead
-  const tree = document.getElementById("tree");
-  if (drag.origin && tree.contains(drag.origin)) {
-    let hold = document.getElementById("dragHold");
-    if (!hold) { hold = document.createElement("div"); hold.id = "dragHold"; hold.setAttribute("aria-hidden", "true"); hold.style.cssText = "position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden;"; document.body.appendChild(hold); }
-    hold.appendChild(drag.origin);
-  }
-  tree.innerHTML = treeHtml(p, h);
-  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.cat === cat)));
-  const bar = document.querySelector(".bar");
-  window.scrollTo(0, Math.max(0, tree.getBoundingClientRect().top + window.scrollY - (bar ? bar.getBoundingClientRect().height : 0) - 8));
-  drag.row = document.querySelector(`[data-row="${CSS.escape(drag.id)}"]`) || drag.row;
 }
 function startDrag() {
   drag.on = true;
@@ -269,7 +239,7 @@ function dropFlash(sel, y0) {
 }
 function endDrag(drop) {
   const { on, target: t, kind, id, brand: dragBrand, multi, sel } = drag;
-  cancelAnimationFrame(drag.raf); clearTimeout(drag.ht); clearTimeout(drag.ct); drag.chip = null; drag.origin = null;
+  cancelAnimationFrame(drag.raf); clearTimeout(drag.ht); drag.origin = null;
   document.getElementById("dragHold")?.remove();
   drag.ghost?.remove(); drag.row?.classList.remove("dragging"); document.body.classList.remove("is-dragging"); paintTarget(null);
   trashHide();
@@ -438,12 +408,12 @@ function trashDrop(p, kind, id, brand, multi) {
       for (const x of [...(ed.groups[sk] || [])]) if (x === g || x.startsWith(g + GSEP)) { ed.groups[sk] = ed.groups[sk].filter(y => y !== x); delete ed.heads[sk + "/" + x]; if (ed.groupOrder[sk]) ed.groupOrder[sk] = ed.groupOrder[sk].filter(y => y !== x); }
       if (ed.groups[sk] && !ed.groups[sk].length) delete ed.groups[sk];
     } else if (kind === "csub" || kind === "ccat") {
-      if (customDef(h, id)) { applyCatalog(); deleteCustom(h, id); if (app.cat === id) app.cat = "all"; }
+      if (customDef(h, id)) { applyCatalog(); deleteCustom(h, id); }
       else {
         const keys = kind === "csub" ? [id] : (h.categories.find(x => x.id === c)?.subcategories || []).map(x => x.key);
         const hs = ed.hideSubs || (ed.hideSubs = []);
         for (const k of keys) if (!hs.includes(k)) hs.push(k);
-        if (kind === "ccat") { const hc = ed.hideCats || (ed.hideCats = []); if (!hc.includes(c)) hc.push(c); if (app.cat === c) app.cat = "all"; }
+        if (kind === "ccat") { const hc = ed.hideCats || (ed.hideCats = []); if (!hc.includes(c)) hc.push(c); }
       }
     }
   }

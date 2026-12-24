@@ -1130,6 +1130,7 @@ function kbLift() {
   const bar = [...document.querySelectorAll(".bar")].map(b => b.getBoundingClientRect()).find(r => r.height && r.top <= 1 && r.bottom > 0);
   const top = vv.offsetTop + (bar ? bar.bottom : 0) + 12, room = vv.height, bottom = vv.offsetTop + vv.height - 12;
   if (kbSearch(t)) {
+    if (t.closest(".sbar")) return;   // Add Gear's and the Camera List's search (Ofir 24.12): a tap keeps the page where it was, the bar's field never carries the list away
     // a search pinned at the top right now (Find a lens, Ofir 23.12): scrolling can't move it, it would only carry the list away under it.
     // A sticky row not stuck yet (the Camera List's tools at the page's top) is lifted as before
     for (let e = t.parentElement; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e);

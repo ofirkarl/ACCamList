@@ -370,13 +370,14 @@ function lineHtml(p, id, l) {
       <div class="editor-actions"><button class="btn danger" type="button" data-act="remove" data-id="${esc(id)}" aria-label="Remove ${esc(l.name)}">Remove</button><button class="btn" type="button" data-act="dup-line" data-id="${esc(id)}">Duplicate</button><button class="btn primary" type="button" data-act="edit-done">Done</button></div>
     </div>` : "";
   const ext = (e && linkHtml(e.it, e.h)) || `<span class="ext-gap" aria-hidden="true"></span>`;
-  /* outside edit mode: favorite and product page over the counter. In edit mode the row's end-cap, as in Add Gear: the product page
-     over Edit (the line's editor: name, sub-items, note, Remove, Duplicate) */
+  /* outside edit mode: the counter at the line's end, the favorite and product page after the name. In edit mode the row's end-cap, as
+     in Add Gear: the product page, then Edit (the line's editor: name, sub-items, note, Remove, Duplicate) */
   const right = ed ? `<span class="cap">${ext}<button class="iconbtn ed-pen" type="button" data-act="edit-line" data-id="${esc(id)}" aria-label="Edit ${esc(l.name)}" aria-expanded="${editing}">${PEN_ICON}</button></span>`
-    : `<span class="l-right"><span class="tools">${starBtn(key, { name: l.name, section: l.section })}${ext}</span><span class="l-bottom">${qtys}</span></span>`;
+    : `<span class="l-right"><span class="l-bottom">${qtys}</span></span>`;
+  const tools = ed ? ROW_TOOLS_GAP : ROW_TOOLS(starBtn(key, { name: l.name, section: l.section }), ext);   // after the name, as in Add Gear (Ofir 24.12)
   return `<li class="line${ed ? " edit" : ""}" data-line="${esc(id)}" data-s="${esc(hay)}">${ed ? `<button class="handle" type="button" data-drag="line" data-id="${esc(id)}" aria-label="Move ${esc(l.name)}: drag, or use the arrow keys"></button>` : ""}
       <div class="l-grid l-g2">${ed ? GRIP : ""}
-        <span class="nm-col"><span class="nm">${esc(l.name)}${l.note ? ` <span class="note">(${esc(l.note)})</span>` : ""}</span></span>
+        <span class="nm-col"><span class="nm">${esc(l.name)}${l.note ? ` <span class="note">(${esc(l.note)})</span>` : ""}</span>${tools}</span>
         ${right}
         ${meta ? `<span class="l-meta">${meta}</span>` : ""}${perL ? `<span class="l-per">${perL}</span>` : ""}</div>
       ${l.autoWhy ? `<span class="auto">${esc(`${l.auto} auto-added: ${l.autoWhy}`)}</span>` : ""}
