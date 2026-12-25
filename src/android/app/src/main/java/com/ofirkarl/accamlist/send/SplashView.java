@@ -15,7 +15,7 @@ import android.view.animation.PathInterpolator;
 import androidx.core.graphics.PathParser;
 
 /** The opening logo with its animation (Ofir 25.12, splash "I" narrowed to the frame and the ticks): a soft swell runs along the
- *  logo's colour frame left to right, and the three ticks pop in one after another, the first as the crest reaches them. Everything moving is drawn over the logo
+ *  logo's colour frame and the bar under the name left to right, and the three ticks pop in one after another, the first as the crest reaches them. Everything moving is drawn over the logo
  *  without its ticks; from the end on the view draws splash_logo itself, the same picture Chrome's launch screen shows next, so
  *  nothing jumps. With the phone's animations off (animator duration scale 0) it shows the still logo.
  *  Shapes and timings from Design's splash_I.json, in splash_logo's 1000 px coordinates. */
@@ -36,6 +36,10 @@ public class SplashView extends View {
     // The swell: a raised-cosine band whose centre runs at constant speed from x -250 to 1078.125 over the whole animation.
     static final float BAND_FROM = -250f, BAND_TO = 1078.125f, HALF = 195.31f, EXTRA = 11.72f;
     static final float STEP = 2f;                    // the frame is sampled every 2 px; each piece is stroked at its own width
+    // The colour bar under the name (Ofir 25.12: "a wave on the bottom line at the frame wave's tempo"): the same crest at the
+    // same x swells it up and down, by the frame's share (+60% of its visible width), so the two read as one wave.
+    static final float BAR_X1 = 171.875f, BAR_X2 = 828.125f, BAR_TOP = 853.516f, BAR_BOTTOM = 871.094f;
+    static final float BAR_EXTRA = (BAR_BOTTOM - BAR_TOP) * EXTRA / (STROKE / 2f) / 2f;   // each side
 
     // The ticks: x, y, pivot x, pivot y; each starts at its time and pops for 220 ms.
     static final float[][] TICKS = { { 238, 400, 275.39f, 430.66f }, { 238, 470, 275.39f, 500.98f }, { 238, 540, 275.39f, 571.29f } };
@@ -50,7 +54,8 @@ public class SplashView extends View {
     final Bitmap[] ticks;
     final float[][] pts;                             // per frame shape: x0,y0,x1,y1,... along its outline
     final Path body = new Path();
-    final Paint bmp = new Paint(Paint.FILTER_BITMAP_FLAG), swell = new Paint(Paint.ANTI_ALIAS_FLAG);
+    final Paint bmp = new Paint(Paint.FILTER_BITMAP_FLAG), swell = new Paint(Paint.ANTI_ALIAS_FLAG), barFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    final Path bar = new Path();
     final PathInterpolator ease = new PathInterpolator(0.3f, 0f, 0.2f, 1f);
     final boolean animate;
     float ms = TOTAL_MS;                             // where the animation is; TOTAL_MS = the still logo
@@ -84,6 +89,7 @@ public class SplashView extends View {
             stops[2 * i + 1] = (float) (i + 1) / BANDS.length;
         }
         swell.setShader(new LinearGradient(GRAD_X1, 0, GRAD_X2, 0, cols, stops, Shader.TileMode.CLAMP));
+        barFill.setShader(swell.getShader());
         swell.setStyle(Paint.Style.STROKE);
         swell.setStrokeCap(Paint.Cap.ROUND);
         ms = 0;
@@ -108,7 +114,9 @@ public class SplashView extends View {
         cv.scale(s, s);
         if (!animate || ms >= TOTAL_MS) { cv.drawBitmap(still, 0, 0, bmp); cv.restore(); return; }
         cv.drawBitmap(base, 0, 0, bmp);
-        drawSwell(cv, BAND_FROM + (BAND_TO - BAND_FROM) * ms / TOTAL_MS);
+        float crest = BAND_FROM + (BAND_TO - BAND_FROM) * ms / TOTAL_MS;   // one crest drives the frame and the bar
+        drawSwell(cv, crest);
+        drawBar(cv, crest);
         for (int i = 0; i < ticks.length; i++) {
             float k = (ms - TICK_START[i]) / TICK_MS;
             if (k <= 0f) continue;                   // not drawn before its start
@@ -127,6 +135,21 @@ public class SplashView extends View {
         cv.restore();
     }
 
+    /** The raised-cosine swell at d px from the crest, 0..1. */
+    static float profile(float d) { return d <= -HALF || d >= HALF ? 0f : (1f + (float) Math.cos(Math.PI * d / HALF)) / 2f; }
+
+    /** The bar under the name, taller where the crest is: one filled outline (top edge out, bottom edge back), no seams. */
+    void drawBar(Canvas cv, float centre) {
+        float x0 = Math.max(BAR_X1, centre - HALF), x1 = Math.min(BAR_X2, centre + HALF);
+        if (x1 <= x0) return;
+        bar.rewind();
+        int n = Math.max(1, (int) Math.ceil((x1 - x0) / STEP));
+        for (int k = 0; k <= n; k++) { float x = x0 + (x1 - x0) * k / n, y = BAR_TOP - BAR_EXTRA * profile(x - centre); if (k == 0) bar.moveTo(x, y); else bar.lineTo(x, y); }
+        for (int k = n; k >= 0; k--) { float x = x0 + (x1 - x0) * k / n; bar.lineTo(x, BAR_BOTTOM + BAR_EXTRA * profile(x - centre)); }
+        bar.close();
+        cv.drawPath(bar, barFill);
+    }
+
     /** The frame thicker where the band is, outward only: clipped out of the filled shapes, so the cream body, the ticks and
      *  the lines stay as they are. Each 2 px piece is stroked at the band's width at its x. */
     void drawSwell(Canvas cv, float centre) {
@@ -137,7 +160,7 @@ public class SplashView extends View {
             for (int k = 0; k + 3 < a.length; k += 2) {
                 float x = (a[k] + a[k + 2]) / 2f, d = x - centre;
                 if (d <= -HALF || d >= HALF) continue;
-                float extra = EXTRA * (1f + (float) Math.cos(Math.PI * d / HALF)) / 2f;
+                float extra = EXTRA * profile(d);
                 if (extra < 0.05f) continue;
                 swell.setStrokeWidth(STROKE + 2f * extra);
                 cv.drawLine(a[k], a[k + 1], a[k + 2], a[k + 3], swell);
