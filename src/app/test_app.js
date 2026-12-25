@@ -3503,3 +3503,17 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
   ok(!sig || typeof sig === "string" || (sig.per && Object.values(sig.per).every(g => /^\d+$/.test(g))), "a set's weights are lens by lens");
   ok(W.wtFmt(474) === "474 g" && W.wtFmt(1480) === "1.48 kg" && W.wtFmt(2000) === "2 kg", "a weight in words: grams under a kilo, kilos from there");
 }
+
+// every photo lens (an f/ stop) has its screw-in filter thread, or is in ft_pending.json with the reason (ACC Boss 25.12, after Fitussi's Tokina 11-16 had none):
+// a new lens can't come in without one unnoticed (Data Research)
+{ const FP = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "catalog", "front", "ft_pending.json"), "utf8")).pending, fresh = [], stale = [], seen = new Set();
+  for (const e of A.ITEM.values()) { if (!e.it.lens) continue; const sp = A.lensSpec(e.it, e.s.id); if (!sp) continue;
+    if (!/f\//.test([sp.label || "", ...(sp.per || []).map(x => x.label || "")].join(" "))) continue;
+    const k = e.h.id + " | " + e.it.name, t = A.lensThread(e.it, sp); seen.add(k);
+    if (!t && !FP[k]) fresh.push(k); if (t && FP[k]) stale.push(k); }
+  for (const k of Object.keys(FP)) if (!seen.has(k)) stale.push(k + " (not in a catalog)");
+  ok(!fresh.length, "every photo lens has its filter thread, or is in ft_pending.json with the reason" + (fresh.length ? ": new: " + fresh.slice(0, 20).join("; ") : ""));
+  ok(!stale.length, "ft_pending.json lists only photo lenses still in a catalog with no thread" + (stale.length ? ": take out: " + stale.slice(0, 20).join("; ") : ""));
+  const tk = [...A.ITEM.values()].find(e => e.h.id === "fitussi" && /^Tokina AF 11-16mm F\/2\.8$/.test(e.it.name)), g16 = [...A.ITEM.values()].find(e => e.h.id === "different" && /Sigma DG HSM Art 14mm f\/1\.8 EF/.test(e.it.name));
+  ok(tk && A.lensThread(tk.it, A.lensSpec(tk.it, tk.s.id)).one === "77", "Fitussi's Tokina 11-16 f/2.8: 77 mm (every version)");
+  ok(!g16 || A.lensThread(g16.it, A.lensSpec(g16.it, g16.s.id)).one === "none", "Sigma 14 f/1.8 Art: no filter thread (Sigma: \"Filter Size -\")"); }
