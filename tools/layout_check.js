@@ -105,6 +105,8 @@ const SCREENS = {
   authsheet: `window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => null, emailIn() {} }; app.productions.length = 0; app.view = "welcome"; render(); authSheet(true);`,
   privacy: `window.AC_CONFIG = { firebase: {} }; window.AC_AUTH = { user: () => ({ name: "N" }), emailIn() {} }; app.view = "privacy"; render();`,
   meask: `app.view = "home"; render(); setTimeout(meAskDialog, 30);`,
+  // an item straight in a category, at its top (Ofir 25.12: "Monitor Wheel Stand" sat in a frame on the block's frame), under a long category name (its open-all arrow beside the name)
+  catdirect: `const c = DATA.rental_houses.find(h => h.id === "utopia").categories.find(c => c.name === "Camera Accessories"), it0 = c.subcategories[0].items[0], t = Object.assign({}, it0, { id: "utopia:lc-direct", name: "Monitor Wheel Stand" }); if (!c.direct.items.some(x => x.id === t.id)) { c.direct.items.push(t); ITEM.set(t.id, { it: t, h: DATA.rental_houses.find(h => h.id === "utopia"), c, s: c.direct }); } app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; app.open.add(c.id); render(); document.querySelectorAll('#tree details.cat[data-k="' + c.id + '"] details[data-k]').forEach(d => app.open.add(d.dataset.k)); render(); const sm = document.querySelector('#tree details.cat[data-k="' + c.id + '"] > summary'); window.scrollTo(0, scrollY + sm.getBoundingClientRect().top - 140);`,
   // Share AC CamList: which phone the link goes to (Ofir 24.12, option B)
   share: `app.view = "home"; render(); showModal(shareAskHtml());`,
 };

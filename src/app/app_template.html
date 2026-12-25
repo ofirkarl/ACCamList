@@ -3747,7 +3747,16 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root #tree details.brand > summary, :root #tree .mfr-head, :root #tree .mfr-head.closed { background: var(--surface); border: 0; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--fg); box-shadow: inset 0 -.5px 0 var(--blk-sep); }
 :root #tree details.brand:not([open]) > summary, :root #tree .mfr-head.closed { color: var(--muted); font-weight: 500; }
 :root #tree details.brand[open] > ul, :root #tree details.brand[open] > details.brand { margin-inline-start: 12px; border-inline-start: 2px solid color-mix(in srgb, var(--tape) 55%, var(--surface)); }
-:root #tree .mfr-head:not(.closed) ~ li.item { margin-inline-start: 12px; }   /* a maker's items in, under its open name, flush (as in the preview) */
+:root #tree .mfr-head:not(.closed) ~ li.item { margin-inline-start: 12px; }
+/* a heading's open-all arrow at one fixed place on every heading (Ofir 25.12): at the end of the name's space, just before the count, in
+   the middle of the name's height; never dropped to a line of its own under a long name. The same for a category and a subcategory */
+:root #tree .cat-title > .cat-nm { display: flex; align-items: center; gap: 6px; }
+:root #tree .cat-title > .cat-nm > .nm-tools { flex: none; margin: 0 0 0 auto; }
+:root #tree .cat-title > .cat-nm > .cat-nm-t { flex: 0 1 auto; min-width: 0; overflow-wrap: break-word; }   /* a name too long for its line wraps, and a word too long for it breaks, rather than pushing the arrow over the count */
+:root #tree details.sub > summary > .sub-title { flex: 1 1 auto; min-width: 0; }
+:root #tree details.sub > summary > .sub-title > .deep-all { flex: none; margin-inline-start: auto; }
+/* items straight in a category (one of his own, e.g. "Monitor Wheel Stand"): rows of the block, not a framed box inside it (Ofir 25.12: no frame on a frame) */
+:root #tree > details.cat .items.direct { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }   /* a maker's items in, under its open name, flush (as in the preview) */
 :root #tree li.item { background: transparent; border: 0; box-shadow: inset 0 -.5px 0 var(--blk-sep); }
 :root #tree details.brand.fmt > summary .bname::before { display: none; }
 /* Camera List: every section a block, its bar on top */
