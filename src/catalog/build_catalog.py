@@ -193,6 +193,12 @@ LINKS = _json.load(open(_LINK_FILE, encoding="utf-8")) if _os.path.exists(_LINK_
 _STOPS_FILE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "set_stops.json")
 SET_STOPS = _json.load(open(_STOPS_FILE, encoding="utf-8")) if _os.path.exists(_STOPS_FILE) else {}  # lens sets: stop of each lens
 # a house name with the wrong stop (Data Research 25.12, ACC Boss ruling): the maker's stop, by id; the name and id stay as the house writes them
+# Sources (maker pages):
+#   Ultra Prime: https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/ultra-prime-lenses/arri-ultra-prime-lenses-technical-data ("Ultra Prime 16 mm T1.9" ...)
+#   Viltrox Epic: https://viltrox.com/products/epic-1-33x-pl-set ("65 T2.8 ... 135 T2.4")
+#   Optimo 56-152 A2S: https://www.angenieux.com/lenses/legacy-series/optimo-anamorphic-56-152-a2s-compact-lens-zoom/ ("Aperture f/3.6 – T4")
+#   Sigma 135 Art: http://web.archive.org/web/20240115001947/https://www.sigmaphoto.com/135mm-f1-8-dg-hsm-a (Sigma made no EF 135 f/1.4; Utopia's page is the f/1.8)
+#   AG's Sigma set, 135 T2 (set_stops.json): https://www.sigma-global.com/en/cine-lenses/ff-high-speed-prime/135_2/
 STOP_FIX = {
     **{f"different:zeiss-ultra-prime-{f}mm-t1-7": "T1.9" for f in (16, 24, 32, 50, 65, 85)},   # ZEISS Ultra Prime: T1.9
     "utopia:viltrox-epic-65mm-t2-macro-1-33x-full-frame-anamorphic-lens-pl-mount": "T2.8",      # Viltrox Epic 65mm T2.8 Macro
