@@ -531,6 +531,25 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     for (const e of errs) bad.push(`all names @${w}px x${k}: page error ${e}`);
     await pg.close();
   }
+  // LENSCARD (Ofir 25.12, via ACC Boss: Cooke SP3's card ran 8px past a 320px screen at large text): every set's lens card, in all five
+  // houses, inside the screen and inside its own box; its lens table never scrolls sideways (where 6 a row doesn't fit, it has more rows)
+  if (!ONLY || ONLY.includes("lenscard")) for (const w of WIDTHS) for (const k of SIZES) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
+    const r = await pg.evaluate(() => { const out = []; let n = 0;
+      for (const h of DATA.rental_houses) { app.lensFrom = { browse: true, houseId: h.id, items: {} }; app.view = "lensfind"; render();
+        for (const x of lfLenses(h)) { if (!x.sp.per) continue; n++; lfSheet(x.id); const sh = document.querySelector("#modal .sheet"); if (!sh) { out.push(`${h.id}: no card for ${x.e.it.name}`); continue; }
+          const q = sh.getBoundingClientRect(), mc = sh.closest(".modal-card"), nm = x.e.it.name.slice(0, 50);
+          if (q.left < -0.5 || q.right > innerWidth + 0.5) out.push(`${h.id}: the lens card runs past the screen: "${nm}" ${Math.round(q.right - innerWidth)}px`);
+          else if (mc && mc.scrollWidth > mc.clientWidth + 1) out.push(`${h.id}: the lens card is wider than its box: "${nm}" ${mc.scrollWidth - mc.clientWidth}px`);
+          for (const lt of sh.querySelectorAll(".lt")) if (lt.scrollWidth > lt.clientWidth + 1) out.push(`${h.id}: the lens table scrolls sideways: "${nm}"`);
+          closeModal(); } }
+      if (!n) out.push("no sets found");
+      return out; });
+    for (const x of r) bad.push(`lenscard @${w}px x${k}: ${x}`);
+    for (const e of errs) bad.push(`lenscard @${w}px x${k}: page error ${e}`);
+    await pg.close();
+  }
   // dragging with a finger (Ofir 23.12: "dragging an item in the Camera List doesn't work": option 3 hid the drop marks): a line dragged by
   // its handle onto another category shows where it lands while it moves, and lands there; a line dragged onto the trash arms it and goes
   if (!ONLY || ONLY.includes("drag")) for (const w of [400, 320]) {

@@ -53,7 +53,7 @@ function render() {
   iosMaybe();   // an iPhone in Safari: how to put the app on the Home Screen, once
   if (lookUi.open && app.view !== "settings" && app.view !== "admin") { lookKeep(); look = null; lookUi.open = false; labDraw(); }   // leaving Settings closes the colors panel (what was set is kept)   // a drawer still sliding shut doesn't linger over a page drawn anew
   txSync();   // a wireless set's open drawer follows its counter, or goes with it
-  boxFit(); barWatch(); selPaint();
+  boxFit(); barWatch(); selPaint(); ltFit();
 }
 /* the page's top bar (search, category chips) stays at the top; an open sub-category's title floats right under it while its
    items scroll by (CSS: --bar-h), so it can be closed from anywhere in it */

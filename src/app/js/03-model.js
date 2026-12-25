@@ -1073,6 +1073,7 @@ function showModal(html) {
   m.className = "modal"; m.id = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
   m.innerHTML = `<div class="modal-card">${html}</div>`;
   document.body.appendChild(m);
+  ltFit();   // a set's lens table at its widest that fits, before the sheet is painted
   fitToKeyboard();
   m.querySelector(".btn.primary")?.focus();
   navSync();

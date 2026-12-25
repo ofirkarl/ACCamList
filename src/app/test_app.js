@@ -3551,3 +3551,10 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
   ok(!lostW.length, "every weight is reached by a lens in a catalog (a stop or name change can't drop one unseen)" + (lostW.length ? ": unreached: " + lostW.join("; ") : ""));
   const ut = reached(K.LENS_THREAD), lostT = Object.entries(FDJ).flatMap(([s, v]) => Object.keys(v.ftsrc || {}).filter(k => !(ut.get(s) || new Set()).has(k)).map(k => `${s} ${k}`));
   ok(!lostT.length, "every thread filed lens by lens (ftsrc) is reached by a lens in a catalog" + (lostT.length ? ": unreached: " + lostT.join("; ") : "")); }
+// a set's lens table never wider than its place (Ofir 25.12, via ACC Boss: Cooke SP3's card ran 8px past a 320px screen at large text)
+{ const sp3 = [...A.ITEM].find(([id, e]) => id === "utopia:cooke-sp3-full-frame-6-lens-prime-set"), h = sp3 ? A.specsHtml(sp3[1].it, "", {}) : "";
+  ok(/<span class="lt[^"]*" style="--k:6" data-lt="\d+" data-mx="6"/.test(h), "a set's lens table is drawn 6 a row, marked for fitting");
+  ok(/function ltFit\(\)/.test(builtHtml) && /boxFit\(\); barWatch\(\); selPaint\(\); ltFit\(\);/.test(builtHtml) && /document\.body\.appendChild\(m\);\s*ltFit\(\);/.test(builtHtml), "every page and every sheet fits its lens tables before it is painted");
+  ok(/if \(\+lt\.dataset\.mx !== 6\) swap\(6\);/.test(builtHtml) && /lt\.scrollWidth > lt\.clientWidth \+ 1 && mx > 2/.test(builtHtml), "a table is split only while it is wider than its place, and drawn at 6 a row again first (a wider screen)");
+  ok(/\.f-set \{ display: grid; gap: 4px; min-width: 0; \}/.test(builtHtml) && /\.lt-row > \.lt \{ min-width: 0; \}/.test(builtHtml), "the table never widens its card");
+}

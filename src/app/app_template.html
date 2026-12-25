@@ -1035,7 +1035,7 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 .f-info dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--hair); }
 .f-info dt { font-size: var(--fs-sm); color: var(--muted); }
 .f-info dd { margin: 2px 0 0; font-weight: 500; }
-.f-set { display: grid; gap: 4px; }
+.f-set { display: grid; gap: 4px; min-width: 0; }
 .f-set-h { font-size: var(--fs-sm); color: var(--muted); }
 .f-set .lens-line { display: block; white-space: normal; line-height: 1.7; font-size: var(--fs-md); color: var(--fg); }
 .fv .f-card .add { height: 34px; width: 96px; padding-inline: 0; justify-content: center; }
@@ -2923,7 +2923,8 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .item .stepper, .f-card .stepper { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); box-shadow: inset 0 0 0 1px var(--accent); }
 /* a set lens by lens: a small table like the Lens Cards (MM over T and CF), each column its own width, left aligned, no frame:
    the MM row a band in a light palette tint, a hairline under CF, a bigger set's next rows set off by a gap */
-.lt-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; column-gap: 8px; margin-top: 4px; }
+.lt-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; column-gap: 8px; margin-top: 4px; min-width: 0; }
+.lt-row > .lt { min-width: 0; }   /* the table never widens its card: where it doesn't fit, ltFit gives it more rows (Ofir 25.12) */
 .lt { display: inline-grid; grid-template-columns: auto repeat(var(--k), auto); max-width: 100%; overflow-x: auto; font-size: var(--fs-md); line-height: 1.2; font-variant-numeric: tabular-nums; }
 .lt > span { padding: 2px 4px; text-align: center; white-space: nowrap; color: var(--fg); }
 .lt > .lt-h { padding-inline: 6px 3px; text-align: left; font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .06em; color: var(--muted); align-self: stretch; display: flex; align-items: center; }

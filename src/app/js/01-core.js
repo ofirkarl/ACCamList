@@ -245,10 +245,16 @@ function perHtml(per, hi, around, cf) {
 }
 /* a set lens by lens as a small table, like the Lens Cards: the same three rows in every set, focal length, stop and close focus
    (a figure not known: a dash).
-   At most 6 lenses a row; a bigger set in even rows (8: 4 + 4), the columns lined up from row to row */
+   At most 6 lenses a row; a bigger set in even rows (8: 4 + 4), the columns lined up from row to row. Where that is wider than its
+   place (a phone, large text, a row of threads: Ofir 25.12), ltFit splits it into more rows, fewer lenses each, until it fits */
+const LT_ARGS = new Map(); let ltSeq = 0;
 function perTableHtml(per, hi, fd) {   // hi: the focal length looked for (Find a lens), its column marked; fd (frontShow): a row of threads, or fronts, where the set's differ
   if (!per || !per.length) return "";
-  const n = per.length, rows = Math.ceil(n / 6), k = Math.ceil(n / rows), fr = !!(fd && fd.per && !fd.same);
+  const id = ++ltSeq; LT_ARGS.set(id, [per, hi, fd]);
+  return `<span class="lt-row">${ltHtml(per, hi, fd, 6, id)}</span>`;
+}
+function ltHtml(per, hi, fd, mx, id) {
+  const n = per.length, rows = Math.ceil(n / mx), k = Math.ceil(n / rows), fr = !!(fd && fd.per && !fd.same);
   let out = "";
   for (let r = 0; r < rows; r++) {
     const part = per.slice(r * k, r * k + k), pad = k - part.length;
@@ -258,8 +264,24 @@ function perTableHtml(per, hi, fd) {   // hi: the focal length looked for (Find 
     out += line("mm", "MM", perMM, true) + line("t", "T", x => (x.label || "").replace(/^T\s*/i, "") || "–") + line("cf", "CF", x => x.mod || "–");
     if (fr) out += line("fd", fd.kind === "t" ? "THREAD" : "Ø", x => fd.cellOf(x.f));
   }
-  return `<span class="lt-row"><span class="lt${fr ? " x-fd" : ""}" style="--k:${k}" title="Lens by lens: focal length, stop, close focus">${out}</span></span>`;
+  return `<span class="lt${fr ? " x-fd" : ""}" style="--k:${k}" data-lt="${id}" data-mx="${mx}" title="Lens by lens: focal length, stop, close focus">${out}</span>`;
 }
+/* every lens table on the page at its widest that fits: drawn at 6 a row, split (5, 4, 3, 2) only where it is wider than its place.
+   Run as the page or a sheet is drawn, before it is painted, and again when the screen's width changes */
+function ltFit() {
+  if (typeof document === "undefined" || !LT_ARGS.size) return;
+  const seen = new Set();
+  for (let lt of document.querySelectorAll(".lt[data-lt]")) {
+    const id = +lt.dataset.lt, a = LT_ARGS.get(id); seen.add(id); if (!a) continue;
+    if (!lt.clientWidth) continue;   // not shown (a closed folder): fitted when it opens, as the page is drawn again
+    const swap = mx => { const t = document.createElement("span"); t.innerHTML = ltHtml(a[0], a[1], a[2], mx, id); const nl = t.firstElementChild; lt.replaceWith(nl); lt = nl; };
+    if (+lt.dataset.mx !== 6) swap(6);
+    const n = a[0].length;
+    for (let mx = 6; lt.scrollWidth > lt.clientWidth + 1 && mx > 2 && Math.ceil(n / Math.ceil(n / mx)) > 2; ) { mx = Math.ceil(n / (Math.ceil(n / mx) + 1)); swap(mx); }
+  }
+  for (const id of LT_ARGS.keys()) if (!seen.has(id)) LT_ARGS.delete(id);   // tables no longer on the page
+}
+if (typeof addEventListener === "function") { let ltRaf = 0, ltW = 0; addEventListener("resize", () => { if (innerWidth === ltW || ltRaf) return; ltRaf = requestAnimationFrame(() => { ltRaf = 0; ltW = innerWidth; ltFit(); }); }); }
 /* ---------- specs: lens coverage, camera sensor ---------- */
 const COV_LABEL = { FF: "Full frame", LF: "Large format", S35: "Super 35", "APS-C": "APS-C / S35", S16: "Super 16", MFT: "MFT", MF: "Medium format", "2/3": '2/3" B4' };
 const COV_RANK = { "2/3": 0, S16: 1, MFT: 2, "APS-C": 3, S35: 3, FF: 4, LF: 4, MF: 5 };
