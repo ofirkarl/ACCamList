@@ -36,6 +36,8 @@ const SCREENS = {
   // Preview & export on a phone (Ofir 23.12: "Tap to send" ran out of the WhatsApp button at 360px; the phone preview was never measured)
   preview: `app.pid = P.id; app.view = "production"; app.tab = "list"; render(); openPreview(P);`,
   camlist: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
+  // the Camera List's ⋯ menu open (Ofir 25.12): Edit, Copy to/from, Save as a list, then Clear list apart
+  camenu: `app.pid = P.id; app.view = "production"; app.tab = "list"; render(); addMenuOpen(document.querySelector(".tabpane .lt-more")); document.activeElement.blur();`,   // (as a finger leaves it: no keyboard focus ring on its first row)
   camempty: `Object.keys(P.items).forEach(k => delete P.items[k]); app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
   // an empty list with everything that can sit over its sections: a coverage warning, checked notes, the old-sections note
   camstack: `Object.keys(P.items).forEach(k => delete P.items[k]); P.byCat = false; const all = [...ITEM.keys()], cam = all.filter(id => { const c = ITEM.get(id).it.camera; return c && c.lensCheck && COV_RANK[c.sensor] === 4; }), len = all.filter(id => { const l = ITEM.get(id).it.lens; return l && COV_RANK[l.coverage] === 3; });
@@ -167,7 +169,7 @@ const SAME = [
   ["homeone", ".sel-dock .sel-b"], ["homesel", ".sel-dock .sel-b"], ["archsel", ".sel-dock .sel-b"],   // the selection's tiles, one height
   ["impkid", "#modal .imp-kid .btn, #modal .imp-kid .x"], ["impsplit", "#modal .imp-split"], ["impsplit", "#modal .imp-row .stepper"],
   ["impsplit", "#modal .imp-ctl > .icon-btn"], ["cvrev", "#modal .imp-ctl > .icon-btn"], ["impset", "#modal .imp-ctl > .icon-btn"],   // Split and Note, one square (option C)
-  ["editdeep", "#tree li.item.edit > .cap > *"], ["camedit", "#listSecs li.line.edit .cap > *"], ["camedit", ".tabpane .list-tools > .lt-ico"], ["camlist", ".tabpane .list-tools > .lt-ico"],   // the end-cap's two icons one size; the bar's tools one size
+  ["editdeep", "#tree li.item.edit > .cap > *"], ["camedit", "#listSecs li.line.edit .cap > *"], ["camedit", ".tabpane .list-tools > .lt-ico"], ["camlist", ".tabpane .list-tools > .lt-ico"], ["camenu", ".tabpane .lt-menu:not([hidden]) > button"],   // the end-cap's two icons one size; the bar's tools one size
   ["editdeep", "#tree .add-plus .add-pl"], ["editmenu", "#tree .add-menu:not([hidden]) > button"],   // the "+" at every level one square; its menu's two choices one height (Ofir 24.12, B)
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
   ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["apk", "#modal .modal-actions.pair .btn"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"], ["signin", ".wl-sign .wl-in"], ["signback", ".wl-sign .wl-in"], ["mailwait", ".wl-sign .wl-in"],
@@ -599,7 +601,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "T", houseId: "utopia" }); P.byCat = true; app.productions.push(P);
       H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 9 === 0).forEach(it => setQty(P, it.id, 1));
       app.pid = P.id; app.view = "production";
-      for (const [tab, barSel, pen, rowSel] of [["add", ".tabpane > .bar.pad", '[data-act="cat-editmode"]', "#tree li.item[data-row], #tree details[data-k] > summary"], ["list", ".tabpane .list-tools.lt-one", '[data-act="list-editmode"]', "#listSecs li.line[data-line], #listSecs .section > h3"]]) {
+      for (const [tab, barSel, pen, rowSel] of [["add", ".tabpane > .bar.pad", '[data-act="cat-editmode"]', "#tree li.item[data-row], #tree details[data-k] > summary"], ["list", ".tabpane .list-tools.lt-one", ".tabpane .list-tools .lt-slot", "#listSecs li.line[data-line], #listSecs .section > h3"]]) {
         app.tab = tab; app.editCat = false; app.editList = false; render(); closeModal(); await wait();
         if (tab === "add") { document.querySelectorAll("#tree details[data-k]").forEach(d => app.open.add(d.dataset.k)); render(); await wait(); }
         const bar = () => document.querySelector(barSel); if (!bar()) { out.push(`${tab}: no bar`); continue; }
@@ -630,7 +632,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           if (!a) { out.push(`${tab}: no row in the middle of the list`); break; }
           const nx = el => { const n = el && el.querySelector(".nm, .cat-nm, .sub-title > span, .bname, h3 > span .tape"); return n ? n.getBoundingClientRect().left : null; }, x0 = nx(a);
           const off = a.getBoundingClientRect().top - top(), id = a.dataset.row || a.dataset.line || (a.parentElement.dataset.k ? "k:" + a.parentElement.dataset.k : "s:" + a.parentElement.dataset.sec), p0 = document.querySelector(pen).getBoundingClientRect();
-          document.querySelector(pen).click(); await new Promise(r => setTimeout(r, 420));   // M3: out, the switch, in
+          document.querySelector(tab === "list" && step === "on" ? '.lt-menu [data-act="list-editmode"]' : pen).click(); await new Promise(r => setTimeout(r, 420));   // M3: out, the switch, in (the Camera List: Edit from the ⋯ menu, back with ✓ in its place)
           const b2 = id.startsWith("k:") ? document.querySelector(`#tree details[data-k="${CSS.escape(id.slice(2))}"] > summary`) : id.startsWith("s:") ? document.querySelector(`#listSecs .section[data-sec="${CSS.escape(id.slice(2))}"] > h3`) : document.querySelector(`[data-row="${CSS.escape(id)}"], [data-line="${CSS.escape(id)}"]`);
           const p1 = document.querySelector(pen).getBoundingClientRect();
           if (!b2) { out.push(`${tab} edit ${step}: the row in the middle is gone`); continue; }
@@ -640,7 +642,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           if (Math.abs(p1.top - p0.top) > 0.5 || Math.abs(p1.left - p0.left) > 0.5) out.push(`${tab} edit ${step}: the pencil moved (${Math.round(p0.left)},${Math.round(p0.top)} -> ${Math.round(p1.left)},${Math.round(p1.top)})`);
         }
       }
-      if (looks.add && looks.list) for (const key of ["h", "bg", "sh", "slots"]) if (looks.add[key] !== looks.list[key] && !(key === "h" && innerWidth < 360))   // under 360px the Camera List's bar is two rows (the field over its five buttons)
+      if (looks.add && looks.list) for (const key of ["h", "bg", "sh", "slots"]) if (looks.add[key] !== looks.list[key])   // one bar, one height, at every width (25.12: the Camera List has two buttons, as Add Gear three)
         out.push(`the bar isn't the same in both screens: ${key} ${looks.add[key]} (Add Gear) / ${looks.list[key]} (Camera List)`);
       return out; });
     for (const x of r) bad.push(`sticky @${w}px x${k}: ${x}`);
@@ -652,6 +654,44 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
   // where it was, and the pencil and the floating title too; a tap on the search field, at the top of the page and deep in it, then the
   // keyboard taking half the screen, scrolls nothing. And Open all / Close all (Ofir 24.12): anything open, and it closes everything;
   // only when everything is closed does it open it all, in both screens
+  // the Camera List's ⋯ menu (Ofir 25.12, via ACC Boss), with a real finger: it opens under ⋯ inside the screen, each row 44px or more,
+  // and nothing on the page moves; a tap elsewhere closes it (and does nothing else), so do Back and Escape; a choice closes it and acts;
+  // Clear list's first tap arms it and keeps the menu open
+  if (!ONLY || ONLY.includes("ltmenu")) for (const [w, k] of [[400, 1], [400, 1.5], [320, 1.5]]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = [], out = [], tag = `ltmenu @${w}px x${k}`; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
+    await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+    const tapOn = async sel => { const r = await pg.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const q = e.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; }, sel); if (!r) return false; await pg.touchscreen.tap(r.x, r.y); await pg.waitForTimeout(150); return true; };
+    await pg.evaluate(() => { app.settings.welcomed = true; closeModal(); app.productions.length = 0; const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "T", houseId: "utopia" }); P.byCat = true; app.productions.push(P);
+      H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 9 === 0).forEach(it => setQty(P, it.id, 1)); closeModal(); app.pid = P.id; app.view = "production"; app.tab = "list"; app.editList = false; render(); window.scrollTo(0, 600); });
+    await pg.waitForTimeout(150);
+    const snap = () => pg.evaluate(() => { const q = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(v => v.toFixed(1)).join(","); };
+      const m = document.querySelector(".tabpane .lt-menu"), mo = m && !m.hidden, mb = document.querySelector(".tabpane .lt-more");
+      return { sy: scrollY, bar: q(".tabpane .list-tools.lt-one"), more: q(".tabpane .lt-more"), line: q("#listSecs li.line"), open: mo, exp: mb && mb.getAttribute("aria-expanded"), ed: !!app.editList, modal: !!document.getElementById("modal"), foc: document.activeElement === mb,
+        rows: mo ? [...m.querySelectorAll(":scope > button")].map(x => Math.round(x.getBoundingClientRect().height)) : [], box: mo ? (r => [r.left, r.top, r.right, r.bottom])(m.getBoundingClientRect()) : null, mbb: mb ? mb.getBoundingClientRect().bottom : 0,
+        floor: (n => n ? n.getBoundingClientRect().top : innerHeight)(document.querySelector(".navbar:not([hidden]), .dock:not([hidden])")), armed: !!document.querySelector(".lt-menu [data-act='reset-gear'].armed") }; });
+    const s0 = await snap(); await tapOn(".tabpane .lt-more"); const s1 = await snap();
+    if (!s1.open || s1.exp !== "true") out.push("a tap on ⋯ doesn't open its menu");
+    else { if (s1.rows.length !== 4 || s1.rows.some(h => h < 44)) out.push(`the menu's rows: ${s1.rows.join("/")}px (4 rows, each 44px or more)`);
+      const [l, t, r, bo] = s1.box; if (l < 8 || r > w - 8 || t < s1.mbb || bo > s1.floor - 4) out.push(`the menu isn't under ⋯ inside the screen (${l.toFixed(0)},${t.toFixed(0)} – ${r.toFixed(0)},${bo.toFixed(0)}; ⋯ ends at ${s1.mbb.toFixed(0)}, the bottom bar at ${s1.floor.toFixed(0)})`); }
+    for (const key of ["sy", "bar", "more", "line"]) if (s0[key] !== s1[key]) out.push(`opening the menu moved ${key} (${s0[key]} -> ${s1[key]})`);
+    await pg.touchscreen.tap(4, 500); await pg.waitForTimeout(150); const s2 = await snap();
+    if (s2.open || s2.exp !== "false") out.push("a tap elsewhere doesn't close the menu"); if (s2.ed || s2.modal || s2.sy !== s0.sy) out.push("a tap elsewhere did more than close the menu");
+    await tapOn(".tabpane .lt-more"); await pg.evaluate(() => stepBack()); await pg.waitForTimeout(100); const s3 = await snap();
+    if (s3.open) out.push("Back doesn't close the menu"); if (s3.ed || s3.modal) out.push("Back did more than close the menu");
+    if (await pg.evaluate(() => app.view !== "production" || app.tab !== "list")) out.push("Back left the Camera List instead of closing the menu");
+    await tapOn(".tabpane .lt-more"); await pg.keyboard.press("Escape"); await pg.waitForTimeout(100); const s4 = await snap();
+    if (s4.open || !s4.foc) out.push("Escape doesn't close the menu and give ⋯ the focus back");
+    await tapOn(".tabpane .lt-more"); await tapOn(".tabpane .lt-menu:not([hidden]) [data-act='reset-gear']"); const s5 = await snap();
+    if (!s5.open || !s5.armed) out.push("Clear list's first tap should arm it and keep the menu open");
+    await pg.keyboard.press("Escape"); await pg.waitForTimeout(100);
+    await tapOn(".tabpane .lt-more"); await tapOn(".tabpane .lt-menu:not([hidden]) [data-act='cpf-open']"); const s6 = await snap();
+    if (s6.open || !s6.modal) out.push("Copy to/from doesn't close the menu and open its sheet"); await pg.evaluate(() => closeModal());
+    await tapOn(".tabpane .lt-more"); await tapOn(".tabpane .lt-menu:not([hidden]) [data-act='list-editmode']"); await pg.waitForTimeout(400); const s7 = await snap();
+    if (s7.open || !s7.ed) out.push("Edit doesn't close the menu and turn edit mode on");
+    for (const x of out) bad.push(`${tag}: ${x}`); for (const e of errs) bad.push(`${tag}: page error ${e}`);
+    await pg.close();
+  }
   if (!ONLY || ONLY.includes("tap")) for (const [w, k] of [[400, 1.5], [400, 1], [320, 1.5]]) {
     const H0 = 820, pg = await b.newPage({ viewport: { width: w, height: H0 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
@@ -670,7 +710,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 5 === 0).forEach(it => setQty(P, it.id, 1)); closeModal();
       app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; app.q = ""; app.editCat = false; app.editList = false; render();
       for (let i = 0; i < 3; i++) { document.querySelectorAll("#tree details[data-k]").forEach(d => app.open.add(d.dataset.k)); render(); } });
-    for (const [tab, pen, rowSel] of [["add", '[data-act="cat-editmode"]', "#tree li.item[data-row], #tree details[data-k] > summary"], ["list", '[data-act="list-editmode"]', "#listSecs li.line[data-line], #listSecs .section[data-sec] > h3"]]) {
+    for (const [tab, pen, rowSel] of [["add", '[data-act="cat-editmode"]', "#tree li.item[data-row], #tree details[data-k] > summary"], ["list", ".tabpane .list-tools .lt-slot", "#listSecs li.line[data-line], #listSecs .section[data-sec] > h3"]]) {
       await pg.evaluate(tab => { app.tab = tab; app.editCat = false; app.editList = false; render(); closeModal();
         // deep in it: Add Gear with Support's Tripods & Heads floating under the bar, the Camera List at its Support section
         const bar = document.querySelector(".tabpane > .bar.pad, .tabpane .list-tools.lt-one").getBoundingClientRect().height;
@@ -680,7 +720,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       for (const step of ["on", "off"]) {
         const a = await where(rowSel, pen); if (!a.id) { out.push(`${tab}: no row in the middle of the list`); break; }
         if (tab === "add" && step === "on" && !a.stuck) out.push("add: no subcategory title floating under the bar (the place to test)");
-        await tapOn(pen); await pg.waitForTimeout(450);
+        if (tab === "list" && step === "on") { await tapOn(pen); await pg.waitForTimeout(120); await tapOn('.lt-menu:not([hidden]) [data-act="list-editmode"]'); } else await tapOn(pen); await pg.waitForTimeout(450);   // the Camera List: ⋯ then Edit; ✓ to leave
         const b2 = await where(rowSel, pen), y = await yOf(a.id);
         if (y === null) out.push(`${tab} edit ${step}: the row in the middle is gone`); else if (Math.abs(y - a.y) > 1) out.push(`${tab} edit ${step}, a finger's tap: the row in the middle of the screen moved ${(y - a.y).toFixed(1)}px`);
         if (Math.abs(b2.pen - a.pen) > 0.5) out.push(`${tab} edit ${step}, a finger's tap: the pencil moved`);

@@ -436,6 +436,20 @@ function mediaRedraw(p) {
 }
 const SEC_CAT = { camera: "camera", lens: "lenses", filters: "filters", accessories: "camera_accessories" };
 const secTape = s => s.cat ? (s.cat === "_other" ? "var(--sec-custom, var(--pal-slate))" : catTape({ id: s.cat })) : SEC_CAT[s.id] && (app.settings.catColors || {})[SEC_CAT[s.id]] ? catTape({ id: SEC_CAT[s.id] }) : `var(--sec-${s.custom ? "custom" : s.id}, var(--pal-slate))`;
+/* the Camera List's bar (Ofir 25.12, via ACC Boss): [search][Open all][⋯]. ⋯ opens a small menu under it, as Apple's pull-down
+   menus: Edit, Copy to/from (the sheet with its Copy from / Copy to switch), Save as a list, and apart, in red, Clear list (a tap arms
+   it, a second clears; the menu stays open between them). Save and Clear are in it only when the list has lines. It floats (the "+"'s
+   menu machinery: fixed under ⋯, a tap elsewhere, Escape or Back closes it, the arrow keys move in it), so nothing moves when it opens.
+   In edit mode a filled ✓ (Done) takes ⋯'s place, to leave in one tap. Add Gear keeps its pencil */
+const MORE_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`;
+const DONE_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+const BIN_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg>`;
+const LT_DONE = `<button class="btn icon-btn lt-ico lt-slot primary" type="button" data-act="list-editmode" aria-pressed="true" aria-label="Done editing the list" title="Done">${DONE_ICON}</button>`;
+const ltMore = lines => `<button class="btn icon-btn lt-ico lt-slot lt-more" type="button" data-act="add-menu" aria-haspopup="menu" aria-expanded="false" aria-label="More: edit, copy, save or clear the list" title="More">${MORE_ICON}</button>` +
+  `<div class="add-menu lt-menu" role="menu" aria-label="The list" hidden><button type="button" role="menuitem" data-act="list-editmode" aria-pressed="false"><span>Edit</span>${PEN_ICON}</button>` +
+  `<button type="button" role="menuitem" data-act="cpf-open"><span>Copy to/from</span>${COPY_ICON}</button>` +
+  (lines ? `<button type="button" role="menuitem" data-act="list-save" aria-label="Save as a list in Favorites"><span>Save as a list</span>${LIST_ICON}</button><hr aria-hidden="true">` +
+    `<button class="danger" type="button" role="menuitem" data-act="reset-gear" id="resetBtn"><span>Clear list</span>${BIN_ICON}</button>` : "") + `</div>`;
 function viewList(p, h) {
   const ou = otherUnit(p);   // the production's other unit: its gear one tap away when this list is empty
   const t = totals(p), by = linesBySection(p), issues = coverageIssues(p), clashes = clashIssues(p);
@@ -457,10 +471,10 @@ function viewList(p, h) {
     </div>`;
   }).join("");
   return `<section class="pad">
-    <div class="list-tools lt-one sbar${(app.lq || "").trim() ? " open" : ""}" data-keep="tools" style="--sbn: 5">
+    <div class="list-tools lt-one sbar${(app.lq || "").trim() ? " open" : ""}" data-keep="tools" style="--sbn: 2">
       <label class="search lsearch" for="lq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
         <input data-sug="search" id="lq" type="search" placeholder="Search" autocomplete="off" value="${esc(app.lq || "")}" aria-label="Search the Camera List (${t.lines} items, ${t.pcs} pcs)"></label>
-      ${t.lines ? allBtn("sec-all", anyOpen) : allBtn("sec-all", false).replace('class="btn icon-btn lt-ico"', 'class="btn icon-btn lt-ico gone" tabindex="-1" aria-hidden="true"')}<button class="btn icon-btn lt-ico" type="button" data-act="cpf-open" aria-label="Copy from another list" title="Copy from another list">${COPY_ICON}</button><button class="btn icon-btn lt-ico${t.lines ? "" : " gone"}" type="button" data-act="list-save" aria-label="Save as a list in Favorites" title="Save as a list"${t.lines ? "" : ' tabindex="-1" aria-hidden="true"'}>${LIST_ICON}</button><button class="btn icon-btn lt-ico clear-list${t.lines ? "" : " gone"}" type="button" data-act="reset-gear" id="resetBtn" aria-label="Clear list" title="Clear list"${t.lines ? "" : ' tabindex="-1" aria-hidden="true"'}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg></button><button class="btn icon-btn lt-ico${ed ? " primary" : ""}" type="button" data-act="list-editmode" aria-pressed="${ed}" aria-label="${ed ? "Done editing the list" : "Edit the list"}" title="${ed ? "Done editing" : "Edit the list"}">${PEN_ICON}</button>${SB_CANCEL}</div>
+      ${t.lines ? allBtn("sec-all", anyOpen) : allBtn("sec-all", false).replace('class="btn icon-btn lt-ico"', 'class="btn icon-btn lt-ico gone" tabindex="-1" aria-hidden="true"')}${ed ? LT_DONE : ltMore(t.lines)}${SB_CANCEL}</div>
     ${!t.lines && ou && Object.keys(ou.items || {}).length ? `<button class="btn ghost sm u2-pull" type="button" data-act="cpf-open" data-from="${esc(ou.id)}">${COPY_ICON}<span>Copy from ${ou.mainOf ? "2nd Unit" : "Main Unit"}</span></button>` : ""}
     <div id="copyFallback"></div>
     ${byCat(p) ? "" : `<div class="bycat-ask"><span class="hint">This list uses the old fixed sections.</span><button class="btn sm" type="button" data-act="list-bycat">Use categories</button></div>`}

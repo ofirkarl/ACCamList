@@ -3925,6 +3925,14 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 .add-menu > button > span { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
 .add-menu b { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .add-menu { animation: none; } }
+/* the Camera List's ⋯ menu (Ofir 25.12): each row its word, then its icon at the end, as Apple's pull-down menus; Clear list apart, in red;
+   its first tap arms it (filled red), the second clears */
+.add-menu.lt-menu > button { justify-content: space-between; gap: 16px; }
+.add-menu.lt-menu > button > span { flex: 1 1 auto; }
+.add-menu.lt-menu > hr { height: 1px; margin: 4px 8px; border: 0; background: var(--line); }
+.add-menu.lt-menu > button.danger, .add-menu.lt-menu > button.danger > svg { color: var(--danger); }
+.add-menu.lt-menu > button.danger.armed { background: var(--danger); }
+.add-menu.lt-menu > button.danger.armed, .add-menu.lt-menu > button.danger.armed > svg { color: var(--surface); }
 /* ===== One grip and one edit mode for Add Gear and the Camera List (Ofir 24.12, via ACC Boss) =====
    The grip (G1): iOS's reorder grip, three short lines in the quiet ink, in the middle of the row's height, in edit mode only. It sits in the
    middle of the space before the name; on a folder's (or maker's) thin rail it sits on the rail, which breaks around it. The lines are only
@@ -4006,7 +4014,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap { position: relative; inset: auto; width: auto; height: auto; display: flex; align-items: center; justify-content: flex-end; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 :root .tabpane .list-tools.lt-one { container-type: scroll-state; }   /* (the search no longer wraps to a line of its own: one bar height everywhere) */
 /* the bar (Ofir 24.12, S2): the field, then its buttons at the end, 44px high, the same slots in both screens (Add Gear: Lens, Open all,
-   Edit; the Camera List: Open all, Copy, Save as a list, Clear, Edit, as before this week, Ofir 24.12). Focus stretches the field over the buttons to Cancel, 250ms on an
+   Edit; the Camera List: Open all and ⋯, its menu holding Edit, Copy to/from, Save as a list and Clear list, Ofir 25.12). Focus stretches the field over the buttons to Cancel, 250ms on an
    iOS-like ease-out with no overshoot; folding back takes 180ms. Only the field's width changes: the bar's height and what is under it stay */
 :root .sbar { position: relative; display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 8px; min-height: 44px; }
 :root .sbar > .search { position: absolute; z-index: 3; left: 0; right: calc(var(--sbn, 2) * 52px); width: auto; max-width: none; padding-inline: 10px; gap: 6px; top: 50%; height: 44px; min-height: 44px; margin: -22px 0 0; box-sizing: border-box; flex: none; transition: right 180ms cubic-bezier(.4, 0, .6, 1); }
@@ -4015,15 +4023,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
    its magnifier alone (the word unseen, never cut); a tap stretches it to Cancel, where the word shows again */
 :root .sbar > .search.lsearch { container: sbf / inline-size; }
 @container sbf (width < calc(3.3em + 24px)) { :root .sbar > .search.lsearch input::placeholder { color: transparent; } }
-/* under 360px the Camera List's five buttons (Open all, Copy, Save, Clear, Edit; Ofir 24.12: the set he had before this week) leave the
-   field no room beside them: the field takes a row of its own over them (it still stretches to Cancel); the buttons stay below */
-@media (max-width: 359px) {
-  :root .tabpane .list-tools.lt-one.sbar { padding-top: 68px; }   /* its 16px, the field's row (44) and 8 between */
-  :root .list-tools.sbar > .search { top: 16px; right: 0; margin: 0; }
-  :root .list-tools.sbar.open > .search { right: calc(var(--sbc, 3.6em) + 8px); }
-  :root .list-tools.sbar > .sb-cancel { top: 16px; margin: 0; }
-  :root .list-tools.sbar.open > .btn { opacity: 1; visibility: visible; }
-}   /* Add Gear's three buttons leave the field its placeholder whole at 320px, text x1.5 */
+/* (the Camera List's bar has two buttons since 25.12, [Open all][⋯]: one row at every width, as Add Gear's) */
 :root .sbar.open > .search { right: calc(var(--sbc, 3.6em) + 8px); transition: right 250ms cubic-bezier(.32, .72, 0, 1); }
 :root .sbar > .btn { flex: none; transition: opacity 120ms linear 60ms, visibility 0s; }
 :root .sbar.open > .btn { opacity: 0; visibility: hidden; transition: opacity 100ms linear, visibility 0s linear 100ms; }

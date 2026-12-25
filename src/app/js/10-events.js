@@ -161,6 +161,7 @@ document.addEventListener("click", e => {
   if (addMenuBtn && !(e.target.closest && e.target.closest(".add-menu, [data-act='add-menu']"))) addMenuClose();   // the "+"'s menu: a tap anywhere else closes it   // the wireless set's little drawer: a tap anywhere else closes it
   if (!b || b.disabled) return;
   const act = b.dataset.act, id = b.dataset.id, f = b.dataset.f;
+  if (addMenuBtn && act !== "reset-gear" && b.closest && b.closest(".add-menu")) addMenuClose(true);   // a choice in a menu closes it first (Clear list keeps it open for its second tap)
   buzz("tap");
   if (act === "mfr-toggle") {  // a manufacturer heading: close or open it (not when its drag handle was tapped)
     if (e.target.closest("[data-drag]")) return;
@@ -502,6 +503,7 @@ document.addEventListener("click", e => {
       // a cleared list starts over: its version number goes back to 1, and Undo brings the old number back with the gear
       const it = JSON.stringify(lp.items), ck = JSON.stringify(lp.clashOk || {}), dv = lp.docVer, dg = lp.docSig;
       lp.items = {}; lp.clashOk = {}; delete lp.docVer; delete lp.docSig; touch(lp);
+      if (addMenuBtn) addMenuClose(true);   // (from the bar's menu)
       rerenderKeepScroll(); undoable("Cleared", "the list", () => { lp.items = JSON.parse(it); lp.clashOk = JSON.parse(ck); if (dv != null) lp.docVer = dv; if (dg != null) lp.docSig = dg; touch(lp); rerenderKeepScroll(); });
       break;
     }
