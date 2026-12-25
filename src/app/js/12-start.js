@@ -1,4 +1,9 @@
 /* ---------- start ---------- */
+/* used by inAppCheck, which the start below calls: declared before it, or the start stops there, in the Android app only (25.12) */
+const SS_IN_APP = "accam-in-app";
+const LS_APK_VER = "accam-apk-ver";
+const LS_APK_AT = "accam-apk-at", LS_APK_LAST = "accam-apk-last", APK_EVERY = 36e5, APK_WAIT = 6e4, APK_RETRY = 3e5, APK_TRIES = 3;
+let apkHave = 0, apkInApp = false, apkBusy = false, apkTries = 0;
 app.productions = lsGet(LS_KEY, []);
 if (!Array.isArray(app.productions)) app.productions = [];
 for (const pr of app.productions) { upData(pr, "production"); prodPrevReset(pr); }
@@ -23,7 +28,6 @@ unitRepair();
 /* opened from the Android app (a Trusted Web Activity: Chrome gives it as the referrer): the Word helper is inside it */
 /* Chrome gives the referrer to the app's first page only; a reload in the app (after a sign-in, say) keeps the tab's sessionStorage,
    so that page knows it's in the app too (25.12) */
-const SS_IN_APP = "accam-in-app";
 function inAppCheck() {
   if (typeof document === "undefined") return;
   let inApp = /^android-app:\/\/com\.ofirkarl\.accamlist\.send/.test(document.referrer || "");
@@ -45,7 +49,6 @@ const APK_URL = "https://github.com/ofirkarl/ACCamList/releases/latest/download/
 const apkUpdateUrl = () => `intent://update?url=${encodeURIComponent(APK_URL)}#Intent;scheme=accamlist;package=${SEND_PKG};S.browser_fallback_url=${encodeURIComponent(APK_URL)};end`;
 /* the Android app's version, as Android shows it ("1.42"), or "" outside the app: the app opens the site with ?apk=<its build>, kept
    here for the pages opened after (Design shows it in Settings, 22.12) */
-const LS_APK_VER = "accam-apk-ver";
 function apkVersion() { if (!hasAndroidApp()) return ""; let v = ""; try { v = localStorage.getItem(LS_APK_VER) || ""; } catch (e) {} return /^\d+$/.test(v) ? "1." + v : ""; }
 const apkLatest = tag => +((/^send-app-(\d+)$/.exec(tag || "") || [])[1] || 0);
 const apkOffer = (have, latest, later, now) => latest > have && !(later && later.v === latest && now - later.at < 864e5);
@@ -56,8 +59,6 @@ const apkSheetHtml = latest => `<div class="sheet"><h3 class="plain">Update need
    - coming back to the app (it stays open in the background) checks again, at most once an hour after a check that got an answer;
    - an open sheet or typing waits a minute and tries again; no answer tries again in 5 minutes, up to 3 times, then on the next return;
    - its last outcome is kept (accam-apk-last) to tell why an offer didn't show. "Later" still hides that version for 24 hours */
-const LS_APK_AT = "accam-apk-at", LS_APK_LAST = "accam-apk-last", APK_EVERY = 36e5, APK_WAIT = 6e4, APK_RETRY = 3e5, APK_TRIES = 3;
-let apkHave = 0, apkInApp = false, apkBusy = false, apkTries = 0;
 function apkNote(have, latest, r) { try { localStorage.setItem(LS_APK_LAST, JSON.stringify({ at: Date.now(), have, latest, r })); } catch (e) {} return r; }
 async function apkCheck(have) {
   if (apkBusy) return "busy";

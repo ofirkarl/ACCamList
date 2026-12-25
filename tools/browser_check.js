@@ -57,6 +57,26 @@ const server = http.createServer((q, r) => {
       out.csp = window.__csp.slice();
       return out;
     });
+    // as the Android app opens it (its referrer and ?apk=): the start runs to the end, and a newer version is offered (Ofir's phone, 25.12: only there it stopped)
+    {
+      const actx = await browser.newContext({ viewport: { width: 400, height: 860 }, isMobile: true, hasTouch: true, serviceWorkers: "block" }), ap = await actx.newPage(), aerr = [];
+      await actx.route(/^https:\/\/([a-z0-9-]+\.googleapis\.com|apis\.google\.com|[a-z0-9-]+\.firebaseapp\.com|www\.gstatic\.com\/(firebasejs|recaptcha)|www\.google\.com\/recaptcha)\//, r => r.abort());
+      await actx.route(/^https:\/\/api\.github\.com\//, r => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"tag_name":"send-app-9999"}' }));
+      ap.on("pageerror", e => aerr.push(String(e)));
+      await ap.addInitScript(() => { Object.defineProperty(Document.prototype, "referrer", { get: () => "android-app://com.ofirkarl.accamlist.send/" }); });
+      await ap.goto(base + "?apk=21", { waitUntil: "load" });
+      // asked again and again from here: the page's CSP stops waitForFunction's own polling (no eval)
+      const until = async (fn, ms) => { for (const end = Date.now() + ms; ;) { const v = await ap.evaluate(fn); if (v || Date.now() > end) return v; await new Promise(r => setTimeout(r, 200)); } };
+      const drawn = !!await until(() => !!document.querySelector(".app") && document.querySelector(".app").innerText.length > 20, 10000);
+      // the check runs by itself; on a first open the welcome is up, so it waits: closed here, and asked again
+      const asked = await until(() => (JSON.parse(localStorage.getItem("accam-apk-last") || "null") || {}).r || "", 8000) || "never ran";
+      if (asked === "waiting") await ap.evaluate(() => { app.settings.welcomed = true; closeModal(); if (document.activeElement) document.activeElement.blur(); return apkCheck(apkHave); });
+      const offer = !!await until(() => /Version 1\.9999 is ready/.test((document.getElementById("modal") || {}).innerText || ""), 3000);
+      const ver = await ap.evaluate(() => window.AC_APP_VERSION || "");
+      ok(!aerr.length && drawn, "opened from the Android app: the page is drawn with no script error" + (aerr.length ? ": " + aerr.slice(0, 2).join(" | ") : ""));
+      ok(offer && ver === "1.21", `opened from the Android app: a newer version is offered, and the app knows its own version (${asked}, ${offer ? "offered" : "no offer"}, ${ver || "no version"})`);
+      await actx.close();
+    }
     ok(!errors.length, "the page opens with no script error" + (errors.length ? ": " + errors.slice(0, 3).join(" | ") : ""));
     ok(!r.csp.length, "nothing is blocked by the page's Content-Security-Policy" + (r.csp.length ? ": " + r.csp.slice(0, 5).join(" | ") : ""));
     ok(r.houses >= 5 && r.items > 1000, `the catalog file is there: ${r.houses} rental houses, ${r.items} items`);
