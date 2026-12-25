@@ -15,7 +15,7 @@ import android.view.animation.PathInterpolator;
 import androidx.core.graphics.PathParser;
 
 /** The opening logo with its animation (Ofir 25.12, splash "I" narrowed to the frame and the ticks): a soft swell runs along the
- *  logo's colour frame left to right, and the three ticks pop in one after another. Everything moving is drawn over the logo
+ *  logo's colour frame left to right, and the three ticks pop in one after another, the first as the crest reaches them. Everything moving is drawn over the logo
  *  without its ticks; from the end on the view draws splash_logo itself, the same picture Chrome's launch screen shows next, so
  *  nothing jumps. With the phone's animations off (animator duration scale 0) it shows the still logo.
  *  Shapes and timings from Design's splash_I.json, in splash_logo's 1000 px coordinates. */
@@ -39,7 +39,11 @@ public class SplashView extends View {
 
     // The ticks: x, y, pivot x, pivot y; each starts at its time and pops for 220 ms.
     static final float[][] TICKS = { { 238, 400, 275.39f, 430.66f }, { 238, 470, 275.39f, 500.98f }, { 238, 540, 275.39f, 571.29f } };
-    static final float[] TICK_START = { 130, 250, 370 };
+    // The wave goes first, alone; the first tick pops when the crest is level with the ticks (their pivot's x), the others
+    // follow 120 ms apart (Ofir 25.12: "the check box starts when the wave is on the same line as them").
+    static final float TICK_GAP = 120;
+    static final float[] TICK_START = new float[3];
+    static { for (int i = 0; i < 3; i++) TICK_START[i] = (TICKS[i][2] - BAND_FROM) / (BAND_TO - BAND_FROM) * TOTAL_MS + i * TICK_GAP; }
     static final float TICK_MS = 220, PEAK = 1.12f, PEAK_AT = 0.7f;
 
     final Bitmap still, base;
