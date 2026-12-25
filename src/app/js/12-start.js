@@ -21,12 +21,20 @@ unitRepair();
   sendAppBack(false);
 }
 /* opened from the Android app (a Trusted Web Activity: Chrome gives it as the referrer): the Word helper is inside it */
+/* Chrome gives the referrer to the app's first page only; a reload in the app (after a sign-in, say) keeps the tab's sessionStorage,
+   so that page knows it's in the app too (25.12) */
+const SS_IN_APP = "accam-in-app";
 function inAppCheck() {
-  if (typeof document === "undefined" || !/^android-app:\/\/com\.ofirkarl\.accamlist\.send/.test(document.referrer || "")) return;
+  if (typeof document === "undefined") return;
+  let inApp = /^android-app:\/\/com\.ofirkarl\.accamlist\.send/.test(document.referrer || "");
+  try { if (inApp) sessionStorage.setItem(SS_IN_APP, "1"); else inApp = sessionStorage.getItem(SS_IN_APP) === "1"; } catch (e) {}
+  if (!inApp) return;
   setHelper(true); try { localStorage.setItem(LS_APP, "1"); } catch (e) {}
   if (typeof location === "undefined" || typeof fetch !== "function") return;
-  const v = +((/[?&]apk=(\d+)/.exec(location.search || "") || [])[1] || 0);
+  let v = +((/[?&]apk=(\d+)/.exec(location.search || "") || [])[1] || 0);
   if (v) try { localStorage.setItem(LS_APK_VER, String(v)); } catch (e) {}   // the app opens the site with ?apk=<its version>; older ones without (0). For Settings: apkVersion()
+  else try { v = +(localStorage.getItem(LS_APK_VER) || 0) || 0; } catch (e) {}
+  apkHave = v; apkInApp = true;
   setTimeout(() => apkCheck(v), 2500);
 }
 /* the Android app: a newer version on GitHub → "Update needed", Later | Update (option A, Ofir 18.12). Update downloads it, Android asks to install.
@@ -43,11 +51,35 @@ const apkLatest = tag => +((/^send-app-(\d+)$/.exec(tag || "") || [])[1] || 0);
 const apkOffer = (have, latest, later, now) => latest > have && !(later && later.v === latest && now - later.at < 864e5);
 const apkSheetHtml = latest => `<div class="sheet"><h3 class="plain">Update needed</h3><p class="hint">Version 1.${latest} is ready. Tap Update, then Install.</p>
   <div class="modal-actions pair"><button class="btn" type="button" data-act="apk-later" data-v="${latest}">Later</button><button class="btn primary" type="button" data-act="apk-update">Update</button></div></div>`;
+/* the check, made reliable (ACC Boss 25.12): it ran once, 2.5 s after the app's first page, and gave up without a word on an open sheet,
+   typing, no network or a GitHub refusal (60 an hour for each address, shared by everyone on one mobile network). Now:
+   - coming back to the app (it stays open in the background) checks again, at most once an hour after a check that got an answer;
+   - an open sheet or typing waits a minute and tries again; no answer tries again in 5 minutes, up to 3 times, then on the next return;
+   - its last outcome is kept (accam-apk-last) to tell why an offer didn't show. "Later" still hides that version for 24 hours */
+const LS_APK_AT = "accam-apk-at", LS_APK_LAST = "accam-apk-last", APK_EVERY = 36e5, APK_WAIT = 6e4, APK_RETRY = 3e5, APK_TRIES = 3;
+let apkHave = 0, apkInApp = false, apkBusy = false, apkTries = 0;
+function apkNote(have, latest, r) { try { localStorage.setItem(LS_APK_LAST, JSON.stringify({ at: Date.now(), have, latest, r })); } catch (e) {} return r; }
 async function apkCheck(have) {
-  let latest = 0;
-  try { const r = await fetch("https://api.github.com/repos/ofirkarl/ACCamList/releases/latest", { cache: "no-store" }); if (r.ok) latest = apkLatest((await r.json()).tag_name); } catch (e) { return; }
-  if (!apkOffer(have, latest, lsGet(LS_APK_LATER, null), Date.now()) || document.getElementById("modal") || typing()) return;
+  if (apkBusy) return "busy";
+  apkBusy = true; let latest = 0;
+  try { const r = await fetch("https://api.github.com/repos/ofirkarl/ACCamList/releases/latest", { cache: "no-store" }); if (r.ok) latest = apkLatest((await r.json()).tag_name); } catch (e) {}
+  apkBusy = false;
+  if (!latest) {   // no network, a refusal, or an answer without a version
+    if (++apkTries < APK_TRIES) setTimeout(() => apkCheck(have), APK_RETRY);
+    return apkNote(have, 0, "no answer");
+  }
+  apkTries = 0; try { localStorage.setItem(LS_APK_AT, String(Date.now())); } catch (e) {}
+  if (!apkOffer(have, latest, lsGet(LS_APK_LATER, null), Date.now())) return apkNote(have, latest, latest > have ? "later" : "up to date");
+  if (document.getElementById("modal") || typing()) { setTimeout(() => apkCheck(have), APK_WAIT); return apkNote(have, latest, "waiting"); }
   showModal(apkSheetHtml(latest));
+  return apkNote(have, latest, "offered");
+}
+/* back in the app: checked again once an hour has passed since the last answer */
+function apkBack(now) {
+  if (!apkInApp || apkBusy) return false;
+  let at = 0; try { at = +(localStorage.getItem(LS_APK_AT) || 0) || 0; } catch (e) {}
+  if (now - at < APK_EVERY) return false;
+  apkTries = 0; apkCheck(apkHave); return true;
 }
 /* back from a Send the helper app didn't pick up (Chrome opens #send-app instead): it isn't installed here, so Settings shows where to get it */
 function sendAppBack(draw) {
@@ -58,7 +90,7 @@ function sendAppBack(draw) {
   setTimeout(() => document.getElementById("sendAppGroup")?.scrollIntoView({ block: "center" }), 150);
 }
 if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("hashchange", () => sendAppBack(true));
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") uiSave(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") uiSave(); else if (document.visibilityState === "visible") apkBack(Date.now()); });
 
 /* ---------- App colors. Every user picks the app's colors in Settings: one of the ready palettes (each a color and its opposite), or
    their own (Custom) in a small panel at the bottom of the screen whose sliders recolor the real pages as they move. The choice is
