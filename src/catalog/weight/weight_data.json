@@ -1,0 +1,2510 @@
+{
+ "arri-alura": {
+  "wt": {
+   "15.5-45": "2200",
+   "18-80": "4700",
+   "30-80": "2200",
+   "45-250": "7500"
+  },
+  "src": {
+   "15.5-45": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/alura-lightweight-zooms/arri-alura-lightweight-zooms-technical-data",
+   "18-80": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/alura-studio-zooms/arri-alura-studio-zoom-technical-data",
+   "30-80": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/alura-lightweight-zooms/arri-alura-lightweight-zooms-technical-data",
+   "45-250": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/alura-studio-zooms/arri-alura-studio-zoom-technical-data"
+  },
+  "check": {
+   "15.5-45": "maker",
+   "18-80": "maker",
+   "30-80": "maker",
+   "45-250": "maker"
+  }
+ },
+ "arri-master-prime": {
+  "wt": {
+   "14": "2400",
+   "18": "2200",
+   "25": "2300",
+   "35": "2200",
+   "50": "2700",
+   "75": "2800",
+   "100": "2900"
+  },
+  "src": {
+   "14": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/master-primes/master-primes/arri-master-prime-technical-data",
+   "18": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/master-primes/master-primes/arri-master-prime-technical-data",
+   "25": "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/arrizeiss.html",
+   "35": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/master-primes/master-primes/arri-master-prime-technical-data",
+   "50": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/master-primes/master-primes/arri-master-prime-technical-data",
+   "75": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/master-primes/master-primes/arri-master-prime-technical-data",
+   "100": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/master-primes/master-primes/arri-master-prime-technical-data"
+  },
+  "check": {
+   "14": "maker",
+   "18": "maker",
+   "25": "maker",
+   "35": "maker",
+   "50": "maker",
+   "75": "maker",
+   "100": "maker"
+  }
+ },
+ "arri-master-zoom": {
+  "wt": {
+   "16.5-110": "12600"
+  },
+  "src": {
+   "16.5-110": "https://web.archive.org/web/20140406050756/http://www.zeiss.com:80/camera-lenses/en_us/cine_lenses/master_lenses/master_zoom.html"
+  },
+  "check": {
+   "16.5-110": "maker"
+  }
+ },
+ "arri-signature-prime": {
+  "wt": {
+   "18": "2000",
+   "25": "1900",
+   "35": "1700",
+   "47": "1800",
+   "58": "2000",
+   "75": "1900",
+   "95": "1900",
+   "125": "2300",
+   "15": "2800"
+  },
+  "src": {
+   "18": "https://www.arri.com/en/cine-lenses/signature-lenses/signature-primes-zooms/signature-primes/technical-data-signature-prime",
+   "25": "https://www.arri.com/en/cine-lenses/signature-lenses/signature-primes-zooms/signature-primes/technical-data-signature-prime",
+   "35": "https://www.arri.com/en/cine-lenses/signature-lenses/signature-primes-zooms/signature-primes/technical-data-signature-prime",
+   "47": "https://www.arri.com/en/cine-lenses/signature-lenses/signature-primes-zooms/signature-primes/technical-data-signature-prime",
+   "58": "https://www.arri.com/en/cine-lenses/signature-lenses/signature-primes-zooms/signature-primes/technical-data-signature-prime",
+   "75": "https://www.arri.com/en/cine-lenses/signature-lenses/signature-primes-zooms/signature-primes/technical-data-signature-prime",
+   "95": "https://www.arri.com/en/cine-lenses/signature-lenses/signature-primes-zooms/signature-primes/technical-data-signature-prime",
+   "125": "https://www.arri.com/en/cine-lenses/signature-lenses/signature-primes-zooms/signature-primes/technical-data-signature-prime",
+   "15": "https://www.arri.com/en/cine-lenses/signature-lenses/signature-primes-zooms/signature-primes/technical-data-signature-prime"
+  },
+  "check": {
+   "18": "maker",
+   "25": "maker",
+   "35": "maker",
+   "47": "maker",
+   "58": "maker",
+   "75": "maker",
+   "95": "maker",
+   "125": "maker",
+   "15": "maker"
+  }
+ },
+ "ultra-prime": {
+  "wt": {
+   "16": "1200",
+   "20": "1200",
+   "24": "1000",
+   "28": "1000",
+   "32": "1100",
+   "40": "1000",
+   "50": "1000",
+   "65": "1100",
+   "85": "1200",
+   "10": "2900",
+   "14": "1800",
+   "180": "2600",
+   "100": "1200",
+   "135": "1600"
+  },
+  "src": {
+   "16": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/ultra-prime-lenses/arri-ultra-prime-lenses-technical-data",
+   "20": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/ultra-prime-lenses/arri-ultra-prime-lenses-technical-data",
+   "24": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/ultra-prime-lenses/arri-ultra-prime-lenses-technical-data",
+   "28": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/ultra-prime-lenses/arri-ultra-prime-lenses-technical-data",
+   "32": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/ultra-prime-lenses/arri-ultra-prime-lenses-technical-data",
+   "40": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/ultra-prime-lenses/arri-ultra-prime-lenses-technical-data",
+   "50": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/ultra-prime-lenses/arri-ultra-prime-lenses-technical-data",
+   "65": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/ultra-prime-lenses/arri-ultra-prime-lenses-technical-data",
+   "85": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/ultra-prime-lenses/arri-ultra-prime-lenses-technical-data",
+   "10": "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/arrizeiss.html",
+   "14": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/ultra-prime-lenses/arri-ultra-prime-lenses-technical-data",
+   "180": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/ultra-prime-lenses/arri-ultra-prime-lenses-technical-data",
+   "100": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/ultra-prime-lenses/arri-ultra-prime-lenses-technical-data",
+   "135": "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/legacy/ultra-prime-lenses/arri-ultra-prime-lenses-technical-data"
+  },
+  "check": {
+   "16": "maker",
+   "20": "maker",
+   "24": "maker",
+   "28": "maker",
+   "32": "maker",
+   "40": "maker",
+   "50": "maker",
+   "65": "maker",
+   "85": "maker",
+   "10": "maker",
+   "14": "maker",
+   "180": "maker",
+   "100": "maker",
+   "135": "maker"
+  }
+ },
+ "zeiss-cp2": {
+  "wt": {
+   "100": "1490",
+   "135": "1600",
+   "15": "900",
+   "21": "1000",
+   "25": "900",
+   "18": "900",
+   "35": "1000",
+   "50": "900",
+   "85": "900"
+  },
+  "src": {
+   "100": "https://bpm-media.imgbolt.de/media/pdf/ee/00/33/EN_Zeiss_Compact_Prime_Zoom_Lenses_broschure5c4b1b6e26dc0.pdf",
+   "135": "https://bpm-media.imgbolt.de/media/pdf/ee/00/33/EN_Zeiss_Compact_Prime_Zoom_Lenses_broschure5c4b1b6e26dc0.pdf",
+   "15": "https://bpm-media.imgbolt.de/media/pdf/ee/00/33/EN_Zeiss_Compact_Prime_Zoom_Lenses_broschure5c4b1b6e26dc0.pdf",
+   "21": "https://bpm-media.imgbolt.de/media/pdf/ee/00/33/EN_Zeiss_Compact_Prime_Zoom_Lenses_broschure5c4b1b6e26dc0.pdf",
+   "25": "https://bpm-media.imgbolt.de/media/pdf/ee/00/33/EN_Zeiss_Compact_Prime_Zoom_Lenses_broschure5c4b1b6e26dc0.pdf",
+   "18": "https://bpm-media.imgbolt.de/media/pdf/ee/00/33/EN_Zeiss_Compact_Prime_Zoom_Lenses_broschure5c4b1b6e26dc0.pdf",
+   "35": "https://bpm-media.imgbolt.de/media/pdf/ee/00/33/EN_Zeiss_Compact_Prime_Zoom_Lenses_broschure5c4b1b6e26dc0.pdf",
+   "50": "https://bpm-media.imgbolt.de/media/pdf/ee/00/33/EN_Zeiss_Compact_Prime_Zoom_Lenses_broschure5c4b1b6e26dc0.pdf",
+   "85": "https://bpm-media.imgbolt.de/media/pdf/ee/00/33/EN_Zeiss_Compact_Prime_Zoom_Lenses_broschure5c4b1b6e26dc0.pdf"
+  },
+  "check": {
+   "100": "maker",
+   "135": "maker",
+   "15": "maker",
+   "21": "maker",
+   "25": "maker",
+   "18": "maker",
+   "35": "maker",
+   "50": "maker",
+   "85": "maker"
+  }
+ },
+ "zeiss-cp2-50-macro": {
+  "wt": {
+   "50": "1350"
+  },
+  "src": {
+   "50": "https://bpm-media.imgbolt.de/media/pdf/ee/00/33/EN_Zeiss_Compact_Prime_Zoom_Lenses_broschure5c4b1b6e26dc0.pdf"
+  },
+  "check": {
+   "50": "maker"
+  },
+  "rx": "^zeiss 50mm macro compact prime"
+ },
+ "zeiss-cp2-superspeed": {
+  "wt": {
+   "35": "1100",
+   "50": "900",
+   "85": "900"
+  },
+  "src": {
+   "35": "https://bpm-media.imgbolt.de/media/pdf/ee/00/33/EN_Zeiss_Compact_Prime_Zoom_Lenses_broschure5c4b1b6e26dc0.pdf",
+   "50": "https://bpm-media.imgbolt.de/media/pdf/ee/00/33/EN_Zeiss_Compact_Prime_Zoom_Lenses_broschure5c4b1b6e26dc0.pdf",
+   "85": "https://bpm-media.imgbolt.de/media/pdf/ee/00/33/EN_Zeiss_Compact_Prime_Zoom_Lenses_broschure5c4b1b6e26dc0.pdf"
+  },
+  "check": {
+   "35": "maker",
+   "50": "maker",
+   "85": "maker"
+  }
+ },
+ "zeiss-cp3": {
+  "wt": {
+   "18": "860",
+   "25": "820",
+   "35": "800",
+   "50": "770",
+   "85": "880",
+   "135": "1150",
+   "21": "820"
+  },
+  "src": {
+   "18": "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/compact-prime-cp-3-lenses.html",
+   "25": "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/compact-prime-cp-3-lenses.html",
+   "35": "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/compact-prime-cp-3-lenses.html",
+   "50": "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/compact-prime-cp-3-lenses.html",
+   "85": "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/compact-prime-cp-3-lenses.html",
+   "135": "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/compact-prime-cp-3-lenses.html",
+   "21": "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/compact-prime-cp-3-lenses.html"
+  },
+  "check": {
+   "18": "maker",
+   "25": "maker",
+   "35": "maker",
+   "50": "maker",
+   "85": "maker",
+   "135": "maker",
+   "21": "maker"
+  }
+ },
+ "zeiss-cz2": {
+  "wt": {
+   "70-200": "2800",
+   "15-30": "2600",
+   "28-80": "2500"
+  },
+  "src": {
+   "70-200": "https://www.zeiss.com/consumer-products/int/cinematography/cinema-zoom-lenses.html",
+   "15-30": "https://www.zeiss.com/consumer-products/int/cinematography/cinema-zoom-lenses.html",
+   "28-80": "https://www.zeiss.com/consumer-products/int/cinematography/cinema-zoom-lenses.html"
+  },
+  "check": {
+   "70-200": "maker",
+   "15-30": "maker",
+   "28-80": "maker"
+  }
+ },
+ "zeiss-lwz3": {
+  "wt": {
+   "21-100": "2000"
+  },
+  "src": {
+   "21-100": "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/lightweight-zoom-lwz-3.html"
+  },
+  "check": {
+   "21-100": "maker"
+  }
+ },
+ "zeiss-nano-prime": {
+  "wt": {
+   "100": "1260",
+   "18": "1190",
+   "24": "870",
+   "35": "870",
+   "50": "920",
+   "75": "1130"
+  },
+  "src": {
+   "100": "https://www.zeiss.com/consumer-products/int/cinematography/nano-prime-lenses.html",
+   "18": "https://www.zeiss.com/consumer-products/int/cinematography/nano-prime-lenses.html",
+   "24": "https://www.zeiss.com/consumer-products/int/cinematography/nano-prime-lenses.html",
+   "35": "https://www.zeiss.com/consumer-products/int/cinematography/nano-prime-lenses.html",
+   "50": "https://www.zeiss.com/consumer-products/int/cinematography/nano-prime-lenses.html",
+   "75": "https://www.zeiss.com/consumer-products/int/cinematography/nano-prime-lenses.html"
+  },
+  "check": {
+   "100": "maker",
+   "18": "maker",
+   "24": "maker",
+   "35": "maker",
+   "50": "maker",
+   "75": "maker"
+  }
+ },
+ "zeiss-standard-speed": {
+  "wt": {
+   "135": "1020",
+   "16": "566",
+   "24": "566",
+   "32": "453",
+   "40": "453"
+  },
+  "src": {
+   "135": "https://www.camaleonrental.com/gb/zeiss-lenses-hire/zeiss-standard-speed-t21",
+   "16": "https://www.camaleonrental.com/gb/zeiss-lenses-hire/zeiss-standard-speed-t21",
+   "24": "https://www.camaleonrental.com/gb/zeiss-lenses-hire/zeiss-standard-speed-t21",
+   "32": "https://www.camaleonrental.com/gb/zeiss-lenses-hire/zeiss-standard-speed-t21",
+   "40": "https://www.camaleonrental.com/gb/zeiss-lenses-hire/zeiss-standard-speed-t21"
+  },
+  "check": {
+   "135": "rental houses",
+   "16": "rental houses",
+   "24": "rental houses",
+   "32": "rental houses",
+   "40": "rental houses"
+  }
+ },
+ "zeiss-super-speed": {
+  "wt": {
+   "25": "900",
+   "35": "793",
+   "50": "793"
+  },
+  "src": {
+   "25": "https://www.camaleonrental.com/gb/zeiss-lenses-hire/zeiss-super-speed-t13-mkiii",
+   "35": "https://www.camaleonrental.com/gb/zeiss-lenses-hire/zeiss-super-speed-t13-mkiii",
+   "50": "https://www.camaleonrental.com/gb/zeiss-lenses-hire/zeiss-super-speed-t13-mkiii"
+  },
+  "check": {
+   "25": "rental houses",
+   "35": "rental houses",
+   "50": "rental houses"
+  }
+ },
+ "zeiss-high-speed-unnamed": {
+  "wt": {
+   "25": "900"
+  },
+  "src": {
+   "25": "https://www.camaleonrental.com/gb/zeiss-lenses-hire/zeiss-super-speed-t13-mkiii"
+  },
+  "check": {
+   "25": "rental houses"
+  },
+  "rx": "^zeiss high speed prime t1\\.3 lens set$"
+ },
+ "zeiss-super-speed-mk2": {
+  "wt": {
+   "18": "1360",
+   "25": "910",
+   "35": "910",
+   "50": "910",
+   "85": "1130"
+  },
+  "src": {
+   "18": "https://www.rule.com/product/zeiss-super-speed/",
+   "25": "https://www.rule.com/product/zeiss-super-speed/",
+   "35": "https://www.rule.com/product/zeiss-super-speed/",
+   "50": "https://www.rule.com/product/zeiss-super-speed/",
+   "85": "https://www.rule.com/product/zeiss-super-speed/"
+  },
+  "check": {
+   "18": "rental houses",
+   "25": "rental houses",
+   "35": "rental houses",
+   "50": "rental houses",
+   "85": "rental houses"
+  }
+ },
+ "zeiss-super-speed-tls": {
+  "wt": {
+   "18": "1550",
+   "25": "1100",
+   "35": "1140",
+   "40": "846",
+   "50": "1130",
+   "85": "1460",
+   "100": "1452"
+  },
+  "src": {
+   "18": "https://www.truelens.co.uk/18mm-zeiss-super-speed",
+   "25": "https://www.truelens.co.uk/18mm-zeiss-super-speed",
+   "35": "https://www.truelens.co.uk/18mm-zeiss-super-speed",
+   "40": "https://www.truelens.co.uk/zeiss-standard-speed",
+   "50": "https://www.truelens.co.uk/18mm-zeiss-super-speed",
+   "85": "https://www.truelens.co.uk/18mm-zeiss-super-speed",
+   "100": "https://www.truelens.co.uk/zeiss-standard-speed"
+  },
+  "check": {
+   "18": "maker",
+   "25": "maker",
+   "35": "maker",
+   "40": "maker",
+   "50": "maker",
+   "85": "maker",
+   "100": "maker"
+  }
+ },
+ "zeiss-supreme-radiance": {
+  "wt": {
+   "100": "1700",
+   "29": "1610",
+   "40": "1490",
+   "65": "1630",
+   "18": "2270",
+   "25": "1420",
+   "35": "1400",
+   "50": "1220",
+   "85": "1420",
+   "135": "2270"
+  },
+  "src": {
+   "100": "https://www.zeiss.com/photonics-and-optics/us/cinematography/lenses/supreme-prime-radiance-lenses.html",
+   "29": "https://www.zeiss.com/photonics-and-optics/us/cinematography/lenses/supreme-prime-radiance-lenses.html",
+   "40": "https://www.zeiss.com/photonics-and-optics/us/cinematography/lenses/supreme-prime-radiance-lenses.html",
+   "65": "https://www.zeiss.com/photonics-and-optics/us/cinematography/lenses/supreme-prime-radiance-lenses.html",
+   "18": "https://www.zeiss.com/photonics-and-optics/us/cinematography/lenses/supreme-prime-radiance-lenses.html",
+   "25": "https://www.zeiss.com/photonics-and-optics/us/cinematography/lenses/supreme-prime-radiance-lenses.html",
+   "35": "https://www.zeiss.com/photonics-and-optics/us/cinematography/lenses/supreme-prime-radiance-lenses.html",
+   "50": "https://www.zeiss.com/photonics-and-optics/us/cinematography/lenses/supreme-prime-radiance-lenses.html",
+   "85": "https://www.zeiss.com/photonics-and-optics/us/cinematography/lenses/supreme-prime-radiance-lenses.html",
+   "135": "https://www.zeiss.com/photonics-and-optics/us/cinematography/lenses/supreme-prime-radiance-lenses.html"
+  },
+  "check": {
+   "100": "maker",
+   "29": "maker",
+   "40": "maker",
+   "65": "maker",
+   "18": "maker",
+   "25": "maker",
+   "35": "maker",
+   "50": "maker",
+   "85": "maker",
+   "135": "maker"
+  }
+ },
+ "angenieux-ez": {
+  "wt": {
+   "15-40": "2100",
+   "22-60": "2100",
+   "30-90": "2100",
+   "45-135": "2100",
+   "30-90 T2": "2100",
+   "45-135 T3": "2100",
+   "15-40 T2": "2100",
+   "22-60 T3": "2100",
+   "45-165 T2.3": "2600",
+   "68-250 T3.5": "2600"
+  },
+  "src": {
+   "15-40": "https://www.angenieux.com/lenses/type-ez-series/",
+   "22-60": "https://www.angenieux.com/lenses/type-ez-series/",
+   "30-90": "https://www.angenieux.com/lenses/type-ez-series/",
+   "45-135": "https://www.angenieux.com/lenses/type-ez-series/",
+   "30-90 T2": "https://www.angenieux.com/lenses/type-ez-series/",
+   "45-135 T3": "https://www.angenieux.com/lenses/type-ez-series/",
+   "15-40 T2": "https://www.angenieux.com/lenses/type-ez-series/",
+   "22-60 T3": "https://www.angenieux.com/lenses/type-ez-series/",
+   "45-165 T2.3": "https://www.angenieux.com/lenses/type-ez-series/",
+   "68-250 T3.5": "https://www.angenieux.com/lenses/type-ez-series/"
+  },
+  "check": {
+   "15-40": "maker",
+   "22-60": "maker",
+   "30-90": "maker",
+   "45-135": "maker",
+   "30-90 T2": "maker",
+   "45-135 T3": "maker",
+   "15-40 T2": "maker",
+   "22-60 T3": "maker",
+   "45-165 T2.3": "maker",
+   "68-250 T3.5": "maker"
+  }
+ },
+ "angenieux-optimo": {
+  "wt": {
+   "56-152 T2.8": "2200",
+   "16-42 T2.8": "1900",
+   "30-80 T2.8": "1900",
+   "15-40 T2.6": "1920",
+   "24-290 T2.8": "11000",
+   "28-76 T2.6": "1920",
+   "45-120 T2.8": "1950"
+  },
+  "src": {
+   "56-152 T2.8": "https://www.angenieux.com/lenses/legacy-series/optimo-anamorphic-56-152-a2s-compact-lens-zoom/",
+   "16-42 T2.8": "https://www.abelcine.com/rent/lenses-accessories/cine-lenses/angenieux-optimo-dp-lenses + https://filmsat59.com/kit-hire/angenieux-optimo-dp-16-42mm-zoom-lens/",
+   "30-80 T2.8": "https://www.abelcine.com/rent/lenses-accessories/cine-lenses/angenieux-optimo-dp-lenses + https://filmsat59.com/kit-hire/angenieux-optimo-dp-30-80mm-zoom-lens/",
+   "15-40 T2.6": "https://www.angenieux.com/wp-content/uploads/2016/01/15-40-Product-Sheet.pdf",
+   "24-290 T2.8": "https://www.angenieux.com/lenses/legacy-series/optimo-long-lens-zoom-24-290/",
+   "28-76 T2.6": "https://www.angenieux.com/lenses/legacy-series/optimo-compact-lens-zoom-28-76/",
+   "45-120 T2.8": "https://www.angenieux.com/lenses/legacy-series/optimo-compact-lens-zoom-45-120/"
+  },
+  "check": {
+   "56-152 T2.8": "maker",
+   "16-42 T2.8": "rental houses",
+   "30-80 T2.8": "rental houses",
+   "15-40 T2.6": "maker",
+   "24-290 T2.8": "maker",
+   "28-76 T2.6": "maker",
+   "45-120 T2.8": "maker"
+  }
+ },
+ "canon-cine-servo": {
+  "wt": {
+   "17-120 T2.9": "2900"
+  },
+  "src": {
+   "17-120 T2.9": "https://canon.jp/biz/product/camera/pro-imaging/cinema-eos/lineup/old-products/cn7-17kas"
+  },
+  "check": {
+   "17-120 T2.9": "maker"
+  }
+ },
+ "cooke-anamorphic-i": {
+  "wt": {
+   "32 T2.3": "3200",
+   "40 T2.3": "3400",
+   "50 T2.3": "3600",
+   "75 T2.3": "3200",
+   "100 T2.3": "3400",
+   "135 T2.3": "4200",
+   "25 T2.3": "4200",
+   "65 T2.6": "5200"
+  },
+  "src": {
+   "32 T2.3": "https://cookeoptics.com/lens/anamorphic-i-s35/",
+   "40 T2.3": "https://cookeoptics.com/lens/anamorphic-i-s35/",
+   "50 T2.3": "https://cookeoptics.com/lens/anamorphic-i-s35/",
+   "75 T2.3": "https://cookeoptics.com/lens/anamorphic-i-s35/",
+   "100 T2.3": "https://cookeoptics.com/lens/anamorphic-i-s35/",
+   "135 T2.3": "https://cookeoptics.com/lens/anamorphic-i-s35/",
+   "25 T2.3": "https://cookeoptics.com/lens/anamorphic-i-s35/",
+   "65 T2.6": "https://cookeoptics.com/lens/anamorphic-i-s35/"
+  },
+  "check": {
+   "32 T2.3": "maker",
+   "40 T2.3": "maker",
+   "50 T2.3": "maker",
+   "75 T2.3": "maker",
+   "100 T2.3": "maker",
+   "135 T2.3": "maker",
+   "25 T2.3": "maker",
+   "65 T2.6": "maker"
+  }
+ },
+ "cooke-mini-s4i": {
+  "wt": {
+   "18 T2.8": "1300",
+   "25 T2.8": "1400",
+   "32 T2.8": "1600",
+   "50 T2.8": "1500",
+   "75 T2.8": "1600",
+   "100 T2.8": "1600"
+  },
+  "src": {
+   "18 T2.8": "https://cookeoptics.com/wp-content/uploads/2021/11/COOKE_Mini-S4i-S35_Specification_110222.pdf",
+   "25 T2.8": "https://cookeoptics.com/wp-content/uploads/2021/11/COOKE_Mini-S4i-S35_Specification_110222.pdf",
+   "32 T2.8": "https://cookeoptics.com/wp-content/uploads/2021/11/COOKE_Mini-S4i-S35_Specification_110222.pdf",
+   "50 T2.8": "https://cookeoptics.com/wp-content/uploads/2021/11/COOKE_Mini-S4i-S35_Specification_110222.pdf",
+   "75 T2.8": "https://cookeoptics.com/wp-content/uploads/2021/11/COOKE_Mini-S4i-S35_Specification_110222.pdf",
+   "100 T2.8": "https://cookeoptics.com/wp-content/uploads/2021/11/COOKE_Mini-S4i-S35_Specification_110222.pdf"
+  },
+  "check": {
+   "18 T2.8": "maker",
+   "25 T2.8": "maker",
+   "32 T2.8": "maker",
+   "50 T2.8": "maker",
+   "75 T2.8": "maker",
+   "100 T2.8": "maker"
+  }
+ },
+ "cooke-s4i": {
+  "wt": {
+   "14 T2": "2200",
+   "18 T2": "1750",
+   "25 T2": "1600",
+   "32 T2": "1850",
+   "40 T2": "2000",
+   "50 T2": "1500",
+   "75 T2": "1750",
+   "100 T2": "2000",
+   "35 T2": "1900",
+   "16 T2": "2450",
+   "180 T2": "4300",
+   "21 T2": "2000",
+   "27 T2": "1600",
+   "65 T2": "1600"
+  },
+  "src": {
+   "14 T2": "https://cookeoptics.com/lens/s4-i-prime/",
+   "18 T2": "https://cookeoptics.com/lens/s4-i-prime/",
+   "25 T2": "https://cookeoptics.com/lens/s4-i-prime/",
+   "32 T2": "https://cookeoptics.com/lens/s4-i-prime/",
+   "40 T2": "https://cookeoptics.com/lens/s4-i-prime/",
+   "50 T2": "https://cookeoptics.com/lens/s4-i-prime/",
+   "75 T2": "https://cookeoptics.com/lens/s4-i-prime/",
+   "100 T2": "https://cookeoptics.com/lens/s4-i-prime/",
+   "35 T2": "https://cookeoptics.com/lens/s4-i-prime/",
+   "16 T2": "https://cookeoptics.com/lens/s4-i-prime/",
+   "180 T2": "https://cookeoptics.com/lens/s4-i-prime/",
+   "21 T2": "https://cookeoptics.com/lens/s4-i-prime/",
+   "27 T2": "https://cookeoptics.com/lens/s4-i-prime/",
+   "65 T2": "https://cookeoptics.com/lens/s4-i-prime/"
+  },
+  "check": {
+   "14 T2": "maker",
+   "18 T2": "maker",
+   "25 T2": "maker",
+   "32 T2": "maker",
+   "40 T2": "maker",
+   "50 T2": "maker",
+   "75 T2": "maker",
+   "100 T2": "maker",
+   "35 T2": "maker",
+   "16 T2": "maker",
+   "180 T2": "maker",
+   "21 T2": "maker",
+   "27 T2": "maker",
+   "65 T2": "maker"
+  }
+ },
+ "cooke-sp3": {
+  "wt": {
+   "100 T2.4": "690",
+   "25 T2.4": "575",
+   "32 T2.4": "520",
+   "50 T2.4": "500",
+   "75 T2.4": "520",
+   "18 T2.4": "688"
+  },
+  "src": {
+   "100 T2.4": "https://cookeoptics.com/lens/sp3/",
+   "25 T2.4": "https://cookeoptics.com/lens/sp3/",
+   "32 T2.4": "https://cookeoptics.com/lens/sp3/",
+   "50 T2.4": "https://cookeoptics.com/lens/sp3/",
+   "75 T2.4": "https://cookeoptics.com/lens/sp3/",
+   "18 T2.4": "https://cookeoptics.com/lens/sp3/"
+  },
+  "check": {
+   "100 T2.4": "maker",
+   "25 T2.4": "maker",
+   "32 T2.4": "maker",
+   "50 T2.4": "maker",
+   "75 T2.4": "maker",
+   "18 T2.4": "maker"
+  }
+ },
+ "fujinon-mk": {
+  "wt": {
+   "18-55 T2.9": "980",
+   "50-135 T2.9": "980"
+  },
+  "src": {
+   "18-55 T2.9": "https://www.fujifilm.com/sg/en/business/cine-and-broadcast/cinelens/mk",
+   "50-135 T2.9": "https://www.fujifilm.com/sg/en/business/cine-and-broadcast/cinelens/mk"
+  },
+  "check": {
+   "18-55 T2.9": "maker",
+   "50-135 T2.9": "maker"
+  }
+ },
+ "fujinon-xk": {
+  "wt": {
+   "20-120 T3.5": "2400"
+  },
+  "src": {
+   "20-120 T3.5": "https://www.fujifilm.com/sg/en/business/cine-and-broadcast/cinelens/xk"
+  },
+  "check": {
+   "20-120 T3.5": "maker"
+  }
+ },
+ "fujinon-zk": {
+  "wt": {
+   "14-35 T2.9": "2400",
+   "19-90 T2.9": "2300"
+  },
+  "src": {
+   "14-35 T2.9": "https://www.fujifilm.com/sg/en/business/cine-and-broadcast/cinelens/zk",
+   "19-90 T2.9": "https://www.fujifilm.com/sg/en/business/cine-and-broadcast/cinelens/zk"
+  },
+  "check": {
+   "14-35 T2.9": "maker",
+   "19-90 T2.9": "maker"
+  }
+ },
+ "leica-m08": {
+  "wt": {
+   "21 f/1.4": "515",
+   "24 f/1.4": "505",
+   "28 f/1.4": "480",
+   "35 f/1.4": "380",
+   "50 f/1.4": "466",
+   "75 f/2": "572",
+   "90 f/2": "605"
+  },
+  "src": {
+   "21 f/1.4": "https://www.leitz-cine.com/product/m-08",
+   "24 f/1.4": "https://www.leitz-cine.com/product/m-08",
+   "28 f/1.4": "https://www.leitz-cine.com/product/m-08",
+   "35 f/1.4": "https://www.leitz-cine.com/product/m-08",
+   "50 f/1.4": "https://www.leitz-cine.com/product/m-08",
+   "75 f/2": "https://www.leitz-cine.com/product/m-08",
+   "90 f/2": "https://www.leitz-cine.com/product/m-08"
+  },
+  "check": {
+   "21 f/1.4": "maker",
+   "24 f/1.4": "maker",
+   "28 f/1.4": "maker",
+   "35 f/1.4": "maker",
+   "50 f/1.4": "maker",
+   "75 f/2": "maker",
+   "90 f/2": "maker"
+  }
+ },
+ "leitz-summicron-c": {
+  "wt": {
+   "18 T2": "1300",
+   "25 T2": "1500",
+   "35 T2": "1300",
+   "50 T2": "1500",
+   "75 T2": "1200",
+   "100 T2": "1200"
+  },
+  "src": {
+   "18 T2": "https://www.leitz-cine.com/product/summicron-c",
+   "25 T2": "https://www.leitz-cine.com/product/summicron-c",
+   "35 T2": "https://www.leitz-cine.com/product/summicron-c",
+   "50 T2": "https://www.leitz-cine.com/product/summicron-c",
+   "75 T2": "https://www.leitz-cine.com/product/summicron-c",
+   "100 T2": "https://www.leitz-cine.com/product/summicron-c"
+  },
+  "check": {
+   "18 T2": "maker",
+   "25 T2": "maker",
+   "35 T2": "maker",
+   "50 T2": "maker",
+   "75 T2": "maker",
+   "100 T2": "maker"
+  }
+ },
+ "leitz-summilux-c": {
+  "wt": {
+   "18 T1.4": "1600",
+   "21 T1.4": "1600",
+   "25 T1.4": "1800",
+   "29 T1.4": "1700",
+   "35 T1.4": "1600",
+   "40 T1.4": "1600",
+   "50 T1.4": "1800",
+   "65 T1.4": "1700",
+   "75 T1.4": "1600",
+   "100 T1.4": "1600",
+   "135 T1.4": "3400"
+  },
+  "src": {
+   "18 T1.4": "https://www.leitz-cine.com/product/summilux-c",
+   "21 T1.4": "https://www.leitz-cine.com/product/summilux-c",
+   "25 T1.4": "https://www.leitz-cine.com/product/summilux-c",
+   "29 T1.4": "https://www.leitz-cine.com/product/summilux-c",
+   "35 T1.4": "https://www.leitz-cine.com/product/summilux-c",
+   "40 T1.4": "https://www.leitz-cine.com/product/summilux-c",
+   "50 T1.4": "https://www.leitz-cine.com/product/summilux-c",
+   "65 T1.4": "https://www.leitz-cine.com/product/summilux-c",
+   "75 T1.4": "https://www.leitz-cine.com/product/summilux-c",
+   "100 T1.4": "https://www.leitz-cine.com/product/summilux-c",
+   "135 T1.4": "https://www.leitz-cine.com/product/summilux-c"
+  },
+  "check": {
+   "18 T1.4": "maker",
+   "21 T1.4": "maker",
+   "25 T1.4": "maker",
+   "29 T1.4": "maker",
+   "35 T1.4": "maker",
+   "40 T1.4": "maker",
+   "50 T1.4": "maker",
+   "65 T1.4": "maker",
+   "75 T1.4": "maker",
+   "100 T1.4": "maker",
+   "135 T1.4": "maker"
+  }
+ },
+ "sony-cinealta-4k": {
+  "wt": {
+   "20 T2": "2300",
+   "25 T2": "2200",
+   "35 T2": "2100",
+   "50 T2": "2000",
+   "85 T2": "2000",
+   "135 T2": "2400"
+  },
+  "src": {
+   "20 T2": "https://www.syntex.cz/media/document/13848/sony-cinealta-prime-lenses.pdf",
+   "25 T2": "https://www.syntex.cz/media/document/13848/sony-cinealta-prime-lenses.pdf",
+   "35 T2": "https://www.syntex.cz/media/document/13848/sony-cinealta-prime-lenses.pdf",
+   "50 T2": "https://www.syntex.cz/media/document/13848/sony-cinealta-prime-lenses.pdf",
+   "85 T2": "https://www.syntex.cz/media/document/13848/sony-cinealta-prime-lenses.pdf",
+   "135 T2": "https://www.syntex.cz/media/document/13848/sony-cinealta-prime-lenses.pdf"
+  },
+  "check": {
+   "20 T2": "maker",
+   "25 T2": "maker",
+   "35 T2": "maker",
+   "50 T2": "maker",
+   "85 T2": "maker",
+   "135 T2": "maker"
+  }
+ },
+ "tribe7-blackwing7": {
+  "wt": {
+   "20.7 T1.9": "1500",
+   "27 T1.9": "1700",
+   "37 T1.9": "1600",
+   "47 T1.9": "1500",
+   "57 T1.9": "1600",
+   "77 T1.9": "1400",
+   "107 T1.9": "1400",
+   "137 T1.9": "1500"
+  },
+  "src": {
+   "20.7 T1.9": "https://www.rule.com/product/tribe7-blackwin7/ + https://www.vahire.com/?p=8585",
+   "27 T1.9": "https://www.vahire.com/?p=8585 + https://www.servicevision.es/en/product/cameras-en/lenses-en/spherics-en/tribe7-blackwing-t-tuned-2/",
+   "37 T1.9": "https://www.vahire.com/?p=8585 + https://www.servicevision.es/en/product/cameras-en/lenses-en/spherics-en/tribe7-blackwing-t-tuned-2/",
+   "47 T1.9": "https://www.vahire.com/?p=8585 + https://www.servicevision.es/en/product/cameras-en/lenses-en/spherics-en/tribe7-blackwing-t-tuned-2/",
+   "57 T1.9": "https://www.vahire.com/?p=8585 + https://www.servicevision.es/en/product/cameras-en/lenses-en/spherics-en/tribe7-blackwing-t-tuned-2/",
+   "77 T1.9": "https://www.vahire.com/?p=8585 + https://www.servicevision.es/en/product/cameras-en/lenses-en/spherics-en/tribe7-blackwing-t-tuned-2/",
+   "107 T1.9": "https://www.vahire.com/?p=8585 + https://www.servicevision.es/en/product/cameras-en/lenses-en/spherics-en/tribe7-blackwing-t-tuned-2/",
+   "137 T1.9": "https://www.servicevision.es/en/product/cameras-en/lenses-en/spherics-en/tribe7-blackwing-t-tuned-2/ + https://www.rule.com/product/tribe7-blackwin7/"
+  },
+  "check": {
+   "20.7 T1.9": "rental houses",
+   "27 T1.9": "rental houses",
+   "37 T1.9": "rental houses",
+   "47 T1.9": "rental houses",
+   "57 T1.9": "rental houses",
+   "77 T1.9": "rental houses",
+   "107 T1.9": "rental houses",
+   "137 T1.9": "rental houses"
+  }
+ },
+ "atlas-orion": {
+  "wt": {
+   "25 T2": "2800",
+   "32 T2": "2100",
+   "40 T2": "2400",
+   "50 T2": "2300",
+   "65 T2": "2300",
+   "80 T2": "2700",
+   "100 T2": "3000"
+  },
+  "src": {
+   "25 T2": "https://atlaslensco.com/products/orion-series-anamorphic-lenses",
+   "32 T2": "https://atlaslensco.com/products/orion-series-anamorphic-lenses",
+   "40 T2": "https://atlaslensco.com/products/orion-series-anamorphic-lenses",
+   "50 T2": "https://atlaslensco.com/products/orion-series-anamorphic-lenses",
+   "65 T2": "https://atlaslensco.com/products/orion-series-anamorphic-lenses",
+   "80 T2": "https://atlaslensco.com/products/orion-series-anamorphic-lenses",
+   "100 T2": "https://atlaslensco.com/products/orion-series-anamorphic-lenses"
+  },
+  "check": {
+   "25 T2": "maker",
+   "32 T2": "maker",
+   "40 T2": "maker",
+   "50 T2": "maker",
+   "65 T2": "maker",
+   "80 T2": "maker",
+   "100 T2": "maker"
+  }
+ },
+ "blazar-cato": {
+  "wt": {
+   "40 T2": "1020",
+   "55 T2": "898",
+   "85 T2.8": "927",
+   "125 T4": "940"
+  },
+  "src": {
+   "40 T2": "https://blazarlens.com/products/cato-40mm-t2-2x-full-frame-anamorphic-lens",
+   "55 T2": "https://blazarlens.com/products/cato-55mm-t2-0-2x-full-frame-anamorphic-lens-pl-mount",
+   "85 T2.8": "https://blazarlens.com/products/cato-85mm-t2-8-2x-full-frame-anamorphic-lens-pl-mount",
+   "125 T4": "https://blazarlens.com/products/cato-125mm-t4-0-2x-full-frame-anamorphic-lens-pl-mount"
+  },
+  "check": {
+   "40 T2": "maker",
+   "55 T2": "maker",
+   "85 T2.8": "maker",
+   "125 T4": "maker"
+  }
+ },
+ "blazar-great-joy": {
+  "wt": {
+   "35 T2.9": "1190",
+   "50 T2.9": "1040",
+   "85 T2.9": "1180"
+  },
+  "src": {
+   "35 T2.9": "https://web.archive.org/web/20241211052817/https://blazarlens.com/great-joy-1-8x-anamorphic-lens/",
+   "50 T2.9": "https://web.archive.org/web/20241211052817/https://blazarlens.com/great-joy-1-8x-anamorphic-lens/",
+   "85 T2.9": "https://web.archive.org/web/20241211052817/https://blazarlens.com/great-joy-1-8x-anamorphic-lens/"
+  },
+  "check": {
+   "35 T2.9": "maker",
+   "50 T2.9": "maker",
+   "85 T2.9": "maker"
+  }
+ },
+ "blazar-remus": {
+  "wt": {
+   "45 T2": "720",
+   "65 T2": "782",
+   "100 T2.8": "788",
+   "33 T2": "880",
+   "33 T2.0": "880",
+   "45 T2.0": "720",
+   "65 T2.0": "782",
+   "33 T1.8": "880",
+   "85 T2.8": "811",
+   "50 T2.4": "716"
+  },
+  "src": {
+   "45 T2": "https://web.archive.org/web/20240228090938/https://store.blazarlens.com/products/remus-45mm-t2-0-1-5x-full-frame-anamorphic-lens",
+   "65 T2": "https://web.archive.org/web/20240228092036/https://store.blazarlens.com/products/remus-65mm-t2-0-1-5x-full-frame-anamorphic-lens",
+   "100 T2.8": "https://web.archive.org/web/20240228080559/https://store.blazarlens.com/products/remus-100mm-t2-0-1-5x-full-frame-anamorphic-lens",
+   "33 T2": "https://web.archive.org/web/20251012234017/https://store.blazarlens.com/products/remus-33mm-t1-8-1-5x-ff-anamorphic-lens",
+   "33 T2.0": "https://web.archive.org/web/20251012234017/https://store.blazarlens.com/products/remus-33mm-t1-8-1-5x-ff-anamorphic-lens",
+   "45 T2.0": "https://web.archive.org/web/20240228090938/https://store.blazarlens.com/products/remus-45mm-t2-0-1-5x-full-frame-anamorphic-lens",
+   "65 T2.0": "https://web.archive.org/web/20240228092036/https://store.blazarlens.com/products/remus-65mm-t2-0-1-5x-full-frame-anamorphic-lens",
+   "33 T1.8": "https://web.archive.org/web/20251012234017/https://store.blazarlens.com/products/remus-33mm-t1-8-1-5x-ff-anamorphic-lens",
+   "85 T2.8": "https://web.archive.org/web/20240724155429/https://store.blazarlens.com/products/remus-85mmmm-t2-8-1-5x-full-frame-anamorphic-lens",
+   "50 T2.4": "https://blazarlens.com/products/remus-ii-50mm-t2-4-1-5x-full-frame-anamorphic-lens-pl"
+  },
+  "check": {
+   "45 T2": "maker",
+   "65 T2": "maker",
+   "100 T2.8": "maker",
+   "33 T2": "maker",
+   "33 T2.0": "maker",
+   "45 T2.0": "maker",
+   "65 T2.0": "maker",
+   "33 T1.8": "maker",
+   "85 T2.8": "maker",
+   "50 T2.4": "maker"
+  }
+ },
+ "dulens-apo-mini": {
+  "wt": {
+   "21 T2.6": "595",
+   "31 T2.4": "545",
+   "43 T2.4": "504",
+   "85 T2.4": "537",
+   "58 T2.4": "516"
+  },
+  "src": {
+   "21 T2.6": "https://dulens.com/wp-content/uploads/2026/04/APO-Mini-Prime.pdf",
+   "31 T2.4": "https://dulens.com/wp-content/uploads/2026/04/APO-Mini-Prime.pdf",
+   "43 T2.4": "https://dulens.com/wp-content/uploads/2026/04/APO-Mini-Prime.pdf",
+   "85 T2.4": "https://dulens.com/wp-content/uploads/2026/04/APO-Mini-Prime.pdf",
+   "58 T2.4": "https://dulens.com/wp-content/uploads/2026/04/APO-Mini-Prime.pdf"
+  },
+  "check": {
+   "21 T2.6": "maker",
+   "31 T2.4": "maker",
+   "43 T2.4": "maker",
+   "85 T2.4": "maker",
+   "58 T2.4": "maker"
+  }
+ },
+ "dzofilm-arles": {
+  "wt": {
+   "18 T1.4": "1663",
+   "25 T1.4": "1490",
+   "35 T1.4": "1650",
+   "50 T1.4": "1688",
+   "75 T1.4": "1662",
+   "100 T1.4": "1830",
+   "25-75 T2.6": "1767",
+   "65-180 T2.6": "1782"
+  },
+  "src": {
+   "18 T1.4": "https://dzofilm.com/en/lens/prime/arles-prime",
+   "25 T1.4": "https://dzofilm.com/en/lens/prime/arles-prime",
+   "35 T1.4": "https://dzofilm.com/en/lens/prime/arles-prime",
+   "50 T1.4": "https://dzofilm.com/en/lens/prime/arles-prime",
+   "75 T1.4": "https://dzofilm.com/en/lens/prime/arles-prime",
+   "100 T1.4": "https://dzofilm.com/en/lens/prime/arles-prime",
+   "25-75 T2.6": "https://dzofilm.com/en/lens/zoom/arles-zoom",
+   "65-180 T2.6": "https://dzofilm.com/en/lens/zoom/arles-zoom"
+  },
+  "check": {
+   "18 T1.4": "maker",
+   "25 T1.4": "maker",
+   "35 T1.4": "maker",
+   "50 T1.4": "maker",
+   "75 T1.4": "maker",
+   "100 T1.4": "maker",
+   "25-75 T2.6": "maker",
+   "65-180 T2.6": "maker"
+  }
+ },
+ "dzofilm-catta": {
+  "wt": {
+   "18-35 T2.9": "1680",
+   "35-80 T2.9": "1532",
+   "70-135 T2.9": "1597"
+  },
+  "src": {
+   "18-35 T2.9": "https://dzofilm.com/en/lens/zoom/catta-zoom",
+   "35-80 T2.9": "https://dzofilm.com/en/lens/zoom/catta-zoom",
+   "70-135 T2.9": "https://dzofilm.com/en/lens/zoom/catta-zoom"
+  },
+  "check": {
+   "18-35 T2.9": "maker",
+   "35-80 T2.9": "maker",
+   "70-135 T2.9": "maker"
+  }
+ },
+ "dzofilm-catta-ace": {
+  "wt": {
+   "18-35 T2.9": "1850",
+   "35-80 T2.9": "1635",
+   "70-135 T2.9": "1710"
+  },
+  "src": {
+   "18-35 T2.9": "https://dzofilm.com/en/lens/zoom/catta-ace",
+   "35-80 T2.9": "https://dzofilm.com/en/lens/zoom/catta-ace",
+   "70-135 T2.9": "https://dzofilm.com/en/lens/zoom/catta-ace"
+  },
+  "check": {
+   "18-35 T2.9": "maker",
+   "35-80 T2.9": "maker",
+   "70-135 T2.9": "maker"
+  }
+ },
+ "dzofilm-gnosis": {
+  "wt": {
+   "24 T2.8": "1265",
+   "32 T2.8": "1460",
+   "65 T2.8": "1448",
+   "90 T2.8": "1281"
+  },
+  "src": {
+   "24 T2.8": "https://dzofilm.com/en/lens/macro-probe/gnosis-macro",
+   "32 T2.8": "https://dzofilm.com/en/lens/macro-probe/gnosis-macro",
+   "65 T2.8": "https://dzofilm.com/en/lens/macro-probe/gnosis-macro",
+   "90 T2.8": "https://dzofilm.com/en/lens/macro-probe/gnosis-macro"
+  },
+  "check": {
+   "24 T2.8": "maker",
+   "32 T2.8": "maker",
+   "65 T2.8": "maker",
+   "90 T2.8": "maker"
+  }
+ },
+ "dzofilm-gnosis-24": {
+  "wt": {
+   "24 T2.8": "1265"
+  },
+  "src": {
+   "24 T2.8": "https://dzofilm.com/en/lens/macro-probe/gnosis-macro"
+  },
+  "check": {
+   "24 T2.8": "maker"
+  }
+ },
+ "dzofilm-linglung": {
+  "wt": {
+   "10-24 T2.9": "1500",
+   "20-70 T2.9": "1500"
+  },
+  "src": {
+   "10-24 T2.9": "https://dzofilm.com/en/lens/zoom/linglung",
+   "20-70 T2.9": "https://dzofilm.com/en/lens/zoom/linglung"
+  },
+  "check": {
+   "10-24 T2.9": "maker",
+   "20-70 T2.9": "maker"
+  }
+ },
+ "dzofilm-pictor": {
+  "wt": {
+   "12-25 T2.8": "1600",
+   "14-30 T2.8": "1880",
+   "20-55 T2.8": "1520",
+   "50-125 T2.8": "1700"
+  },
+  "src": {
+   "12-25 T2.8": "https://dzofilm.com/en/lens/zoom/pictor-zoom",
+   "14-30 T2.8": "https://dzofilm.com/en/lens/zoom/pictor-zoom",
+   "20-55 T2.8": "https://dzofilm.com/en/lens/zoom/pictor-zoom",
+   "50-125 T2.8": "https://dzofilm.com/en/lens/zoom/pictor-zoom"
+  },
+  "check": {
+   "12-25 T2.8": "maker",
+   "14-30 T2.8": "maker",
+   "20-55 T2.8": "maker",
+   "50-125 T2.8": "maker"
+  }
+ },
+ "dzofilm-vespid": {
+  "wt": {
+   "16 T2.8": "930",
+   "25 T2.1": "1021",
+   "35 T2.1": "962",
+   "50 T2.1": "857",
+   "75 T2.1": "887",
+   "90 T2.8": "839",
+   "100 T2.1": "945",
+   "125 T2.1": "981",
+   "21 T2.1": "880",
+   "40 T2.1": "905"
+  },
+  "src": {
+   "16 T2.8": "https://dzofilm.com/en/lens/prime/vespid-prime",
+   "25 T2.1": "https://dzofilm.com/en/lens/prime/vespid-prime",
+   "35 T2.1": "https://dzofilm.com/en/lens/prime/vespid-prime",
+   "50 T2.1": "https://dzofilm.com/en/lens/prime/vespid-prime",
+   "75 T2.1": "https://dzofilm.com/en/lens/prime/vespid-prime",
+   "90 T2.8": "https://dzofilm.com/en/lens/prime/vespid-prime",
+   "100 T2.1": "https://dzofilm.com/en/lens/prime/vespid-prime",
+   "125 T2.1": "https://dzofilm.com/en/lens/prime/vespid-prime",
+   "21 T2.1": "https://dzofilm.com/en/lens/prime/vespid-prime",
+   "40 T2.1": "https://dzofilm.com/en/lens/prime/vespid-prime"
+  },
+  "check": {
+   "16 T2.8": "maker",
+   "25 T2.1": "maker",
+   "35 T2.1": "maker",
+   "50 T2.1": "maker",
+   "75 T2.1": "maker",
+   "90 T2.8": "maker",
+   "100 T2.1": "maker",
+   "125 T2.1": "maker",
+   "21 T2.1": "maker",
+   "40 T2.1": "maker"
+  }
+ },
+ "dzofilm-x-tract": {
+  "wt": {
+   "18-28 T8": "1090"
+  },
+  "src": {
+   "18-28 T8": "https://dzofilm.com/en/lens/macro-probe/x-tract"
+  },
+  "check": {
+   "18-28 T8": "maker"
+  }
+ },
+ "laowa-misc": {
+  "wt": {
+   "100 f/2.8": "650",
+   "15 f/4": "410",
+   "33 f/0.95": "590",
+   "60 f/2.8": "503",
+   "28-55 T2.9": "1513",
+   "50-100 T2.9": "1500",
+   "8-15 T2.9": "590",
+   "15 T2.1": "540",
+   "7.5 T2.9": "610"
+  },
+  "src": {
+   "100 f/2.8": "https://www.venuslens.net/product/laowa-100mm-f-2-8-2x-macro-apo/",
+   "15 f/4": "https://www.venuslens.net/product/laowa-15mm-f4-wide-angle-macro/",
+   "33 f/0.95": "https://www.venuslens.net/product/laowa-argus-33mm-f-0-95-cf-apo/",
+   "60 f/2.8": "https://www.venuslens.net/product/laowa-60mm-f2/",
+   "28-55 T2.9": "https://laowacine.com/product/laowa-nanomorph-1-5x-anamorphic-zoom-series/",
+   "50-100 T2.9": "https://laowacine.com/product/laowa-nanomorph-1-5x-anamorphic-zoom-series/",
+   "8-15 T2.9": "https://laowacine.com/product/laowa-8-15mm-t2-9-ff-zoom-fisheye-cine/",
+   "15 T2.1": "https://www.venuslens.net/product/laowa-15mm-t2-1-zero-d-cine/",
+   "7.5 T2.9": "https://www.venuslens.net/product/laowa-7-5mm-t2-9-zero-d-s35-cine/"
+  },
+  "check": {
+   "100 f/2.8": "maker",
+   "15 f/4": "maker",
+   "33 f/0.95": "maker",
+   "60 f/2.8": "maker",
+   "28-55 T2.9": "maker",
+   "50-100 T2.9": "maker",
+   "8-15 T2.9": "maker",
+   "15 T2.1": "maker",
+   "7.5 T2.9": "maker"
+  }
+ },
+ "laowa-nanomorph-prime": {
+  "wt": {
+   "27 T2.8": "313",
+   "35 T2.4": "360",
+   "50 T2.4": "390",
+   "65 T2.4": "690",
+   "80 T2.4": "710"
+  },
+  "src": {
+   "27 T2.8": "https://laowacine.com/product/laowa-1-5x-nanomorph-27mm-t2-8-35mm-t2-4-50mm-t2-4/",
+   "35 T2.4": "https://laowacine.com/product/laowa-1-5x-nanomorph-27mm-t2-8-35mm-t2-4-50mm-t2-4/",
+   "50 T2.4": "https://laowacine.com/product/laowa-1-5x-nanomorph-27mm-t2-8-35mm-t2-4-50mm-t2-4/",
+   "65 T2.4": "https://laowacine.com/product/laowa-1-5x-nanomorph-27mm-t2-8-35mm-t2-4-50mm-t2-4/",
+   "80 T2.4": "https://laowacine.com/product/laowa-1-5x-nanomorph-27mm-t2-8-35mm-t2-4-50mm-t2-4/"
+  },
+  "check": {
+   "27 T2.8": "maker",
+   "35 T2.4": "maker",
+   "50 T2.4": "maker",
+   "65 T2.4": "maker",
+   "80 T2.4": "maker"
+  }
+ },
+ "laowa-ranger": {
+  "wt": {
+   "28-75 T2.9": "1416",
+   "16-30 T2.9": "799",
+   "75-180 T2.9": "1339"
+  },
+  "src": {
+   "28-75 T2.9": "https://laowacine.com/product/laowa-ranger-compact-cine-zoom-series/",
+   "16-30 T2.9": "https://laowacine.com/product/laowa-ranger-compact-cine-zoom-series/",
+   "75-180 T2.9": "https://laowacine.com/product/laowa-ranger-compact-cine-zoom-series/"
+  },
+  "check": {
+   "28-75 T2.9": "maker",
+   "16-30 T2.9": "maker",
+   "75-180 T2.9": "maker"
+  }
+ },
+ "laowa-zero-d-12": {
+  "wt": {
+   "12 T2.9": "675",
+   "12 f/2.8": "675"
+  },
+  "src": {
+   "12 T2.9": "https://www.venuslens.net/product/laowa-12mm-t2-9-zero-d-cine/",
+   "12 f/2.8": "https://www.venuslens.net/product/laowa-12mm-t2-9-zero-d-cine/"
+  },
+  "check": {
+   "12 T2.9": "maker",
+   "12 f/2.8": "maker"
+  }
+ },
+ "nisi-athena": {
+  "wt": {
+   "14 T2.4": "793",
+   "18 T2.2": "800",
+   "25 T1.9": "781",
+   "35 T1.9": "794",
+   "40 T1.9": "800",
+   "50 T1.9": "789",
+   "85 T1.9": "792",
+   "135 T2.2": "980"
+  },
+  "src": {
+   "14 T2.4": "https://en.nisioptics.com/athena",
+   "18 T2.2": "https://www.nisioptics.com/athena (spec image https://www.nisioptics.com/wp-content/uploads/2024/04/ATHENA-info.jpg)",
+   "25 T1.9": "https://en.nisioptics.com/athena",
+   "35 T1.9": "https://en.nisioptics.com/athena",
+   "40 T1.9": "https://www.nisioptics.com/athena (spec image https://www.nisioptics.com/wp-content/uploads/2024/04/ATHENA-info.jpg)",
+   "50 T1.9": "https://en.nisioptics.com/athena",
+   "85 T1.9": "https://en.nisioptics.com/athena",
+   "135 T2.2": "https://www.nisioptics.com/athena (spec image https://www.nisioptics.com/wp-content/uploads/2024/04/ATHENA-info.jpg)"
+  },
+  "check": {
+   "14 T2.4": "maker",
+   "18 T2.2": "maker",
+   "25 T1.9": "maker",
+   "35 T1.9": "maker",
+   "40 T1.9": "maker",
+   "50 T1.9": "maker",
+   "85 T1.9": "maker",
+   "135 T2.2": "maker"
+  }
+ },
+ "nisi-aureus": {
+  "wt": {
+   "18 T1.4": "1300",
+   "24 T1.4": "1300",
+   "35 T1.4": "1300",
+   "50 T1.4": "1300",
+   "85 T1.4": "1300"
+  },
+  "src": {
+   "18 T1.4": "https://en.nisioptics.com/aureus (spec image https://en.nisioptics.com/wp-content/uploads/2026/06/AUREUS-15.jpg)",
+   "24 T1.4": "https://en.nisioptics.com/aureus (spec image https://en.nisioptics.com/wp-content/uploads/2026/06/AUREUS-15.jpg)",
+   "35 T1.4": "https://en.nisioptics.com/aureus (spec image https://en.nisioptics.com/wp-content/uploads/2026/06/AUREUS-15.jpg)",
+   "50 T1.4": "https://en.nisioptics.com/aureus (spec image https://en.nisioptics.com/wp-content/uploads/2026/06/AUREUS-15.jpg)",
+   "85 T1.4": "https://en.nisioptics.com/aureus (spec image https://en.nisioptics.com/wp-content/uploads/2026/06/AUREUS-15.jpg)"
+  },
+  "check": {
+   "18 T1.4": "maker",
+   "24 T1.4": "maker",
+   "35 T1.4": "maker",
+   "50 T1.4": "maker",
+   "85 T1.4": "maker"
+  }
+ },
+ "samyang-v-af": {
+  "wt": {
+   "100 T2.3": "280",
+   "20 T1.9": "296",
+   "24 T1.9": "280",
+   "35 T1.9": "280",
+   "45 T1.9": "280",
+   "75 T1.9": "280"
+  },
+  "src": {
+   "100 T2.3": "https://rokinon.com/products/45mm-t1-9-full-frame-cine-auto-focus-for-sony-e",
+   "20 T1.9": "https://rokinon.com/products/20mm-t1-9-full-frame-cine-auto-focus-for-sony-e",
+   "24 T1.9": "https://rokinon.com/products/45mm-t1-9-full-frame-cine-auto-focus-for-sony-e",
+   "35 T1.9": "https://rokinon.com/products/45mm-t1-9-full-frame-cine-auto-focus-for-sony-e",
+   "45 T1.9": "https://rokinon.com/products/45mm-t1-9-full-frame-cine-auto-focus-for-sony-e",
+   "75 T1.9": "https://rokinon.com/products/45mm-t1-9-full-frame-cine-auto-focus-for-sony-e"
+  },
+  "check": {
+   "100 T2.3": "maker",
+   "20 T1.9": "maker",
+   "24 T1.9": "maker",
+   "35 T1.9": "maker",
+   "45 T1.9": "maker",
+   "75 T1.9": "maker"
+  }
+ },
+ "sigma-cine-ff-hs": {
+  "wt": {
+   "14 T2": "1400",
+   "20 T1.5": "1300",
+   "24 T1.5": "1100",
+   "28 T1.5": "1300",
+   "35 T1.5": "1100",
+   "40 T1.5": "1500",
+   "50 T1.5": "1200",
+   "85 T1.5": "1400",
+   "105 T1.5": "1700",
+   "135 T2": "1500",
+   "65 T1.5": "1500",
+   "135 T1.5": "1500"
+  },
+  "src": {
+   "14 T2": "https://www.sigma-global.com/en/cine-lenses/ff-high-speed-prime/14_2/",
+   "20 T1.5": "https://www.sigma-global.com/en/cine-lenses/ff-high-speed-prime/20_15/",
+   "24 T1.5": "https://www.sigma-global.com/en/cine-lenses/ff-high-speed-prime/24_15/",
+   "28 T1.5": "https://www.sigma-global.com/en/cine-lenses/ff-high-speed-prime/28_15/",
+   "35 T1.5": "https://www.sigma-global.com/en/cine-lenses/ff-high-speed-prime/35_15/",
+   "40 T1.5": "https://www.sigma-global.com/en/cine-lenses/ff-high-speed-prime/40_15/",
+   "50 T1.5": "https://www.sigma-global.com/en/cine-lenses/ff-high-speed-prime/50_15/",
+   "85 T1.5": "https://www.sigma-global.com/en/cine-lenses/ff-high-speed-prime/85_15/",
+   "105 T1.5": "https://www.sigma-global.com/en/cine-lenses/ff-high-speed-prime/105_15/",
+   "135 T2": "https://www.sigma-global.com/en/cine-lenses/ff-high-speed-prime/135_2/",
+   "65 T1.5": "https://www.sigma-global.com/en/cine-lenses/ff-high-speed-prime/65_15/",
+   "135 T1.5": "https://www.sigma-global.com/en/cine-lenses/ff-high-speed-prime/135_2/"
+  },
+  "check": {
+   "14 T2": "maker",
+   "20 T1.5": "maker",
+   "24 T1.5": "maker",
+   "28 T1.5": "maker",
+   "35 T1.5": "maker",
+   "40 T1.5": "maker",
+   "50 T1.5": "maker",
+   "85 T1.5": "maker",
+   "105 T1.5": "maker",
+   "135 T2": "maker",
+   "65 T1.5": "maker",
+   "135 T1.5": "maker"
+  }
+ },
+ "sirui-133-aps-c": {
+  "wt": {
+   "50 f/1.8": "560"
+  },
+  "src": {
+   "50 f/1.8": "https://store.sirui.com/products/sirui-50mm-f1-8-anamorphic-lens-1-33x"
+  },
+  "check": {
+   "50 f/1.8": "maker"
+  }
+ },
+ "sirui-40-af": {
+  "wt": {
+   "40 T1.8": "633"
+  },
+  "src": {
+   "40 T1.8": "https://store.sirui.com/products/sirui-40mm-t1-8-1-33x-s35-frame-autofocus-anamorphic-lens"
+  },
+  "check": {
+   "40 T1.8": "maker"
+  }
+ },
+ "slr-magic": {
+  "wt": {
+   "21 f/1.5": "500",
+   "50 f/1.1": "400"
+  },
+  "src": {
+   "21 f/1.5": "https://www.slrmagic.com/product-page/21mm-sony-full-frame-e-mount-lens",
+   "50 f/1.1": "https://www.slrmagic.com/product-page/50mm-sony-full-frame-e-mount-lens"
+  },
+  "check": {
+   "21 f/1.5": "maker",
+   "50 f/1.1": "maker"
+  }
+ },
+ "thypoch-simera-e": {
+  "wt": {
+   "21 T1.5": "491",
+   "28 T1.5": "395",
+   "35 T1.5": "402",
+   "50 T1.5": "369",
+   "75 T1.5": "453",
+   "100 T1.9": "477",
+   "16 T1.9": "490"
+  },
+  "src": {
+   "21 T1.5": "https://thypoch.com/en/simera-c",
+   "28 T1.5": "https://thypoch.com/en/simera-c",
+   "35 T1.5": "https://thypoch.com/en/simera-c",
+   "50 T1.5": "https://thypoch.com/en/simera-c",
+   "75 T1.5": "https://thypoch.com/en/simera-c",
+   "100 T1.9": "https://thypoch.com/en/simera-c",
+   "16 T1.9": "https://thypoch.com/en/simera-c"
+  },
+  "check": {
+   "21 T1.5": "maker",
+   "28 T1.5": "maker",
+   "35 T1.5": "maker",
+   "50 T1.5": "maker",
+   "75 T1.5": "maker",
+   "100 T1.9": "maker",
+   "16 T1.9": "maker"
+  },
+  "rx": "^(dzofilm )?thypoch simera-c.*(e-mount|5-lens kit)"
+ },
+ "thypoch-simera": {
+  "wt": {
+   "16 T1.9": "467",
+   "21 T1.5": "472",
+   "28 T1.5": "377",
+   "35 T1.5": "381",
+   "50 T1.5": "353",
+   "75 T1.5": "435"
+  },
+  "src": {
+   "16 T1.9": "https://thypoch.com/en/simera-c",
+   "21 T1.5": "https://thypoch.com/en/simera-c",
+   "28 T1.5": "https://thypoch.com/en/simera-c",
+   "35 T1.5": "https://thypoch.com/en/simera-c",
+   "50 T1.5": "https://thypoch.com/en/simera-c",
+   "75 T1.5": "https://thypoch.com/en/simera-c"
+  },
+  "check": {
+   "16 T1.9": "maker",
+   "21 T1.5": "maker",
+   "28 T1.5": "maker",
+   "35 T1.5": "maker",
+   "50 T1.5": "maker",
+   "75 T1.5": "maker"
+  }
+ },
+ "tokina-cinema-macro": {
+  "wt": {
+   "100 T2.9": "1310"
+  },
+  "src": {
+   "100 T2.9": "https://www.tokinacinema.com/100mm-macro-t29"
+  },
+  "check": {
+   "100 T2.9": "maker"
+  }
+ },
+ "tokina-cinema-zoom": {
+  "wt": {
+   "11-16 T3.0": "690",
+   "11-20 T2.9": "1030",
+   "16-28 T3": "1750"
+  },
+  "src": {
+   "11-16 T3.0": "https://web.archive.org/web/20180816221619/http://tokinacinema.com/11-16mmT3.html",
+   "11-20 T2.9": "https://tokinalens.com/product/11_20mm_t2_9/",
+   "16-28 T3": "https://tokinalens.com/product/16_28mm_t3_0_mkii/"
+  },
+  "check": {
+   "11-16 T3.0": "maker",
+   "11-20 T2.9": "maker",
+   "16-28 T3": "maker"
+  }
+ },
+ "tokina-vista": {
+  "wt": {
+   "21 T1.5": "2330",
+   "29 T1.5": "2250",
+   "40 T1.5": "2240",
+   "65 T1.5": "2290",
+   "18 T1.5": "2680",
+   "25 T1.5": "2190",
+   "50 T1.5": "2110",
+   "85 T1.5": "2150",
+   "105 T1.5": "2560",
+   "135 T1.5": "2990"
+  },
+  "src": {
+   "21 T1.5": "https://www.tokinacinema.com/vista-prime-t15",
+   "29 T1.5": "https://www.tokinacinema.com/vista-prime-t15",
+   "40 T1.5": "https://www.tokinacinema.com/vista-prime-t15",
+   "65 T1.5": "https://www.tokinacinema.com/vista-prime-t15",
+   "18 T1.5": "https://www.tokinacinema.com/vista-prime-t15",
+   "25 T1.5": "https://www.tokinacinema.com/vista-prime-t15",
+   "50 T1.5": "https://www.tokinacinema.com/vista-prime-t15",
+   "85 T1.5": "https://www.tokinacinema.com/vista-prime-t15",
+   "105 T1.5": "https://www.tokinacinema.com/vista-prime-t15",
+   "135 T1.5": "https://www.tokinacinema.com/vista-prime-t15"
+  },
+  "check": {
+   "21 T1.5": "maker",
+   "29 T1.5": "maker",
+   "40 T1.5": "maker",
+   "65 T1.5": "maker",
+   "18 T1.5": "maker",
+   "25 T1.5": "maker",
+   "50 T1.5": "maker",
+   "85 T1.5": "maker",
+   "105 T1.5": "maker",
+   "135 T1.5": "maker"
+  }
+ },
+ "viltrox-epic": {
+  "wt": {
+   "100 T2": "2690",
+   "135 T2": "2098",
+   "25 T2": "2024",
+   "35 T2": "1980",
+   "50 T2": "1980",
+   "65 T2": "2000",
+   "75 T2": "1980"
+  },
+  "src": {
+   "100 T2": "https://viltrox.com/products/epic-35mm-t2-0-1-33x-pl",
+   "135 T2": "https://viltrox.com/products/epic-35mm-t2-0-1-33x-pl",
+   "25 T2": "https://viltrox.com/products/epic-35mm-t2-0-1-33x-pl",
+   "35 T2": "https://viltrox.com/products/epic-35mm-t2-0-1-33x-pl",
+   "50 T2": "https://viltrox.com/products/epic-35mm-t2-0-1-33x-pl",
+   "65 T2": "https://viltrox.com/products/epic-35mm-t2-0-1-33x-pl",
+   "75 T2": "https://viltrox.com/products/epic-35mm-t2-0-1-33x-pl"
+  },
+  "check": {
+   "100 T2": "maker",
+   "135 T2": "maker",
+   "25 T2": "maker",
+   "35 T2": "maker",
+   "50 T2": "maker",
+   "65 T2": "maker",
+   "75 T2": "maker"
+  }
+ },
+ "xeen-cf": {
+  "wt": {
+   "16 T2.6": "900",
+   "24 T1.5": "900",
+   "35 T1.5": "1100",
+   "50 T1.5": "900",
+   "85 T1.5": "1000"
+  },
+  "src": {
+   "16 T2.6": "https://rokinon.com/products/16mm-t2-6-ultra-wide-angle-xeen-cf-pro-cinema-lens",
+   "24 T1.5": "https://rokinon.com/products/24mm-t1-5-wide-angle-xeen-cf-pro-cinema-lens",
+   "35 T1.5": "https://rokinon.com/products/35mm-t1-5-wide-angle-xeen-cf-pro-cinema-lens",
+   "50 T1.5": "https://rokinon.com/products/50mm-t1-5-xeen-cf-pro-cinema-lens",
+   "85 T1.5": "https://rokinon.com/products/85mm-t1-5-telephoto-xeen-cf-pro-cinema-lens"
+  },
+  "check": {
+   "16 T2.6": "maker",
+   "24 T1.5": "maker",
+   "35 T1.5": "maker",
+   "50 T1.5": "maker",
+   "85 T1.5": "maker"
+  }
+ },
+ "sony-16-35-gm1": {
+  "wt": {
+   "16-35 f/2.8": "680"
+  },
+  "src": {
+   "16-35 f/2.8": "https://www.sony.co.uk/electronics/camera-lenses/sel1635gm/specifications"
+  },
+  "check": {
+   "16-35 f/2.8": "maker"
+  }
+ },
+ "sony-70-200-gm1": {
+  "wt": {
+   "70-200 f/2.8": "1480"
+  },
+  "src": {
+   "70-200 f/2.8": "https://www.sony.co.uk/electronics/camera-lenses/sel70200gm/specifications"
+  },
+  "check": {
+   "70-200 f/2.8": "maker"
+  }
+ },
+ "sony-e": {
+  "wt": {
+   "18-110 f/4": "1105",
+   "24-105 f/4": "663",
+   "24-70 f/2.8": "886",
+   "24-70 f/2.8 II": "695",
+   "24 f/1.4": "445",
+   "28-135 f/4": "1215",
+   "35 f/1.4": "524",
+   "50 f/1.2": "778",
+   "70-200 f/4": "840",
+   "85 f/1.4": "820",
+   "85 f/1.4 II": "642",
+   "18-105 f/4": "427",
+   "28-70 f/3.5–f/5.6": "295",
+   "28 f/2": "200",
+   "100-400 f/4.5–f/5.6": "1395",
+   "100 f/2.8": "700",
+   "12-24 f/2.8": "847",
+   "12-24 f/4": "565",
+   "135 f/1.8": "950",
+   "14 f/1.8": "460",
+   "16-35 f/2.8": "680",
+   "16-35 f/2.8 II": "547",
+   "16 f/1.8": "304",
+   "200-600 f/5.6–f/6.3": "2115",
+   "20 f/1.8": "373",
+   "28-70 f/2": "918",
+   "35 f/1.8": "280",
+   "50-150 f/2": "1340",
+   "50 f/1.4": "516",
+   "50 f/1.8": "186",
+   "70-200 f/2.8 II": "1045",
+   "70-200 f/2.8": "1480",
+   "85 f/1.8": "371",
+   "90 f/2.8": "602",
+   "24 f/1.8": "225",
+   "55 f/1.8": "281",
+   "16-70 f/4": "308",
+   "16-35 f/4": "518",
+   "24-70 f/4": "426",
+   "100-400 f/4.5": "1395"
+  },
+  "src": {
+   "18-110 f/4": "https://www.sony.co.uk/electronics/camera-lenses/selp18110g/specifications",
+   "24-105 f/4": "https://www.sony.co.uk/electronics/camera-lenses/sel24105g/specifications",
+   "24-70 f/2.8": "https://www.sony.co.uk/electronics/camera-lenses/sel2470gm/specifications",
+   "24-70 f/2.8 II": "https://www.sony.co.uk/lenses/products/sel2470gm2/spec",
+   "24 f/1.4": "https://www.sony.co.uk/electronics/camera-lenses/sel24f14gm/specifications",
+   "28-135 f/4": "https://www.sony.co.uk/electronics/camera-lenses/selp28135g/specifications",
+   "35 f/1.4": "https://www.sony.co.uk/lenses/products/sel35f14gm/spec",
+   "50 f/1.2": "https://www.sony.co.uk/lenses/products/sel50f12gm/spec",
+   "70-200 f/4": "https://www.sony.co.uk/electronics/camera-lenses/sel70200g/specifications",
+   "85 f/1.4": "https://www.sony.co.uk/electronics/camera-lenses/sel85f14gm/specifications",
+   "85 f/1.4 II": "https://www.sony.co.uk/electronics/camera-lenses/sel85f14gm2/specifications",
+   "18-105 f/4": "https://www.sony.co.uk/electronics/camera-lenses/selp18105g/specifications",
+   "28-70 f/3.5–f/5.6": "https://www.sony.co.uk/electronics/camera-lenses/sel2870/specifications",
+   "28 f/2": "https://www.sony.co.uk/electronics/camera-lenses/sel28f20/specifications",
+   "100-400 f/4.5–f/5.6": "https://www.sony.co.uk/electronics/camera-lenses/sel100400gm/specifications",
+   "100 f/2.8": "https://www.sony.co.uk/electronics/camera-lenses/sel100f28gm/specifications",
+   "12-24 f/2.8": "https://www.sony.co.uk/lenses/products/sel1224gm/spec",
+   "12-24 f/4": "https://www.sony.co.uk/electronics/camera-lenses/sel1224g/specifications",
+   "135 f/1.8": "https://www.sony.co.uk/electronics/camera-lenses/sel135f18gm/specifications",
+   "14 f/1.8": "https://www.sony.co.uk/lenses/products/sel14f18gm/spec",
+   "16-35 f/2.8": "https://www.sony.co.uk/electronics/camera-lenses/sel1635gm/specifications",
+   "16-35 f/2.8 II": "https://www.sony.co.uk/lenses/products/sel1635gm2/spec",
+   "16 f/1.8": "https://www.sony.co.uk/electronics/camera-lenses/sel16f18g/specifications",
+   "200-600 f/5.6–f/6.3": "https://www.sony.co.uk/electronics/camera-lenses/sel200600g/specifications",
+   "20 f/1.8": "https://www.sony.co.uk/lenses/products/sel20f18g/spec",
+   "28-70 f/2": "https://www.sony.co.uk/electronics/camera-lenses/sel2870gm/specifications",
+   "35 f/1.8": "https://www.sony.co.uk/electronics/camera-lenses/sel35f18f/specifications",
+   "50-150 f/2": "https://www.sony.co.uk/electronics/camera-lenses/sel50150gm/specifications",
+   "50 f/1.4": "https://www.sony.co.uk/lenses/products/sel50f14gm/spec",
+   "50 f/1.8": "https://www.sony.co.uk/electronics/camera-lenses/sel50f18f/specifications",
+   "70-200 f/2.8 II": "https://www.sony.co.uk/lenses/products/sel70200gm2/spec",
+   "70-200 f/2.8": "https://www.sony.co.uk/electronics/camera-lenses/sel70200gm/specifications",
+   "85 f/1.8": "https://www.sony.co.uk/electronics/camera-lenses/sel85f18/specifications",
+   "90 f/2.8": "https://www.sony.co.uk/electronics/camera-lenses/sel90m28g/specifications",
+   "24 f/1.8": "https://www.sony.co.uk/electronics/camera-lenses/sel24f18z/specifications",
+   "55 f/1.8": "https://www.sony.co.uk/electronics/camera-lenses/sel55f18z/specifications",
+   "16-70 f/4": "https://www.sony.co.uk/electronics/camera-lenses/sel1670z/specifications",
+   "16-35 f/4": "https://www.sony.co.uk/electronics/camera-lenses/sel1635z/specifications",
+   "24-70 f/4": "https://www.sony.co.uk/electronics/camera-lenses/sel2470z/specifications",
+   "100-400 f/4.5": "https://www.sony.co.uk/electronics/camera-lenses/sel100400gm/specifications"
+  },
+  "check": {
+   "18-110 f/4": "maker",
+   "24-105 f/4": "maker",
+   "24-70 f/2.8": "maker",
+   "24-70 f/2.8 II": "maker",
+   "24 f/1.4": "maker",
+   "28-135 f/4": "maker",
+   "35 f/1.4": "maker",
+   "50 f/1.2": "maker",
+   "70-200 f/4": "maker",
+   "85 f/1.4": "maker",
+   "85 f/1.4 II": "maker",
+   "18-105 f/4": "maker",
+   "28-70 f/3.5–f/5.6": "maker",
+   "28 f/2": "maker",
+   "100-400 f/4.5–f/5.6": "maker",
+   "100 f/2.8": "maker",
+   "12-24 f/2.8": "maker",
+   "12-24 f/4": "maker",
+   "135 f/1.8": "maker",
+   "14 f/1.8": "maker",
+   "16-35 f/2.8": "maker",
+   "16-35 f/2.8 II": "maker",
+   "16 f/1.8": "maker",
+   "200-600 f/5.6–f/6.3": "maker",
+   "20 f/1.8": "maker",
+   "28-70 f/2": "maker",
+   "35 f/1.8": "maker",
+   "50-150 f/2": "maker",
+   "50 f/1.4": "maker",
+   "50 f/1.8": "maker",
+   "70-200 f/2.8 II": "maker",
+   "70-200 f/2.8": "maker",
+   "85 f/1.8": "maker",
+   "90 f/2.8": "maker",
+   "24 f/1.8": "maker",
+   "55 f/1.8": "maker",
+   "16-70 f/4": "maker",
+   "16-35 f/4": "maker",
+   "24-70 f/4": "maker",
+   "100-400 f/4.5": "maker"
+  }
+ },
+ "sony-fe-100-macro-gm": {
+  "wt": {
+   "100 f/2.8": "646"
+  },
+  "src": {
+   "100 f/2.8": "https://www.sony.co.uk/electronics/camera-lenses/sel100m28gm/specifications"
+  },
+  "check": {
+   "100 f/2.8": "maker"
+  },
+  "rx": "^sony fe 100mm f\\/2\\.8 macro gm"
+ },
+ "sony-gm-nimgo-set": {
+  "wt": {
+   "14 f/1.8": "460",
+   "20 f/1.8": "373",
+   "24 f/1.4": "445",
+   "35 f/1.4": "524",
+   "50 f/1.4": "516",
+   "85 f/1.4": "820",
+   "100 f/2.8": "646"
+  },
+  "src": {
+   "14 f/1.8": "https://www.sony.co.uk/lenses/products/sel14f18gm/spec",
+   "20 f/1.8": "https://www.sony.co.uk/lenses/products/sel20f18g/spec",
+   "24 f/1.4": "https://www.sony.co.uk/electronics/camera-lenses/sel24f14gm/specifications",
+   "35 f/1.4": "https://www.sony.co.uk/lenses/products/sel35f14gm/spec",
+   "50 f/1.4": "https://www.sony.co.uk/lenses/products/sel50f14gm/spec",
+   "85 f/1.4": "https://www.sony.co.uk/electronics/camera-lenses/sel85f14gm/specifications",
+   "100 f/2.8": "https://www.sony.co.uk/electronics/camera-lenses/sel100m28gm/specifications"
+  },
+  "check": {
+   "14 f/1.8": "maker",
+   "20 f/1.8": "maker",
+   "24 f/1.4": "maker",
+   "35 f/1.4": "maker",
+   "50 f/1.4": "maker",
+   "85 f/1.4": "maker",
+   "100 f/2.8": "maker"
+  },
+  "rx": "sony gm nimgo"
+ },
+ "canon-ef": {
+  "wt": {
+   "10-22 f/3.5–f/4.5": "385",
+   "100 f/2.8": "625",
+   "17-55 f/2.8": "645",
+   "24-105 f/4": "670",
+   "24-105 f/4 II": "795",
+   "24-70 f/2.8": "950",
+   "24-70 f/2.8 II": "805",
+   "70-200 f/2.8": "1490",
+   "16-35 f/2.8 II": "640",
+   "16-35 f/2.8": "790",
+   "24-70 f/2": "805",
+   "24 f/1.4": "650",
+   "45 f/2.8": "645",
+   "8-15 f/4": "540",
+   "90 f/2.8": "550"
+  },
+  "src": {
+   "10-22 f/3.5–f/4.5": "https://global.canon/en/c-museum/product/ef383.html",
+   "100 f/2.8": "https://global.canon/en/c-museum/product/ef405.html",
+   "17-55 f/2.8": "https://global.canon/en/c-museum/product/ef390.html",
+   "24-105 f/4": "https://global.canon/en/c-museum/product/ef387.html",
+   "24-105 f/4 II": "https://global.canon/en/c-museum/product/ef457.html",
+   "24-70 f/2.8": "https://global.canon/en/c-museum/product/ef372.html",
+   "24-70 f/2.8 II": "https://global.canon/en/c-museum/product/ef424.html",
+   "70-200 f/2.8": "https://global.canon/en/c-museum/product/ef406.html",
+   "16-35 f/2.8 II": "https://global.canon/en/c-museum/product/ef393.html",
+   "16-35 f/2.8": "https://global.canon/en/c-museum/product/ef458.html",
+   "24-70 f/2": "https://global.canon/en/c-museum/product/ef424.html",
+   "24 f/1.4": "https://global.canon/en/c-museum/product/ef400.html",
+   "45 f/2.8": "https://global.canon/en/c-museum/product/ef298.html",
+   "8-15 f/4": "https://global.canon/en/c-museum/product/ef415.html",
+   "90 f/2.8": "https://global.canon/en/c-museum/product/ef299.html"
+  },
+  "check": {
+   "10-22 f/3.5–f/4.5": "maker",
+   "100 f/2.8": "maker",
+   "17-55 f/2.8": "maker",
+   "24-105 f/4": "maker",
+   "24-105 f/4 II": "maker",
+   "24-70 f/2.8": "maker",
+   "24-70 f/2.8 II": "maker",
+   "70-200 f/2.8": "maker",
+   "16-35 f/2.8 II": "maker",
+   "16-35 f/2.8": "maker",
+   "24-70 f/2": "maker",
+   "24 f/1.4": "maker",
+   "45 f/2.8": "maker",
+   "8-15 f/4": "maker",
+   "90 f/2.8": "maker"
+  }
+ },
+ "canon-ef-16-35-ii-unnamed": {
+  "wt": {
+   "16-35 f/2.8": "640"
+  },
+  "src": {
+   "16-35 f/2.8": "https://global.canon/en/c-museum/product/ef393.html"
+  },
+  "check": {
+   "16-35 f/2.8": "maker"
+  },
+  "rx": "^canon 16-35mm f\\/2\\.8l$"
+ },
+ "canon-ef-70-200-iii": {
+  "wt": {
+   "70-200 f/2.8": "1480"
+  },
+  "src": {
+   "70-200 f/2.8": "https://global.canon/en/c-museum/product/ef469.html"
+  },
+  "check": {
+   "70-200 f/2.8": "maker"
+  }
+ },
+ "canon-ef-70-200-nonis": {
+  "wt": {
+   "70-200 f/2.8": "1310"
+  },
+  "src": {
+   "70-200 f/2.8": "https://global.canon/en/c-museum/product/ef325.html"
+  },
+  "check": {
+   "70-200 f/2.8": "maker"
+  }
+ },
+ "canon-rf": {
+  "wt": {
+   "100-500 f/4.5–f/7.1": "1370",
+   "100 f/2": "685",
+   "15-35 f/2.8": "840",
+   "16 f/2.8": "165",
+   "200-800 f/6.3–f/9": "2050",
+   "24-105 f/2.8": "1330",
+   "24-105 f/4": "700",
+   "24-70 f/2.8": "900",
+   "28-70 f/2": "1430",
+   "28-70 f/2.8": "495",
+   "35 f/1.4": "555",
+   "35 f/1.8": "305",
+   "50 f/1.2": "950",
+   "50 f/1.8": "160",
+   "70-200 f/2.8": "1070",
+   "85 f/1.2": "1195",
+   "85 f/2": "500",
+   "14-30 f/4–f/6.3": "181",
+   "18-150 f/3.5–f/6.3": "310"
+  },
+  "src": {
+   "100-500 f/4.5–f/7.1": "https://global.canon/en/c-museum/product/rf497.html",
+   "100 f/2": "https://global.canon/en/c-museum/product/rf508.html",
+   "15-35 f/2.8": "https://global.canon/en/c-museum/product/rf484.html",
+   "16 f/2.8": "https://global.canon/en/c-museum/product/rf510.html",
+   "200-800 f/6.3–f/9": "https://global.canon/en/c-museum/product/rf530.html",
+   "24-105 f/2.8": "https://global.canon/en/c-museum/product/rf531.html",
+   "24-105 f/4": "https://global.canon/en/c-museum/product/rf471.html",
+   "24-70 f/2.8": "https://global.canon/en/c-museum/product/rf485.html",
+   "28-70 f/2": "https://global.canon/en/c-museum/product/rf476.html",
+   "28-70 f/2.8": "https://global.canon/en/c-museum/product/rf541.html",
+   "35 f/1.4": "https://global.canon/en/c-museum/product/rf540.html",
+   "35 f/1.8": "https://global.canon/en/c-museum/product/rf473.html",
+   "50 f/1.2": "https://global.canon/en/c-museum/product/rf472.html",
+   "50 f/1.8": "https://global.canon/en/c-museum/product/rf498.html",
+   "70-200 f/2.8": "https://global.canon/en/c-museum/product/rf486.html",
+   "85 f/1.2": "https://global.canon/en/c-museum/product/rf482.html",
+   "85 f/2": "https://global.canon/en/c-museum/product/rf496.html",
+   "14-30 f/4–f/6.3": "https://global.canon/en/c-museum/product/rf551.html",
+   "18-150 f/3.5–f/6.3": "https://global.canon/en/c-museum/product/rf515.html"
+  },
+  "check": {
+   "100-500 f/4.5–f/7.1": "maker",
+   "100 f/2": "maker",
+   "15-35 f/2.8": "maker",
+   "16 f/2.8": "maker",
+   "200-800 f/6.3–f/9": "maker",
+   "24-105 f/2.8": "maker",
+   "24-105 f/4": "maker",
+   "24-70 f/2.8": "maker",
+   "28-70 f/2": "maker",
+   "28-70 f/2.8": "maker",
+   "35 f/1.4": "maker",
+   "35 f/1.8": "maker",
+   "50 f/1.2": "maker",
+   "50 f/1.8": "maker",
+   "70-200 f/2.8": "maker",
+   "85 f/1.2": "maker",
+   "85 f/2": "maker",
+   "14-30 f/4–f/6.3": "maker",
+   "18-150 f/3.5–f/6.3": "maker"
+  }
+ },
+ "canon-rf-70-200-i": {
+  "wt": {
+   "70-200 f/2.8": "1070"
+  },
+  "src": {
+   "70-200 f/2.8": "https://global.canon/en/c-museum/product/rf486.html"
+  },
+  "check": {
+   "70-200 f/2.8": "maker"
+  }
+ },
+ "canon-ts-e": {
+  "wt": {
+   "45 f/2.8": "645",
+   "90 f/2.8": "915"
+  },
+  "src": {
+   "45 f/2.8": "https://global.canon/en/c-museum/product/ef298.html",
+   "90 f/2.8": "https://global.canon/en/c-museum/product/ef464.html"
+  },
+  "check": {
+   "45 f/2.8": "maker",
+   "90 f/2.8": "maker"
+  }
+ },
+ "laowa-vv": {
+  "wt": {
+   "10 T2.9": "545",
+   "9 T5.8": "430"
+  },
+  "src": {
+   "10 T2.9": "https://laowacine.com/product/laowa-10mm-t2-9-zero-d-vv-cine/",
+   "9 T5.8": "https://laowacine.com/product/laowa-9mm-t5-8-vv-cine/"
+  },
+  "check": {
+   "10 T2.9": "maker",
+   "9 T5.8": "maker"
+  }
+ },
+ "samyang": {
+  "wt": {
+   "12 f/2": "213",
+   "14 T3.1": "620",
+   "14 f/2.8": "550",
+   "24 f/3.5": "667",
+   "50 f/1.5": "575",
+   "50 T1.5": "575",
+   "16 T2.2": "590"
+  },
+  "src": {
+   "12 f/2": "https://www.lksamyang.com/en/product/product-view.php?seq=657",
+   "14 T3.1": "https://www.lksamyang.com/en/product/product-view.php?seq=303",
+   "14 f/2.8": "https://www.lksamyang.com/en/product/product-view.php?seq=194",
+   "24 f/3.5": "https://www.lksamyang.com/en/product/product-view.php?seq=266",
+   "50 f/1.5": "https://www.lksamyang.com/en/product/product-view.php?seq=319",
+   "50 T1.5": "https://www.lksamyang.com/en/product/product-view.php?seq=319",
+   "16 T2.2": "https://www.lksamyang.com/en/product/product-view.php?seq=271"
+  },
+  "check": {
+   "12 f/2": "maker",
+   "14 T3.1": "maker",
+   "14 f/2.8": "maker",
+   "24 f/3.5": "maker",
+   "50 f/1.5": "maker",
+   "50 T1.5": "maker",
+   "16 T2.2": "maker"
+  }
+ },
+ "samyang-e-mount": {
+  "wt": {
+   "12 T2.2": "250",
+   "24 T1.5": "640",
+   "35 T1.5": "740",
+   "50 T1.5": "600",
+   "85 T1.5": "605",
+   "35 f/2.8": "86"
+  },
+  "src": {
+   "12 T2.2": "https://www.lksamyang.com/en/product/product-view.php?seq=283",
+   "24 T1.5": "https://www.lksamyang.com/en/product/product-view.php?seq=307",
+   "35 T1.5": "https://www.lksamyang.com/en/product/product-view.php?seq=315",
+   "50 T1.5": "https://www.lksamyang.com/en/product/product-view.php?seq=319",
+   "85 T1.5": "https://www.lksamyang.com/en/product/product-view.php?seq=327",
+   "35 f/2.8": "https://www.lksamyang.com/en/product/product-view.php?seq=151"
+  },
+  "check": {
+   "12 T2.2": "maker",
+   "24 T1.5": "maker",
+   "35 T1.5": "maker",
+   "50 T1.5": "maker",
+   "85 T1.5": "maker",
+   "35 f/2.8": "maker"
+  },
+  "rx": "^samyang e-mount"
+ },
+ "samyang-af-zoom": {
+  "wt": {
+   "35-150 f/2.0": "1231",
+   "14-24 f/2.8": "445"
+  },
+  "src": {
+   "35-150 f/2.0": "https://www.lksamyang.com/en/product/product-view.php?seq=621",
+   "14-24 f/2.8": "https://www.lksamyang.com/en/product/product-view.php?seq=665"
+  },
+  "check": {
+   "35-150 f/2.0": "maker",
+   "14-24 f/2.8": "maker"
+  }
+ },
+ "sigma-art": {
+  "wt": {
+   "20 f/1.4": "950",
+   "28 f/1.4": "865",
+   "35 f/1.4": "665",
+   "50 f/1.4": "815",
+   "85 f/1.4": "1130",
+   "135 f/1.8": "1130",
+   "14 f/1.8": "1120",
+   "105 f/1.4": "1645",
+   "135 f/1.4": "1130",
+   "24 f/1.4": "665"
+  },
+  "src": {
+   "20 f/1.4": "http://web.archive.org/web/20240115002002/https://www.sigmaphoto.com/20mm-f1-4-dg-hsm-a",
+   "28 f/1.4": "http://web.archive.org/web/20240115002015/https://www.sigmaphoto.com/28mm-f1-4-dg-hsm-a",
+   "35 f/1.4": "http://web.archive.org/web/20240115002019/https://www.sigmaphoto.com/35mm-f1-4-dg-hsm-a",
+   "50 f/1.4": "http://web.archive.org/web/20230401164803/https://www.sigmaphoto.com/50mm-f1-4-dg-hsm-a",
+   "85 f/1.4": "http://web.archive.org/web/20240115001943/https://www.sigmaphoto.com/85mm-f1-4-dg-hsm-a",
+   "135 f/1.8": "http://web.archive.org/web/20240115001947/https://www.sigmaphoto.com/135mm-f1-8-dg-hsm-a",
+   "14 f/1.8": "http://web.archive.org/web/20240107062602/https://www.sigmaphoto.com/14mm-f1-8-dg-hsm-a",
+   "105 f/1.4": "http://web.archive.org/web/20231223155240/https://www.sigmaphoto.com/105mm-f1-4-dg-hsm-a",
+   "135 f/1.4": "http://web.archive.org/web/20240115001947/https://www.sigmaphoto.com/135mm-f1-8-dg-hsm-a",
+   "24 f/1.4": "http://web.archive.org/web/20240115002017/https://www.sigmaphoto.com/24mm-f1-4-dg-hsm-a"
+  },
+  "check": {
+   "20 f/1.4": "maker",
+   "28 f/1.4": "maker",
+   "35 f/1.4": "maker",
+   "50 f/1.4": "maker",
+   "85 f/1.4": "maker",
+   "135 f/1.8": "maker",
+   "14 f/1.8": "maker",
+   "105 f/1.4": "maker",
+   "135 f/1.4": "maker",
+   "24 f/1.4": "maker"
+  }
+ },
+ "sigma-hsm-e": {
+  "wt": {
+   "50 f/1.4": "880",
+   "14 f/1.8": "1170",
+   "85 f/1.4": "1210"
+  },
+  "src": {
+   "50 f/1.4": "https://www.sigma-global.com/en/lenses/a014_50_14/",
+   "14 f/1.8": "https://www.sigma-global.com/en/lenses/a017_14_18/",
+   "85 f/1.4": "https://www.sigma-global.com/en/lenses/a016_85_14/"
+  },
+  "check": {
+   "50 f/1.4": "maker",
+   "14 f/1.8": "maker",
+   "85 f/1.4": "maker"
+  },
+  "rx": "^sigma dg hsm\\b.*\\be mount\\b"
+ },
+ "sigma-dg-dn": {
+  "wt": {
+   "17 f/4": "220",
+   "20 f/2": "370",
+   "28-105 f/2.8": "990",
+   "28-45 f/1.8": "950",
+   "24-70 f/2.8": "830",
+   "24-70 f/2.8 II": "735",
+   "20 f/1.4": "630",
+   "24 f/1.4": "510",
+   "50 f/1.2": "740",
+   "35 f/1.4": "640",
+   "85 f/1.4": "625",
+   "24 f/2": "360",
+   "28-70 f/2.8": "470",
+   "35 f/2": "325",
+   "45 f/2.8": "230",
+   "50 f/2": "345",
+   "65 f/2": "405",
+   "90 f/2.8": "295"
+  },
+  "src": {
+   "17 f/4": "https://www.sigma-global.com/en/lenses/c023_17_4/",
+   "20 f/2": "https://www.sigma-global.com/en/lenses/c022_20_2/",
+   "28-105 f/2.8": "https://www.sigma-global.com/en/lenses/a024_28_105_28/",
+   "28-45 f/1.8": "https://www.sigma-global.com/en/lenses/a024_28_45_18/",
+   "24-70 f/2.8": "https://www.sigma-global.com/en/lenses/a019_24_70_28/",
+   "24-70 f/2.8 II": "https://www.sigma-global.com/en/lenses/a024_24_70_28_ii/",
+   "20 f/1.4": "https://www.sigma-global.com/en/lenses/a022_20_14/",
+   "24 f/1.4": "https://www.sigma-global.com/en/lenses/a022_24_14/",
+   "50 f/1.2": "https://www.sigma-global.com/en/lenses/a024_50_12/",
+   "35 f/1.4": "https://www.sigma-global.com/en/lenses/a021_35_14/",
+   "85 f/1.4": "https://www.sigma-global.com/en/lenses/a020_85_14/",
+   "24 f/2": "https://www.sigma-global.com/en/lenses/c021_24_2/",
+   "28-70 f/2.8": "https://www.sigma-global.com/en/lenses/c021_28_70_28/",
+   "35 f/2": "https://www.sigma-global.com/en/lenses/c020_35_2/",
+   "45 f/2.8": "https://www.sigma-global.com/en/lenses/c019_45_28/",
+   "50 f/2": "https://www.sigma-global.com/en/lenses/c023_50_2/",
+   "65 f/2": "https://www.sigma-global.com/en/lenses/c020_65_2/",
+   "90 f/2.8": "https://www.sigma-global.com/en/lenses/c021_90_28/"
+  },
+  "check": {
+   "17 f/4": "maker",
+   "20 f/2": "maker",
+   "28-105 f/2.8": "maker",
+   "28-45 f/1.8": "maker",
+   "24-70 f/2.8": "maker",
+   "24-70 f/2.8 II": "maker",
+   "20 f/1.4": "maker",
+   "24 f/1.4": "maker",
+   "50 f/1.2": "maker",
+   "35 f/1.4": "maker",
+   "85 f/1.4": "maker",
+   "24 f/2": "maker",
+   "28-70 f/2.8": "maker",
+   "35 f/2": "maker",
+   "45 f/2.8": "maker",
+   "50 f/2": "maker",
+   "65 f/2": "maker",
+   "90 f/2.8": "maker"
+  }
+ },
+ "sigma-dg-dn-l": {
+  "wt": {
+   "28-105 f/2.8": "995",
+   "14-24 f/2.8": "795",
+   "24-70 f/2.8": "835"
+  },
+  "src": {
+   "28-105 f/2.8": "https://www.sigma-global.com/en/lenses/a024_28_105_28/",
+   "14-24 f/2.8": "https://www.sigma-global.com/en/lenses/a019_14_24_28/",
+   "24-70 f/2.8": "https://www.sigma-global.com/en/lenses/a019_24_70_28/"
+  },
+  "check": {
+   "28-105 f/2.8": "maker",
+   "14-24 f/2.8": "maker",
+   "24-70 f/2.8": "maker"
+  },
+  "rx": "^sigma .*dg dn.*(\\bl mount\\b|panasonic l)"
+ },
+ "sigma-hsm-zoom": {
+  "wt": {
+   "24-70 f/2.8": "1020"
+  },
+  "src": {
+   "24-70 f/2.8": "https://www.sigma-global.com/en/lenses/a017_24_70_28/"
+  },
+  "check": {
+   "24-70 f/2.8": "maker"
+  }
+ },
+ "tamron-e": {
+  "wt": {
+   "17-28 f/2.8": "420",
+   "35-150 f/2–f/2.8": "1165"
+  },
+  "src": {
+   "17-28 f/2.8": "https://www.tamron.com/global/consumer/lenses/a046/spec.html",
+   "35-150 f/2–f/2.8": "https://www.tamron.com/global/consumer/lenses/a058/spec.html"
+  },
+  "check": {
+   "17-28 f/2.8": "maker",
+   "35-150 f/2–f/2.8": "maker"
+  }
+ },
+ "tokina-11-16-dx": {
+  "wt": {
+   "11-16 f/2.8": "560",
+   "11-16 f/2.8 II": "550"
+  },
+  "src": {
+   "11-16 f/2.8": "https://tokinalens.com/product/at_x_116_pro_dx",
+   "11-16 f/2.8 II": "https://tokinalens.com/product/at_x_116_pro_dx_ii"
+  },
+  "check": {
+   "11-16 f/2.8": "maker",
+   "11-16 f/2.8 II": "maker"
+  }
+ },
+ "tokina-11-16-atx-i": {
+  "wt": {
+   "11-16 f/2.8": "555"
+  },
+  "src": {
+   "11-16 f/2.8": "https://tokinalens.com/product/atx_i_11_16mm_f2_8_cf/"
+  },
+  "check": {
+   "11-16 f/2.8": "maker"
+  },
+  "rx": "atx-i 11-16"
+ },
+ "tokina-atx-pro-dx": {
+  "wt": {
+   "16-50 f/2.8": "620",
+   "50-135 f/2.8": "845"
+  },
+  "src": {
+   "16-50 f/2.8": "https://tokinalens.com/product/at_x_165_pro_dx",
+   "50-135 f/2.8": "https://tokinalens.com/product/at_x_535_pro_dx"
+  },
+  "check": {
+   "16-50 f/2.8": "maker",
+   "50-135 f/2.8": "maker"
+  }
+ },
+ "viltrox-af-13": {
+  "wt": {
+   "13 f/1.4": "415"
+  },
+  "src": {
+   "13 f/1.4": "https://viltrox.com/products/auto-focus-13mmf14-e-mount-aps-c-prime-lens"
+  },
+  "check": {
+   "13 f/1.4": "maker"
+  }
+ },
+ "dji-mft-15": {
+  "wt": {
+   "15 f/1.7": "115"
+  },
+  "src": {
+   "15 f/1.7": "https://www-v1.dji.com/inspire-1-pro-and-raw/spec.html"
+  },
+  "check": {
+   "15 f/1.7": "maker"
+  },
+  "rx": "^atlas dji prime 15mm"
+ },
+ "canon-hj11x4.7b": {
+  "wt": {
+   "4.7-52": "2000"
+  },
+  "src": {
+   "4.7-52": "https://tv.manualsonline.com/manuals/mfg/canon/fk14560.html?p=9"
+  },
+  "check": {
+   "4.7-52": "maker"
+  },
+  "rx": "^canon hj11x4\\.7b"
+ },
+ "canon-hj14ex4.3b": {
+  "wt": {
+   "4.3-60": "1990"
+  },
+  "src": {
+   "4.3-60": "https://canon.jp/biz/product/camera/pro-imaging/bctv/lineup/old-products/hj14e-43b"
+  },
+  "check": {
+   "4.3-60": "maker"
+  },
+  "rx": "^canon hj14ex4\\.3b"
+ },
+ "canon-hj18ex28b": {
+  "wt": {
+   "28-504": "2560"
+  },
+  "src": {
+   "28-504": "https://canon.jp/biz/product/camera/pro-imaging/bctv/lineup/old-products/hj18e-28b"
+  },
+  "check": {
+   "28-504": "maker"
+  },
+  "rx": "^canon hj18ex28b"
+ },
+ "canon-hj21x7.5b": {
+  "wt": {
+   "7.5-158": "2700"
+  },
+  "src": {
+   "7.5-158": "https://tv.manualsonline.com/manuals/mfg/canon/fk14560.html?p=9"
+  },
+  "check": {
+   "7.5-158": "maker"
+  },
+  "rx": "^canon hj21x7\\.5b"
+ },
+ "canon-hj21ex7.5b": {
+  "wt": {
+   "7.5-158": "2690"
+  },
+  "src": {
+   "7.5-158": "https://canon.jp/biz/product/camera/pro-imaging/bctv/lineup/old-products/hj21e-75b"
+  },
+  "check": {
+   "7.5-158": "maker"
+  },
+  "rx": "^canon hj21ex7\\.5b"
+ },
+ "fujinon-a13x4.5": {
+  "wt": {
+   "4.5-58": "1830"
+  },
+  "src": {
+   "4.5-58": "https://www.film-tv-video.de/wp-content/uploads/2016/02/A13x4.5%20ERM-ERD%20leaflet%202003-08.pdf"
+  },
+  "check": {
+   "4.5-58": "maker"
+  },
+  "rx": "^fujinon a13x4\\.5"
+ },
+ "fujinon-a18x7.6": {
+  "wt": {
+   "7.6-137": "1530"
+  },
+  "src": {
+   "7.6-137": "https://www.film-tv-video.de/wp-content/uploads/2016/02/A18x7.6%20ERM-ERD%20leaflet%202003-09.pdf"
+  },
+  "check": {
+   "7.6-137": "maker"
+  },
+  "rx": "^fujinon a18x7\\.6"
+ },
+ "fujinon-a20x8.6": {
+  "wt": {
+   "8.6-172": "1500"
+  },
+  "src": {
+   "8.6-172": "https://www.film-tv-video.de/wp-content/uploads/2016/02/A20x8_6BRM.pdf"
+  },
+  "check": {
+   "8.6-172": "maker"
+  },
+  "rx": "^fujinon a20x8\\.6"
+ },
+ "fujinon-a22x7.8": {
+  "wt": {
+   "7.8-172": "1730"
+  },
+  "src": {
+   "7.8-172": "https://www.film-tv-video.de/wp-content/uploads/2016/02/A22x7.8%20ERM-ERD%20leaflet%202003-08.pdf"
+  },
+  "check": {
+   "7.8-172": "maker"
+  },
+  "rx": "^fujinon a22x7\\.8"
+ },
+ "fujinon-ha13x4.5": {
+  "wt": {
+   "4.5-58": "1880"
+  },
+  "src": {
+   "4.5-58": "https://www.film-tv-video.de/wp-content/uploads/2016/02/HA13x4.5%20ERM-ERD%20leaflet.pdf"
+  },
+  "check": {
+   "4.5-58": "maker"
+  },
+  "rx": "^fujinon ha13x4\\.5"
+ },
+ "fujinon-za22x7.6": {
+  "wt": {
+   "7.6-167": "1850"
+  },
+  "src": {
+   "7.6-167": "https://www.fujifilm.com/de/en/business/cine-and-broadcast/portablelens/23za"
+  },
+  "check": {
+   "7.6-167": "maker"
+  },
+  "rx": "^fujinon za22x7\\.6"
+ },
+ "ironglass-mkii-ff": {
+  "wt": {
+   "20 T3.6": "730",
+   "28 T3.6": "930",
+   "37 T2.9": "770",
+   "58 T2.1": "750",
+   "85 T2.1": "820",
+   "135 T2.9": "1400"
+  },
+  "src": {
+   "20 T3.6": "https://vmi.tv/equipment/ironglass-mk-ii-6-lens-set/",
+   "28 T3.6": "https://vmi.tv/equipment/ironglass-mk-ii-6-lens-set/",
+   "37 T2.9": "https://vmi.tv/equipment/ironglass-mk-ii-6-lens-set/",
+   "58 T2.1": "https://vmi.tv/equipment/ironglass-mk-ii-6-lens-set/",
+   "85 T2.1": "https://vmi.tv/equipment/ironglass-mk-ii-6-lens-set/",
+   "135 T2.9": "https://vmi.tv/equipment/ironglass-mk-ii-6-lens-set/"
+  },
+  "check": {
+   "20 T3.6": "rental houses",
+   "28 T3.6": "rental houses",
+   "37 T2.9": "rental houses",
+   "58 T2.1": "rental houses",
+   "85 T2.1": "rental houses",
+   "135 T2.9": "rental houses"
+  },
+  "rx": "^iron ?glass mkii ff"
+ },
+ "laowa-probe-f14": {
+  "wt": {
+   "24 f/14": "474",
+   "24": "474"
+  },
+  "src": {
+   "24 f/14": "https://www.venuslens.net/product/laowa-24mm-f-14-2x-macro-probe/",
+   "24": "https://www.venuslens.net/product/laowa-24mm-f-14-2x-macro-probe/"
+  },
+  "check": {
+   "24 f/14": "maker",
+   "24": "maker"
+  },
+  "rx": "laowa (ef |pl )?24mm (f\\/14 )?(macro )?probe"
+ },
+ "laowa-periprobe": {
+  "wt": {
+   "24": "770",
+   "24 T14–T40": "770"
+  },
+  "src": {
+   "24": "https://www.venuslens.net/product/laowa-24mm-t14-2x-periprobe/",
+   "24 T14–T40": "https://www.venuslens.net/product/laowa-24mm-t14-2x-periprobe/"
+  },
+  "check": {
+   "24": "maker",
+   "24 T14–T40": "maker"
+  },
+  "rx": "laowa 24mm (t14-40 ff 2x )?periprobe"
+ },
+ "laowa-pro2be-35": {
+  "wt": {
+   "24 T8": "1024"
+  },
+  "src": {
+   "24 T8": "https://laowacine.com/product/laowa-24mm-t8-2x-macro-pro2be/"
+  },
+  "check": {
+   "24 T8": "maker"
+  },
+  "rx": "pro2be.*35°"
+ },
+ "laowa-pro2be-periscope": {
+  "wt": {
+   "24 T8": "1068"
+  },
+  "src": {
+   "24 T8": "https://laowacine.com/product/laowa-24mm-t8-2x-macro-pro2be/"
+  },
+  "check": {
+   "24 T8": "maker"
+  },
+  "rx": "pro2be.*periscope"
+ },
+ "laowa-pro2be-direct": {
+  "wt": {
+   "24 T8": "1038"
+  },
+  "src": {
+   "24 T8": "https://laowacine.com/product/laowa-24mm-t8-2x-macro-pro2be/"
+  },
+  "check": {
+   "24 T8": "maker"
+  },
+  "rx": "pro2be.*direct view"
+ },
+ "petzval-tls": {
+  "wt": {
+   "58 T2.1": "920",
+   "85 T2.3": "1410"
+  },
+  "src": {
+   "58 T2.1": "https://www.truelens.co.uk/85mm-petzval?subID=15",
+   "85 T2.3": "https://www.truelens.co.uk/85mm-petzval?subID=15"
+  },
+  "check": {
+   "58 T2.1": "maker",
+   "85 T2.3": "maker"
+  },
+  "rx": "^petzval (58|85)mm t2\\.\\d tls"
+ },
+ "samyang-vdslr-unnamed": {
+  "wt": {},
+  "src": {},
+  "check": {},
+  "rx": "^samyang (ef 14mm t3\\.1 cine lens|16mm t2\\.2 ef|ef prime set)$",
+  "block": true
+ },
+ "tokina-11-16-unnamed": {
+  "wt": {},
+  "src": {},
+  "check": {},
+  "rx": "^tokina af 11-16mm f\\/2\\.8$",
+  "block": true
+ },
+ "canon-ef-unnamed-version": {
+  "wt": {},
+  "src": {},
+  "check": {},
+  "rx": "^canon zoom (16-35mm f\\/2\\.8l|lens ef24-105mm f\\/4l)$",
+  "block": true
+ }
+}

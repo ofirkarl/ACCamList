@@ -21,6 +21,7 @@ src/
     close_focus/          each lens's close focus: the figures (mod_data.json, mod_rx.json), where each one comes from (sources.md),
                           and gen_mod.py, which writes them into js/05-add-gear.js as the LENS_MOD table
     front/                each lens's front diameter, the same way (gen_front.py)
+    weight/               each lens's weight in grams, the same way (gen_weight.py writes LENS_WEIGHT and sources.md; left_out.md: the lenses with none, and why)
   build/        output (not kept in git)
 ```
 

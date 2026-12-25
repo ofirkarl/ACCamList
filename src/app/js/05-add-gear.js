@@ -697,6 +697,122 @@ const LENS_THREAD = [
   ["blazar-great-joy", /^blazar great joy/i, {"35": "82", "50": "82"}],
   ["cooke-mini-s4i", /^cooke mini ?s4/i, {"25": "82", "32": "82", "40": "82", "50": "82", "65": "82", "75": "82", "100": "82", "135": "82"}]];
 /* @@END_FRONT */
+/* @@LENS_WEIGHT: each lens's weight in grams by lens series, as its maker (or two agreeing rental houses) gives it (generated from src/catalog/weight/weight_data.json) */
+const LENS_WEIGHT = [
+  ["zeiss-cp2-50-macro", /^zeiss 50mm macro compact prime/i, {"50": "1350"}],
+  ["zeiss-high-speed-unnamed", /^zeiss high speed prime t1\.3 lens set$/i, {"25": "900"}],
+  ["thypoch-simera-e", /^(dzofilm )?thypoch simera-c.*(e-mount|5-lens kit)/i, {"21 T1.5": "491", "28 T1.5": "395", "35 T1.5": "402", "50 T1.5": "369", "75 T1.5": "453", "100 T1.9": "477", "16 T1.9": "490"}],
+  ["sony-fe-100-macro-gm", /^sony fe 100mm f\/2\.8 macro gm/i, {"100 f/2.8": "646"}],
+  ["sony-gm-nimgo-set", /sony gm nimgo/i, {"14 f/1.8": "460", "20 f/1.8": "373", "24 f/1.4": "445", "35 f/1.4": "524", "50 f/1.4": "516", "85 f/1.4": "820", "100 f/2.8": "646"}],
+  ["canon-ef-16-35-ii-unnamed", /^canon 16-35mm f\/2\.8l$/i, {"16-35 f/2.8": "640"}],
+  ["samyang-e-mount", /^samyang e-mount/i, {"12 T2.2": "250", "24 T1.5": "640", "35 T1.5": "740", "50 T1.5": "600", "85 T1.5": "605", "35 f/2.8": "86"}],
+  ["sigma-hsm-e", /^sigma dg hsm\b.*\be mount\b/i, {"50 f/1.4": "880", "14 f/1.8": "1170", "85 f/1.4": "1210"}],
+  ["sigma-dg-dn-l", /^sigma .*dg dn.*(\bl mount\b|panasonic l)/i, {"28-105 f/2.8": "995", "14-24 f/2.8": "795", "24-70 f/2.8": "835"}],
+  ["tokina-11-16-atx-i", /atx-i 11-16/i, {"11-16 f/2.8": "555"}],
+  ["dji-mft-15", /^atlas dji prime 15mm/i, {"15 f/1.7": "115"}],
+  ["canon-hj11x4.7b", /^canon hj11x4\.7b/i, {"4.7-52": "2000"}],
+  ["canon-hj14ex4.3b", /^canon hj14ex4\.3b/i, {"4.3-60": "1990"}],
+  ["canon-hj18ex28b", /^canon hj18ex28b/i, {"28-504": "2560"}],
+  ["canon-hj21x7.5b", /^canon hj21x7\.5b/i, {"7.5-158": "2700"}],
+  ["canon-hj21ex7.5b", /^canon hj21ex7\.5b/i, {"7.5-158": "2690"}],
+  ["fujinon-a13x4.5", /^fujinon a13x4\.5/i, {"4.5-58": "1830"}],
+  ["fujinon-a18x7.6", /^fujinon a18x7\.6/i, {"7.6-137": "1530"}],
+  ["fujinon-a20x8.6", /^fujinon a20x8\.6/i, {"8.6-172": "1500"}],
+  ["fujinon-a22x7.8", /^fujinon a22x7\.8/i, {"7.8-172": "1730"}],
+  ["fujinon-ha13x4.5", /^fujinon ha13x4\.5/i, {"4.5-58": "1880"}],
+  ["fujinon-za22x7.6", /^fujinon za22x7\.6/i, {"7.6-167": "1850"}],
+  ["ironglass-mkii-ff", /^iron ?glass mkii ff/i, {"20 T3.6": "730", "28 T3.6": "930", "37 T2.9": "770", "58 T2.1": "750", "85 T2.1": "820", "135 T2.9": "1400"}],
+  ["laowa-probe-f14", /laowa (ef |pl )?24mm (f\/14 )?(macro )?probe/i, {"24 f/14": "474", "24": "474"}],
+  ["laowa-periprobe", /laowa 24mm (t14-40 ff 2x )?periprobe/i, {"24": "770", "24 T14\u2013T40": "770"}],
+  ["laowa-pro2be-35", /pro2be.*35°/i, {"24 T8": "1024"}],
+  ["laowa-pro2be-periscope", /pro2be.*periscope/i, {"24 T8": "1068"}],
+  ["laowa-pro2be-direct", /pro2be.*direct view/i, {"24 T8": "1038"}],
+  ["petzval-tls", /^petzval (58|85)mm t2\.\d tls/i, {"58 T2.1": "920", "85 T2.3": "1410"}],
+  ["samyang-vdslr-unnamed", /^samyang (ef 14mm t3\.1 cine lens|16mm t2\.2 ef|ef prime set)$/i, {}],
+  ["tokina-11-16-unnamed", /^tokina af 11-16mm f\/2\.8$/i, {}],
+  ["canon-ef-unnamed-version", /^canon zoom (16-35mm f\/2\.8l|lens ef24-105mm f\/4l)$/i, {}],
+  ["arri-signature-prime", /signature prime/i, {"18": "2000", "25": "1900", "35": "1700", "47": "1800", "58": "2000", "75": "1900", "95": "1900", "125": "2300", "15": "2800"}],
+  ["arri-master-zoom", /master zoom/i, {"16.5-110": "12600"}],
+  ["arri-master-prime", /master prime/i, {"14": "2400", "18": "2200", "25": "2300", "35": "2200", "50": "2700", "75": "2800", "100": "2900"}],
+  ["ultra-prime", /^(?!.*super ?16).*ultra prime/i, {"16": "1200", "20": "1200", "24": "1000", "28": "1000", "32": "1100", "40": "1000", "50": "1000", "65": "1100", "85": "1200", "10": "2900", "14": "1800", "180": "2600", "100": "1200", "135": "1600"}],
+  ["zeiss-supreme-radiance", /supreme (prime )?radiance/i, {"100": "1700", "29": "1610", "40": "1490", "65": "1630", "18": "2270", "25": "1420", "35": "1400", "50": "1220", "85": "1420", "135": "2270"}],
+  ["zeiss-cp3", /\bcp\.?3\b/i, {"18": "860", "25": "820", "35": "800", "50": "770", "85": "880", "135": "1150", "21": "820"}],
+  ["zeiss-cp2-superspeed", /compact prime super speed/i, {"35": "1100", "50": "900", "85": "900"}],
+  ["zeiss-cp2", /\bcp\.?2\b|compact prime/i, {"100": "1490", "135": "1600", "15": "900", "21": "1000", "25": "900", "18": "900", "35": "1000", "50": "900", "85": "900"}],
+  ["zeiss-nano-prime", /nano prime/i, {"100": "1260", "18": "1190", "24": "870", "35": "870", "50": "920", "75": "1130"}],
+  ["zeiss-lwz3", /\blwz\.?3\b|^zeiss 21-100mm t2\.9/i, {"21-100": "2000"}],
+  ["zeiss-cz2", /\bcz\.?2\b|compact zoom/i, {"70-200": "2800", "15-30": "2600", "28-80": "2500"}],
+  ["zeiss-super-speed-tls", /^zeiss high speed.*\btls\b/i, {"18": "1550", "25": "1100", "35": "1140", "40": "846", "50": "1130", "85": "1460", "100": "1452"}],
+  ["zeiss-super-speed", /^zeiss high speed/i, {"25": "900", "35": "793", "50": "793"}],
+  ["cooke-anamorphic-i", /^cooke (s6i )?anamorphic/i, {"32 T2.3": "3200", "40 T2.3": "3400", "50 T2.3": "3600", "75 T2.3": "3200", "100 T2.3": "3400", "135 T2.3": "4200", "25 T2.3": "4200", "65 T2.6": "5200"}],
+  ["cooke-sp3", /^cooke sp3/i, {"100 T2.4": "690", "25 T2.4": "575", "32 T2.4": "520", "50 T2.4": "500", "75 T2.4": "520", "18 T2.4": "688"}],
+  ["cooke-s4i", /^cooke s4/i, {"14 T2": "2200", "18 T2": "1750", "25 T2": "1600", "32 T2": "1850", "40 T2": "2000", "50 T2": "1500", "75 T2": "1750", "100 T2": "2000", "35 T2": "1900", "16 T2": "2450", "180 T2": "4300", "21 T2": "2000", "27 T2": "1600", "65 T2": "1600"}],
+  ["leitz-summilux-c", /summilux[- ]c\b/i, {"18 T1.4": "1600", "21 T1.4": "1600", "25 T1.4": "1800", "29 T1.4": "1700", "35 T1.4": "1600", "40 T1.4": "1600", "50 T1.4": "1800", "65 T1.4": "1700", "75 T1.4": "1600", "100 T1.4": "1600", "135 T1.4": "3400"}],
+  ["leitz-summicron-c", /summicron[- ]c\b/i, {"18 T2": "1300", "25 T2": "1500", "35 T2": "1300", "50 T2": "1500", "75 T2": "1200", "100 T2": "1200"}],
+  ["leica-m08", /\bm 0\.8\b/i, {"21 f/1.4": "515", "24 f/1.4": "505", "28 f/1.4": "480", "35 f/1.4": "380", "50 f/1.4": "466", "75 f/2": "572", "90 f/2": "605"}],
+  ["angenieux-optimo", /^angenieux optimo/i, {"56-152 T2.8": "2200", "16-42 T2.8": "1900", "30-80 T2.8": "1900", "15-40 T2.6": "1920", "24-290 T2.8": "11000", "28-76 T2.6": "1920", "45-120 T2.8": "1950"}],
+  ["angenieux-ez", /^angenieux\b/i, {"15-40": "2100", "22-60": "2100", "30-90": "2100", "45-135": "2100", "30-90 T2": "2100", "45-135 T3": "2100", "15-40 T2": "2100", "22-60 T3": "2100", "45-165 T2.3": "2600", "68-250 T3.5": "2600"}],
+  ["arri-alura", /\balura\b/i, {"15.5-45": "2200", "18-80": "4700", "30-80": "2200", "45-250": "7500"}],
+  ["fujinon-mk", /^fujinon mk\d/i, {"18-55 T2.9": "980", "50-135 T2.9": "980"}],
+  ["fujinon-xk", /^fujinon (xk|cabrio premier)/i, {"20-120 T3.5": "2400"}],
+  ["fujinon-zk", /^fujinon (zk|cine zoom cabrio|cabrio\b(?! premier))/i, {"14-35 T2.9": "2400", "19-90 T2.9": "2300"}],
+  ["canon-cine-servo", /^canon cine zoom 17-120/i, {"17-120 T2.9": "2900"}],
+  ["sigma-cine-ff-hs", /^sigma (t1\.5 )?(cine )?ff high[- ]speed/i, {"14 T2": "1400", "20 T1.5": "1300", "24 T1.5": "1100", "28 T1.5": "1300", "35 T1.5": "1100", "40 T1.5": "1500", "50 T1.5": "1200", "85 T1.5": "1400", "105 T1.5": "1700", "135 T2": "1500", "65 T1.5": "1500", "135 T1.5": "1500"}],
+  ["tokina-cinema-macro", /^tokina cinema at-x 100/i, {"100 T2.9": "1310"}],
+  ["tokina-cinema-zoom", /^tokina (cinema 11-|vista 16-28)/i, {"11-16 T3.0": "690", "11-20 T2.9": "1030", "16-28 T3": "1750"}],
+  ["tokina-vista", /^tokina .*vista/i, {"21 T1.5": "2330", "29 T1.5": "2250", "40 T1.5": "2240", "65 T1.5": "2290", "18 T1.5": "2680", "25 T1.5": "2190", "50 T1.5": "2110", "85 T1.5": "2150", "105 T1.5": "2560", "135 T1.5": "2990"}],
+  ["nisi-athena", /^nisi athena/i, {"14 T2.4": "793", "18 T2.2": "800", "25 T1.9": "781", "35 T1.9": "794", "40 T1.9": "800", "50 T1.9": "789", "85 T1.9": "792", "135 T2.2": "980"}],
+  ["dzofilm-vespid", /vespid/i, {"16 T2.8": "930", "25 T2.1": "1021", "35 T2.1": "962", "50 T2.1": "857", "75 T2.1": "887", "90 T2.8": "839", "100 T2.1": "945", "125 T2.1": "981", "21 T2.1": "880", "40 T2.1": "905"}],
+  ["dzofilm-catta-ace", /catta ace/i, {"18-35 T2.9": "1850", "35-80 T2.9": "1635", "70-135 T2.9": "1710"}],
+  ["dzofilm-x-tract", /x-tract|^dzofilm 18-28mm t8/i, {"18-28 T8": "1090"}],
+  ["laowa-ranger", /^laowa (venus optics )?ranger/i, {"28-75 T2.9": "1416", "16-30 T2.9": "799", "75-180 T2.9": "1339"}],
+  ["atlas-orion", /^atlas orion/i, {"25 T2": "2800", "32 T2": "2100", "40 T2": "2400", "50 T2": "2300", "65 T2": "2300", "80 T2": "2700", "100 T2": "3000"}],
+  ["laowa-nanomorph-prime", /^laowa nanomorph (s35 anamorphic (prime|lens set)|(blue|silver) \d)/i, {"27 T2.8": "313", "35 T2.4": "360", "50 T2.4": "390", "65 T2.4": "690", "80 T2.4": "710"}],
+  ["viltrox-epic", /^viltrox epic/i, {"100 T2": "2690", "135 T2": "2098", "25 T2": "2024", "35 T2": "1980", "50 T2": "1980", "65 T2": "2000", "75 T2": "1980"}],
+  ["sony-70-200-gm1", /^sony (e 70-200mm f\/2\.8 gm oss$|fe 2\.8\/70-200 gm oss|(fe )?70-200mm f\/2\.8 gm( oss)?( lens)?$)/i, {"70-200 f/2.8": "1480"}],
+  ["sony-16-35-gm1", /^sony (fe )?16-35mm f\/2\.8 gm\b(?!.*\bii\b)/i, {"16-35 f/2.8": "680"}],
+  ["sony-e", /^sony (?!.*cinealta)/i, {"18-110 f/4": "1105", "24-105 f/4": "663", "24-70 f/2.8": "886", "24-70 f/2.8 II": "695", "24 f/1.4": "445", "28-135 f/4": "1215", "35 f/1.4": "524", "50 f/1.2": "778", "70-200 f/4": "840", "85 f/1.4": "820", "85 f/1.4 II": "642", "18-105 f/4": "427", "28-70 f/3.5\u2013f/5.6": "295", "28 f/2": "200", "100-400 f/4.5\u2013f/5.6": "1395", "100 f/2.8": "700", "12-24 f/2.8": "847", "12-24 f/4": "565", "135 f/1.8": "950", "14 f/1.8": "460", "16-35 f/2.8": "680", "16-35 f/2.8 II": "547", "16 f/1.8": "304", "200-600 f/5.6\u2013f/6.3": "2115", "20 f/1.8": "373", "28-70 f/2": "918", "35 f/1.8": "280", "50-150 f/2": "1340", "50 f/1.4": "516", "50 f/1.8": "186", "70-200 f/2.8 II": "1045", "70-200 f/2.8": "1480", "85 f/1.8": "371", "90 f/2.8": "602", "24 f/1.8": "225", "55 f/1.8": "281", "16-70 f/4": "308", "16-35 f/4": "518", "24-70 f/4": "426", "100-400 f/4.5": "1395"}],
+  ["canon-rf-70-200-i", /^canon rf 70-200mm f\/2\.8 l is usm( lens)?$/i, {"70-200 f/2.8": "1070"}],
+  ["canon-rf", /^canon rf(-s)? /i, {"100-500 f/4.5\u2013f/7.1": "1370", "100 f/2": "685", "15-35 f/2.8": "840", "16 f/2.8": "165", "200-800 f/6.3\u2013f/9": "2050", "24-105 f/2.8": "1330", "24-105 f/4": "700", "24-70 f/2.8": "900", "28-70 f/2": "1430", "28-70 f/2.8": "495", "35 f/1.4": "555", "35 f/1.8": "305", "50 f/1.2": "950", "50 f/1.8": "160", "70-200 f/2.8": "1070", "85 f/1.2": "1195", "85 f/2": "500", "14-30 f/4\u2013f/6.3": "181", "18-150 f/3.5\u2013f/6.3": "310"}],
+  ["canon-ef-70-200-iii", /^canon ef 70-200mm f\/2\.8l is iii/i, {"70-200 f/2.8": "1480"}],
+  ["canon-ef-70-200-nonis", /^canon ef 70-200mm f\/2\.8l usm/i, {"70-200 f/2.8": "1310"}],
+  ["canon-ef", /^canon (ef|zoom)\b|^canon 100mm f\/2\.8l macro|^canon (10-22|16-35|17-55|24-70|24-105|70-200)mm f\//i, {"10-22 f/3.5\u2013f/4.5": "385", "100 f/2.8": "625", "17-55 f/2.8": "645", "24-105 f/4": "670", "24-105 f/4 II": "795", "24-70 f/2.8": "950", "24-70 f/2.8 II": "805", "70-200 f/2.8": "1490", "16-35 f/2.8 II": "640", "16-35 f/2.8": "790", "24-70 f/2": "805", "24 f/1.4": "650", "45 f/2.8": "645", "8-15 f/4": "540", "90 f/2.8": "550"}],
+  ["sigma-art", /^sigma (ef \d+mm f\/1\.[48] dg hsm art|dg hsm (\| )?art \d+mm f\/?1\.[48]|hsm art ef \d+mm f\/1\.4|art (lens )?set of \d|dg hsm 50mm f\/1\.4 e mount)/i, {"20 f/1.4": "950", "28 f/1.4": "865", "35 f/1.4": "665", "50 f/1.4": "815", "85 f/1.4": "1130", "135 f/1.8": "1130", "14 f/1.8": "1120", "105 f/1.4": "1645", "135 f/1.4": "1130", "24 f/1.4": "665"}],
+  ["samyang", /^samyang (e-mount|ef)(?!.*\baf\b)|^samyang \d+mm [ft]\/?\d(\.\d)? (ef\b|vdslr|ed as umc tilt|rf-s)/i, {"12 f/2": "213", "14 T3.1": "620", "14 f/2.8": "550", "24 f/3.5": "667", "50 f/1.5": "575", "50 T1.5": "575", "16 T2.2": "590"}],
+  ["laowa-vv", /^laowa .*\bvv cine/i, {"10 T2.9": "545", "9 T5.8": "430"}],
+  ["laowa-zero-d-12", /^laowa (prime zero-d cine 12|12mm t2\.9 zero-d cine)|^venus optics laowa 12mm f\/2\.8 zero-d/i, {"12 T2.9": "675", "12 f/2.8": "675"}],
+  ["tribe7-blackwing7", /^tribe7 blackwing/i, {"20.7 T1.9": "1500", "27 T1.9": "1700", "37 T1.9": "1600", "47 T1.9": "1500", "57 T1.9": "1600", "77 T1.9": "1400", "107 T1.9": "1400", "137 T1.9": "1500"}],
+  ["nisi-aureus", /^nisi aureus/i, {"18 T1.4": "1300", "24 T1.4": "1300", "35 T1.4": "1300", "50 T1.4": "1300", "85 T1.4": "1300"}],
+  ["dzofilm-linglung", /^dzofilm (10-24|20-70)mm t2\.9 mft/i, {"10-24 T2.9": "1500", "20-70 T2.9": "1500"}],
+  ["thypoch-simera", /^(dzofilm )?thypoch simera/i, {"16 T1.9": "467", "21 T1.5": "472", "28 T1.5": "377", "35 T1.5": "381", "50 T1.5": "353", "75 T1.5": "435"}],
+  ["dzofilm-gnosis-24", /^dzofilm 24mm t2\.8 gnosis/i, {"24 T2.8": "1265"}],
+  ["dulens-apo-mini", /^dulens apo mini prime/i, {"21 T2.6": "595", "31 T2.4": "545", "43 T2.4": "504", "85 T2.4": "537", "58 T2.4": "516"}],
+  ["tokina-11-16-dx", /^tokina (ef 11-16|atx-i 11-16|at-x 116 pro dx|af 11-16|11-16mm f\/2\.8)/i, {"11-16 f/2.8": "560", "11-16 f/2.8 II": "550"}],
+  ["viltrox-af-13", /^viltrox af 13mm/i, {"13 f/1.4": "415"}],
+  ["dzofilm-catta", /^dzofilm catta (35-80|70-135|18-35|zoom ff)/i, {"18-35 T2.9": "1680", "35-80 T2.9": "1532", "70-135 T2.9": "1597"}],
+  ["samyang-v-af", /^samyang (cine )?v-af/i, {"100 T2.3": "280", "20 T1.9": "296", "24 T1.9": "280", "35 T1.9": "280", "45 T1.9": "280", "75 T1.9": "280"}],
+  ["zeiss-standard-speed", /^zeiss\b.*\bstandard (speed|prime)|^zeiss standard lens set/i, {"135": "1020", "16": "566", "24": "566", "32": "453", "40": "453"}],
+  ["blazar-remus", /^blaz[ae]r (lens )?remus/i, {"45 T2": "720", "65 T2": "782", "100 T2.8": "788", "33 T2": "880", "33 T2.0": "880", "45 T2.0": "720", "65 T2.0": "782", "33 T1.8": "880", "85 T2.8": "811", "50 T2.4": "716"}],
+  ["blazar-great-joy", /^blazar great joy/i, {"35 T2.9": "1190", "50 T2.9": "1040", "85 T2.9": "1180"}],
+  ["dzofilm-arles", /^dzofilm arles(?! lust)/i, {"18 T1.4": "1663", "25 T1.4": "1490", "35 T1.4": "1650", "50 T1.4": "1688", "75 T1.4": "1662", "100 T1.4": "1830", "25-75 T2.6": "1767", "65-180 T2.6": "1782"}],
+  ["dzofilm-gnosis", /^(dzo|dzofilm) gnosis/i, {"24 T2.8": "1265", "32 T2.8": "1460", "65 T2.8": "1448", "90 T2.8": "1281"}],
+  ["dzofilm-pictor", /^(dzo|dzofilm) pictor/i, {"12-25 T2.8": "1600", "14-30 T2.8": "1880", "20-55 T2.8": "1520", "50-125 T2.8": "1700"}],
+  ["xeen-cf", /xeen cf/i, {"16 T2.6": "900", "24 T1.5": "900", "35 T1.5": "1100", "50 T1.5": "900", "85 T1.5": "1000"}],
+  ["sigma-hsm-zoom", /^sigma (dc hsm art 18-35|dg os hsm 24-70mm f2\.8 art)/i, {"24-70 f/2.8": "1020"}],
+  ["sigma-dg-dn", /^sigma\b.*\bdg dn\b/i, {"17 f/4": "220", "20 f/2": "370", "28-105 f/2.8": "990", "28-45 f/1.8": "950", "24-70 f/2.8": "830", "24-70 f/2.8 II": "735", "20 f/1.4": "630", "24 f/1.4": "510", "50 f/1.2": "740", "35 f/1.4": "640", "85 f/1.4": "625", "24 f/2": "360", "28-70 f/2.8": "470", "35 f/2": "325", "45 f/2.8": "230", "50 f/2": "345", "65 f/2": "405", "90 f/2.8": "295"}],
+  ["tamron-e", /^tamron\b/i, {"17-28 f/2.8": "420", "35-150 f/2\u2013f/2.8": "1165"}],
+  ["samyang-af-zoom", /^(samyang af 35-150|schneider-kreuznach lk samyang af 14-24)/i, {"35-150 f/2.0": "1231", "14-24 f/2.8": "445"}],
+  ["laowa-misc", /^(venus optics )?laowa (?!.*(probe|pro2be))/i, {"100 f/2.8": "650", "15 f/4": "410", "33 f/0.95": "590", "60 f/2.8": "503", "28-55 T2.9": "1513", "50-100 T2.9": "1500", "8-15 T2.9": "590", "15 T2.1": "540", "7.5 T2.9": "610"}],
+  ["slr-magic", /^slr magic/i, {"21 f/1.5": "500", "50 f/1.1": "400"}],
+  ["blazar-cato", /^blazar cato/i, {"40 T2": "1020", "55 T2": "898", "85 T2.8": "927", "125 T4": "940"}],
+  ["sirui-133-aps-c", /^sirui (anamorphic prime lenses 1\.33x|(24|35|50|75)mm f\/?(1\.8|2\.8) (anamorphic )?(lens )?1\.33x)/i, {"50 f/1.8": "560"}],
+  ["sirui-40-af", /^sirui 40mm t1\.8 1\.33x/i, {"40 T1.8": "633"}],
+  ["sony-cinealta-4k", /^sony cinealta/i, {"20 T2": "2300", "25 T2": "2200", "35 T2": "2100", "50 T2": "2000", "85 T2": "2000", "135 T2": "2400"}],
+  ["canon-ts-e", /^canon ts-e/i, {"45 f/2.8": "645", "90 f/2.8": "915"}],
+  ["cooke-mini-s4i", /^cooke mini ?s4/i, {"18 T2.8": "1300", "25 T2.8": "1400", "32 T2.8": "1600", "50 T2.8": "1500", "75 T2.8": "1600", "100 T2.8": "1600"}],
+  ["zeiss-super-speed-mk2", /^zeiss super speed (mark|mk) ?ii\b/i, {"18": "1360", "25": "910", "35": "910", "50": "910", "85": "1130"}],
+  ["tokina-atx-pro-dx", /^tokina (50-135|16-50)mm f\/2\.8/i, {"16-50 f/2.8": "620", "50-135 f/2.8": "845"}]];
+/* @@END_WEIGHT */
 const LENS_MOD_OF = new WeakMap();
 /* a lens's close focus as its maker marks it: one value (a prime or a zoom), or lens by lens for a set; null where it isn't known */
 const lensMod = (it, sp) => lensTab(LENS_MOD, LENS_MOD_OF, it, sp);
@@ -706,6 +822,18 @@ const lensFront = (it, sp) => lensTab(LENS_FRONT, LENS_FRONT_OF, it, sp);
 /* its screw-in filter thread (mm; "rear": no front thread, a rear sheet filter; "none": no screw-in thread), the same way: for screw-in filters and step rings */
 const LENS_THREAD_OF = new WeakMap();
 const lensThread = (it, sp) => lensTab(LENS_THREAD, LENS_THREAD_OF, it, sp);
+/* its weight in grams (Ofir 23.12), the same way: one figure, or a set's lens by lens (LENS_WEIGHT, Data Research) */
+const LENS_WEIGHT_OF = new WeakMap();
+const lensWeight = (it, sp) => lensTab(LENS_WEIGHT, LENS_WEIGHT_OF, it, sp);
+// a weight in words: 580 g under a kilo, 1.25 kg from there (to 10 g)
+const wtFmt = g => +g < 1000 ? `${Math.round(+g)} g` : `${String(Math.round(+g / 10) / 100)} kg`;
+// the weight to show: one figure, or a set's range (580 g–1.2 kg), and each lens's own (at)
+function weightOf(it, sp) {
+  const w = lensWeight(it, sp); if (!w) return null;
+  const vals = w.one ? [+w.one] : Object.values(w.per || {}).map(Number); if (!vals.length) return null;
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  return { w, lo, hi, text: lo === hi ? wtFmt(lo) : `${wtFmt(lo)}–${wtFmt(hi)}`, at: f => w.one ? wtFmt(w.one) : w.per && w.per[f] ? wtFmt(w.per[f]) : "" };
+}
 function lensTab(TAB, CACHE, it, sp) {
   if (!it || !it.lens) return null;
   if (CACHE.has(it)) return CACHE.get(it);

@@ -3486,3 +3486,20 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
   const gh = (lh.match(/<span class="l-right ctl-ghost" aria-hidden="true" inert>[\s\S]*?<\/span><\/span><\/span>/) || [""])[0];
   ok(/tx-pill/.test(gh) && !/data-act=|data-id=|data-txa/.test(gh), "edit mode keeps the counter's place unseen (TX 2 RX 4 here), with no action in it");
 }
+
+// lens weights (Ofir 23.12, Data Research): each lens's weight in grams from its maker (or two agreeing rental houses), lens by lens for a set;
+// a version or mount that weighs differently gets its own figure, and a lens whose name doesn't say its version gets none. Its own app instance.
+{
+  const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
+  const W = new Function(js + `;return { ITEM, lensSpec, lensWeight, weightOf, wtFmt, LENS_WEIGHT };`)(); global.window = W0;
+  const wf = (h, re, sub) => { const e = [...W.ITEM.values()].find(e => e.h.id === h && re.test(e.it.name)); if (!e) return "no item " + re; const sp = W.lensSpec(e.it, sub || e.s.id); return sp ? W.lensWeight(e.it, sp) : null; };
+  const one = (h, re) => { const w = wf(h, re); return w && w.one; };
+  const WD = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "catalog", "weight", "weight_data.json"), "utf8"));
+  ok(Object.values(WD).every(v => Object.entries(v.wt || {}).every(([k, g]) => /^\d+$/.test(g) && +g >= 20 && +g <= 30000 && /^https?:\/\//.test((v.src || {})[k] || ""))), "every weight is whole grams (20 g to 30 kg) with the page it comes from");
+  ok(W.LENS_WEIGHT.length > 100 && one("different", /^Sony FE 70-200mm f\/2\.8 GM OSS$|^Sony FE 70-200mm f\/2\.8 GM OSS Zoom/) !== one("different", /70-200mm f\/2\.8 GM OSS II/), "Sony 70-200 GM and GM II weigh differently (1480 / 1045 g)");
+  ok(one("utopia", /^Canon EF 16-35mm f\/2\.8L II Usm$/) === "640" && one("utopia", /^Canon EF 16-35mm f\/2\.8L III Usm$/) === "790" && one("fitussi", /^Canon Zoom 16-35mm F\/2\.8L$/) == null, "Canon 16-35 f/2.8L II 640 g, III 790 g; a name that doesn't say which: none");
+  ok(one("fitussi", /^Tokina AF 11-16mm F\/2\.8$/) == null && one("glikson", /^Tokina 11-16mm f\/2\.8 EF Mount$/) === "560", "Tokina 11-16: the DX named 560 g; Fitussi's, version not said, none");
+  const sig = wf("utopia", /Signature Prime.*Set|Signature Prime Lens Set/);
+  ok(!sig || typeof sig === "string" || (sig.per && Object.values(sig.per).every(g => /^\d+$/.test(g))), "a set's weights are lens by lens");
+  ok(W.wtFmt(474) === "474 g" && W.wtFmt(1480) === "1.48 kg" && W.wtFmt(2000) === "2 kg", "a weight in words: grams under a kilo, kilos from there");
+}
