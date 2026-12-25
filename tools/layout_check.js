@@ -692,6 +692,62 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     for (const x of out) bad.push(`${tag}: ${x}`); for (const e of errs) bad.push(`${tag}: page error ${e}`);
     await pg.close();
   }
+  // the + and the touch in item rows (Ofir 25.12, B62, via ACC Boss: "הפלוס לא נראה טוב"), with a real finger: the + at 0 is the
+  // counter's own + circle, its glyph's ink in the middle (within 0.5px) at 0 and once filled; a tap on it fills it and opens the counter
+  // to its left while the + stays at its x and y and the row keeps its height. In every item row (Add Gear, Favorites, the Camera List)
+  // each control's touch is 44 wide or more (the counter's − and + in Add Gear 37–38, its button and 8px, as before) and no lower than B62's zones (the star and
+  // the globe 26, Add and the counter 36), and no two touch areas overlap
+  if (!ONLY || ONLY.includes("plus")) for (const [w, k] of [[400, 1], [400, 1.3], [320, 1.5]]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = [], out = [], tag = `plus @${w}px x${k}`; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
+    await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+    await pg.evaluate(() => {
+      window.__ink = el => { const tn = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (!tn) return null;   // a glyph's ink, from its text box and the font's own metrics
+        const rg = document.createRange(); rg.selectNodeContents(tn); const q = rg.getBoundingClientRect(), cs = getComputedStyle(el), cx = (window.__cx = window.__cx || document.createElement("canvas").getContext("2d"));
+        cx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cx.measureText(tn.textContent.trim()), base = q.top + m.fontBoundingBoxAscent + (q.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+        return { x: (q.left - m.actualBoundingBoxLeft + q.left + m.actualBoundingBoxRight) / 2, y: (base - m.actualBoundingBoxAscent + base + m.actualBoundingBoxDescent) / 2 }; };
+      window.__mid = el => { const q = el.getBoundingClientRect(), i = __ink(el); return i ? [i.x - (q.left + q.width / 2), i.y - (q.top + q.height / 2)] : null; };
+      window.__reach = el => { const q = el.getBoundingClientRect(), a = getComputedStyle(el, "::after"); if (a.content === "none" || a.position !== "absolute") return q; const n = v => parseFloat(v) || 0;
+        return { left: q.left + n(a.left), right: q.right - n(a.right), top: q.top + n(a.top), bottom: q.bottom - n(a.bottom), get width() { return this.right - this.left; }, get height() { return this.bottom - this.top; } }; };
+      window.__rows = (rowSel, ag) => { const out = [];
+        for (const li of document.querySelectorAll(rowSel)) { if (!li.getClientRects().length) continue; const nm = (li.querySelector(".nm") || li).textContent.trim().slice(0, 30), ctl = [];
+          for (const [sel, mw, mh, k] of [[".tools > .star", 44, 26, "star"], [".tools > .ext", 44, 26, "globe"], [".ctl > .add:not(.nd-on)", 44, 36, "+ at 0"], [".stepper > button:first-child", ag ? 37 : 44, 36, "−"], [".stepper > button:last-child", ag ? 37 : 44, 36, "+"]])
+            for (const e of li.querySelectorAll(sel)) { if (!e.getClientRects().length || getComputedStyle(e).visibility === "hidden" || e.closest("li") !== li.closest("li")) continue; const r = __reach(e);
+              if (r.width < mw - 0.5 || r.height < mh - 0.5) out.push(`"${nm}": the ${k}'s touch ${r.width.toFixed(0)}×${r.height.toFixed(0)} (${mw}×${mh} at least)`); ctl.push([k, r]); }
+          for (let i = 0; i < ctl.length; i++) for (let j = i + 1; j < ctl.length; j++) { const [ka, a] = ctl[i], [kb, c] = ctl[j]; const ox = Math.min(a.right, c.right) - Math.max(a.left, c.left), oy = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
+            if (ox > 0.5 && oy > 0.5) out.push(`"${nm}": the ${ka}'s touch overlaps the ${kb}'s by ${ox.toFixed(1)}×${oy.toFixed(1)}px`); }
+          for (const e of li.querySelectorAll(".ctl > .add:not(.nd-on), .stepper > button:last-child")) { if (e.closest("li") !== li.closest("li")) continue; const m = __mid(e); if (m && (Math.abs(m[0]) > 0.5 || Math.abs(m[1]) > 0.5)) out.push(`"${nm}": the ${e.matches(".add") ? "+ at 0" : "counter's +"}'s glyph off its middle by ${m[0].toFixed(2)}, ${m[1].toFixed(2)}px`); } }
+        return out; };
+      app.settings.welcomed = true; closeModal(); app.productions.length = 0; const P = newProduction({ name: "T", houseId: "utopia" }); P.byCat = true; app.productions.push(P);
+      const H = DATA.rental_houses.find(h => h.id === "utopia"); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 7 === 0).forEach(it => setQty(P, it.id, 1)); closeModal();
+      app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; app.q = ""; app.editCat = false; render(); const all = document.querySelector('[data-act="tree-all"]'); if (all) all.click(); });
+    await pg.waitForTimeout(200);
+    for (const x of await pg.evaluate(() => __rows("#tree li.item", true))) out.push(`Add Gear: ${x}`);
+    // three taps on a + at 0: it fills where it is
+    for (let n = 0; n < 3; n++) {
+      const a = await pg.evaluate(n => { const e = [...document.querySelectorAll("#tree li.item .ctl > .add:not(.nd-on)")].filter(x => x.getClientRects().length)[n * 25]; if (!e) return null; e.scrollIntoView({ block: "center" }); const li = e.closest("li"), q = e.getBoundingClientRect(), r = li.getBoundingClientRect();
+        const hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { id: li.dataset.row, hit: hit === e || e.contains(hit) ? "" : (hit ? hit.tagName.toLowerCase() + "." + [...hit.classList].join(".") : "nothing"), x: q.left + q.width / 2, y: q.top + q.height / 2, b: [q.left, q.top, q.width, q.height], h: r.height, t: r.top }; }, n);
+      if (!a) { out.push("no + at 0 to tap"); break; }
+      if (a.hit) { out.push(`tap ${n + 1}: the + at 0 is covered by ${a.hit} at ${a.x.toFixed(0)},${a.y.toFixed(0)}`); continue; }
+      await pg.touchscreen.tap(a.x, a.y); await pg.waitForTimeout(200); await pg.evaluate(() => closeModal());
+      const z = await pg.evaluate(id => { const li = [...document.querySelectorAll("#tree li.item")].find(x => x.dataset.row === id); if (!li) return null; const e = li.querySelector(".stepper > button:last-child"); if (!e) return { none: true };
+        const q = e.getBoundingClientRect(), r = li.getBoundingClientRect(); return { b: [q.left, q.top, q.width, q.height], h: r.height, t: r.top, m: __mid(e) }; }, a.id);
+      if (!z) { out.push(`tap ${n + 1}: the row is gone after the tap`); continue; }
+      if (z.none) { out.push(`tap ${n + 1}: a tap on the + at 0 didn't open the counter`); continue; }
+      if (z.b.some((v, i) => Math.abs(v - a.b[i]) > 0.5)) out.push(`tap ${n + 1}: the + moved (${a.b.map(v => v.toFixed(1)).join(",")} -> ${z.b.map(v => v.toFixed(1)).join(",")})`);
+      if (Math.abs(z.h - a.h) > 0.5 || Math.abs(z.t - a.t) > 0.5) out.push(`tap ${n + 1}: the row moved or changed height (${a.t.toFixed(1)}/${a.h.toFixed(1)} -> ${z.t.toFixed(1)}/${z.h.toFixed(1)})`);
+      if (z.m && (Math.abs(z.m[0]) > 0.5 || Math.abs(z.m[1]) > 0.5)) out.push(`tap ${n + 1}: the filled +'s glyph off its middle by ${z.m[0].toFixed(2)}, ${z.m[1].toFixed(2)}px`); }
+    // Favorites and the Camera List
+    await pg.evaluate(() => { const P = cur(), H = DATA.rental_houses.find(h => h.id === "utopia"); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 11 === 0).slice(0, 30).forEach(it => toggleFav(it.id, { name: it.name, section: it.section })); closeModal();
+      app.tab = "fav"; app.favTab = "items"; render(); [...new Set(favoritesFor(P).starred.map(e => e.c.id))].forEach(k => app.open.delete("favx/" + k)); render(); });
+    await pg.waitForTimeout(150);
+    const nf = await pg.evaluate(() => document.querySelectorAll(".fav-list li.item").length); if (!nf) out.push("Favorites: no item rows to check");
+    for (const x of await pg.evaluate(() => __rows(".fav-list li.item", true))) out.push(`Favorites: ${x}`);
+    await pg.evaluate(() => { app.tab = "list"; app.editList = false; render(); allSections(cur()).forEach(s => app.open.delete("secx/" + s.id)); render(); }); await pg.waitForTimeout(150);
+    for (const x of await pg.evaluate(() => __rows("#listSecs li.line > .l-g2", false))) out.push(`Camera List: ${x}`);
+    for (const x of out.slice(0, 12)) bad.push(`${tag}: ${x}`); if (out.length > 12) bad.push(`${tag}: … and ${out.length - 12} more`); for (const e of errs) bad.push(`${tag}: page error ${e}`);
+    await pg.close();
+  }
   if (!ONLY || ONLY.includes("tap")) for (const [w, k] of [[400, 1.5], [400, 1], [320, 1.5]]) {
     const H0 = 820, pg = await b.newPage({ viewport: { width: w, height: H0 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));

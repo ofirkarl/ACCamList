@@ -3974,41 +3974,45 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root :is(#tree, #listSecs) .gr-tab > i { width: 12px; height: 1.75px; border-radius: 1px; background: var(--muted); }
 :root #listSecs li.line > .l-g2 > .gr-tab { left: calc(var(--gc) - var(--gp, 24px) - var(--gw) / 2); }   /* in the line's own part (its middle, not with the editor's height): the part starts where the name does */
 :root .bname:has(.handle) { gap: 0; }
-/* a row keeps its proportion to its text (Ofir 24.12, via ACC Boss): its height is its text block plus 9px above and below; only a name
-   shorter than its controls' 44px is centred in those 44px. Three columns: the name; the favorite and the product page side by side in a
-   fixed column, at one x in every row and centred on the row (Ofir 24.12, his phone: never after the name's last word, never stacked);
-   Add or the counter at the row's end. In edit mode the icons' column stays, unseen, and Edit (the icon role's 44px button) takes the
-   end column, so a name wraps the same in both modes and a row keeps one height when edit mode comes or goes. The details (tags, close
-   focus, the note) run the full width under it all */
-:root :is(#tree, .fav-list) li.item { --cw: 96px; --tw: 72px; display: grid; grid-template-columns: minmax(0, 1fr) var(--tw) var(--cw); grid-template-rows: minmax(44px, auto); column-gap: 8px; row-gap: 0; align-items: center; min-height: 0; padding-block: 9px; padding-inline-end: 12px; box-sizing: border-box; }
+/* a row (Ofir 25.12, his pick B at 62px, via ACC Boss): two text lines high, the same 62px as a two-line name before; three only when the
+   name needs them. Two columns: the name, and at the row's end one 96px block: the favorite and the product page on top, flush right
+   (the globe rightmost), Add or the counter under them, flush left. The block takes the row's full height, its padding included: the
+   icons' zone (26px) starts at the row's top edge, the counter's (36px) ends at its bottom edge; each drawn as before, centred in its
+   zone, and its touch is the zone's height, 44 wide or more (the counter's − and + in Add Gear 38, as before). A row with details under
+   its name (tags, close focus, the note) keeps the counter above them, its top part 9px taller. The details run the full width */
+:root :is(#tree, .fav-list) li.item { --cw: 96px; --tw: 72px; display: grid; grid-template-columns: minmax(0, 1fr) var(--cw); grid-template-rows: minmax(44px, auto); column-gap: 8px; row-gap: 0; align-items: start; min-height: 0; padding-block: 9px; padding-inline-end: 12px; box-sizing: border-box; }
+:root :is(#tree, .fav-list) li.item:has(> .info > :is(.specs, .lens-line, .inote):not(:empty)) { grid-template-rows: minmax(53px, auto); }
 :root :is(#tree, .fav-list) li.item > .info { display: contents; }
 :root :is(#tree, .fav-list) li.item > .info > .nm-row { grid-row: 1; grid-column: 1; padding: 0; min-width: 0; }
-:root :is(#tree, .fav-list) li.item > .info > :not(.nm-row):not(.tools) { grid-column: 1 / -1; }
-:root :is(#tree, .fav-list) li.item > .ctl { grid-row: 1; grid-column: 3; position: static; inset: auto; margin: 0; justify-self: end; align-self: center; }
+:root :is(#tree, .fav-list) li.item > .info > :not(.nm-row):not(.tools) { grid-column: 1 / -1; grid-row: auto; }
+:root :is(#tree, .fav-list) li.item > .ctl { grid-row: 1; grid-column: 2; position: static; inset: auto; margin: 0 0 -9px; height: 36px; display: flex; align-items: center; justify-self: start; align-self: end; }
+:root :is(#tree, .fav-list) li.item:has(> .info > :is(.specs, .lens-line, .inote):not(:empty)) > .ctl { margin-bottom: 0; }
 :root :is(#tree, .fav-list) li.item .ctl-sp { display: none; }
-:root .browse-on :is(#tree, .fav-list) li.item { grid-template-columns: minmax(0, 1fr) var(--tw); grid-template-rows: minmax(44px, auto); }
 :root #tree li.item.edit { min-height: 0; padding-inline-end: 12px; }
-:root #tree li.item.edit > .cap { grid-row: 1; grid-column: 3; justify-self: end; align-self: center; }
+:root #tree li.item.edit > .cap { grid-row: 1; grid-column: 2; justify-self: end; align-self: center; }   /* the icons unseen; Edit's 44px in the row's middle */
 :root :is(#tree li.item, #listSecs li.line) .nm { display: inline; }
 :root #tree li.item .nm .u.zr { white-space: normal; overflow-wrap: anywhere; }   /* a zoom's range on its own line, whole wherever it fits; split at its dash only where the name's column is narrower than it (a narrow phone, large text), never under the icons */
 :root #listSecs li.line .nm-col { display: block; }
-/* the icons' column: bare, 36px wide each, side by side, 44px high (their touch 44 wide too); the globe always at the column's end */
-:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools { grid-row: 1; grid-column: 2; display: flex; flex-direction: row; justify-content: flex-end; align-items: center; gap: 0; width: var(--tw); height: 44px; margin: 0; padding: 0; float: none; position: relative; z-index: 1; justify-self: end; align-self: center; white-space: nowrap; }
-:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools > :is(.star, .ext, .ext-gap) { position: relative; width: 36px; height: 44px; min-width: 0; min-height: 0; margin: 0; padding: 0; flex: none; display: inline-grid; place-items: center; font-size: 22px; line-height: 1; }
-:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools svg { width: 16px; height: 16px; }
-:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools > :is(.star, .ext)::after { content: ""; position: absolute; inset: 0; }
+/* the icons: bare, 36px wide each, side by side in the block's top 26px (their touch 44 wide); the globe always at the end */
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools { grid-row: 1; grid-column: 2; display: flex; flex-direction: row; justify-content: flex-end; align-items: center; gap: 0; width: var(--tw); height: 26px; margin: -9px 0 0; padding: 0; float: none; position: relative; z-index: 1; justify-self: end; align-self: start; white-space: nowrap; }
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > :is(.star, .ext, .ext-gap) { position: relative; width: 36px; height: 26px; min-width: 0; min-height: 0; margin: 0; padding: 0; flex: none; display: inline-grid; place-items: center; font-size: 22px; line-height: 1; }
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools svg { width: 16px; height: 16px; }
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > :is(.star, .ext)::after { content: ""; position: absolute; inset: 0; }
 /* each a full 44px to touch, side by side with no overlap (Ofir's rule, measured 25.12: the globe's touch took 8px of the star's): the star's reaches 8px into the gap toward the name, the globe's 8px into the gap toward the counter */
-:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools > .star::after { left: -8px; }
-:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools > .ext::after { right: -8px; }
-:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools.tl-gap { visibility: hidden; }
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > .star::after { left: -8px; }
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > .ext::after { right: -8px; }
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools.tl-gap { visibility: hidden; }
 :root .browse-on #tree li.item > .info > .tools > .star { visibility: hidden; }
-:root #listSecs li.line > .l-g2 { --lw: 96px; --tw: 72px; grid-template-columns: minmax(0, 1fr) var(--tw) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n t r" "m m m" "c c c"; row-gap: 0; align-items: center; }
-:root #listSecs li.line > .l-g2 > .tools { grid-area: t; }
+:root #listSecs li.line > .l-g2 { --lw: 96px; --tw: 72px; grid-template-columns: minmax(0, 1fr) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n r" "m m" "c c"; row-gap: 0; align-items: start; }
+:root #listSecs li.line > .l-g2:has(> :is(.l-meta, .l-per)) { grid-template-rows: minmax(53px, auto) auto auto; }
+:root #listSecs li.line > .l-g2 > .tools { grid-area: r; }
 :root #listSecs li.line > .l-g2 > .l-meta:not(:empty) { margin-top: 2px; }
 :root #listSecs li.line > .l-g2 > .l-per { margin-top: 4px; }
-:root #listSecs li.line > .l-g2 > .nm-col { align-self: center; }
-:root #listSecs li.line > .l-g2 > .l-right { grid-area: r; grid-row: 1; display: flex; flex-direction: row; align-items: center; justify-content: flex-end; align-self: center; margin: 0; }
-:root #listSecs li.line.edit > .l-g2 { position: relative; min-height: 0; padding-inline-end: 0; grid-template-columns: minmax(0, 1fr) var(--tw) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n t r" "m m m" "c c c"; }
+:root #listSecs li.line > .l-g2 > .nm-col { align-self: start; }
+:root #listSecs li.line > .l-g2 > .l-right { grid-area: r; grid-row: 1; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; justify-self: start; align-self: end; height: 36px; margin: 0 0 -9px; }
+:root #listSecs li.line > .l-g2:has(> :is(.l-meta, .l-per)) > .l-right { margin-bottom: 0; }
+:root #listSecs li.line > .l-g2 > .l-right .l-bottom { display: flex; align-items: center; height: 100%; }
+:root #listSecs li.line.edit > .l-g2 { position: relative; min-height: 0; padding-inline-end: 0; grid-template-columns: minmax(0, 1fr) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n r" "m m" "c c"; }
 :root #listSecs li.line.edit > .l-g2 > .cap { grid-area: r; justify-self: end; align-self: center; }
 /* edit mode's Edit (Ofir 24.12, his phone): only the pencil, the icon role's 44px button, its frame tight around it; no product page */
 :root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap { position: relative; inset: auto; width: auto; height: auto; display: flex; align-items: center; justify-content: flex-end; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -4046,6 +4050,28 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root body.ed-in :is(#tree, #listSecs) :is(.gr-tab, .cap, .pen, .add-pl, .add-row), :root body.ed-in .ed-tools, :root body.ed-in :is(#tree li.item:not(.edit) > :is(.info > .tools, .ctl), #listSecs li.line > .l-g2 > .l-right) { animation: ed-in 160ms cubic-bezier(.2, 0, 0, 1) both; }
 :root body.ed-out :is(#tree, #listSecs) :is(.gr-tab, .cap, .pen, .add-pl, .add-row), :root body.ed-out .ed-tools, :root body.ed-out :is(#tree li.item:not(.edit) > :is(.info > .tools, .ctl), #listSecs li.line > .l-g2 > .l-right) { animation: ed-out 120ms cubic-bezier(.3, 0, 1, 1) forwards; }
 @media (prefers-reduced-motion: reduce) { :root .sbar > *, :root .sbar > .search { transition: none !important; } :root body :is(.gr-tab, .cap, .ed-tools, .l-right, .tools, .ctl) { animation: none !important; } }
+/* the counter's touch in a 62px row: the counter's zone, 36px high (Ofir 25.12, B62) */
+:root :is(#tree li.item, .fav-list li.item) .stepper > :is(button, .st-n)::after, :root #listSecs li.line .l-right .stepper > :is(button, .st-n)::after { top: -3px; bottom: -3px; }
+/* the counter in an item row: its − and + keep their 30px circles (the number takes the 2px the frame's padding leaves), so its + is the
+   + at 0's own circle, at the same place */
+:root .ctl > .stepper > button { flex: none; }
+:root .ctl > .stepper > input { flex: 1 1 0; min-width: 0; }
+/* Add at 0 (Ofir 25.12: "הפלוס לא נראה טוב"): the counter's own + circle, the same size at the same place, its glyph the same, in the
+   middle; an outline at 0, filled once there is one, when the counter opens to its left and the + stays where it was. Its touch 44 wide */
+:root .ctl > .add:not(.nd-on) { position: relative; width: 30px; height: 30px; min-width: 0; min-height: 0; margin: 2px 2px 2px 64px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); font-size: var(--fs-3xl); font-weight: 400; line-height: 1; }
+:root .ctl > .add:not(.nd-on):hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+:root .ctl > .add:not(.nd-on)::after { content: ""; position: absolute; inset: -3px -8px -3px -6px; }
+/* folders: a folder glyph in the category's colour (open or closed), the heading in a dark ink of that colour; items in the plain ink */
+:root #tree details.sub > summary .sub-title, :root #tree details.brand > summary .bname, :root #tree .mfr-head .mfr-name { color: color-mix(in srgb, var(--tape) 62%, var(--fg)); }
+:root[data-theme="dark"] #tree details.sub > summary .sub-title, :root[data-theme="dark"] #tree details.brand > summary .bname, :root[data-theme="dark"] #tree .mfr-head .mfr-name { color: color-mix(in srgb, var(--tape) 55%, var(--fg)); }
+:root #tree details.sub > summary .sub-title::before, :root #tree details.brand > summary .bname::before, :root #tree .mfr-head .mfr-name::before { content: ""; display: inline-block; flex: none; width: 18px; height: 18px; margin-inline-end: 8px; vertical-align: -3px; border-radius: 0; background: var(--tape); -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%207.5A1.5%201.5%200%200%201%204.5%206H9l2%202h8.5A1.5%201.5%200%200%201%2021%209.5v8A1.5%201.5%200%200%201%2019.5%2019h-15A1.5%201.5%200%200%201%203%2017.5Z%22%20fill%3D%22%23000%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%207.5A1.5%201.5%200%200%201%204.5%206H9l2%202h8.5A1.5%201.5%200%200%201%2021%209.5v8A1.5%201.5%200%200%201%2019.5%2019h-15A1.5%201.5%200%200%201%203%2017.5Z%22%20fill%3D%22%23000%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat; }
+:root #tree details.sub[open] > summary .sub-title::before, :root #tree details.brand[open] > summary .bname::before, :root #tree .mfr-head:not(.closed) .mfr-name::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%207.5A1.5%201.5%200%200%201%204.5%206H9l2%202h8.5A1.5%201.5%200%200%201%2021%209.5V11H7.5L4%2018V7.5Z%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20d%3D%22M7.5%2011H22l-3.5%208H4l3.5-8Z%22%20fill%3D%22%23000%22%20opacity%3D%22.55%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%207.5A1.5%201.5%200%200%201%204.5%206H9l2%202h8.5A1.5%201.5%200%200%201%2021%209.5V11H7.5L4%2018V7.5Z%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20d%3D%22M7.5%2011H22l-3.5%208H4l3.5-8Z%22%20fill%3D%22%23000%22%20opacity%3D%22.55%22%2F%3E%3C%2Fsvg%3E"); }
+:root #tree details.brand > summary .bname::before, :root #tree .mfr-head .mfr-name::before { width: 15px; height: 15px; opacity: .8; }
+:root #tree details.brand > summary .bname:has(.handle)::before, :root #tree details.brand.fmt > summary .bname::before { display: none; }
+/* where a heading has no room for its glyph (320px with large text: a long word such as CAMCORDERS beside the counts), it goes, and the
+   name keeps its words whole; the category's body measures its own width: the padding, the counts and the folder's open-all take 124px, the longest word and the counts about 9.5em of the text size */
+:root #tree details.cat > .cat-body { container: catb / inline-size; }
+@container catb (width < calc(124px + 9.5em)) { :root #tree details.sub > summary .sub-title::before, :root #tree details.brand > summary .bname::before, :root #tree .mfr-head .mfr-name::before { display: none; } }
 </style>
 
 <div class="app">

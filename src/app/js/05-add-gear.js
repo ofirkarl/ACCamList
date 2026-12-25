@@ -36,8 +36,8 @@ function ctlHtml(p, id) {
   const l = p.items[id];
   const nd = ITEM.get(id)?.it.ndset;
   if (nd) return l ? `<button class="add nd-on" type="button" data-act="ndpick" data-id="${esc(id)}" aria-label="Change the filters chosen in this set">${ndSummary(l.nd)}</button>`
-    : `<button class="add" type="button" data-act="ndpick" data-id="${esc(id)}" aria-label="Add: choose the filters in this set">+ Add</button>`;
-  if (!l) return `<button class="add" type="button" data-act="cinc" data-id="${esc(id)}" aria-label="Add">+ Add</button>`;
+    : `<button class="add" type="button" data-act="ndpick" data-id="${esc(id)}" aria-label="Add: choose the filters in this set">+</button>`;
+  if (!l) return `<button class="add" type="button" data-act="cinc" data-id="${esc(id)}" aria-label="Add">+</button>`;
   return l.tx !== undefined && !wlEven(id, l) ? setsCtl("c", id, l) : stepper("c", id, lineQty(l), null, false);
 }
 /* a wireless set's control. Whole sets: the usual counter (− 2 +), with nothing written under it; its number opens the drawer.

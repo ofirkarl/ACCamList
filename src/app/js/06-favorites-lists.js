@@ -279,7 +279,7 @@ function viewFavorites(p, h) {
   const f = favoritesFor(p);
   const cRows = f.custom.map(c => {
     const lid = customLineId(p, c.name, c.section);
-    const ctl = lid ? stepper("l", lid, p.items[lid].qty, null, false) : `<button class="add" type="button" data-act="addfav" data-name="${esc(c.name)}" data-section="${esc(c.section)}">+ Add</button>`;
+    const ctl = lid ? stepper("l", lid, p.items[lid].qty, null, false) : `<button class="add" type="button" data-act="addfav" data-name="${esc(c.name)}" data-section="${esc(c.section)}" aria-label="Add">+</button>`;
     return `<li class="item ${lid ? "on" : ""}">${starBtn(c.key, c)}<span class="info"><span class="nm">${esc(c.name)}</span><span class="specs"><span>${esc(secName(c.section))}</span><button class="to-cat" type="button" data-act="to-catalog" data-fav="${esc(c.key)}" data-name="${esc(c.name)}" data-section="${esc(c.section)}">Add to catalog</button></span></span><span class="ctl">${ctl}</span></li>`;
   }).join("");
   const starred = favByCategory(h, f.starred.map(e => [e, rowHtml(p, e.it, "")]));
