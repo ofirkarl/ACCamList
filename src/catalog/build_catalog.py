@@ -192,6 +192,14 @@ _LINK_FILE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "item_l
 LINKS = _json.load(open(_LINK_FILE, encoding="utf-8")) if _os.path.exists(_LINK_FILE) else {}
 _STOPS_FILE = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "set_stops.json")
 SET_STOPS = _json.load(open(_STOPS_FILE, encoding="utf-8")) if _os.path.exists(_STOPS_FILE) else {}  # lens sets: stop of each lens
+# a house name with the wrong stop (Data Research 25.12, ACC Boss ruling): the maker's stop, by id; the name and id stay as the house writes them
+STOP_FIX = {
+    **{f"different:zeiss-ultra-prime-{f}mm-t1-7": "T1.9" for f in (16, 24, 32, 50, 65, 85)},   # ZEISS Ultra Prime: T1.9
+    "utopia:viltrox-epic-65mm-t2-macro-1-33x-full-frame-anamorphic-lens-pl-mount": "T2.8",      # Viltrox Epic 65mm T2.8 Macro
+    "utopia:viltrox-epic-135mm-t2-macro-1-33x-full-frame-anamorphic-lens-pl-mount": "T2.4",     # Viltrox Epic 135mm T2.4 Macro
+    "utopia:angenieux-optimo-anamorphic-zoom-56-152mm-t2-8": "T4",                              # Angenieux Optimo 56-152 A2S: T4
+    "utopia:sigma-ef-135mm-f-1-4-dg-hsm-art": "f/1.8",                                          # the page is Sigma's 135mm f/1.8 DG HSM Art
+}
 
 def slug(s):
     s = s.lower()
@@ -477,6 +485,8 @@ def build(houses):
                             item["sku"] = lm.pop("sku")
                         if SET_STOPS.get(iid):
                             lm["stops"] = SET_STOPS[iid]
+                        if STOP_FIX.get(iid):
+                            lm["stop"] = STOP_FIX[iid]
                     if LINKS.get(iid):  # product page on the rental house's site
                         item["url"] = LINKS[iid]
                     if SKUS.get(iid):  # SKU from the rental house's store

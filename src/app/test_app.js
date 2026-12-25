@@ -3517,3 +3517,19 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
   const tk = [...A.ITEM.values()].find(e => e.h.id === "fitussi" && /^Tokina AF 11-16mm F\/2\.8$/.test(e.it.name)), g16 = [...A.ITEM.values()].find(e => e.h.id === "different" && /Sigma DG HSM Art 14mm f\/1\.8 EF/.test(e.it.name));
   ok(tk && A.lensThread(tk.it, A.lensSpec(tk.it, tk.s.id)).one === "77", "Fitussi's Tokina 11-16 f/2.8: 77 mm (every version)");
   ok(!g16 || A.lensThread(g16.it, A.lensSpec(g16.it, g16.s.id)).one === "none", "Sigma 14 f/1.8 Art: no filter thread (Sigma: \"Filter Size -\")"); }
+// a house name with the wrong stop (Data Research 25.12, ACC Boss ruling): the maker's stop by id, the house's name and id unchanged
+{ const FIX = { "different:zeiss-ultra-prime-16mm-t1-7": "T1.9", "different:zeiss-ultra-prime-24mm-t1-7": "T1.9", "different:zeiss-ultra-prime-32mm-t1-7": "T1.9",
+    "different:zeiss-ultra-prime-50mm-t1-7": "T1.9", "different:zeiss-ultra-prime-65mm-t1-7": "T1.9", "different:zeiss-ultra-prime-85mm-t1-7": "T1.9",
+    "utopia:viltrox-epic-65mm-t2-macro-1-33x-full-frame-anamorphic-lens-pl-mount": "T2.8", "utopia:viltrox-epic-135mm-t2-macro-1-33x-full-frame-anamorphic-lens-pl-mount": "T2.4",
+    "utopia:angenieux-optimo-anamorphic-zoom-56-152mm-t2-8": "T4", "utopia:sigma-ef-135mm-f-1-4-dg-hsm-art": "f/1.8" };
+  const miss = Object.keys(FIX).filter(id => !A.ITEM.get(id));
+  ok(!miss.length, "stop fixes: every id is unchanged" + (miss.length ? " (" + miss.join(", ") + ")" : ""));
+  const bad = Object.entries(FIX).filter(([id, t]) => A.ITEM.get(id) && (A.ITEM.get(id).it.lens || {}).stop !== t);
+  ok(!bad.length, "stop fixes: Ultra Prime T1.9, Viltrox Epic 65 T2.8 / 135 T2.4, Optimo Anamorphic 56-152 T4, Sigma 135 Art f/1.8" + (bad.length ? " (" + bad.map(([id]) => id + " " + A.ITEM.get(id).it.lens.stop).join(", ") + ")" : ""));
+  ok(A.ITEM.get("different:zeiss-ultra-prime-16mm-t1-7").it.name === "Zeiss Ultra Prime 16mm T1.7", "stop fixes: the house's name stays as it writes it");
+  const ag = A.ITEM.get("ag:sigma-t1-5-cine-ff-high-speed-art-prime-6-lens-set-pl-feet");
+  ok(ag && ag.it.lens.stop === "T1.5–T2" && ag.it.lens.stops["135"] === "T2" && ag.it.lens.stops["24"] === "T1.5", "AG's Sigma FF High Speed set: lens by lens, its 135 T2");
+  const pr = A.newProduction({ name: "S", houseId: "different" }), uid = "different:zeiss-ultra-prime-16mm-t1-7"; A.setQty(pr, uid, 1);
+  const row = A.rowHtml(pr, A.ITEM.get(uid).it, "").replace(/<[^>]+>/g, " ");
+  ok(/T1\.9/.test(row) && !/T1\.7/.test(row), "stop fixes: Add Gear's row shows T1.9 only");
+}
