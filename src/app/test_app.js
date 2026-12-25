@@ -3533,3 +3533,21 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
   const row = A.rowHtml(pr, A.ITEM.get(uid).it, "").replace(/<[^>]+>/g, " ");
   ok(/T1\.9/.test(row) && !/T1\.7/.test(row), "stop fixes: Add Gear's row shows T1.9 only");
 }
+
+// every weight and every thread filed lens by lens is reached by a lens in a catalog (Catalog 25.12: a stop change dropped three weights whose keys
+// held the old stop): keys are the focal alone, the stop only where two versions differ; a key no lens reaches fails here (Data Research)
+{ const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
+  const K = new Function(js + `;return { ITEM, lensSpec, LENS_WEIGHT, LENS_THREAD };`)(); global.window = W0;
+  const fmt = x => String(Math.round(x * 10) / 10), FDJ = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "catalog", "front", "front_data.json"), "utf8"));
+  const reached = TAB => { const used = new Map(TAB.map(r => [r[0], new Set()]));
+    for (const e of K.ITEM.values()) { if (!e.it.lens) continue; const sp = K.lensSpec(e.it, e.s.id); if (!sp) continue;
+      const row = TAB.find(r => r[1].test(e.it.name || "")); if (!row) continue; const t = row[2], ver = /\bII\b/.test(e.it.name || "") ? "II" : "";
+      const hit = (k, lab) => { const x = [lab && ver && `${k} ${lab} II`, lab && `${k} ${lab}`, ver && `${k} II`, sp.macro && `${k} macro`, k].find(x => x && t[x]); if (x) used.get(row[0]).add(x); };
+      if (sp.zoom) hit(fmt(sp.zoom[0]) + "-" + fmt(sp.zoom[1]), sp.label);
+      else if (sp.per) for (const x of sp.per) hit(x.z ? fmt(x.z[0]) + "-" + fmt(x.z[1]) : fmt(x.f), x.label);
+      else if (sp.focals && sp.focals.length) hit(fmt(sp.focals[0]), sp.label); }
+    return used; };
+  const uw = reached(K.LENS_WEIGHT), lostW = K.LENS_WEIGHT.flatMap(r => Object.keys(r[2]).filter(k => !uw.get(r[0]).has(k)).map(k => `${r[0]} ${k}`));
+  ok(!lostW.length, "every weight is reached by a lens in a catalog (a stop or name change can't drop one unseen)" + (lostW.length ? ": unreached: " + lostW.join("; ") : ""));
+  const ut = reached(K.LENS_THREAD), lostT = Object.entries(FDJ).flatMap(([s, v]) => Object.keys(v.ftsrc || {}).filter(k => !(ut.get(s) || new Set()).has(k)).map(k => `${s} ${k}`));
+  ok(!lostT.length, "every thread filed lens by lens (ftsrc) is reached by a lens in a catalog" + (lostT.length ? ": unreached: " + lostT.join("; ") : "")); }

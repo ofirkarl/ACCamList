@@ -248,7 +248,9 @@
    "68-250": "114"
   },
   "check": "maker",
-  "src": "https://www.lensrentals.com/product-assets/1c61a311-6449-4001-8572-a39efadb07d9/User_Manual_EZ1_EZ2_EZ3_66073806AA-fr_eng-1.pdf"
+  "src": "https://www.lensrentals.com/product-assets/1c61a311-6449-4001-8572-a39efadb07d9/User_Manual_EZ1_EZ2_EZ3_66073806AA-fr_eng-1.pdf",
+  "ft": {},
+  "ftcheck": "maker"
  },
  "arri-alura": {
   "fd": {
@@ -1287,6 +1289,16 @@
   "check": "maker",
   "src": "https://global.canon/en/c-museum/product/ef387.html"
  },
+ "canon-fd-simmod": {
+  "fd": {},
+  "ft": {},
+  "rx": "\\bsimmod\\b",
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "",
+  "ftblock": true,
+  "note": "Simmod cine-mods of Canon FD lenses: a new front, and Simmod publishes no thread, so the stock FD thread is not used"
+ },
  "canon-fd": {
   "fd": {},
   "ft": {
@@ -1456,7 +1468,6 @@
    "135 f/1.8": "82",
    "14 f/1.8": "none",
    "105 f/1.4": "105",
-   "135 f/1.4": "82",
    "24 f/1.4": "77"
   },
   "ftsrc": {
@@ -1468,7 +1479,6 @@
    "135 f/1.8": "https://www.sigma-global.com/en/lenses/a017_135_18/",
    "14 f/1.8": "http://web.archive.org/web/20240107062602/https://www.sigmaphoto.com/14mm-f1-8-dg-hsm-a",
    "105 f/1.4": "https://www.sigma-global.com/en/lenses/a018_105_14/",
-   "135 f/1.4": "https://www.sigma-global.com/en/lenses/a017_135_18/",
    "24 f/1.4": "https://www.sigma-global.com/en/lenses/a015_24_14/"
   },
   "ftcheck": "maker",
@@ -1645,6 +1655,294 @@
   "check": "maker",
   "src": "https://viltrox.com/products/auto-focus-13mmf14-e-mount-aps-c-prime-lens"
  },
+ "dji-dl": {
+  "fd": {},
+  "ft": {
+   "17-28 f/3.0": "67",
+   "18 f/2.8": "55",
+   "24 f/2.8": "46",
+   "35 f/2.8": "46",
+   "50 f/2.8": "46",
+   "75 f/1.8": "55"
+  },
+  "ftsrc": {
+   "17-28 f/3.0": "https://lensrentals.com/product-assets/e37536cd-6809-4ad1-8f5b-dfa5d2164ba6/DJI_DL_PZ_17-28mm_T3.0_ASPH_Lens_User_Guide.pdf",
+   "18 f/2.8": "https://www.lensrentals.com/product-assets/48d292cb-371b-4dc3-8b6c-c60880127243/DJI_DL_Lens_User_Guide_V1.2_Multi.pdf%20.pdf",
+   "24 f/2.8": "https://www.lensrentals.com/product-assets/48d292cb-371b-4dc3-8b6c-c60880127243/DJI_DL_Lens_User_Guide_V1.2_Multi.pdf%20.pdf",
+   "35 f/2.8": "https://www.lensrentals.com/product-assets/48d292cb-371b-4dc3-8b6c-c60880127243/DJI_DL_Lens_User_Guide_V1.2_Multi.pdf%20.pdf",
+   "50 f/2.8": "https://www.lensrentals.com/product-assets/48d292cb-371b-4dc3-8b6c-c60880127243/DJI_DL_Lens_User_Guide_V1.2_Multi.pdf%20.pdf",
+   "75 f/1.8": "https://www.lensrentals.com/product-assets/48d292cb-371b-4dc3-8b6c-c60880127243/DJI_DL_Lens_User_Guide_V1.2_Multi.pdf%20.pdf"
+  },
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "https://lensrentals.com/product-assets/e37536cd-6809-4ad1-8f5b-dfa5d2164ba6/DJI_DL_PZ_17-28mm_T3.0_ASPH_Lens_User_Guide.pdf"
+ },
+ "fuji-gf": {
+  "fd": {},
+  "ft": {
+   "45-100 f/4": "82",
+   "23 f/4": "82",
+   "55 f/1.7": "77"
+  },
+  "ftsrc": {
+   "45-100 f/4": "https://www.fujifilm-x.com/global/products/lenses/gf45-100mmf4-r-lm-ois-wr/specifications/",
+   "23 f/4": "https://www.fujifilm-x.com/global/products/lenses/gf23mmf4-r-lm-wr/specifications/",
+   "55 f/1.7": "https://www.fujifilm-x.com/global/products/lenses/gf55mmf17-r-wr/specifications/"
+  },
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "https://www.fujifilm-x.com/global/products/lenses/gf23mmf4-r-lm-wr/specifications/"
+ },
+ "fuji-xf": {
+  "fd": {},
+  "ft": {
+   "14 f/2.8": "58",
+   "23 f/1.4": "58",
+   "30 f/2.8": "43",
+   "35 f/1.4": "52",
+   "90 f/2": "62"
+  },
+  "ftsrc": {
+   "14 f/2.8": "https://www.fujifilm-x.com/global/products/lenses/xf14mmf28-r/specifications/",
+   "23 f/1.4": "https://www.fujifilm-x.com/global/products/lenses/xf23mmf14-r-lm-wr/specifications/",
+   "30 f/2.8": "https://www.fujifilm-x.com/global/products/lenses/xf30mmf28-r-lm-wr-macro/specifications/",
+   "35 f/1.4": "https://www.fujifilm-x.com/global/products/lenses/xf35mmf14-r/specifications/",
+   "90 f/2": "https://www.fujifilm-x.com/global/products/lenses/xf90mmf2-r-lm-wr/specifications/"
+  },
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "https://www.fujifilm-x.com/global/products/lenses/xf14mmf28-r/specifications/"
+ },
+ "leica-r": {
+  "fd": {},
+  "ft": {
+   "100 f/2.8": "60",
+   "60 f/2.8": "55"
+  },
+  "ftsrc": {
+   "100 f/2.8": "https://125px.com/docs/manuals/lenses/35mm/slr/leica_r/Apo-Macro-Elmarit-R%20100%20mm%20Technical%20Data_en.pdf",
+   "60 f/2.8": "https://125px.com/docs/manuals/lenses/35mm/slr/leica_r/Macro-Elmarit-R%2060%20mm%20Technical%20Data_en.pdf"
+  },
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "https://125px.com/docs/manuals/lenses/35mm/slr/leica_r/Apo-Macro-Elmarit-R%20100%20mm%20Technical%20Data_en.pdf"
+ },
+ "leica-r-ps-technik": {
+  "fd": {},
+  "ft": {},
+  "rx": "^leica r p\\+s technik",
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "",
+  "ftblock": true
+ },
+ "pana-g-12-60": {
+  "fd": {},
+  "ft": {
+   "12-60 f/3.5": "58"
+  },
+  "ftsrc": {
+   "12-60 f/3.5": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-h-fs12060/"
+  },
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-h-fs12060/"
+ },
+ "pana-leica-12-60": {
+  "fd": {},
+  "ft": {
+   "12-60 f/2.8": "62"
+  },
+  "ftsrc": {
+   "12-60 f/2.8": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-h-es12060/"
+  },
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-h-es12060/"
+ },
+ "panasonic": {
+  "fd": {},
+  "ft": {
+   "10-25 f/1.7": "77",
+   "8-18 f/2.8–f/4.0": "67",
+   "24-70 f/2.8": "82",
+   "12-35 f/2.8": "58",
+   "15 f/1.7": "46",
+   "25 f/1.4": "46",
+   "9 f/1.7": "55",
+   "8-18 f/2.8–f/4": "67",
+   "70-200 f/4": "77",
+   "200 f/2": "77",
+   "35-100 f/2.8": "58",
+   "14-42 f/3.5–f/5.6": "37",
+   "100 f/2.8": "67",
+   "18 f/1.8": "67",
+   "20-60 f/3.5–f/5.6": "67",
+   "24-105 f/4": "77",
+   "24 f/1.8": "67",
+   "35 f/1.8": "67",
+   "50 f/1.8": "67",
+   "70-300 f/4.5–f/5.6": "77",
+   "85 f/1.8": "67",
+   "16-35 f/4": "77",
+   "70-200 f/2.8": "82"
+  },
+  "ftsrc": {
+   "10-25 f/1.7": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-h-x1025/",
+   "8-18 f/2.8–f/4.0": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-h-e08018/",
+   "24-70 f/2.8": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-s-e2470/",
+   "12-35 f/2.8": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-h-hsa12035/",
+   "15 f/1.7": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-h-x015/",
+   "25 f/1.4": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-h-xa025/",
+   "9 f/1.7": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-h-x09/",
+   "8-18 f/2.8–f/4": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-h-e08018/",
+   "70-200 f/4": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-s-r70200/",
+   "200 f/2": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-h-es200/",
+   "35-100 f/2.8": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-h-hs35100/",
+   "14-42 f/3.5–f/5.6": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-h-ps14042/",
+   "100 f/2.8": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-s-e100/",
+   "18 f/1.8": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-s-s18/",
+   "20-60 f/3.5–f/5.6": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-s-r2060/",
+   "24-105 f/4": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-s-r24105/",
+   "24 f/1.8": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-s-s24/",
+   "35 f/1.8": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-s-s35/",
+   "50 f/1.8": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-s-s50/",
+   "70-300 f/4.5–f/5.6": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-s-r70300/",
+   "85 f/1.8": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-s-s85/",
+   "16-35 f/4": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-s-r1635/",
+   "70-200 f/2.8": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-model-s-e70200/"
+  },
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "https://help.na.panasonic.com/answers/features-and-specifications-lumix-lens-h-x09/"
+ },
+ "zeiss-loxia": {
+  "fd": {},
+  "ft": {
+   "21 f/2.8": "52",
+   "25 f/2.4": "52",
+   "35 f/2": "52",
+   "50 f/2": "52",
+   "85 f/2.4": "52"
+  },
+  "ftsrc": {
+   "21 f/2.8": "https://www.zeiss.co.uk/content/dam/pno/downloads/photo-lenses/datasheets/loxia-lenses/datasheet-zeiss-loxia-2821.pdf/_jcr_content/renditions/original.media_file.download_attachment.file/datasheet-zeiss-loxia-2821.pdf",
+   "25 f/2.4": "https://www.zeiss.com/consumer-products/int/photography/loxia/loxia-235.html",
+   "35 f/2": "https://www.zeiss.com/consumer-products/int/photography/loxia/loxia-235.html",
+   "50 f/2": "https://www.zeiss.com/consumer-products/int/photography/loxia/loxia-235.html",
+   "85 f/2.4": "https://www.zeiss.com/consumer-products/int/photography/loxia/loxia-235.html"
+  },
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "https://www.zeiss.co.uk/content/dam/pno/downloads/photo-lenses/datasheets/loxia-lenses/datasheet-zeiss-loxia-2821.pdf/_jcr_content/renditions/original.media_file.download_attachment.file/datasheet-zeiss-loxia-2821.pdf"
+ },
+ "zeiss-otus": {
+  "fd": {},
+  "ft": {
+   "55 f/1.4": "77"
+  },
+  "ftsrc": {
+   "55 f/1.4": "https://www.zeiss.com/photonics-and-optics/en/photography/products/lenses-for-slr-cameras/otus-lenses.html"
+  },
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "https://www.zeiss.com/photonics-and-optics/en/photography/products/lenses-for-slr-cameras/otus-lenses.html"
+ },
+ "zeiss-slr-set-unnamed": {
+  "fd": {},
+  "ft": {
+   "21 f/2.8": "82",
+   "35 f/2": "58"
+  },
+  "rx": "^carl zeiss slr prime lenses set$",
+  "ftsrc": {
+   "21 f/2.8": "https://www.zeiss.com/consumer-products/int/photography/milvus/milvus-1450.html",
+   "35 f/2": "https://www.zeiss.com/consumer-products/int/photography/milvus/milvus-1450.html"
+  },
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "https://www.zeiss.com/consumer-products/int/photography/milvus/milvus-1450.html"
+ },
+ "zeiss-slr": {
+  "fd": {},
+  "ft": {
+   "100 f/2": "67",
+   "21 f/2.8": "82",
+   "25 f/2.0": "67",
+   "35 f/2.0": "58",
+   "50 f/1.4": "58",
+   "85 f/1.4": "72",
+   "15 f/2.8": "95"
+  },
+  "ftsrc": {
+   "100 f/2": "https://www.ducloslenses.com/products/zf-2-100mm-f-2-0-makro-planar",
+   "21 f/2.8": "https://www.arielglikson.com/product-page/zeiss-21mm-f-2-8-ef",
+   "25 f/2.0": "https://www.arielglikson.com/product-page/zeiss-25mm-f-2-0-ef",
+   "35 f/2.0": "https://www.zeiss.com/consumer-products/int/photography/milvus/milvus-1450.html",
+   "50 f/1.4": "https://www.zeiss.com/photonics-and-optics/en/photography/products/lenses-for-slr-cameras/classic-lenses.html",
+   "85 f/1.4": "https://www.zeiss.com/photonics-and-optics/en/photography/products/lenses-for-slr-cameras/classic-lenses.html",
+   "15 f/2.8": "https://www.arielglikson.com/product-page/zeiss-ze-15-mm-f-2-8"
+  },
+  "ftcheck": "maker, rental houses",
+  "check": "maker, rental houses",
+  "src": "https://www.arielglikson.com/product-page/zeiss-21mm-f-2-8-ef"
+ },
+ "zeiss-ze-macro-100-unnamed": {
+  "fd": {},
+  "ft": {
+   "100 f/2": "67"
+  },
+  "rx": "^zeiss ze macro 100mm f\\/2 ef$",
+  "ftsrc": {
+   "100 f/2": "https://www.zeiss.com/consumer-products/int/photography/milvus/milvus-1450.html"
+  },
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "https://www.zeiss.com/consumer-products/int/photography/milvus/milvus-1450.html"
+ },
+ "zeiss-ze": {
+  "fd": {},
+  "ft": {
+   "21 f/2.8": "82",
+   "25 f/2": "67",
+   "100 f/2": "67",
+   "50 f/1.4": "58",
+   "85 f/1.4": "72",
+   "18 f/3.5": "82",
+   "135 f/2": "77",
+   "35 f/2": "58",
+   "15 f/2.8": "95",
+   "25 f/2.0": "67",
+   "35 f/2.0": "58",
+   "100 f/2.0": "67"
+  },
+  "ftsrc": {
+   "21 f/2.8": "https://utopiacam.com/shop/ef-distagon-t-21mm-f2-8-ze/",
+   "25 f/2": "https://www.ducloslenses.com/products/ze-25mm-f-2-0-distagon",
+   "100 f/2": "https://utopiacam.com/shop/ef-makro-planar-t-100mm-f2-0-ze/",
+   "50 f/1.4": "https://www.zeiss.com/photonics-and-optics/en/photography/products/lenses-for-slr-cameras/classic-lenses.html",
+   "85 f/1.4": "https://www.zeiss.com/photonics-and-optics/en/photography/products/lenses-for-slr-cameras/classic-lenses.html",
+   "18 f/3.5": "https://utopiacam.com/shop/ef-distagon-t-18mm-f3-5-ze/",
+   "135 f/2": "https://www.arielglikson.com/product-page/zeiss-135mm-f-2",
+   "35 f/2": "https://utopiacam.com/shop/ef-distagon-t-35mm-f2-0-ze/",
+   "15 f/2.8": "https://utopiacam.com/shop/ef-distagon-t-15mm-f2-8-ze/",
+   "25 f/2.0": "https://www.ducloslenses.com/products/ze-25mm-f-2-0-distagon",
+   "35 f/2.0": "https://utopiacam.com/shop/ef-distagon-t-35mm-f2-0-ze/",
+   "100 f/2.0": "https://utopiacam.com/shop/ef-makro-planar-t-100mm-f2-0-ze/"
+  },
+  "ftcheck": "maker, rental houses",
+  "check": "maker, rental houses",
+  "src": "https://utopiacam.com/shop/ef-distagon-t-15mm-f2-8-ze/"
+ },
+ "dji-mft-15": {
+  "fd": {},
+  "ft": {},
+  "rx": "^atlas dji prime 15mm",
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "",
+  "ftblock": true
+ },
  "canon-ef-300-f28l": {
   "fd": {},
   "ft": {
@@ -1700,14 +1998,5 @@
   "ftcheck": "maker",
   "check": "maker",
   "src": "https://nij.nikon.com/products/lineup/nikkor/fmount/ai_nikkor_135mm_f28s/spec.html"
- },
- "canon-fd-simmod": {
-  "rx": "\\bsimmod\\b",
-  "fd": {},
-  "ft": {},
-  "ftblock": true,
-  "check": "maker",
-  "src": "",
-  "note": "Simmod cine-mods of Canon FD lenses: a new front, and Simmod publishes no thread, so the stock FD thread is not used"
  }
 }
