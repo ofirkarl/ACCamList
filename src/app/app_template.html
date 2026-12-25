@@ -4004,7 +4004,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools.tl-gap { visibility: hidden; }
 :root .browse-on #tree li.item > .info > .tools > .star { visibility: hidden; }
 :root #listSecs li.line > .l-g2 { --lw: 96px; --tw: 72px; grid-template-columns: minmax(0, 1fr) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n r" "m m" "c c"; row-gap: 0; align-items: start; }
-:root #listSecs li.line > .l-g2:has(> :is(.l-meta, .l-per)) { grid-template-rows: minmax(53px, auto) auto auto; }
+:root #listSecs li.line > .l-g2:has(> :is(.l-meta, .l-per)), :root #listSecs li.line.edit > .l-g2:has(> :is(.l-meta, .l-per)) { grid-template-rows: minmax(53px, auto) auto auto; }   /* in edit mode too: one height in both */
 :root #listSecs li.line > .l-g2 > .tools { grid-area: r; }
 :root #listSecs li.line > .l-g2 > .l-meta:not(:empty) { margin-top: 2px; }
 :root #listSecs li.line > .l-g2 > .l-per { margin-top: 4px; }
