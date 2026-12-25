@@ -3979,7 +3979,10 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools { grid-row: 1; grid-column: 2; display: flex; flex-direction: row; justify-content: flex-end; align-items: center; gap: 0; width: var(--tw); height: 44px; margin: 0; padding: 0; float: none; position: relative; z-index: 1; justify-self: end; align-self: center; white-space: nowrap; }
 :root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools > :is(.star, .ext, .ext-gap) { position: relative; width: 36px; height: 44px; min-width: 0; min-height: 0; margin: 0; padding: 0; flex: none; display: inline-grid; place-items: center; font-size: 22px; line-height: 1; }
 :root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools svg { width: 16px; height: 16px; }
-:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools > :is(.star, .ext)::after { content: ""; position: absolute; inset: 0 -4px; }
+:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools > :is(.star, .ext)::after { content: ""; position: absolute; inset: 0; }
+/* each a full 44px to touch, side by side with no overlap (Ofir's rule, measured 25.12: the globe's touch took 8px of the star's): the star's reaches 8px into the gap toward the name, the globe's 8px into the gap toward the counter */
+:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools > .star::after { left: -8px; }
+:root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools > .ext::after { right: -8px; }
 :root :is(#tree li.item > .info, #listSecs li.line > .l-g2) > .tools.tl-gap { visibility: hidden; }
 :root .browse-on #tree li.item > .info > .tools > .star { visibility: hidden; }
 :root #listSecs li.line > .l-g2 { --lw: 96px; --tw: 72px; grid-template-columns: minmax(0, 1fr) var(--tw) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n t r" "m m m" "c c c"; row-gap: 0; align-items: center; }
