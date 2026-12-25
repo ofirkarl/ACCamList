@@ -227,11 +227,14 @@ function fuzzyHit(text, q) {
 /* the grip (Ofir 24.12, G1): iOS's reorder grip, three short lines in the quiet ink, in the middle of the row's height, shown in edit
    mode only. The button is the row's start padding (the touch strip, 44px with the page margin beside it: gripAt in 11-drag.js); the lines are its look */
 const GRIP = `<span class="gr-tab" aria-hidden="true"><i></i><i></i><i></i></span>`;
+/* the counter's place kept, unseen and without its actions, under Edit (Ofir 25.12): a TX/RX on two lines makes its row taller, and the
+   row keeps that height when edit mode comes or goes */
+const ctlGhost = (html, cls) => `<span class="${cls} ctl-ghost" aria-hidden="true" inert>${html.replace(/ (data-(act|txa|id|[a-z]+qty|f)|id)(="[^"]*")?/g, "")}</span>`;
 /* an item in edit mode: the same name and details as outside it (Ofir 24.12: a row keeps one height in both modes), the grip, the end-cap */
 function editRowHtml(it, kB, q, brand) {
   return `<li class="item edit${catSel.has(it.id) ? " picked" : ""}" data-drop="${esc(kB)}" data-row="${esc(it.id)}"${brand ? ` data-brand="${esc(brand)}"` : ""}><button class="handle" type="button" data-drag="cat" data-id="${esc(it.id)}" aria-label="Drag ${esc(it.name)} to another heading">${GRIP}</button>
     <span class="info"><span class="nm-row"><span class="nm">${nameHtml(rowName(it), q)}</span></span>${ROW_TOOLS_GAP}${specsHtml(it, "", { q })}${noteHtml(it.id)}</span>
-    <span class="cap"><button class="btn icon-btn ed-pen" type="button" data-act="cat-edit" data-id="${esc(it.id)}" aria-label="Edit ${esc(it.name)}">${PEN_ICON}</button></span></li>`;   // the row's end-cap (Ofir 24.12, b in the category's colour): the product page over Edit, both bare, one column down the list
+    <span class="cap"><button class="btn icon-btn ed-pen" type="button" data-act="cat-edit" data-id="${esc(it.id)}" aria-label="Edit ${esc(it.name)}">${PEN_ICON}</button></span>${ctlGhost(ctlHtml(cur(), it.id), "ctl")}</li>`;   // the row's end-cap (Ofir 24.12, b in the category's colour): the product page over Edit, both bare, one column down the list
 }
 /* a lens subcategory split by format, largest first; items without a known format go last ("Other").
    Only when it holds more than one format; folders the user made are left as they are. */

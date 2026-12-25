@@ -373,7 +373,7 @@ function lineHtml(p, id, l) {
   /* outside edit mode: the counter at the line's end, the favorite and product page side by side just before it, at one x down the list
      (Ofir 24.12). In edit mode only Edit, the icon role's 44px button, as in Add Gear (the line's editor: name, sub-items, note, Remove,
      Duplicate); an unseen place keeps the icons' column, so a name wraps the same in both modes */
-  const right = ed ? `<span class="cap"><button class="btn icon-btn ed-pen" type="button" data-act="edit-line" data-id="${esc(id)}" aria-label="Edit ${esc(l.name)}" aria-expanded="${editing}">${PEN_ICON}</button></span>`
+  const right = ed ? `<span class="cap"><button class="btn icon-btn ed-pen" type="button" data-act="edit-line" data-id="${esc(id)}" aria-label="Edit ${esc(l.name)}" aria-expanded="${editing}">${PEN_ICON}</button></span>${ctlGhost(`<span class="l-bottom">${qtys}</span>`, "l-right")}`
     : `<span class="l-right"><span class="l-bottom">${qtys}</span></span>`;
   const tools = ed ? ROW_TOOLS_GAP : ROW_TOOLS(starBtn(key, { name: l.name, section: l.section }), ext);
   return `<li class="line${ed ? " edit" : ""}" data-line="${esc(id)}" data-s="${esc(hay)}">${ed ? `<button class="handle" type="button" data-drag="line" data-id="${esc(id)}" aria-label="Move ${esc(l.name)}: drag, or use the arrow keys"></button>` : ""}

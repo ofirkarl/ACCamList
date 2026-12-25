@@ -485,9 +485,19 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       const rowh = (rowSel, textSel, firstSel, tag, keep) => { for (const li of document.querySelectorAll(rowSel)) { if (!li.getClientRects().length || li.querySelector(".editor")) continue;
         const c = getComputedStyle(li), pad = parseFloat(c.paddingTop) + parseFloat(c.paddingBottom), q = li.getBoundingClientRect(), t = box(li, textSel), f = box(li, firstSel), nm = li.querySelector(".nm");
         if (Math.abs(pad - 18) > 0.5) out.push(`${tag}: a row's padding ${pad}px, not 9 + 9`);
-        if (q.height > t + pad + Math.max(0, 44 - f) + 1) out.push(`${tag}: a row taller than its text: "${nm.textContent.slice(0, 40)}" ${q.height.toFixed(0)}px for ${t.toFixed(0)}px of text`);
+        const cz = [...li.querySelectorAll(":scope > .ctl, :scope > .l-g2 > .l-right")].reduce((m, e) => Math.max(m, e.getBoundingClientRect().height), 0);   // a control taller than the counter's 36 (TX/RX on two lines) makes its row taller by as much
+        if (q.height > t + pad + Math.max(0, 44 - f) + Math.max(0, cz - 36) + 1) out.push(`${tag}: a row taller than its text: "${nm.textContent.slice(0, 40)}" ${q.height.toFixed(0)}px for ${t.toFixed(0)}px of text`);
         const id = li.dataset.row || "L" + li.dataset.line, x = nm.getBoundingClientRect().left;
         if (keep) HB.set(id, [q.height, x]); else if (HB.has(id) && Math.abs(HB.get(id)[1] - x) < 0.5 && Math.abs(HB.get(id)[0] - q.height) > 0.5) out.push(`${tag}: a row changes height in edit mode: "${nm.textContent.slice(0, 40)}" ${HB.get(id)[0].toFixed(0)} -> ${q.height.toFixed(0)}px`); } };
+      // INROW (Ofir 25.12, his phone: TX/RX ran out of its row; the checks had only rows at 0 or 1, never an uneven TX/RX): every control
+      // of an item row stays inside its row, in every kind of row, with counts filled. GLOBE (Ofir 25.12): the globe's centre exactly over
+      // the +'s (0.5px), at one x in every row
+      const inrow = (rowSel, tag) => { for (const li of document.querySelectorAll(rowSel)) { if (!li.getClientRects().length) continue; const q = li.getBoundingClientRect(), nm = (li.querySelector(".nm") || li).textContent.trim().slice(0, 40);
+        for (const e of li.querySelectorAll("button, a.ext, .stepper, .tx-pill, input, .ext-gap")) { if (e.closest("li") !== li || !e.getClientRects().length || getComputedStyle(e).visibility === "hidden" || e.closest(".kids, .editor, .l-sub") || e.matches(".handle, .gr-tab")) continue;   // (the grip's strip lies in the margin on purpose) const r = e.getBoundingClientRect(); if (!r.width) continue;
+          if (r.top < q.top - 0.5 || r.bottom > q.bottom + 0.5 || r.left < q.left - 0.5 || r.right > q.right + 0.5) out.push(`${tag}: a control leaves its row: "${nm}" ${e.className || e.tagName.toLowerCase()} ${r.top.toFixed(0)}–${r.bottom.toFixed(0)} / ${r.left.toFixed(0)}–${r.right.toFixed(0)} in a row ${q.top.toFixed(0)}–${q.bottom.toFixed(0)} / ${q.left.toFixed(0)}–${q.right.toFixed(0)}`); } } };
+      const globe = (rowSel, plusSel, tag) => { for (const li of document.querySelectorAll(rowSel)) { if (!li.getClientRects().length) continue; const g = li.querySelector(".tools > :is(.ext, .ext-gap)"), p = [...li.querySelectorAll(plusSel)].find(e => e.closest("li") === li);
+        if (!g || !p || getComputedStyle(g.parentElement).visibility === "hidden") continue; const a = g.getBoundingClientRect(), c = p.getBoundingClientRect(), d = (a.left + a.width / 2) - (c.left + c.width / 2);
+        if (Math.abs(d) > 0.5) out.push(`${tag}: the globe not over the +: "${(li.querySelector(".nm") || li).textContent.trim().slice(0, 40)}" ${d.toFixed(1)}px off`); } };
       const AG = ["#tree li.item[data-row]", ":scope > .info > :is(.nm-row, .specs, .lens-line, .lt-row, .inote)", ":scope > .info > .nm-row"], CL = ["#listSecs li.line[data-line]", ":scope > .l-g2 > :is(.nm-col, .l-meta, .l-per), :scope > .kids", ":scope > .l-g2 > .nm-col"];
       app.settings.welcomed = true; closeModal();
       for (const h of DATA.rental_houses) { const P = newProduction({ name: "שמש של חורף בגליל העליון", houseId: h.id }); P.byCat = true; app.productions.push(P);
@@ -500,8 +510,15 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         // edit mode, every folder still open (Ofir 24.12): each block's "+" and its folder's name beside it, on every real folder name
         app.editCat = true; render(); document.querySelectorAll("#tree details[data-k]").forEach(d => app.open.add(d.dataset.k)); render(); await wait();
         for (const x of f(document.getElementById("tree"))) out.push(`addgear edit ${h.id}: ${x}`); two("#tree li.item .nm", `addgear edit ${h.id}`); xline("#tree li.item.edit > .cap > .ed-pen", `addgear edit ${h.id}`); rowh(...AG, `addgear edit ${h.id}`, false); app.editCat = false;
+        render(); await wait(); inrow("#tree li.item[data-row]", `addgear ${h.id}`); globe("#tree li.item[data-row]", ".ctl > .add:not(.nd-on)", `addgear ${h.id}`);
         h.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 6 === 0).forEach(it => setQty(P, it.id, 1));
-        app.tab = "list"; allSections(P).forEach(s => app.open.delete("secx/" + s.id)); render(); await wait();   // every section open
+        let odd = 0; for (const [id, l] of Object.entries(P.items)) if (l.tx !== undefined && odd++ % 2 === 0) { l.tx = 2; l.rx = 4; }   // TX/RX uneven on every other set: its "TX 2 RX 4" in the counter's place
+        // Add Gear again, with the counts filled (counters, TX/RX, chosen filters): every control inside its row, the globe over the +
+        app.tab = "add"; render(); closeModal(); await wait();
+        inrow("#tree li.item[data-row]", `addgear filled ${h.id}`); globe("#tree li.item[data-row]", ".ctl > .add:not(.nd-on), .ctl .stepper > button:last-child", `addgear filled ${h.id}`);
+        xline("#tree li.item > .info > .tools > :is(.ext, .ext-gap)", `addgear filled ${h.id}`);
+        app.tab = "list"; allSections(P).forEach(s => app.open.delete("secx/" + s.id)); render(); closeModal(); await wait();   // every section open
+        inrow("#listSecs li.line", `camlist ${h.id}`); globe("#listSecs li.line", ".l-right .stepper > button:last-child", `camlist ${h.id}`);
         for (const x of f(document.getElementById("view"))) out.push(`camlist ${h.id}: ${x}`); two("#listSecs li.line .nm", `camlist ${h.id}`); rowh(...CL, `camlist ${h.id}`, true);
         xline("#listSecs li.line > .l-g2 > .tools > .star", `camlist ${h.id}`); xline("#listSecs li.line > .l-g2 > .tools > :is(.ext, .ext-gap)", `camlist ${h.id}`);
         // the Camera List in edit mode (Ofir 24.12): every line's end-cap clear of its name, its icons at one x
@@ -697,7 +714,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
   // counter's own + circle, its glyph's ink in the middle (within 0.5px) at 0 and once filled; a tap on it fills it and opens the counter
   // to its left while the + stays at its x and y and the row keeps its height. In every item row (Add Gear, Favorites, the Camera List)
   // each control's touch is 44 wide or more (the counter's − and + in Add Gear 37–38, its button and 8px, as before) and no lower than B62's zones (the star and
-  // the globe 26, Add and the counter 36), and no two touch areas overlap
+  // the globe 26, Add and the counter 36), and no two touch areas overlap; and the globe's centre exactly over the +'s (Ofir 25.12), in search results too
   if (!ONLY || ONLY.includes("plus")) for (const [w, k] of [[400, 1], [400, 1.3], [320, 1.5]]) {
     const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = [], out = [], tag = `plus @${w}px x${k}`; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
@@ -717,6 +734,8 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
               if (r.width < mw - 0.5 || r.height < mh - 0.5) out.push(`"${nm}": the ${k}'s touch ${r.width.toFixed(0)}×${r.height.toFixed(0)} (${mw}×${mh} at least)`); ctl.push([k, r]); }
           for (let i = 0; i < ctl.length; i++) for (let j = i + 1; j < ctl.length; j++) { const [ka, a] = ctl[i], [kb, c] = ctl[j]; const ox = Math.min(a.right, c.right) - Math.max(a.left, c.left), oy = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
             if (ox > 0.5 && oy > 0.5) out.push(`"${nm}": the ${ka}'s touch overlaps the ${kb}'s by ${ox.toFixed(1)}×${oy.toFixed(1)}px`); }
+          { const g = li.querySelector(".tools > :is(.ext, .ext-gap)"), p = [...li.querySelectorAll(".ctl > .add:not(.nd-on), .ctl .stepper > button:last-child, .l-right .stepper > button:last-child")].find(e => e.closest("li") === li.closest("li"));
+            if (g && p && getComputedStyle(g.parentElement).visibility !== "hidden") { const a = g.getBoundingClientRect(), c = p.getBoundingClientRect(), d = a.left + a.width / 2 - (c.left + c.width / 2); if (Math.abs(d) > 0.5) out.push(`"${nm}": the globe ${d.toFixed(1)}px off the +'s centre`); } }   // the globe over the + (Ofir 25.12)
           for (const e of li.querySelectorAll(".ctl > .add:not(.nd-on), .stepper > button:last-child")) { if (e.closest("li") !== li.closest("li")) continue; const m = __mid(e); if (m && (Math.abs(m[0]) > 0.5 || Math.abs(m[1]) > 0.5)) out.push(`"${nm}": the ${e.matches(".add") ? "+ at 0" : "counter's +"}'s glyph off its middle by ${m[0].toFixed(2)}, ${m[1].toFixed(2)}px`); } }
         return out; };
       app.settings.welcomed = true; closeModal(); app.productions.length = 0; const P = newProduction({ name: "T", houseId: "utopia" }); P.byCat = true; app.productions.push(P);
@@ -738,6 +757,11 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       if (z.b.some((v, i) => Math.abs(v - a.b[i]) > 0.5)) out.push(`tap ${n + 1}: the + moved (${a.b.map(v => v.toFixed(1)).join(",")} -> ${z.b.map(v => v.toFixed(1)).join(",")})`);
       if (Math.abs(z.h - a.h) > 0.5 || Math.abs(z.t - a.t) > 0.5) out.push(`tap ${n + 1}: the row moved or changed height (${a.t.toFixed(1)}/${a.h.toFixed(1)} -> ${z.t.toFixed(1)}/${z.h.toFixed(1)})`);
       if (z.m && (Math.abs(z.m[0]) > 0.5 || Math.abs(z.m[1]) > 0.5)) out.push(`tap ${n + 1}: the filled +'s glyph off its middle by ${z.m[0].toFixed(2)}, ${z.m[1].toFixed(2)}px`); }
+    // search results
+    await pg.evaluate(() => { app.q = "Teradek"; render(); }); await pg.waitForTimeout(150);
+    if (!(await pg.evaluate(() => document.querySelectorAll("#tree li.item").length))) out.push("search: no rows for Teradek");
+    for (const x of await pg.evaluate(() => __rows("#tree li.item", true))) out.push(`search: ${x}`);
+    await pg.evaluate(() => { app.q = ""; render(); });
     // Favorites and the Camera List
     await pg.evaluate(() => { const P = cur(), H = DATA.rental_houses.find(h => h.id === "utopia"); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 11 === 0).slice(0, 30).forEach(it => toggleFav(it.id, { name: it.name, section: it.section })); closeModal();
       app.tab = "fav"; app.favTab = "items"; render(); [...new Set(favoritesFor(P).starred.map(e => e.c.id))].forEach(k => app.open.delete("favx/" + k)); render(); });

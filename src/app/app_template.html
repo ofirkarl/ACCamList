@@ -3985,7 +3985,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root :is(#tree, .fav-list) li.item > .info { display: contents; }
 :root :is(#tree, .fav-list) li.item > .info > .nm-row { grid-row: 1; grid-column: 1; padding: 0; min-width: 0; }
 :root :is(#tree, .fav-list) li.item > .info > :not(.nm-row):not(.tools) { grid-column: 1 / -1; grid-row: auto; }
-:root :is(#tree, .fav-list) li.item > .ctl { grid-row: 1; grid-column: 2; position: static; inset: auto; margin: 0 0 -9px; height: 36px; display: flex; align-items: center; justify-self: start; align-self: end; }
+:root :is(#tree, .fav-list) li.item > .ctl { grid-row: 1; grid-column: 2; position: static; inset: auto; margin: 17px 0 -9px; min-height: 36px; height: auto; display: flex; align-items: center; justify-self: start; align-self: end; }   /* 17px: under the icons' zone (26 from the row's edge), so a taller control grows the row, never runs under the icons or out of it */
 :root :is(#tree, .fav-list) li.item:has(> .info > :is(.specs, .lens-line, .inote):not(:empty)) > .ctl { margin-bottom: 0; }
 :root :is(#tree, .fav-list) li.item .ctl-sp { display: none; }
 :root #tree li.item.edit { min-height: 0; padding-inline-end: 12px; }
@@ -3998,9 +3998,14 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > :is(.star, .ext, .ext-gap) { position: relative; width: 36px; height: 26px; min-width: 0; min-height: 0; margin: 0; padding: 0; flex: none; display: inline-grid; place-items: center; font-size: 22px; line-height: 1; }
 :root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools svg { width: 16px; height: 16px; }
 :root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > :is(.star, .ext)::after { content: ""; position: absolute; inset: 0; }
-/* each a full 44px to touch, side by side with no overlap (Ofir's rule, measured 25.12: the globe's touch took 8px of the star's): the star's reaches 8px into the gap toward the name, the globe's 8px into the gap toward the counter */
-:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > .star::after { left: -8px; }
-:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > .ext::after { right: -8px; }
+/* the favorite and the product page, a close pair pinned by the globe (Ofir 25.12, his phone): the globe's centre exactly over the
+   +'s (17px from the block's end), the star 8px of air to its left; in every row, with a counter, Add, TX/RX or nothing. Their touch
+   splits at the star's edge: the star's reaches left, the globe's to the row's edge, 44 wide each, never overlapping */
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools { width: 96px; gap: 8px; padding-inline-end: 9px; box-sizing: border-box; }
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > .star { width: 18px; }
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > :is(.ext, .ext-gap) { width: 16px; }
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > .star::after { inset: 0 0 0 -26px; }
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > .ext::after { inset: 0 -21px 0 -8px; }
 :root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools.tl-gap { visibility: hidden; }
 :root .browse-on #tree li.item > .info > .tools > .star { visibility: hidden; }
 :root #listSecs li.line > .l-g2 { --lw: 96px; --tw: 72px; grid-template-columns: minmax(0, 1fr) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n r" "m m" "c c"; row-gap: 0; align-items: start; }
@@ -4009,7 +4014,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root #listSecs li.line > .l-g2 > .l-meta:not(:empty) { margin-top: 2px; }
 :root #listSecs li.line > .l-g2 > .l-per { margin-top: 4px; }
 :root #listSecs li.line > .l-g2 > .nm-col { align-self: start; }
-:root #listSecs li.line > .l-g2 > .l-right { grid-area: r; grid-row: 1; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; justify-self: start; align-self: end; height: 36px; margin: 0 0 -9px; }
+:root #listSecs li.line > .l-g2 > .l-right { grid-area: r; grid-row: 1; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; justify-self: start; align-self: end; min-height: 36px; height: auto; margin: 17px 0 -9px; }
 :root #listSecs li.line > .l-g2:has(> :is(.l-meta, .l-per)) > .l-right { margin-bottom: 0; }
 :root #listSecs li.line > .l-g2 > .l-right .l-bottom { display: flex; align-items: center; height: 100%; }
 :root #listSecs li.line.edit > .l-g2 { position: relative; min-height: 0; padding-inline-end: 0; grid-template-columns: minmax(0, 1fr) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n r" "m m" "c c"; }
@@ -4056,6 +4061,14 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
    + at 0's own circle, at the same place */
 :root .ctl > .stepper > button { flex: none; }
 :root .ctl > .stepper > input { flex: 1 1 0; min-width: 0; }
+/* what else takes the counter's place in an item row (Ofir 25.12: TX/RX ran out of its row): the counter's width, its 34px high;
+   TX/RX's two counts go on two lines where one doesn't hold them (large text), and the row grows with them */
+:root :is(#tree li.item, .fav-list li.item) > .ctl .tx-pill, :root #listSecs li.line .l-right .tx-pill { width: 96px; min-width: 0; min-height: 34px; height: auto; padding: 2px 6px; flex-wrap: wrap; row-gap: 0; column-gap: 8px; line-height: 1.2; }
+:root :is(#tree li.item, .fav-list li.item) > .ctl > .add.nd-on { width: 96px; min-height: 0; height: 34px; padding-inline: 8px; }
+:root .ctl-ghost { visibility: hidden; pointer-events: none; }   /* edit mode: the counter's place kept under Edit, unseen */
+:root #listSecs li.line .l-right .stepper > button { flex: none; width: 30px; }
+:root #listSecs li.line .l-right .stepper > input { flex: 1 1 0; min-width: 0; width: 28px; }
+:root #listSecs li.line .l-right .stepper > .st-n { flex: 1 1 0; min-width: 0; width: 28px; }   /* a set's number: the + stays at the counter's place */
 /* Add at 0 (Ofir 25.12: "הפלוס לא נראה טוב"): the counter's own + circle, the same size at the same place, its glyph the same, in the
    middle; an outline at 0, filled once there is one, when the counter opens to its left and the + stays where it was. Its touch 44 wide */
 :root .ctl > .add:not(.nd-on) { position: relative; width: 30px; height: 30px; min-width: 0; min-height: 0; margin: 2px 2px 2px 64px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); font-size: var(--fs-3xl); font-weight: 400; line-height: 1; }
@@ -4071,6 +4084,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 /* where a heading has no room for its glyph (320px with large text: a long word such as CAMCORDERS beside the counts), it goes, and the
    name keeps its words whole; the category's body measures its own width: the padding, the counts and the folder's open-all take 124px, the longest word and the counts about 9.5em of the text size */
 :root #tree details.cat > .cat-body { container: catb / inline-size; }
+:root #tree details.cat > .cat-body > * { min-width: 0; }   /* a long heading (its counts filled, large text) never widens the category's column: its rows stay on the screen, the globe over the + */
 @container catb (width < calc(124px + 9.5em)) { :root #tree details.sub > summary .sub-title::before, :root #tree details.brand > summary .bname::before, :root #tree .mfr-head .mfr-name::before { display: none; } }
 </style>
 
