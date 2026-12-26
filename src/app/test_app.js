@@ -3558,3 +3558,13 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
   ok(/if \(\+lt\.dataset\.mx !== 6\) swap\(6\);/.test(builtHtml) && /lt\.scrollWidth > lt\.clientWidth \+ 1 && mx > 2/.test(builtHtml), "a table is split only while it is wider than its place, and drawn at 6 a row again first (a wider screen)");
   ok(/\.f-set \{ display: grid; gap: 4px; min-width: 0; \}/.test(builtHtml) && /\.lt-row > \.lt \{ min-width: 0; \}/.test(builtHtml), "the table never widens its card");
 }
+
+// "Generic" names no item (Ofir 26.12, his Fitussi list had a line called just "Generic" with its Hebrew in the note)
+{
+  const G = new Function(js + ";return { impParse, impMatch };")(), NL = String.fromCharCode(10);
+  const r = G.impParse("1 Generic טבעת 3/4 לפרוג (איזיריג)", "fitussi");
+  ok(r.length === 1 && r[0].name === "טבעת 3/4 לפרוג" && r[0].note === "איזיריג" && r[0].kind === "none" && r[0].qty === 1, "import: “Generic” before Hebrew names no item: the Hebrew is the line's name, its bracket the note");
+  ok(["fitussi", "utopia", "different", "ag", "glikson"].every(h => G.impMatch(h, "Generic").kind === "none" && !G.impMatch(h, "Generic").opts.length), "import: “Generic” alone is offered nothing at any house");
+  const e = G.impParse(["Easyrig", "Generic"].join(NL), "fitussi");
+  ok(e.length === 2 && e[1].kind === "none" && !e[1].id, "import: a line that says only “Generic” is typed in as written, with no item guessed");
+}

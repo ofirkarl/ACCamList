@@ -720,6 +720,7 @@ function impMatch(hid, name, sec) {
   const ix = impIndex(hid);
   const clean0 = impBattFor(impMatchName(name)); let clean = clean0;
   if (!/[a-z]/i.test(clean0)) return { kind: "none", opts: [] };   // Hebrew only, or numbers: typed in as written
+  if (IMP_HOUSEW.test(clean0.trim())) return { kind: "none", opts: [] };   // "Generic" alone (or a house's name) names no item (Ofir 26.12: it was offered an SDI splitter)
   if (/^\s*אביזרי\s/.test(name)) return { kind: "none", opts: [] };   // "אביזרי ריג Tilta", a bag of a maker's accessories (Utopia's form): no one item, typed in as written
   // a code of the house's own (Utopia prints its SKU after the name): the item itself, or the best of the few that share it
   let only = null, nd = [];
@@ -865,7 +866,10 @@ function impLearn(rows, hid) {
 }
 /* Hebrew after the item is a note about it (Ofir 21.12): "SmallHD Ultra 7 עם כבל D-Tap" → the name "SmallHD Ultra 7", the note
    "עם כבל D-Tap". Kept in the name when every Hebrew word of it is the trade's word for a thing ("Sachtler 18 רגליים") */
+const IMP_HOUSEW = /^(?:generic|utopia|fitussi|diff-?e-?rent|different|glikson|ag)$/i;   // no maker, no item: the fallback brand and the houses' names
 function impHebTail(r) {
+  const gw = /^\s*(generic|utopia|fitussi|diff-?e-?rent|glikson)\s*[-–:,]?\s*([\u0590-\u05ff].*)$/i.exec(r.name || "");   // "Generic טבעת 3/4 לפרוג (איזיריג)": the word before names no item, the Hebrew is the item (Ofir 26.12)
+  if (gw) return impHebTail({ ...r, name: gw[2].trim() });
   const hb = !/[a-z]/i.test(r.name || "") && /^(.*\S)\s*\((?!\s*\+)([^()]*)\)\s*$/.exec(r.name || "");   // not "(+ בייבי + הייהט)": those are parts   // a line in Hebrew with a bracket at its end: the bracket is its note
   if (hb) return { ...r, name: hb[1], note: [hb[2].trim(), r.note].filter(Boolean).join("; ").slice(0, 200) };
   const hd = !/[a-z]/i.test(r.name || "") && /^([֐-׿][^–]*?\S)\s+[-–]\s+([֐-׿].*)$/.exec(r.name || "");   // "סטנד – במאי+צוות": what it's for, after a spaced dash, is its note (Learning Curve 22.12)
