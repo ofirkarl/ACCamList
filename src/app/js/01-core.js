@@ -267,19 +267,41 @@ function ltHtml(per, hi, fd, mx, id) {
   return `<span class="lt${fr ? " x-fd" : ""}" style="--k:${k}" data-lt="${id}" data-mx="${mx}" title="Lens by lens: focal length, stop, close focus">${out}</span>`;
 }
 /* every lens table on the page at its widest that fits: drawn at 6 a row, split (5, 4, 3, 2) only where it is wider than its place.
-   Run as the page or a sheet is drawn, before it is painted, and again when the screen's width changes */
-function ltFit() {
+   Run as the page or a sheet is drawn, before it is painted, and again when the screen's width changes. A table in a closed folder
+   is not measured (Chrome lays out a closed <details> on demand, so measuring it costs as much as an open one: Add Gear at
+   Diff-e-rent opened twice as slow, 27.12); it is fitted as its folder opens, before that is painted (ltWatch). All tables are
+   measured first and then written, a round for each split, so the page is laid out once a round, not once a table */
+let ltSkip = 0;   // tables left unmeasured in closed folders by the last ltFit (a test reads it)
+function ltFit(roots) {   // roots: the folders just opened (default: the whole page)
   if (typeof document === "undefined" || !LT_ARGS.size) return;
-  const seen = new Set();
-  for (let lt of document.querySelectorAll(".lt[data-lt]")) {
-    const id = +lt.dataset.lt, a = LT_ARGS.get(id); seen.add(id); if (!a) continue;
-    if (!lt.clientWidth) continue;   // not shown (a closed folder): fitted when it opens, as the page is drawn again
-    const swap = mx => { const t = document.createElement("span"); t.innerHTML = ltHtml(a[0], a[1], a[2], mx, id); const nl = t.firstElementChild; lt.replaceWith(nl); lt = nl; };
-    if (+lt.dataset.mx !== 6) swap(6);
-    const n = a[0].length;
-    for (let mx = 6; lt.scrollWidth > lt.clientWidth + 1 && mx > 2 && Math.ceil(n / Math.ceil(n / mx)) > 2; ) { mx = Math.ceil(n / (Math.ceil(n / mx) + 1)); swap(mx); }
+  const all = roots ? [...new Set(roots.flatMap(r => [...r.querySelectorAll(".lt[data-lt]")]))] : document.querySelectorAll(".lt[data-lt]");
+  if (!roots) { const seen = new Set(); for (const lt of all) seen.add(+lt.dataset.lt); for (const id of LT_ARGS.keys()) if (!seen.has(id)) LT_ARGS.delete(id); }   // tables no longer on the page
+  const swap = (lt, a, mx) => { const t = document.createElement("span"); t.innerHTML = ltHtml(a[0], a[1], a[2], mx, +lt.dataset.lt); const nl = t.firstElementChild; lt.replaceWith(nl); return nl; };
+  let todo = [];
+  for (const lt of all) { const a = LT_ARGS.get(+lt.dataset.lt); if (a && !lt.closest("details:not([open])")) todo.push([+lt.dataset.mx !== 6 ? swap(lt, a, 6) : lt, a]); }   // a closed folder: not measured (ltSkip counts them)
+  ltSkip = all.length - todo.length;
+  while (todo.length) {
+    const over = todo.filter(([lt]) => lt.clientWidth && lt.scrollWidth > lt.clientWidth + 1);   // measure them all (one layout) ...
+    todo = [];
+    for (const [lt, a] of over) {   // ... then write each that is too wide, a row more
+      const mx = ltNext(a[0].length, +lt.dataset.mx);
+      if (mx) todo.push([swap(lt, a, mx), a]);
+    }
   }
-  for (const id of LT_ARGS.keys()) if (!seen.has(id)) LT_ARGS.delete(id);   // tables no longer on the page
+  if (ltWatch.mo) ltWatch.mo.takeRecords();   // whatever this changed is never news to the folder watcher: it can't set itself off
+}
+/* the next size for a table too wide at mx lenses a row: one row more, and always fewer a row than now (9 lenses at 3 a row would
+   come back to 3, and a table that never fits would loop for ever: Boss 27.12); 0 = it stays as it is (2 a row is the least) */
+function ltNext(n, mx) {
+  if (mx <= 2 || Math.ceil(n / Math.ceil(n / mx)) <= 2) return 0;
+  return Math.max(2, Math.min(mx - 1, Math.ceil(n / (Math.ceil(n / mx) + 1))));
+}
+/* a folder opening, however it opens (a tap on its title, open/close all, a drag held over it, search): its tables fitted before it is
+   painted (a MutationObserver runs before the next frame) */
+function ltWatch() {
+  if (typeof MutationObserver !== "function" || !document.body || ltWatch.on) return; ltWatch.on = true;
+  ltWatch.mo = new MutationObserver(ms => { const ds = ms.map(m => m.target).filter(d => d.open && d.querySelector(".lt[data-lt]")); if (ds.length) ltFit(ds); });   // open all: every folder in one go
+  ltWatch.mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
 }
 if (typeof addEventListener === "function") { let ltRaf = 0, ltW = 0; addEventListener("resize", () => { if (innerWidth === ltW || ltRaf) return; ltRaf = requestAnimationFrame(() => { ltRaf = 0; ltW = innerWidth; ltFit(); }); }); }
 /* ---------- specs: lens coverage, camera sensor ---------- */

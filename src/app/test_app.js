@@ -3554,8 +3554,8 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
 // a set's lens table never wider than its place (Ofir 25.12, via ACC Boss: Cooke SP3's card ran 8px past a 320px screen at large text)
 { const sp3 = [...A.ITEM].find(([id, e]) => id === "utopia:cooke-sp3-full-frame-6-lens-prime-set"), h = sp3 ? A.specsHtml(sp3[1].it, "", {}) : "";
   ok(/<span class="lt[^"]*" style="--k:6" data-lt="\d+" data-mx="6"/.test(h), "a set's lens table is drawn 6 a row, marked for fitting");
-  ok(/function ltFit\(\)/.test(builtHtml) && /boxFit\(\); barWatch\(\); selPaint\(\); ltFit\(\);/.test(builtHtml) && /document\.body\.appendChild\(m\);\s*ltFit\(\);/.test(builtHtml), "every page and every sheet fits its lens tables before it is painted");
-  ok(/if \(\+lt\.dataset\.mx !== 6\) swap\(6\);/.test(builtHtml) && /lt\.scrollWidth > lt\.clientWidth \+ 1 && mx > 2/.test(builtHtml), "a table is split only while it is wider than its place, and drawn at 6 a row again first (a wider screen)");
+  ok(/function ltFit\(roots\)/.test(builtHtml) && /boxFit\(\); barWatch\(\); selPaint\(\); ltFit\(\);/.test(builtHtml) && /document\.body\.appendChild\(m\);\s*ltFit\(\);/.test(builtHtml), "every page and every sheet fits its lens tables before it is painted");
+  ok(/\+lt\.dataset\.mx !== 6 \? swap\(lt, a, 6\) : lt/.test(builtHtml) && /lt\.scrollWidth > lt\.clientWidth \+ 1\);/.test(builtHtml) && /if \(mx <= 2 \|\| Math\.ceil\(n \/ Math\.ceil\(n \/ mx\)\) <= 2\) return 0;/.test(builtHtml), "a table is split only while it is wider than its place, and drawn at 6 a row again first (a wider screen)");
   ok(/\.f-set \{ display: grid; gap: 4px; min-width: 0; \}/.test(builtHtml) && /\.lt-row > \.lt \{ min-width: 0; \}/.test(builtHtml), "the table never widens its card");
 }
 
@@ -3567,4 +3567,19 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
   ok(["fitussi", "utopia", "different", "ag", "glikson"].every(h => G.impMatch(h, "Generic").kind === "none" && !G.impMatch(h, "Generic").opts.length), "import: “Generic” alone is offered nothing at any house");
   const e = G.impParse(["Easyrig", "Generic"].join(NL), "fitussi");
   ok(e.length === 2 && e[1].kind === "none" && !e[1].id, "import: a line that says only “Generic” is typed in as written, with no item guessed");
+}
+
+// ltFit never measures a lens table in a closed folder (27.12, via ACC Boss: it made Add Gear open twice as slow at Diff-e-rent); the folder's tables are fitted as it opens, before paint
+{ ok(/if \(a && !lt\.closest\("details:not\(\[open\]\)"\)\) todo\.push/.test(builtHtml) && /ltSkip = all\.length - todo\.length;/.test(builtHtml), "ltFit leaves the tables in closed folders unmeasured, and counts them");
+  ok(/attributeFilter: \["open"\]/.test(builtHtml) && /filter\(d => d\.open && d\.querySelector\("\.lt\[data-lt\]"\)\); if \(ds\.length\) ltFit\(ds\);/.test(builtHtml) && /ltFit\(\); ltWatch\(\);/.test(builtHtml), "a folder opening, however it opens, has its tables fitted before it is painted (one pass for Open all)");
+  ok(/const over = todo\.filter\(/.test(builtHtml), "all tables measured first, then written, a round for each split");
+}
+
+// a lens table that never fits can't loop for ever (Boss 27.12: 9 lenses at 3 a row came back to 3): every step fewer lenses a row, down to 2, for every set size
+{ const src = (builtHtml.match(/function ltNext\(n, mx\) \{[^]*?\n\}/) || [""])[0], ltNext = src ? new Function(src + ";return ltNext;")() : null; let bad = "";
+  if (!ltNext) bad = "no ltNext";
+  else for (let n = 1; n <= 40 && !bad; n++) { let mx = 6, rounds = 0;
+    for (let nx; (nx = ltNext(n, mx)); mx = nx) { if (nx >= mx || nx < 2) { bad = `n ${n}: ${mx} → ${nx}`; break; } if (++rounds > 5) { bad = `n ${n}: more than 5 rounds`; break; } } }
+  ok(!bad, "a table always too wide: 1 to 40 lenses each end within 5 rounds, fewer a row each round, never under 2" + (bad ? ` (${bad})` : ""));
+  ok(/if \(ltWatch\.mo\) ltWatch\.mo\.takeRecords\(\);/.test(builtHtml), "ltFit's own changes never set off the folder watcher");
 }

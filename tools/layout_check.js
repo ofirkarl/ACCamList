@@ -550,6 +550,67 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     for (const e of errs) bad.push(`lenscard @${w}px x${k}: page error ${e}`);
     await pg.close();
   }
+  // LENSROW (27.12, via ACC Boss: ltFit had made Add Gear open twice as slow at Diff-e-rent): a set's lens table in Add Gear is not
+  // measured while its folder is closed, and is fitted as the folder opens, before it is painted. Every folder holding a set opened here
+  // by a real tap, from the outside in, then every folder at once by the catalog's "Open all"; a frame watcher (requestAnimationFrame,
+  // which runs before each paint) looks at every frame in between: no lens table seen wider than its place, no row past the screen
+  if (!ONLY || ONLY.includes("lensrow") || ONLY.includes("lenscard")) for (const w of WIDTHS) for (const k of SIZES) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
+    for (const hid of await pg.evaluate(() => DATA.rental_houses.map(h => h.id))) {
+      const n = await pg.evaluate(hid => { app.settings.welcomed = true; closeModal(); app.productions.length = 0; const E = newProduction({ name: "T", houseId: hid }); app.productions.push(E);
+        app.pid = E.id; app.view = "production"; app.tab = "add"; app.cat = "all"; app.q = ""; app.editCat = false; app.open = new Set(); app.settings.closedBrands = {}; render(); window.scrollTo(0, 0);
+        window.__ltBad = new Set(); window.__ltOn = true;
+        const look = () => { for (const lt of document.querySelectorAll("#tree .lt[data-lt]")) { if (lt.closest("details:not([open])") || !lt.clientWidth) continue;
+            const li = lt.closest("li"), nm = (li && li.querySelector(".nm") || {}).textContent || "?", r = (li || lt).getBoundingClientRect();
+            if (lt.scrollWidth > lt.clientWidth + 1) window.__ltBad.add(`a lens table wider than its place in a frame: "${nm.slice(0, 50)}"`);
+            if (r.right > innerWidth + 0.5) window.__ltBad.add(`a set's row runs past the screen: "${nm.slice(0, 50)}"`); }
+          if (window.__ltOn) requestAnimationFrame(look); };
+        requestAnimationFrame(look);
+        if (ltSkip !== document.querySelectorAll("#tree .lt[data-lt]").length) window.__ltBad.add(`ltFit measured a table in a closed folder (${ltSkip} of ${document.querySelectorAll("#tree .lt[data-lt]").length} left)`);
+        return document.querySelectorAll("#tree .lt[data-lt]").length; }, hid);
+      if (!n) continue;
+      for (let i = 0; i < 400; i++) {   // the outermost closed folder over a set's table, tapped open
+        const ok = await pg.evaluate(() => { const lt = [...document.querySelectorAll("#tree .lt[data-lt]")].find(x => x.closest("details:not([open])")); if (!lt) return false;
+          let d = lt.closest("details:not([open])"); for (let u = d.parentElement && d.parentElement.closest("details:not([open])"); u; u = u.parentElement && u.parentElement.closest("details:not([open])")) d = u;
+          document.querySelectorAll("[data-ltgo]").forEach(x => x.removeAttribute("data-ltgo")); const s = d.querySelector(":scope > summary"); s.setAttribute("data-ltgo", "1"); s.scrollIntoView({ block: "center" }); return true; });
+        if (!ok) break;
+        await pg.tap("[data-ltgo]", { position: { x: 12, y: 12 } }); await pg.waitForTimeout(40);
+      }
+      // close everything, then the catalog's Open all, by a tap
+      const all = await pg.evaluate(() => { app.open = new Set(); render(); window.scrollTo(0, 0); allTogSync(); const t = document.querySelector(".tree-all"); return !!t && !t.classList.contains("gone"); });
+      if (all) { await pg.tap(".tree-all"); await pg.waitForTimeout(150); }
+      const r = await pg.evaluate(() => { window.__ltOn = false; const left = [...document.querySelectorAll("#tree .lt[data-lt]")].filter(x => x.closest("details:not([open])")).length; return [[...window.__ltBad], left]; });
+      for (const x of r[0]) bad.push(`lensrow @${w}px x${k} ${hid}: ${x}`);
+      if (r[1]) bad.push(`lensrow @${w}px x${k} ${hid}: ${r[1]} set tables still in closed folders after Open all`);
+    }
+    for (const e of errs) bad.push(`lensrow @${w}px x${k}: page error ${e}`);
+    await pg.close();
+  }
+  // a table that can never fit (Boss 27.12: the split loop could run for ever and freeze the app): a 9- and an 11-lens table squeezed to 40px,
+  // inside a folder opened by a tap; ltFit ends, the page answers, the tables stop at 2 a row, and the folder watcher fires once (never itself)
+  if (!ONLY || ONLY.includes("lensrow") || ONLY.includes("lenscard")) {
+    const pg = await b.newPage({ viewport: { width: 400, height: 820 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg);
+    const hang = (p, what) => Promise.race([p, new Promise(r => setTimeout(() => r(`HANG: ${what}`), 6000))]);
+    const r1 = await hang(pg.evaluate(() => { app.settings.welcomed = true; closeModal(); app.view = "home"; render();
+      const per = n => Array.from({ length: n }, (_, i) => ({ f: 10 + i * 5, label: "T2.0", mod: "1'2\"" }));
+      const v = document.getElementById("view"), box = document.createElement("div"); box.id = "ltSqueeze"; box.style.cssText = "width:40px;overflow:hidden";
+      box.innerHTML = `<details id="ltSqD"><summary style="width:40px;height:44px;display:block">open</summary>${perTableHtml(per(9))}${perTableHtml(per(11))}</details>`; v.prepend(box);
+      const t0 = performance.now(); ltFit(); window.__ltCalls = 0; const f0 = window.ltFit; window.ltFit = function (...a) { window.__ltCalls++; return f0.apply(this, a); };
+      return `ok ${Math.round(performance.now() - t0)}ms`; }), "ltFit on the page");
+    if (/^HANG/.test(r1)) bad.push(`lensrow squeeze: ${r1}`);
+    else {
+      await pg.evaluate(() => document.getElementById("ltSqD").scrollIntoView({ block: "center" }));
+      await hang(pg.tap("#ltSqD > summary", { position: { x: 10, y: 10 } }), "the tap");
+      const r2 = await hang(pg.evaluate(() => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => res([...document.querySelectorAll("#ltSqD .lt")].map(x => x.dataset.mx).join(",") + " calls " + window.__ltCalls))))), "after the folder opened");
+      if (/^HANG/.test(r2)) bad.push(`lensrow squeeze: ${r2}`);
+      else { const [mxs, , calls] = r2.split(" "); if (mxs !== "2,2") bad.push(`lensrow squeeze: the squeezed tables stop at ${mxs} a row, not 2`); if (calls !== "1") bad.push(`lensrow squeeze: the folder watcher ran ltFit ${calls} times for one folder opened (it may set itself off)`); }
+      const r3 = await hang(pg.evaluate(() => 1 + 1), "the page after"); if (r3 !== 2) bad.push(`lensrow squeeze: the page doesn't answer (${r3})`);
+    }
+    for (const e of errs) bad.push(`lensrow squeeze: page error ${e}`);
+    if (!/HANG/.test(r1)) await pg.close();
+  }
   // dragging with a finger (Ofir 23.12: "dragging an item in the Camera List doesn't work": option 3 hid the drop marks): a line dragged by
   // its handle onto another category shows where it lands while it moves, and lands there; a line dragged onto the trash arms it and goes
   if (!ONLY || ONLY.includes("drag")) for (const w of [400, 320]) {
