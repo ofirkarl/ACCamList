@@ -2184,13 +2184,13 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
   A.app.settings.impLearn = JSON.parse(keep); }
 
 // --- the invite (Ofir 20.12): a phone shares the link; a computer opens a new WhatsApp message with it, where WhatsApp Web draws the logo card
-(async () => { const nav = Object.getOwnPropertyDescriptor(globalThis, "navigator"), hadWin = "window" in globalThis, win = globalThis.window, got = [], opened = [];
+(async () => { const nav = Object.getOwnPropertyDescriptor(globalThis, "navigator"), hadWin = "window" in globalThis, win = globalThis.window || (globalThis.window = {}), open0 = Object.getOwnPropertyDescriptor(win, "open"), got = [], opened = [];
   const as = ua => Object.defineProperty(globalThis, "navigator", { configurable: true, value: { userAgent: ua, share: async d => got.push(d), clipboard: { writeText: async () => {} } } });
-  globalThis.window = { open: u => (opened.push(u), {}) };
+  win.open = u => (opened.push(u), {}); // stub only open on the shared window, so the tests running meanwhile keep addEventListener and the rest
   as("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140"); await A.shareApp("ios");
   as("Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile"); await A.shareApp("ios");
   if (nav) Object.defineProperty(globalThis, "navigator", nav); else delete globalThis.navigator;
-  if (hadWin) globalThis.window = win; else delete globalThis.window;
+  if (open0) Object.defineProperty(win, "open", open0); else delete win.open; if (!hadWin) delete globalThis.window;
   ok(opened.length === 1 && opened[0] === A.waInvite() && /^https:\/\/wa\.me\/\?text=Camera%20equipment%20lists%20tool/.test(opened[0]) && /%0Ahttps%3A%2F%2Faccamlist/.test(opened[0]) && got.length === 1 && !got[0].text, "share the app: a computer opens a WhatsApp message with the description and the link under it, a phone shares the link alone");
   await global.shareAskTest();
   await global.apkCheckTest();
