@@ -3635,7 +3635,7 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
 // sets with a lens list on the rental house's page show in Find a lens (ACC Boss 28.12): their focal lengths, one spec each
 { const FOC = { "different:nisi-athena-prime-t2-4-1-9-full-frame-5-lens-kit-pl-mount": [14, 25, 35, 50, 85], "different:samyang-cine-v-af-lens-set-of-5": [24, 35, 45, 75, 100],
     "different:samyang-umc-lens-set-of-4": [24, 35, 50, 85], "different:cpt-superscope-probe-lens-kit": [8, 15, 20, 32, 40, 60], "different:ironglass-cinemod-soviet-lens-set-of-6": [20, 28, 37, 58, 85, 135],
-    "different:carl-zeiss-contax-lens-set-of-6-p-bs": [21, 28, 50, 85, 135], "different:canon-fd-lens-set-of-3-simmod-ef-mount": [24, 35, 50],
+    "different:carl-zeiss-contax-lens-set-of-6-p-bs": [21, 28, 35, 50, 85, 135], "different:canon-fd-lens-set-of-3-simmod-ef-mount": [24, 35, 50],
     "glikson:leica-m0-8-lens-set-full-frame-leica-m-mount": [21, 28, 35, 50, 75, 90], "glikson:lomo-prime-lenses-set-super-35-pl-mount": [18, 22, 28, 35, 50, 75, 100, 200],
     "glikson:xeen-cf-lens-set-t1-5-full-frame-full-frame-pl-mount": [16, 24, 35, 50, 85], "utopia:sony-fe-gm-ff-e-mount-prime-lenses": [14, 24, 35, 50, 85, 100, 135],
     "different:laowa-24mm-t8-2x-macro-pro2be-3-lens-set": [24] };
@@ -3770,7 +3770,7 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
 
 // two more Diff-e-rent sets (ACC Boss 28.12): SLR Magic APO MicroPrime from the house's photo; Zeiss B Speed, the 2 of 5 the page names
 { const L = id => A.ITEM.get(id).it.lens;
-  ok(L("different:slr-magic-apo-microprime-cine-set-of-4").focals === "25, 32, 50, 85mm" && L("different:carl-zeiss-uncoated-b-speed-lens-lens-set-of-5").count === 2 && L("different:carl-zeiss-uncoated-b-speed-lens-lens-set-of-5").focals === "18, 25mm", "SLR Magic APO set of 4 and the B Speed's two named lenses (of 5)");
+  ok(L("different:slr-magic-apo-microprime-cine-set-of-4").focals === "25, 32, 50, 85mm" && L("different:carl-zeiss-uncoated-b-speed-lens-lens-set-of-5").count === 5 && L("different:carl-zeiss-uncoated-b-speed-lens-lens-set-of-5").focals === "18, 25, 35, 50, 85mm", "SLR Magic APO set of 4 and the B Speed's five lenses (the house, 28.12)");
 }
 { // a battery line offers only batteries (ACC Boss ruling 28.12, the 15 weak offers from Learning Curve's rerun: "Alexa Mini Batteries" offered the ARRI Vertical Format Set)
   const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
@@ -3919,4 +3919,24 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(!/addEventListener\("scroll", (keep|sugPlace|okFollow)/.test(src) && !/visualViewport\.addEventListener\("scroll", sugPlace\)/.test(src), "pin: nothing places them on scroll");
   ok(/host\.appendChild\(m\)/.test(src) && /addMenuHome = \{ m, at: m\.parentNode/.test(src), "pin: a \"+\" menu inside a category block floats in the page layer, and goes home when it closes");
   ok(/\.modal-card \{ overflow-y: auto; overscroll-behavior: contain; position: relative; \}/.test(css), "pin: a sheet carries what floats by its fields as it scrolls");
+
+// Diff-e-rent's ten sets whose page doesn't list the lenses: the house's own set records (ACC Boss 28.12): the Set tag counts every lens, Find a lens finds each one by its focal length
+{
+  const L = A.lfLenses(A.houseById("different")), want = {
+    "cooke-s4-set-of-10-lenses": [18, 25, 27, 32, 40, 50, 65, 75, 100, 135], "carl-zeiss-high-speed-t1-3-5-lens-set": [18, 25, 35, 50, 85],
+    "carl-zeiss-uncoated-b-speed-lens-lens-set-of-5": [18, 25, 35, 50, 85], "rokinon-xeen-cf-pro-5-lens-pl-mount-cine-lens": [16, 24, 35, 50, 85],
+    "set-of-4-dzofilm-arles-t1-4-ff-vv-prime-arri-pl": [25, 35, 50, 75], "cooke-panchro-tls-7-lens-set": [18, 25, 32, 40, 50, 75, 100],
+    "ironglass-carl-zeiss-jena-rehoused-lens-set-of-6": [20, 28, 35, 50, 80, 120], "richard-gale-optics-dog-schidt-trump-lenses-set": [38, 58, 88],
+    "s-m-helios-set-of-7-lenses-pl-mount": [20, 28, 37, 58, 85, 135, 250], "carl-zeiss-contax-lens-set-of-6-p-bs": [21, 28, 35, 50, 85, 135] };
+  const bad = [];
+  for (const [slug, f] of Object.entries(want)) {
+    const x = L.find(y => y.id === "different:" + slug);
+    if (!x) { bad.push(slug + ": not in Find a lens"); continue; }
+    if (!x.sp.set || A.lfSetN(x) !== f.length) bad.push(`${slug}: Set tag ${A.lfSetN(x)}, want ${f.length}`);
+    if (f.some(mm => !x.sp.focals.includes(mm))) bad.push(`${slug}: focals ${x.sp.focals}`);
+    if (/lists \d|unmarked/.test(x.e.it.lens.note || "")) bad.push(slug + ": still a partial-list note");
+  }
+  ok(!bad.length, "Diff-e-rent's ten sets: every lens listed, counted and found" + (bad.length ? ": " + bad.join("; ") : ""));
+  const xe = A.ITEM.get("different:rokinon-xeen-cf-pro-5-lens-pl-mount-cine-lens").it.lens;
+  ok(xe.stop === "T1.5–T2.6" && xe.stops["16"] === "T2.6" && A.ITEM.get("different:s-m-helios-set-of-7-lenses-pl-mount").it.lens.stops["250"] === "f/3.5", "the XEEN set's range covers its 16mm T2.6; the Helios set's Jupiter-36B is f/3.5");
 }
