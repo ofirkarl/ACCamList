@@ -175,10 +175,16 @@ function lfOpen() {
     `<div class="lf-sec"><h3>Lens type</h3>${words("kind", kinds)}</div><div class="lf-sec"><h3>Mount</h3>${words("mount", mounts)}</div><div class="lf-sec"><h3>Maker</h3>${words("brand", makers)}</div>
     <div class="lf-df"><button type="button" class="btn" data-act="lf-reset">Reset</button><button type="button" class="btn primary" data-act="lf-filter" id="lfGo"></button></div>`;
   document.body.appendChild(d);
+  lfGoFit(d, L.length);
   requestAnimationFrame(() => d.classList.add("on"));
   d.querySelectorAll(".lf-mtrack").forEach(tr => lfWireScale(tr, tr.parentElement.dataset.k));
   lfPaint(); navSync && navSync();
 }
+/* Show's label (Ofir 28.12, via ACC Boss): "Show 294 lenses", or "Show 294" where that doesn't fit beside Reset (320px with large text);
+   decided once for the house's largest count, so it doesn't switch while filtering; the whole words stay for a screen reader */
+function lfGoText(go, n) { const t = `Show ${n} lens${n === 1 ? "" : "es"}`; go.innerHTML = `Show <b class="num">${n}</b><span class="lf-gow"> lens${n === 1 ? "" : "es"}</span>`; go.setAttribute("aria-label", t); }
+function lfGoFit(d, max) { const go = d.querySelector("#lfGo"), df = go && go.parentElement; if (!go) return; d.classList.remove("lf-short"); lfGoText(go, max);
+  d.classList.toggle("lf-short", go.getBoundingClientRect().right > df.getBoundingClientRect().right + 0.5); }
 function lfClose() { const d = document.getElementById("lfDrop"); if (d) d.remove(); lfPaint(); }
 function lfRefresh() {
   const d = document.getElementById("lfDrop"), p = cur(); if (!d || !p) return;
@@ -193,7 +199,7 @@ function lfRefresh() {
       if (!cv) d.querySelector('[data-hv="cov"]').textContent = "\u2014"; d.querySelector('[data-hd="cov"]').textContent = cv && s.covOnly ? "Covers, only" : "Covers, and up"; }
     const tr = sc.querySelector(".lf-mtrack"); if (!tr._drag && tr._val !== cv) lfCenter(tr, cv, false); });
   d.querySelectorAll(".lf-w").forEach(w => { w.setAttribute("aria-pressed", String(finList(s[w.dataset.k]).includes(w.dataset.val))); w.classList.toggle("lens", lensOn(w.dataset.k, w.dataset.val)); });
-  const go = d.querySelector("#lfGo"); if (go) go.innerHTML = `Show <b class="num">${lf.shown}</b> lens${lf.shown === 1 ? "" : "es"}`;
+  const go = d.querySelector("#lfGo"); if (go) lfGoText(go, lf.shown);
 }
 /* the scales read from the left (Ofir 18.12): the reading mark sits on the first mark, under the section's title; a mark is chosen by sliding it there */
 const lfAt = m => m.offsetLeft;   // the track is the marks' offsetParent, its first pad is empty

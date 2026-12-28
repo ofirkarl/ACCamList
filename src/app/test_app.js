@@ -3677,3 +3677,7 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
 { const sp = id => { const e = A.ITEM.get(id); return e && A.lensSpec(e.it, e.s.id); };
   ok(sp("different:canon-fd-50mm-1-1-2-simmod").mounts.join() === "EF" && sp("different:ironglass-cinemod-soviet-lens-set-of-7").mounts.join() === "PL", "a mount the house's page names: Canon FD Simmod EF, Ironglass PL");
 }
+// --- Find a lens, Show's label (Ofir 28.12, via ACC Boss): "Show 294" where "Show 294 lenses" doesn't fit beside Reset, decided once for the
+//     house's largest count (no switching while filtering); the whole words stay for a screen reader
+ok(/lfGoFit\(d, L\.length\);/.test(builtHtml) && /function lfGoFit\(d, max\) \{[^\n]*lfGoText\(go, max\);/.test(builtHtml), "Find a lens: Show's length is decided once, for the house's largest count");
+ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.lf-gow \{ display: none; \}/.test(builtHtml), "Find a lens: a shortened Show keeps its whole words for a screen reader");
