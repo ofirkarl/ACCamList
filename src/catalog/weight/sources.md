@@ -66,6 +66,7 @@ Each lens's weight in grams, by lens series, as its maker gives it (product page
 | laowa-vv | 9 T5.8 430, 10 T2.9 545 | maker | https://laowacine.com/product/laowa-9mm-t5-8-vv-cine/ (9 T5.8) + https://laowacine.com/product/laowa-10mm-t2-9-zero-d-vv-cine/ (10 T2.9) |
 | laowa-zero-d-12 | 12 T2.9 675, 12 f/2.8 675 | maker | https://www.venuslens.net/product/laowa-12mm-t2-9-zero-d-cine/ |
 | leica-m08 | 21 f/1.4 515, 24 f/1.4 505, 28 f/1.4 480, 35 f/1.4 380, 50 f/1.4 466, 75 f/2 572, 90 f/2 605 | maker | https://www.leitz-cine.com/product/m-08 |
+| leica-m08-set | 21 f/1.4 515, 28 f/1.4 480, 35 f/1.4 380, 50 f/0.95 835, 75 f/2 572, 90 f/2 605 | maker | https://www.leitz-cine.com/product/m-08 |
 | leica-r | 60 f/2.8 400, 100 f/2.8 760 | maker | https://125px.com/docs/manuals/lenses/35mm/slr/leica_r/Macro-Elmarit-R%2060%20mm%20Technical%20Data_en.pdf (60 f/2.8) + https://125px.com/docs/manuals/lenses/35mm/slr/leica_r/Apo-Macro-Elmarit-R%20100%20mm%20Technical%20Data_en.pdf (100 f/2.8) |
 | leica-r-ps-technik | 19 T2.9 1000, 19 f/2.8 1000, 80 T1.4 1300, 80 f/1.4 1300, 135 T2.8 1500, 135 f/2.8 1500 | maker | https://www.pstechnik.de/tpl/download/Leica-R_Rehousing_TechnicalData_20210519.pdf |
 | leitz-summicron-c | 18 T2 1300, 25 T2 1500, 35 T2 1300, 50 T2 1500, 75 T2 1200, 100 T2 1200 | maker | https://www.leitz-cine.com/product/summicron-c |

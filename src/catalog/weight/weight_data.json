@@ -2909,5 +2909,32 @@
    "85 T2.3": "maker"
   },
   "rx": "^petzval (58|85)mm t2\\.\\d tls"
+ },
+ "leica-m08-set": {
+  "wt": {
+   "21 f/1.4": "515",
+   "28 f/1.4": "480",
+   "35 f/1.4": "380",
+   "50 f/0.95": "835",
+   "75 f/2": "572",
+   "90 f/2": "605"
+  },
+  "src": {
+   "21 f/1.4": "https://www.leitz-cine.com/product/m-08",
+   "28 f/1.4": "https://www.leitz-cine.com/product/m-08",
+   "35 f/1.4": "https://www.leitz-cine.com/product/m-08",
+   "50 f/0.95": "https://www.leitz-cine.com/product/m-08",
+   "75 f/2": "https://www.leitz-cine.com/product/m-08",
+   "90 f/2": "https://www.leitz-cine.com/product/m-08"
+  },
+  "check": {
+   "21 f/1.4": "maker",
+   "28 f/1.4": "maker",
+   "35 f/1.4": "maker",
+   "50 f/0.95": "maker",
+   "75 f/2": "maker",
+   "90 f/2": "maker"
+  },
+  "rx": "^leica m0\\.8 lens set"
  }
 }
