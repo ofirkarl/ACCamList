@@ -211,7 +211,7 @@ const STRICT = ["primary", "secondary", "field", "icon", "destructive", "tile", 
 const ONE = ["primary", "secondary", "destructive", "segment", "choice", "add", "icon"], CENTRED = ".btn, .pdates1, .tx-pill, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .add, .chip";
 const INPUTS = "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea";
 // info only, not tappable (Ofir 22.12): a small label with 6px corners (--r-sm), never a pill
-const BADGE_R = "6px", BADGES = ".sel, .tab .num, .nav-tab .num, .mc-unit, .room-tag";
+const BADGE_R = "6px", BADGES = ".sel, .tab .num, .nav-tab .num, .mc-unit, .room-tag, .lf-tag";   // .lf-tag: a set's tag on Find a lens (Ofir 28.12)
 // in the page: every text ink a control's box covers, and every two controls covering each other (the controls' own text, a control
 // inside another, an overlay over the page and the text it scrolls past, hidden and clipped ink are not counted)
 const OVERLAP = `(root) => {
@@ -670,9 +670,39 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     else if (hid === "different") bad.push(`${at}: Probe isn't at 0 with S35 only (${zs}): the check lost its case`);
     await step("ticked, then Reset", async () => { await pg.tap("#lfDrop .lf-only"); await pg.waitForTimeout(200); await pg.tap('[data-act="lf-reset"]'); }, /^Only —\|true\|false\|Covers, and up\|/);
     for (const [name, pos] of steps.slice(1)) if (pos !== steps[0][1]) bad.push(`${at} ${name}: the filter moved (${(() => { const a = steps[0][1].split(" "), c = pos.split(" "), i = a.findIndex((x, j) => x !== c[j]); return `at ${i}: ${a[i]} -> ${c[i]}`; })()})`);
-    const rz = await pg.evaluate(() => { const L = lfLenses(houseById(cur().houseId)); return [...document.querySelectorAll("#lfDrop .lf-w")].filter(e => { const k = e.dataset.k, v = e.dataset.val, n = k === "kind" ? L.filter(x => kindTest(v)(x.sp)).length : k === "mount" ? L.filter(x => x.sp.mounts.includes(v)).length : L.filter(x => (x.e.it.brand || "Generic") === v).length; return +e.querySelector("small").textContent !== n; }).map(e => e.dataset.val).slice(0, 3).join(", "); });
+    const rz = await pg.evaluate(() => { const L = lfLenses(houseById(cur().houseId)); return [...document.querySelectorAll("#lfDrop .lf-w")].filter(e => { const k = e.dataset.k, v = e.dataset.val, n = k === "kind" ? L.filter(x => kindTest(v)(x.sp)).length : k === "mount" ? L.filter(x => x.sp.mounts.includes(v)).length : k === "set" ? L.filter(x => (x.sp.set ? "set" : "single") === v).length : L.filter(x => (x.e.it.brand || "Generic") === v).length; return +e.querySelector("small").textContent !== n; }).map(e => e.dataset.val).slice(0, 3).join(", "); });
     if (rz) bad.push(`${at}: after Reset, not the house totals: ${rz}`);
     for (const e of errs) bad.push(`${at}: page error ${e}`);
+    await pg.close();
+  }
+  // Find a lens, a set's tag (Ofir 28.12, "C, with the colours of A"): "Set · 6", or "Set" alone in every row where the count would make one grow
+  //   (one choice for the house, width and size, never row by row); its words on one line inside it; the count stays for a screen reader;
+  //   in dark the same role's look; the rows that still grow with "Set" alone are reported, not failed
+  if (!ONLY || ONLY.includes("lftag")) for (const w of WIDTHS) for (const k of SIZES) for (const hid of ["utopia", "fitussi", "different", "ag", "glikson"]) for (const dark of w === 400 && k === 1 ? [false, true] : [false]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true, colorScheme: dark ? "dark" : "light" }), errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
+    await pg.evaluate(({ hid, dark }) => { app.settings.welcomed = true; if (dark) app.settings.theme = "dark"; closeModal(); Object.assign(fin(), { t: "", set: "", kind: "", mount: "", brand: "", cov: "", covOnly: false, cfOn: false }); app.lfq = ""; app.lensFrom = { browse: true, houseId: hid }; app.view = "lensfind"; render(); }, { hid, dark });
+    await pg.waitForTimeout(300);
+    const r = await pg.evaluate(() => { const list = document.getElementById("fRes"), L = lfLenses(houseById(cur().houseId)), byId = new Map(L.map(x => [x.id, x])), out = [];
+      const rows = [...list.querySelectorAll(".lf-row")].filter(e => byId.get(e.dataset.id).sp.set), short = list.classList.contains("lf-tag1");
+      const tagless = rows.filter(e => !e.querySelector(".lf-tag")); if (tagless.length) out.push(`${tagless.length} sets without a tag`);
+      if (L.some(x => !x.sp.set && list.querySelector(`.lf-row[data-id="${CSS.escape(x.id)}"] .lf-tag`))) out.push("a single lens has a set's tag");
+      for (const e of rows) { const t = e.querySelector(".lf-tag"); if (!t) continue; const x = byId.get(e.dataset.id), rg = document.createRange(), vis = short ? t.firstChild : t; rg.selectNodeContents(vis); const ink = rg.getBoundingClientRect(), b = t.getBoundingClientRect();
+        if (ink.left < b.left - 0.5 || ink.right > b.right + 0.5 || ink.top < b.top - 0.5 || ink.bottom > b.bottom + 0.5 || b.height > parseFloat(getComputedStyle(t).fontSize) * 1.9) out.push(`"${t.textContent}" not on one line inside its tag (${x.e.it.name})`);
+        if (t.textContent !== `Set · ${lfSetN(x)}`) out.push(`the tag reads "${t.textContent}" for ${x.e.it.name} (the count is ${lfSetN(x)})`);
+        if (!(lfSetN(x) >= 2)) out.push(`${x.e.it.name}: a set of ${lfSetN(x)}`); }
+      const st = rows.length ? getComputedStyle(rows[0].querySelector(".lf-tag")) : null, look = st ? [st.backgroundColor, st.color, st.boxShadow, st.borderTopLeftRadius].join("|") : "";
+      for (const e of rows.slice(1)) { const q = getComputedStyle(e.querySelector(".lf-tag")); if ([q.backgroundColor, q.color, q.boxShadow, q.borderTopLeftRadius].join("|") !== look) { out.push("two tags of different looks"); break; } }
+      // which choice, and why: with the count, does any row grow? then all rows read "Set"
+      list.classList.remove("lf-tag1"); const full = rows.map(e => e.offsetHeight); list.classList.add("lf-tag1"); const one = rows.map(e => e.offsetHeight);
+      list.classList.add("lf-notag"); const st0 = document.createElement("style"); st0.textContent = ".lf-notag .lf-tag { display: none; }"; document.head.appendChild(st0); const none = rows.map(e => e.offsetHeight); st0.remove(); list.classList.remove("lf-notag"); list.classList.toggle("lf-tag1", short);
+      const wantShort = rows.some((e, i) => full[i] > one[i] + 0.5); if (wantShort !== short) out.push(`the tags read "${short ? "Set" : "Set · N"}" but the count ${wantShort ? "makes rows grow" : "fits every row"}`);
+      const grow = rows.filter((e, i) => (short ? one[i] : full[i]) > none[i] + 0.5).map(e => byId.get(e.dataset.id).e.it.name);
+      return { out, short, grow, n: rows.length }; });
+    const at = `lftag @${w}px x${k} ${hid}${dark ? " dark" : ""}`;
+    for (const x of r.out) bad.push(`${at}: ${x}`); for (const e of errs) bad.push(`${at}: page error ${e}`);
+    if (r.grow.length) TWOLINE.push(`${at}: ${r.grow.length} of ${r.n} set rows grow with "${r.short ? "Set" : "Set · N"}" (${r.grow.slice(0, 3).join(", ")})`);
+    else if (r.short) TWOLINE.push(`${at}: "Set" alone, no row grows`);
     await pg.close();
   }
   // dragging with a finger (Ofir 23.12: "dragging an item in the Camera List doesn't work": option 3 hid the drop marks): a line dragged by

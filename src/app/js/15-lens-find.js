@@ -30,10 +30,11 @@ function lfPass(s, x) {
   const ks = finList(s.kind); if (ks.length && !ks.some(k => kindTest(k)(sp))) return false;
   const ms = finList(s.mount); if (ms.length && !ms.some(m => sp.mounts.includes(m))) return false;
   const bs = finList(s.brand); if (bs.length && !bs.includes(x.e.it.brand || "Generic")) return false;
+  const ss = finList(s.set); if (ss.length && !ss.includes(sp.set ? "set" : "single")) return false;
   if (!lfCovOk(s, sp.cov)) return false;
   return !cfOut(s, x.e.it, sp, null);
 }
-const LF_BIT = { q: 1, t: 2, kind: 4, mount: 8, brand: 16, cov: 32, cf: 64 };
+const LF_BIT = { q: 1, t: 2, kind: 4, mount: 8, brand: 16, cov: 32, cf: 64, set: 128 };
 const lfScaleOk = (k, s, x) => { const sp = x.sp; if (k === "t") { const T = numIn(s.t) > 0 ? numIn(s.t) : null; return !T || !!(sp.stop && sp.stop[0] <= T + 0.05); } if (k === "cov") return lfCovOk(s, sp.cov); return !cfOut(s, x.e.it, sp, null); };
 function lfFails(s, x) {   // lfPass's rule, one bit for each filter the lens fails: the counts take each lens once, not once a mark
   const sp = x.sp, q = app.lfq && app.lfq.trim(); let f = 0;
@@ -44,14 +45,22 @@ function lfFails(s, x) {   // lfPass's rule, one bit for each filter the lens fa
   const bs = finList(s.brand); if (bs.length && !bs.includes(x.e.it.brand || "Generic")) f |= 16;
   if (!lfCovOk(s, sp.cov)) f |= 32;
   if (!lfScaleOk("cf", s, x)) f |= 64;
+  const ss = finList(s.set); if (ss.length && !ss.includes(sp.set ? "set" : "single")) f |= 128;
   return f; }
-const lfN = s => (numIn(s.t) > 0 ? 1 : 0) + finList(s.kind).length + finList(s.mount).length + finList(s.brand).length + (s.cov ? 1 : 0) + (s.cfOn ? 1 : 0);
+const lfN = s => (numIn(s.t) > 0 ? 1 : 0) + finList(s.set).length + finList(s.kind).length + finList(s.mount).length + finList(s.brand).length + (s.cov ? 1 : 0) + (s.cfOn ? 1 : 0);
 const lfFl = sp => sp.zoom ? `${fmtN(sp.zoom[0])}–${fmtN(sp.zoom[1])}` : sp.zooms ? `${fmtN(sp.zooms[0][0])}–${fmtN(sp.zooms[sp.zooms.length - 1][1])}` : sp.focals.length > 1 ? `${fmtN(sp.focals[0])}–${fmtN(sp.focals[sp.focals.length - 1])}` : fmtN(sp.focals[0]);
+/* a set's tag (Ofir 28.12: "C, with the colours of A"): "Set · 6" before the range, the lenses known (the catalog's count, else its lenses or zooms);
+   "Set" alone where the count would make a row grow, decided once for the house, the width and the text size (lfTagFit); the count stays for a screen reader */
+const lfSetN = x => { const sp = x.sp, c = x.e.it.lens && +x.e.it.lens.count; return c > 0 ? c : sp.zooms ? sp.zooms.length : sp.per ? sp.per.length : sp.focals.length; };
+const lfTag = x => x.sp.set ? `<span class="lf-tag">Set<span class="lf-tagn"> · ${lfSetN(x)}</span></span>` : "";
+function lfTagFit() { const list = document.getElementById("fRes"); if (!list) return; const rows = [...list.querySelectorAll(".lf-row")].filter(r => r.querySelector(".lf-tag"));
+  list.classList.remove("lf-tag1"); const full = rows.map(r => r.offsetHeight); list.classList.add("lf-tag1");
+  const grows = rows.some((r, i) => full[i] > r.offsetHeight + 0.5); list.classList.toggle("lf-tag1", grows); }
 function lfRowHtml(x, g) {   // g: the ruler mark of its band; a lens that is exactly that focal length carries it (data-hit)
   const sp = x.sp, it = x.e.it, md = lensMod(it, sp), fd = frontShow(it, sp);
   const meta = [sp.cov, sp.mounts.filter(m => m !== "Other").join("/"), sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "", md && md.one ? "CF " + modText(md) : "", fd && fd.one ? fd.at() : ""].filter(Boolean);
   const hit = g != null && (sp.zoom ? sp.zoom[0] <= g && g <= sp.zoom[1] : sp.focals.includes(g));
-  return `<button type="button" class="lf-row" data-act="lf-lens" data-id="${esc(x.id)}" data-k="${x.k}"${hit ? ` data-hit="${g}"` : ""}><span class="l1"><span class="nm" dir="auto">${esc(lensShortName(it, sp))}</span><span class="st num">${esc(sp.label || "–")}</span></span><span class="l2"><span class="f num">${lfFl(sp)}mm</span>${meta.length ? " · " + esc(meta.join(" · ")) : ""}</span></button>`;
+  return `<button type="button" class="lf-row" data-act="lf-lens" data-id="${esc(x.id)}" data-k="${x.k}"${hit ? ` data-hit="${g}"` : ""}><span class="l1"><span class="nm" dir="auto">${esc(lensShortName(it, sp))}</span><span class="st num">${esc(sp.label || "–")}</span></span><span class="l2">${lfTag(x)}<span class="f num">${lfFl(sp)}mm</span>${meta.length ? " · " + esc(meta.join(" · ")) : ""}</span></button>`;
 }
 function viewLensFind() {
   const p = cur(), h = houseById(p.houseId), L = lfLenses(h), M = lfMarks(L);
@@ -151,7 +160,9 @@ if (typeof addEventListener === "function") addEventListener("scroll", () => {
 }, { passive: true });
 function lfInit() {
   const tr = document.getElementById("lfTrack"); if (!tr) return;
-  lfPaint();
+  lfTagFit(); lfPaint();
+  if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (document.getElementById("fRes")) lfTagFit(); });   // measured again once the numbers' font is in
+  if (!lf.tagRs) { lf.tagRs = true; window.addEventListener("resize", () => { clearTimeout(lf.tagT); lf.tagT = setTimeout(() => { if (app.view === "lensfind") lfTagFit(); }, 150); }); }   // a phone turned: a new width
   let raf = 0;
   tr.addEventListener("scroll", () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const mm = lfLens();
     if (mm != null && mm !== lf.cur) { lf.cur = mm; if (lf.drive !== "list") { buzz("tick"); lf.drive = "ruler"; lfGoList(mm, true); } }
@@ -175,6 +186,7 @@ function lfOpen() {
   const p = cur(), h = houseById(p.houseId), L = lfLenses(h), bar = document.querySelector(".lf-fbar"), view = document.getElementById("view"); if (!bar || !view) return;
   const cnt = (key, fn) => L.filter(fn).length;
   const words = (k, items) => `<div class="lf-words">${items.filter(([, , n]) => n > 0).map(([v, l, n]) => `<button type="button" class="lf-w" data-act="lf-w" data-k="${k}" data-val="${esc(v)}" aria-pressed="false">${esc(l)}<small class="num" style="--lfd:${String(n).length}">${n}</small></button>`).join("")}</div>`;   // --lfd: the box keeps the width of the house total, its largest number
+  const nSet = L.filter(x => x.sp.set).length, sets = [["set", "Sets and kits", nSet], ["single", "Single lenses", L.length - nSet]];
   const kinds = LF_KINDS.map(([v, l]) => [v, l, cnt(v, x => kindTest(v)(x.sp))]);
   const mounts = MOUNTS.filter(([m]) => m !== "Other").map(([m, l]) => [m, m, cnt(m, x => x.sp.mounts.includes(m)), l]);
   const bn = new Map(); for (const x of L) { const b = x.e.it.brand || "Generic"; bn.set(b, (bn.get(b) || 0) + 1); }
@@ -184,7 +196,7 @@ function lfOpen() {
   d.style.top = bb.bottom + "px"; d.style.left = vb.left + "px"; d.style.width = vb.width + "px";
   d.innerHTML = `<div class="lf-lensnote" hidden><span class="t"></span><button type="button" class="btn sm" data-act="lf-clearlens">Clear</button></div>` +
     LF_SCALES().map(([k, hd, items]) => `<div class="lf-sec"><h3>${k === "cov" ? `<span data-hd="cov">${hd}</span><label class="check lf-only"><input type="checkbox" id="lfOnly"><span>Only <b data-hv="cov"></b></span></label>` : `${hd} <b data-hv="${k}"></b>`}</h3><div class="lf-scale" data-k="${k}"><div class="lf-mtrack"><span class="pad"></span>${items.map(([v, l]) => `<button type="button" class="lf-mk" data-val="${esc(v)}" aria-label="${esc(l)}"><span>${esc(l)}</span><em class="num"></em><i></i></button>`).join("")}<span class="pad"></span></div><span class="lf-midx" aria-hidden="true"></span></div></div>`).join("") +
-    `<div class="lf-sec"><h3>Lens type</h3>${words("kind", kinds)}</div><div class="lf-sec"><h3>Mount</h3>${words("mount", mounts)}</div><div class="lf-sec"><h3>Maker</h3>${words("brand", makers)}</div>
+    `<div class="lf-sec"><h3>Sets</h3>${words("set", sets)}</div><div class="lf-sec"><h3>Lens type</h3>${words("kind", kinds)}</div><div class="lf-sec"><h3>Mount</h3>${words("mount", mounts)}</div><div class="lf-sec"><h3>Maker</h3>${words("brand", makers)}</div>
     <div class="lf-df"><button type="button" class="btn" data-act="lf-reset">Reset</button><button type="button" class="btn primary" data-act="lf-filter" id="lfGo"></button></div>`;
   document.body.appendChild(d);
   lfGoFit(d, L.length);
@@ -200,11 +212,11 @@ function lfGoFit(d, max) { const go = d.querySelector("#lfGo"), df = go && go.pa
 function lfClose() { const d = document.getElementById("lfDrop"); if (d) d.remove(); lfPaint(); }
 /* the words' counts follow the other filters (Ofir 28.12, via ACC Boss): each word counts the lenses that pass every filter but its own section's,
    with that word chosen there, so ticking PL doesn't change EF's number; the scales count the same way (lfRefresh's count) */
-const LF_WORD = { kind: (v, x) => kindTest(v)(x.sp), mount: (v, x) => x.sp.mounts.includes(v), brand: (v, x) => (x.e.it.brand || "Generic") === v };
+const LF_WORD = { set: (v, x) => (x.sp.set ? "set" : "single") === v, kind: (v, x) => kindTest(v)(x.sp), mount: (v, x) => x.sp.mounts.includes(v), brand: (v, x) => (x.e.it.brand || "Generic") === v };
 function lfWordCounts(s, L, F = L.map(x => lfFails(s, x))) { const out = {};
   for (const k of Object.keys(LF_WORD)) { const b = LF_BIT[k], base = L.filter((x, i) => !(F[i] & ~b)), m = new Map();
     if (k === "brand") for (const x of base) { const b = x.e.it.brand || "Generic"; m.set(b, (m.get(b) || 0) + 1); }
-    else for (const [v] of k === "kind" ? LF_KINDS : MOUNTS) m.set(v, base.filter(x => LF_WORD[k](v, x)).length);
+    else for (const [v] of k === "kind" ? LF_KINDS : k === "set" ? [["set"], ["single"]] : MOUNTS) m.set(v, base.filter(x => LF_WORD[k](v, x)).length);
     out[k] = m; }
   return out; }
 function lfRefresh() {
@@ -213,7 +225,7 @@ function lfRefresh() {
   const F = L.map(y => lfFails(s, y)), cand = {};   // each scale's mark counts the lenses that pass every other filter and that mark
   const count = (k, v) => { const t = { ...s }; if (k === "t") t.t = v; else if (k === "cov") t.cov = v; else { t.cfOn = v !== ""; if (v !== "") t.cfIn = +v; }
     const c = cand[k] || (cand[k] = L.filter((y, i) => !(F[i] & ~LF_BIT[k]))); return c.filter(y => lfScaleOk(k, t, y)).length; };
-  const lensOn = (k, v) => !!x && (k === "t" ? v !== "" && x.sp.stop && x.sp.stop[0] <= +v + 0.05 && !LF_STOPS.some(q => q < +v && x.sp.stop[0] <= q + 0.05) : k === "cov" ? v === x.sp.cov : k === "kind" ? kindTest(v)(x.sp) : k === "mount" ? x.sp.mounts.includes(v) : k === "brand" ? (x.e.it.brand || "Generic") === v : false);
+  const lensOn = (k, v) => !!x && (k === "t" ? v !== "" && x.sp.stop && x.sp.stop[0] <= +v + 0.05 && !LF_STOPS.some(q => q < +v && x.sp.stop[0] <= q + 0.05) : k === "cov" ? v === x.sp.cov : k === "kind" ? kindTest(v)(x.sp) : k === "mount" ? x.sp.mounts.includes(v) : k === "brand" ? (x.e.it.brand || "Generic") === v : k === "set" ? (x.sp.set ? "set" : "single") === v : false);
   const ln = d.querySelector(".lf-lensnote"); ln.hidden = !x; if (x) ln.querySelector(".t").innerHTML = `<b dir="auto">${esc(lensShortName(x.e.it, x.sp))}</b>, marked below`;
   d.querySelectorAll(".lf-scale").forEach(sc => { const k = sc.dataset.k;
     sc.querySelectorAll(".lf-mk").forEach(m => { m.querySelector("em").textContent = count(k, m.dataset.val); m.classList.toggle("lens", lensOn(k, m.dataset.val)); });
@@ -260,15 +272,15 @@ function lfSheet(id) {
   const it = x.e.it, sp = x.sp, md = lensMod(it, sp), fd = frontShow(it, sp);
   const per = sp.per && md ? sp.per.map(q => ({ ...q, mod: md.per ? md.per[q.f] || "" : md.one ? modText(md) : "" })) : sp.per;
   const facts = [
-    ["Focal length", sp.zoom ? `${fmtN(sp.zoom[0])}–${fmtN(sp.zoom[1])}mm zoom` : sp.zooms ? `${sp.zooms.length} zooms, ${fmtN(sp.zooms[0][0])}–${fmtN(sp.zooms[sp.zooms.length - 1][1])}mm` : sp.per ? `${sp.focals.length} lenses, ${fmtN(sp.focals[0])}–${fmtN(sp.focals[sp.focals.length - 1])}mm` : `${fmtN(sp.focals[0])}mm`, "fl"],
+    ["Focal length", sp.zoom ? `${fmtN(sp.zoom[0])}–${fmtN(sp.zoom[1])}mm zoom` : sp.zooms ? `${sp.zooms.length} zooms, ${fmtN(sp.zooms[0][0])}–${fmtN(sp.zooms[sp.zooms.length - 1][1])}mm` : sp.per ? `${lfSetN(x)} lenses, ${sp.focals.length > 1 ? `${fmtN(sp.focals[0])}–${fmtN(sp.focals[sp.focals.length - 1])}` : fmtN(sp.focals[0])}mm` : `${fmtN(sp.focals[0])}mm`, "fl"],
     ["Stop", sp.label ? sp.label + (sp.per ? (sp.zooms ? " (the kit)" : " (the set)") : "") : "", "sp"],
     ["Covers", COV_LABEL[sp.cov] || sp.cov], ["Mount", sp.mounts.filter(m => m !== "Other").join(", ")],
     ["Type", [sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "Spherical", sp.probe ? "probe" : sp.tilt ? "tilt and shift" : sp.macro ? "macro" : sp.fisheye ? "fisheye" : ""].filter(Boolean).join(", ")],
-    ["Maker", it.brand || ""], ["Close focus", md ? md.one ? modText(md) : md.per ? "Lens by lens, below" : "" : ""], [fd ? fd.label : "", fd ? frontDd(fd) : ""]].filter(f => f[1]);
+    ["Maker", it.brand || ""], ["Close focus", md ? md.one ? modText(md) : md.per ? "Lens by lens, below" : "" : ""], [fd ? fd.label : "", fd ? frontDd(fd) : ""]].filter(f => f[1] && !(sp.per && f[1] === "Lens by lens, below"));   // a set's table comes first (Ofir 28.12): no "below" lines
   const on = finCmp().includes(id), url = safeUrl(it.url), lst = !p.browse && app.lensFrom, n = lst && p.items[id] ? lineQty(p.items[id]) : 0;
   showModal(`<div class="sheet lf-sheet"><div class="lf-sh"><h3 class="plain" dir="auto">${esc(it.name)}</h3><button class="iconbtn lf-x" type="button" data-act="modal-close" aria-label="Close">${XS_ICON}</button></div>
+    ${sp.per ? `<div class="f-set"><span class="f-set-h">${sp.zooms ? "Zoom by zoom" : "Lens by lens"}</span>${perTableHtml(per, null, fd)}${it.lens && it.lens.note ? `<p class="lf-snote">${esc(it.lens.note.charAt(0).toUpperCase() + it.lens.note.slice(1))}</p>` : ""}</div>` : ""}
     <dl class="lf-dl">${facts.map(([k, v, c]) => `<div><dt>${esc(k)}</dt><dd${c ? ` class="${c}"` : ""}>${esc(v)}</dd></div>`).join("")}</dl>
-    ${sp.per ? `<div class="f-set"><span class="f-set-h">${sp.zooms ? "Zoom by zoom" : "Lens by lens"}</span>${perTableHtml(per, null, fd)}</div>` : ""}
     ${noteOf(id) ? `<p class="inote">${esc(noteOf(id))}</p>` : ""}
     <div class="lf-acts">${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Product page</a>` : ""}<button type="button" class="btn${lst ? "" : " primary"} f-cmp" data-act="fin-cmp" data-id="${esc(id)}" aria-pressed="${on}">Compare</button>
       ${lst ? `<button type="button" class="btn primary lf-add" data-act="lf-add" data-id="${esc(id)}">${lfAddTxt(n)}</button>` : ""}</div></div>`);

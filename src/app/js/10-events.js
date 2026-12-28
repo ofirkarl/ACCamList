@@ -388,7 +388,7 @@ document.addEventListener("click", e => {
     case "lf-filter": if (document.getElementById("lfDrop")) lfClose(); else lfOpen(); break;
     case "lf-lens": { lf.pv = id; lfPaint(); const x = lfLenses(houseById(cur().houseId)).find(y => y.id === id); if (x) { lf.drive = "list"; lf.cur = lfMarkOf([...document.querySelectorAll("#lfTrack .lf-tk")].map(t => +t.dataset.mm), x.k); lfGoRuler(lf.cur, true); setTimeout(() => { lf.drive = null; }, 900); } lfSheet(id); break; }
     case "lf-w": { const s = fin(), k = b.dataset.k, v = b.dataset.val, a = finList(s[k]), i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); s[k] = a.join("|"); s.more = {}; lf.pv = null; lfPaint(); lfRefocus(); break; }
-    case "lf-reset": { const s = fin(); Object.assign(s, { t: "", kind: "", mount: "", brand: "", cov: "", covOnly: false, cfOn: false, more: {} }); lf.pv = null; lfPaint(); lfRefocus(); break; }
+    case "lf-reset": { const s = fin(); Object.assign(s, { t: "", set: "", kind: "", mount: "", brand: "", cov: "", covOnly: false, cfOn: false, more: {} }); lf.pv = null; lfPaint(); lfRefocus(); break; }
     case "lf-clearlens": lf.pv = null; lfPaint(); break;
     case "lens-house": if (app.settings.lensHouse !== b.dataset.house) { app.settings.lensHouse = b.dataset.house; touchSettings(); fin().more = {}; render(); } break;
     case "catalogs": { const hid = houseById(app.settings.catHouse) ? app.settings.catHouse : HOUSES[0].id; app.browseP = { id: "browse", browse: true, name: "", houseId: hid, items: {} }; app.view = "browse"; app.tab = "add"; app.q = ""; app.cat = "all"; render(); window.scrollTo(0, 0); break; }
@@ -514,7 +514,7 @@ document.addEventListener("click", e => {
         tabSave(); app.tab = b.dataset.tab; app.editing = null; render(); window.scrollTo(0, tabSaved(app.tab, app.mcMode)); break; }
     /* Add Gear's lens button (and its "on a ruler" banner): the one Find a lens page, on this list's house (Ofir, 18.12) */
     case "fin-open": { const s = fin(); s.more = {}; lf.pv = null; lf.cur = b.dataset.mm ? numIn(b.dataset.mm) || null : null;
-      if (b.dataset.mm) Object.assign(s, { t: b.dataset.t || "", kind: "", mount: "", cov: "", covOnly: false, brand: "", cfOn: false });
+      if (b.dataset.mm) Object.assign(s, { t: b.dataset.t || "", set: "", kind: "", mount: "", cov: "", covOnly: false, brand: "", cfOn: false });
       app.lensFrom = p; closeModal(); app.view = "lensfind"; window.scrollTo(0, 0); render(); break; }
     case "lf-add": { const q = cur(); if (!q || q.browse || !ITEM.has(id)) break; const n = (q.items[id] ? lineQty(q.items[id]) : 0) + 1; setQty(q, id, n); touch(q);
       b.innerHTML = lfAddTxt(n); buzz("tick"); toast("Added to the list"); break; }
