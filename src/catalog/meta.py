@@ -471,12 +471,14 @@ SETS = {  # normalized original name -> focal lengths, stop, coverage, squeeze, 
 SETS_N = {h: {_norm(k): v for k, v in d.items()} for h, d in SETS.items()}
 
 COVERAGE_RULES = [  # (pattern on name, coverage, note)
+    (r"EZ-[12]\b.*\bFF\b", "FF", None),   # the FF versions (EZ-1 45-135, EZ-2 22-60): the name says FF (ACC Boss 28.12)
     (r"EZ-[123]", "S35", "FF with the FF rear group"),
     (r"Super ?16|\bS16\b|10\.6-180", "S16", None),
     (r"MFT|Micro 4/3|Leica DG|Panasonic DG|Lumix G", "MFT", None),
     (r"\bGF\b|GFX|Fujinon GF", "MF", None),
-    (r"EF-S|E-Mount 18-105|PZ 18-110|E-Mount 18-200|AF 13mm|Argus 33mm|E-Mount 12mm|EF-Mount 16mm|EF 11-16|MK18-55|MK50-135|Pictor|"
+    (r"EF-S|RF-S|\bDC\b|\bDX\b|Samyang 16mm T2\.2|E-Mount 18-105|PZ 18-110|E-Mount 18-200|AF 13mm|Argus 33mm|E-Mount 12mm|EF-Mount 16mm|EF 11-16|MK18-55|MK50-135|"
      r"CINEMA 11-16|Cinema 11-16|CINEMA 11-20|Cinema 11-20|SIRUI Anamorphic Prime", "APS-C", None),
+    (r"\bS35\b|Super ?35", "S35", None),   # the name says Super 35: before the FF makers (Laowa Nanomorph S35 for Sony FE; 28.12)
     (r"Sigma|SIGMA|NISI|NiSi|Signature|SIGNATURE|Supreme|Vista|VESPID|Dulens|Zero-D|Ranger|PeriProbe|Pro2be|Probe|X-Tract|IRON GLASS|"
      r"SP3|Panchro|Simera|BLACKWING|LEICA R|Cine M|Compact Prime|CP\.[23]|Nano Prime|CANON FD|V35|Batis|Loxia|Samyang|SAMYANG|"
      r"Sony FE|SONY FE|SONY Sony|SONY Zoom|SONY Prime|SONY E-Mount|SONY E 70|Sony 50mm|CANON EF|CANON ZOOM|CANON Tele Prime|Sigma EF|"
@@ -484,14 +486,18 @@ COVERAGE_RULES = [  # (pattern on name, coverage, note)
      r"Venus 8-15|Gnosis|Tilt-Shift|Super Telephoto|BLAZAR|BLAZER|Viltrox|SIRUI 50mm|LAOWA 9mm", "FF", None),
     (r"Ultra Prime|ULTRA PRIME|Master Prime|Master Zoom|Standard Prime|STANDARD SPEED|Standard 180|ZEISS High Speed|High Speed Prime|"
      r"COOKE S4|S4i|Summilux|Summicron|CineAlta|Alura|ALURA|Optimo|Cabrio|CABRIO|Cine Zoom 17-120|25-250|Nanomorph|Atlas Orion|S6i|"
-     r"Angenieux 15-40|Angenieux 30-90|Master Macro|Cooke S4 ", "S35", None),
+     r"Angenieux 15-40|Angenieux 30-90|Master Macro|Cooke S4 |Pictor", "S35", None),   # Pictor: DZOFilm's Super35 zooms (Utopia's names say Super35)
 ]
 COVERAGE_MORE = [  # after COVERAGE_RULES, for names none of them knows (Different's still and vintage lenses, 26.11)
-    (r"\bRF-S\b|Fujifilm XF|Fujinon XF|\bXF ?\d|E PZ 18-105|ATX-I 11-16", "APS-C"),
+    (r"\bRF-S\b|Fujifilm XF|Fujinon XF|\bXF ?\d|E PZ 18-105|ATX-I 11-16|Tokina (AF )?11-16mm F/2\.8|Tokina (16-50|50-135)mm f/2\.8|"
+     r"Vario-Tessar T\* E 16-70|^Sony 18-110mm", "APS-C"),   # Tokina AT-X DX, Sony E (APS-C lines; 28.12)
+    (r"^Panasonic 12-35mm", "MFT"),
     (r"Mamiya", "MF"),
     (r"\bS35\b|Super ?35|Veydra", "S35"),
     (r"\bCP ?[23]\b|Canon RF\b|Sony Sonnar|Vario-Tessar T\* FE|Tamron .*(E Mount|Sony E)|Laowa 100mm f/2\.8 Macro|Laowa 15mm f/4|Xeen CF|Nikkor|Minolta|Rokkor|"
-     r"ZE Classic|Distagon|Planar|Contax|Zeiss Jena|Helios|Mir-|TAIR|Jupiter|Petzval|Belomo|Leica R\b|Sonnar|Angenieux 180mm|DJI 75mm|Leica 15mm", "FF"),
+     r"ZE Classic|Distagon|Planar|Contax|Zeiss Jena|Helios|Mir-|TAIR|Jupiter|Petzval|Belomo|Leica R\b|Sonnar|Angenieux 180mm|DJI 75mm|Leica 15mm|"
+     r"^Sony \d+(-\d+)?mm f/[\d.]+ (GM|G)$|^Sony 28-135mm|^Canon \d+(-\d+)?mm f/[\d.]+L|^Zeiss .*\bEF$|^Zeiss ZE|Panasonic Lumix 70-200|"
+     r"Angenieux 28-70 f2\.6|Angenieux 2\*35|Ironglass Cinemod", "FF"),   # Sony FE G / GM, Canon EF L, Zeiss ZE, Lumix S, 35mm SLR zooms, Ironglass's Mir and Zenitar (28.12)
 ]
 STOP_SERIES = [  # the stop of a series whose names don't carry it (maker's figure)
     (r"^Cooke SP3 \d+mm", "T2.4"),

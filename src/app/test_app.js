@@ -3583,3 +3583,18 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
   ok(!bad, "a table always too wide: 1 to 40 lenses each end within 5 rounds, fewer a row each round, never under 2" + (bad ? ` (${bad})` : ""));
   ok(/if \(ltWatch\.mo\) ltWatch\.mo\.takeRecords\(\);/.test(builtHtml), "ltFit's own changes never set off the folder watcher");
 }
+
+// lens coverage = the format the lens is made for (ACC Boss 28.12, for "made for S35" in Find a lens): the FF versions of the EZ zooms are FF, Pictor is S35, Glikson's photo lenses have one
+{ const cov = id => { const e = A.ITEM.get(id); return e && e.it.lens ? e.it.lens.coverage || "" : "(missing)"; };
+  const WANT = { "different:angenieux-ez-1-45-135mm-t3-ff-pl-mount": "FF", "different:angenieux-ez-1-45-135mm-t3-ff-ef-mount": "FF", "different:angenieux-ez-2-22-60mm-t3-ff-pl-mount": "FF",
+    "different:angenieux-ez-1-30-90mm-t2-s35-pl-mount": "S35", "utopia:dzofilm-pictor-20-55mm-t2-8-super35-pl-ef-mount": "S35", "different:dzofilm-pictor-50-125mm-t2-8-zoom-lens": "S35",
+    "utopia:canon-ef-s-17-55mm-f-2-8-is-usm": "APS-C", "different:fujifilm-xf-35mm-f-1-4-r-lens": "APS-C", "glikson:sony-24-70mm-f-2-8-gm": "FF", "glikson:canon-24-70mm-f-2-8l": "FF",
+    "glikson:panasonic-12-35mm-f-2-8-ii": "MFT", "glikson:tokina-11-16mm-f-2-8-ef-mount": "APS-C",
+    "different:sigma-dc-hsm-art-18-35mm-f1-8-zoom-lens": "APS-C", "different:samyang-12mm-f2-rf-s-ultra-wide-angle-lens": "APS-C", "different:laowa-nanomorph-blue-27mm-t2-8-1-5x-s35-sony-fe": "S35" };
+  const bad = Object.entries(WANT).filter(([id, c]) => cov(id) !== c).map(([id, c]) => `${id}: ${cov(id)}, want ${c}`);
+  ok(!bad.length, "lens coverage is the format the lens is made for" + (bad.length ? ` (${bad.join("; ")})` : ""));
+  const ffNote = [...A.ITEM.values()].filter(e => e.it.lens && e.it.lens.coverage === "FF" && /rear group/.test(e.it.lens.note || "")).map(e => e.it.id);
+  ok(!ffNote.length, "no FF lens carries the note about an FF rear group" + (ffNote.length ? ` (${ffNote.join(", ")})` : ""));
+  const s35Named = [...A.ITEM.values()].filter(e => e.it.lens && /\bS35\b|Super ?35/i.test(e.it.name) && !/\bFF\b/.test(e.it.name) && e.it.lens.coverage !== "S35" && !/18-110/.test(e.it.name)).map(e => e.it.id);
+  ok(!s35Named.length, "a lens whose name says Super 35 is S35" + (s35Named.length ? ` (${s35Named.join(", ")})` : ""));
+}
