@@ -3831,7 +3831,7 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
   const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impParse, cardChoices };")();
   const isCam = x => x && x.c && x.c.id === "camera", nm = id => (R.ITEM.get(id) || { it: {} }).it.name, bad = [];
-  const W = [["Cards", "כרטיסים"], ["Media", "מדיה"], ["Monitor", "מוניטור"], ["Cable", "כבל"], ["Case", "קייס"], ["Top Handle", "ידית"], ["Handle", "ידיות"], ["Charger", "מטען"], ["Cage", "קייג'"]];
+  const W = [["Cards", "כרטיסים"], ["Media", "מדיה"], ["Monitor", "מוניטור"], ["Cable", "כבל"], ["Case", "קייס"], ["Top Handle", "ידית"], ["Handle", "ידיות"], ["Charger", "מטען"], ["Cage", "קייג'"], ["Reader", "Cage for"]];
   let n = 0;
   for (const x of R.ITEM.values()) {
     if (x.it.removed || !isCam(x)) continue; n++;
@@ -3852,3 +3852,16 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
   ok(["utopia", "different", "ag"].every(h => { const P = t => A.impParse(t, h)[0].id || ""; return P("כלוב ל-FX3") === P("קייג' ל-FX3") && P("כלובים למצלמה") === P("קייג' למצלמה"); }), "import: כלוב / כלובים read as cage, as קייג'");
   const r = A.impParse("כלוב ל-FX3", "utopia")[0]; ok(!/^Sony (?:ILME-)?FX3$|Cinema Camera$/.test(nm(r.id)), `import: "כלוב ל-FX3" is never the FX3 camera: ${r.kind} ${nm(r.id) || "nothing"}`); }
+{ // drives, mags, readers, a bare kind (ACC Boss ruling 28.12): "Alexa 35 Codex drives" is the camera's drives; a reader is the house's reader for that media, never a card or the camera; "+ cage" is never sure of a cage made for something else
+  const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impParse };")();
+  const P = (t, h = "utopia") => R.impParse(t, h), E = id => R.ITEM.get(id) || { it: { name: "" }, c: {}, s: {} }, ids = r => [r.id, ...(r.opts || []).map(o => o.id || o)].filter(Boolean);
+  const cam = id => E(id).c.id === "camera", codex = r => ids(r).length && ids(r).every(id => /codex compact drive/i.test(E(id).it.name) && E(id).s.id !== "card_readers");
+  const d35 = P("ARRI Alexa 35 Codex drives")[0], lf = P("ARRI Alexa Mini LF mags")[0], rd = P("Sony FX3 card reader")[0], cf = P("CFexpress reader")[0], film = P("ARRI Arriflex 416 Plus magazines")[0];
+  ok(codex(d35) && codex(lf), `import: 'Alexa 35 Codex drives' and 'Alexa Mini LF mags' are the camera's Codex drives: ${E(d35.id).it.name} / ${E(lf.id).it.name}`);
+  ok(rd.kind === "maybe" && ids(rd).every(id => E(id).s.id === "card_readers") && ids(cf).every(id => E(id).s.id === "card_readers") && film.kind === "none" && !film.id,
+    "import: 'FX3 card reader' offers the house's reader for its media, to check; 'CFexpress reader' offers no card; a film camera's magazines are typed in, never the camera");
+  const v = P("Sony Venice 2 + cage");
+  ok(cam(v[0].id) && v[0].kind === "sure" && (v[0].kids || []).some(k => /cage/i.test(k.name)) && !v.some(r => r.kind === "sure" && /cage/i.test(E(r.id).it.name)) && P("cage")[0].kind !== "sure",
+    "import: 'Venice 2 + cage' is the Venice with a cage to check, not Utopia's Hollyland Monitor Cage for sure; 'cage' alone is never sure of it");
+  global.window = W0; }

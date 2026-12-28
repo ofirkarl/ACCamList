@@ -719,7 +719,9 @@ function impCards(hid, text) {
 const IMP_GENERIC = new Set(["wireless", "video", "set", "kit", "rcv1", "rcv2", "rcv3", "rcv4", "receiver", "transmitter", "monitor", "lens", "support", "adapter", "camera", "stand", "cable", "case", "with", "for", "the", "and", "unit"]);
 const impLoneOk = (toks, id) => { const it = new Set(impToks(ITEM.get(id).it.name)); return toks.every(w => w[0] === "+" || it.has(w) || IMP_GENERIC.has(w)); };
 /* a camera's accessories by the word that names them (ACC Boss ruling 28.12); "cards": the camera's own cards (cardChoices) */
-const IMP_CAMACC = [{ k: "cards", w: /\b(?:cards?|media|mags?|magazines?)\b/i, it: (it, e) => isCardSub(e.s) || !!cardKind(it.id, e) },
+const IMP_CAMACC = [{ k: "cards", w: /\b(?:cards?|media)\b/i, it: (it, e) => isCardSub(e.s) || !!cardKind(it.id, e) },
+  { k: "cards", need: true, w: /\b(?:drives?|mags?|magazines?)\b/i, it: (it, e) => isCardSub(e.s) || !!cardKind(it.id, e) },   // only after a camera for sure ("Alexa 35 Codex drives")
+  { k: "reader", w: /\breaders?\b/i, it: (it, e) => e.s.id === "card_readers" },   // the reader for that camera's media: never a card, never the camera
   { k: "monitor", w: /\bmonitors?\b/i, it: (it, e) => e.s.id === "monitors" || /\bmonitors?\b/i.test(it.name) },
   { k: "cable", w: /\bcables?\b/i }, { k: "case", w: /\bcases?\b/i }, { k: "handle", w: /\bhandles?\b/i }, { k: "charger", w: /\bcharg(?:ers?|ing)\b/i }, { k: "cage", w: /\bcages?\b/i }]
   .map(a => ({ it: (it) => a.w.test(it.name), ...a }));
@@ -729,14 +731,29 @@ function impCamAcc(head) {   // the accessory a line is, if its last word names 
   const last = (thing.match(/[a-z]+$/i) || [""])[0], first = (thing.match(/^(?:top\s+)?([a-z]+)/i) || ["", ""]), a = last && IMP_CAMACC.find(x => x.w.test(last));
   const a1 = !a && IMP_CAMACC.find(x => x.w.test(first[1]));   // the thing first, as a Hebrew line has it ("כבל ל-FX3": "cable FX3")
   if (!a && !a1) return null;
-  const rest = (a ? thing.slice(0, -last.length).replace(/\btop\s*$/i, "") : thing.slice(first[0].length)).replace(/\b(?:camera|cam|body)\s*$/i, "").replace(/^\s*(?:for|of|to)\b/i, "").trim();
-  return /[a-z0-9]{2}/i.test(rest) ? { ...(a || a1), rest } : null;
+  const rest = (a ? thing.slice(0, -last.length).replace(/\btop\s*$/i, "").replace(a.k === "reader" || a.need ? /(?:\s+(?:cards?|media|memory|codex|compact|ssd|cfast(?:\s*2\.0)?|cf\s*express(?:\s*type\s*[ab])?|axs|sxs|xqd|sd))+\s*$/i : /$^/, "") : thing.slice(first[0].length)).replace(/\b(?:camera|cam|body)\s*$/i, "").replace(/^\s*(?:for|of|to)\b/i, "").trim();
+  const rest2 = rest || (thing !== whole ? cut(String(head || "").split(/\s+for\s+/i).slice(1).join(" for ")) : "");   // "Cage for FX3": the camera after "for"
+  return /[a-z0-9]{2}/i.test(rest2) ? { ...(a || a1), rest: rest2 } : null;
 }
 function impCamOf(hid, rest) {   // the camera the rest of the line names, found for sure, or ""
   const m = impMatch(hid, rest, "camera");
   return m.kind === "sure" && m.id && ITEM.get(m.id).c.id === "camera" ? m.id : "";
 }
-function impMatch(hid, name, sec) {
+/* a line or part that is only a kind ("cage", "+ cable"; ACC Boss ruling 28.12) is never sure of an item made for something else:
+   "Venice 2 + cage" is not Utopia's Hollyland Monitor Cage for sure, only to check */
+const IMP_BARE = /^(?:\d+\s*x?\s*)?(?:top\s+)?(?:cards?|media|monitors?|cables?|cases?|handles?|charg(?:ers?|ing)|cages?|drives?|mags?|magazines?|readers?)$/i;
+function impMatch(hid, name, sec) {   // each line once per index (the test's scans match thousands; a review asks again for the same words)
+  const ix = impIndex(hid), k = name + "\u0001" + (sec || ""), memo = ix.memo || (ix.memo = new Map());
+  if (!memo.has(k)) { if (memo.size > 4000) memo.clear(); memo.set(k, impMatch2(hid, name, sec)); }
+  const r = memo.get(k); return { ...r, opts: (r.opts || []).map(o => ({ ...o })), nd: r.nd && r.nd.slice() };
+}
+function impMatch2(hid, name, sec) {
+  const r = impMatch1(hid, name, sec), w = impMatchName(name).trim();
+  if (r.kind === "sure" && r.id && IMP_BARE.test(w)) { const e = ITEM.get(r.id), lt = impToks(w), bt = impToks(e.it.brand || "");
+    if (impToks(e.it.name).some(x => !lt.includes(x) && !lt.includes(x.replace(/s$/, "")) && !lt.map(y => y.replace(/s$/, "")).includes(x.replace(/s$/, "")) && !bt.includes(x) && !impNum(x) && !IMP_GENERIC.has(x))) return { ...r, kind: "maybe" }; }   // "+ ידיות": Diff-e-rent's "Handles Set" stays sure
+  return r;
+}
+function impMatch1(hid, name, sec) {
   const ix = impIndex(hid);
   const clean0 = impBattFor(impMatchName(name)); let clean = clean0;
   if (!/[a-z]/i.test(clean0)) return { kind: "none", opts: [] };   // Hebrew only, or numbers: typed in as written
@@ -761,7 +778,10 @@ function impMatch(hid, name, sec) {
   const okB0 = it => !batt || (ITEM.get(it.id).c.id !== "camera" && (!battOnly || ITEM.get(it.id).c.id === "power" || IMP_BATTNM.test(it.name)));
   /* a camera's accessory named after it ("FX6 cards 160GB", "FX3 cage", "Alexa Mini top handle"; ACC Boss ruling 28.12): never the camera,
      nor among its choices. The accessory is the line's thing: its last word, before "for …" and a size ("FX3 with top handle" stays the camera) */
-  const acc = !only && !batt && impCamAcc(head), cam = acc && impCamOf(hid, acc.rest);
+  const acc0 = !only && !batt && impCamAcc(head), cam0 = acc0 && impCamOf(hid, acc0.rest), acc = acc0 && (!acc0.need || cam0) ? acc0 : null, cam = acc ? cam0 : "";
+  if (acc && cam && acc.need && ITEM.get(cam).it.camera && ITEM.get(cam).it.camera.film) return { kind: "none", opts: [] };   // a film camera's magazines: no house lists them, typed in as written
+  if (acc && cam && acc.k === "reader") { const ids = readersFor(ITEM.get(cam)).map(x => x.it.id);   // the house's reader for that camera's media, to check
+    return ids.length ? { kind: "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: 0.6 })), nd: [] } : { kind: "none", opts: [] }; }
   if (acc && acc.k === "cards" && cam && !/\b(?:readers?|docks?|adapt\w*)\b/i.test(head)) {   // the cards the app suggests for that camera, the size the line asks for first
     const cd = impCards(hid, clean), ch = cardChoices(ITEM.get(cam), hid).map(c => c.id).filter(id => !cd || cd.ids.includes(id));
     if (!ch.length) return { kind: "none", opts: [] };
@@ -769,7 +789,7 @@ function impMatch(hid, name, sec) {
     const ids = ch.sort((x, y) => dist(x) - dist(y) || ITEM.get(x).ord - ITEM.get(y).ord), same = want ? ids.filter(id => !dist(id)) : ids;
     return { kind: same.length === 1 ? "sure" : "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: dist(id) ? 0.5 : 0.8 })), nd: [] };
   }
-  const okA = it => !acc || (ITEM.get(it.id).c.id === "camera" ? acc.w.test(it.name) : !cam || acc.it(it, ITEM.get(it.id)));   // a camera that names the word itself still finds itself; a camera named: that kind only
+  const okA = it => !acc || (ITEM.get(it.id).c.id === "camera" ? acc.w.test(it.name) : !(cam || acc.k === "reader") || acc.it(it, ITEM.get(it.id)));   // a reader: the house's readers only   // a camera that names the word itself still finds itself; a camera named: that kind only
   const okB = it => okB0(it) && okA(it);
   const pool = (only ? ix.items.filter(it => only.includes(it.id)) : ix.items).filter(okB);
   // an ND named without its size: 4x5.6, the usual one (Ofir 21.12), still to check
