@@ -3770,7 +3770,7 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
 
 // two more Diff-e-rent sets (ACC Boss 28.12): SLR Magic APO MicroPrime from the house's photo; Zeiss B Speed, the 2 of 5 the page names
 { const L = id => A.ITEM.get(id).it.lens;
-  ok(L("different:slr-magic-apo-microprime-cine-set-of-4").focals === "25, 32, 50, 85mm" && L("different:carl-zeiss-uncoated-b-speed-lens-lens-set-of-5").count === 5 && L("different:carl-zeiss-uncoated-b-speed-lens-lens-set-of-5").focals === "18, 25mm", "SLR Magic APO set of 4 and the B Speed's two named lenses (of 5)");
+  ok(L("different:slr-magic-apo-microprime-cine-set-of-4").focals === "25, 32, 50, 85mm" && L("different:carl-zeiss-uncoated-b-speed-lens-lens-set-of-5").count === 2 && L("different:carl-zeiss-uncoated-b-speed-lens-lens-set-of-5").focals === "18, 25mm", "SLR Magic APO set of 4 and the B Speed's two named lenses (of 5)");
 }
 { // a battery line offers only batteries (ACC Boss ruling 28.12, the 15 weak offers from Learning Curve's rerun: "Alexa Mini Batteries" offered the ARRI Vertical Format Set)
   const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });

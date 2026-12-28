@@ -407,7 +407,7 @@ SETS = {  # normalized original name -> focal lengths, stop, coverage, squeeze, 
         # sets whose page lists the lenses (28.12.26, ACC Boss: sets in Find a lens)
         # read from the house's own photo (the lens caps, 1600px original; 28.12.26). Stops as the singles' names and the makers give them
         "SLR Magic APO- MicroPrime CINE Set of 4": dict(f=S(25, 32, 50, 85), note="from the house's photo (the barrels); the same four rented as singles"),
-        "Carl Zeiss uncoated B Speed lens Lens set of 5": dict(f=S(18, 25), n=5, note="the page lists 2 of the 5 (Distagon 18mm, 25mm)"),
+        "Carl Zeiss uncoated B Speed lens Lens set of 5": dict(f=S(18, 25), note="the page lists 2 of the 5 (Distagon 18mm, 25mm)"),
         "Mamiya Sekor c Y.B lens set of 5": dict(f=S(35, 45, 55, 80, 150), t="f/2.8–f/4", c="MF", note="from the house's photo (the caps); the 80 is the Macro"),
         "S.M Helios set of 7 lenses - PL mount": dict(f=S(20, 28, 37, 58, 85, 135), t="f/1.5–f/3.5", c="FF", note="from the house's photo (the caps): Mir-20M, Mir-10A, Mir-1V, Helios-44-2, Helios-40-2, Tair-11A; the 7th lens is unmarked"),
         "NiSi ATHENA PRIME T2.4/1.9 Full-Frame 5-Lens Kit PL Mount": dict(f=S(14, 25, 35, 50, 85), t="T1.9–T2.4", c="FF"),
