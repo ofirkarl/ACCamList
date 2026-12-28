@@ -3956,3 +3956,20 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(/function fitName\(\)/.test(src0()) && /classList\.add\("wrap"\)/.test(src0()), "header: the name's size fitted to it; the dates bar puts Prep under Shoot when even tight it would cut a word"); }
   A.app.productions.pop();
 }
+// The Camera List's add row (Ofir 28.12, approved from its preview): "+ Add" opens Item | Sub-item | Note in the row; Sub-item and Note go
+// to the category's last added item (its chip picks another); a tap on a word counts as a tap on its field for the keyboard
+{
+  const q = A.newProduction({ name: "QA", houseId: "different" }); q.byCat = true; A.app.productions.push(q); A.app.pid = q.id; A.app.view = "production"; A.app.tab = "list";
+  const ids = [...A.ITEM.keys()].filter(k => k.startsWith("different:")); A.setQty(q, ids[0], 1);
+  const v = A.viewProduction();
+  ok(/<div class="qa" data-qa="[^"]+"><button class="qa-tg" type="button" data-act="qa-tg" aria-expanded="false"/.test(v) && /data-act="qa-w" data-t="item"[^>]*>Item<\/button><button type="button" data-act="qa-w" data-t="sub"[^>]*>Sub-item<\/button><button type="button" data-act="qa-w" data-t="note"[^>]*>Note<\/button>/.test(v), "add row: closed it shows \"+ Add\"; its words are Item, Sub-item, Note");
+  ok(/<form class="custom-add qa-f" data-custom="[^"]+" data-qt="item"/.test(v) && !/placeholder="\+ Add item"/.test(v), "add row: its field is the category's add form (the old \"+ Add item\" field is gone)");
+  ok(/data-t="sub" tabindex="-1" aria-disabled="true">Sub-item/.test(v), "add row: an empty category offers Item only");
+  const src = require("fs").readdirSync(require("path").join(__dirname, "js")).map(f => require("fs").readFileSync(require("path").join(__dirname, "js", f), "utf8")).join("\n");
+  ok(/t\.closest\("\.qa-w, \.qa-tg, \.qt"\)/.test(src) && /qw\.closest\("\.qa"\) === el\.closest\("\.qa"\)/.test(src), "add row: a tap on Item, Sub-item or Note (or its chip) is a tap on its field, so the keyboard may open");
+  ok(/f\.dataset\.qt === "sub"[\s\S]{0,400}children = l\.children \|\| \[\]\)\.push\(\{ id: uid\("k"\), name: v\.slice\(0, 120\), qty: 1 \}\)/.test(src) && /l\.note = v\.slice\(0, 200\)/.test(src), "add row: Sub-item adds under its item, Note sets its note");
+  ok(/typeof qa !== "undefined" && qa && !document\.getElementById\("modal"\)\) \{ qaClose\(\); return; \}/.test(src), "add row: Back closes an open row first");
+  const css = builtHtml;
+  ok(/#listSecs \.sec-body > \.qa \{ position: relative; height: 44px;/.test(css) && /\.qa \.qa-w \{[^}]*clip-path: inset\(0 100% 0 0\)/.test(css) && /prefers-reduced-motion: reduce\) \{ \.qa, \.qa \* \{ transition: none !important; \} \}/.test(css), "add row: one 44px row; the words open by clip only; no motion when he asks for less");
+  A.app.productions.pop();
+}

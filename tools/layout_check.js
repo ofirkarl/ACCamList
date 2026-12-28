@@ -36,6 +36,8 @@ const SCREENS = {
   // Preview & export on a phone (Ofir 23.12: "Tap to send" ran out of the WhatsApp button at 360px; the phone preview was never measured)
   preview: `app.pid = P.id; app.view = "production"; app.tab = "list"; render(); openPreview(P);`,
   camlist: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
+  camqa: `app.pid = P.id; app.view = "production"; app.tab = "list"; render(); { const r = document.querySelector("#listSecs .qa"); r.scrollIntoView({ block: "center" }); qaOpen(r); }`,   // the add row open: Item | Sub-item | Note (Ofir 28.12)
+  camqasub: `app.pid = P.id; app.view = "production"; app.tab = "list"; render(); { const r = document.querySelector("#listSecs .qa"); r.scrollIntoView({ block: "center" }); qaOpen(r); qaField(r, "sub"); }`,   // its Sub-item field: the item's chip, the word
   // the Camera List's ⋯ menu open (Ofir 25.12): Edit, Copy to/from, Save as a list, then Clear list apart
   camenu: `app.pid = P.id; app.view = "production"; app.tab = "list"; render(); addMenuOpen(document.querySelector(".tabpane .lt-more")); document.activeElement.blur();`,   // (as a finger leaves it: no keyboard focus ring on its first row)
   camempty: `Object.keys(P.items).forEach(k => delete P.items[k]); app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
@@ -117,7 +119,7 @@ const SCREENS = {
 // things that sit in the middle of their space: [screen, selector, what is above it, what is below it]
 //   "prev" = the element before it; "parentEnd" = the inner bottom edge of its parent section
 const SYM = [
-  ["camlist", "#listSecs .sec-body > .custom-add", "prev", "#listSecs .section"],
+  ["camlist", "#listSecs .sec-body > .qa", "prev", "#listSecs .section"],
   ["share", "#modal .share-ask .modal-actions.pair", "prev", ".modal-card"],   // the two answers as far under the title as above the sheet's end
 ];
 // rows that must match from one screen to the next (Ofir 18.12: swiping Add Gear -> Camera List, the rows and the gap under the
@@ -173,7 +175,7 @@ const SAME = [
   ["impsplit", "#modal .imp-ctl > .icon-btn"], ["cvrev", "#modal .imp-ctl > .icon-btn"], ["impset", "#modal .imp-ctl > .icon-btn"],   // Split and Note, one square (option C)
   ["editdeep", "#tree li.item.edit > .cap > *"], ["camedit", "#listSecs li.line.edit .cap > *"], ["camedit", ".tabpane .list-tools > .lt-ico"], ["camlist", ".tabpane .list-tools > .lt-ico"], ["camenu", ".tabpane .lt-menu:not([hidden]) > button"],   // the end-cap's two icons one size; the bar's tools one size
   ["editdeep", "#tree .add-plus .add-pl"], ["editmenu", ".add-menu:not([hidden]) > button"],   // the "+" at every level one square; its menu's two choices one height (Ofir 24.12, B)
-  ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
+  ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camqa", "#listSecs .qa.open .qa-w > button"], ["camqa", "#listSecs .sec-body > .qa"],
   ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["apk", "#modal .modal-actions.pair .btn"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"], ["signin", ".wl-sign .wl-in"], ["signback", ".wl-sign .wl-in"], ["mailwait", ".wl-sign .wl-in"],
 ];
 // One look per role (Ofir 22.12, via ACC Boss: no pill buttons; the same look for every control of one role, all over the app).
@@ -184,13 +186,14 @@ const SAME = [
 const BTN_R = h => (Math.round(h) >= 40 ? "12px" : "10px");
 const ROLE = [
   ["circle", ".stepper button:not(.st-n), .mc-step button, .cx-x, .ub-btn, .lc-sw, .look-dot, .ch-sw, .nt-sw, .lc-line button, .pk-qdone, .cc-hide, .ok-tick"],
-  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .pv-fold, .handle, .sb-cancel, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star, .add-menu > button"],
+  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .pv-fold, .handle, .sb-cancel, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star, .add-menu > button, .qa-tg, .qa-w > button, .qa .go"],   // .qa-*: the Camera List's add row, words in the row (Ofir 28.12)
   ["segment", ".seg > button, .pc-tabs > button"],
   ["row", ".lf-row"], ["scale", ".lf-tk"],
   ["primary", ".btn.primary, .btn.pri"],
   ["destructive", ".btn.danger, .btn.clear-list"],
   ["icon", ".btn.icon-btn, .iconbtn.theme-btn, .iconbtn.cb-cmp"],
   ["tile", ".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head, .pv-b, .cpf-src, .sel-b"],   // .sel-b: the selection's bar, an icon over its word   // .cpf-src: a list to copy from or to; .pv-b: Preview's save and send, an icon over its word
+  ["target", ".qa .qt"],   // the add row's item chip: a faint fill of the accent, the item a sub-item or note goes to; short of room its name ends in … (approved 28.12 in its preview; the whole name in its label and its sheet)
   ["choice", ".chip, .imp-gr, .f-cmp, .cl-chip, .cam-chip, .cam-ring, .f-fold-btn"],
   ["field", ".nsel-btn, .date-btn"],
   ["plus", ".ctl > .add:not(.nd-on)"],   // the + at 0 (Ofir 25.12): the counter's + circle as an outline, 30px, its touch 44×36 ("plus" in the layout check)
@@ -198,7 +201,7 @@ const ROLE = [
   ["secondary", ".btn, .pdates1, .tx-pill, .ac-head, label.btn, select"],
 ];
 const LOOK = { circle: { r: "circle", grad: true }, bare: { bare: true }, row: { r: "0px" }, scale: { r: "0px", grad: true },
-  segment: { r: "btn" }, field: { r: "btn" }, primary: { r: "btn" }, destructive: { r: "btn" }, icon: { r: "btn" }, tile: { r: "btn" }, choice: { r: "btn" }, add: { r: "btn" }, plus: { r: "circle" }, secondary: { r: "btn" } };
+  segment: { r: "btn" }, field: { r: "btn" }, primary: { r: "btn" }, destructive: { r: "btn" }, icon: { r: "btn" }, tile: { r: "btn" }, choice: { r: "btn" }, add: { r: "btn" }, plus: { r: "circle" }, secondary: { r: "btn" }, target: { r: "btn" } };
 // one look per role (Ofir 22.12): border, background, shadows, text colour and weight the same for every control of a role, in each
 // state (on: pressed or selected). What carries a meaning keeps its colour, left out of the look:
 // (a camera's chip and ring are its colour, border included; the pressed house in the house picker, its border, ring ("sh") and name; a tile's words have their own weights, set by its parts)
@@ -272,16 +275,16 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       closeModal(); eval(setup); if (!/showModal|impReview|impOpen|prodMenu|cpfOpen|cvPick/.test(setup)) closeModal(); window.scrollTo(0, 0);   // a screen that is a sheet keeps it open (until 22.12 every sheet was closed here and checked empty)
       await (document.fonts ? document.fonts.ready : Promise.resolve()); await new Promise(r => setTimeout(r, 120));
       if (name === "camstuck") { window.scrollTo(0, 700); await new Promise(r => setTimeout(r, 150)); }
-      const IGNORE = ".ph-camb";   // the camera button's + badge sits on its corner on purpose
+      const IGNORE = ".ph-camb, .qa .qt";   // the camera button's + badge sits on its corner on purpose; the add row's chip may end its item's name in … (approved 28.12 in its preview; the whole name in its label and its sheet)
       const out = [], vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
       if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`page scrolls sideways (${document.documentElement.scrollWidth}px)`);
-      // text inside its own box
+      // text inside its own box (unseen text, a word faded out of the way, is not checked)
       const holders = document.querySelectorAll(":is(#view, #modal, #preview) :is(button, a.btn, .chip, .tok, [role=tab], .house-opt, .lf-row, .nsel-btn, label.f-field), #lfDrop .lf-w");   // a sheet's and the preview's buttons too (Ofir 23.12: every text sits inside its button)
       let n = 0;
       for (const h of holders) { if (!vis(h) || n > 400 || h.matches(IGNORE)) continue; n++;
         const hb = h.getBoundingClientRect(), cs = getComputedStyle(h), L = hb.left + parseFloat(cs.borderLeftWidth), R = hb.right - parseFloat(cs.borderRightWidth);
         const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let t;
-        while ((t = walker.nextNode())) { if (!t.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(t); const tb = rg.getBoundingClientRect(); if (!tb.width) continue;
+        while ((t = walker.nextNode())) { if (!t.textContent.trim() || getComputedStyle(t.parentElement).visibility === "hidden") continue; const rg = document.createRange(); rg.selectNodeContents(t); const tb = rg.getBoundingClientRect(); if (!tb.width) continue;
           const el = t.parentElement, ecs = getComputedStyle(el), cut = el.scrollWidth > el.clientWidth + 1 && ecs.overflow !== "visible" && ecs.textOverflow === "ellipsis";
           if (tb.left < L - 0.5 || tb.right > R + 0.5 || cut) { out.push(`text out of its box: "${t.textContent.trim().slice(0, 28)}" in ${h.className || h.tagName}`); break; } } }
       // in the middle
@@ -396,7 +399,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           const iconEnd = af.content !== "none" && af.position === "absolute" && Math.abs(parseFloat(af.right) - pl) < 1;   // a chevron drawn at the end, as far in as the start
           if (Math.abs(pl - pr) > 0.5 && !iconEnd) out.push(`padding not even: ${cls} ${pl}/${pr}px`);
           const mw = midWord(el); if (mw) out.push(`a word broken: "${mw}" in ${cls}`);
-          for (const d of el.querySelectorAll("*")) { const dc = getComputedStyle(d); if (d.scrollWidth > d.clientWidth + 1 && (dc.textOverflow === "ellipsis" || dc.overflow === "hidden") && d.textContent.trim()) { out.push(`words cut: "${txt}" in ${cls}`); break; } }
+          if (role !== "target") for (const d of el.querySelectorAll("*")) { const dc = getComputedStyle(d); if (d.scrollWidth > d.clientWidth + 1 && (dc.textOverflow === "ellipsis" || dc.overflow === "hidden") && d.textContent.trim()) { out.push(`words cut: "${txt}" in ${cls}`); break; } }
           if (!ONE.includes(role)) continue;
           if (k1 && Math.round(q.height) !== 44) out.push(`not 44px tall: ${cls} "${txt}" is ${Math.round(q.height)}px`);
           if (role === "icon" && Math.abs(q.width - q.height) > 1) out.push(`icon not square: ${cls} ${Math.round(q.width)}x${Math.round(q.height)}`);
@@ -947,8 +950,9 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       { const mb = [...document.querySelectorAll('.list-tools [data-act="add-menu"]')].find(e => e.getClientRects().length); if (!mb) out.push("Camera List: no ⋯"); else { mb.click(); await wait(300); probe("the Camera List's ⋯ menu", () => mb, addMenuEl(), true); addMenuClose(); } }
       // a field's suggestions and the line's ✓: the Camera List's "+ Add item" line, tapped as a finger
       histAdd("item", "Pin check: a remembered line");
-      { const fi = [...document.querySelectorAll("form[data-custom] input")].filter(e => e.getClientRects().length)[1]; if (!fi) out.push("Camera List: no \"+ Add item\" line"); else {
-        window.scrollTo(0, Math.max(0, fi.getBoundingClientRect().top + scrollY - 260)); await wait(100); kb.tap = fi; kb.at = Date.now(); fi.focus(); fi.value = "Pin"; fi.dispatchEvent(new Event("input", { bubbles: true })); await wait(300);
+      { const qr = document.querySelectorAll("#listSecs .qa")[1]; if (qr) { window.scrollTo(0, Math.max(0, qr.getBoundingClientRect().top + scrollY - 260)); await wait(100); qaOpen(qr); qaField(qr, "item"); await wait(350); }
+        const fi = qr && qr.querySelector(".qa-f input"); if (!fi) out.push("Camera List: no add row"); else {
+        kb.tap = fi; kb.at = Date.now(); fi.focus(); fi.value = "Pin"; fi.dispatchEvent(new Event("input", { bubbles: true })); await wait(300);
         probe("the suggestions", () => fi, document.querySelector(".sug"), true);
         const ok = document.querySelector(".ok-tick:not([hidden])"); if (ok) probe("the line's ✓", () => fi, ok, false); fi.value = ""; fi.blur(); await wait(200); } }
       return out; });
@@ -1006,6 +1010,31 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       for (const x of res) bad.push(`${tag}: ${nm}: ${x}`);
     }
     for (const x of errs) bad.push(`${tag}: ${x}`); await pg.close(); }
+  // QA (Ofir 28.12): the Camera List's add row. Open, a word's field, back and closed: the row keeps its height, nothing outside it moves
+  // (every heading below to 0.5px), each word and the field's word keep their ink inside their box, an empty category offers Item only
+  if (!ONLY || ONLY.includes("qa")) for (const [w, k] of [[400, 1], [360, 1.3], [320, 1.5]]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = [], tag = `qa @${w}px x${k}`; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
+    await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+    const out = await pg.evaluate(async () => { const wait = (ms = 120) => new Promise(q => setTimeout(q, ms)), out = [];
+      app.settings.welcomed = true; closeModal(); app.productions.length = 0; const P = newProduction({ name: "T", houseId: "different" }); P.byCat = true; app.productions.push(P); app.pid = P.id;
+      const ids = [...ITEM.keys()].filter(x => x.startsWith("different:")); [ids[0], ids[5]].forEach(i => setQty(P, i, 1)); closeModal(); app.view = "production"; app.tab = "list"; render(); await wait(300);
+      const row = document.querySelector("#listSecs .qa"); row.scrollIntoView({ block: "center" }); await wait();
+      const heads = () => [...document.querySelectorAll("#listSecs h3")].map(h => h.getBoundingClientRect().top.toFixed(1)).join(","), h0 = heads(), r0 = row.getBoundingClientRect().height;
+      const cut = (e, what) => { if (e.scrollWidth > e.clientWidth + 1) out.push(`${what} is cut (${e.scrollWidth} in ${e.clientWidth})`); };
+      const step = what => { if (heads() !== h0) out.push(`${what}: the headings below moved`); if (Math.abs(row.getBoundingClientRect().height - r0) > 0.5) out.push(`${what}: the row's height changed`); };
+      qaOpen(row); await wait(); step("open"); for (const b of row.querySelectorAll(".qa-w button")) cut(b, `"${b.textContent}"`);
+      for (const t of ["item", "sub", "note"]) { qaField(row, t); await wait(); step(t);
+        const i = row.querySelector(".qa-f input"), c = document.createElement("canvas").getContext("2d"), cs = getComputedStyle(i); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        if (c.measureText(i.placeholder).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) > i.clientWidth + 0.5) out.push(`${t}: the field's word "${i.placeholder}" is cut`);
+        if (t !== "item" && !row.querySelector(".qa-f .qt").textContent.trim()) out.push(`${t}: no item on its chip`);
+        qaBack(row, true); await wait(); step(t + " back"); }
+      qaClose(); await wait(); step("closed");
+      const empty = [...document.querySelectorAll("#listSecs .section")].find(s => s.querySelector(".section-empty") && s.querySelector(".qa"));
+      if (empty) { const r = empty.querySelector(".qa"); qaOpen(r); const off = [...r.querySelectorAll(".qa-w button")].filter(b => b.getAttribute("aria-disabled") === "true").map(b => b.dataset.t).join(",");
+        if (off !== "sub,note") out.push(`an empty category offers more than Item (off: ${off})`); if (document.querySelectorAll(".qa.open").length !== 1) out.push("more than one row open"); qaClose(); }
+      return out; });
+    for (const x of out.concat(errs)) bad.push(`${tag}: ${x}`); await pg.close(); }
   if (!ONLY || ONLY.includes("plus")) for (const [w, k] of [[400, 1], [400, 1.3], [320, 1.5]]) {
     const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = [], out = [], tag = `plus @${w}px x${k}`; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));

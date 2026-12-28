@@ -467,7 +467,7 @@ function viewList(p, h) {
     const colHead = s.column !== (secs[secs.indexOf(s) - 1] || {}).column ? `<p class="sec-col" aria-hidden="true">${s.column === "R" ? "Right" : "Left"} column of the page</p>` : "";
     return `${colHead}<div class="section${shut ? " closed" : ""}" data-sec="${esc(s.id)}" style="--tape: ${secTape(s)}"><h3 data-act="sec-toggle" data-k="${esc(s.id)}"><span>${ed ? `<button class="handle sec-grip" type="button" data-drag="sec" data-act="sec-grip" data-id="${esc(s.id)}" data-label="${esc(secName(s.id))}" aria-label="Move ${esc(secName(s.id))}: drag, or use the arrow keys. The page follows this order">${GRIP}</button>` : ""}${tapeIcon(s.cat ? (s.cat === "_other" ? "custom" : s.cat) : s.custom ? "custom" : s.id, secName(s.id))}${esc(secName(s.id))}${s.custom && ed ? `<button class="iconbtn pen" type="button" data-act="rename-sec" data-k="${esc(s.id)}" aria-label="Rename ${esc(secName(s.id))}">✎</button>` : ""}</span><span class="sumr"><span class="cnt">${rows.length ? `${rows.length}&nbsp;· ${pcs}&nbsp;pcs` : ""}</span><button class="iconbtn sec-tog" type="button" data-act="sec-toggle" data-k="${esc(s.id)}" aria-expanded="${!shut}" aria-label="${shut ? "Open" : "Close"} ${esc(secName(s.id))}">${CHEV}</button></span></h3>
       <div class="sec-body">${rows.length ? `<ul class="lines">${rows.map(([id, l]) => lineHtml(p, id, l)).join("")}</ul>` : `<p class="section-empty">${["grip", "aks"].includes(s.id) ? "Add items by name below." : s.custom ? "Drag lines here, or add items by name below." : "Nothing here yet."}</p>`}
-      <form class="custom-add" data-custom="${esc(s.id)}" autocomplete="off"><input data-sug="item" name="name" placeholder="+ Add item" aria-label="New item for ${esc(secName(s.id))}"><button type="submit">+ Add</button></form></div>
+      ${qaHtml(p, s.id, rows)}</div>
     </div>`;
   }).join("");
   return `<section class="pad">
@@ -558,6 +558,99 @@ function fromCustomDone(p, o, id, made) {
   }
   rerenderKeepScroll();
   toast(made ? `In ${e.h.name}'s catalog now › ${e.c.name}${e.s.direct ? "" : " › " + e.s.name}` : `${e.h.name}'s catalog already has ${e.it.name}: linked to it`);
+}
+/* ----- The add row at the end of each category (Ofir 28.12, approved from its preview): "+ Add" opens Item | Sub-item | Note out of
+   itself to the right, inside the row, with the search field's duration and easing; "+" turns into × and closes it at the same place. A
+   word stretches over the row into its field and writes at once. Sub-item and Note go to an item (the category's last added, one tap on its
+   chip for another); a note already there opens for change. Enter adds and the field stays; left empty, × or Escape, back to the words;
+   a tap outside or Back closes. One row open at a time; its state lives here, so a redraw keeps it. Only clip, transform and opacity move ----- */
+let qa = null;   // the open row: { sec, t (a word's field, or null), target (a line's id), x0 (where the words start) }
+const qaLast = {};   // per category: the line its row last added
+const QA_LBL = { item: "Item", sub: "Sub-item", note: "Note" }, QA_PH = { item: "New item", sub: "Sub-item", note: "Note" };
+function qaTarget(p, sec, rows) {
+  const ids = rows.map(([id]) => id);
+  return [qa && qa.target, qaLast[sec]].find(x => x && ids.includes(x)) || ids[ids.length - 1] || "";
+}
+function qaHtml(p, sec, rows) {
+  const n = esc(secName(sec)), on = !!qa && qa.sec === sec, t = on ? qa.t : null, empty = !rows.length;
+  const tg = t && t !== "item" ? qaTarget(p, sec, rows) : "", l = tg && p.items[tg];
+  if (on && t) qa.target = tg;
+  return `<div class="qa${on ? " open" : ""}${t ? " field f-" + t : ""}" data-qa="${esc(sec)}"${on && qa.x0 ? ` style="--x0: ${qa.x0}px"` : ""}>` +
+    `<button class="qa-tg" type="button" data-act="qa-tg" aria-expanded="${on}" aria-label="${on ? "Close" : "Add to " + n}"><span class="pl" aria-hidden="true">+</span><span class="aw">Add</span></button>` +
+    `<div class="qa-w" role="group" aria-label="Add to ${n}">${["item", "sub", "note"].map(k => `<button type="button" data-act="qa-w" data-t="${k}" tabindex="${on && !t ? 0 : -1}"${empty && k !== "item" ? ' aria-disabled="true"' : ""}>${QA_LBL[k]}</button>`).join("")}</div>` +
+    `<form class="custom-add qa-f" data-custom="${esc(sec)}" data-qt="${t || "item"}" data-target="${esc(tg)}" autocomplete="off">` +
+    `<button class="qt" type="button" data-act="qa-pick" aria-label="${t === "note" ? "The note goes on" : "Goes under"}: ${l ? esc(l.name) : ""}. Tap to choose another"><span dir="auto">${l ? esc(l.name) : ""}</span></button>` +
+    `<input data-sug="${t === "sub" ? "sub" : t === "note" ? "note" : "item"}" name="name" type="text" dir="auto" enterkeyhint="done" maxlength="${t === "note" ? 200 : 120}" placeholder="${QA_PH[t || "item"]}" aria-label="${t === "sub" ? "New sub-item" : t === "note" ? "Note" : "New item for " + n}" value="${t === "note" && l ? esc(l.note || "") : ""}" data-was="${t === "note" && l ? esc(l.note || "") : ""}">` +
+    `<button class="go" type="submit">${t === "note" ? "Save" : "Add"}</button></form></div>`;
+}
+const qaRow = sec => document.querySelector(`.qa[data-qa="${CSS.escape(sec)}"]`);
+function qaFilled(row) { const i = row && row.querySelector(".qa-f input"); if (!i) return false; const v = i.value.trim(); row.classList.toggle("filled", !!v && v !== (i.dataset.was || "")); return row.classList.contains("filled"); }
+function qaOpen(row) {
+  if (qa && qa.sec !== row.dataset.qa) qaClose();
+  const r = row.getBoundingClientRect(), pl = row.querySelector(".pl").getBoundingClientRect(), x0 = Math.max(44, Math.ceil(pl.right - r.left + 6));
+  qa = { sec: row.dataset.qa, t: null, target: "", x0 }; row.style.setProperty("--x0", x0 + "px");
+  row.classList.add("open"); const tg = row.querySelector(".qa-tg"); tg.setAttribute("aria-expanded", "true"); tg.setAttribute("aria-label", "Close");
+  row.querySelectorAll(".qa-w button").forEach(b => b.tabIndex = 0);
+}
+function qaClose() {
+  const row = qa && qaRow(qa.sec); qa = null; if (!row) return;
+  qaBack(row, true); row.classList.remove("open"); const tg = row.querySelector(".qa-tg"); tg.setAttribute("aria-expanded", "false"); tg.setAttribute("aria-label", "Add to " + secName(row.dataset.qa));
+  row.querySelectorAll(".qa-w button").forEach(b => b.tabIndex = -1);
+}
+function qaField(row, t) {
+  const p = cur(), b = row.querySelector(`.qa-w [data-t="${t}"]`); if (!p || !b || b.getAttribute("aria-disabled") === "true") return;
+  if (!qa || qa.sec !== row.dataset.qa) qaOpen(row);
+  qa.t = t;
+  // the field is drawn anew in place (its words, its item), then grows from the word's own box over the row
+  const F0 = row.querySelector(".qa-f"), fr = F0.getBoundingClientRect(), q = b.getBoundingClientRect();
+  const tmp = document.createElement("div"); tmp.innerHTML = qaHtml(p, qa.sec, linesBySection(p)[qa.sec] || []); const F = tmp.querySelector(".qa-f"); F0.replaceWith(F);
+  const bg = getComputedStyle(row.closest(".section") || document.body).backgroundColor;
+  row.style.setProperty("--qbg", bg && bg !== "rgba(0, 0, 0, 0)" ? bg : getComputedStyle(document.body).backgroundColor);
+  row.classList.add("snap"); row.style.setProperty("--fl", (q.left - fr.left) + "px"); row.style.setProperty("--fr", (fr.right - q.right) + "px"); void F.offsetWidth; row.classList.remove("snap");
+  row.classList.remove("f-item", "f-sub", "f-note"); row.classList.add("field", "f-" + t);
+  row.querySelectorAll(".qa-w button").forEach(x => x.tabIndex = -1);
+  qaMark(); qaChip(row); qaFilled(row);
+  const i = F.querySelector("input"); i.focus({ preventScroll: true });
+}
+function qaBack(row, now) {
+  if (!row) return; if (qa) { qa.t = null; qa.target = ""; }
+  row.classList.remove("field", "filled"); const i = row.querySelector(".qa-f input"); if (i) { if (document.activeElement === i) i.blur(); i.value = ""; }
+  row.querySelectorAll(".qa-w button").forEach(b => b.tabIndex = row.classList.contains("open") ? 0 : -1);
+  qaMark(); setTimeout(() => { if (!row.classList.contains("field")) row.classList.remove("f-item", "f-sub", "f-note"); }, now ? 0 : 250);
+}
+// the item a sub-item or note goes to: marked in the list while its field is open
+function qaMark() {
+  document.querySelectorAll("#listSecs li.line.qtarget").forEach(e => e.classList.remove("qtarget"));
+  if (qa && qa.t && qa.t !== "item" && qa.target) document.querySelector(`#listSecs li.line[data-line="${CSS.escape(qa.target)}"]`)?.classList.add("qtarget");
+}
+// the field's word keeps its ink: short of room, the item's chip gives first (its name ends in …)
+function qaChip(row) {
+  const i = row.querySelector(".qa-f input"), c = row.querySelector(".qa-f .qt"); if (!i || !c) return; c.style.maxWidth = "";
+  if (!qa || !qa.t || qa.t === "item") return;
+  const cx = document.createElement("canvas").getContext("2d"), cs = getComputedStyle(i); cx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const short = Math.ceil(cx.measureText(i.placeholder).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) + 2 - i.clientWidth;
+  if (short > 0) c.style.maxWidth = Math.max(64, c.getBoundingClientRect().width - short) + "px";
+}
+// one tap on the chip: the category's items, the one it goes to ticked
+function qaPick() {
+  const p = cur(); if (!p || !qa || !qa.t) return; const rows = linesBySection(p)[qa.sec] || [];
+  showModal(`<h3 class="plain">${qa.t === "note" ? "The note goes on" : "The sub-item goes under"}</h3><div class="add-menu lt-menu qa-list" role="menu">${rows.map(([id, l]) =>
+    `<button type="button" role="menuitemradio" data-act="qa-to" data-id="${esc(id)}" aria-checked="${id === qa.target}"><span dir="auto">${esc(l.name)}</span>${id === qa.target ? CS_CHECK : ""}</button>`).join("")}</div>`);
+}
+function qaTo(id) {
+  if (!qa) return; qa.target = id; closeModal(); const row = qaRow(qa.sec), p = cur(); if (!row || !p) return;
+  const t = qa.t, tmp = document.createElement("div"); tmp.innerHTML = qaHtml(p, qa.sec, linesBySection(p)[qa.sec] || []);
+  row.querySelector(".qa-f").replaceWith(tmp.querySelector(".qa-f")); qaMark(); qaChip(row); qaFilled(row);
+  if (t) row.querySelector(".qa-f input").focus({ preventScroll: true });
+}
+if (typeof document !== "undefined" && document.addEventListener) {
+  // a tap outside closes an open row with nothing written in it (its item sheet aside)
+  document.addEventListener("pointerdown", e => { if (!qa || !e.target.closest || e.target.closest(".qa, #modal")) return; const row = qaRow(qa.sec); if (row && !qaFilled(row)) qaClose(); else if (!row) qa = null; }, true);
+  document.addEventListener("input", e => { if (e.target.closest && e.target.closest(".qa-f")) qaFilled(e.target.closest(".qa")); });
+  document.addEventListener("keydown", e => { if (e.key !== "Escape" || !qa) return; const row = qaRow(qa.sec); if (!row) return; e.preventDefault(); if (qa.t) qaBack(row); else qaClose(); }, true);
+  // left empty: back to the words (not when the page is drawn anew under it, nor while its item sheet is open)
+  document.addEventListener("focusout", e => { const i = e.target; if (!i.closest || !i.closest(".qa-f")) return; const row = i.closest(".qa");
+    setTimeout(() => { if (!qa || !qa.t || !row.isConnected || document.getElementById("modal") || document.activeElement === i || (document.activeElement && document.activeElement.closest && document.activeElement.closest(".qa") === row)) return; if (!qaFilled(row)) qaBack(row); }, 120); });
 }
 function addCustomLine(p, name, sec) {
   const id = uid("custom-");

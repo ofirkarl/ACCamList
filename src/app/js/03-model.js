@@ -1304,6 +1304,7 @@ function histPop() {
 }
 function stepBack() {
   if (typeof addMenuBtn !== "undefined" && addMenuBtn) { addMenuClose(true); return; }   // Add Gear's "+" menu: Back closes it first
+  if (typeof qa !== "undefined" && qa && !document.getElementById("modal")) { qaClose(); return; }   // the Camera List's add row, open: Back closes it
   if (document.getElementById("modal")) { closeModal(); return; }
   if (document.getElementById("preview")) { closePreview(); return; }
   if (app.view === "production" && app.tab === "add" && fin().on) { fin().on = false; render(); return; }

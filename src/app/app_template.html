@@ -3531,6 +3531,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 #listSecs .custom-add input { flex: 1 1 auto; height: 44px; box-sizing: border-box; border: 0; border-radius: 0; background: none; padding: 0 8px 0 var(--add-indent, 34px); font-weight: 500; }
 #listSecs .custom-add input::placeholder { color: var(--accent); opacity: 1; }
 #listSecs .custom-add input:focus { outline: none; }
+#listSecs .editor form[data-kadd] input { padding-inline: 12px; }   /* the editor's new sub-item: its word where the other fields' text starts (at 320px and x1.5 the old indent cut it) */
 #listSecs .custom-add input:focus::placeholder { opacity: .45; }
 #listSecs .custom-add:focus-within { box-shadow: inset 0 -2px 0 var(--accent); }
 #listSecs .custom-add button { flex: none; height: 44px; box-sizing: border-box; border: 0; padding: 0 16px; }
@@ -4128,6 +4129,47 @@ html[data-house="ag"] { --ph-ink: var(--house-ag-ink); } html[data-house="glikso
 .pdates1.wrap { flex-wrap: wrap; row-gap: 2px; }
 .pdates1.wrap .pd1-t { overflow: visible; text-overflow: clip; }
 .pdates1.wrap .pd1-sep { display: none; }
+/* the Camera List's add row (Ofir 28.12, approved from its preview): "+ Add" opens Item | Sub-item | Note out of itself to the right, inside
+   the row, with the search field's duration and easing; only clip, transform and opacity move, so nothing is laid out again mid-motion */
+:root { --qd: 250ms; --qe: cubic-bezier(.32, .72, 0, 1); }
+#listSecs .sec-body > .qa { position: relative; height: 44px; border-top: 1px dashed var(--line); overflow: hidden; --x0: 52px; }
+.section.searching .qa { display: none; }
+.qa button { font: inherit; }
+.qa .qa-tg { position: absolute; z-index: 3; left: 0; top: 0; bottom: 0; width: 100%; display: flex; align-items: center; gap: 6px; margin: 0; padding: 0 0 0 var(--add-indent, 24px); border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--accent); font-size: var(--fs-base); font-weight: 500; cursor: pointer; }
+.qa.open .qa-tg { width: var(--x0); }
+.qa .qa-tg .pl { display: inline-block; width: 1ch; text-align: center; font-weight: 600; transition: transform var(--qd) var(--qe); }
+.qa.open .qa-tg .pl { transform: rotate(45deg); }   /* + turns into ×: the same control closes it, at the same place */
+.qa .qa-tg .aw { transition: opacity calc(var(--qd) * .6) var(--qe); }
+.qa.open .qa-tg .aw { opacity: 0; visibility: hidden; transition: opacity calc(var(--qd) * .6) var(--qe), visibility 0s linear calc(var(--qd) * .6); }
+.qa .qa-w { position: absolute; z-index: 2; left: var(--x0); right: 0; top: 0; bottom: 0; display: flex; clip-path: inset(0 100% 0 0); pointer-events: none; transition: clip-path var(--qd) var(--qe), opacity calc(var(--qd) * .6) var(--qe); }
+.qa.open .qa-w { clip-path: inset(0 0 0 0); pointer-events: auto; }
+.qa.field .qa-w { opacity: 0; pointer-events: none; }
+.qa .qa-w button { flex: 1 1 auto; min-width: 44px; height: 44px; margin: 0; padding: 0 6px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--accent); font-size: var(--fs-base); font-weight: 500; white-space: nowrap; cursor: pointer;
+  transform: translateX(-14px); opacity: 0; transition: transform var(--qd) var(--qe), opacity var(--qd) var(--qe); }
+.qa .qa-w button { position: relative; }
+.qa .qa-w button + button::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 1px; background: color-mix(in srgb, var(--line) 80%, transparent); }
+.qa.open .qa-w button { transform: none; opacity: 1; }
+.qa.open .qa-w button:nth-child(2) { transition-delay: calc(var(--qd) * .12); }
+.qa.open .qa-w button:nth-child(3) { transition-delay: calc(var(--qd) * .24); }
+.qa .qa-w button[aria-disabled="true"] { color: var(--muted); cursor: default; }
+.qa.open .qa-w button[aria-disabled="true"] { opacity: .45; }
+:root #listSecs .sec-body > .qa > .qa-f { position: absolute; z-index: 2; left: var(--x0); right: 0; top: 0; bottom: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin: 0; padding: 0 4px 0 0; border: 0; background: var(--qbg, var(--surface)); clip-path: inset(0 var(--fr, 0px) 0 var(--fl, 100%)); visibility: hidden; box-shadow: inset 0 -2px 0 var(--accent);
+  transition: clip-path var(--qd) var(--qe), visibility 0s linear var(--qd); }
+:root #listSecs .sec-body > .qa.field > .qa-f { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path var(--qd) var(--qe), visibility 0s; }
+:root #listSecs .qa .qa-f input { flex: 1 1 0; width: 0; min-width: 0; height: 44px; min-height: 0; box-sizing: border-box; border: 0; border-radius: 0; box-shadow: none; padding: 0 6px; background: none; color: var(--fg); font: inherit; font-size: var(--fs-base); font-weight: 400; outline: none; }
+:root #listSecs .qa .qa-f input::placeholder { color: var(--muted); opacity: 1; }
+:root #listSecs .qa .qa-f .qt { display: none; flex: 0 1 auto; max-width: 46%; min-width: 0; height: 32px; margin: 0; padding: 0 8px; border: 0; border-radius: var(--r-lg); background: color-mix(in srgb, var(--accent) 13%, transparent); box-shadow: none; color: var(--accent); font-size: var(--fs-md); font-weight: 600; align-items: center; gap: 4px; white-space: nowrap; direction: ltr; }
+.qa .qa-f .qt span { overflow: hidden; text-overflow: ellipsis; min-width: 0; unicode-bidi: plaintext; }
+.qa .qa-f .qt::after { content: "▾"; flex: none; font-size: .8em; }
+:root #listSecs .qa.f-sub .qa-f .qt, :root #listSecs .qa.f-note .qa-f .qt { display: inline-flex; }
+:root #listSecs .qa .qa-f .go { display: none; flex: none; height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--accent); font-size: var(--fs-base); font-weight: 700; }
+:root #listSecs .qa.filled .qa-f .go { display: block; }
+:root #listSecs li.line.qtarget { box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); transition: background-color 150ms; }
+.qa.snap .qa-f { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .qa, .qa * { transition: none !important; } }
+/* its item sheet: the category's items as the menus' choices, the one it goes to ticked */
+:root .modal-card .add-menu.qa-list { position: static; width: auto; min-width: 0; max-width: none; box-shadow: none; animation: none; }
+.add-menu.qa-list > button > svg { width: 18px; height: 18px; }
 </style>
 
 <div class="app">

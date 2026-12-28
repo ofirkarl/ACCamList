@@ -632,6 +632,10 @@ document.addEventListener("click", e => {
     case "note-clear": setNote(id, ""); closeModal(); rerenderKeepScroll(); toast("Note deleted"); break;
     case "rename-mfr": e.preventDefault(); mfrDialog(houseById(p.houseId), b.dataset.k, b.dataset.b); break;
     case "add-menu": if (addMenuBtn === b) addMenuClose(true); else addMenuOpen(b); break;
+    case "qa-tg": { const row = b.closest(".qa"); if (!row.classList.contains("open")) qaOpen(row); else if (row.classList.contains("field")) qaBack(row); else qaClose(); break; }   // the Camera List's add row
+    case "qa-w": qaField(b.closest(".qa"), b.dataset.t); break;
+    case "qa-pick": qaPick(); break;
+    case "qa-to": qaTo(b.dataset.id); break;
     case "new-folder": addMenuClose(true); folderDialog(houseById(p.houseId), b.dataset.k); break;   // from the "+"'s menu: the focus is back on the "+", so the dialog returns it there
     case "new-item": addMenuClose(true); catEditDialog(houseById(p.houseId), null, b.dataset.k); break;
     case "cat-item-remove": {
@@ -1314,9 +1318,19 @@ document.addEventListener("submit", e => {
   }
   const p = cur();
   if (!p) return;
+  if (f.dataset.custom && (f.dataset.qt === "sub" || f.dataset.qt === "note")) {   // the add row's Sub-item or Note, on its item; the field stays for the next one
+    const v = (f.elements.name.value || "").trim(), l = p.items[f.dataset.target], sec = f.dataset.custom; if (!l) return;
+    if (f.dataset.qt === "sub") { if (!v) return; (l.children = l.children || []).push({ id: uid("k"), name: v.slice(0, 120), qty: 1 }); }
+    else { if (v === (l.note || "")) return; l.note = v.slice(0, 200); }
+    touch(p); rerenderKeepScroll(); qaMark();
+    const row = qaRow(sec); if (row) { qaChip(row); qaFilled(row); row.querySelector(".qa-f input")?.focus({ preventScroll: true }); }
+    return;
+  }
   if (f.dataset.custom) {
     const name = (f.elements.name.value || "").trim().slice(0, 120), sec = f.dataset.custom, h = houseById(p.houseId);
     if (!name) return;
+    const had0 = new Set(Object.keys(p.items));   // what this adds becomes the row's item for a sub-item or note
+    const mark = () => { const nw = Object.keys(p.items).find(k => !had0.has(k)); if (nw) qaLast[sec] = nw; else { const g2 = catalogGuess(h, name, sec); if (g2.match) qaLast[sec] = g2.match; } };
     const g = h ? catalogGuess(h, name, sec) : { none: true };
     if (g.match) {  // it's already in the catalog: add that item
       const had = p.items[g.match];
@@ -1333,8 +1347,9 @@ document.addEventListener("submit", e => {
       catEditDialog(h, null, g.sub ? g.sub.key + (g.group ? "/" + g.group : "") : null, { name, addTo: sec, brand: g.brand });
       return;
     } else {  // nothing like it in the catalog (AKS…): just a line on this list
-      addCustomLine(p, name, sec); rerenderKeepScroll();
+      qaLast[sec] = addCustomLine(p, name, sec); rerenderKeepScroll();
     }
+    if (h) mark();
     document.querySelector(`form[data-custom="${CSS.escape(sec)}"] input`)?.focus();
     return;
   }

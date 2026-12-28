@@ -20,7 +20,8 @@ function kbMay(el) {
   if (Date.now() - kb.at > 1500) return false;
   if (kb.writing) return true;                                                               // the tap or key began while he was writing
   const t = kb.tap, lb = t && t.closest && t.closest("label");
-  return !!t && (el.contains(t) || (lb && lb.control === el) || (!!el.id && t.id === el.id)); // the tap was on this field (it may be drawn anew)
+  const qw = t && t.closest && t.closest(".qa-w, .qa-tg, .qt");                              // the add row: a tap on Item, Sub-item or Note (or its chip) is a tap on its field (28.12)
+  return !!t && (el.contains(t) || (lb && lb.control === el) || (!!el.id && t.id === el.id) || (!!qw && !!el.closest && qw.closest(".qa") === el.closest(".qa"))); // the tap was on this field (it may be drawn anew)
 }
 /* floating pieces pinned to what they belong to (Design 28.12, the TX/RX drawer's way, Ofir's recording): absolute inside the layer
    that carries their anchor (a sticky bar, a fixed sheet, a sheet that scrolls, else the page's .app), so the browser moves them with it
