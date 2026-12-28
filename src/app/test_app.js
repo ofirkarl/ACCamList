@@ -3672,3 +3672,8 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
   ok(pr.items[id].name === "Zeiss Ultra Prime 16mm T1.9", "a new line has T1.9");
   ok(/const hay = [^\n]*it\.site_name/.test(builtHtml), "Add Gear search reads the house's own name too, so T1.7 still finds it");
 }
+
+// from the rental house's own item page (ACC Boss 28.12): Diff-e-rent's Canon FD Simmod singles are EF, Ironglass's Soviet sets PL, the Laowa 24 probe f/14
+{ const sp = id => { const e = A.ITEM.get(id); return e && A.lensSpec(e.it, e.s.id); };
+  ok(sp("different:canon-fd-50mm-1-1-2-simmod").mounts.join() === "EF" && sp("different:ironglass-cinemod-soviet-lens-set-of-7").mounts.join() === "PL", "a mount the house's page names: Canon FD Simmod EF, Ironglass PL");
+}

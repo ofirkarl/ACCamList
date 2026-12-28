@@ -202,6 +202,19 @@ SET_STOPS = _json.load(open(_STOPS_FILE, encoding="utf-8")) if _os.path.exists(_
 # a shown name corrected by id, the id unchanged (Ofir 28.12 via ACC Boss: the Ultra Primes read T1.9); the house's own name stays as site_name, so search still finds it.
 # Lists that hold the old name are renamed on load: CAT_RENAME in src/app/js/02-storage-sync.js
 NAME_FIX = {f"different:zeiss-ultra-prime-{f}mm-t1-7": f"Zeiss Ultra Prime {f}mm T1.9" for f in (16, 24, 32, 50, 65, 85)}
+# from the rental house's own item page (its description), by id (ACC Boss 28.12: the house's page counts as a source)
+PAGE_MOUNT = {  # the page names the mount, the name doesn't
+    **{f"different:canon-fd-{k}": ["EF"] for k in ("100mm-1-2-simmod", "135mm-1-2-5-s-c-simmod", "17mm-1-2-8-s-s-c-simmod", "24mm-1-2-8-s-s-c-simmod",
+                                                   "35mm-1-2-s-s-c-simmod", "50mm-1-1-2-simmod", "85mm-1-1-8-s-s-c")},   # "rehoused by Simmod with cine gear and EF mount"
+    "different:ironglass-cinemod-soviet-lens-set-of-6": ["PL"], "different:ironglass-cinemod-soviet-lens-set-of-7": ["PL"],   # "PL housing", each lens "PL lens"
+}
+PAGE_STOP = {  # the page (or the name, written in a way the parser misses) gives the stop
+    **{f"different:laowa-24mm-probe-lens-{m}-mount": "f/14" for m in ("e", "ef", "pl")},   # "Laowa 24mm f/14 probe lens"
+    "different:carl-zeiss-jena-80mm-f-1-8-ef-mount": "f/1.8",   # the name: "80mm F.1.8"
+    "different:carl-zeiss-makro-planar-4-120mm": "f/4",          # the name: "4/120mm"
+    "different:arriflex-carl-zeiss-sonnar-2-8-180mm": "f/2.8",   # the name: "2.8/ 180mm"
+    "different:fujinon-xf-18-120mmf4-lm-pz-wr": "f/4",           # the name: "18-120mmF4"
+}
 STOP_FIX = {
     **{f"different:zeiss-ultra-prime-{f}mm-t1-7": "T1.9" for f in (16, 24, 32, 50, 65, 85)},   # ZEISS Ultra Prime: T1.9
     "utopia:viltrox-epic-65mm-t2-macro-1-33x-full-frame-anamorphic-lens-pl-mount": "T2.8",      # Viltrox Epic 65mm T2.8 Macro
@@ -496,6 +509,9 @@ def build(houses):
                             item["sku"] = lm.pop("sku")
                         if SET_STOPS.get(iid):
                             lm["stops"] = SET_STOPS[iid]
+                        # PAGE_STOP: waits for Data Research's weight and thread keys (28.12)
+                        if PAGE_MOUNT.get(iid):
+                            lm["mounts"] = PAGE_MOUNT[iid]
                         if STOP_FIX.get(iid):
                             lm["stop"] = STOP_FIX[iid]
                     if LINKS.get(iid):  # product page on the rental house's site
