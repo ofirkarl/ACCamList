@@ -3873,6 +3873,7 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
     "different:4x5-65-arri-nd-set-of-3", "different:hague-sm1-camera-suction-mount", "utopia:sony-lmd-a240-24"]);
   const miss = [...A.ITEM].filter(([id, e]) => !e.it.url && !NO_PAGE.has(id) && /^(utopia|fitussi|different|ag|glikson):/.test(id) && !/:(ndset|card)-/.test(id)).map(([id]) => id), stale = [...NO_PAGE].filter(id => A.ITEM.get(id) && A.ITEM.get(id).it.url);
   ok(!miss.length && !stale.length, "every catalog item has its product page" + (miss.length ? ": no link: " + miss.slice(0, 40).join(", ") : "") + (stale.length ? "; linked now, take off the list: " + stale.join(", ") : ""));
+}
 { // the keyboard never opens by itself (Ofir 28.12): one central way in 01-core.js, nothing around it
   const fs = require("fs"), P = require("path"), JS = P.join(__dirname, "js"), core = fs.readFileSync(P.join(JS, "01-core.js"), "utf8");
   const all = fs.readdirSync(JS).filter(f => f.endsWith(".js")).map(f => [f, fs.readFileSync(P.join(JS, f), "utf8")]).concat([["app_template.html", fs.readFileSync(P.join(__dirname, "app_template.html"), "utf8")], ["standalone.js", fs.readFileSync(P.join(__dirname, "../../tools/standalone.js"), "utf8")]]);
