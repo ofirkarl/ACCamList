@@ -22,6 +22,26 @@ function kbMay(el) {
   const t = kb.tap, lb = t && t.closest && t.closest("label");
   return !!t && (el.contains(t) || (lb && lb.control === el) || (!!el.id && t.id === el.id)); // the tap was on this field (it may be drawn anew)
 }
+/* floating pieces pinned to what they belong to (Design 28.12, the TX/RX drawer's way, Ofir's recording): absolute inside the layer
+   that carries their anchor (a sticky bar, a fixed sheet, a sheet that scrolls, else the page's .app), so the browser moves them with it
+   and nothing runs on scroll. free: the piece reaches past its anchor (a menu, a list), so no layer clipped from above (a category block) */
+function pinHost(a, free) {
+  const app = document.querySelector("body > .app");
+  const clipped = e => { for (let u = e.parentElement; u && u !== app && u !== document.body; u = u.parentElement) if (getComputedStyle(u).overflowY !== "visible") return true; return false; };
+  for (let e = a && a.parentElement; e && e !== document.body; e = e.parentElement) {
+    if (e === app) return e;
+    const c = getComputedStyle(e), layer = c.position === "fixed" || c.position === "sticky" || (c.position !== "static" && /auto|scroll/.test(c.overflowY));
+    if (layer && (!free || !clipped(e))) return e;
+  }
+  return app || document.body;
+}
+/* where it should be on screen now ({left or right, top}), set in its layer's own coordinates (its own transform, as it slides in, is left out) */
+function pinAt(el, want) {
+  const o = el.offsetParent || document.documentElement, r = o.getBoundingClientRect(), x = r.left + o.clientLeft - o.scrollLeft, y = r.top + o.clientTop - o.scrollTop;
+  el.style.bottom = "";
+  if ("right" in want) { el.style.left = "auto"; el.style.right = (r.left + o.clientLeft + o.clientWidth - want.right) + "px"; } else { el.style.right = "auto"; el.style.left = (want.left - x) + "px"; }
+  el.style.top = (want.top - y) + "px";
+}
 function kbFlag(el) {   // a save with this field empty: say so by the field, no keyboard, and nothing moves (Design 28.12)
   el.setAttribute("aria-invalid", "true");
   const MSG = "Fill this in first.", box = el.closest && el.closest(".field"), shown = x => !!x && x.classList.contains("hint") && !x.hidden && x.offsetHeight > 0;

@@ -62,7 +62,7 @@ const SCREENS = {
   // Add Gear's edit mode three deep (Ofir 24.12, option B): Diff-e-rent's Filters › Diffusers › Black Pro-Mist open, each open block ending in
   // one "+" with its folder's name; and the same with the folder's "+" menu open (New item / New folder in Black Pro-Mist), floating
   editdeep: `const E = newProduction({ name: "T", houseId: "different" }); app.productions.push(E); app.pid = E.id; app.view = "production"; app.tab = "add"; app.editCat = true; app.open = new Set(["filters", "filters/diffusers", "filters/diffusers/Black Pro-Mist"]); render();`,
-  editmenu: `const E = newProduction({ name: "T", houseId: "different" }); app.productions.push(E); app.pid = E.id; app.view = "production"; app.tab = "add"; app.editCat = true; app.open = new Set(["filters", "filters/diffusers", "filters/diffusers/Black Pro-Mist"]); render(); const pb = document.querySelector('details[data-k="filters/diffusers/Black Pro-Mist"] > ul.items > li.add-plus .add-pl'); pb.scrollIntoView({ block: "center" }); addMenuOpen(pb);`,
+  editmenu: `const E = newProduction({ name: "T", houseId: "different" }); app.productions.push(E); app.pid = E.id; app.view = "production"; app.tab = "add"; app.editCat = true; app.open = new Set(["filters", "filters/diffusers", "filters/diffusers/Black Pro-Mist"]); render(); const pb = document.querySelector('details[data-k="filters/diffusers/Black Pro-Mist"] > ul.items > li.add-plus .add-pl'); pb.scrollIntoView({ block: "center" }); addMenuOpen(pb); document.activeElement.blur();`,   // (its choices at rest: the first one's focus tint is a state, not a frame)
   // the tool row stuck at the top while the list scrolls (Ofir 22.12): measured scrolled down, below
   camstuck: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
   camshut: `app.pid = P.id; app.view = "production"; app.tab = "list"; allSections(P).forEach(s => app.open.add("secx/" + s.id)); render();`,
@@ -172,7 +172,7 @@ const SAME = [
   ["impkid", "#modal .imp-kid .btn, #modal .imp-kid .x"], ["impsplit", "#modal .imp-split"], ["impsplit", "#modal .imp-row .stepper"],
   ["impsplit", "#modal .imp-ctl > .icon-btn"], ["cvrev", "#modal .imp-ctl > .icon-btn"], ["impset", "#modal .imp-ctl > .icon-btn"],   // Split and Note, one square (option C)
   ["editdeep", "#tree li.item.edit > .cap > *"], ["camedit", "#listSecs li.line.edit .cap > *"], ["camedit", ".tabpane .list-tools > .lt-ico"], ["camlist", ".tabpane .list-tools > .lt-ico"], ["camenu", ".tabpane .lt-menu:not([hidden]) > button"],   // the end-cap's two icons one size; the bar's tools one size
-  ["editdeep", "#tree .add-plus .add-pl"], ["editmenu", "#tree .add-menu:not([hidden]) > button"],   // the "+" at every level one square; its menu's two choices one height (Ofir 24.12, B)
+  ["editdeep", "#tree .add-plus .add-pl"], ["editmenu", ".add-menu:not([hidden]) > button"],   // the "+" at every level one square; its menu's two choices one height (Ofir 24.12, B)
   ["form", "#prodForm .house-opt"], ["addgear", ".search-row > button:not(.gone)"], ["camlist", "#listSecs .section .custom-add > *"],
   ["lensfind", ".lf-tabs button"], ["lfdrop", "#lfDrop .lf-w"], ["apk", "#modal .modal-actions.pair .btn"], ["tools", ".tool-row"], ["help", ".help-page .tool-row"], ["signin", ".wl-sign .wl-in"], ["signback", ".wl-sign .wl-in"], ["mailwait", ".wl-sign .wl-in"],
 ];
@@ -894,7 +894,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
   // the globe 26, Add and the counter 36), and no two touch areas overlap; and the star's centre exactly over the +'s, the globe to its left (Ofir 28.12; in Catalogs the globe), in search results too
   // TXPIN (Ofir 28.12, his recording: the TX/RX drawer trailed its row while scrolling): the drawer is part of the scrolled page, so its
   // distance to its control stays the same, to 0.5px, at every step of a scroll, measured right after each step with no frame for a
-  // script to catch up; it lies over the rows below and under the sticky toolbar once its row passes beneath it. Add Gear and the Camera List
+  // script to catch up; it lies over the rows below and under the sticky toolbar once its row passes beneath it. Add Gear, the Camera List and Catalogs
   if (!ONLY || ONLY.includes("txpin")) for (const [w, k] of [[400, 1], [320, 1.5]]) {
     const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = [], tag = `txpin @${w}px x${k}`; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
@@ -902,8 +902,9 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       app.settings.welcomed = true; closeModal(); app.productions.length = 0; const P = newProduction({ name: "T", houseId: "glikson" }); P.byCat = true; app.productions.push(P); app.pid = P.id;
       const id = [...ITEM.keys()].find(x => x.startsWith("glikson:") && ITEM.get(x).it.txrx && WL_MULTI.test(ITEM.get(x).it.name)); if (!id) return ["no wireless video with a TX/RX drawer in Glikson"];   // (a Hollyland Cosmo: the Bolt kits' make-up is fixed now, no drawer)
       setQty(P, id, 1); P.items[id].tx = 1; P.items[id].rx = 2;
-      for (const [tab, where] of [["add", "Add Gear"], ["list", "Camera List"]]) {
-        app.view = "production"; app.tab = tab; app.cat = "all"; render(); await wait();
+      for (const [tab, where] of [["add", "Add Gear"], ["list", "Camera List"], ["browse", "Catalogs"]]) {
+        if (tab === "browse") { app.browseP = { id: "browse", browse: true, name: "", houseId: "glikson", items: {} }; setQty(app.browseP, id, 1); app.browseP.items[id].tx = 1; app.browseP.items[id].rx = 2; app.view = "browse"; app.tab = "add"; }
+        else { app.view = "production"; app.tab = tab; } app.cat = "all"; render(); await wait();
         const pill = () => [...document.querySelectorAll(`.tx-pill[data-id="${CSS.escape(id)}"]`)].find(e => e.getClientRects().length);
         for (let d = (document.querySelector(`.tx-pill[data-id="${CSS.escape(id)}"]`) || {}).parentElement; d; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true;
         let pl = pill(); if (!pl) { out.push(`${where}: no TX/RX control on screen`); continue; }
@@ -919,6 +920,92 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         txClose(true); }
       return out; });
     for (const x of out.concat(errs)) bad.push(`${tag}: ${x}`); await pg.close(); }
+  // PIN (Design 28.12, Boss: the TX/RX drawer's way for every floating piece): the "+" menu in Add Gear's edit mode (in the page layer,
+  // above the category block that would clip it), the Camera List's ⋯ menu (in the sticky toolbar), a field's suggestions and the line's ✓
+  // keep their distance to what they belong to, to 0.5px, at every step of a scroll, with no frame for a script; nothing lies over them
+  if (!ONLY || ONLY.includes("pin")) for (const [w, k] of [[400, 1], [320, 1.5]]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = [], tag = `pin @${w}px x${k}`; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
+    const out = await pg.evaluate(async () => { const wait = (ms = 250) => new Promise(q => setTimeout(q, ms)), out = [];
+      app.settings.welcomed = true; closeModal(); app.productions.length = 0; const P = newProduction({ name: "T", houseId: "utopia" }); P.byCat = true; app.productions.push(P); app.pid = P.id;
+      const H = DATA.rental_houses.find(h => h.id === "utopia"); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 9 === 0).forEach(it => setQty(P, it.id, 1)); closeModal();
+      const probe = (where, anchor, el, open) => { if (!el || !el.getClientRects().length) { out.push(`${where}: it did not show`); return; }
+        const gap = () => { const a = anchor().getBoundingClientRect(), q = el.getBoundingClientRect(); return [q.top - a.top, q.left - a.left]; }, g0 = gap();
+        { const q = el.getBoundingClientRect(), hit = document.elementFromPoint(q.left + Math.min(q.width / 2, 30), q.top + Math.min(q.height / 2, 14)); if (open && (!hit || !el.contains(hit) && hit !== el)) out.push(`${where}: something lies over it (${hit && hit.className})`); }
+        let worst = 0; for (let i = 0; i < 12; i++) { window.scrollBy(0, i < 6 ? 31 : -19); const g = gap(); worst = Math.max(worst, Math.abs(g[0] - g0[0]), Math.abs(g[1] - g0[1])); }
+        if (worst > 0.5) out.push(`${where}: it drifts ${worst.toFixed(1)}px from what it belongs to while scrolling`); };
+      // the "+" menu, Add Gear's edit mode
+      app.view = "production"; app.tab = "add"; app.cat = "all"; app.editCat = true; render(); await wait(); document.querySelectorAll("#tree details").forEach(d => d.open = true); await wait();
+      { const pl = [...document.querySelectorAll('#tree [data-act="add-menu"]')].filter(e => e.getClientRects().length)[3]; if (!pl) out.push("Add Gear: no \"+\" in edit mode"); else {
+        window.scrollTo(0, Math.max(0, pl.getBoundingClientRect().top + scrollY - 260)); await wait(100); pl.click(); await wait(300);
+        const m = addMenuEl(); probe("the \"+\" menu", () => pl, m, true);
+        if (m && m.parentElement !== document.querySelector("body > .app")) out.push("the \"+\" menu is not in the page layer (a category block clips it)");
+        addMenuClose(); if (m && !pl.parentElement.contains(m)) out.push("the \"+\" menu did not go back to its row when it closed"); } }
+      app.editCat = false;
+      // the Camera List's ⋯ menu, in the sticky toolbar: scrolled down first, so the toolbar is stuck
+      app.tab = "list"; render(); await wait(); window.scrollTo(0, 400); await wait(100);
+      { const mb = [...document.querySelectorAll('.list-tools [data-act="add-menu"]')].find(e => e.getClientRects().length); if (!mb) out.push("Camera List: no ⋯"); else { mb.click(); await wait(300); probe("the Camera List's ⋯ menu", () => mb, addMenuEl(), true); addMenuClose(); } }
+      // a field's suggestions and the line's ✓: the Camera List's "+ Add item" line, tapped as a finger
+      histAdd("item", "Pin check: a remembered line");
+      { const fi = [...document.querySelectorAll("form[data-custom] input")].filter(e => e.getClientRects().length)[1]; if (!fi) out.push("Camera List: no \"+ Add item\" line"); else {
+        window.scrollTo(0, Math.max(0, fi.getBoundingClientRect().top + scrollY - 260)); await wait(100); kb.tap = fi; kb.at = Date.now(); fi.focus(); fi.value = "Pin"; fi.dispatchEvent(new Event("input", { bubbles: true })); await wait(300);
+        probe("the suggestions", () => fi, document.querySelector(".sug"), true);
+        const ok = document.querySelector(".ok-tick:not([hidden])"); if (ok) probe("the line's ✓", () => fi, ok, false); fi.value = ""; fi.blur(); await wait(200); } }
+      return out; });
+    for (const x of out.concat(errs)) bad.push(`${tag}: ${x}`); await pg.close(); }
+  // KBERR (Code review's c72117d, 28.12: Save or Add tapped with the field empty, on a touch screen): "Fill this in first." shows in the
+  // field's hint, or laid over the space under it; nothing in the form moves, the keyboard doesn't open, the words sit inside their box
+  // and over nothing else. On every screen that can show it, at 400 x1, 360 x1.3 and 320 x1.5; each Save tapped as a finger
+  if (!ONLY || ONLY.includes("kberr")) for (const [w, k] of [[400, 1], [360, 1.3], [320, 1.5]]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true, isMobile: true }), errs = [], tag = `kberr @${w}px x${k}`; pg.on("pageerror", e => errs.push(e.message + (process.env.STACK ? " " + (e.stack || "").split("\n").slice(1, 9).join(" | ") : "")));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
+    await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+    await pg.evaluate(() => { app.settings.welcomed = true; closeModal(); app.productions.length = 0; const P = newProduction({ name: "T", houseId: "utopia" }); P.byCat = true; app.productions.push(P); app.pid = P.id;
+      const H = houseById("utopia"); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 9 === 0).forEach(it => setQty(P, it.id, 1)); closeModal();
+      window.__kbH = H; window.__kbSub = (() => { const c = H.categories.find(c => c.subcategories.length > 1), s = c.subcategories[1]; return { c, s, key: `${c.id}/${s.id}` }; })();
+      const g = H.categories.flatMap(c => c.subcategories.flatMap(s => s.items.map(it => ({ c, s, it })))).find(x => x.it.brand); window.__kbMfr = g ? [`${g.c.id}/${g.s.id}/${grpOf(g.it, g.s)}`, g.it.brand] : null; });
+    const SCR = [
+      ["New production", "#f-name", "app.view = 'form'; render();"],
+      ["Add item", "#ci-name", "catEditDialog(__kbH, null, __kbSub.key);"],
+      ["New category", "#nh-name", "newHeadDialog('cat', __kbH);"],
+      ["New folder", "#fd-name", "folderDialog(__kbH, __kbSub.key);"],
+      ["Rename a brand", "#mf-name", "if (__kbMfr) mfrDialog(__kbH, __kbMfr[0], __kbMfr[1]);"],
+      ["Rename a heading", "#hd-name", "headDialog('cat', __kbH, __kbSub.key);"],
+      ["Save list as", "#sl-name", "app.view = 'production'; app.tab = 'list'; render(); saveListDialog(cur());"],
+    ];
+    for (const [nm, sel, open] of SCR) {
+      await pg.evaluate(open => { closeModal(); app.view = "home"; render(); window.scrollTo(0, 0); (0, eval)(open); }, open); await pg.waitForTimeout(500);   // the sheet settled, its parts drawn
+      const st = await pg.evaluate(([sel]) => {
+        const f = [...document.querySelectorAll(sel)].find(e => e.getClientRects().length); if (!f) return { none: true };
+        f.value = ""; if (!document.getElementById("modal")) { f.scrollIntoView({ block: "center" }); }
+        const form = f.form || f.closest("form"), btn = form && ([...form.querySelectorAll('button[type="submit"], button:not([type])')].find(e => e.getClientRects().length) || (form.id && document.querySelector(`button[form="${form.id}"]`)));
+        if (!btn) return { nobtn: true };
+        const box = f.closest(".modal-card") || form, q = btn.getBoundingClientRect();
+        window.__kbF = f; window.__kbBox = box; window.__kbBefore = [...box.querySelectorAll("*")].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return [e, r.left, r.top, r.width, r.height]; }); window.__kbY = scrollY;
+        return { x: q.left + q.width / 2, y: q.top + q.height / 2, cov: (() => { const h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return h === btn || btn.contains(h) ? "" : (h ? h.className || h.tagName : "nothing"); })() }; }, [sel, open]);
+      if (st.none) { bad.push(`${tag}: ${nm}: the field ${sel} is not on screen`); continue; }
+      if (st.nobtn) { bad.push(`${tag}: ${nm}: no Save button found`); continue; }
+      if (st.cov) { bad.push(`${tag}: ${nm}: the Save button is covered by ${st.cov}`); continue; }
+      await pg.touchscreen.tap(st.x, st.y); await pg.waitForTimeout(400);
+      const res = await pg.evaluate(() => { const f = __kbF, out = []; if (!f.isConnected) return ["the form closed (it saved with the field empty?)"];
+        const m = [...document.querySelectorAll(".hint.kb-on")].find(h => h.getClientRects().length), ph = f.classList.contains("kb-on") && /fill this in/i.test(f.placeholder);
+        if (!m && !ph) out.push("no \"Fill this in first.\" by the field");
+        if (ph) { const cs = getComputedStyle(f, "::placeholder"), c = document.createElement("canvas").getContext("2d"), fs = getComputedStyle(f); c.font = `${fs.fontWeight} ${fs.fontSize} ${fs.fontFamily}`;
+          if (c.measureText(f.placeholder).width > f.clientWidth - parseFloat(fs.paddingLeft) - parseFloat(fs.paddingRight) + 0.5) out.push("the placeholder message is cut in the field");
+          if (cs.color === getComputedStyle(document.body).color) out.push("the placeholder message is not in the danger colour"); }
+        if (document.activeElement === f) out.push("the field took the focus (the keyboard would open)");
+        if (Math.abs(scrollY - __kbY) > 0.5 && f.getBoundingClientRect().bottom < innerHeight && f.getBoundingClientRect().top > 0 && Math.abs(scrollY - __kbY) > 0) {}
+        for (const [e, l, t, w, h] of __kbBefore) { if (!e.isConnected || e === m) continue; const r = e.getBoundingClientRect(), dy = r.top - t - (__kbY - scrollY); if (Math.abs(r.left - l) > 0.5 || Math.abs(dy) > 0.5 || Math.abs(r.width - w) > 0.5 || Math.abs(r.height - h) > 0.5) { out.push(`${e.tagName.toLowerCase()}.${[...e.classList].join(".")} moved (${(r.left - l).toFixed(1)}, ${dy.toFixed(1)}, ${(r.width - w).toFixed(1)}×${(r.height - h).toFixed(1)})`); break; } }
+        if (m && m.getClientRects().length) { const q = m.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(m); const t = rg.getBoundingClientRect();
+          if (t.left < q.left - 0.5 || t.right > q.right + 0.5 || t.width > innerWidth - 8) out.push(`the message runs out of its box (${t.width.toFixed(0)} in ${q.width.toFixed(0)})`);
+          if (t.right > innerWidth - 4 || t.left < 4) out.push("the message runs off the screen");
+          for (const e of __kbBox.querySelectorAll("input, textarea, select, button, label, .hint, h3, p")) { if (e === m || m.contains(e) || e.contains(m) || !e.getClientRects().length || getComputedStyle(e).visibility === "hidden") continue; const r = e.getBoundingClientRect();
+            const ox = Math.min(r.right, t.right) - Math.max(r.left, t.left), oy = Math.min(r.bottom, t.bottom) - Math.max(r.top, t.top); if (ox > 0.5 && oy > 0.5) { out.push(`the message lies over ${e.tagName.toLowerCase()}.${[...e.classList].join(".")} by ${ox.toFixed(0)}×${oy.toFixed(0)}px`); break; } } }
+        f.value = "x"; f.dispatchEvent(new Event("input", { bubbles: true })); if ((m && m.classList.contains("kb-on")) || f.classList.contains("kb-on") || f.getAttribute("aria-invalid") === "true") out.push("the message stays after typing");
+        return out; });
+      for (const x of res) bad.push(`${tag}: ${nm}: ${x}`);
+    }
+    for (const x of errs) bad.push(`${tag}: ${x}`); await pg.close(); }
   if (!ONLY || ONLY.includes("plus")) for (const [w, k] of [[400, 1], [400, 1.3], [320, 1.5]]) {
     const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = [], out = [], tag = `plus @${w}px x${k}`; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));

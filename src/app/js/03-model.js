@@ -1188,15 +1188,19 @@ function sugHide() { if (sugEl) { sugEl.remove(); sugEl = null; } sugIn = null; 
 function sugPlace() {
   if (!sugEl || !sugIn) return;
   if (!sugIn.isConnected) { sugHide(); return; }
-  const r = sugIn.getBoundingClientRect(), vv = window.visualViewport, lim = vv ? vv.offsetTop + vv.height : innerHeight, h = sugEl.offsetHeight;
-  let top = r.bottom + 4; if (top + h > lim - 4) top = Math.max(4, r.top - h - 4);
-  sugEl.style.left = Math.max(8, r.left) + "px"; sugEl.style.width = Math.min(r.width, innerWidth - 16) + "px"; sugEl.style.top = top + "px";
+  // pinned to its field (Design 28.12): in the layer that carries it, so it scrolls with it; placed on show, on typing and when the keyboard comes
+  const r = sugIn.getBoundingClientRect(), vv = window.visualViewport, o = sugEl.offsetParent, sc = o && o !== document.body && /auto|scroll/.test(getComputedStyle(o).overflowY) ? o.getBoundingClientRect() : null;
+  const lim = Math.min(vv ? vv.offsetTop + vv.height : innerHeight, sc ? sc.top + o.clientTop + o.clientHeight : Infinity), roof = Math.max(vv ? vv.offsetTop : 0, sc ? sc.top : 0);
+  sugEl.style.width = Math.min(r.width, innerWidth - 16) + "px"; const h = sugEl.offsetHeight;
+  let top = r.bottom + 4; if (top + h > lim - 4) top = Math.max(roof + 4, r.top - h - 4);
+  pinAt(sugEl, { left: Math.max(8, r.left), top });
 }
 function sugShow(inp) {
   if (Date.now() < sugMute) return;
   const items = histFor(inp.dataset.sug, inp.value);
   if (!items.length) { sugHide(); return; }
-  if (!sugEl) { sugEl = document.createElement("ul"); sugEl.className = "sug"; sugEl.setAttribute("role", "listbox"); document.body.appendChild(sugEl); }
+  if (!sugEl || !sugEl.isConnected) { sugEl = document.createElement("ul"); sugEl.className = "sug"; sugEl.setAttribute("role", "listbox"); }
+  const host = pinHost(inp, true); if (sugEl.parentNode !== host) host.appendChild(sugEl);
   sugIn = inp;
   sugEl.innerHTML = items.map(v => `<li role="option"><button type="button" class="sug-pick" data-v="${esc(v)}">${esc(v)}</button><button type="button" class="sug-x" data-v="${esc(v)}" aria-label="Forget ${esc(v)}">×</button></li>`).join("");
   sugPlace();
@@ -1253,8 +1257,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
     const el = sugEl; sugEl = null; sugIn = null; sugMute = Date.now() + 500; if (el) { el.style.opacity = "0"; setTimeout(() => el.remove(), 450); }
     inp.value = v; inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true })); histAdd(inp.dataset.sug, v);
   }, true);
-  document.addEventListener("scroll", sugPlace, true);
-  if (window.visualViewport) { window.visualViewport.addEventListener("resize", sugPlace); window.visualViewport.addEventListener("scroll", sugPlace); }
+  window.addEventListener("resize", sugPlace); if (window.visualViewport) window.visualViewport.addEventListener("resize", sugPlace);   // the keyboard came or went; scrolling needs nothing
 }
 function closeModal() {
   if (impMicSt) impMicStop();   // dictating into a sheet that closes: the mic stops with it

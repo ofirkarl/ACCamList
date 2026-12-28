@@ -106,9 +106,9 @@ function ntPopOpen(btn, k) {
     : k === "font" ? Object.entries(NT_FONTS).map(([v, f]) => `<button type="button" class="nt-fo" data-ntv="font:${v}" style="font-family:${f[1]}">${f[0]}</button>`).join("")
     : k === "color" ? NT_COLORS.map(([c, n]) => `<button type="button" class="nt-sw" data-ntv="color:${c}" style="--sw:${c}" aria-label="${n}" title="${n}"></button>`).join("")
     : NT_MARKS.map(([c, n]) => `<button type="button" class="nt-sw mk" data-ntv="mark:${c}" style="--sw:${c}" aria-label="${n} marker" title="${n}"></button>`).join("") + `<button type="button" class="nt-sw none" data-ntv="mark:none" aria-label="No marker" title="None">×</button>`}</div>`;
-  document.body.appendChild(el); ntPop = el;
+  pinHost(btn, true).appendChild(el); ntPop = el;   // pinned to its button (Design 28.12): it scrolls with the pad's bar
   const r = btn.getBoundingClientRect(), w = el.offsetWidth;
-  el.style.top = (r.bottom + 4) + "px"; el.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+  pinAt(el, { left: Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)), top: r.bottom + 4 });
   void el.offsetWidth; el.classList.add("open");
 }
 const ntEd = () => document.getElementById("f-notes");
@@ -211,15 +211,16 @@ if (typeof document !== "undefined" && document.addEventListener) {
   const okPlace = () => {
     if (!okEl || !okFor) return;
     const r = okFor.getBoundingClientRect(), rtl = getComputedStyle(okFor).direction === "rtl" || (okFor.dir === "auto" && /[\u0590-\u05FF\u0600-\u06FF]/.test(okFor.value || okFor.placeholder || ""));
-    if (!r.width || r.bottom < 0 || r.top > innerHeight) { okEl.hidden = true; return; }
-    const sz = Math.min(20, Math.max(16, r.height - 16)); okEl.style.width = okEl.style.height = sz + "px";
-    okEl.style.top = (r.top + (r.height - sz) / 2) + "px"; okEl.style.left = (rtl ? r.left + 6 : r.right - sz - 6) + "px"; okEl.hidden = false;
+    if (!r.width) { okEl.hidden = true; return; }
+    const sz = Math.min(20, Math.max(16, r.height - 16)); okEl.style.width = okEl.style.height = sz + "px"; okEl.hidden = false;
+    pinAt(okEl, { left: rtl ? r.left + 6 : r.right - sz - 6, top: r.top + (r.height - sz) / 2 });   // pinned (Design 28.12): in its line's layer, it scrolls with it
     okFor.classList.toggle("ok-rtl", rtl);
   };
   const okFollow = () => { if (okRaf || !okFor) return; okRaf = requestAnimationFrame(() => { okRaf = 0; okPlace(); }); };
-  // while a line is being typed in, the ✓ keeps to it frame by frame (a sheet still sliding up, the keyboard opening, the page settling)
+  // while a line is being typed in, the ✓ keeps to it when the line moves within its layer (a row above it grew, the line's own size changed);
+  // scrolling, or the sheet sliding, carry both together, so they place nothing
   let okLoop = 0, okLast = "";
-  const okWatch = () => { cancelAnimationFrame(okLoop); const step = () => { if (!okFor) return; const r = okFor.getBoundingClientRect(), k = `${r.left},${r.top},${r.width},${r.height}`; if (k !== okLast) { okLast = k; okPlace(); } okLoop = requestAnimationFrame(step); }; okLoop = requestAnimationFrame(step); };
+  const okWatch = () => { cancelAnimationFrame(okLoop); const step = () => { if (!okFor) return; const r = okFor.getBoundingClientRect(), o = okEl && okEl.offsetParent, q = o ? o.getBoundingClientRect() : { left: 0, top: 0 }, k = `${r.left - q.left},${r.top - q.top},${r.width},${r.height}`; if (k !== okLast) { okLast = k; okPlace(); } okLoop = requestAnimationFrame(step); }; okLoop = requestAnimationFrame(step); };
   document.addEventListener("focusin", e => {
     const el = e.target; if (!okLine(el)) return;
     if (!okEl) {
@@ -228,14 +229,14 @@ if (typeof document !== "undefined" && document.addEventListener) {
       // a tap: the ring fills for a moment, then the next line below takes the typing (or, the last one, the keyboard closes)
       okEl.addEventListener("pointerdown", ev => { ev.preventDefault(); const f = okFor; if (!f || okEl.classList.contains("on")) return; buzz("tap"); okEl.classList.add("on");
         setTimeout(() => { okEl.classList.remove("on"); if (okFor !== f) return; const nx = okNext(f); if (nx) nx.focus(); else f.blur(); }, 170); });
-      document.body.appendChild(okEl);
     }
+    { const host = pinHost(el); if (okEl.parentNode !== host) host.appendChild(okEl); }   // in the layer that carries this line
     if (okFor && okFor !== el) okFor.classList.remove("ok-pad", "ok-rtl");
     okFor = el; if (getComputedStyle(el).boxSizing === "border-box") el.classList.add("ok-pad");
     okLast = ""; okPlace(); okWatch();
   });
   document.addEventListener("focusout", e => { if (e.target !== okFor) return; okFor.classList.remove("ok-pad", "ok-rtl"); okFor = null; cancelAnimationFrame(okLoop); if (okEl) okEl.hidden = true; });
-  if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("scroll", okFollow, { passive: true, capture: true }); window.addEventListener("resize", okFollow); if (window.visualViewport) window.visualViewport.addEventListener("resize", okFollow); }
+  if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("resize", okFollow); if (window.visualViewport) window.visualViewport.addEventListener("resize", okFollow); }
   document.addEventListener("input", e => { if (e.target === okFor && e.target.dir === "auto") okFollow(); });
 }
 /* ---------- Rental forms, reading: a page's words (as the PDF reader gives them: text, where it sits, which way it reads, its font)

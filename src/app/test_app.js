@@ -3287,7 +3287,7 @@ global.fsFatalTest = () => {
   A.app.editCat = false; A.app.q = ""; ok(!A.treeHtml(p, D).includes('data-act="add-menu"'), "out of edit mode: no \"+\"");
   A.app.open = was; A.app.cat = "all"; A.app.view = "home";
   const css = builtHtml;
-  ok(/\.add-menu \{ position: fixed;[^}]*border-radius: var\(--r-ctl\);[^}]*background: var\(--surface\);/.test(css) && /\.add-menu\[hidden\] \{ display: none; \}/.test(css), "the menu floats (fixed), in the menus' look, hidden until opened: nothing below it moves");
+  ok(/\.add-menu \{ position: absolute;[^}]*border-radius: var\(--r-ctl\);[^}]*background: var\(--surface\);/.test(css) && /\.add-menu\[hidden\] \{ display: none; \}/.test(css), "the menu floats (pinned to its button, 28.12), in the menus' look, hidden until opened: nothing below it moves");
   ok(/\.add-menu > button \{[^}]*min-height: 44px;/.test(css), "each choice is 44px high");
   ok(/#tree \.add-plus \{[^}]*flex-wrap: nowrap;/.test(css) && /#tree \.add-plus \.add-in \{[^}]*color: var\(--muted\);[^}]*overflow-wrap: anywhere;/.test(css), "the folder's name: quiet ink, info only, a long name wraps beside the \"+\"");
   const src = require("fs").readdirSync(require("path").join(__dirname, "js")).map(f => require("fs").readFileSync(require("path").join(__dirname, "js", f), "utf8")).join("\n");
@@ -3909,4 +3909,14 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(ut && ut.it.txrx && !ut.it.wlk, "a set with no fixed make-up keeps its TX/RX choice");
   const d = A.newProduction({ name: "WL2", houseId: "different" }); A.setQty(d, "different:teradek-bolt-500-xt-video-receiver", 1);
   ok(d.items["different:teradek-bolt-500-xt-video-receiver"].tx === undefined, "a receiver alone no longer starts as 1 TX + 1 RX");
+}
+// Floating pieces pinned to what they belong to (Design 28.12, Boss: the TX/RX drawer's way): the "+" and ⋯ menus, a field's suggestions,
+// the line's ✓ and the pad's pop-ups sit absolute in the layer that carries their anchor; nothing places them on scroll
+{
+  const css = builtHtml, src = require("fs").readdirSync(require("path").join(__dirname, "js")).map(f => require("fs").readFileSync(require("path").join(__dirname, "js", f), "utf8")).join("\n");
+  ok(/function pinHost\(a, free\)/.test(src) && /function pinAt\(el, want\)/.test(src), "pin: one way to find a piece's layer and place it there");
+  ok(["add-menu", "sug", "ok-tick", "nt-pop"].every(c => new RegExp(`\\.${c} \\{ position: absolute; z-index: 3;`).test(css)), "pin: the menus, the suggestions, the ✓ and the pad's pop-ups are part of the page (absolute, under the sticky bars)");
+  ok(!/addEventListener\("scroll", (keep|sugPlace|okFollow)/.test(src) && !/visualViewport\.addEventListener\("scroll", sugPlace\)/.test(src), "pin: nothing places them on scroll");
+  ok(/host\.appendChild\(m\)/.test(src) && /addMenuHome = \{ m, at: m\.parentNode/.test(src), "pin: a \"+\" menu inside a category block floats in the page layer, and goes home when it closes");
+  ok(/\.modal-card \{ overflow-y: auto; overscroll-behavior: contain; position: relative; \}/.test(css), "pin: a sheet carries what floats by its fields as it scrolls");
 }

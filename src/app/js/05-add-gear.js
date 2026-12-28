@@ -358,37 +358,41 @@ const FOLDER_PLUS_ICON = ADD_SVG(`<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 
 const addPlus = (tag, cls, kItem, kFolder, label) => { const l = esc(label);
   return `<${tag} class="${cls} add-plus"><button class="btn icon-btn add-pl" type="button" data-act="add-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Add to ${l}">${PLUS_ICON}</button><span class="add-in" aria-hidden="true">in <b>${l}</b></span>` +
     `<div class="add-menu" role="menu" aria-label="Add to ${l}" hidden><button type="button" role="menuitem" data-act="new-item" data-k="${esc(kItem)}">${DOC_PLUS_ICON}<span>New item in <b>${l}</b></span></button><button type="button" role="menuitem" data-act="new-folder" data-k="${esc(kFolder)}">${FOLDER_PLUS_ICON}<span>New folder in <b>${l}</b></span></button></div></${tag}>`; };
-let addMenuBtn = null;   // the "+" whose menu is open
-const addMenuEl = () => addMenuBtn && addMenuBtn.parentNode ? addMenuBtn.parentNode.querySelector(".add-menu") : null;
-function addMenuPlace() {
+let addMenuBtn = null, addMenuHome = null;   // the "+" whose menu is open; while it floats in another layer, where its menu lives
+const addMenuEl = () => addMenuHome ? addMenuHome.m : addMenuBtn && addMenuBtn.parentNode ? addMenuBtn.parentNode.querySelector(".add-menu") : null;
+/* pinned to its button (Design 28.12): in the layer that carries the button (the sticky toolbar, or the page above the category blocks
+   that would clip it), so it scrolls with it; placed when it opens and on a resize, nothing on scroll */
+function addMenuPlace(opening) {
   const b = addMenuBtn, m = addMenuEl(); if (!m || !b.isConnected) return false;
   const r = b.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, h = m.offsetHeight, w = m.offsetWidth;
   const nav = document.querySelector(".navbar:not([hidden]), .dock:not([hidden])"), floor = nav ? nav.getBoundingClientRect().top : vh;
   const bar = document.querySelector(".bar.pad"), br = bar ? bar.getBoundingClientRect() : null, roof = br && br.top <= 1 ? br.bottom : 0;
-  if (r.bottom < roof + 4 || r.top > floor - 4) return false;   // the "+" scrolled out of sight: the menu goes with it
-  const up = r.bottom + 6 + h > floor - 4 && r.top - 6 - h > roof;
-  m.style.top = (up ? r.top - 6 - h : r.bottom + 6) + "px";
-  m.style.left = Math.max(12, Math.min(r.left, vw - 12 - w)) + "px";
+  if (opening && (r.bottom < roof + 4 || r.top > floor - 4)) return false;   // the "+" is out of sight: no menu
+  const up = opening ? r.bottom + 6 + h > floor - 4 && r.top - 6 - h > roof : m.classList.contains("up");
+  m.classList.toggle("up", up);
+  pinAt(m, { left: Math.max(12, Math.min(r.left, vw - 12 - w)), top: up ? r.top - 6 - h : r.bottom + 6 });
   return true;
 }
 function addMenuClose(back) {
-  const b = addMenuBtn; if (!b) return; addMenuBtn = null;
-  const m = b.parentNode && b.parentNode.querySelector(".add-menu"); if (m) m.hidden = true;
+  const b = addMenuBtn; if (!b) return;
+  const m = addMenuEl(); addMenuBtn = null; if (m) m.hidden = true;
+  if (addMenuHome) { const h = addMenuHome; addMenuHome = null; if (h.at.isConnected) h.at.insertBefore(m, h.next && h.next.parentNode === h.at ? h.next : null); else m.remove(); }   // home again (or, its row drawn anew, gone)
   b.setAttribute("aria-expanded", "false");
   if (back && b.isConnected) b.focus({ preventScroll: true });
 }
 function addMenuOpen(b) {
   addMenuClose(); addMenuBtn = b;
   const m = addMenuEl(); if (!m) { addMenuBtn = null; return; }
+  const host = pinHost(b, true); if (m.parentNode !== host) { addMenuHome = { m, at: m.parentNode, next: m.nextSibling }; host.appendChild(m); }
   m.hidden = false; b.setAttribute("aria-expanded", "true");
-  if (!addMenuPlace()) { addMenuClose(); return; }
+  if (!addMenuPlace(true)) { addMenuClose(); return; }
   const f = m.querySelector('[role="menuitem"]'); if (f) f.focus({ preventScroll: true });
-  requestAnimationFrame(() => { if (addMenuBtn === b && !addMenuPlace()) addMenuClose(); });   // once more on the next frame, its words laid out in their font
+  requestAnimationFrame(() => { if (addMenuBtn === b && !addMenuPlace()) addMenuClose(); });   // once more on the next frame, its words laid out in their font (its side kept)
 }
 if (typeof document !== "undefined" && document.addEventListener) {
   document.addEventListener("keydown", e => {
     if (!addMenuBtn) return;
-    if (!addMenuBtn.isConnected) { addMenuBtn = null; return; }   // the page was drawn again: its menus are closed
+    if (!addMenuBtn.isConnected) { addMenuClose(); return; }   // the page was drawn again: its menus are closed
     const m = addMenuEl(), its = m ? [...m.querySelectorAll('[role="menuitem"]')] : [], i = its.indexOf(document.activeElement);
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); addMenuClose(true); return; }
     if (e.key === "Tab") { addMenuClose(); return; }
@@ -396,8 +400,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
     if (to === undefined || !its.length) return;
     e.preventDefault(); its[(to + its.length) % its.length].focus({ preventScroll: true });
   }, true);
-  const keep = () => { if (addMenuBtn && !addMenuPlace()) addMenuClose(); };
-  window.addEventListener("scroll", keep, { passive: true, capture: true }); window.addEventListener("resize", keep);
+  window.addEventListener("resize", () => { if (addMenuBtn && !addMenuPlace()) addMenuClose(); });   // the phone turned, the text size changed; scrolling needs nothing
 }
 /* ----- Lens search: a lens by focal length and stop, plus lens type, mount and format.
    The exact match sits in the middle of a ruler, shorter lenses to the left, longer to the right. ----- */
