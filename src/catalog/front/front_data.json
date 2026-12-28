@@ -1700,14 +1700,16 @@
    "23 f/1.4": "58",
    "30 f/2.8": "43",
    "35 f/1.4": "52",
-   "90 f/2": "62"
+   "90 f/2": "62",
+   "18-120 f/4": "72"
   },
   "ftsrc": {
    "14 f/2.8": "https://www.fujifilm-x.com/global/products/lenses/xf14mmf28-r/specifications/",
    "23 f/1.4": "https://www.fujifilm-x.com/global/products/lenses/xf23mmf14-r-lm-wr/specifications/",
    "30 f/2.8": "https://www.fujifilm-x.com/global/products/lenses/xf30mmf28-r-lm-wr-macro/specifications/",
    "35 f/1.4": "https://www.fujifilm-x.com/global/products/lenses/xf35mmf14-r/specifications/",
-   "90 f/2": "https://www.fujifilm-x.com/global/products/lenses/xf90mmf2-r-lm-wr/specifications/"
+   "90 f/2": "https://www.fujifilm-x.com/global/products/lenses/xf90mmf2-r-lm-wr/specifications/",
+   "18-120 f/4": "https://www.fujifilm-x.com/global/products/lenses/xf18-120mmf4-lm-pz-wr/specifications/"
   },
   "ftcheck": "maker",
   "check": "maker",

@@ -2329,7 +2329,7 @@
    "30 f/2.8": "195",
    "35 f/1.4": "187",
    "90 f/2": "540",
-   "18-120": "460"
+   "18-120 f/4": "460"
   },
   "src": {
    "14 f/2.8": "https://www.fujifilm-x.com/global/products/lenses/xf14mmf28-r/specifications/",
@@ -2337,7 +2337,7 @@
    "30 f/2.8": "https://www.fujifilm-x.com/global/products/lenses/xf30mmf28-r-lm-wr-macro/specifications/",
    "35 f/1.4": "https://www.fujifilm-x.com/global/products/lenses/xf35mmf14-r/specifications/",
    "90 f/2": "https://www.fujifilm-x.com/global/products/lenses/xf90mmf2-r-lm-wr/specifications/",
-   "18-120": "https://www.fujifilm-x.com/global/products/lenses/xf18-120mmf4-lm-pz-wr/specifications/"
+   "18-120 f/4": "https://www.fujifilm-x.com/global/products/lenses/xf18-120mmf4-lm-pz-wr/specifications/"
   },
   "check": {
    "14 f/2.8": "maker",
@@ -2345,7 +2345,7 @@
    "30 f/2.8": "maker",
    "35 f/1.4": "maker",
    "90 f/2": "maker",
-   "18-120": "maker"
+   "18-120 f/4": "maker"
   }
  },
  "leica-r": {
@@ -2831,16 +2831,13 @@
  },
  "laowa-probe-f14": {
   "wt": {
-   "24 f/14": "474",
-   "24": "474"
+   "24 f/14": "474"
   },
   "src": {
-   "24 f/14": "https://www.venuslens.net/product/laowa-24mm-f-14-2x-macro-probe/",
-   "24": "https://www.venuslens.net/product/laowa-24mm-f-14-2x-macro-probe/"
+   "24 f/14": "https://www.venuslens.net/product/laowa-24mm-f-14-2x-macro-probe/"
   },
   "check": {
-   "24 f/14": "maker",
-   "24": "maker"
+   "24 f/14": "maker"
   },
   "rx": "laowa (ef |pl )?24mm (f\\/14 )?(macro )?probe"
  },
