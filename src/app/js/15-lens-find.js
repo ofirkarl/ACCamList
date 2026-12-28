@@ -33,6 +33,18 @@ function lfPass(s, x) {
   if (!lfCovOk(s, sp.cov)) return false;
   return !cfOut(s, x.e.it, sp, null);
 }
+const LF_BIT = { q: 1, t: 2, kind: 4, mount: 8, brand: 16, cov: 32, cf: 64 };
+const lfScaleOk = (k, s, x) => { const sp = x.sp; if (k === "t") { const T = numIn(s.t) > 0 ? numIn(s.t) : null; return !T || !!(sp.stop && sp.stop[0] <= T + 0.05); } if (k === "cov") return lfCovOk(s, sp.cov); return !cfOut(s, x.e.it, sp, null); };
+function lfFails(s, x) {   // lfPass's rule, one bit for each filter the lens fails: the counts take each lens once, not once a mark
+  const sp = x.sp, q = app.lfq && app.lfq.trim(); let f = 0;
+  if (q && !qHit(lfText(x), q, true)) f |= 1;
+  if (!lfScaleOk("t", s, x)) f |= 2;
+  const ks = finList(s.kind); if (ks.length && !ks.some(k => kindTest(k)(sp))) f |= 4;
+  const ms = finList(s.mount); if (ms.length && !ms.some(m => sp.mounts.includes(m))) f |= 8;
+  const bs = finList(s.brand); if (bs.length && !bs.includes(x.e.it.brand || "Generic")) f |= 16;
+  if (!lfCovOk(s, sp.cov)) f |= 32;
+  if (!lfScaleOk("cf", s, x)) f |= 64;
+  return f; }
 const lfN = s => (numIn(s.t) > 0 ? 1 : 0) + finList(s.kind).length + finList(s.mount).length + finList(s.brand).length + (s.cov ? 1 : 0) + (s.cfOn ? 1 : 0);
 const lfFl = sp => sp.zoom ? `${fmtN(sp.zoom[0])}–${fmtN(sp.zoom[1])}` : sp.zooms ? `${fmtN(sp.zooms[0][0])}–${fmtN(sp.zooms[sp.zooms.length - 1][1])}` : sp.focals.length > 1 ? `${fmtN(sp.focals[0])}–${fmtN(sp.focals[sp.focals.length - 1])}` : fmtN(sp.focals[0]);
 function lfRowHtml(x, g) {   // g: the ruler mark of its band; a lens that is exactly that focal length carries it (data-hit)
@@ -162,7 +174,7 @@ const LF_SCALES = () => [["t", "Stop, this fast or faster", [["", "Any"], ...LF_
 function lfOpen() {
   const p = cur(), h = houseById(p.houseId), L = lfLenses(h), bar = document.querySelector(".lf-fbar"), view = document.getElementById("view"); if (!bar || !view) return;
   const cnt = (key, fn) => L.filter(fn).length;
-  const words = (k, items) => `<div class="lf-words">${items.filter(([, , n]) => n > 0).map(([v, l, n]) => `<button type="button" class="lf-w" data-act="lf-w" data-k="${k}" data-val="${esc(v)}" aria-pressed="false">${esc(l)}<small class="num">${n}</small></button>`).join("")}</div>`;
+  const words = (k, items) => `<div class="lf-words">${items.filter(([, , n]) => n > 0).map(([v, l, n]) => `<button type="button" class="lf-w" data-act="lf-w" data-k="${k}" data-val="${esc(v)}" aria-pressed="false">${esc(l)}<small class="num" style="--lfd:${String(n).length}">${n}</small></button>`).join("")}</div>`;   // --lfd: the box keeps the width of the house total, its largest number
   const kinds = LF_KINDS.map(([v, l]) => [v, l, cnt(v, x => kindTest(v)(x.sp))]);
   const mounts = MOUNTS.filter(([m]) => m !== "Other").map(([m, l]) => [m, m, cnt(m, x => x.sp.mounts.includes(m)), l]);
   const bn = new Map(); for (const x of L) { const b = x.e.it.brand || "Generic"; bn.set(b, (bn.get(b) || 0) + 1); }
@@ -186,10 +198,21 @@ function lfGoText(go, n) { const t = `Show ${n} lens${n === 1 ? "" : "es"}`; go.
 function lfGoFit(d, max) { const go = d.querySelector("#lfGo"), df = go && go.parentElement; if (!go) return; d.classList.remove("lf-short"); lfGoText(go, max);
   d.classList.toggle("lf-short", go.getBoundingClientRect().right > df.getBoundingClientRect().right + 0.5); }
 function lfClose() { const d = document.getElementById("lfDrop"); if (d) d.remove(); lfPaint(); }
+/* the words' counts follow the other filters (Ofir 28.12, via ACC Boss): each word counts the lenses that pass every filter but its own section's,
+   with that word chosen there, so ticking PL doesn't change EF's number; the scales count the same way (lfRefresh's count) */
+const LF_WORD = { kind: (v, x) => kindTest(v)(x.sp), mount: (v, x) => x.sp.mounts.includes(v), brand: (v, x) => (x.e.it.brand || "Generic") === v };
+function lfWordCounts(s, L, F = L.map(x => lfFails(s, x))) { const out = {};
+  for (const k of Object.keys(LF_WORD)) { const b = LF_BIT[k], base = L.filter((x, i) => !(F[i] & ~b)), m = new Map();
+    if (k === "brand") for (const x of base) { const b = x.e.it.brand || "Generic"; m.set(b, (m.get(b) || 0) + 1); }
+    else for (const [v] of k === "kind" ? LF_KINDS : MOUNTS) m.set(v, base.filter(x => LF_WORD[k](v, x)).length);
+    out[k] = m; }
+  return out; }
 function lfRefresh() {
   const d = document.getElementById("lfDrop"), p = cur(); if (!d || !p) return;
   const s = fin(), L = lfLenses(houseById(p.houseId)), x = lf.pv ? L.find(y => y.id === lf.pv) : null;
-  const count = (k, v) => { const t = { ...s }; if (k === "t") t.t = v; else if (k === "cov") t.cov = v; else { t.cfOn = v !== ""; if (v !== "") t.cfIn = +v; } return L.filter(y => lfPass(t, y)).length; };
+  const F = L.map(y => lfFails(s, y)), cand = {};   // each scale's mark counts the lenses that pass every other filter and that mark
+  const count = (k, v) => { const t = { ...s }; if (k === "t") t.t = v; else if (k === "cov") t.cov = v; else { t.cfOn = v !== ""; if (v !== "") t.cfIn = +v; }
+    const c = cand[k] || (cand[k] = L.filter((y, i) => !(F[i] & ~LF_BIT[k]))); return c.filter(y => lfScaleOk(k, t, y)).length; };
   const lensOn = (k, v) => !!x && (k === "t" ? v !== "" && x.sp.stop && x.sp.stop[0] <= +v + 0.05 && !LF_STOPS.some(q => q < +v && x.sp.stop[0] <= q + 0.05) : k === "cov" ? v === x.sp.cov : k === "kind" ? kindTest(v)(x.sp) : k === "mount" ? x.sp.mounts.includes(v) : k === "brand" ? (x.e.it.brand || "Generic") === v : false);
   const ln = d.querySelector(".lf-lensnote"); ln.hidden = !x; if (x) ln.querySelector(".t").innerHTML = `<b dir="auto">${esc(lensShortName(x.e.it, x.sp))}</b>, marked below`;
   d.querySelectorAll(".lf-scale").forEach(sc => { const k = sc.dataset.k;
@@ -198,7 +221,10 @@ function lfRefresh() {
     if (k === "cov") { const ip = d.querySelector("#lfOnly"); ip.disabled = !cv; ip.checked = !!(cv && s.covOnly); ip.closest("label").classList.toggle("off", !cv);   // Any: nothing to narrow, dimmed in its place
       if (!cv) d.querySelector('[data-hv="cov"]').textContent = "\u2014"; d.querySelector('[data-hd="cov"]').textContent = cv && s.covOnly ? "Covers, only" : "Covers, and up"; }
     const tr = sc.querySelector(".lf-mtrack"); if (!tr._drag && tr._val !== cv) lfCenter(tr, cv, false); });
-  d.querySelectorAll(".lf-w").forEach(w => { w.setAttribute("aria-pressed", String(finList(s[w.dataset.k]).includes(w.dataset.val))); w.classList.toggle("lens", lensOn(w.dataset.k, w.dataset.val)); });
+  const wc = lfWordCounts(s, L, F);
+  d.querySelectorAll(".lf-w").forEach(w => { const k = w.dataset.k, v = w.dataset.val, on = finList(s[k]).includes(v), n = wc[k].get(v) || 0;
+    w.setAttribute("aria-pressed", String(on)); w.classList.toggle("lens", lensOn(k, v)); w.querySelector("small").textContent = n;
+    w.classList.toggle("zero", !n && !on); w.disabled = !n && !on; });   // at 0: faint in its place; one already ticked stays ticked and can be unticked
   const go = d.querySelector("#lfGo"); if (go) lfGoText(go, lf.shown);
 }
 /* the scales read from the left (Ofir 18.12): the reading mark sits on the first mark, under the section's title; a mark is chosen by sliding it there */

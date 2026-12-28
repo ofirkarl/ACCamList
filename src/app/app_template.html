@@ -3460,6 +3460,9 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
   text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .lf-w:last-child { border-bottom: 0; }
 .lf-w small { flex: none; display: inline-grid; place-items: center; min-width: 26px; height: 20px; padding: 0 4px; border-radius: 3px; background: color-mix(in srgb, var(--comp) 16%, var(--surface)); font-size: var(--fs-sm); font-weight: 600; color: var(--lf-ci); }
+.lf-w small { min-width: max(26px, calc(var(--lfd, 2) * 1ch)); }   /* the house total's width: a count that drops keeps its box */
+.lf-w.zero { color: var(--muted); opacity: .55; cursor: default; }   /* 0 with the other filters: faint, in its place (never hidden: nothing moves) */
+.lf-w.zero small { background: color-mix(in srgb, var(--muted) 12%, var(--surface)); color: var(--muted); }
 .lf-w[aria-pressed="true"] { color: var(--accent); font-weight: 600; text-decoration-color: var(--comp); }
 .lf-w[aria-pressed="true"] small { background: var(--accent); color: var(--accent-fg); }
 .lf-w.lens { color: var(--accent); text-decoration: underline dashed var(--comp) 2px; }

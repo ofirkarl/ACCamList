@@ -637,8 +637,14 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       if (d.scrollWidth > d.clientWidth + 1 || wide.length) out.push(`something in the filter is wider than it: ${wide.slice(0, 3).map(e => (e.id || e.className) + ' "' + e.textContent.trim().slice(0, 30) + '"').join(", ") || d.scrollWidth + " > " + d.clientWidth}`);
       const go = d.querySelector("#lfGo"); if (!/^Show \d+ lens(es)?$/.test(go.getAttribute("aria-label") || "")) out.push(`Show's words for a screen reader: "${go.getAttribute("aria-label")}"`);
       if (d.classList.contains("lf-short") && innerWidth >= 400 && parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fs-base")) < 17) out.push("Show is shortened at 400px with normal text");
-      const pos = (d.classList.contains("lf-short") ? "short " : "full ") + [...d.querySelectorAll(".lf-sec")].map(s => { const r = R(s); return Math.round(r.top * 10) / 10 + "/" + Math.round(r.height * 10) / 10; }).join(" ") + " " + Math.round(a.left * 10) / 10;
+      const pos = (d.classList.contains("lf-short") ? "short " : "full ") + [...d.querySelectorAll(".lf-sec")].map(s => { const r = R(s); return Math.round((r.top + d.scrollTop) * 10) / 10 + "/" + Math.round(r.height * 10) / 10; }).join(" ") + " " + Math.round(a.left * 10) / 10
+        + " | " + [...d.querySelectorAll(".lf-w")].map(e => { const r = R(e), b = R(e.querySelector("small")); return [r.top + d.scrollTop, r.height, b.left, b.width].map(v => Math.round(v * 10) / 10).join("/"); }).join(" ");   // the words and their count boxes, measured in the filter's own scroll (the check scrolls to tap): counts change, nothing moves
       const s = fin(), p = cur(), L = lfLenses(houseById(p.houseId));
+      // the words' counts follow the other filters (Ofir 28.12): each is lfPass with that word alone in its section; 0 is faint and in place; a ticked 0 stays ticked and tappable
+      for (const e of d.querySelectorAll(".lf-w")) { const k = e.dataset.k, v = e.dataset.val, want = L.filter(y => lfPass({ ...s, [k]: v }, y)).length, n = +e.querySelector("small").textContent, on = e.getAttribute("aria-pressed") === "true";
+        if (n !== want) out.push(`the count beside ${v} is ${n}, want ${want}`);
+        if (e.classList.contains("zero") !== (!n && !on) || e.disabled !== (!n && !on)) out.push(`${v} at ${n}${on ? ", ticked," : ""} is ${e.disabled ? "" : "not "}faint`);
+        const br = document.createRange(); br.selectNodeContents(e.querySelector("small")); const bi = br.getBoundingClientRect(), bb = R(e.querySelector("small")); if (bi.left < bb.left - 0.5 || bi.right > bb.right + 0.5) out.push(`the count beside ${v} runs out of its box`); }
       const marks = [...sec.querySelectorAll(".lf-mk")].map(m => { const want = L.filter(y => lfPass({ ...s, cov: m.dataset.val }, y)).length; return +m.querySelector("em").textContent === want ? "" : `${m.dataset.val || "Any"} shows ${m.querySelector("em").textContent}, want ${want}`; }).filter(Boolean);
       return { out: [...out, ...marks.map(x => "count under the mark: " + x)], pos, st: [lb.textContent, ip.disabled, ip.checked, d.querySelector('[data-hd="cov"]').textContent, lf.shown].join("|") }; });
     const at = `lfonly @${w}px x${k} ${hid}`, steps = [];
@@ -651,8 +657,21 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     await step("FF ticked", () => pg.evaluate(() => { lfSet("cov", "FF"); lfPaint(); }), /^Only FF\|false\|true\|Covers, only\|/);
     await step("Any again", () => pg.evaluate(() => { lfSet("cov", ""); lfPaint(); }), /^Only —\|true\|false\|Covers, and up\|/);
     await step("S35 after Any", () => pg.evaluate(() => { lfSet("cov", "S35"); lfPaint(); }), /^Only S35\|false\|false\|/);
+    // the words' counts change with the scales and the other words, and nothing moves; a word ticked and then brought to 0 stays ticked
+    const wsel = (k, v) => `#lfDrop .lf-w[data-k="${k}"][data-val="${v}"]`, tapW = async (k, v) => { await pg.locator(wsel(k, v)).scrollIntoViewIfNeeded(); await pg.tap(wsel(k, v)); };
+    await step("PL ticked", () => tapW("mount", "PL"));
+    await step("Probe ticked", () => tapW("kind", "probe"));
+    const z = await step("S35 only, Probe at 0", async () => { await pg.evaluate(() => { lfSet("cov", "S35"); fin().covOnly = true; lfPaint(); }); });
+    const zs = await pg.evaluate(s => { const e = document.querySelector(s); return e ? [e.querySelector("small").textContent, e.getAttribute("aria-pressed"), e.disabled].join("|") : "gone"; }, wsel("kind", "probe"));
+    if (!/^\d+\|true\|false$/.test(zs)) bad.push(`${at}: Probe, ticked, at S35 only: ${zs} (it must stay ticked and tappable)`);
+    if (zs.startsWith("0|")) { await step("Probe unticked at 0", () => tapW("kind", "probe"));
+      const zu = await pg.evaluate(s => { const e = document.querySelector(s); return [e.getAttribute("aria-pressed"), e.disabled, e.classList.contains("zero")].join("|"); }, wsel("kind", "probe"));
+      if (zu !== "false|true|true") bad.push(`${at}: Probe unticked at 0: ${zu} (it should be faint)`); }
+    else if (hid === "different") bad.push(`${at}: Probe isn't at 0 with S35 only (${zs}): the check lost its case`);
     await step("ticked, then Reset", async () => { await pg.tap("#lfDrop .lf-only"); await pg.waitForTimeout(200); await pg.tap('[data-act="lf-reset"]'); }, /^Only —\|true\|false\|Covers, and up\|/);
-    for (const [name, pos] of steps.slice(1)) if (pos !== steps[0][1]) bad.push(`${at} ${name}: the filter moved (${steps[0][1]} -> ${pos})`);
+    for (const [name, pos] of steps.slice(1)) if (pos !== steps[0][1]) bad.push(`${at} ${name}: the filter moved (${(() => { const a = steps[0][1].split(" "), c = pos.split(" "), i = a.findIndex((x, j) => x !== c[j]); return `at ${i}: ${a[i]} -> ${c[i]}`; })()})`);
+    const rz = await pg.evaluate(() => { const L = lfLenses(houseById(cur().houseId)); return [...document.querySelectorAll("#lfDrop .lf-w")].filter(e => { const k = e.dataset.k, v = e.dataset.val, n = k === "kind" ? L.filter(x => kindTest(v)(x.sp)).length : k === "mount" ? L.filter(x => x.sp.mounts.includes(v)).length : L.filter(x => (x.e.it.brand || "Generic") === v).length; return +e.querySelector("small").textContent !== n; }).map(e => e.dataset.val).slice(0, 3).join(", "); });
+    if (rz) bad.push(`${at}: after Reset, not the house totals: ${rz}`);
     for (const e of errs) bad.push(`${at}: page error ${e}`);
     await pg.close();
   }
