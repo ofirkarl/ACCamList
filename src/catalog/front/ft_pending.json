@@ -89,11 +89,16 @@
   "different | Richard Gale Optics Clavius Lens Set Of 5": "Richard Gale Optics publishes no thread found;",
   "different | S.M Helios Set Of 7 Lenses - PL Mount": "Soviet lenses rehoused to PL (S.M): the rehouser's figure is needed (the rehousing may add a new front ring);",
   "glikson | Angenieux 28-70 f2.6 EF Mount": "No Angenieux page or rental-house figure found (Glikson's page gives none).",
+  "glikson | Peleng 8mm Fisheye (Super 35 - PL Mount)": "Peleng 8 fisheye (a PL conversion): no maker page (BelOMO) for it; a fisheye's dome front may take no thread at all;",
   "glikson | Zeiss 35mm f/1.4 EF": "Line not stated: Milvus 1.4/35 M72 (ZEISS);",
   "glikson | Zeiss 50mm Macro f/2.0 EF": "Classic Makro-Planar 2/50 (per the page): no two houses give its thread (only Lensrentals' accessory list: 67 mm).",
   "utopia | Atlas DJI Prime 15mm f/1.7 MFT-Mount": "DJI's own spec page (https://www-v1.dji.com/inspire-1-pro-and-raw/spec.html) gives no filter size for the 15mm;",
+  "utopia | Canon J17X7.7B4 Standard Zoom Lens": "B4 broadcast zoom: left out on purpose for now, as in close focus (its f-stop is the house's; the maker's sheet is still to be read);",
   "utopia | Canon Super Telephoto 200mm f/1.8 Optex PL-Mount": "Canon super-tele converted to PL by Optex: the converter gives no figure.",
   "utopia | Canon Super Telephoto 400mm f/2.8 L FD PL-Mount": "Canon super-tele converted to PL by Optex: the converter gives no figure.",
+  "utopia | Fujinon HA18x7.6 BERM HD Tele Lens": "B4 broadcast zoom: left out on purpose for now, as in close focus (its f-stop is the house's; the maker's sheet is still to be read);",
+  "utopia | Fujinon HA19x7.4BERD-S6 Tele Lens": "B4 broadcast zoom: left out on purpose for now, as in close focus (its f-stop is the house's; the maker's sheet is still to be read);",
+  "utopia | Fujinon ZA22x7.6 BERM HD Tele Lens": "B4 broadcast zoom: left out on purpose for now, as in close focus (its f-stop is the house's; the maker's sheet is still to be read);",
   "utopia | Samyang EF 8mm f/3.5 Fisheye Lens": "Utopia's page describes the original 8mm f/3.5 Aspherical IF MC Fish-eye;",
   "utopia | TTArtisan Gfx 17mm f/4 Tilt-Shift Lens": "TTArtisan's page could not be opened;"
  }

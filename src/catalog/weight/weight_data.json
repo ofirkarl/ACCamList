@@ -435,38 +435,26 @@
  },
  "angenieux-ez": {
   "wt": {
-   "15-40": "2100",
-   "22-60": "2100",
-   "30-90": "2100",
-   "45-135": "2100",
-   "30-90 T2": "2100",
-   "45-135 T3": "2100",
    "15-40 T2": "2100",
    "22-60 T3": "2100",
+   "30-90 T2": "2100",
+   "45-135 T3": "2100",
    "45-165 T2.3": "2600",
    "68-250 T3.5": "2600"
   },
   "src": {
-   "15-40": "https://www.angenieux.com/lenses/type-ez-series/",
-   "22-60": "https://www.angenieux.com/lenses/type-ez-series/",
-   "30-90": "https://www.angenieux.com/lenses/type-ez-series/",
-   "45-135": "https://www.angenieux.com/lenses/type-ez-series/",
-   "30-90 T2": "https://www.angenieux.com/lenses/type-ez-series/",
-   "45-135 T3": "https://www.angenieux.com/lenses/type-ez-series/",
    "15-40 T2": "https://www.angenieux.com/lenses/type-ez-series/",
    "22-60 T3": "https://www.angenieux.com/lenses/type-ez-series/",
+   "30-90 T2": "https://www.angenieux.com/lenses/type-ez-series/",
+   "45-135 T3": "https://www.angenieux.com/lenses/type-ez-series/",
    "45-165 T2.3": "https://www.angenieux.com/lenses/type-ez-series/",
    "68-250 T3.5": "https://www.angenieux.com/lenses/type-ez-series/"
   },
   "check": {
-   "15-40": "maker",
-   "22-60": "maker",
-   "30-90": "maker",
-   "45-135": "maker",
-   "30-90 T2": "maker",
-   "45-135 T3": "maker",
    "15-40 T2": "maker",
    "22-60 T3": "maker",
+   "30-90 T2": "maker",
+   "45-135 T3": "maker",
    "45-165 T2.3": "maker",
    "68-250 T3.5": "maker"
   }
@@ -2672,13 +2660,13 @@
  },
  "canon-hj11x4.7b": {
   "wt": {
-   "4.7-52": "2000"
+   "4.7-52 T2.1": "2000"
   },
   "src": {
-   "4.7-52": "https://tv.manualsonline.com/manuals/mfg/canon/fk14560.html?p=9"
+   "4.7-52 T2.1": "https://tv.manualsonline.com/manuals/mfg/canon/fk14560.html?p=9"
   },
   "check": {
-   "4.7-52": "maker"
+   "4.7-52 T2.1": "maker"
   },
   "rx": "^canon hj11x4\\.7b"
  },
@@ -2708,13 +2696,13 @@
  },
  "canon-hj21x7.5b": {
   "wt": {
-   "7.5-158": "2700"
+   "7.5-158 T2.1": "2700"
   },
   "src": {
-   "7.5-158": "https://tv.manualsonline.com/manuals/mfg/canon/fk14560.html?p=9"
+   "7.5-158 T2.1": "https://tv.manualsonline.com/manuals/mfg/canon/fk14560.html?p=9"
   },
   "check": {
-   "7.5-158": "maker"
+   "7.5-158 T2.1": "maker"
   },
   "rx": "^canon hj21x7\\.5b"
  },
@@ -2792,13 +2780,13 @@
  },
  "fujinon-za22x7.6": {
   "wt": {
-   "7.6-167": "1850"
+   "7.6-167 f/1.8": "1850"
   },
   "src": {
-   "7.6-167": "https://www.fujifilm.com/de/en/business/cine-and-broadcast/portablelens/23za"
+   "7.6-167 f/1.8": "https://www.fujifilm.com/de/en/business/cine-and-broadcast/portablelens/23za"
   },
   "check": {
-   "7.6-167": "maker"
+   "7.6-167 f/1.8": "maker"
   },
   "rx": "^fujinon za22x7\\.6"
  },
@@ -2843,15 +2831,15 @@
  },
  "laowa-periprobe": {
   "wt": {
-   "24": "770",
+   "24 T14": "770",
    "24 T14–T40": "770"
   },
   "src": {
-   "24": "https://www.venuslens.net/product/laowa-24mm-t14-2x-periprobe/",
+   "24 T14": "https://www.venuslens.net/product/laowa-24mm-t14-2x-periprobe/",
    "24 T14–T40": "https://www.venuslens.net/product/laowa-24mm-t14-2x-periprobe/"
   },
   "check": {
-   "24": "maker",
+   "24 T14": "maker",
    "24 T14–T40": "maker"
   },
   "rx": "laowa 24mm (t14-40 ff 2x )?periprobe"
@@ -2906,6 +2894,11 @@
    "85 T2.3": "maker"
   },
   "rx": "^petzval (58|85)mm t2\\.\\d tls"
+ },
+ "sigma-70-200-sports-ef": {
+  "wt": {},
+  "src": {},
+  "check": {}
  },
  "leica-m08-set": {
   "wt": {
