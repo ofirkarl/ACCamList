@@ -3686,3 +3686,10 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
 { ok(A.ITEM.get("different:laowa-24mm-probe-lens-pl-mount").it.lens.stop === "f/14" && A.ITEM.get("different:carl-zeiss-makro-planar-4-120mm").it.lens.stop === "f/4", "a stop the page gives (Laowa 24 probe f/14) or the name writes its own way (4/120mm)");
   ok(A.ITEM.get("different:mamiya-sekor-c-y-b-lens-set-of-5").it.lens.focals === "35, 45, 55, 80, 150mm" && A.ITEM.get("different:s-m-helios-set-of-7-lenses-pl-mount").it.lens.stops["85"] === "f/1.5", "sets read from the house's photo: Mamiya Y.B 5, S.M Helios");
 }
+
+// the other houses' pages (ACC Boss 28.12): stops, a focal length and coverage the page gives, Glikson's Atlas Mercury set
+{ const L = id => A.ITEM.get(id).it.lens;
+  ok(L("fitussi:angenieux-22-60-mm-full-frame-pl").stop === "T3" && L("utopia:canon-hj21x7-5b-hd-cine-zoom-lens").stop === "T2.1" && L("glikson:peleng-8mm-fisheye-super-35-pl-mount").stop === "f/3.5", "stops from the house's page: Angenieux 22-60 T3, Canon HJ21 T2.1, Peleng 8 f/3.5");
+  ok(L("utopia:zeiss-master-macro-100-pl-mount").focals === "100mm" && L("utopia:schneider-isco4all-lens-set-43-58-85mm-54mm-cu-1-x1-5-t-2-4-ef-mount").coverage === "FF", "Master Macro 100 gets its focal length, Utopia's ISCO4all FF, from the page");
+  ok(L("glikson:atlas-mercury-anamorphic-1-5x-full-frame").focals === "36, 42, 72mm", "Glikson's Atlas Mercury set lists its lenses from the page");
+}

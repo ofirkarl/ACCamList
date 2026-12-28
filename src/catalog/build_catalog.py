@@ -214,6 +214,17 @@ PAGE_STOP = {  # the page (or the name, written in a way the parser misses) give
     "different:carl-zeiss-makro-planar-4-120mm": "f/4",          # the name: "4/120mm"
     "different:arriflex-carl-zeiss-sonnar-2-8-180mm": "f/2.8",   # the name: "2.8/ 180mm"
     "different:fujinon-xf-18-120mmf4-lm-pz-wr": "f/4",           # the name: "18-120mmF4"
+    "utopia:laowa-24mm-periprobe-2x-full-frame-lens-pl-mount": "T14",   # "T/14-40"
+    "utopia:canon-hj11x4-7b-hd-wide-cine-zoom-lens": "T2.1", "utopia:canon-hj21x7-5b-hd-cine-zoom-lens": "T2.1",   # "Cine Zoom Lens T2.1"
+    "utopia:canon-j17x7-7b4-standard-zoom-lens": "f/1.8",   # "F-Stop 1.8"
+    **{f"utopia:fujinon-{k}": "f/1.8" for k in ("ha18x7-6-berm-hd-tele-lens", "ha19x7-4berd-s6-tele-lens", "za22x7-6-berm-hd-tele-lens")},   # "Fast f/1.8 Max Aperture"
+    "fitussi:angenieux-15-40mm-super35-pl": "T2", "fitussi:angenieux-30-90mm-super35": "T2",   # "f/1.9, T2.0"
+    "fitussi:angenieux-22-60-mm-full-frame-pl": "T3", "fitussi:angenieux-45-135-mm-full-frame-pl": "T3",   # "f/2.8 – T3.0"
+    "glikson:peleng-8mm-fisheye-super-35-pl-mount": "f/3.5",   # "3.5 F stop"
+}
+PAGE_LENS = {  # other lens fields the page gives, filled only where empty
+    "utopia:zeiss-master-macro-100-pl-mount": {"focals": "100mm", "stop": "T2", "coverage": "S35"},   # "100 mm macro", "T2.0 (infinity)", "Designed for the ANSI Super 35 image format"
+    "utopia:schneider-isco4all-lens-set-43-58-85mm-54mm-cu-1-x1-5-t-2-4-ef-mount": {"coverage": "FF"},   # "the world's first full frame lens set"
 }
 STOP_FIX = {
     **{f"different:zeiss-ultra-prime-{f}mm-t1-7": "T1.9" for f in (16, 24, 32, 50, 65, 85)},   # ZEISS Ultra Prime: T1.9
@@ -511,6 +522,8 @@ def build(houses):
                             lm["stops"] = SET_STOPS[iid]
                         if PAGE_STOP.get(iid) and not lm.get("stop"):
                             lm["stop"] = PAGE_STOP[iid]
+                        for k, v in PAGE_LENS.get(iid, {}).items():
+                            lm.setdefault(k, v)
                         if PAGE_MOUNT.get(iid):
                             lm["mounts"] = PAGE_MOUNT[iid]
                         if STOP_FIX.get(iid):

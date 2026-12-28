@@ -392,7 +392,7 @@ SETS = {  # normalized original name -> focal lengths, stop, coverage, squeeze, 
         "Fujinon MK18-55 & MK50-135 T2.9 Cine-Style Lens Kit (E-Mount)": dict(f=["18-55", "50-135"], t="T2.9", c="S35", fd="85"),
         "DZOFilm Catta Ace FF 35-80 & 70-135mm T2.9 Zoom Lens Bundle (PL/EF)": dict(f=["35-80", "70-135"], t="T2.9", c="FF"),
     },
-    "glikson": {  # from each set's page on arielglikson.com (19.12.26); CP.3 stop from ZEISS. Atlas Mercury: the page doesn't list the lenses
+    "glikson": {  # from each set's page on arielglikson.com (19.12.26); CP.3 stop from ZEISS
         "Zeiss CP.3 21/35/50/85 mm (Full Frame - EF Mount)": dict(f=S(21, 35, 50, 85), t="T2.1", c="FF"),
         "Cooke Mini S4i Set T2.8 (Super 35 - PL Mount)": dict(f=S(18, 25, 32, 50, 75, 100), t="T2.8", c="S35"),
         "Zeiss Super Speed Mark ll T1.3 (Super 35 - PL Mount)": dict(f=S(18, 25, 35, 50, 85), t="T1.3", c="S35"),
@@ -400,6 +400,7 @@ SETS = {  # normalized original name -> focal lengths, stop, coverage, squeeze, 
         "Leica M0.8 Lens Set (Full Frame - Leica M Mount)": dict(f=S(21, 28, 35, 50, 75, 90), t="f/0.95–f/2", c="FF"),
         "Lomo Prime Lenses Set (Super 35 - PL Mount)": dict(f=S(18, 22, 28, 35, 50, 75, 100, 200), c="S35", note="the page: fastest stop T2.2"),
         "XEEN CF Lens Set T1.5 Full Frame (Full Frame - PL Mount)": dict(f=S(16, 24, 35, 50, 85), t="T1.5", c="FF"),
+        "Atlas Mercury Anamorphic 1.5x Full-Frame": dict(f=S(36, 42, 72), t="T2.2", c="FF", sq="1.5x"),   # the page now lists "36, 42, 72 mm" (28.12.26)
     },
     "different": {  # from each set's page on diff-e-rent.com (26.11.26); sets whose page doesn't list the lenses are left out
         "DZOFILM Vespid FF Lens set of 7 (PL mount)": dict(f=["25", "35", "50", "75", "90 macro", "100", "125"], t="T2.1–T2.8", c="FF"),
