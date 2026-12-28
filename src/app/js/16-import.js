@@ -363,7 +363,7 @@ const IMP_BATT = [[/\b(?:sony\s+)?(?:fx3|fx30|a7\s?s\s?(?:iii|3)|a7\s?r?\s?(?:ii
   [/\b(?:canon\s+)?(?:c70|c80|c200|c400|c300\s*(?:mk|mark)?\s*(?:ii|iii|2|3)|c500\s*(?:mk|mark)?\s*(?:ii|2))\b/gi, "BP-A"],
   [/\b(?:canon\s+)?(?:eos\s+)?(?:r5|r6|r7|5d\s*(?:mk|mark)?\s*(?:ii|iii|iv|2|3|4)?)\b|\b(?:bmpcc|blackmagic\s+pocket(?:\s+cinema\s+camera)?)\s*4k\b/gi, "LP-E6"],
   [/\b(?:panasonic\s+)?(?:lumix\s+)?gh5s?\b/gi, "DMW-BLF19"],
-  [/\b(?:panasonic\s+)?(?:lumix\s+)?(?:dc-?)?gh6\b/gi, "DMW-BLK22"],   // Panasonic's own battery page (help.na.panasonic.com, "DC-GH6": DMW-BLK22); ACC Boss ruling 28.12. The GH7 waits for a Panasonic page that names its battery
+  [/\b(?:panasonic\s+)?(?:lumix\s+)?(?:dc-?)?gh[67]\b/gi, "DMW-BLK22"],   // Panasonic: the DC-GH6 (help.na.panasonic.com battery page) and the DC-GH7 (Complete Guide DVQP3109, eww.pavc.panasonic.co.jp/dscoi/DC-GH7/html/DC-GH7_DVQP3109_eng/0011.html: "The battery that can be used with the camera is DMW-BLK22"; the BLF19 fits only with limits) take the DMW-BLK22 (ACC Boss rulings 28.12, Data Research)
   [/\b(?:dji\s+)?(?:ronin\s+4d|ronin\s+2|4d)(?:\s+(?:4-axis\s+)?(?:cinema\s+)?camera)?(?:\s+[68]k)?\b/gi, "DJI TB50"]];   // the Ronin 4D's (and Ronin 2's) battery is the TB50 (Ofir 21.12)
 const impBattFor = t => /\b(?:batter(?:y|ies)|batts?)\b/i.test(t) && !/\b(?:v[\s-]?(?:lock|mount)|gold[\s-]?mount|b[\s-]?mount|brick|block)\b/i.test(t) ? IMP_BATT.reduce((s, [re, b]) => s.replace(re, b), t) : t;
 let IMP_IX = null;

@@ -3725,3 +3725,11 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(C.impBattFor("GH6 Batteries") === "DMW-BLK22 Batteries" && C.impBattFor("Panasonic Lumix GH6 batteries") === "DMW-BLK22 batteries" && C.impBattFor("DC-GH6 battery") === "DMW-BLK22 battery"
     && C.impBattFor("Panasonic GH6") === "Panasonic GH6" && C.impBattFor("GH5 Batteries") === "DMW-BLF19 Batteries", "import: GH6 batteries are Panasonic's DMW-BLK22; a GH6 line without batteries stays the camera");
   global.window = W0; }
+{ // the GH7's battery (ACC Boss ruling 28.12; Panasonic's GH7 Complete Guide DVQP3109: "The battery that can be used with the camera is DMW-BLK22")
+  const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
+  const C = new Function(js + ";return { impBattFor };")();
+  ok(C.impBattFor("GH7 Batteries") === "DMW-BLK22 Batteries" && C.impBattFor("Panasonic Lumix GH7 battery") === "DMW-BLK22 battery" && C.impBattFor("DC-GH7 batts") === "DMW-BLK22 batts" && C.impBattFor("Panasonic GH7") === "Panasonic GH7",
+    "import: GH7 batteries are Panasonic's DMW-BLK22; a GH7 line without batteries stays the camera");
+  global.window = W0;
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, gh7 = [...A.ITEM.values()].some(x => /\bGH7\b/.test(x.it.name));
+  for (const h of ["utopia", "fitussi", "different", "ag", "glikson"]) for (const t of ["GH7 Batteries", "Panasonic Lumix GH7 batteries"]) { const r = A.impParse(t, h)[0]; ok(!/\bGH7\b/.test(nm(r.id)), `import (${h}): "${t}" is never the GH7 camera: ${r.kind} ${nm(r.id) || "nothing"}${gh7 ? "" : " (no GH7 in the test catalog)"}`); } }
