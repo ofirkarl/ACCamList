@@ -3767,3 +3767,8 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   const lost = own.filter(([id, e]) => R.impParse([e.it.brand, e.it.name].filter(Boolean).join(" "), e.h.id)[0].id !== id).map(([, e]) => e.it.name);
   ok(own.length >= 20 && !lost.length && R.impParse("FX3 battery charger", "utopia")[0].id && !isCam(R.ITEM.get(R.impParse("FX3 battery charger", "utopia")[0].id)), `import: battery plates, chargers, grips and dummies find themselves (${own.length}): ${lost.join(" | ")}`);
   global.window = W0; }
+
+// two more Diff-e-rent sets (ACC Boss 28.12): SLR Magic APO MicroPrime from the house's photo; Zeiss B Speed, the 2 of 5 the page names
+{ const L = id => A.ITEM.get(id).it.lens;
+  ok(L("different:slr-magic-apo-microprime-cine-set-of-4").focals === "25, 32, 50, 85mm" && L("different:carl-zeiss-uncoated-b-speed-lens-lens-set-of-5").count === 5 && L("different:carl-zeiss-uncoated-b-speed-lens-lens-set-of-5").focals === "18, 25mm", "SLR Magic APO set of 4 and the B Speed's two named lenses (of 5)");
+}
