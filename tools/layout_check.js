@@ -199,7 +199,7 @@ const ROLE = [
   ["row", ".lf-row"], ["scale", ".lf-tk"],
   ["primary", ".btn.primary, .btn.pri"],
   ["destructive", ".btn.danger, .btn.clear-list"],
-  ["tool", ".btn.icon-btn.lt-ico:not(.primary), .search-row > .btn.icon-btn:not(.primary)"],   // the tool rows' small icons and the line editor's ⋯, bare (Ofir 28.12, A in the whole app): no frame, 44 square; a menu open gives its ⋯ a faint fill
+  ["tool", ".btn.icon-btn.lt-ico:not(.primary), .search-row > .btn.icon-btn:not(.primary), .topbar .iconbtn.theme-btn, .cap > .btn.icon-btn.ed-pen"],   // the tool rows' small icons and the line editor's ⋯, bare (Ofir 28.12, A in the whole app): no frame, 44 square; a menu open gives its ⋯ a faint fill. Since 29.12 also the top bar's icons and edit mode's pencil (Ofir: "תוריד מסגרות"), the pencil of the line being edited with the faint fill
   ["icon", ".btn.icon-btn, .iconbtn.theme-btn, .iconbtn.cb-cmp"],
   ["tile", ".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head, .pv-b, .cpf-src, .sel-b"],   // .sel-b: the selection's bar, an icon over its word   // .cpf-src: a list to copy from or to; .pv-b: Preview's save and send, an icon over its word
   ["target", ".qa .qt"],   // the add row's item chip: a faint fill of the accent, the item a sub-item or note goes to; short of room its name ends in … (approved 28.12 in its preview; the whole name in its label and its sheet)
@@ -1029,6 +1029,39 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       return out; });
     for (const x of moved) bad.push(`${tag}: ${x}`);
     for (const x of errs) bad.push(`${tag}: ${x}`);
+    await pg.close(); }
+  // ICO (Ofir 29.12, "תוריד מסגרות"; ACC Boss): the bare icons (the tool role: the tool rows, the line editor's ⋯, the top bar, edit
+  // mode's pencil) pass 3:1 against what is behind them, in the pixels on screen, in the light and the dark theme; a keyboard's focus on
+  // each shows its 2px ring
+  if (!ONLY || ONLY.includes("ico")) for (const th of ["light", "dark"]) for (const name of ["home", "addgear", "camlist", "editdeep", "camedit", "cameditor"]) {
+    const pg = await b.newPage({ viewport: { width: 400, height: 820 }, hasTouch: true, colorScheme: th }), tag = `ico ${name} ${th}`, errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg);
+    await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+    try { const cdp = await pg.context().newCDPSession(pg); await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true }); } catch (e) {}
+    const sel = ROLE.find(([r]) => r === "tool")[1];
+    const qs = await pg.evaluate(({ setup, th, sel }) => { setTheme(th); app.settings.welcomed = true; closeModal();
+      const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "T", houseId: "utopia" }); P.byCat = true;
+      app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 60 === 0).forEach(it => setQty(P, it.id, 1));
+      closeModal(); eval(setup); closeModal(); window.scrollTo(0, 0);
+      window.__ico = [...document.querySelectorAll(sel)].filter(e => { const r = e.getBoundingClientRect(); if (!r.width || r.top < 0 || r.bottom > innerHeight - 70) return false;
+        const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return h && (h === e || e.contains(h)) && getComputedStyle(e).visibility !== "hidden" && !e.disabled; });
+      return window.__ico.map(e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, nm: e.getAttribute("aria-label") || e.className }; }); }, { setup: SCREENS[name], th, sel });
+    if (!qs.length) bad.push(`${tag}: no bare icon on screen`);
+    for (const q of qs) {
+      const png = await pg.screenshot({ clip: { x: Math.max(0, Math.floor(q.x)), y: Math.max(0, Math.floor(q.y)), width: Math.ceil(q.w), height: Math.ceil(q.h) } });
+      const c = await pg.evaluate(async b64 => { const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
+        const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height; const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0); const d = cx.getImageData(0, 0, cv.width, cv.height).data;
+        const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+        const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        const px = (x, y) => { const k = (y * cv.width + x) * 4; return [d[k], d[k + 1], d[k + 2]]; }, edge = [];
+        for (let x = 0; x < cv.width; x++) edge.push(px(x, 1), px(x, cv.height - 2));
+        const med = j => edge.map(c => c[j]).sort((a, b) => a - b)[edge.length >> 1], bg = [med(0), med(1), med(2)]; let best = 1;
+        for (let y = 4; y < cv.height - 4; y++) for (let x = 4; x < cv.width - 4; x++) best = Math.max(best, cr(px(x, y), bg));
+        return best; }, png.toString("base64"));
+      if (c < 3) bad.push(`${tag}: the icon "${q.nm}" is ${c.toFixed(2)}:1 against what is behind it, under 3:1`); else if (process.env.ICO_LOG) console.log(`${tag}: ${q.nm} ${c.toFixed(2)}:1`);
+    }
+    const foc = await pg.evaluate(() => window.__ico.map(e => { e.focus(); const s = getComputedStyle(e), ok = document.activeElement === e && s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2; e.blur(); return ok ? "" : `the icon "${e.getAttribute("aria-label") || e.className}" shows no 2px ring on a keyboard's focus`; }).filter(Boolean));
+    for (const x of foc.concat(errs)) bad.push(`${tag}: ${x}`);
     await pg.close(); }
   // KBERR (Code review's c72117d, 28.12: Save or Add tapped with the field empty, on a touch screen): "Fill this in first." shows in the
   // field's hint, or laid over the space under it; nothing in the form moves, the keyboard doesn't open, the words sit inside their box

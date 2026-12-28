@@ -3306,7 +3306,7 @@ global.fsFatalTest = () => {
   ok(rows.length > 5 && pens.every(Boolean), `edit mode: every item's Edit is the pencil alone in the row's end column (${rows.length} rows)`);
   ok(pens.some(n => /Black Pro-Mist/.test(n)) && rows.every((x, i) => x.includes(`<span class="nm">`) && pens[i]), "named Edit <item name>");
   ok(!rows.some(x => />Edit<\/button>/.test(x)), "no word Edit in the rows");
-  ok(/:root :is\(#tree li\.item\.edit, #listSecs li\.line\.edit > \.l-g2\) > \.cap \{ position: relative; inset: auto; width: auto; height: auto; display: flex; align-items: center; justify-content: flex-end; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; \}/.test(builtHtml), "the end column in edit mode: the icon role's pencil, framed tight, no tinted block (Ofir 24.12)");
+  ok(/:root :is\(#tree li\.item\.edit, #listSecs li\.line\.edit > \.l-g2\) > \.cap \{ position: relative; inset: auto; width: auto; height: auto; display: flex; align-items: center; justify-content: flex-end; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; \}/.test(builtHtml), "the end column in edit mode: the pencil alone, no tinted block (Ofir 24.12; the pencil bare since 29.12)");
 }
 
 // one grip and one edit mode for Add Gear and the Camera List (Ofir 24.12, via ACC Boss): the grip is three dots on a tab of the
@@ -4024,4 +4024,13 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(/:focus,\s*:root :is\(#fl-a#fl-z, \.search, \.mc-search, \.pk-search\):focus-within[^{]*\{ border-color: transparent; box-shadow: inset 0 -2px 0 var\(--accent\); \}/.test(css), "fields: focused, the line the accent and 2px (nothing moves)");
   ok(/\.kb-on \{ border-color: transparent; box-shadow: inset 0 -2px 0 var\(--danger\); \}/.test(css), "fields: \"Fill this in first.\" the line in the danger colour");
   ok(/:root :is\(\.lt-ico, \.search-row > \.btn\.icon-btn\):not\(\.primary\):not\(\[aria-pressed="true"\]\) \{ border-color: transparent; background: none; box-shadow: none; color: var\(--accent\); \}/.test(css), "tool icons: bare, the pressed ones stay the filled primary");
+}
+
+// The top bar's icons and edit mode's pencil, bare (Ofir 29.12, "תוריד מסגרות"; ACC Boss): no border, fill or shadow, in the accent,
+// the pencil of the line being edited with the open ⋯'s faint fill
+{
+  const css = builtHtml;
+  ok(/:root :is\(\.topbar \.iconbtn\.theme-btn, \.cap > \.btn\.icon-btn\.ed-pen\) \{ border-color: transparent; background: none; box-shadow: none; color: var\(--accent\); \}/.test(css), "top bar icons and the edit pencil: bare, in the accent");
+  ok(/:root \.cap > \.btn\.icon-btn\.ed-pen\[aria-expanded="true"\] \{ background: color-mix\(in srgb, var\(--accent\) 13%, transparent\); \}/.test(css), "the pencil of the line being edited: the faint fill, as an open ⋯");
+  ok(["themeBtn", "shareBtn", "helpBtn", "setBtn"].every(id => new RegExp(`<button class="iconbtn theme-btn" id="${id}"`).test(css)), "the top bar's four icons keep their class and place");
 }

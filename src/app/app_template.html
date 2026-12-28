@@ -4044,7 +4044,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root #listSecs li.line > .l-g2 > .l-right .l-bottom { display: flex; align-items: center; height: 100%; }
 :root #listSecs li.line.edit > .l-g2 { position: relative; min-height: 0; padding-inline-end: 0; grid-template-columns: minmax(0, 1fr) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n r" "m m" "c c"; }
 :root #listSecs li.line.edit > .l-g2 > .cap { grid-area: r; justify-self: end; align-self: center; }
-/* edit mode's Edit (Ofir 24.12, his phone): only the pencil, the icon role's 44px button, its frame tight around it; no product page */
+/* edit mode's Edit (Ofir 24.12, his phone): only the pencil, a 44px icon button, bare since 29.12 (the top bar's icons' look); no product page */
 :root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap { position: relative; inset: auto; width: auto; height: auto; display: flex; align-items: center; justify-content: flex-end; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 :root .tabpane .list-tools.lt-one { container-type: scroll-state; }   /* (the search no longer wraps to a line of its own: one bar height everywhere) */
 /* the bar (Ofir 24.12, S2): the field, then its buttons at the end, 44px high, the same slots in both screens (Add Gear: Lens, Open all,
@@ -4201,6 +4201,10 @@ html[data-house="ag"] { --ph-ink: var(--house-ag-ink); } html[data-house="glikso
    their 44px touch kept. Pressed on (edit's ✓, Done) they stay the filled primary; a menu open marks its ⋯ with a faint fill */
 :root :is(.lt-ico, .search-row > .btn.icon-btn):not(.primary):not([aria-pressed="true"]) { border-color: transparent; background: none; box-shadow: none; color: var(--accent); }
 :root :is(.lt-ico, .search-row > .btn.icon-btn):not(.primary)[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 13%, transparent); }
+/* the top bar's icons (theme, share, help, settings) and the pencil at a row's end in edit mode (Ofir 29.12, "תוריד מסגרות"; ACC Boss):
+   the same bare look, in the accent, 44 square, in the same places; the pencil of the line being edited marked as the open ⋯ is */
+:root :is(.topbar .iconbtn.theme-btn, .cap > .btn.icon-btn.ed-pen) { border-color: transparent; background: none; box-shadow: none; color: var(--accent); }
+:root .cap > .btn.icon-btn.ed-pen[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 13%, transparent); }
 /* the line's editor (Ofir 28.12): no block of its own, a hairline above it; the ⋯ at its top right, level with Name; Done the one filled button */
 :root #listSecs li.line .editor { position: relative; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 14px 0 6px; margin-top: 6px; }
 :root #listSecs .editor > .field:first-child > label { display: flex; align-items: center; min-height: 44px; margin-top: -10px; padding-inline-end: 52px; }
