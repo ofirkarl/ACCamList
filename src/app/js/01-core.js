@@ -22,11 +22,24 @@ function kbMay(el) {
   const t = kb.tap, lb = t && t.closest && t.closest("label");
   return !!t && (el.contains(t) || (lb && lb.control === el) || (!!el.id && t.id === el.id)); // the tap was on this field (it may be drawn anew)
 }
-function kbFlag(el) {   // a save with this field empty: say so by the field, no keyboard
+function kbFlag(el) {   // a save with this field empty: say so by the field, no keyboard, and nothing moves (Design 28.12)
   el.setAttribute("aria-invalid", "true");
-  let m = el.nextElementSibling; if (!(m && m.classList.contains("kb-err"))) { m = document.createElement("span"); m.className = "err kb-err"; m.setAttribute("role", "alert"); m.textContent = "Fill this in first."; el.insertAdjacentElement("afterend", m); }
-  const off = () => { el.removeAttribute("aria-invalid"); m.remove(); el.removeEventListener("input", off); }; el.addEventListener("input", off);
-  try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { el.scrollIntoView(); }
+  const MSG = "Fill this in first.", lb = el.closest && el.closest("label");
+  let h = el.nextElementSibling; while (h && !h.classList.contains("hint") && !kbText(h) && h.tagName !== "BUTTON") h = h.nextElementSibling;
+  if (!(h && h.classList.contains("hint")) && lb && lb.nextElementSibling && lb.nextElementSibling.classList.contains("hint")) h = lb.nextElementSibling;
+  let undo;
+  if (h && h.classList.contains("hint")) {   // its hint says it instead, in the same place
+    if (!h.classList.contains("kb-on")) { const was = h.textContent, wasHidden = h.hidden; h.textContent = MSG; h.hidden = false; h.classList.add("err", "kb-on"); h.setAttribute("role", "alert");
+      undo = () => { h.textContent = was; h.hidden = wasHidden; h.classList.remove("err", "kb-on"); h.removeAttribute("role"); }; }
+  } else {                                     // or a line laid over the space under the field
+    const box = el.parentElement; let m = box.querySelector(":scope > .kb-err");
+    if (!m) { if (getComputedStyle(box).position === "static") box.style.position = "relative";
+      m = document.createElement("span"); m.className = "err kb-err"; m.setAttribute("role", "alert"); m.textContent = MSG;
+      Object.assign(m.style, { position: "absolute", top: (el.offsetTop + el.offsetHeight + 2) + "px", insetInlineStart: el.offsetLeft + "px", zIndex: "1", pointerEvents: "none", whiteSpace: "nowrap" });
+      box.appendChild(m); undo = () => m.remove(); }
+  }
+  if (undo) { const off = () => { el.removeAttribute("aria-invalid"); undo(); el.removeEventListener("input", off); }; el.addEventListener("input", off); }
+  try { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) { el.scrollIntoView(false); }
 }
 if (typeof HTMLElement !== "undefined" && !HTMLElement.prototype.focus.kbGuard) {
   // what was empty in the form of the button tapped (Save, Add): a focus() on one of those right after is "fill this in", not "start writing"

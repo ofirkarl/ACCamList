@@ -101,8 +101,10 @@ const FOCUSED = `(() => { const a = document.activeElement; const t = !!a && (a.
       await pg.tap("#q"); ok(await pg.evaluate(() => document.activeElement && document.activeElement.id === "q"), "the search field takes the cursor from one tap");
       await pg.evaluate(() => { document.activeElement.blur(); closeModal(); app.formFor = null; app.view = "form"; render(); document.getElementById("f-name").value = ""; });
       const save = await pg.$("#prodForm [type=submit], #prodForm .btn.primary");
-      if (save) { await save.tap(); await pg.waitForTimeout(200);
-        ok(!(await pg.evaluate(FOCUSED)) && await pg.evaluate(() => !!document.querySelector("#f-name + .kb-err, #f-name ~ .kb-err") && document.getElementById("f-name").getAttribute("aria-invalid") === "true"), "Save with no name: the message by the field, no keyboard"); }
+      const ys = () => pg.evaluate(() => [...document.querySelectorAll("#prodForm label, #prodForm .btn")].map(x => Math.round(x.getBoundingClientRect().top + scrollY)).join());
+      if (save) { const y0 = await ys(); await save.tap(); await pg.waitForTimeout(400);
+        ok(y0 === await ys(), "the message moves nothing on the form (nothing jumps)");
+        ok(!(await pg.evaluate(FOCUSED)) && await pg.evaluate(() => !!document.querySelector("#prodForm .kb-err, #prodForm .hint.kb-on") && document.getElementById("f-name").getAttribute("aria-invalid") === "true"), "Save with no name: the message by the field, no keyboard"); }
       else ok(false, "the new production form's Save button was found");
       await ctx.close(); }
     { const { pg, ctx } = await open(false);
