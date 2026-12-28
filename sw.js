@@ -1,7 +1,7 @@
 /* AC CamList service worker: opens offline, picks up new versions on the next visit. */
-const CACHE = 'accam-202612280739';
+const CACHE = 'accam-202612280757';
 // the catalog has its own file, named by its content (tools/build.py)
-const SHELL = ['./', 'index.html', 'config.js', 'catalog-bc7b3b1e8c.js', 'manifest.webmanifest', 'icons/icon-192-v6.png', 'icons/icon-512-v6.png', 'icons/favicon-32-v5.png'];
+const SHELL = ['./', 'index.html', 'config.js', 'catalog-ba8c5c9237.js', 'manifest.webmanifest', 'icons/icon-192-v6.png', 'icons/icon-512-v6.png', 'icons/favicon-32-v5.png'];
 // fonts, the Firebase library and the Word/PDF helpers: one address is always the same file, so they're kept across versions
 const LIBS = 'accam-libs-2';
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
