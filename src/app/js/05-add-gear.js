@@ -422,7 +422,7 @@ const cfOut = (s, it, sp, pos) => { if (!s.cfOn) return false; const v = lensCfI
 const numIn = s => parseFloat(String(s || "").replace(",", "."));
 const fmtN = x => String(Math.round(x * 10) / 10);
 const COVER = { "2/3": 0, S16: 1, MFT: 2, "APS-C": 3, S35: 4, FF: 5, LF: 6, MF: 7 };
-const MOUNTS = [["PL", "PL"], ["LPL", "LPL"], ["EF", "Canon EF"], ["E", "Sony E"], ["L", "L-Mount"], ["M", "Leica M"], ["MFT", "Micro Four Thirds"], ["G", "Fujifilm G"], ["DL", "DJI DL"], ["B4", "B4 (2/3\")"], ["Other", "Other"]];
+const MOUNTS = [["PL", "PL"], ["LPL", "LPL"], ["EF", "Canon EF"], ["E", "Sony E"], ["RF", "Canon RF"], ["L", "L-Mount"], ["M", "Leica M"], ["Z", "Nikon Z"], ["F", "Nikon F"], ["X", "Fujifilm X"], ["MFT", "Micro Four Thirds"], ["G", "Fujifilm G"], ["DL", "DJI DL"], ["B4", "B4 (2/3\")"], ["Other", "Other"]];
 const CINE_SUBS = ["cine_sets", "cine_primes", "cine_zooms", "anamorphic", "specialty", "pl"];
 /* which mounts a lens comes in: from its name ("PL/EF/E Mount", "LPL-Mount", "For Sony E"), else from where the rental house lists it */
 function lensMounts(it, sub, sp) {
@@ -430,9 +430,13 @@ function lensMounts(it, sub, sp) {
   const n = it.name || "", m = new Set();
   if (/\bLPL\b/.test(n)) m.add("LPL");
   if (/\bPL\b/.test(n)) m.add("PL");
-  if (/\bEF\b|\bEF(?=\d)|\bEF-S\b/.test(n)) m.add("EF");
+  if (/\bEF\b|\bEF(?=\d)|\bEF-S\b|\bZE\b/.test(n)) m.add("EF");   // ZEISS ZE is its EF line
+  if (/\bRF(-S)?\b/.test(n)) m.add("RF");
+  if (/\bNikon Z\b/i.test(n)) m.add("Z");
+  if (/\bNikon F\b|\(Nikon Mount\)|\bFor Nikon\b|\bNikkor\b/i.test(n) && !/\bNikon Z\b|\bNikkor Z\b/i.test(n) && !m.has("EF")) m.add("F");   // (a Nikkor converted to EF is EF) Nikkor, Tokina AT-X / ATX-i for Nikon: the F mount
+  if (/\b(Fujifilm|Fujinon) XF\b|\bXF ?\d/i.test(n)) m.add("X");
   if (/(^|[\s/\\(])E(?=[\s\-/\\)]|$)|\bFE\b/.test(n)) m.add("E");
-  if (/\bL-Mount\b|\bLumix S\b/i.test(n)) m.add("L");
+  if (/\bL[- ]Mount\b|\bLumix S\b|\(Panasonic L\)|\bLumix 70-200\b/i.test(n)) m.add("L");
   if (/\bM-Mount\b/i.test(n)) m.add("M");
   if (/\bMFT\b|\bLumix G\b|\bLeica DG\b|\bPanasonic Leica\b/i.test(n)) m.add("MFT");
   if (/\bGFX?\b/i.test(n)) m.add("G");
@@ -444,6 +448,8 @@ function lensMounts(it, sub, sp) {
     else if (s === "e_mount") m.add("E");
     else if (s === "ef_mount") m.add("EF");
     else if (s === "mft") m.add("MFT");
+    else if (s === "rf_mount") m.add("RF");
+    else if (s === "nikon_f") m.add("F");
     else if (s === "e_ef") m.add(/^Canon\b/i.test(n) ? "EF" : "E");
     else if (/Signature Prime/i.test(n)) m.add("LPL");
     else if (CINE_SUBS.includes(s)) m.add("PL");

@@ -3645,3 +3645,16 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
   ok(pro.count === 3 && pro.focals === "24mm" && A.lensSpec(A.ITEM.get("different:laowa-24mm-t8-2x-macro-pro2be-3-lens-set").it).probe, "the Pro2be 3-lens set: three probe modules of one 24mm, a probe");
   ok(A.ITEM.get("utopia:sony-fe-gm-ff-e-mount-prime-lenses").it.lens.stops["50"] === "f/1.2", "a filled set keeps its stop lens by lens");
 }
+
+// a lens's mount from its name: Canon RF, Nikon Z / F, Fujifilm X, L-Mount, ZEISS ZE (= EF) (ACC Boss 28.12)
+{ const mt = id => { const e = A.ITEM.get(id); const sp = e && A.lensSpec(e.it, e.s.id); return sp ? sp.mounts.join("/") : "(none)"; };
+  const WANT = { "different:canon-rf-50mm-f-1-2-l": "RF", "different:canon-rf-s-18-150mm-f-3-5-6-3-is-stm": "RF", "ag:canon-rf-24-70mm-f-2-8-l-is-usm-lens": "RF",
+    "different:laowa-nanomorph-blue-27mm-t2-8-1-5x-s35-nikon-z": "Z", "different:laowa-nanomorph-blue-27mm-t2-8-1-5x-s35-canon-rf": "RF", "different:venus-optics-laowa-7-5mm-t-2-9-zero-d-lens-nikon-z": "Z",
+    "different:nikon-nikkor-50mm-f-2-8-prime-lens": "F", "different:angenieux-180mm-f2-3-apo-dem-lens-in-nikon-f-ais-mount": "F", "glikson:tokina-16-50mm-f-2-8-nikon-mount": "F",
+    "different:tokina-atx-i-11-16mm-f-2-8-cf-lens-for-nikon": "F", "different:nikon-nikkor-ai-set-of-5-lenses-converted-ef-mount": "EF",
+    "different:fujifilm-xf-35mm-f-1-4-r-lens": "X", "different:sigma-dg-dn-24-70-1-2-8-l-mount-zoom-lens": "L", "different:sigma-28-105mm-f-2-8-dg-dn-art-lens-panasonic-l": "L",
+    "different:panasonic-lumix-70-200-f-4-zoom-lens": "L", "different:carl-zeiss-planar-t-50mm-f-1-4-ze-classic": "EF", "utopia:viltrox-af-13mm-f-1-4-xf-lens-for-sony-e": "E" };
+  const bad = Object.entries(WANT).filter(([id, m]) => mt(id) !== m).map(([id, m]) => `${id}: ${mt(id)}, want ${m}`);
+  ok(!bad.length, "a lens's mount from its name: RF, Z, F, X, L, ZE as EF" + (bad.length ? ` (${bad.join("; ")})` : ""));
+  ok(["RF\", \"Canon RF", "Z\", \"Nikon Z", "F\", \"Nikon F", "X\", \"Fujifilm X"].every(k => builtHtml.includes(`["${k}"]`)), "the Mount list has Canon RF, Nikon Z, Nikon F and Fujifilm X");
+}
