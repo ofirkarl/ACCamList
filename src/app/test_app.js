@@ -3919,6 +3919,7 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(!/addEventListener\("scroll", (keep|sugPlace|okFollow)/.test(src) && !/visualViewport\.addEventListener\("scroll", sugPlace\)/.test(src), "pin: nothing places them on scroll");
   ok(/host\.appendChild\(m\)/.test(src) && /addMenuHome = \{ m, at: m\.parentNode/.test(src), "pin: a \"+\" menu inside a category block floats in the page layer, and goes home when it closes");
   ok(/\.modal-card \{ overflow-y: auto; overscroll-behavior: contain; position: relative; \}/.test(css), "pin: a sheet carries what floats by its fields as it scrolls");
+}
 
 // Diff-e-rent's ten sets whose page doesn't list the lenses: the house's own set records (ACC Boss 28.12): the Set tag counts every lens, Find a lens finds each one by its focal length
 {
