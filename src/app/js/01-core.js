@@ -4,6 +4,54 @@ DATA.rental_houses.sort((a, b) => (b.id === "utopia") - (a.id === "utopia"));
 const HOUSES = DATA.rental_houses;
 const SECTIONS = DATA.sections;
 
+/* ---------- the keyboard never opens by itself (Ofir 28.12: "ביטול פתיחה אוטומטית של מקלדת אלא אם אני לוחץ על שורת כתיבה").
+   One central way for the whole app, not a rule at each of its ~45 focus() calls: on a touch screen, code may put the cursor in a
+   text field only when he is already writing (a text field had it when the tap or key began: Next, adding one after another) or
+   the tap was on that field itself. Otherwise the sheet's card takes the focus (a screen reader and Back still work), and
+   select() / setSelectionRange() on a field without the cursor do nothing. A save with a required field left empty shows its
+   message by the field and scrolls to it, without the keyboard. Buttons, lists and the calendar keep their focus moves; with a
+   mouse and a real keyboard nothing changes. Never call focus() some other way (test_app.js checks). ---------- */
+const kbText = el => !!el && el.nodeType === 1 && (el.tagName === "TEXTAREA" || el.isContentEditable || (el.tagName === "INPUT" && !/^(button|submit|reset|checkbox|radio|range|color|file|hidden|image)$/i.test(el.type || "")));
+const kb = { tap: null, at: 0, writing: false, empty: null };
+function kbTouch() { try { return matchMedia("(pointer: coarse)").matches; } catch (e) { return false; } }
+function kbMay(el) {
+  if (!kbText(el) || !kbTouch()) return true;
+  const ae = document.activeElement; if (ae === el || kbText(ae)) return true;            // the cursor is in a field already
+  if (Date.now() - kb.at > 1500) return false;
+  if (kb.writing) return true;                                                               // the tap or key began while he was writing
+  const t = kb.tap, lb = t && t.closest && t.closest("label");
+  return !!t && (el.contains(t) || (lb && lb.control === el) || (!!el.id && t.id === el.id)); // the tap was on this field (it may be drawn anew)
+}
+function kbFlag(el) {   // a save with this field empty: say so by the field, no keyboard
+  el.setAttribute("aria-invalid", "true");
+  let m = el.nextElementSibling; if (!(m && m.classList.contains("kb-err"))) { m = document.createElement("span"); m.className = "err kb-err"; m.setAttribute("role", "alert"); m.textContent = "Fill this in first."; el.insertAdjacentElement("afterend", m); }
+  const off = () => { el.removeAttribute("aria-invalid"); m.remove(); el.removeEventListener("input", off); }; el.addEventListener("input", off);
+  try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { el.scrollIntoView(); }
+}
+if (typeof HTMLElement !== "undefined" && !HTMLElement.prototype.focus.kbGuard) {
+  // what was empty in the form of the button tapped (Save, Add): a focus() on one of those right after is "fill this in", not "start writing"
+  const note = e => { kb.tap = e.target; kb.at = Date.now(); kb.writing = kbText(document.activeElement); const f = !kbText(e.target) && e.target && e.target.closest && e.target.closest("form");
+    kb.empty = new Set(f ? [...f.elements].filter(x => kbText(x) && !String(x.value || "").trim()) : []); };
+  document.addEventListener("pointerdown", note, true); document.addEventListener("keydown", note, true);
+  // the browser's own check of a required field focuses it (and opens the keyboard): on a touch screen the message goes by the field
+  document.addEventListener("invalid", e => { if (!kbTouch() || !kbText(e.target) || kbText(document.activeElement)) return; e.preventDefault();
+    const f = e.target.form, first = f && [...f.elements].find(x => x.willValidate && !x.checkValidity()); if (!first || first === e.target) kbFlag(e.target); }, true);
+  const focus0 = HTMLElement.prototype.focus;
+  const focus = function (o) {
+    const save = kbTouch() && kbText(this) && Date.now() - kb.at < 1500 && kb.empty && kb.empty.has(this) && !String(this.value || "").trim();
+    if (!save && kbMay(this)) return focus0.call(this, o);
+    if (save) kbFlag(this);
+    const card = this.closest && this.closest(".modal-card");
+    if (card) { if (!card.hasAttribute("tabindex")) card.setAttribute("tabindex", "-1"); focus0.call(card, { preventScroll: true }); }
+  };
+  focus.kbGuard = true; HTMLElement.prototype.focus = focus;
+  for (const C of [HTMLInputElement, HTMLTextAreaElement]) {
+    const sel0 = C.prototype.select, rng0 = C.prototype.setSelectionRange;
+    C.prototype.select = function () { if (!kbTouch() || document.activeElement === this) return sel0.call(this); };
+    C.prototype.setSelectionRange = function (...a) { if (!kbTouch() || document.activeElement === this) return rng0.apply(this, a); };
+  }
+}
+
 /* ---------- when something breaks. The lists are written to this browser at every change, so an error never costs data:
    the page says so in a small note (with the way back to the start page, or a reload), and the error is kept for the
    Control room. Noise from the browser itself (a share that was cancelled, a resize warning) is let go. ---------- */

@@ -3873,4 +3873,17 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
     "different:4x5-65-arri-nd-set-of-3", "different:hague-sm1-camera-suction-mount", "utopia:sony-lmd-a240-24"]);
   const miss = [...A.ITEM].filter(([id, e]) => !e.it.url && !NO_PAGE.has(id) && /^(utopia|fitussi|different|ag|glikson):/.test(id) && !/:(ndset|card)-/.test(id)).map(([id]) => id), stale = [...NO_PAGE].filter(id => A.ITEM.get(id) && A.ITEM.get(id).it.url);
   ok(!miss.length && !stale.length, "every catalog item has its product page" + (miss.length ? ": no link: " + miss.slice(0, 40).join(", ") : "") + (stale.length ? "; linked now, take off the list: " + stale.join(", ") : ""));
+{ // the keyboard never opens by itself (Ofir 28.12): one central way in 01-core.js, nothing around it
+  const fs = require("fs"), P = require("path"), JS = P.join(__dirname, "js"), core = fs.readFileSync(P.join(JS, "01-core.js"), "utf8");
+  const all = fs.readdirSync(JS).filter(f => f.endsWith(".js")).map(f => [f, fs.readFileSync(P.join(JS, f), "utf8")]).concat([["app_template.html", fs.readFileSync(P.join(__dirname, "app_template.html"), "utf8")], ["standalone.js", fs.readFileSync(P.join(__dirname, "../../tools/standalone.js"), "utf8")]]);
+  const bypass = all.filter(([f, s]) => /\bautofocus\b/.test(s.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "")) || (f !== "01-core.js" && /prototype\.(focus|select|setSelectionRange)\b|focus0|\.focus\.(call|apply)\(|showPicker\(/.test(s)));
+  ok(!bypass.length && /HTMLElement\.prototype\.focus = focus/.test(core) && /C\.prototype\.select = /.test(core) && /C\.prototype\.setSelectionRange = /.test(core) && /addEventListener\("invalid"/.test(core) && core.indexOf("kbGuard") < core.indexOf("function errText"),
+    "keyboard: every focus(), select() and setSelectionRange() goes through the central way in 01-core.js; no autofocus, no way around it" + (bypass.length ? " (" + bypass.map(x => x[0]).join(", ") + ")" : ""));
+  // the rule itself, on a stand-in page: touch or mouse, writing or not, a tap on the field or elsewhere
+  const src = ["const kbText", "const kb =", "function kbTouch", "function kbMay"].map(k => { const i = core.indexOf(k), j = core.indexOf("\n", k.startsWith("function kbMay") ? core.indexOf("\n}", i) + 1 : i); return core.slice(i, j); }).join("\n");
+  const run = (touch, active, tap, writing) => { const doc = { activeElement: active }, el = { nodeType: 1, tagName: "INPUT", type: "text", id: "f", contains: x => x === el };
+    return new Function("document", "matchMedia", "el", "tap", "writing", "Date", src + "\nkb.tap = tap === 'el' ? el : tap; kb.at = Date.now(); kb.writing = writing; return kbMay(el);")(doc, () => ({ matches: touch }), el, tap, writing, { now: () => 1e12 }); };   // its own clock: another test may leave Date.now running
+  const btn = { nodeType: 1, tagName: "BUTTON", id: "b", closest: () => null };
+  ok(!run(true, btn, btn, false) && run(true, btn, btn, true) && run(true, btn, "el", false) && run(false, btn, btn, false) && run(true, { nodeType: 1, tagName: "TEXTAREA" }, btn, false),
+    "keyboard: on a touch screen a field gets the cursor from code only while he is writing or when he tapped it; with a mouse as before (28.12)");
 }

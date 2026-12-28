@@ -36,6 +36,7 @@ bash src/app/build.sh                         # writes src/build/ac-cam-list.htm
 node src/app/test_app.js                      # must be all PASS (740 at the time of writing); add tests for new behavior
 node tools/layout_check.js                    # every visual change: must say "all clear" (needs playwright-core and Chrome/Edge)
 node tools/browser_check.js                   # the site in a real Chrome: no error, nothing blocked by its CSP, catalog, offline, PDF and Word (the Site action runs it too)
+node tools/keyboard_check.js                  # the keyboard never opens by itself (Ofir 28.12): as a touch phone, every screen and button, no text field focused; the central way is in 01-core.js
 git add <source files> && git commit -m "..." && git push
 ```
 
