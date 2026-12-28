@@ -509,7 +509,8 @@ def build(houses):
                             item["sku"] = lm.pop("sku")
                         if SET_STOPS.get(iid):
                             lm["stops"] = SET_STOPS[iid]
-                        # PAGE_STOP: waits for Data Research's weight and thread keys (28.12)
+                        if PAGE_STOP.get(iid) and not lm.get("stop"):
+                            lm["stop"] = PAGE_STOP[iid]
                         if PAGE_MOUNT.get(iid):
                             lm["mounts"] = PAGE_MOUNT[iid]
                         if STOP_FIX.get(iid):

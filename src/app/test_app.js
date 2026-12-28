@@ -3681,3 +3681,8 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
 //     house's largest count (no switching while filtering); the whole words stay for a screen reader
 ok(/lfGoFit\(d, L\.length\);/.test(builtHtml) && /function lfGoFit\(d, max\) \{[^\n]*lfGoText\(go, max\);/.test(builtHtml), "Find a lens: Show's length is decided once, for the house's largest count");
 ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.lf-gow \{ display: none; \}/.test(builtHtml), "Find a lens: a shortened Show keeps its whole words for a screen reader");
+
+// read from the house's page and photos (ACC Boss 28.12): stops the page gives, two sets from the caps in the photo
+{ ok(A.ITEM.get("different:laowa-24mm-probe-lens-pl-mount").it.lens.stop === "f/14" && A.ITEM.get("different:carl-zeiss-makro-planar-4-120mm").it.lens.stop === "f/4", "a stop the page gives (Laowa 24 probe f/14) or the name writes its own way (4/120mm)");
+  ok(A.ITEM.get("different:mamiya-sekor-c-y-b-lens-set-of-5").it.lens.focals === "35, 45, 55, 80, 150mm" && A.ITEM.get("different:s-m-helios-set-of-7-lenses-pl-mount").it.lens.stops["85"] === "f/1.5", "sets read from the house's photo: Mamiya Y.B 5, S.M Helios");
+}
