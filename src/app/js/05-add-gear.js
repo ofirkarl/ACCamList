@@ -562,7 +562,11 @@ const LENS_MOD = [
   ["cooke-mini-s4i", /^cooke mini ?s4/i, {"18": "10\"", "21": "10\"", "25": "10\"", "32": "1'", "40": "1'4\"", "50": "1'8\"", "65": "2'3\"", "75": "2'6\"", "100": "3'", "135": "3'3\""}],
   ["leica-r", /^leica r (p\+s technik|elmarit ef|summicron ef|cinemod)/i, {"24": "1'", "28": "1'", "35 f/1.4": "1'8\"", "35 f/2": "1'", "50": "1'8\"", "80": "2'7\"", "90": "2'4\"", "135": "4'11\""}],
   ["zeiss-super-speed-mk2", /^zeiss super speed (mark|mk) ?ii\b/i, {"35": "1'2\""}],
-  ["tokina-atx-pro-dx", /^tokina (50-135|16-50)mm f\/2\.8/i, {"50-135": "3'3\"", "16-50": "1'"}]];
+  ["tokina-atx-pro-dx", /^tokina (50-135|16-50)mm f\/2\.8/i, {"50-135": "3'3\"", "16-50": "1'"}],
+  ["contax-pbs-set", /^carl zeiss contax lens set of 6 - p\.bs/i, {"21": "9\"", "28": "10\"", "50": "2'", "85": "3'3\"", "135": "5'3\""}],
+  ["mamiya-yb-set", /^mamiya sekor c y\.b lens set/i, {"35": "1'6\"", "55": "1'4\"", "80": "2'10\"", "150": "4'11\""}],
+  ["sm-helios-set", /^s\.m helios set of 7/i, {"20": "7\"", "28": "8\"", "37": "1'2\"", "58": "1'6\"", "85": "2'7\"", "135": "3'9\""}],
+  ["sigma-70-200-sports-ef", /^sigma dg os hsm 70-200mm f\/2\.8 ef mount/i, {"70-200": "3'11\""}]];
 /* @@END */
 const LENS_SPEC = new WeakMap();
 /* focal lengths (one, a set's list, or a zoom range), stop range, format, mounts and kind of a lens */
@@ -615,6 +619,7 @@ const LENS_FRONT = [
   ["sony-cinealta-4k", /^sony cinealta/i, {"20": "114", "25": "114", "35": "114", "50": "114", "85": "114", "135": "114"}],
   ["thypoch-simera-c", /^(dzofilm )?thypoch simera-c/i, {"16": "67", "21": "67", "28": "67", "35": "67", "50": "67", "75": "72"}],
   ["laowa-vv-cine", /^laowa .*\bvv cine/i, {"9": "80", "10": "80"}],
+  ["laowa-7-5-cine", /^(venus optics )?laowa 7\.5mm t\/?2\.9 zero-d/i, {"7.5": "80"}],
   ["laowa-15-cine", /^(venus optics )?laowa 15mm t\/?2\.1 zero-d/i, {"15": "80"}],
   ["laowa-nanomorph-zoom", /^laowa nanomorph \d+-\d+mm/i, {"28-55": "80", "50-100": "80"}],
   ["zeiss-cz2", /\bcz\.?2\b|compact zoom/i, {"15-30": "114", "28-80": "95", "70-200": "95"}],
@@ -623,6 +628,7 @@ const LENS_FRONT = [
   ["sirui-40-af", /^sirui 40mm t1\.8 1\.33x/i, {"40": "80"}],
   ["blazar-cato", /^blazar cato/i, {"40": "95", "55": "85", "85": "85", "125": "85"}],
   ["leica-r-ps", /^leica r p\+s technik/i, {"19": "110", "28": "110", "35": "110", "50": "110", "80": "110", "135": "110"}],
+  ["minolta-rokkor-cinemod-set", /^minolta rokkor 11 lens set/i, {"16": "80", "20": "80", "24": "80", "28": "80", "35": "80", "50": "80", "58": "80", "85": "80", "100": "80", "135": "80", "200": "80"}],
   ["arri-signature-zoom", /signature zoom/i, {"16-32": "156", "24-75": "114", "45-135": "114", "65-300": "156"}],
   ["arri-signature-prime", /signature prime/i, {"18": "114", "21": "114", "25": "114", "29": "114", "35": "114", "40": "114", "47": "114", "58": "114", "75": "114", "95": "114", "125": "114", "150": "114", "200": "114", "12": "134", "15": "156", "280": "134"}],
   ["arri-master-prime", /master prime/i, {"14": "114", "16": "114", "18": "114", "21": "114", "25": "114", "27": "114", "32": "114", "35": "114", "40": "114", "50": "114", "65": "114", "75": "114", "100": "114", "135": "114", "12": "156", "150": "134"}],
@@ -689,6 +695,7 @@ const LENS_THREAD = [
   ["sirui-40-af", /^sirui 40mm t1\.8 1\.33x/i, {"40": "77"}],
   ["slr-magic-cine", /^slr magic cine (ii )?\d/i, {"21": "62", "35": "52", "50": "52", "25 f/1.4": "52", "75 f/1.4": "52"}],
   ["blazar-cato", /^blazar cato/i, {"40": "86", "55": "82", "85": "82", "125": "82"}],
+  ["minolta-rokkor-cinemod-set", /^minolta rokkor 11 lens set/i, {}],
   ["sony-fe-100-macro-gm", /^sony fe 100mm f\/2\.8 macro gm/i, {"100 f/2.8": "67"}],
   ["sony-gm-nimgo-set", /sony gm nimgo/i, {"14 f/1.8": "rear", "20 f/1.8": "67", "24 f/1.4": "67", "35 f/1.4": "67", "50 f/1.4": "67", "85 f/1.4": "77", "100 f/2.8": "67"}],
   ["canon-ef-16-35-ii-unnamed", /^canon 16-35mm f\/2\.8l$/i, {"16-35 f/2.8": "82"}],
@@ -708,6 +715,7 @@ const LENS_THREAD = [
   ["laowa-probe-f14", /laowa (ef |pl )?24mm (f\/14 )?(macro )?probe/i, {"24 f/14": "none"}],
   ["nikon-af-80-200-ed", /^nikon 80-200mm f\/2\.8 ed af/i, {"80-200 f/2.8": "77"}],
   ["nikon-nikkor-ai", /^nikon nikkor (ai set of 5|\d+mm f\/)/i, {"135 f/2.8": "52", "24 f/2.8": "52", "35 f/2": "52"}],
+  ["sigma-70-200-sports-ef", /^sigma dg os hsm 70-200mm f\/2\.8 ef mount/i, {"70-200 f/2.8": "82"}],
   ["samyang-umc-photo", /^samyang umc lens set/i, {"24 f/1.4": "77", "35 f/1.4": "77", "50 f/1.4": "77", "85 f/1.4": "72"}],
   ["leica-m08-set", /^leica m0\.8 lens set/i, {"21 f/1.4": "77", "28 f/1.4": "77", "35 f/1.4": "77", "50 f/0.95": "77", "75 f/2": "77", "90 f/2": "77"}],
   ["cooke-sp3", /^cooke sp3/i, {"18": "77", "25": "58", "32": "58", "50": "58", "75": "58", "100": "77"}],

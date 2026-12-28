@@ -129,6 +129,15 @@ Read cell by cell (merged cells by their width) from the makers' spec tables. Th
 | tokina-atx-pro-dx | 50-135 3'3", 16-50 1' | maker | https://tokinalens.com/product/at_x_535_pro_dx/ (AT-X 535 PRO DX 50-135 f/2.8: 1 m) + https://tokinalens.com/product/at_x_165_pro_dx/ + https://www.kenko-tokina.co.jp/discontinued/cat899/tokina/at-x_165_pro_dx.html (AT-X 165 PRO DX 16-50 f/2.8: 0.3 m) |
 Name rules widened the same day (and 22.12 for AG and Glikson: Canon zooms named without "EF", Sony 16-35 / 70-200 GM, Tokina 11-16, the LWZ.3 as "Zeiss 21-100mm"): Utopia's "Blazer Lens Remus", Sigma Cine FF High Speed as AG names it ("Sigma T1.5 Cine FF High-Speed Art Prime"), Samyang cine lenses named by focal and stop (Glikson, AG), Canon 100 f/2.8L Macro as Glikson names it.
 
+## Added 2026-12-28 (from Diff-e-rent's own pages and photos, ACC Boss ruling 28.12; metres converted to the nearest inch)
+
+| Series | Close focus | Check | Source |
+|---|---|---|---|
+| contax-pbs-set | 21 9", 28 10", 50 2', 85 3'3", 135 5'3" | rental house | https://www.diff-e-rent.com/shop/carl-zeiss-contax-lens-set-of-6-p-bs-10567 (Diff-e-rent lists CF per lens (21 0.22m, 28 0.25m, 50 0.60m, 85 100cm, 135 "1.60cm" with 5.24 ft beside it: 1.6 m)) |
+| mamiya-yb-set | 35 1'6", 55 1'4", 80 2'10", 150 4'11" | rental house (photo) | https://www.diff-e-rent.com/shop/mamiya-sekor-c-y-b-lens-set-of-5-11305 (the distances marked on each lens in Diff-e-rent's photo; the 45 left out (its mark reads 1.5 m, unlikely for a 45)) |
+| sm-helios-set | 20 7", 28 8", 37 1'2", 58 1'6", 85 2'7", 135 3'9" | rental house (photo) | https://www.diff-e-rent.com/shop/s-m-helios-set-of-7-lenses-pl-mount-10923 (the distances marked on each lens in Diff-e-rent's photo) |
+| sigma-70-200-sports-ef | 70-200 3'11" | maker | https://www.sigma-global.com/en/lenses/s018_70_200_28/ (Sigma: Minimum Focusing Distance 120cm / 47.2in (the Sports, S018; Diff-e-rent's page names it the Sports)) |
+
 ## Left out on purpose
 
 Zeiss Standard Speed (houses differ by close-focus mods), Zeiss Super Speed Mark II 18 / 25 / 50 / 85 (the two houses that name the MK II disagree), ZEISS SLR 85/1.4 named without the line (Milvus 0.8 m, Classic 1 m), Sigma DG DN Art 28 (no DG DN 28 prime),

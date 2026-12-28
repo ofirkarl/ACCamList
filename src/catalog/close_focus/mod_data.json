@@ -1354,5 +1354,45 @@
    "16-50": "1'"
   },
   "check": "maker"
+ },
+ "contax-pbs-set": {
+  "src": "https://www.diff-e-rent.com/shop/carl-zeiss-contax-lens-set-of-6-p-bs-10567 (Diff-e-rent lists CF per lens (21 0.22m, 28 0.25m, 50 0.60m, 85 100cm, 135 \"1.60cm\" with 5.24 ft beside it: 1.6 m))",
+  "mod": {
+   "21": "9\"",
+   "28": "10\"",
+   "50": "2'",
+   "85": "3'3\"",
+   "135": "5'3\""
+  },
+  "check": "rental house"
+ },
+ "mamiya-yb-set": {
+  "src": "https://www.diff-e-rent.com/shop/mamiya-sekor-c-y-b-lens-set-of-5-11305 (the distances marked on each lens in Diff-e-rent's photo; the 45 left out (its mark reads 1.5 m, unlikely for a 45))",
+  "mod": {
+   "35": "1'6\"",
+   "55": "1'4\"",
+   "80": "2'10\"",
+   "150": "4'11\""
+  },
+  "check": "rental house (photo)"
+ },
+ "sm-helios-set": {
+  "src": "https://www.diff-e-rent.com/shop/s-m-helios-set-of-7-lenses-pl-mount-10923 (the distances marked on each lens in Diff-e-rent's photo)",
+  "mod": {
+   "20": "7\"",
+   "28": "8\"",
+   "37": "1'2\"",
+   "58": "1'6\"",
+   "85": "2'7\"",
+   "135": "3'9\""
+  },
+  "check": "rental house (photo)"
+ },
+ "sigma-70-200-sports-ef": {
+  "src": "https://www.sigma-global.com/en/lenses/s018_70_200_28/ (Sigma: Minimum Focusing Distance 120cm / 47.2in (the Sports, S018; Diff-e-rent's page names it the Sports))",
+  "mod": {
+   "70-200": "3'11\""
+  },
+  "check": "maker"
  }
 }

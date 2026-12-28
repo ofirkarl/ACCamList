@@ -801,13 +801,15 @@
  },
  "laowa-7-5-cine": {
   "rx": "^(venus optics )?laowa 7\\.5mm t\\/?2\\.9 zero-d",
-  "fd": {},
+  "fd": {
+   "7.5": "80"
+  },
   "ft": {
    "7.5": "77"
   },
-  "check": "maker",
-  "src": "https://venuslens.net/product/laowa-7-5mm-t2-9-zero-d-s35-cine/",
-  "note": "Laowa: filter thread Φ77mm; only the barrel (Φ80) given, so no front"
+  "check": "maker + rental house",
+  "src": "https://venuslens.net/product/laowa-7-5mm-t2-9-zero-d-s35-cine/ + https://www.diff-e-rent.com/shop/venus-optics-laowa-7-5mm-t-2-9-zero-d-lens-canon-rf-11045",
+  "note": "Laowa: filter thread Φ77mm, barrel Φ80; Diff-e-rent: \"80mm Front diameter / 77mm Front Filter Threads\""
  },
  "laowa-15-cine": {
   "rx": "^(venus optics )?laowa 15mm t\\/?2\\.1 zero-d",
@@ -1042,6 +1044,27 @@
   },
   "check": "2 rental houses",
   "src": "https://www.panavision.com/camera-and-optics/optics/product-detail/zss-super-speed-mkii (front 3.14 in) + https://www.camaleonrental.com/gb/zeiss-lenses-hire/zeiss-super-speed-t13-mkii (front 80 mm)"
+ },
+ "minolta-rokkor-cinemod-set": {
+  "rx": "^minolta rokkor 11 lens set",
+  "fd": {
+   "16": "80",
+   "20": "80",
+   "24": "80",
+   "28": "80",
+   "35": "80",
+   "50": "80",
+   "58": "80",
+   "85": "80",
+   "100": "80",
+   "135": "80",
+   "200": "80"
+  },
+  "ft": {},
+  "ftblock": true,
+  "check": "rental house",
+  "src": "https://www.diff-e-rent.com/shop/minolta-rokkor-11-lens-set-10430",
+  "note": "Diff-e-rent: \"cine modded lenses, with 0.8 gear rings and 80mm diamater front lens rings\" (the set only); no thread for the cine-mod"
  },
  "laowa-misc": {
   "fd": {},
@@ -2000,6 +2023,19 @@
   "ftcheck": "maker",
   "check": "maker",
   "src": "https://nij.nikon.com/products/lineup/nikkor/fmount/ai_nikkor_135mm_f28s/spec.html"
+ },
+ "sigma-70-200-sports-ef": {
+  "fd": {},
+  "ft": {
+   "70-200 f/2.8": "82"
+  },
+  "rx": "^sigma dg os hsm 70-200mm f\\/2\\.8 ef mount",
+  "ftsrc": {
+   "70-200 f/2.8": "https://www.sigma-global.com/en/lenses/s018_70_200_28/"
+  },
+  "ftcheck": "maker",
+  "check": "maker",
+  "src": "https://www.sigma-global.com/en/lenses/s018_70_200_28/"
  },
  "samyang-umc-photo": {
   "fd": {},

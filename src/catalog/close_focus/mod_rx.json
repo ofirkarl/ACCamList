@@ -64,5 +64,9 @@
  "zeiss-super-speed-mk2": "^zeiss super speed (mark|mk) ?ii\\b",
  "canon-ef-70-200-nonis": "^canon ef 70-200mm f\\/2\\.8l usm",
  "canon-rf-70-200-i": "^canon rf 70-200mm f\\/2\\.8 l is usm( lens)?$",
- "tokina-atx-pro-dx": "^tokina (50-135|16-50)mm f\\/2\\.8"
+ "tokina-atx-pro-dx": "^tokina (50-135|16-50)mm f\\/2\\.8",
+ "contax-pbs-set": "^carl zeiss contax lens set of 6 - p\\.bs",
+ "mamiya-yb-set": "^mamiya sekor c y\\.b lens set",
+ "sm-helios-set": "^s\\.m helios set of 7",
+ "sigma-70-200-sports-ef": "^sigma dg os hsm 70-200mm f\\/2\\.8 ef mount"
 }
