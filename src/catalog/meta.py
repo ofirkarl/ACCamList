@@ -293,7 +293,7 @@ CAMERAS = [  # (pattern, sensor, film)
      r"3DA1|BRC-|AW-UE|MARSHALL|LAWMATE|ZV-1|MISSION 1", "fixed"),
     # the stills and newer cinema cameras of Different's list (26.11)
     (r"V-Raptor 8K VV", "LF"), (r"\bFX5\b|\bC50\b|\bC80\b|\bS1 ?II|\bS5\b|\bS5 ?IIx?\b|EOS R5|EOS R6|EOS R8\b|\ba7R ?V\b", "FF"),
-    (r"X-H2S|X-T50|X-T5\b|X-S20|X-T30|EOS R50|EOS R7\b|EOS R10\b", "APS-C"), (r"\bGH6\b|\bGH5 II\b|\bG9\b|DC-G9|\bG9 II\b", "MFT"),
+    (r"X-H2S|X-T50|X-T5\b|X-S20|X-T30|EOS R50|EOS R7\b|EOS R10\b", "APS-C"), (r"\bGH[67]\b|\bGH5 II\b|\bG9\b|DC-G9|\bG9 II\b", "MFT"),
     # AG's cameras (19.12)
     (r"C100 Mark II", "S35"), (r"AG-CX10|HDC-HS|HDR-XR|DJI Pocket 2|Spy HD Camera|PXW-X160|Sony NX30", "fixed"),
 ]
@@ -311,7 +311,7 @@ CAMERA_MEDIA = [  # (pattern, preferred card types in order)
     (r"PXW-X70|Z90|Z150|CX350|PX270|UX180|DVX-200|AC160|HMC154|TM900|HC-", ["SD"]),
     (r"GOPRO|GoPro|INSTA360|Osmo|MISSION 1", ["microSD"]),
     (r"C100 Mark II|AG-CX10|HDC-HS|Sony NX30|\bA7 III\b", ["SD"]), (r"DJI Pocket 2|Spy HD Camera", ["microSD"]),
-    (r"V-Raptor", ["CFexpress Type B"]), (r"\bC50\b|EOS R5|X-H2S|\bS1 ?II|\bGH6\b", ["CFexpress Type B", "SD"]), (r"\ba7R ?V\b", ["CFexpress Type A", "SD"]),
+    (r"V-Raptor", ["CFexpress Type B"]), (r"\bC50\b|EOS R5|X-H2S|\bS1 ?II|\bGH[67]\b", ["CFexpress Type B", "SD"]), (r"\ba7R ?V\b", ["CFexpress Type A", "SD"]),
     (r"\bC80\b|\bS5|EOS R6|EOS R8\b|EOS R7\b|EOS R10\b|EOS R50|X-T50|X-T5\b|X-S20|X-T30|\bG9|\bGH5 II\b", ["SD"]),
 ]
 

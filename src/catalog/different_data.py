@@ -43,7 +43,7 @@ CATALOG = [
             'Panasonic Lumix DC-S1H',
             'Panasonic Lumix S5 IIX',
             'Panasonic Lumix DC-G9 MFT',
-            'Panasonic Lumix GH6',
+            'Panasonic Lumix GH7',  # the house's page 10579 now reads GH7 (Ofir 28.12: GH7 replaces GH6)
             'Panasonic Lumix G9 II',
             'Panasonic Lumix GH5 II',
             'Canon EOS R5 Mirrorless Camera',

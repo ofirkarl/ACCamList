@@ -3702,3 +3702,20 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
     && near(rate("ProRes RAW HQ", "Pixel/Pixel → C4K", 59.94), 4200) && near(rate("ProRes 422 HQ", "Four Thirds → C4K", 29.97), 972) && rate("H.264 LongGOP HD (4:2:0 8-bit)", "Four Thirds → HD", 25) === 25
     && rate("MP4 (Lite) H.265 3.8K (4:2:0 10-bit)", "Four Thirds 4:3 → 3.8K", 29.97) === 50, "the GH7 at Panasonic's rates (ProRes RAW HQ 5.7K 23.98p 3.3 Gbps, C4K 59.94p 4.2 Gbps, ProRes HQ C4K 29.97p 972, 8-bit HD 25p 25, MP4 Lite 3.8K 50); the GH6 keeps its own");
 }
+
+// Diff-e-rent's GH6 is now the GH7 (Ofir 28.12): a new item and id; a saved list or a favorite holding the GH6 still works; "GH6" in an imported list isn't sure as the GH7
+{ const g7 = "different:panasonic-lumix-gh7", g6 = "different:panasonic-lumix-gh6", e = A.ITEM.get(g7);
+  ok(e && !A.ITEM.get(g6) && e.it.url === "https://www.diff-e-rent.com/shop/panasonic-lumix-gh7-10579" && (e.it.camera || {}).sensor === "MFT" && A.recProfile(e.it.name) === A.REC.gh7, "the GH7 at Diff-e-rent: its own id, link, sensor and recording formats; the GH6 is gone from the catalog");
+  const pr = A.newProduction({ name: "GH6 job", houseId: "different" }); pr.items[g6] = { qty: 1, section: "camera", name: "Panasonic Lumix GH6", orig: "Panasonic Lumix GH6" };
+  A.app.productions.push(pr); A.app.settings.favorites = A.app.settings.favorites || {};
+  let fine = true; try { A.upData(pr, "production"); A.listText(pr); A.csvText(pr); A.docxXml(pr); A.exportHtml(pr); A.favoritesFor(pr); } catch (x) { fine = false; console.log(x); }
+  ok(fine && /GH6/.test(A.listText(pr)) && /GH6/.test(A.csvText(pr)) && pr.items[g6].name === "Panasonic Lumix GH6" && A.recProfile("Panasonic Lumix GH6") === A.REC.gh6, "a saved list holding the GH6 opens, exports and keeps its name and media formats");
+  A.app.productions.pop();
+  const r = A.impMatch("different", "Panasonic Lumix GH6", "camera"), r2 = A.impMatch("different", "GH6", "camera");
+  ok(r.kind !== "sure" && r2.kind !== "sure", "an imported 'GH6' isn't matched to the GH7 for sure: " + r.kind + " / " + r2.kind);
+  const c = A.cardsFor(A.newProduction({ houseId: "different" }), A.ITEM.get(g7));
+  ok(A.ITEM.get(g7).it.camera.media.join() === "CFexpress Type B,SD" && c.length > 0, "the GH7 suggests its cards (CFexpress Type B, SD): " + c.length);
+}
+{ const f = A.app.settings.favorites; f["different:panasonic-lumix-gh6"] = { name: "Panasonic Lumix GH6" }; let fine = true;
+  try { const pr = A.newProduction({ houseId: "different" }); A.favoritesFor(pr); A.app.productions.push(pr); const pid = A.app.pid; A.app.pid = pr.id; try { A.viewFavorites(pr, A.houseById("different")); } finally { A.app.pid = pid; A.app.productions.pop(); } } catch (x) { fine = false; console.log(x); }
+  delete f["different:panasonic-lumix-gh6"]; ok(fine, "a GH6 favorite (the item gone from Diff-e-rent) doesn't break the Favorites page"); }
