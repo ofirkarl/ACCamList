@@ -3831,7 +3831,7 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
   const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impParse, cardChoices };")();
   const isCam = x => x && x.c && x.c.id === "camera", nm = id => (R.ITEM.get(id) || { it: {} }).it.name, bad = [];
-  const W = [["Cards", "כרטיסים"], ["Media", "מדיה"], ["Monitor", "מוניטור"], ["Cable", "כבל"], ["Case", "קייס"], ["Top Handle", "ידית"], ["Handle", "ידיות"], ["Charger", "מטען"], ["Cage", "קייג'"], ["Reader", "Cage for"]];
+  const W = [["Cards", "כרטיסים"], ["Media", "מדיה"], ["Monitor", "מוניטור"], ["Cable", "כבל"], ["Case", "קייס"], ["Top Handle", "ידית"], ["Handle", "ידיות"], ["Charger", "מטען"], ["Cage", "קייג'"], ["Reader", "Cage for"], ["Drives", "Mags for"]];
   let n = 0;
   for (const x of R.ITEM.values()) {
     if (x.it.removed || !isCam(x)) continue; n++;
@@ -3888,3 +3888,14 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(!run(true, btn, btn, false) && run(true, btn, btn, true) && run(true, btn, "el", false) && run(false, btn, btn, false) && run(true, { nodeType: 1, tagName: "TEXTAREA" }, btn, false),
     "keyboard: on a touch screen a field gets the cursor from code only while he is writing or when he tapped it; with a mouse as before (28.12)");
 }
+{ // never sure of a wrong item (ACC Boss ruling 28.12): drives after a camera that is only a maybe offer the likely cameras' media; a camera cage is not the house's only cage, a monitor's, for sure
+  const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impParse };")();
+  const P = (t, h = "utopia") => R.impParse(t, h)[0], E = id => R.ITEM.get(id) || { it: { name: "" }, c: {} }, ids = r => [r.id, ...(r.opts || []).map(o => o.id || o)].filter(Boolean);
+  const d = P("Alexa 35 drives");
+  ok(d.kind === "maybe" && ids(d).length && ids(d).every(id => /codex compact drive/i.test(E(id).it.name)), "import: 'Alexa 35 drives' (the 35 or the 35 Extreme) offers their Codex drives to check, never the camera: " + E(d.id).it.name);
+  const self = ["ARRI Codex Compact Drive 1TB", "RED Station RED Mini-Mag"].map(n => [...R.ITEM].find(([, e]) => e.h.id === "utopia" && e.it.name === n)).filter(Boolean);
+  ok(self.length === 2 && self.every(([id, e]) => P([e.it.brand, e.it.name].filter(Boolean).join(" ")).id === id), "import: an item named with the word ('ARRI Codex Compact Drive 1TB', 'RED Station RED Mini-Mag') still finds itself");
+  const cc = [["utopia", "camera cage"], ["utopia", "קייג' למצלמה"], ["fitussi", "כלוב למצלמה"], ["fitussi", "camera cable"]].map(([h, t]) => P(t, h));
+  ok(cc.every(r => r.kind !== "sure") && P("Advice UPS", "utopia").kind === "sure", "import: 'camera cage' / 'קייג' למצלמה' / 'camera cable' are to check, not the house's only monitor cage or drum cable for sure; a model still is ('Advice UPS')");
+  global.window = W0; }
