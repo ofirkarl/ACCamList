@@ -3973,3 +3973,55 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(/#listSecs \.sec-body > \.qa \{ position: relative; height: 44px;/.test(css) && /\.qa \.qa-w \{[^}]*clip-path: inset\(0 100% 0 0\)/.test(css) && /prefers-reduced-motion: reduce\) \{ \.qa, \.qa \* \{ transition: none !important; \} \}/.test(css), "add row: one 44px row; the words open by clip only; no motion when he asks for less");
   A.app.productions.pop();
 }
+// The line editor's ⋯ (Ofir 28.12, approved from its preview; ACC Boss's five answers): Replace keeps the line's own quantity, note,
+// sub-items and exact place, takes the new item's name, swaps the packages; an item of another category goes to its own unless the
+// line was dragged there; already on the list, the two become one; typed in, a line as typed. Move to: a category, or the other unit
+{
+  const E = new Function(js + ";return { app, ITEM, newProduction, setQty, lineSec, linesBySection, lineHtml, repApply, movTo, setRep: v => { rep = v; }, moveLine, otherUnit, findProd };")();
+  const fd = re => { for (const [id, e] of E.ITEM) if (e.h.id === "utopia" && re.test(e.it.name)) return id; throw new Error("not found " + re); };
+  const mk = () => { const q = E.newProduction({ name: "R", houseId: "utopia" }); q.byCat = true; E.app.productions.push(q); E.app.pid = q.id; return q; };
+  const fx6 = fd(/^Sony PXW-FX6$/), mini = fd(/^ARRI Alexa Mini$/), venice = fd(/^Sony Venice$/), lens = [...E.ITEM.keys()].find(k => k.startsWith("utopia:") && E.ITEM.get(k).it.lens && !E.ITEM.get(k).it.camera);
+  const order = (q, sec) => (E.linesBySection(q)[sec] || []).map(([i]) => i);
+  let q = mk(); E.setQty(q, venice, 1); E.setQty(q, fx6, 2); E.setQty(q, mini, 1);
+  const sec = E.lineSec(q, fx6, q.items[fx6]), at = order(q, sec).indexOf(fx6), batt = Object.keys(q.items).filter(k => q.items[k].auto > 0);
+  q.items[fx6].note = "B cam"; q.items[fx6].children = [{ id: "k1", name: "Top handle", qty: 1 }]; q.items[fx6].name = "My FX6";
+  E.setRep({ id: fx6, q: "" }); E.repApply(fd(/^ARRI Alexa 35$/));
+  const a35 = fd(/^ARRI Alexa 35$/), nl = q.items[a35];
+  ok(!q.items[fx6] && nl && nl.qty === 2 && nl.note === "B cam" && nl.children.length === 1 && nl.children[0].name === "Top handle" && nl.children[0].id !== "k1", "replace: the line's own quantity, note and sub-items go to the new item");
+  ok(nl.name === E.ITEM.get(a35).it.name, "replace: the name follows the new item (the old rename goes)");
+  ok(order(q, sec).indexOf(a35) === at, `replace: the new line takes the old one's exact place (${order(q, sec).indexOf(a35)} for ${at})`);
+  ok(batt.some(k => !q.items[k] || q.items[k].qty !== undefined), "replace: the old item's package lines are recomputed");
+  // already on the list: the two become one
+  E.setRep({ id: venice, q: "" }); E.repApply(mini);
+  ok(!q.items[venice] && q.items[mini] && q.items[mini].qty === 2, `replace: onto an item already on the list, the quantities add up (${q.items[mini] && q.items[mini].qty})`);
+  // typed in: a line as typed, in the same place
+  const s2 = E.lineSec(q, a35, q.items[a35]), at2 = order(q, s2).indexOf(a35);
+  E.setRep({ id: a35, q: "" }); E.repApply("Old Bolex", true);
+  const ty = Object.keys(q.items).find(k => q.items[k].name === "Old Bolex");
+  ok(ty && q.items[ty].custom && q.items[ty].qty === 2 && E.lineSec(q, ty, q.items[ty]) === s2 && order(q, s2).indexOf(ty) === at2 && !q.items[a35], "replace: typed in, a line as typed in the same place");
+  // another category: its own, unless the line was dragged there by hand
+  q = mk(); E.setQty(q, fx6, 1); const camSec = E.lineSec(q, fx6, q.items[fx6]);
+  E.setRep({ id: fx6, q: "" }); E.repApply(lens);
+  ok(E.lineSec(q, lens, q.items[lens]) !== camSec && E.lineSec(q, lens, q.items[lens]) === "c:" + E.ITEM.get(lens).c.id, "replace: an item of another category goes to its own");
+  q = mk(); E.setQty(q, lens, 1); E.moveLine(q, lens, camSec); ok(q.items[lens].secSet, "(a line dragged to another category)");
+  E.setRep({ id: lens, q: "" }); E.repApply(fd(/^ARRI Alexa 35$/)); const lens2 = [...E.ITEM.keys()].find(k => k !== lens && k.startsWith("utopia:") && E.ITEM.get(k).it.lens && !E.ITEM.get(k).it.camera && E.ITEM.get(k).c.id === E.ITEM.get(lens).c.id);
+  E.setQty(q, lens2, 1); E.moveLine(q, lens2, camSec); E.setRep({ id: lens2, q: "" }); const lens3 = [...E.ITEM.keys()].find(k => ![lens, lens2].includes(k) && k.startsWith("utopia:") && E.ITEM.get(k).it.lens && !E.ITEM.get(k).it.camera && E.ITEM.get(k).c.id === E.ITEM.get(lens).c.id);
+  E.repApply(lens3); ok(E.lineSec(q, lens3, q.items[lens3]) === camSec, "replace: a line dragged there by hand keeps its place");
+  // Move to: a category of this list; the other unit's
+  q = mk(); E.setQty(q, lens, 1); const ls = E.lineSec(q, lens, q.items[lens]);
+  E.movTo(lens, camSec); ok(E.lineSec(q, lens, q.items[lens]) === camSec && q.items[lens].secSet, "move to: another category of the list");
+  const u2 = E.newProduction({ name: "R2", houseId: "utopia", mainOf: q.id }); u2.byCat = true; q.unit2 = u2.id; E.app.productions.push(u2);
+  E.movTo(lens, ls, true); ok(!q.items[lens] && u2.items[lens] && E.lineSec(u2, lens, u2.items[lens]) === ls, "move to: the other unit's category");
+  // the editor: the ⋯ menu and Done, no row of buttons
+  q = mk(); E.setQty(q, fx6, 1); E.app.editList = true; E.app.editing = fx6; const h = E.lineHtml(q, fx6, q.items[fx6]); E.app.editList = false; E.app.editing = null;
+  ok(/class="btn icon-btn lt-ico ed-more" type="button" data-act="add-menu" aria-haspopup="menu"/.test(h) && /data-act="ln-rep"[^>]*><span>Replace…/.test(h) && /data-act="ln-mov"[^>]*><span>Move to…/.test(h) && /data-act="dup-line"/.test(h) && /<hr aria-hidden="true"><button class="danger" type="button" role="menuitem" data-act="remove"/.test(h) && /class="btn primary ed-done"[^>]*data-act="edit-done">Done/.test(h) && !/editor-actions/.test(h), "line editor: Replace…, Move to…, Duplicate, then Remove apart in its ⋯; Done the one button");
+}
+// Writing fields, look A (Ofir 28.12, "A in the whole app"): no frame, no fill, a line under the text, the accent and 2px on focus, the
+// danger colour for "Fill this in first."; the tool rows' small icons bare
+{
+  const css = builtHtml;
+  ok(/--fl-line: color-mix\(in srgb, var\(--field-line\) \d+%, var\(--fg\)\)/.test(css) && /border-color: transparent; border-radius: 0; background-color: transparent; background-image: none; box-shadow: inset 0 -1px 0 var\(--fl-line\);/.test(css), "fields: no frame, no fill, one line under the text");
+  ok(/:focus,\s*:root :is\(#fl-a#fl-z, \.search, \.mc-search, \.pk-search\):focus-within[^{]*\{ border-color: transparent; box-shadow: inset 0 -2px 0 var\(--accent\); \}/.test(css), "fields: focused, the line the accent and 2px (nothing moves)");
+  ok(/\.kb-on \{ border-color: transparent; box-shadow: inset 0 -2px 0 var\(--danger\); \}/.test(css), "fields: \"Fill this in first.\" the line in the danger colour");
+  ok(/:root :is\(\.lt-ico, \.search-row > \.btn\.icon-btn\):not\(\.primary\):not\(\[aria-pressed="true"\]\) \{ border-color: transparent; background: none; box-shadow: none; color: var\(--accent\); \}/.test(css), "tool icons: bare, the pressed ones stay the filled primary");
+}

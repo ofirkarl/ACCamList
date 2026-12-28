@@ -475,6 +475,12 @@ document.addEventListener("click", e => {
       sub.querySelectorAll("li.mfr-head[data-k]").forEach(li => { if (open) delete m[li.dataset.k]; else m[li.dataset.k] = true; });
       touchSettings(); rerenderKeepScroll(); break;
     }
+    case "ln-rep": repOpen(id); break;   // the line editor's ⋯ (Ofir 28.12)
+    case "ln-mov": movOpen(id); break;
+    case "rep-to": repTo(id); break;
+    case "rep-sum": repApply(id); break;
+    case "rep-typed": if (rep && rep.q.trim()) repApply(rep.q.trim(), true); break;
+    case "mov-to": movTo(b.dataset.id, b.dataset.sec, b.dataset.u === "1"); break;
     case "dup-line": {
       const l = p.items[id]; if (!l) break;
       const e0 = ITEM.get(id), nid = uid("custom-"), c = JSON.parse(JSON.stringify(l));

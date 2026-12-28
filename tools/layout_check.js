@@ -38,6 +38,10 @@ const SCREENS = {
   camlist: `app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
   camqa: `app.pid = P.id; app.view = "production"; app.tab = "list"; render(); { const r = document.querySelector("#listSecs .qa"); r.scrollIntoView({ block: "center" }); qaOpen(r); }`,   // the add row open: Item | Sub-item | Note (Ofir 28.12)
   camqasub: `app.pid = P.id; app.view = "production"; app.tab = "list"; render(); { const r = document.querySelector("#listSecs .qa"); r.scrollIntoView({ block: "center" }); qaOpen(r); qaField(r, "sub"); }`,   // its Sub-item field: the item's chip, the word
+  // the line's editor with its ⋯ open (Ofir 28.12): Replace…, Move to…, Duplicate, then Remove apart; and the two sheets
+  edmenu: `app.pid = P.id; app.view = "production"; app.tab = "list"; app.editList = true; app.editing = Object.keys(P.items)[0]; render(); { const b = document.querySelector(".editor .ed-more"); b.scrollIntoView({ block: "center" }); addMenuOpen(b); document.activeElement.blur(); }`,
+  rep: `app.pid = P.id; app.view = "production"; app.tab = "list"; app.editList = true; app.editing = Object.keys(P.items)[0]; P.items[app.editing].note = "A cam"; render(); repOpen(app.editing);`,
+  mov: `app.pid = P.id; app.view = "production"; app.tab = "list"; app.editList = true; app.editing = Object.keys(P.items)[0]; render(); movOpen(app.editing);`,
   // the Camera List's ⋯ menu open (Ofir 25.12): Edit, Copy to/from, Save as a list, then Clear list apart
   camenu: `app.pid = P.id; app.view = "production"; app.tab = "list"; render(); addMenuOpen(document.querySelector(".tabpane .lt-more")); document.activeElement.blur();`,   // (as a finger leaves it: no keyboard focus ring on its first row)
   camempty: `Object.keys(P.items).forEach(k => delete P.items[k]); app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
@@ -118,6 +122,10 @@ const SCREENS = {
 };
 // things that sit in the middle of their space: [screen, selector, what is above it, what is below it]
 //   "prev" = the element before it; "parentEnd" = the inner bottom edge of its parent section
+// the screens whose writing fields FL measures (their line's contrast, nothing moving on focus)
+const FL_SCREENS = ["form", "formimp", "cameditor", "addgear", "camlist", "camsearch", "impopen", "notes", "settings", "lensfind", "lnedit", "authsheet", "meask", "cvnew", "rep", "edmenu", "prep"];
+// and New production in each rental house's tint (the page wears the house picked): its fields' line on each tinted page
+const FL_EXTRA = Object.fromEntries(["utopia", "fitussi", "different", "ag", "glikson"].map(h => [`form-${h}`, `app.formFor = null; app.view = "form"; render(); document.querySelector('.house-opt[data-house="${h}"]').click();`]));
 const SYM = [
   ["camlist", "#listSecs .sec-body > .qa", "prev", "#listSecs .section"],
   ["share", "#modal .share-ask .modal-actions.pair", "prev", ".modal-card"],   // the two answers as far under the title as above the sheet's end
@@ -191,6 +199,7 @@ const ROLE = [
   ["row", ".lf-row"], ["scale", ".lf-tk"],
   ["primary", ".btn.primary, .btn.pri"],
   ["destructive", ".btn.danger, .btn.clear-list"],
+  ["tool", ".btn.icon-btn.lt-ico:not(.primary), .search-row > .btn.icon-btn:not(.primary)"],   // the tool rows' small icons and the line editor's ⋯, bare (Ofir 28.12, A in the whole app): no frame, 44 square; a menu open gives its ⋯ a faint fill
   ["icon", ".btn.icon-btn, .iconbtn.theme-btn, .iconbtn.cb-cmp"],
   ["tile", ".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head, .pv-b, .cpf-src, .sel-b"],   // .sel-b: the selection's bar, an icon over its word   // .cpf-src: a list to copy from or to; .pv-b: Preview's save and send, an icon over its word
   ["target", ".qa .qt"],   // the add row's item chip: a faint fill of the accent, the item a sub-item or note goes to; short of room its name ends in … (approved 28.12 in its preview; the whole name in its label and its sheet)
@@ -201,7 +210,7 @@ const ROLE = [
   ["secondary", ".btn, .pdates1, .tx-pill, .ac-head, label.btn, select"],
 ];
 const LOOK = { circle: { r: "circle", grad: true }, bare: { bare: true }, row: { r: "0px" }, scale: { r: "0px", grad: true },
-  segment: { r: "btn" }, field: { r: "btn" }, primary: { r: "btn" }, destructive: { r: "btn" }, icon: { r: "btn" }, tile: { r: "btn" }, choice: { r: "btn" }, add: { r: "btn" }, plus: { r: "circle" }, secondary: { r: "btn" }, target: { r: "btn" } };
+  segment: { r: "btn" }, field: { r: "0px" }, tool: { bare: true, open: true }, primary: { r: "btn" }, destructive: { r: "btn" }, icon: { r: "btn" }, tile: { r: "btn" }, choice: { r: "btn" }, add: { r: "btn" }, plus: { r: "circle" }, secondary: { r: "btn" }, target: { r: "btn" } };
 // one look per role (Ofir 22.12): border, background, shadows, text colour and weight the same for every control of a role, in each
 // state (on: pressed or selected). What carries a meaning keeps its colour, left out of the look:
 // (a camera's chip and ring are its colour, border included; the pressed house in the house picker, its border, ring ("sh") and name; a tile's words have their own weights, set by its parts)
@@ -211,8 +220,13 @@ const STRICT = ["primary", "secondary", "field", "icon", "destructive", "tile", 
 // one size per role (Ofir 22.12, approved from "Button sizes and wrapping"): a one-line control is 44px tall at text x1 (taller only with
 // larger text, and then the same as the others of its role beside it), one line of words broken only at a space, never cut, its words
 // in its middle, the same padding on both sides; an icon 44 square; tiles side by side one height; every framed field one look
-const ONE = ["primary", "secondary", "destructive", "segment", "choice", "add", "icon"], CENTRED = ".btn, .pdates1, .tx-pill, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .add, .chip";
+const ONE = ["primary", "secondary", "destructive", "segment", "choice", "add", "icon", "tool"], CENTRED = ".btn, .pdates1, .tx-pill, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .add, .chip";
 const INPUTS = "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea";
+// the writing fields and what carries their line (look A, Ofir 28.12), and what keeps another look: the counter's number, the add row's
+// field (its row is its frame), the Cams page's rows, the Media calculator's tiles, the lens search's boxes, a field inside a search (the
+// search has the line), a quantity box, the import's box while it records (its own ring)
+const FL_ALL = `${INPUTS}, .date-btn, .nsel-btn, label.search, .mc-search, .pk-search`;
+const FL_SKIP = ".stepper *, .qa-f *, .cr-in, .mc-inp *, .finder *, .search *, .mc-search *, .sl-row input, input[type=number], select, .imp-sheet:has(.imp-mic[aria-pressed=\"true\"]) #imp-text";
 // info only, not tappable (Ofir 22.12): a small label with 6px corners (--r-sm), never a pill
 const BADGE_R = "6px", BADGES = ".sel, .tab .num, .nav-tab .num, .mc-unit, .room-tag, .lf-tag";   // .lf-tag: a set's tag on Find a lens (Ofir 28.12)
 // in the page: every text ink a control's box covers, and every two controls covering each other (the controls' own text, a control
@@ -267,12 +281,12 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg);
     await pg.evaluate(BIG(k));
     await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });   // measured at rest, not halfway through a fade
-    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, COLX, XLINE, ROWS, BETWEEN, STACK, LINES, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look, k1, BTN_R: btnR }) => {
+    const r = await pg.evaluate(async ({ setup, name, SYM, SAME, COLX, XLINE, ROWS, BETWEEN, STACK, LINES, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, FL_ALL, FL_SKIP, OVERLAP, look, k1, BTN_R: btnR }) => {
       const BTN_R = eval(btnR);
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
       app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 60 === 0).forEach(it => setQty(P, it.id, 1));
-      closeModal(); eval(setup); if (!/showModal|impReview|impOpen|prodMenu|cpfOpen|cvPick/.test(setup)) closeModal(); window.scrollTo(0, 0);   // a screen that is a sheet keeps it open (until 22.12 every sheet was closed here and checked empty)
+      closeModal(); eval(setup); if (!/showModal|impReview|impOpen|prodMenu|cpfOpen|cvPick|repOpen|movOpen/.test(setup)) closeModal(); window.scrollTo(0, 0);   // a screen that is a sheet keeps it open (until 22.12 every sheet was closed here and checked empty)
       await (document.fonts ? document.fonts.ready : Promise.resolve()); await new Promise(r => setTimeout(r, 120));
       if (name === "camstuck") { window.scrollTo(0, 700); await new Promise(r => setTimeout(r, 150)); }
       const IGNORE = ".ph-camb, .qa .qt";   // the camera button's + badge sits on its corner on purpose; the add row's chip may end its item's name in … (approved 28.12 in its preview; the whole name in its label and its sheet)
@@ -372,7 +386,8 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           const q = el.getBoundingClientRect(), cls = el.tagName.toLowerCase() + (el.classList.length ? "." + [...el.classList].join(".") : ""), role = (ROLE.find(([, s]) => el.matches(s)) || [])[0];
           if (!role) { out.push(`no role: ${cls} ("${(el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 24)}"): give it one in ROLE`); continue; }
           const L = LOOK[role], r = c.borderTopLeftRadius, bg = seeA(c.backgroundColor) || c.backgroundImage !== "none", bd = parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== "none" && seeA(c.borderTopColor), sh = c.boxShadow !== "none";
-          if (L.bare) { if (bg || bd || sh) out.push(`bare control with a frame: ${cls}`); continue; }
+          if (L.bare) { const open = L.open && (el.getAttribute("aria-expanded") === "true" || el.getAttribute("aria-pressed") === "true");   // (a tool with its menu open: a faint fill at the button radius, no border, no shadow)
+            if ((bg && !open) || bd || sh) out.push(`bare control with a frame: ${cls}`); else if (bg && r !== BTN_R(q.height)) out.push(`shape: ${cls} (open ${role}) has radius ${r}, should be ${BTN_R(q.height)}`); continue; }
           if (L.r === "circle") { if (Math.abs(q.width - q.height) > 1.5 || r !== "50%" && parseFloat(r) < q.height / 2 - 1) out.push(`not a circle: ${cls} ${Math.round(q.width)}x${Math.round(q.height)}, radius ${r}`); }
           else { const want = L.r === "btn" ? BTN_R(q.height) : L.r; if (r !== want) out.push(`shape: ${cls} (${role}, ${Math.round(q.height)}px tall) has radius ${r}, should be ${want}${parseFloat(r) >= q.height / 2 - 1 && q.width > q.height + 3 ? ": a pill" : ""}`); }
           if (!L.grad && c.backgroundImage !== "none") out.push(`gradient on ${cls} (${role})`);
@@ -402,9 +417,9 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           if (role !== "target") for (const d of el.querySelectorAll("*")) { const dc = getComputedStyle(d); if (d.scrollWidth > d.clientWidth + 1 && (dc.textOverflow === "ellipsis" || dc.overflow === "hidden") && d.textContent.trim()) { out.push(`words cut: "${txt}" in ${cls}`); break; } }
           if (!ONE.includes(role)) continue;
           if (k1 && Math.round(q.height) !== 44) out.push(`not 44px tall: ${cls} "${txt}" is ${Math.round(q.height)}px`);
-          if (role === "icon" && Math.abs(q.width - q.height) > 1) out.push(`icon not square: ${cls} ${Math.round(q.width)}x${Math.round(q.height)}`);
+          if ((role === "icon" || role === "tool") && Math.abs(q.width - q.height) > 1) out.push(`icon not square: ${cls} ${Math.round(q.width)}x${Math.round(q.height)}`);
           if (txt && lineCount(el) > 1) out.push(`more than one line: "${txt}" in ${cls}`);
-          if (el.matches(CENTRED) && role !== "icon" && txt) { let L = 1e9, R = -1e9; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t;
+          if (el.matches(CENTRED) && role !== "icon" && role !== "tool" && txt) { let L = 1e9, R = -1e9; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t;
             while ((t = tw.nextNode())) { if (!t.textContent.trim() || getComputedStyle(t.parentElement).visibility === "hidden") continue; const rg = document.createRange(); rg.selectNodeContents(t); const b = rg.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } }
             el.querySelectorAll("svg, .hz-dot, .hz-nm, .chip > .dot").forEach(sv => { const b = sv.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } });   // an icon counts; so do the house picker's dot and its name's cell, and a category chip's colour dot (edit mode's chip row, first measured 24.12) (as wide as the column's widest name, Ofir 23.12)
             const cl = q.left + parseFloat(c.borderLeftWidth) + pl, cr = q.right - parseFloat(c.borderRightWidth) - pr;
@@ -435,12 +450,16 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         const tiles = [...document.querySelectorAll(".house-opt, .hs-btn, .mc-tile")].filter(vis), rows = new Map();
         for (const e of tiles) { const q = e.getBoundingClientRect(), k = e.parentElement; if (!rows.has(k)) rows.set(k, new Map()); const r = rows.get(k), top = Math.round(q.top); (r.get(top) || r.set(top, []).get(top)).push(Math.round(q.height)); }
         for (const r of rows.values()) for (const [top, hs] of r) if (Math.max(...hs) - Math.min(...hs) > 1) out.push(`tiles side by side, not one height: ${[...new Set(hs)].join("/")}px`);
-        // every framed field one look
-        const ins = [...document.querySelectorAll(INPUTS)].filter(e => vis(e) && !e.closest(".stepper") && !e.matches(".imp-nmin, .nsel-q") && !e.closest(".imp-sheet:has(.imp-mic[aria-pressed=\"true\"])") && getComputedStyle(e).display !== "none");
-        for (const e of ins) { const c = getComputedStyle(e), framed = parseFloat(c.borderTopWidth) > 0 && seeA(c.borderTopColor) || seeA(c.backgroundColor); if (!framed) continue;
-          const lk = [c.borderTopWidth, c.borderTopStyle, c.borderTopColor, c.backgroundColor, c.boxShadow, c.color, c.borderTopLeftRadius].join(" | ");
-          if (k1) INLOOKS.push(lk + " @ " + e.tagName.toLowerCase() + (e.className ? "." + String(e.className).trim().split(/\s+/)[0] : "") + (e.id ? "#" + e.id : ""));
-          if (k1 && e.getBoundingClientRect().height < 43.5) out.push(`field under 44px: ${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${e.className ? "." + e.className : ""} ${Math.round(e.getBoundingClientRect().height)}px`); } }
+        // every writing field one look (Ofir 28.12, "A in the whole app"): no frame, no fill, square corners, one line under its text (a
+        // search: under the field it sits in; a choice that opens a list or a calendar too); 44px tall at text x1. A field that is part of
+        // something else keeps that look (FL_SKIP); a state (focused, filled on Find a lens, "Fill this in first.") is not the resting look
+        const ins = [...document.querySelectorAll(FL_ALL)].filter(e => vis(e) && !e.matches(FL_SKIP) && getComputedStyle(e).display !== "none" && !e.matches(":focus, :focus-within, .kb-on, [aria-invalid=\"true\"], .ln-filled, .ln-filled *, .nsel.open *"));
+        for (const e of ins) { const c = getComputedStyle(e), where = e.tagName.toLowerCase() + (e.className ? "." + String(e.className).trim().split(/\s+/)[0] : "") + (e.id ? "#" + e.id : "");
+          const framed = parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== "none" && seeA(c.borderTopColor) || seeA(c.backgroundColor);
+          if (framed) out.push(`field with a frame or a fill: ${where}`);
+          if (!/inset/.test(c.boxShadow) || !/0px -1px 0px/.test(c.boxShadow)) out.push(`field without its line: ${where} (${c.boxShadow})`);
+          if (k1) INLOOKS.push([c.borderTopColor, c.backgroundColor, c.boxShadow, c.borderTopLeftRadius].join(" | ") + " @ " + where);
+          if (k1 && e.matches("input, textarea") && e.getBoundingClientRect().height < 43.5) out.push(`field under 44px: ${where} ${Math.round(e.getBoundingClientRect().height)}px`); } }
       // a field's placeholder whole (Ofir 22.12: "Search li"): its words as wide as the field's text box at most
       { const cv = document.createElement("canvas").getContext("2d");
         for (const e of document.querySelectorAll("input[placeholder]")) { if (!vis(e) || e.value || !e.placeholder.trim()) continue;
@@ -463,7 +482,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       // nothing covers words or another control (Ofir 22.12): on a sheet, the sheet; on the preview, the preview; else the page
       { const mo = document.getElementById("modal"), pv = document.getElementById("preview"); for (const x of eval(OVERLAP)(mo && vis(mo) ? mo : pv && vis(pv) ? pv : document.getElementById("view"))) out.push(x); }
       return { out, rows, looks, warn, inl: INLOOKS };
-    }, { setup, name, SYM, SAME, COLX, XLINE, ROWS, BETWEEN, STACK, LINES, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, OVERLAP, look: w === 400 && k === 1, k1: k === 1, BTN_R: BTN_R.toString() });
+    }, { setup, name, SYM, SAME, COLX, XLINE, ROWS, BETWEEN, STACK, LINES, ROLE, LOOK, BADGES, BADGE_R, KEEP, ONE, CENTRED, INPUTS, FL_ALL, FL_SKIP, OVERLAP, look: w === 400 && k === 1, k1: k === 1, BTN_R: BTN_R.toString() });
     if (r.rows) rows[`@${w}px x${k}`] = Object.assign(rows[`@${w}px x${k}`] || {}, { [name]: r.rows });
     for (const x of [...new Set(r.out)]) bad.push(`${name} @${w}px x${k}: ${x}`);
     for (const x of r.looks || []) LOOKS.push({ scr: name, ...x }); for (const x of r.warn || []) WARN.add(x); for (const x of r.inl || []) INL.push(x);
@@ -957,6 +976,60 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         const ok = document.querySelector(".ok-tick:not([hidden])"); if (ok) probe("the line's ✓", () => fi, ok, false); fi.value = ""; fi.blur(); await wait(200); } }
       return out; });
     for (const x of out.concat(errs)) bad.push(`${tag}: ${x}`); await pg.close(); }
+  // FL (Ofir 28.12, "A in the whole app"; ACC Boss: the line passes 3:1 in both themes, over the faint test-pattern bars and on tinted
+  // blocks; nothing jumps on focus): every writing field's line, measured in the pixels on screen (what is really behind it, the bars
+  // included), against the background just under the field and just above its line, at 400px in the light and the dark theme, where it
+  // sits and again near the bottom of the screen where the bars are strongest; then each field focused: its line the accent, 2px, and
+  // nothing in its sheet or page moves by a pixel
+  if (!ONLY || ONLY.includes("fl")) for (const th of ["light", "dark"]) for (const [name, setup] of [...Object.entries(SCREENS).filter(([n]) => FL_SCREENS.includes(n)), ...Object.entries(FL_EXTRA)]) {
+    const pg = await b.newPage({ viewport: { width: 400, height: 820 }, hasTouch: true, colorScheme: th }), tag = `fl ${name} ${th}`, errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg);
+    await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }" });
+    try { const cdp = await pg.context().newCDPSession(pg); await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true }); } catch (e) {}   // a page in the background shows its focus as the front one does
+    const n = await pg.evaluate(({ setup, th, FL_ALL, FL_SKIP }) => { setTheme(th); app.settings.welcomed = true; closeModal();
+      const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
+      app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 60 === 0).forEach(it => setQty(P, it.id, 1));
+      closeModal(); eval(setup); if (!/showModal|impReview|impOpen|prodMenu|cpfOpen|cvPick|Dialog|authSheet|lfSheet|repOpen|movOpen/.test(setup)) closeModal();
+      const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
+      window.__fl = [...document.querySelectorAll(FL_ALL)].filter(e => vis(e) && (!e.checkVisibility || e.checkVisibility({ checkVisibilityCSS: true })) && !e.matches(FL_SKIP) && !e.matches(".ln-filled, .ln-filled *"));
+      return window.__fl.length; }, { setup, th, FL_ALL, FL_SKIP });
+    for (let i = 0; i < n; i++) for (const at of ["center", "low"]) {
+      const q = await pg.evaluate(([i, at]) => { const e = window.__fl[i], inSheet = !!e.closest("#modal");
+        if (at === "low" && inSheet) return null;   // a sheet is opaque: where it sits on the screen doesn't change what's behind its fields
+        if (at === "center") e.scrollIntoView({ block: "center" }); else { const nav = document.querySelector(".navbar:not([hidden]), .dock:not([hidden])"), floor = nav ? nav.getBoundingClientRect().top : innerHeight; window.scrollBy(0, e.getBoundingClientRect().bottom - (floor - 24)); }
+        const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (r.bottom > innerHeight - 4 || r.top < 0) return null;
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.bottom - 2); if (!hit || !(hit === e || e.contains(hit))) return null;   // under a sheet, or scrolled out of its box: not what he sees
+        return { x: r.left, b: r.bottom, w: r.width, bt: parseFloat(c.borderBottomWidth) || 0, name: e.tagName.toLowerCase() + (e.id ? "#" + e.id : e.className ? "." + String(e.className).trim().split(/\s+/)[0] : "") }; }, [i, at]);
+      if (!q) continue;
+      const y0 = Math.max(0, Math.floor(q.b) - 8), png = await pg.screenshot({ clip: { x: Math.max(0, Math.floor(q.x) + 2), y: y0, width: Math.max(8, Math.floor(q.w) - 4), height: 14 } });
+      const res = await pg.evaluate(async ([b64, q, y0]) => { const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
+        const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height; const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0); const d = cx.getImageData(0, 0, cv.width, cv.height).data;
+        const row = y => { const cs = []; for (let x = 0; x < cv.width; x += Math.max(1, Math.floor(cv.width / 40))) { const k = (y * cv.width + x) * 4; cs.push([d[k], d[k + 1], d[k + 2]]); }
+          const med = j => cs.map(c => c[j]).sort((a, b) => a - b)[cs.length >> 1]; return [med(0), med(1), med(2)]; };
+        const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+        const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        const yb = Math.floor(q.b) - y0;   // the row just under the field
+        const lines = [yb - 3, yb - 2, yb - 1].filter(y => y >= 0 && y < cv.height).map(row), under = row(Math.min(cv.height - 1, yb + 3)), above = row(Math.max(0, yb - 6));
+        const best = bg => Math.max(...lines.map(l => cr(l, bg)));
+        return { under: best(under), above: best(above) }; }, [png.toString("base64"), q, y0]);
+      const worst = Math.min(res.under, res.above);
+      if (worst < 3) bad.push(`${tag}: the line under ${q.name} is ${worst.toFixed(2)}:1 against what is behind it (${at === "low" ? "near the bottom of the screen" : "where it sits"}), under 3:1`);
+    }
+    // focused: the accent 2px, and nothing moves (a field to write in; a choice opens its list, so it is not focused here)
+    const moved = await pg.evaluate(async () => { const out = []; const acc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+      for (const e of window.__fl.filter(e => e.matches("input, textarea") && e.isConnected)) {
+        e.scrollIntoView({ block: "center" }); const box = e.closest(".modal-card") || e.closest("#view") || document.body;
+        const before = [...box.querySelectorAll("*")].filter(x => x.getClientRects().length).map(x => [x, x.getBoundingClientRect()]); const y = scrollY;
+        kb.tap = e; kb.at = Date.now(); e.focus({ preventScroll: true }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // as a finger on the field
+        const sh = getComputedStyle(e).boxShadow, nm = e.id || e.className || e.tagName;
+        if (!/0px -2px 0px/.test(sh)) out.push(`${nm} focused: its line not 2px (${sh})`);
+        for (const [x, r] of before) { if (!x.isConnected) continue; const q = x.getBoundingClientRect(), dy = q.top - r.top + (scrollY - y);
+          if (Math.abs(q.left - r.left) > 0.5 || Math.abs(dy) > 0.5 || Math.abs(q.width - r.width) > 0.5 || Math.abs(q.height - r.height) > 0.5) { out.push(`${nm} focused: ${x.tagName.toLowerCase()}.${[...x.classList].join(".")} moved`); break; } }
+        if (document.activeElement !== e) out.push(`${nm}: a tap on it did not put the cursor in it`); e.blur(); kb.tap = null; await new Promise(r => requestAnimationFrame(r)); }
+      return out; });
+    for (const x of moved) bad.push(`${tag}: ${x}`);
+    for (const x of errs) bad.push(`${tag}: ${x}`);
+    await pg.close(); }
   // KBERR (Code review's c72117d, 28.12: Save or Add tapped with the field empty, on a touch screen): "Fill this in first." shows in the
   // field's hint, or laid over the space under it; nothing in the form moves, the keyboard doesn't open, the words sit inside their box
   // and over nothing else. On every screen that can show it, at 400 x1, 360 x1.3 and 320 x1.5; each Save tapped as a finger
@@ -998,6 +1071,8 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           if (c.measureText(f.placeholder).width > f.clientWidth - parseFloat(fs.paddingLeft) - parseFloat(fs.paddingRight) + 0.5) out.push("the placeholder message is cut in the field");
           if (cs.color === getComputedStyle(document.body).color) out.push("the placeholder message is not in the danger colour"); }
         if (document.activeElement === f) out.push("the field took the focus (the keyboard would open)");
+        { const t = document.createElement("span"); t.style.color = "var(--danger)"; document.body.appendChild(t); const dg = getComputedStyle(t).color; t.remove();   // its line in the danger colour, 2px (look A, Ofir 28.12)
+          const sh = getComputedStyle(f).boxShadow; if (!sh.includes(dg) || !/0px -2px 0px/.test(sh)) out.push(`the field's line is not the danger colour, 2px (${sh})`); }
         if (Math.abs(scrollY - __kbY) > 0.5 && f.getBoundingClientRect().bottom < innerHeight && f.getBoundingClientRect().top > 0 && Math.abs(scrollY - __kbY) > 0) {}
         for (const [e, l, t, w, h] of __kbBefore) { if (!e.isConnected || e === m) continue; const r = e.getBoundingClientRect(), dy = r.top - t - (__kbY - scrollY); if (Math.abs(r.left - l) > 0.5 || Math.abs(dy) > 0.5 || Math.abs(r.width - w) > 0.5 || Math.abs(r.height - h) > 0.5) { out.push(`${e.tagName.toLowerCase()}.${[...e.classList].join(".")} moved (${(r.left - l).toFixed(1)}, ${dy.toFixed(1)}, ${(r.width - w).toFixed(1)}×${(r.height - h).toFixed(1)})`); break; } }
         if (m && m.getClientRects().length) { const q = m.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(m); const t = rg.getBoundingClientRect();
@@ -1252,7 +1327,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     const ic = ref("icon"), tl = ref("tile");
     if (ic && tl) { const off = [0, 1, 2, 3, 4].filter(i => ic[i] !== tl[i]).map(i => `${NAMES[i]} ${ic[i]} (a tile's: ${tl[i]})`); if (off.length) bad.push(`icon role not the tiles' frame: ${off.join("; ")}`); } }
   if (process.env.LOOK_OUT) fs.writeFileSync(process.env.LOOK_OUT, JSON.stringify(Object.fromEntries(Object.entries(byRole).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([l, c]) => [l, [...c]]))])), null, 1));
-  // every framed field the same look
+  // every writing field the same look
   { const byLook = {}; for (const x of INL) { const [l, where] = x.split(" @ "); (byLook[l] = byLook[l] || new Set()).add(where); }
     const ls = Object.entries(byLook).sort((a, b) => b[1].size - a[1].size);
     for (const [l, ws] of ls.slice(1)) bad.push(`field not the fields' look: ${[...ws].slice(0, 4).join(", ")}: ${l}; the fields' look is ${ls[0][0]}`); }

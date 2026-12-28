@@ -4170,6 +4170,54 @@ html[data-house="ag"] { --ph-ink: var(--house-ag-ink); } html[data-house="glikso
 /* its item sheet: the category's items as the menus' choices, the one it goes to ticked */
 :root .modal-card .add-menu.qa-list { position: static; width: auto; min-width: 0; max-width: none; box-shadow: none; animation: none; }
 .add-menu.qa-list > button > svg { width: 18px; height: 18px; }
+/* ===== Writing fields, look A (Ofir 28.12, "A in the whole app", via ACC Boss; approved from its preview): no frame and no fill, a line
+   under the text; on focus the line turns the accent and twice as thick. The line is an inset shadow and the old frame a transparent
+   border, so nothing moves by a pixel, on focus or ever. Its colour passes 3:1 on every background (tinted blocks and the faint
+   test-pattern bars included; layout_check measures the pixels). A choice that opens a list or a calendar (.nsel-btn, .date-btn) has the
+   same line and keeps its arrow, so it reads "tap to choose". Not touched: buttons, house tiles, item rows, the counter and its number,
+   category blocks, the Media calculator's tiles, the lens search's boxes, the add row's own field ===== */
+/* (#fl-a#fl-z: no such element; it gives each rule two ids' weight, over the fields' older rules that carry one, without !important) */
+:root { --fl-line: color-mix(in srgb, var(--field-line) 64%, var(--fg)); --fl-rule: color-mix(in srgb, var(--fl-line) 30%, transparent); }
+:root[data-theme="dark"] { --fl-line: color-mix(in srgb, var(--field-line) 82%, var(--fg)); }
+:root :is(#fl-a#fl-z, .field input, .field textarea, #prodForm input, .lc-in, .ln-r input, .editor input, .child input[type="text"], .custom-add input, .imp-row .imp-note, .imp-nmin, .pc-note-in, .cs-other input, .line .more input, .cam-meta input, .nsel-q, .date-btn, .nsel-btn, .search, .mc-search, .pk-search):where(:not(:is([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="number"])):not(:is(.stepper, .qa-f, .finder, .mc-inp, .search, .mc-search) *):not(.cr-in)) {
+  border-color: transparent; border-radius: 0; background-color: transparent; background-image: none; box-shadow: inset 0 -1px 0 var(--fl-line); outline: none; }
+:root :is(#fl-a#fl-z, .field input, .field textarea, #prodForm input, .lc-in, .ln-r input, .editor input, .child input[type="text"], .custom-add input, .imp-row .imp-note, .imp-nmin, .pc-note-in, .cs-other input, .line .more input, .cam-meta input, .nsel-q):where(:not(:is([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="number"])):not(:is(.stepper, .qa-f, .finder, .mc-inp, .search, .mc-search) *):not(.cr-in)) { padding-inline: 2px; }
+:root :is(#fl-a#fl-z, .date-btn, .nsel-btn):where(:not(.finder *)) { padding-inline: 2px; }
+/* focus: the accent, 2px (only the shadow changes) */
+:root :is(#fl-a#fl-z, .field input, .field textarea, #prodForm input, .lc-in, .ln-r input, .editor input, .child input[type="text"], .custom-add input, .imp-row .imp-note, .imp-nmin, .pc-note-in, .cs-other input, .line .more input, .cam-meta input, .nsel-q):where(:not(:is([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="number"])):not(:is(.stepper, .qa-f, .finder, .mc-inp, .search, .mc-search) *):not(.cr-in)):focus,
+:root :is(#fl-a#fl-z, .search, .mc-search, .pk-search):focus-within, :root :is(#fl-a#fl-z, .date-btn, .nsel-btn):where(:not(.finder *)):focus-visible, :root :is(#fl-a#fl-z, .nsel.open) .nsel-btn:where(:not(.finder *)) { border-color: transparent; box-shadow: inset 0 -2px 0 var(--accent); }
+/* a field Find a lens counts (filled): its line in the search's own colour, 2px */
+:root :is(#fl-a#fl-z, .ln-filled input, .ln-filled .nsel-btn, input.ln-filled, .ln-grid.ln-filled input):where(:not(.finder *)) { border-color: transparent; box-shadow: inset 0 -2px 0 var(--sf, var(--accent)); }
+/* "Fill this in first." (and any field marked wrong): the line in the danger colour */
+:root :is(#fl-a#fl-z, #modal, .app) :is(input, textarea)[aria-invalid="true"]:not([type="hidden"]):where(:not(:is(.stepper, .qa-f) *)), :root :is(#fl-a#fl-z, #modal, .app) :is(input, textarea).kb-on { border-color: transparent; box-shadow: inset 0 -2px 0 var(--danger); }
+/* a tall box (the import's list, a message): one line under 200px of nothing doesn't read as a place to write, so its lines are ruled
+   faintly, one under each line of text, scrolling with it (the same family: lines under the text, lighter) */
+:root :is(#fl-a#fl-z, #imp-text, #sd-msg, textarea.copybox) { line-height: 1.5; background-image: linear-gradient(to bottom, transparent calc(100% - 1px), var(--fl-rule) 0); background-size: 100% 1.5em; background-origin: content-box; background-clip: content-box; background-attachment: local; }
+/* dictation recording: the box's line in the accent, its rules too */
+:root :is(#fl-a#fl-z, .imp-sheet):has(.imp-mic[aria-pressed="true"]) #imp-text { border-color: transparent; box-shadow: inset 0 -2px 0 var(--accent); --fl-rule: color-mix(in srgb, var(--accent) 35%, transparent); }
+/* the search: the line under its icon and words; its field inside has none of its own */
+:root :is(.search, .mc-search) input { box-shadow: none; }
+/* the small icons of the tool rows (the Camera List's and Add Gear's, the production's bar) and the line editor's ⋯: bare, in the accent,
+   their 44px touch kept. Pressed on (edit's ✓, Done) they stay the filled primary; a menu open marks its ⋯ with a faint fill */
+:root :is(.lt-ico, .search-row > .btn.icon-btn):not(.primary):not([aria-pressed="true"]) { border-color: transparent; background: none; box-shadow: none; color: var(--accent); }
+:root :is(.lt-ico, .search-row > .btn.icon-btn):not(.primary)[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 13%, transparent); }
+/* the line's editor (Ofir 28.12): no block of its own, a hairline above it; the ⋯ at its top right, level with Name; Done the one filled button */
+:root #listSecs li.line .editor { position: relative; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 14px 0 6px; margin-top: 6px; }
+:root #listSecs .editor > .field:first-child > label { display: flex; align-items: center; min-height: 44px; margin-top: -10px; padding-inline-end: 52px; }
+:root #listSecs .editor .ed-more { position: absolute; top: 4px; right: -6px; }
+:root #listSecs .editor .ed-done { width: 100%; min-height: 44px; justify-content: center; margin-top: 4px; }
+:root #listSecs .editor form[data-kadd] { border: 0; background: none; box-shadow: none; padding: 0; }
+:root #listSecs .editor form[data-kadd] input { padding-inline: 2px; }
+:root #listSecs .editor form[data-kadd] input::placeholder { color: var(--accent); font-weight: 500; opacity: 1; }
+:root #listSecs .editor .child .x { color: var(--accent); background: none; border-color: transparent; box-shadow: none; }
+/* Replace and Move to: the sheet's parts */
+.rp-was { margin: -4px 0 0; color: var(--muted); font-size: var(--fs-md); unicode-bidi: plaintext; text-align: start; }
+.rp-keep { margin: 0; padding: 10px 12px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--accent) 8%, transparent); font-size: var(--fs-md); line-height: 1.4; }
+.rp-keep .rp-go { display: block; margin-top: 4px; color: var(--comp-ink); }
+.rp-grp { margin: 10px 0 2px; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
+.rp-search { margin-top: 4px; }
+.add-menu.qa-list > button > small { flex: none; margin-inline-start: auto; color: var(--muted); font-size: var(--fs-sm); font-weight: 400; }
+.add-menu.qa-list > button.rp-typed > span { color: var(--accent); }
 </style>
 
 <div class="app">

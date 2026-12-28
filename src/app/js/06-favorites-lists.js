@@ -360,14 +360,14 @@ function lineHtml(p, id, l) {
      (favorite, product page, edit; launch audit V1: Remove is in the editor, so each tool is a full 44px wide) over the counter; a set's lens-by-lens table under both. The grip: centred on the line */
   const ndBtn = e && e.it.ndset ? `<button class="nd-chip" type="button" data-act="ndpick" data-id="${esc(id)}" aria-label="Change the filters in this set">${(l.nd || []).length ? esc(l.nd.join(" · ")) : "Choose filters"} ${EDIT_ICON}</button>` : "";
   const meta = ndBtn + (chips || (l.custom ? `<button class="to-cat" type="button" data-act="to-catalog" data-id="${esc(id)}">Add to catalog</button>` : ""));
-  // the line's editor: name, sub-items, note. Its section follows where the item lives in the catalog
+  // the line's editor: name, sub-items, note, then Done; Replace, Move to, Duplicate and Remove in its ⋯ (Ofir 28.12). Its section follows where the item lives in the catalog
   const editor = editing ? `<div class="editor">
       <div class="field"><label for="en-${esc(id)}">Name</label><input id="en-${esc(id)}" type="text" data-ename="${esc(id)}" value="${esc(l.name)}">${e ? `<span class="hint">A new name is kept in ${esc(e.h.name)}'s catalog too, for your next lists.</span>` : ""}</div>
       <div class="field"><span class="lbl">Sub-items</span>
         <ul class="children">${(l.children || []).map(c => `<li class="child">${stepper("k", id + "|" + c.id, c.qty || "", null, true).replace('value=""', 'value="" placeholder="—" title="No quantity: − below 1, + to count again"')}<input type="text" data-kname="${esc(id + "|" + c.id)}" value="${esc(c.name)}" aria-label="Sub-item name"><button class="x" type="button" data-act="krm" data-id="${esc(id + "|" + c.id)}" aria-label="Remove ${esc(c.name)}">×</button></li>`).join("")}</ul>
         <form class="custom-add" data-kadd="${esc(id)}" autocomplete="off"><input name="name" placeholder="New sub-item" aria-label="New sub-item"><button type="submit">+ Add</button></form></div>
       <div class="field"><label for="eo-${esc(id)}">Note</label><input data-sug="note" id="eo-${esc(id)}" type="text" data-note="${esc(id)}" aria-describedby="eoh-${esc(id)}" value="${esc(l.note)}"><span class="hint" id="eoh-${esc(id)}">Shown in brackets after the name.</span></div>
-      <div class="editor-actions"><button class="btn danger" type="button" data-act="remove" data-id="${esc(id)}" aria-label="Remove ${esc(l.name)}">Remove</button><button class="btn" type="button" data-act="dup-line" data-id="${esc(id)}">Duplicate</button><button class="btn primary" type="button" data-act="edit-done">Done</button></div>
+      ${edMenu(id, l)}<button class="btn primary ed-done" type="button" data-act="edit-done">Done</button>
     </div>` : "";
   const ext = (e && linkHtml(e.it, e.h)) || `<span class="ext-gap" aria-hidden="true"></span>`;
   /* outside edit mode: the counter at the line's end, the favorite and product page side by side just before it, at one x down the list

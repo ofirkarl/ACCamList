@@ -652,6 +652,101 @@ if (typeof document !== "undefined" && document.addEventListener) {
   document.addEventListener("focusout", e => { const i = e.target; if (!i.closest || !i.closest(".qa-f")) return; const row = i.closest(".qa");
     setTimeout(() => { if (!qa || !qa.t || !row.isConnected || document.getElementById("modal") || document.activeElement === i || (document.activeElement && document.activeElement.closest && document.activeElement.closest(".qa") === row)) return; if (!qaFilled(row)) qaBack(row); }, 120); });
 }
+/* ----- the line editor's one ⋯ menu (Ofir 28.12, approved from its preview; ACC Boss's five answers for Replace): Replace, Move to,
+   Duplicate, Remove. The menu is the page's own (the Camera List's ⋯): pinned to its button, upward near the bottom ----- */
+const REP_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>`;
+const MOV_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/><path d="M10 14h7m-3-3 3 3-3 3"/></svg>`;
+const SEARCH_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>`;
+const edMenu = (id, l) => `<button class="btn icon-btn lt-ico ed-more" type="button" data-act="add-menu" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(`More for ${l.name}: replace, move, duplicate or remove`)}" title="More">${MORE_ICON}</button>` +
+  `<div class="add-menu lt-menu ed-menu" role="menu" aria-label="This line" hidden><button type="button" role="menuitem" data-act="ln-rep" data-id="${esc(id)}"><span>Replace…</span>${REP_ICON}</button>` +
+  `<button type="button" role="menuitem" data-act="ln-mov" data-id="${esc(id)}"><span>Move to…</span>${MOV_ICON}</button>` +
+  `<button type="button" role="menuitem" data-act="dup-line" data-id="${esc(id)}"><span>Duplicate</span>${COPY_ICON}</button><hr aria-hidden="true">` +
+  `<button class="danger" type="button" role="menuitem" data-act="remove" data-id="${esc(id)}" aria-label="Remove ${esc(l.name)}"><span>Remove</span>${BIN_ICON}</button></div>`;
+const unitName = p => p.mainOf ? "2nd Unit" : "Main Unit";
+const secLabel = (p, sec) => byCat(p) ? catSecName(sec) : ((allSections(p).find(s => s.id === sec) || {}).name || sec);
+/* a line dragged to its place by hand keeps it (Boss 28.12): in a list by categories its secSet, in an older list a section other than its item's */
+const lnHand = (p, id, l) => { const e = ITEM.get(id); return byCat(p) ? !!l.secSet : !!(e && l.section !== e.it.section); };
+let rep = null;   // the Replace sheet: { id, q }
+function repOpen(id) {
+  const p = cur(), l = p && p.items[id]; if (!l) return;
+  const h = houseById(p.houseId), e0 = ITEM.get(id), n = Math.max(1, lineQty(l) - (l.auto || 0)), kids = (l.children || []).length;
+  rep = { id, q: "" };
+  const stays = [`quantity ${n}`, l.note ? "the note" : "", kids ? `${kids} sub-item${kids === 1 ? "" : "s"}` : "", lnHand(p, id, l) ? "its place" : "its place (an item of another category goes to its own)"].filter(Boolean);
+  const goes = [e0 && l.orig && l.name !== e0.it.name ? `the name you gave it: the new line takes the catalog's name` : "", l.rec && e0 && e0.it.camera ? "its recording format in the Media calculator" : "", (l.nd || []).length ? "its chosen filters" : ""].filter(Boolean);
+  showModal(`<h3 class="plain">Replace</h3><p class="rp-was" dir="auto">${esc(l.name)}</p>
+    <p class="rp-keep"><b>Stays:</b> ${esc(stays.join(", "))}.${goes.length ? `<span class="rp-go"><b>Goes:</b> ${esc(goes.join("; "))}.</span>` : ""}</p>
+    <label class="search rp-search" for="rp-q">${SEARCH_ICON}<input id="rp-q" type="search" placeholder="Search ${esc(h ? h.name : "the catalog")}" aria-label="Search the catalog" autocomplete="off" dir="auto"></label>
+    <div class="rp-res" id="rpRes">${repRes(p)}</div>`);
+}
+function repRes(p) {
+  const l = rep && p && p.items[rep.id]; if (!l) return "";
+  const h = houseById(p.houseId), s0 = lineSec(p, rep.id, l), t = norm(rep.q.trim()), typed = rep.q.trim().slice(0, 120), rank = catRank();
+  const inCat = e => byCat(p) ? "c:" + e.c.id === s0 : e.it.section === s0;
+  const pool = [...ITEM.values()].filter(e => e.h === h && e.it.id !== rep.id && (!t || norm(`${e.it.name} ${e.it.brand || ""} ${e.it.sku || ""}`).includes(t)))
+    .sort((a, b) => (rank.get(a.it.id) ?? 1e9) - (rank.get(b.it.id) ?? 1e9));
+  const first = pool.filter(inCat), rest = t ? pool.filter(e => !inCat(e)) : [];
+  const row = e => `<button type="button" role="menuitem" data-act="rep-to" data-id="${esc(e.it.id)}"><span dir="auto">${esc(e.it.name)}</span>${p.items[e.it.id] ? `<small>On the list</small>` : inCat(e) ? "" : `<small>${esc(e.c.name)}</small>`}</button>`;
+  const grp = (title, xs) => xs.length ? `<p class="rp-grp">${esc(title)}</p><div class="add-menu lt-menu qa-list rp-list" role="menu">${xs.join("")}</div>` : "";
+  return grp(`In ${secLabel(p, s0)}`, first.slice(0, 40).map(row)) + grp("Elsewhere in the catalog", rest.slice(0, 30).map(row))
+    + (typed ? grp("Not in the catalog?", [`<button type="button" role="menuitem" class="rp-typed" data-act="rep-typed"><span dir="auto">Use “${esc(typed)}” as typed</span></button>`]) : "")
+    + (!first.length && !rest.length && !typed ? `<p class="hint">Nothing else in this category. Search the whole catalog above.</p>` : "");
+}
+/* the new item already on the list: the two lines become one */
+function repTo(to) {
+  const p = cur(), l = rep && p && p.items[rep.id], on = p && p.items[to]; if (!l) return;
+  if (!on) { repApply(to); return; }
+  const n = Math.max(1, lineQty(l) - (l.auto || 0));
+  showModal(`<h3 class="plain">Already on the list</h3><p class="rp-keep" dir="auto">${esc(`${on.name} is on the list already (${lineQty(on)}). Replacing adds this line's ${n} to it, with its note and sub-items.`)}</p>
+    <div class="modal-actions pair"><button class="btn" type="button" data-act="modal-close">Cancel</button><button class="btn primary" type="button" data-act="rep-sum" data-id="${esc(to)}">Add together: ${lineQty(on) + n}</button></div>`);
+}
+/* Replace (Boss 28.12): as a swap. The old line's own quantity (what a package added stays the package's), its note and sub-items go to
+   the new item; the lines the old item's package added go when untouched (applyDefaults), the new one's come in; one Undo. The new line
+   takes the old one's exact place in the same category; an item of another category goes to its own, unless the line was dragged there
+   by hand. Its name and SKU are the new item's. A clash is shown, cards are offered when the new item is a camera and no card on the list
+   fits, motors as when adding. Nothing is learned */
+function repApply(to, typed) {
+  const p = cur(), id = rep && rep.id, l = p && p.items[id]; closeModal(); rep = null; if (!l) return;
+  const und = snapItems(p), was = l.name, s0 = lineSec(p, id, l), hand = lnHand(p, id, l), n = Math.max(1, lineQty(l) - (l.auto || 0));
+  const on = !typed && p.items[to], kids = clone(l.children || []).map(k => Object.assign(k, { id: uid("k") }));
+  let nid = to, changed = [];
+  bulkAdd = true;
+  try {
+    if (typed) { nid = uid("custom-"); p.items[nid] = { qty: n, note: l.note || "", name: String(to).slice(0, 120), brand: "", section: byCat(p) ? s0 : l.section, cat: "", sub: "", custom: true, added: Date.now(), children: kids }; }
+    else { changed = setQty(p, to, (on ? lineQty(on) : 0) + n); const nl = p.items[to]; if (!nl) return;
+      if (on) { if (!nl.note && l.note) nl.note = l.note; nl.children = [...(nl.children || []), ...kids]; } else { nl.note = l.note || ""; nl.children = kids; } }
+    const nl = p.items[nid];
+    if (!on && (typed || hand || lineSec(p, nid, nl) === s0)) moveLine(p, nid, s0, id, true);
+    delete p.items[id];
+    if (app.editing === id) app.editing = on ? null : nid;
+    applyDefaults(p); clashSettle(p); touch(p);
+  } finally { bulkAdd = false; }
+  rerenderKeepScroll(); undoable("Replaced", was, und);
+  const e = !typed && ITEM.get(nid); if (!e || on) return;
+  if (clashPrompt(p, [nid])) return;
+  if (MOTOR_HOST.test(e.it.name)) { if (!motorsOn(p, e.h)) motorPicker(p, nid); }
+  else if (e.it.camera && !cardChoices(e, p.houseId).some(c => p.items[c.id])) { const has = pkgBrings(p, nid, changed); if (!has.cards || !has.reader) cardPicker(p, nid, has); }
+}
+/* Move to: a category of this list, or of its other unit */
+function movOpen(id) {
+  const p = cur(), l = p && p.items[id]; if (!l) return; const here = lineSec(p, id, l), u = otherUnit(p);
+  const row = (s, unit) => { const on = !unit && s.id === here; return `<button type="button" role="menuitemradio" data-act="mov-to" data-id="${esc(id)}" data-sec="${esc(s.id)}"${unit ? ' data-u="1"' : ""} aria-checked="${on}"><span dir="auto">${esc(s.name)}</span>${on ? CS_CHECK : ""}</button>`; };
+  const list = (q, unit) => `<div class="add-menu lt-menu qa-list" role="menu">${allSections(q).map(s => row(s, unit)).join("")}</div>`;
+  showModal(`<h3 class="plain">Move to</h3><p class="rp-was" dir="auto">${esc(l.name)}</p>${u ? `<p class="rp-grp">${esc(unitName(p))}</p>` : ""}${list(p)}${u ? `<p class="rp-grp">${esc(unitName(u))}</p>${list(u, true)}` : ""}`);
+}
+function movTo(id, sec, unit) {
+  const p = cur(), l = p && p.items[id]; closeModal(); if (!l) return;
+  if (!unit) { if (sec === lineSec(p, id, l)) return; const und = snapItems(p); moveLine(p, id, sec); rerenderKeepScroll(); undoable("Moved", l.name, und); return; }
+  const q = otherUnit(p); if (!q || !allSections(q).some(s => s.id === sec)) return;
+  const u1 = snapItems(p), u2 = snapItems(q), t = q.items[id];
+  if (t) { if (t.tx !== undefined && l.tx !== undefined) { t.tx = (t.tx || 0) + (l.tx || 0); t.rx = (t.rx || 0) + (l.rx || 0); } else t.qty = lineQty(t) + lineQty(l);
+    t.qty = lineQty(t); if (!t.note && l.note) t.note = l.note; t.children = [...(t.children || []), ...clone(l.children || []).map(k => Object.assign(k, { id: uid("k") }))]; }
+  else { const c = clone(l); delete c.pos; delete c.auto; delete c.autoWhy; delete c.secSet; c.qty = lineQty(l); q.items[id] = c; moveLine(q, id, sec); }
+  delete p.items[id]; if (app.editing === id) app.editing = null;
+  applyDefaults(p); applyDefaults(q); clashSettle(p); clashSettle(q); touch(p); touch(q);
+  rerenderKeepScroll(); undoable("Moved", `${l.name} to the ${unitName(q)}`, () => { u2(); u1(); });
+}
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("input", e => {
+  if (!rep || !e.target || e.target.id !== "rp-q") return; rep.q = e.target.value; const r = document.getElementById("rpRes"); if (r) r.innerHTML = repRes(cur()); });
 function addCustomLine(p, name, sec) {
   const id = uid("custom-");
   p.items[id] = { qty: 1, note: "", name: String(name).slice(0, 120), brand: "", section: sec, cat: "", sub: "", custom: true, added: Date.now(), children: [] };
