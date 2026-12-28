@@ -89,6 +89,8 @@ const SCREENS = {
   impkid: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["MacBook Pro + USB HUB", "Slate + Marker", "Alexa Mini"].join(String.fromCharCode(10)), "utopia"), ready: false, showFound: true }; impReview();`,
   // Check the import, one line split in 3 (Ofir 21.12): each row with its Split, the parts together under the line
   impsplit: `app.view = "home"; render(); impState = { hid: "utopia", text: "", rows: impParse(["2x Alexa Mini", "24v Brick for Alexa Mini + Charger x4", "משהו שלא קיים", "Easyrig"].join(String.fromCharCode(10)), "utopia"), ready: false }; impReview(); impSplit(1); impSplit(1);`,
+  // the lens editor (a lens's Edit item): its Mount chips, 14 since 28.12 (Catalog added RF, Z, F, X), wrap inside the sheet
+  lnedit: `app.pid = P.id; app.view = "production"; app.tab = "add"; render(); catEditDialog(H, "utopia:dzofilm-vespid-40mm-t2-1-lens-ff-pl-mount");`,
   lfdrop: `app.lensFrom = { browse: true, houseId: "different" }; lf.cur = 85; app.view = "lensfind"; render(); lfOpen();`,
   lenslist: `app.pid = P.id; app.lensFrom = P; app.view = "lensfind"; render();`,
   // a lens's card, its front (Ofir 23.12): figures that differ in Lens by lens (SP3: a THREAD row; Radiance: a Ø row), a single lens on its own row (Filter thread 67 mm)
