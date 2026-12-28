@@ -2346,7 +2346,7 @@ body { overflow-x: clip; }
 .tx-pill { display: inline-flex; align-items: center; justify-content: center; gap: 9px; box-sizing: border-box; min-width: 98px; height: 34px; padding: 0 10px; border: 1px solid var(--sf-line); border-radius: var(--r-lg); background: var(--sf-tint); color: var(--sf-ink); font: inherit; font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .04em; white-space: nowrap; cursor: pointer; }
 .tx-pill b { font-size: var(--fs-lg); font-weight: 700; letter-spacing: 0; color: var(--fg); margin-inline-start: 1px; }
 .tx-pill[aria-expanded="true"] { background: var(--sf-on); border-color: var(--sf); }
-.tx-pop { position: fixed; z-index: 15; overflow: hidden; padding: 0 10px 14px; pointer-events: none; }
+.tx-pop { position: absolute; z-index: 3; overflow: hidden; padding: 0 10px 14px; pointer-events: none; }   /* part of the page: it scrolls with its row (Ofir 28.12), under the sticky toolbar (5) and headings (4), over the rows */
 .tx-pop.up { padding: 14px 10px 0; }
 .tx-in { pointer-events: auto; box-sizing: border-box; display: grid; gap: 3px; padding: 5px 6px 5px 10px; border: 1px solid var(--sf-line); border-radius: 4px 4px 12px 12px; background: var(--surface); box-shadow: 0 8px 14px -8px rgba(24, 23, 29, .4);
   transform: translateY(-105%); transition: transform .6s cubic-bezier(.4, 0, .2, 1); will-change: transform; }

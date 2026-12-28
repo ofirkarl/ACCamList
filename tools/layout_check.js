@@ -810,7 +810,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         looks[tab].slots = [fx.left, fx.height, all.height, pn.left, pn.height, Math.round(fx.top - q.top)].map(v => v.toFixed(1)).join(" ");
         // the stretch: focus takes the field to Cancel over the buttons; nothing under the bar moves; Cancel folds it back
         { const below = () => { const e = document.querySelector(tab === "add" ? "#tree" : "#listSecs"); return e.getBoundingClientRect().top; }, y0 = below(), h0 = q.height, cn = sb.querySelector(".sb-cancel");
-          sb.querySelector("input").focus(); await new Promise(r => setTimeout(r, 120));
+          { const fi = sb.querySelector("input"); kb.tap = fi; kb.at = Date.now(); fi.focus(); }   /* as a finger on the field: since 28.12 code alone may not open the keyboard (kbMay in 01-core.js) */ await new Promise(r => setTimeout(r, 120));
           const f1 = sb.querySelector(":scope > .search").getBoundingClientRect(), c1 = cn.getBoundingClientRect(), vis = [...sb.querySelectorAll(":scope > .btn")].filter(x => getComputedStyle(x).visibility !== "hidden" && x.getBoundingClientRect().top < f1.bottom && x.getBoundingClientRect().bottom > f1.top);   // beside it: on the field's row (under 360px the Camera List's buttons have a row of their own under it)
           if (Math.abs(f1.right - (c1.left - 8)) > 1 || getComputedStyle(cn).visibility === "hidden") out.push(`${tab}: focused, the field doesn't reach Cancel (${f1.right.toFixed(1)} / ${c1.left.toFixed(1)})`);
           if (vis.length) out.push(`${tab}: focused, a button still shows beside the field`);
@@ -892,6 +892,33 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
   // to its left while the + stays at its x and y and the row keeps its height. In every item row (Add Gear, Favorites, the Camera List)
   // each control's touch is 44 wide or more (the counter's − and + in Add Gear 37–38, its button and 8px, as before) and no lower than B62's zones (the star and
   // the globe 26, Add and the counter 36), and no two touch areas overlap; and the star's centre exactly over the +'s, the globe to its left (Ofir 28.12; in Catalogs the globe), in search results too
+  // TXPIN (Ofir 28.12, his recording: the TX/RX drawer trailed its row while scrolling): the drawer is part of the scrolled page, so its
+  // distance to its control stays the same, to 0.5px, at every step of a scroll, measured right after each step with no frame for a
+  // script to catch up; it lies over the rows below and under the sticky toolbar once its row passes beneath it. Add Gear and the Camera List
+  if (!ONLY || ONLY.includes("txpin")) for (const [w, k] of [[400, 1], [320, 1.5]]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = [], tag = `txpin @${w}px x${k}`; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
+    const out = await pg.evaluate(async () => { const wait = (ms = 250) => new Promise(q => setTimeout(q, ms)), out = [];
+      app.settings.welcomed = true; closeModal(); app.productions.length = 0; const P = newProduction({ name: "T", houseId: "glikson" }); P.byCat = true; app.productions.push(P); app.pid = P.id;
+      const id = [...ITEM.keys()].find(x => x.startsWith("glikson:") && ITEM.get(x).it.txrx && WL_MULTI.test(ITEM.get(x).it.name)); if (!id) return ["no wireless video with a TX/RX drawer in Glikson"];   // (a Hollyland Cosmo: the Bolt kits' make-up is fixed now, no drawer)
+      setQty(P, id, 1); P.items[id].tx = 1; P.items[id].rx = 2;
+      for (const [tab, where] of [["add", "Add Gear"], ["list", "Camera List"]]) {
+        app.view = "production"; app.tab = tab; app.cat = "all"; render(); await wait();
+        const pill = () => [...document.querySelectorAll(`.tx-pill[data-id="${CSS.escape(id)}"]`)].find(e => e.getClientRects().length);
+        for (let d = (document.querySelector(`.tx-pill[data-id="${CSS.escape(id)}"]`) || {}).parentElement; d; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true;
+        let pl = pill(); if (!pl) { out.push(`${where}: no TX/RX control on screen`); continue; }
+        window.scrollTo(0, Math.max(0, pl.getBoundingClientRect().top + scrollY - 300)); await wait(100); pl = pill(); pl.click(); await wait(700);
+        const dr = document.getElementById("txPop"); if (!dr) { out.push(`${where}: the drawer did not open`); continue; }
+        const gap = () => { const a = pill().getBoundingClientRect(), q = dr.getBoundingClientRect(); return [q.top - a.bottom, q.right - a.right]; }, g0 = gap();
+        { const q = dr.firstElementChild.getBoundingClientRect(), hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); if (!hit || !hit.closest("#txPop")) out.push(`${where}: something lies over the open drawer (${hit && hit.className})`); }
+        let worst = 0; for (let i = 0; i < 12; i++) { window.scrollBy(0, i < 6 ? 37 : -23); const g = gap(); worst = Math.max(worst, Math.abs(g[0] - g0[0]), Math.abs(g[1] - g0[1])); }
+        if (worst > 0.5) out.push(`${where}: the drawer drifts ${worst.toFixed(1)}px from its control while scrolling`);
+        // scrolled under the sticky toolbar: the toolbar covers it
+        const bar = document.querySelector(".tabpane .list-tools.lt-one, .bar.pad"); if (bar) { const br = bar.getBoundingClientRect(), q0 = dr.firstElementChild.getBoundingClientRect(); window.scrollBy(0, q0.top + q0.height / 2 - (br.top + br.height / 2));
+          const q = dr.firstElementChild.getBoundingClientRect(), hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); if (hit && hit.closest("#txPop")) out.push(`${where}: the drawer shows over the sticky toolbar`); }
+        txClose(true); }
+      return out; });
+    for (const x of out.concat(errs)) bad.push(`${tag}: ${x}`); await pg.close(); }
   if (!ONLY || ONLY.includes("plus")) for (const [w, k] of [[400, 1], [400, 1.3], [320, 1.5]]) {
     const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = [], out = [], tag = `plus @${w}px x${k}`; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));

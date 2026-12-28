@@ -54,20 +54,27 @@ const setsCtl = (act, id, l) => {
 };
 const txEl = () => document.getElementById("txPop");
 const txAnchor = () => { for (const a of document.querySelectorAll(".q-sets [data-txa]")) { const b = a.dataset.id ? a : a.querySelector('[data-act="txrx"]'); if (b && b.dataset.id === txPop && a.getBoundingClientRect().width) return { main: a, btn: b }; } return null; };
-/* where the drawer sits: right under the control, right edges in line; above it when there is no room below (the bottom bar);
-   gone when the control has scrolled out of sight or under the search bar */
+/* where the drawer sits: right under the control, right edges in line; above it when there is no room below (the bottom bar).
+   It is part of the scrolled page (absolute, in the page's own coordinates; Ofir 28.12, his recording: a fixed drawer moved by script
+   trailed its row while scrolling), so the browser carries it with its row and nothing runs on scroll. Placed when it opens, after a
+   redraw and on a resize; under the sticky toolbar and headings when it scrolls beneath them, over the rows below */
 const TX_PAD = 10;  // room around the drawer for its shadow
-function txPlace() {
+function txPlace(opening) {
   const el = txEl(), a = txPop && txAnchor(); if (!el || !a) return false;
-  const r = a.main.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, h = el.offsetHeight;
+  const r = a.main.getBoundingClientRect(), vh = window.innerHeight, h = el.offsetHeight;
   const nav = document.querySelector(".navbar:not([hidden]), .dock:not([hidden])"), floor = nav ? nav.getBoundingClientRect().top : vh;
   const bar = document.querySelector(".bar.pad"), br = bar ? bar.getBoundingClientRect() : null, roof = br && br.top <= 1 ? br.bottom : 0;
-  if (r.top < roof - 4 || r.bottom > floor + 4) return false;
-  const up = r.bottom + 3 + h > floor - 4 && r.top - 3 - h > roof;
+  if (opening && (r.top < roof - 4 || r.bottom > floor + 4)) return false;
+  const up = opening ? r.bottom + 3 + h > floor - 4 && r.top - 3 - h > roof : el.classList.contains("up");
   el.classList.toggle("up", up);
   el.firstElementChild.style.minWidth = Math.ceil(r.width) + "px";
-  el.style.right = Math.max(0, vw - r.right - TX_PAD) + "px";
-  el.style.top = up ? "" : (r.bottom + 3) + "px"; el.style.bottom = up ? (vh - r.top + 3) + "px" : "";
+  // in the coordinates of its containing block, whatever it is: a first guess from the page's scroll, then corrected by what it measures
+  const want = { right: r.right + TX_PAD, top: up ? r.top - 3 - el.offsetHeight : r.bottom + 3 };
+  el.style.bottom = ""; el.style.left = "auto";
+  el.style.right = (document.documentElement.clientWidth - want.right) + "px"; el.style.top = (want.top + window.scrollY) + "px";
+  const q = el.getBoundingClientRect();
+  if (Math.abs(q.right - want.right) > 0.25) el.style.right = (parseFloat(el.style.right) + q.right - want.right) + "px";
+  if (Math.abs(q.top - want.top) > 0.25) el.style.top = (parseFloat(el.style.top) + want.top - q.top) + "px";
   return true;
 }
 const txInner = l => `<div class="tx-in"><span class="tr"><span>TX</span>${stepper(txAct, txPop, l.tx || 0, "tx", true)}</span><span class="tr"><span>RX</span>${stepper(txAct, txPop, l.rx || 0, "rx", true)}</span></div>`;
@@ -96,16 +103,13 @@ function txOpenFor(p, id, act) {
   if (txPop === id) { txSync(); return; }
   txClose(true); txPop = id; txAct = act;
   const el = document.createElement("div"); el.id = "txPop"; el.className = "tx-pop"; el.setAttribute("role", "group"); el.setAttribute("aria-label", "Transmitters and receivers");
-  el.innerHTML = txInner(l); document.body.appendChild(el);
+  el.innerHTML = txInner(l); (document.querySelector("body > .app") || document.body).appendChild(el);   // in the page layer (.app isolates it), so the sticky toolbar and headings pass over it
   const a = txAnchor(); if (a) a.btn.setAttribute("aria-expanded", "true");
-  if (!txPlace()) { txClose(true); return; }
+  if (!txPlace(true)) { txClose(true); return; }
   void el.offsetHeight; el.classList.add("open");
 }
-let txRaf = 0;
-if (typeof window !== "undefined" && window.addEventListener) {
-  const follow = () => { if (!txPop || txRaf) return; txRaf = requestAnimationFrame(() => { txRaf = 0; if (txPop && !txPlace()) txClose(true); }); };
-  window.addEventListener("scroll", follow, { passive: true }); window.addEventListener("resize", follow);
-}
+let txRaf = 0;   // a resize (the phone turned, the text size changed) places it again; scrolling needs nothing
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("resize", () => { if (!txPop || txRaf) return; txRaf = requestAnimationFrame(() => { txRaf = 0; if (txPop && !txPlace()) txClose(true); }); });
 function rowHtml(p, it, q, extra) {
   const on = !!p.items[it.id], e = ITEM.get(it.id), link = linkHtml(it, e?.h), wl = on && p.items[it.id].tx !== undefined ? p.items[it.id] : null;
   /* a row keeps its proportion to its text (Ofir 24.12, via ACC Boss): the name; its favorite and product page side by side in a fixed
