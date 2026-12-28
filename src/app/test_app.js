@@ -4034,3 +4034,12 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(/:root \.cap > \.btn\.icon-btn\.ed-pen\[aria-expanded="true"\] \{ background: color-mix\(in srgb, var\(--accent\) 13%, transparent\); \}/.test(css), "the pencil of the line being edited: the faint fill, as an open ⋯");
   ok(["themeBtn", "shareBtn", "helpBtn", "setBtn"].every(id => new RegExp(`<button class="iconbtn theme-btn" id="${id}"`).test(css)), "the top bar's four icons keep their class and place");
 }
+// The last framed icons bare, one pencil, one Done (ACC Boss 29.12): Add Gear's "+" in edit mode, Multicam's Compare, the review's
+// Split and Note, the import's mic bare (Compare and the mic filled while on); every rename pencil the item rows' outlined icon; Add Gear's
+// Done the Camera List's ✓
+{
+  const css = builtHtml, ag = fs.readFileSync(require("path").join(__dirname, "js/05-add-gear.js"), "utf8"), core = fs.readFileSync(require("path").join(__dirname, "js/01-core.js"), "utf8"), cams = fs.readFileSync(require("path").join(__dirname, "js/08-cameras.js"), "utf8");
+  ok(/:root :is\(#tree \.add-pl, \.cam-bar \.iconbtn\.cb-cmp:not\(\[aria-pressed="true"\]\), \.imp-review \.imp-ctl > \.icon-btn, \.imp-mic:not\(\[aria-pressed="true"\]\)\) \{ border-color: transparent; background: none; box-shadow: none; color: var\(--accent\); \}/.test(css), "the last four icons bare; Compare and the mic not while on");
+  ok(![core, ag, cams].some(t => /class="iconbtn pen"[^>]*>✎</.test(t)) && /data-act="rename-mfr"[^`]*>\$\{PEN_ICON\}<\/button>/.test(core) && /data-act="rename-head"[^`]*>\$\{PEN_ICON\}<\/button>/.test(ag) && /data-act="rename-sec"[^`]*>\$\{PEN_ICON\}<\/button>/.test(cams), "one pencil: every heading's rename the outlined icon, no ✎");
+  ok(/data-act="cat-editmode"[^`]*>\$\{app\.editCat \? DONE_ICON : PEN_ICON\}<\/button>/.test(ag), "one Done: Add Gear's edit button shows ✓ while editing, as the Camera List's");
+}

@@ -137,7 +137,7 @@ function viewCatalog(p, h) {
       <div class="search-row sbar${app.q.trim() ? " open" : ""}" style="--sbn: 3"><label class="search" for="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
       <input data-sug="search" id="q" type="search" placeholder="Search" aria-label="Search ${esc(h.name)}" autocomplete="off" value="${esc(app.q)}"></label>
       <button class="btn icon-btn spec-btn" type="button" data-act="fin-open" aria-label="Lens search: find a lens by focal length and stop" title="Lens search">${LENS_ICON}</button>
-      <button class="btn icon-btn tree-all" type="button" data-act="tree-all" data-open="1" aria-label="Open all" title="Open all"${app.q.trim() ? " hidden" : ""}>${UNFOLD_ICON}</button><button class="btn icon-btn${app.editCat ? " primary" : ""}" type="button" data-act="cat-editmode" aria-pressed="${app.editCat}" aria-label="${app.editCat ? "Done editing the catalog" : "Edit the catalog"}" title="${app.editCat ? "Done editing" : "Edit the catalog"}">${PEN_ICON}</button>${SB_CANCEL}</div>
+      <button class="btn icon-btn tree-all" type="button" data-act="tree-all" data-open="1" aria-label="Open all" title="Open all"${app.q.trim() ? " hidden" : ""}>${UNFOLD_ICON}</button><button class="btn icon-btn${app.editCat ? " primary" : ""}" type="button" data-act="cat-editmode" aria-pressed="${app.editCat}" aria-label="${app.editCat ? "Done editing the catalog" : "Edit the catalog"}" title="${app.editCat ? "Done editing" : "Edit the catalog"}">${app.editCat ? DONE_ICON : PEN_ICON}</button>${SB_CANCEL}</div>
     </div>
 
     <div class="pad" id="tree">${treeHtml(p, h)}</div>`;
@@ -261,7 +261,7 @@ function treeHtml(p, h) {
   // exact matches first; only when there are none does a slightly misspelled word still find its item
   const fz = searching && !h.categories.some(c => [c.direct, ...c.subcategories].some(sub => sub.items.some(it => qHit(hay(it, sub), q))));
   const itHit = (it, sub) => { const t = hay(it, sub); return qHit(t, q) || (fz && fuzzyHit(t, q)); };
-  const pen = (k, label) => ed ? `<button class="iconbtn pen" type="button" data-act="rename-head" data-k="${esc(k)}" aria-label="Rename ${esc(label)}">✎</button>` : "";
+  const pen = (k, label) => ed ? `<button class="iconbtn pen" type="button" data-act="rename-head" data-k="${esc(k)}" aria-label="Rename ${esc(label)}">${PEN_ICON}</button>` : "";
   const dz = k => ed ? ` data-drop="${esc(k)}"` : "";
   /* edit mode's tools (Ofir 24.12): one line at the top of the list, not in the bar, so the bar keeps one height in both modes and both
      screens; only "+ Category" (a small labelled button: a bare "+" didn't say what it adds). No category chips: editing shows the whole

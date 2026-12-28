@@ -1096,7 +1096,7 @@ function brandRows(its, render, ed, kB, renameKey, listKey, order, searching) {
   return userOrder([...m.entries()].sort((a, b) => brandSort(a[0], b[0])), order, e => e[0]).map(([b, list]) => {
     const ck = lk + "|" + b, closed = !searching && !!closedSet[ck];
     const handle = ed ? `<button class="handle" type="button" data-drag="cmfr" data-id="${esc(lk)}" data-b="${esc(b)}" data-label="${esc(b)}" aria-label="Move ${esc(b)}: drag, or use the arrow keys">${GRIP}</button>` : "";
-    const pen = ed ? `<button class="iconbtn pen" type="button" data-act="rename-mfr" data-k="${esc(renameKey ? renameKey(b) : kB)}" data-b="${esc(b)}" aria-label="Rename manufacturer ${esc(b)}">✎</button>` : "";
+    const pen = ed ? `<button class="iconbtn pen" type="button" data-act="rename-mfr" data-k="${esc(renameKey ? renameKey(b) : kB)}" data-b="${esc(b)}" aria-label="Rename manufacturer ${esc(b)}">${PEN_ICON}</button>` : "";
     return `<li class="mfr-head${closed ? " closed" : ""}" data-act="mfr-toggle" data-k="${esc(ck)}"${ed ? ` data-drop="${esc(kB)}" data-brand="${esc(b)}" data-list="${esc(lk)}"` : ""}><span>${handle}<button class="mfr-name" type="button" aria-expanded="${!closed}">${esc(b)}</button>${pen}</span><span class="sumr"><span class="cnt">${list.length}</span>${CHEV}</span></li>`
       + (closed ? "" : list.map(it => render(it, b)).join(""));
   }).join("");

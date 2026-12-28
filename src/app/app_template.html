@@ -4205,6 +4205,14 @@ html[data-house="ag"] { --ph-ink: var(--house-ag-ink); } html[data-house="glikso
    the same bare look, in the accent, 44 square, in the same places; the pencil of the line being edited marked as the open ⋯ is */
 :root :is(.topbar .iconbtn.theme-btn, .cap > .btn.icon-btn.ed-pen) { border-color: transparent; background: none; box-shadow: none; color: var(--accent); }
 :root .cap > .btn.icon-btn.ed-pen[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 13%, transparent); }
+/* and the last framed icons (ACC Boss 29.12, every icon-only button bare): Add Gear's "+" in edit mode, Multicam's Compare, the import
+   review's Split and Note, the import's mic. A toggle on (Compare, the mic) stays the filled button; a menu open or a note written or
+   open gets the faint fill. The same boxes: nothing moves */
+:root :is(#tree .add-pl, .cam-bar .iconbtn.cb-cmp:not([aria-pressed="true"]), .imp-review .imp-ctl > .icon-btn, .imp-mic:not([aria-pressed="true"])) { border-color: transparent; background: none; box-shadow: none; color: var(--accent); }
+:root :is(#tree .add-pl[aria-expanded="true"], .imp-review .imp-ctl > .icon-btn:is([aria-pressed="true"], [aria-expanded="true"])) { border-color: transparent; background: color-mix(in srgb, var(--accent) 13%, transparent); box-shadow: none; }
+/* a heading's rename pencil (a category, subcategory, folder, brand, a Camera List section): the item rows' outlined icon, sized to the
+   heading's words, in its old box (the heading keeps its height) */
+.pen > svg { width: 1.1em; height: 1.1em; display: block; margin: auto; }
 /* the line's editor (Ofir 28.12): no block of its own, a hairline above it; the ⋯ at its top right, level with Name; Done the one filled button */
 :root #listSecs li.line .editor { position: relative; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 14px 0 6px; margin-top: 6px; }
 :root #listSecs .editor > .field:first-child > label { display: flex; align-items: center; min-height: 44px; margin-top: -10px; padding-inline-end: 52px; }
