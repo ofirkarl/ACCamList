@@ -365,7 +365,7 @@ const IMP_BATT = [[/\b(?:sony\s+)?(?:fx3|fx30|a7\s?s\s?(?:iii|3)|a7\s?r?\s?(?:ii
   [/\b(?:panasonic\s+)?(?:lumix\s+)?gh5s?\b/gi, "DMW-BLF19"],
   [/\b(?:panasonic\s+)?(?:lumix\s+)?(?:dc-?)?gh[67]\b/gi, "DMW-BLK22"],   // Panasonic: the DC-GH6 (help.na.panasonic.com battery page) and the DC-GH7 (Complete Guide DVQP3109, eww.pavc.panasonic.co.jp/dscoi/DC-GH7/html/DC-GH7_DVQP3109_eng/0011.html: "The battery that can be used with the camera is DMW-BLK22"; the BLF19 fits only with limits) take the DMW-BLK22 (ACC Boss rulings 28.12, Data Research)
   [/\b(?:dji\s+)?(?:ronin\s+4d|ronin\s+2|4d)(?:\s+(?:4-axis\s+)?(?:cinema\s+)?camera)?(?:\s+[68]k)?\b/gi, "DJI TB50"]];   // the Ronin 4D's (and Ronin 2's) battery is the TB50 (Ofir 21.12)
-const impBattFor = t => /\b(?:batter(?:y|ies)|batts?)\b/i.test(t) && !/\b(?:v[\s-]?(?:lock|mount)|gold[\s-]?mount|b[\s-]?mount|brick|block)\b/i.test(t) ? IMP_BATT.reduce((s, [re, b]) => s.replace(re, b), t) : t;
+const impBattFor = t => /\b(?:batter(?:y|ies)|batts?)\b/i.test(t) && !/\b(?:v[\s-]?(?:lock|mount)|gold[\s-]?mount|b[\s-]?mount|brick|block|dummy)\b/i.test(t) ? IMP_BATT.reduce((s, [re, b]) => s.replace(re, b), t) : t;
 let IMP_IX = null;
 function impIndex(hid) {
   const key = hid + ":" + ITEM.size;
@@ -761,7 +761,7 @@ function impMatch(hid, name, sec) {
     // batteries: the nearest in Wh to what the line asks ("260w" → the 240Wh; "Medium" ≈ 150, "small" / "mini" ≈ 75; Learning Curve 22.12)
     const wh = t => +((String(t).match(/\b(\d{2,3})\s*w(?:h|att)?\b/i) || [])[1] || 0), want = wh(clean) || +((clean.match(/\bv[\s-]?(?:lock|mount|look)\s*(\d{2,3})\b(?![.\d]|\s*mm)/i) || [])[1] || 0) || (/\bmedium\b/i.test(clean) ? 150 : /\b(?:small|mini|compact)\b/i.test(clean) ? 75 : /\b(?:large|big)\b/i.test(clean) ? 250 : 0);
     const d = id => { const w = wh(ITEM.get(id).it.name); return want && w ? Math.abs(w - want) : want ? 1e4 : 0; }, lt = impToks(clean), b = id => { const e = ITEM.get(id).it, x = String(e.brand || e.name.split(/\s+/)[0]).toLowerCase().replace(/[^a-z0-9]/g, ""); return x && lt.includes(x) ? 1 : 0; };   // the brand the line names first ("Swit")
-    const s = new Map(sc.map(x => [x.id, x.sc])), ids = ix.items.filter(it => ty.it.test(it.name) && !(ty.not && ty.not.test(it.name))).map(it => it.id)
+    const s = new Map(sc.map(x => [x.id, x.sc])), ids = ix.items.filter(it => ty.it.test(it.name) && !(ty.not && ty.not.test(it.name)) && !(batt && ITEM.get(it.id).c.id === "camera")).map(it => it.id)
       .sort((a, c) => b(c) - b(a) || d(a) - d(c) || (s.get(c) || 0) - (s.get(a) || 0) || ITEM.get(a).ord - ITEM.get(c).ord);
     if (ids.length) return { type: ty, kind: "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, 0.5) })), nd: [] };
   }
@@ -1074,8 +1074,9 @@ function impElsewhere(hid, k) {
   }
   return "";
 }
-/* the parts a line joins: "+", "&", "and", "with" (not commas: "0.3, 0.6", "16, 20, 24" are one thing's details) */
-const IMP_JOIN = /\s+(?:\+|&|and|with|w\/)\s+|\s*\+\s*/i;
+/* the parts a line joins: "+", "&", "and", "with", "incl." (not commas: "0.3, 0.6", "16, 20, 24" are one thing's details; "FX3 incl. 3 batteries":
+   the camera with its batteries, ACC Boss ruling 28.12) */
+const IMP_JOIN = /\s+(?:\+|&|and|with|w\/|incl\.?|including|includes)\s+|\s*\+\s*/i;
 const impJoinParts = s => { s = String(s || ""); const d = s.search(/\s[–-]\s+(?=[֐-׿])/);   // "… + מיני גריפ-סטנד – פוקוס+במאי/צלם": the note after the dash is one (Learning Curve 22.12)
   if (d < 0) return impJoinParts0(s); const p = impJoinParts0(s.slice(0, d)); if (p.length) p[p.length - 1] += s.slice(d); return p; };
 const impJoinParts0 = s => String(s || "").split(IMP_JOIN).reduce((a, x) => { const l = a[a.length - 1];   // inside a bracket: one part ("(long bars + lens support)")

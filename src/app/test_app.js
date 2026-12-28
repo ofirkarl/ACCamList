@@ -3744,3 +3744,26 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(p[0].id === "utopia:" + p[0].id.split(":")[1] && A.ITEM.get(p[0].id).c.id === "camera" && p[0].kind === "sure" && q[0].kind === "sure" && A.ITEM.get(q[0].id).c.id === "camera" && A.ITEM.get(m[0].id).c.id === "camera",
     "a line that names the camera and its batteries is still the camera, part by part; a camera line without batteries stays the camera");
 }
+{ // a battery line never takes a camera (ACC Boss ruling 28.12; the scan from Learning Curve): every camera of the five real catalogs, its own name and its short model, in English and Hebrew
+  const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impParse };")();   // the real catalogs, not the test fixture
+  const isCam = x => x && x.c && x.c.id === "camera", bad = [], nm = id => (R.ITEM.get(id) || { it: {} }).it.name;
+  let n = 0;
+  for (const x of R.ITEM.values()) {
+    if (x.it.removed || !isCam(x)) continue; n++;
+    const brand = String(x.it.brand || "").toLowerCase(), own = x.it.name.split(/\s+(?:\+|&|and|with|w\/)\s+/i)[0], short = x.it.name.split(/\s+/).filter(w => w.toLowerCase() !== brand).slice(0, 3).join(" ");
+    for (const s of [own, short]) for (const t of [s + " Batteries", s + " battery", s + " batts", "סוללות " + s, "בטריות " + s]) {
+      for (const r of R.impParse(t, x.h.id)) if ([r.id, ...(r.opts || []).map(o => o.id)].some(id => isCam(R.ITEM.get(id)))) { bad.push(`${x.h.id}: "${t}" → ${r.kind} ${nm(r.id)}`); break; }
+    }
+  }
+  ok(n >= 200 && !bad.length, `import: a battery line never takes a camera, not even among its choices (${n} cameras, 5 spellings, own name and short model): ${bad.length} do${bad.length ? ": " + bad.slice(0, 5).join(" | ") : ""}`);
+  // a camera that comes with its batteries stays the camera, the batteries its part
+  const cw = ["Alexa Mini + 4 batteries", "Alexa Mini with batteries", "ARRI Alexa Mini w/ 4 batteries"].map(t => R.impParse(t, "utopia")[0]), fx = ["Sony FX3 incl. 3 batteries", "Sony FX3 including batteries", "Sony FX3 + 2x NP-FZ100"].map(t => R.impParse(t, "utopia"));
+  ok(cw.every(r => r.kind === "sure" && isCam(R.ITEM.get(r.id)) && /alexa mini/i.test(nm(r.id)) && r.kids.some(k => /batter/i.test(k.name)))
+    && fx.every(rs => rs[0].kind === "sure" && /fx3/i.test(nm(rs[0].id))) && fx[0][0].kids.some(k => /3 batteries/.test(k.name)) && fx[2].some(r => /np-fz100/i.test(nm(r.id)) && !isCam(R.ITEM.get(r.id))),
+    "import: 'Alexa Mini + 4 batteries' / 'with batteries' / 'w/', 'FX3 incl. 3 batteries' / 'including' stay the camera with the batteries as its part; 'FX3 + 2x NP-FZ100' is the camera and its batteries");
+  // plates, chargers, grips, dummies: each finds itself by its own name (the GH5 dummy was lost to IMP_BATT's DMW-BLF19)
+  const own = [...R.ITEM].filter(([, e]) => !e.it.removed && /batter/i.test(e.it.name) && /plate|dummy|grip|charg|adapter|eliminator/i.test(e.it.name) && !/\s\+\s/.test(e.it.name));
+  const lost = own.filter(([id, e]) => R.impParse([e.it.brand, e.it.name].filter(Boolean).join(" "), e.h.id)[0].id !== id).map(([, e]) => e.it.name);
+  ok(own.length >= 20 && !lost.length && R.impParse("FX3 battery charger", "utopia")[0].id && !isCam(R.ITEM.get(R.impParse("FX3 battery charger", "utopia")[0].id)), `import: battery plates, chargers, grips and dummies find themselves (${own.length}): ${lost.join(" | ")}`);
+  global.window = W0; }
