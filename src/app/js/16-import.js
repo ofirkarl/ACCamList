@@ -662,7 +662,7 @@ Object.assign(IMP_HEB, {
   "\u05e9\u05dc\u05d9\u05e9\u05d9\u05d9\u05d4": "3", "\u05de\u05d9\u05e0\u05d9": "mini",
   "\u05dc\u05d1\u05df": "white", "\u05dc\u05d1\u05e0\u05d4": "white", "\u05e1\u05d9\u05dc\u05d1\u05e8": "silver", "\u05db\u05e1\u05d5\u05e3": "silver",
   "\u05de\"\u05de": "mm", "\u05de\u05f4\u05de": "mm", "\u05de\u05de": "mm", "\u05de\u05d9\u05dc\u05d9\u05de\u05d8\u05e8": "mm", "\u05de'\u05de": "mm", "\u05e1\"\u05de": "cm",
-  "\u05e1\u05f4\u05de": "cm", "\u05e1\u05e0\u05d8\u05d9\u05de\u05d8\u05e8": "cm", "\u05de\u05d8\u05e8": "m", "\u05de\u05d8\u05e8\u05d9\u05dd": "m", "\u05de'": "m", "\u05de\u05d9\u05dc\u05d9\u05de\u05d8\u05e8\u05d9\u05dd": "mm", "\u05de\u05d9\u05dc\u05d9": "mm", "\u05d0\u05d9\u05e0\u05e6'\u05d9\u05dd": "inch",
+  "\u05e1\u05f4\u05de": "cm", "\u05e1\u05e0\u05d8\u05d9\u05de\u05d8\u05e8": "cm", "\u05de\u05d8\u05e8": "m", "\u05de\u05d8\u05e8\u05d9\u05dd": "m", "\u05de'": "m", "\u05de\u05d9\u05dc\u05d9\u05de\u05d8\u05e8\u05d9\u05dd": "mm", "\u05de\u05d9\u05dc\u05d9": "mm", "\u05d0\u05d9\u05e0\u05e6'\u05d9\u05dd": "inch", "כלוב": "cage", "כלובים": "cage",   // כלוב is a camera's cage, as קייג' (Import list 28.12)
   /* Ofir's own trade slang (each with its date; ACC Boss rulings):
      - \u05ea\u05e8\u05e0\u05d2\u05d5\u05dc\u05ea / \u05ea\u05e8\u05e0\u05d2\u05d5\u05dc\u05d5\u05ea / \u05d4\u05ea\u05e8\u05e0\u05d2\u05d5\u05dc\u05ea, "chicken": the DJI Ronin 4D camera (22.12) */
   "\u05ea\u05e8\u05e0\u05d2\u05d5\u05dc\u05ea": "dji ronin 4d camera", "\u05ea\u05e8\u05e0\u05d2\u05d5\u05dc\u05d5\u05ea": "dji ronin 4d camera" });

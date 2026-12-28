@@ -3848,3 +3848,7 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   const c160 = R.impParse("Sony FX6 cards 160GB", "utopia")[0], cAny = R.impParse("Sony FX6 media", "utopia")[0];
   ok(c160.kind === "sure" && /160\s*gb/i.test(nm(c160.id)) && ch.has(c160.id) && cAny.opts.length && cAny.opts.every(o => ch.has(o.id || o)), `import: 'FX6 cards 160GB' is the house's 160GB card the FX6 takes (${nm(c160.id)}); 'FX6 media' offers only the FX6's cards`);
   global.window = W0; }
+{ // כלוב is a camera's cage, as קייג' (Import list → Learning Curve, 28.12): "כלוב ל-FX3" is a cage, never the FX3 camera
+  const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name;
+  ok(["utopia", "different", "ag"].every(h => { const P = t => A.impParse(t, h)[0].id || ""; return P("כלוב ל-FX3") === P("קייג' ל-FX3") && P("כלובים למצלמה") === P("קייג' למצלמה"); }), "import: כלוב / כלובים read as cage, as קייג'");
+  const r = A.impParse("כלוב ל-FX3", "utopia")[0]; ok(!/^Sony (?:ILME-)?FX3$|Cinema Camera$/.test(nm(r.id)), `import: "כלוב ל-FX3" is never the FX3 camera: ${r.kind} ${nm(r.id) || "nothing"}`); }
