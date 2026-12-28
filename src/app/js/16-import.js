@@ -365,6 +365,7 @@ const IMP_BATT = [[/\b(?:sony\s+)?(?:fx3|fx30|a7\s?s\s?(?:iii|3)|a7\s?r?\s?(?:ii
   [/\b(?:panasonic\s+)?(?:lumix\s+)?gh5s?\b/gi, "DMW-BLF19"],
   [/\b(?:panasonic\s+)?(?:lumix\s+)?(?:dc-?)?gh[67]\b/gi, "DMW-BLK22"],   // Panasonic: the DC-GH6 (help.na.panasonic.com battery page) and the DC-GH7 (Complete Guide DVQP3109, eww.pavc.panasonic.co.jp/dscoi/DC-GH7/html/DC-GH7_DVQP3109_eng/0011.html: "The battery that can be used with the camera is DMW-BLK22"; the BLF19 fits only with limits) take the DMW-BLK22 (ACC Boss rulings 28.12, Data Research)
   [/\b(?:dji\s+)?(?:ronin\s+4d|ronin\s+2|4d)(?:\s+(?:4-axis\s+)?(?:cinema\s+)?camera)?(?:\s+[68]k)?\b/gi, "DJI TB50"]];   // the Ronin 4D's (and Ronin 2's) battery is the TB50 (Ofir 21.12)
+const IMP_BATTNM = /\bbatter(?:y|ies)\b|\bbatts?\b|\b(?:np-?f[a-z]*\d+|bp-?u\d*|bp-?a\d*|lp-?e\d+|en-?el\d+|dmw-?bl\w+|tb\d{2}|wb37)\b/i;   // an item that is a battery by its name, whatever category the house keeps it in
 const impBattFor = t => /\b(?:batter(?:y|ies)|batts?)\b/i.test(t) && !/\b(?:v[\s-]?(?:lock|mount)|gold[\s-]?mount|b[\s-]?mount|brick|block|dummy)\b/i.test(t) ? IMP_BATT.reduce((s, [re, b]) => s.replace(re, b), t) : t;
 let IMP_IX = null;
 function impIndex(hid) {
@@ -735,8 +736,12 @@ function impMatch(hid, name, sec) {
   /* a line of batteries ("ARRI Alexa Mini Batteries", "GH7 batts") is never the camera it names (Learning Curve 28.12: 144 of the 190 cameras
      came back as the camera): after IMP_BATT has had its turn, the cameras are out of its choices. Only what the line names itself counts:
      "FX3 + 2x Batteries" is still the FX3 with its batteries, part by part */
-  const batt = /\b(?:batter(?:y|ies)|batts?)\b/i.test(clean.replace(/\([^)]*\)/g, " ").split(IMP_JOIN)[0]);
-  const pool = (only ? ix.items.filter(it => only.includes(it.id)) : ix.items).filter(it => !(batt && ITEM.get(it.id).c.id === "camera"));
+  const head = clean.replace(/\([^)]*\)/g, " ").split(IMP_JOIN)[0], batt = /\b(?:batter(?:y|ies)|batts?)\b/i.test(head);
+  /* the batteries themselves (not their charger, plate, dummy or grip): offers only from the house's power items, or a battery it keeps
+     elsewhere (a Profoto flash battery), so "Alexa Mini Batteries" never offers the ARRI Vertical Format Set (ACC Boss ruling 28.12) */
+  const battOnly = batt && !/\b(?:charg\w*|plates?|dumm(?:y|ies)|grips?|adapt\w*|eliminators?|holders?|belts?|cables?|bags?|cases?|cups?|hubs?|stations?|testers?|couplers?)\b/i.test(head);
+  const okB = it => !batt || (ITEM.get(it.id).c.id !== "camera" && (!battOnly || ITEM.get(it.id).c.id === "power" || IMP_BATTNM.test(it.name)));
+  const pool = (only ? ix.items.filter(it => only.includes(it.id)) : ix.items).filter(okB);
   // an ND named without its size: 4x5.6, the usual one (Ofir 21.12), still to check
   const ndBare = /\bnd/i.test(clean) && !/\d\s*["”]?\s*x\s*\d|\d\s*mm\b/i.test(clean), std = it => ndBare && /\b4\s*x\s*5\.65?\b/i.test(it.name) ? 0.05 : 0;
   const sc = pool.map(it => { let v = toks.length ? impScore(ix, toks, f, it, role) : 0.5; if (sec && it.sec && v < 1) v = it.sec === sec ? Math.min(0.99, v * 1.08) : (sec === "camera" || sec === "lens") && !(sec === "lens" && it.sec === "filters") ? v * 0.85 : v; /* under Camera, "Canon C500" is the camera, not its finder */ if (only) v = Math.max(v, only.length === 1 ? 1 : 0.6); return { id: it.id, sc: v }; })
@@ -761,7 +766,7 @@ function impMatch(hid, name, sec) {
     // batteries: the nearest in Wh to what the line asks ("260w" → the 240Wh; "Medium" ≈ 150, "small" / "mini" ≈ 75; Learning Curve 22.12)
     const wh = t => +((String(t).match(/\b(\d{2,3})\s*w(?:h|att)?\b/i) || [])[1] || 0), want = wh(clean) || +((clean.match(/\bv[\s-]?(?:lock|mount|look)\s*(\d{2,3})\b(?![.\d]|\s*mm)/i) || [])[1] || 0) || (/\bmedium\b/i.test(clean) ? 150 : /\b(?:small|mini|compact)\b/i.test(clean) ? 75 : /\b(?:large|big)\b/i.test(clean) ? 250 : 0);
     const d = id => { const w = wh(ITEM.get(id).it.name); return want && w ? Math.abs(w - want) : want ? 1e4 : 0; }, lt = impToks(clean), b = id => { const e = ITEM.get(id).it, x = String(e.brand || e.name.split(/\s+/)[0]).toLowerCase().replace(/[^a-z0-9]/g, ""); return x && lt.includes(x) ? 1 : 0; };   // the brand the line names first ("Swit")
-    const s = new Map(sc.map(x => [x.id, x.sc])), ids = ix.items.filter(it => ty.it.test(it.name) && !(ty.not && ty.not.test(it.name)) && !(batt && ITEM.get(it.id).c.id === "camera")).map(it => it.id)
+    const s = new Map(sc.map(x => [x.id, x.sc])), ids = ix.items.filter(it => ty.it.test(it.name) && !(ty.not && ty.not.test(it.name)) && okB(it)).map(it => it.id)
       .sort((a, c) => b(c) - b(a) || d(a) - d(c) || (s.get(c) || 0) - (s.get(a) || 0) || ITEM.get(a).ord - ITEM.get(c).ord);
     if (ids.length) return { type: ty, kind: "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, 0.5) })), nd: [] };
   }

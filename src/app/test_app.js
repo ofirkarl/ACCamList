@@ -3772,3 +3772,15 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
 { const L = id => A.ITEM.get(id).it.lens;
   ok(L("different:slr-magic-apo-microprime-cine-set-of-4").focals === "25, 32, 50, 85mm" && L("different:carl-zeiss-uncoated-b-speed-lens-lens-set-of-5").count === 5 && L("different:carl-zeiss-uncoated-b-speed-lens-lens-set-of-5").focals === "18, 25mm", "SLR Magic APO set of 4 and the B Speed's two named lenses (of 5)");
 }
+{ // a battery line offers only batteries (ACC Boss ruling 28.12, the 15 weak offers from Learning Curve's rerun: "Alexa Mini Batteries" offered the ARRI Vertical Format Set)
+  const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impParse };")(), bad = [];
+  const isBatt = x => x && (x.c.id === "power" || /\bbatter(?:y|ies)\b/i.test(x.it.name));
+  for (const x of R.ITEM.values()) {
+    if (x.it.removed || x.c.id !== "camera") continue;
+    const own = x.it.name.split(/\s+(?:\+|&|and|with|w\/)\s+/i)[0];
+    for (const t of [own + " Batteries", "סוללות " + own]) for (const r of R.impParse(t, x.h.id)) for (const id of [r.id, ...(r.opts || []).map(o => o.id)].filter(Boolean)) if (R.ITEM.get(id) && !isBatt(R.ITEM.get(id))) bad.push(`${x.h.id}: "${t}" → ${R.ITEM.get(id).it.name}`);
+  }
+  const fl = R.impParse("Profoto B1 Battery", "different")[0];
+  ok(!bad.length && /profoto b1 series flash battery/i.test((R.ITEM.get(fl.id) || { it: {} }).it.name), "import: a battery line offers only the house's batteries (its power items, or a battery kept elsewhere: Profoto's flash battery): " + bad.slice(0, 5).join(" | "));
+  global.window = W0; }
