@@ -718,6 +718,24 @@ function impCards(hid, text) {
 // the line's words are all in the item, but for the generic ones ("Cosmo 600 1:1" is its wireless set): it names this item, not another model ("SmallHD Ultra 5" is no Cine 5)
 const IMP_GENERIC = new Set(["wireless", "video", "set", "kit", "rcv1", "rcv2", "rcv3", "rcv4", "receiver", "transmitter", "monitor", "lens", "support", "adapter", "camera", "stand", "cable", "case", "with", "for", "the", "and", "unit"]);
 const impLoneOk = (toks, id) => { const it = new Set(impToks(ITEM.get(id).it.name)); return toks.every(w => w[0] === "+" || it.has(w) || IMP_GENERIC.has(w)); };
+/* a camera's accessories by the word that names them (ACC Boss ruling 28.12); "cards": the camera's own cards (cardChoices) */
+const IMP_CAMACC = [{ k: "cards", w: /\b(?:cards?|media|mags?|magazines?)\b/i, it: (it, e) => isCardSub(e.s) || !!cardKind(it.id, e) },
+  { k: "monitor", w: /\bmonitors?\b/i, it: (it, e) => e.s.id === "monitors" || /\bmonitors?\b/i.test(it.name) },
+  { k: "cable", w: /\bcables?\b/i }, { k: "case", w: /\bcases?\b/i }, { k: "handle", w: /\bhandles?\b/i }, { k: "charger", w: /\bcharg(?:ers?|ing)\b/i }, { k: "cage", w: /\bcages?\b/i }]
+  .map(a => ({ it: (it) => a.w.test(it.name), ...a }));
+function impCamAcc(head) {   // the accessory a line is, if its last word names one: { k, w, it, rest } (rest: the line without it, the camera)
+  const cut = t => t.replace(/(?:\s+(?:x\s*\d+|\d+\s*x|\d+(?:\.\d+)?\s*(?:gb|tb|mm|cm|m|ft|inch|in|"|”|'')))+\s*$/i, "").trim();
+  const whole = cut(String(head || "")), endW = (whole.match(/[a-z]+$/i) || [""])[0], thing = endW && IMP_CAMACC.some(x => x.w.test(endW)) ? whole : cut(String(head || "").split(/\s+for\s+/i)[0]);   // "… For Sony Venice Cage": a cage; "Cage for FX3": a cage
+  const last = (thing.match(/[a-z]+$/i) || [""])[0], first = (thing.match(/^(?:top\s+)?([a-z]+)/i) || ["", ""]), a = last && IMP_CAMACC.find(x => x.w.test(last));
+  const a1 = !a && IMP_CAMACC.find(x => x.w.test(first[1]));   // the thing first, as a Hebrew line has it ("כבל ל-FX3": "cable FX3")
+  if (!a && !a1) return null;
+  const rest = (a ? thing.slice(0, -last.length).replace(/\btop\s*$/i, "") : thing.slice(first[0].length)).replace(/\b(?:camera|cam|body)\s*$/i, "").replace(/^\s*(?:for|of|to)\b/i, "").trim();
+  return /[a-z0-9]{2}/i.test(rest) ? { ...(a || a1), rest } : null;
+}
+function impCamOf(hid, rest) {   // the camera the rest of the line names, found for sure, or ""
+  const m = impMatch(hid, rest, "camera");
+  return m.kind === "sure" && m.id && ITEM.get(m.id).c.id === "camera" ? m.id : "";
+}
 function impMatch(hid, name, sec) {
   const ix = impIndex(hid);
   const clean0 = impBattFor(impMatchName(name)); let clean = clean0;
@@ -740,7 +758,19 @@ function impMatch(hid, name, sec) {
   /* the batteries themselves (not their charger, plate, dummy or grip): offers only from the house's power items, or a battery it keeps
      elsewhere (a Profoto flash battery), so "Alexa Mini Batteries" never offers the ARRI Vertical Format Set (ACC Boss ruling 28.12) */
   const battOnly = batt && !/\b(?:charg\w*|plates?|dumm(?:y|ies)|grips?|adapt\w*|eliminators?|holders?|belts?|cables?|bags?|cases?|cups?|hubs?|stations?|testers?|couplers?)\b/i.test(head);
-  const okB = it => !batt || (ITEM.get(it.id).c.id !== "camera" && (!battOnly || ITEM.get(it.id).c.id === "power" || IMP_BATTNM.test(it.name)));
+  const okB0 = it => !batt || (ITEM.get(it.id).c.id !== "camera" && (!battOnly || ITEM.get(it.id).c.id === "power" || IMP_BATTNM.test(it.name)));
+  /* a camera's accessory named after it ("FX6 cards 160GB", "FX3 cage", "Alexa Mini top handle"; ACC Boss ruling 28.12): never the camera,
+     nor among its choices. The accessory is the line's thing: its last word, before "for …" and a size ("FX3 with top handle" stays the camera) */
+  const acc = !only && !batt && impCamAcc(head), cam = acc && impCamOf(hid, acc.rest);
+  if (acc && acc.k === "cards" && cam && !/\b(?:readers?|docks?|adapt\w*)\b/i.test(head)) {   // the cards the app suggests for that camera, the size the line asks for first
+    const cd = impCards(hid, clean), ch = cardChoices(ITEM.get(cam), hid).map(c => c.id).filter(id => !cd || cd.ids.includes(id));
+    if (!ch.length) return { kind: "none", opts: [] };
+    const want = impGB(clean), gb = id => impGB(ITEM.get(id).it.name), dist = id => !want ? (gb(id) ? Math.abs(gb(id) - 512) : 1e6) : gb(id) === want ? 0 : gb(id) > want ? gb(id) - want : 1e5 + want - gb(id);
+    const ids = ch.sort((x, y) => dist(x) - dist(y) || ITEM.get(x).ord - ITEM.get(y).ord), same = want ? ids.filter(id => !dist(id)) : ids;
+    return { kind: same.length === 1 ? "sure" : "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: dist(id) ? 0.5 : 0.8 })), nd: [] };
+  }
+  const okA = it => !acc || (ITEM.get(it.id).c.id === "camera" ? acc.w.test(it.name) : !cam || acc.it(it, ITEM.get(it.id)));   // a camera that names the word itself still finds itself; a camera named: that kind only
+  const okB = it => okB0(it) && okA(it);
   const pool = (only ? ix.items.filter(it => only.includes(it.id)) : ix.items).filter(okB);
   // an ND named without its size: 4x5.6, the usual one (Ofir 21.12), still to check
   const ndBare = /\bnd/i.test(clean) && !/\d\s*["”]?\s*x\s*\d|\d\s*mm\b/i.test(clean), std = it => ndBare && /\b4\s*x\s*5\.65?\b/i.test(it.name) ? 0.05 : 0;
@@ -784,7 +814,11 @@ function impMatch(hid, name, sec) {
   if (sc[0] && cnt(clean) && cnt(ITEM.get(sc[0].id).it.name) && cnt(clean) !== cnt(ITEM.get(sc[0].id).it.name)) sc[0].sc = Math.min(sc[0].sc, IMP_SURE - 0.01);
   const top = sc[0], next = sc[1];
   // a line in Hebrew only is read through the trade's words; a weak likeness there is a guess, not a match ("גביע … 100ממ" is no 100mm lens)
-  if (!top || top.sc < (/[a-z]/i.test(String(name).replace(/\([^)]*\)/g, " ").replace(/\d\s*mm\b/gi, " ")) ? IMP_MAYBE : 0.6)) return { kind: "none", opts: sc.slice(0, 3) };
+  if (!top || top.sc < (/[a-z]/i.test(String(name).replace(/\([^)]*\)/g, " ").replace(/\d\s*mm\b/gi, " ")) ? IMP_MAYBE : 0.6)) {
+    if (acc && cam) { const s = new Map(sc.map(x => [x.id, x.sc])), ids = pool.map(it => it.id).filter(id => ITEM.get(id).c.id !== "camera").sort((a, b) => (s.get(b) || 0) - (s.get(a) || 0) || ITEM.get(a).ord - ITEM.get(b).ord);   // none made for that camera: that kind, to check
+      if (ids.length) return { kind: "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, 0.4) })), nd: [] }; }
+    return { kind: "none", opts: sc.slice(0, 3) };
+  }
   let clear = top.sc === 1 || !next || top.sc - next.sc >= 0.06;
   // the house's only item of the kind the line names ("UPS", "Cosmo 600 1:1", "LS-11"; ACC Boss's ruling 22.12): found for sure, unless a cap above held it
   if (top.sc < IMP_SURE && top.sc >= 0.6 && (!next || next.sc < 0.3) && pre === top.id + ":" + top.sc && !name.includes("+") && !/\sfor\s/i.test(name) && impLoneOk(toks, top.id) && !(isSet(top.id) && !/\b(?:sets?|kits?)\b|סט/i.test(clean))) return { kind: "sure", id: top.id, opts: sc.slice(0, 4), nd };

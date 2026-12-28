@@ -3753,7 +3753,7 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
     if (x.it.removed || !isCam(x)) continue; n++;
     const brand = String(x.it.brand || "").toLowerCase(), own = x.it.name.split(/\s+(?:\+|&|and|with|w\/)\s+/i)[0], short = x.it.name.split(/\s+/).filter(w => w.toLowerCase() !== brand).slice(0, 3).join(" ");
     for (const s of [own, short]) for (const t of [s + " Batteries", s + " battery", s + " batts", "סוללות " + s, "בטריות " + s]) {
-      for (const r of R.impParse(t, x.h.id)) if ([r.id, ...(r.opts || []).map(o => o.id)].some(id => isCam(R.ITEM.get(id)))) { bad.push(`${x.h.id}: "${t}" → ${r.kind} ${nm(r.id)}`); break; }
+      for (const r of R.impParse(t, x.h.id)) if ([r.id, ...(r.opts || []).map(o => o.id || o)].some(id => isCam(R.ITEM.get(id)))) { bad.push(`${x.h.id}: "${t}" → ${r.kind} ${nm(r.id)}`); break; }
     }
   }
   ok(n >= 200 && !bad.length, `import: a battery line never takes a camera, not even among its choices (${n} cameras, 5 spellings, own name and short model): ${bad.length} do${bad.length ? ": " + bad.slice(0, 5).join(" | ") : ""}`);
@@ -3779,7 +3779,7 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   for (const x of R.ITEM.values()) {
     if (x.it.removed || x.c.id !== "camera") continue;
     const own = x.it.name.split(/\s+(?:\+|&|and|with|w\/)\s+/i)[0];
-    for (const t of [own + " Batteries", "סוללות " + own]) for (const r of R.impParse(t, x.h.id)) for (const id of [r.id, ...(r.opts || []).map(o => o.id)].filter(Boolean)) if (R.ITEM.get(id) && !isBatt(R.ITEM.get(id))) bad.push(`${x.h.id}: "${t}" → ${R.ITEM.get(id).it.name}`);
+    for (const t of [own + " Batteries", "סוללות " + own]) for (const r of R.impParse(t, x.h.id)) for (const id of [r.id, ...(r.opts || []).map(o => o.id || o)].filter(Boolean)) if (R.ITEM.get(id) && !isBatt(R.ITEM.get(id))) bad.push(`${x.h.id}: "${t}" → ${R.ITEM.get(id).it.name}`);
   }
   const fl = R.impParse("Profoto B1 Battery", "different")[0];
   ok(!bad.length && /profoto b1 series flash battery/i.test((R.ITEM.get(fl.id) || { it: {} }).it.name), "import: a battery line offers only the house's batteries (its power items, or a battery kept elsewhere: Profoto's flash battery): " + bad.slice(0, 5).join(" | "));
@@ -3827,3 +3827,24 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(/\$\{sp\.per \? `<div class="f-set">[^\n]*\n    <dl class="lf-dl">/.test(builtHtml) && /!\(sp\.per && f\[1\] === "Lens by lens, below"\)/.test(builtHtml), "Find a lens: a set's card shows its table first, without the 'Lens by lens, below' lines");
   ok(/case "lf-reset": \{ const s = fin\(\); Object\.assign\(s, \{ t: "", set: "",/.test(builtHtml), "Find a lens: Reset clears the Sets section");
 }
+{ // a camera's accessory named after it is never the camera, nor among its choices (ACC Boss ruling 28.12): cards, media, monitor, cable, case, top handle, handle, charger, cage, in English and Hebrew
+  const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impParse, cardChoices };")();
+  const isCam = x => x && x.c && x.c.id === "camera", nm = id => (R.ITEM.get(id) || { it: {} }).it.name, bad = [];
+  const W = [["Cards", "כרטיסים"], ["Media", "מדיה"], ["Monitor", "מוניטור"], ["Cable", "כבל"], ["Case", "קייס"], ["Top Handle", "ידית"], ["Handle", "ידיות"], ["Charger", "מטען"], ["Cage", "קייג'"]];
+  let n = 0;
+  for (const x of R.ITEM.values()) {
+    if (x.it.removed || !isCam(x)) continue; n++;
+    const own = x.it.name.split(/\s+(?:\+|&|and|with|w\/)\s+/i)[0], brand = String(x.it.brand || "").toLowerCase(), short = own.split(/\s+/).filter(w => w.toLowerCase() !== brand).slice(0, 3).join(" ");
+    for (const [w, hw] of W) for (const s of [own, short]) for (const t of [s + " " + w, hw + " " + s]) for (const r of R.impParse(t, x.h.id)) if ([r.id, ...(r.opts || []).map(o => o.id || o)].some(id => isCam(R.ITEM.get(id)))) { bad.push(`${x.h.id}: "${t}" → ${r.kind} ${nm(r.id)}`); break; }
+  }
+  ok(n >= 200 && !bad.length, `import: a camera's cards, media, monitor, cable, case, handle, charger or cage never comes back as the camera, nor among its choices (${n} cameras): ${bad.length}: ${bad.slice(0, 4).join(" | ")}`);
+  // the accessory is the line's thing: a camera with it stays the camera, the accessory its part
+  const kid = (t, w) => { const r = R.impParse(t, "utopia")[0]; return r.kind === "sure" && isCam(R.ITEM.get(r.id)) && (r.kids || []).some(k => new RegExp(w, "i").test(k.name)); };
+  ok(kid("Sony FX3 with top handle", "top handle") && kid("Canon C70 incl. case", "case") && kid("Sony FX6 body and media", "media") && isCam(R.ITEM.get(R.impParse("Sony Venice 2 + cage", "utopia")[0].id)),
+    "import: 'FX3 with top handle', 'C70 incl. case', 'FX6 body and media', 'Venice 2 + cage' stay the camera");
+  // cards and media: the cards the app suggests for that camera, the size the line asks for first; none listed: typed in as written
+  const fx6 = [...R.ITEM.values()].find(x => x.h.id === "utopia" && /\bfx6\b/i.test(x.it.name) && isCam(x)), ch = new Set(R.cardChoices(fx6, "utopia").map(c => c.id));
+  const c160 = R.impParse("Sony FX6 cards 160GB", "utopia")[0], cAny = R.impParse("Sony FX6 media", "utopia")[0];
+  ok(c160.kind === "sure" && /160\s*gb/i.test(nm(c160.id)) && ch.has(c160.id) && cAny.opts.length && cAny.opts.every(o => ch.has(o.id || o)), `import: 'FX6 cards 160GB' is the house's 160GB card the FX6 takes (${nm(c160.id)}); 'FX6 media' offers only the FX6's cards`);
+  global.window = W0; }
