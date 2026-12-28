@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diff-e-rent: עדשות בסטים</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Diff-e-rent: עדשות בסטים">
+<meta property="og:description" content="טופס קצר: אילו עדשות יש בכל סט">
+<link rel="icon" href="../icons/icon-192-v6.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17121a);--s:light-dark(#fdf1f6,#251c27);--ink:light-dark(#1d1720,#f3edf2);--mu:light-dark(#695d68,#b9acb7);--l:light-dark(#dfc3d0,#584352);--a:light-dark(#b8286c,#f6b1d4);--on:light-dark(#fff,#2a0f1d);--ok:light-dark(#1d7a46,#7fd6a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:auto;padding:24px 16px 150px}h1{font-size:28px;line-height:1.15;margin:0 0 8px}p{margin:0 0 20px;color:var(--mu)}
+section{background:var(--s);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:18px;line-height:1.3;margin:0;direction:ltr;text-align:left}.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;direction:ltr;margin-bottom:10px}
+.n{flex:none;font-size:15px;color:var(--mu);font-variant-numeric:tabular-nums}.n.ok{color:var(--ok);font-weight:700}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;direction:ltr}
+.g>*{height:48px;border-radius:8px;font:600 18px/1 system-ui,sans-serif;text-align:center;width:100%}
+.g input{border:1.5px solid var(--l);background:var(--bg);color:var(--ink);padding:0}.g input::placeholder{color:var(--mu);font-weight:400;font-size:15px;opacity:1}
+.g span{display:grid;place-items:center;color:var(--mu)}
+input:focus-visible,textarea:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--a);outline-offset:1px}
+label{display:block;font-weight:600;margin:20px 0 6px}textarea{width:100%;min-height:76px;border:1.5px solid var(--l);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;padding:10px}
+footer{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--l);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+footer div{max-width:608px;margin:auto;display:grid;grid-template-columns:1fr auto;gap:8px}
+footer a,footer button{min-height:52px;display:grid;place-items:center;border-radius:10px;font:700 17px/1.2 system-ui,sans-serif;text-decoration:none;padding:0 16px;cursor:pointer}
+#send{background:var(--a);color:var(--on)}#send.off{opacity:.45}#copy{background:none;border:1.5px solid var(--l);color:var(--ink);min-width:92px}
+#st{max-width:608px;margin:0 auto 6px;font-size:15px;color:var(--mu)}
+</style></head><body><main>
+<h1>אילו עדשות יש בסט?</h1>
+<p>כתבו את אורך המוקד של כל עדשה, למשל 35. מה שלא ידוע אפשר להשאיר ריק. מה שמילאתם נשמר בטלפון הזה.</p>
+<div id="list"></div>
+<label for="note">הערה (לא חובה)</label><textarea id="note" placeholder="למשל: בסט יש רק 6 עדשות"></textarea>
+</main><footer><p id="st" role="status"></p><div><a id="send" target="_blank" rel="noopener">סיום ושליחה בוואטסאפ</a><button id="copy" type="button">העתקה</button></div></footer>
+<script>{
+const SETS=[["s4","Cooke S4/i T2",10,[]],["hs","Zeiss High Speed T1.3",5,[]],["bs","Zeiss B Speed Uncoated",5,[18,25]],["xeen","Rokinon Xeen CF Pro",5,[]],["arles","DZOFilm Arles T1.4",4,[]],["tls","Cooke Panchro TLS",7,[]],["jena","IronGlass Zeiss Jena",6,[]],["trump","Dog Schidt Optics Trump",3,[]],["helios","S.M Helios PL",7,[20,28,37,58,85,135]],["contax","Zeiss Contax P.BS",6,[21,28,50,85,135]]];
+const $=i=>document.getElementById(i),KEY="diff-sets-1";let sv={};try{sv=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+$("list").innerHTML=SETS.map(([k,n,c,h])=>`<section><div class="top"><h2>${n}</h2><span class="n" id="n-${k}"></span></div><div class="g">${h.map(x=>`<span>${x}</span>`).join("")}${Array.from({length:c-h.length},(_,i)=>`<input id="${k}-${i}" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="7" placeholder="mm" aria-label="${n}, עדשה ${h.length+i+1} מתוך ${c}">`).join("")}</div></section>`).join("");
+const F=[...document.querySelectorAll(".g input")];[...F,$("note")].forEach(e=>{if(typeof sv[e.id]==="string")e.value=sv[e.id]});
+const clean=v=>v.replace(/[^\d.\-–]/g,""),vals=(k,c,h)=>Array.from({length:c-h.length},(_,i)=>clean($(k+"-"+i).value)).filter(Boolean);
+const to=(/^#to=(\d{8,15})$/.exec(location.hash)||[])[1]||"";
+function text(){const L=["Diff-e-rent: עדשות בסטים",""];for(const[k,n,c,h]of SETS){const v=vals(k,c,h);if(v.length)L.push(n+" ("+(h.length+v.length)+"/"+c+"): "+[...h,...v].map(String).sort((a,b)=>parseFloat(a)-parseFloat(b)).join(", "))}const t=$("note").value.trim();if(t)L.push("","הערה: "+t);return L.join("\n")}
+function upd(){let d=0;for(const[k,,c,h]of SETS){const v=vals(k,c,h).length;d+=v;const e=$("n-"+k);e.textContent=h.length+v+" / "+c;e.classList.toggle("ok",h.length+v===c)}
+const any=d||$("note").value.trim();$("st").textContent=d===F.length?"הכול מלא. נשאר לשלוח.":`מולאו ${d} מתוך ${F.length} עדשות`;const s=$("send");s.classList.toggle("off",!any);if(any){s.href="https://wa.me/"+to+"?text="+encodeURIComponent(text());s.removeAttribute("aria-disabled")}else{s.removeAttribute("href");s.setAttribute("aria-disabled","true")}
+try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries([...F,$("note")].map(e=>[e.id,e.value]))))}catch{}}
+document.addEventListener("input",upd);F.forEach((e,i)=>e.addEventListener("keydown",v=>{if(v.key==="Enter"){v.preventDefault();(F[i+1]||$("note")).focus()}}));
+$("copy").addEventListener("click",async()=>{const b=$("copy");try{await navigator.clipboard.writeText(text());b.textContent="הועתק"}catch{b.textContent="לא הועתק"}setTimeout(()=>b.textContent="העתקה",1800)});upd();
+}</script></body></html>
