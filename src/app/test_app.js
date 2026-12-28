@@ -1029,7 +1029,7 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
   A.app.pid = q.id; A.app.view = "production"; A.app.tab = "list"; const v = A.viewProduction();
   ok((v.match(/class="nav-tab" role="tab"/g) || []).length === 3 && !/data-act="tools"/.test(v), "the work bar: Add Gear, Camera List, Favorites, nothing else");
   ok([...v.matchAll(/data-tab="(\w+)"/g)].map(m => m[1]).join(",") === "add,list,fav", "the work bar's order, left to right: Add Gear, Camera List, Favorites (the swipe goes the same way)");
-  ok(/class="prod-head ph-stack"/.test(v) && /class="ph-nav"><button class="iconbtn ph-back"[^]*?Preview &amp; export<\/button><\/div>\s*<h2 class="ph-name"/.test(v) && /ph-co" dir="auto">Keshet/.test(v), "the production's top: back and Preview & export, the name on its own line, the company under it");
+  ok(/class="prod-head ph-stack"/.test(v) && /class="ph-nav"><button class="iconbtn ph-back"[^]*?Preview &amp; export<\/button><\/div>\s*<div class="ph-blk" dir="(rtl|ltr)"><h2 class="ph-name"/.test(v) && /ph-co" dir="auto">Keshet/.test(v), "the production's top: back and Preview & export, the name on its own line in one centred block with the company under it (28.12)");
   A.app.tab = "media"; A.viewProduction(); ok(A.app.tab === "list", "a production never opens on the old Media tab");
   ok(A.pageKey() === "p:" + q.id, "a production is one page whatever its tab");
   A.app.view = "home"; const hm = A.viewHome();
@@ -3940,4 +3940,19 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(!bad.length, "Diff-e-rent's ten sets: every lens listed, counted and found" + (bad.length ? ": " + bad.join("; ") : ""));
   const xe = A.ITEM.get("different:rokinon-xeen-cf-pro-5-lens-pl-mount-cine-lens").it.lens;
   ok(xe.stop === "T1.5–T2.6" && xe.stops["16"] === "T2.6" && A.ITEM.get("different:s-m-helios-set-of-7-lenses-pl-mount").it.lens.stops["250"] === "f/3.5", "the XEEN set's range covers its 16mm T2.6; the Helios set's Jupiter-36B is f/3.5");
+}
+// The production's name, centred (Ofir 28.12, option 2 without a bar): " - " makes a title and a subtitle in the house's ink, the text as
+// typed (the dash kept for a screen reader); the line's direction from its letters; its size fitted, never cut
+{
+  const q = A.newProduction({ name: "אולי זאת אהבה - טסטים", houseId: "different", company: "פילמה" }); A.app.productions.push(q); A.app.pid = q.id; A.app.view = "production"; A.app.tab = "list";
+  const v = A.viewProduction();
+  ok(/<div class="ph-blk" dir="rtl"><h2 class="ph-name" dir="rtl" aria-label="אולי זאת אהבה - טסטים"><span class="t" aria-hidden="true"><bdi>אולי זאת אהבה<\/bdi><\/span><span class="s" aria-hidden="true"><bdi>טסטים<\/bdi><\/span><\/h2>/.test(v), "header: \" - \" splits the name into a title and a subtitle, right to left for Hebrew; a screen reader hears it as typed");
+  q.name = "The Long Night"; const v2 = A.viewProduction();
+  ok(/<div class="ph-blk" dir="ltr"><h2 class="ph-name" dir="ltr"><span class="t"><bdi>The Long Night<\/bdi><\/span><\/h2>/.test(v2), "header: a name with no \" - \" is a title alone, left to right for English");
+  const css = builtHtml;
+  ok(/\.ph-blk \.ph-name \.s \{[^}]*color: var\(--ph-ink/.test(css) && /html\[data-house="different"\] \{ --ph-ink: var\(--house-different-ink\); \}/.test(css), "header: the subtitle in the house's ink");
+  ok(/\.prod-head\.ph-stack \.ph-blk \{[^}]*justify-items: center;[^}]*text-align: center;/.test(css) && !/ph-bar/.test(css), "header: one centred block, no bar");
+  { const src0 = () => require("fs").readdirSync(require("path").join(__dirname, "js")).map(f => require("fs").readFileSync(require("path").join(__dirname, "js", f), "utf8")).join("\n");
+  ok(/function fitName\(\)/.test(src0()) && /classList\.add\("wrap"\)/.test(src0()), "header: the name's size fitted to it; the dates bar puts Prep under Shoot when even tight it would cut a word"); }
+  A.app.productions.pop();
 }

@@ -1507,7 +1507,7 @@ function stripe(root) {
 }
 // after the page changes: once a frame, not once a change (a long list with everything open changes thousands of nodes)
 let domQ = 0;
-const domSettle = () => { domQ = 0; stripe(); const r = document.getElementById("fRuler"); if (r && !r.dataset.c) centerFinder(); if (document.getElementsByClassName("pdates1").length) fitDates(); };
+const domSettle = () => { domQ = 0; stripe(); const r = document.getElementById("fRuler"); if (r && !r.dataset.c) centerFinder(); if (document.getElementsByClassName("pdates1").length) fitDates(); else fitName(); };
 const domSoon = () => { if (!domQ) domQ = requestAnimationFrame(domSettle); };
 if (typeof MutationObserver !== "undefined" && document.body) new MutationObserver(domSoon).observe(document.body, { childList: true, subtree: true });
 

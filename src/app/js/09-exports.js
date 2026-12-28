@@ -840,8 +840,28 @@ async function sendNow(p, f) {
 window.addEventListener("resize", fitPreview);
 /* the dates bar (Shoot · Prep) stays one line (Ofir, 24.11): when it doesn't fit (a narrow phone, large text), a little tighter and smaller, nothing cut */
 function fitDates() {
-  document.querySelectorAll(".pdates1").forEach(b => { b.classList.remove("tight");
-    if (b.scrollWidth > b.clientWidth + 1 || [...b.querySelectorAll(".pd1-t")].some(t => t.scrollWidth > t.clientWidth + 1)) b.classList.add("tight"); });
+  const over = b => b.scrollWidth > b.clientWidth + 1 || [...b.querySelectorAll(".pd1-t")].some(t => t.scrollWidth > t.clientWidth + 1);
+  document.querySelectorAll(".pdates1").forEach(b => { b.classList.remove("tight", "wrap");
+    if (over(b)) b.classList.add("tight");
+    if (over(b)) b.classList.add("wrap"); });   // still too long (a narrow phone, large text): Prep goes under Shoot, every word kept (28.12)
+  fitName();
+}
+/* the production's name (Ofir 28.12): the largest size where its title holds one line, down to a floor; under it, two balanced lines, never cut */
+// the size it was fitted to, per name, width and text size: a redraw draws it at once, so nothing moves a frame later (the edit
+// switch keeps the row under the toolbar where it was; a name settling after it would push it)
+const phFit = new Map(), phKey = nm => `${nm}|${innerWidth}|${getComputedStyle(document.documentElement).getPropertyValue("--fs-display")}`;
+function fitName() {
+  for (const h of document.querySelectorAll(".prod-head .ph-blk .ph-name")) {
+    const t = h.querySelector(".t"); if (!t || !h.clientWidth) continue;
+    const key = phKey(h.getAttribute("aria-label") || t.textContent);
+    const cs = getComputedStyle(document.documentElement), px = n => parseFloat(cs.getPropertyValue("--fs-" + n)) || 0, w = h.clientWidth;
+    const max = px("display"), one = px("4xl"), floor = px("3xl"); if (!max || !one || !floor) continue;
+    t.style.whiteSpace = "nowrap"; let f = max; for (; f >= one; f -= .5) { t.style.fontSize = f + "px"; if (t.scrollWidth <= w) break; }
+    t.style.whiteSpace = ""; if (f >= one) { phFit.set(key, f); continue; }
+    for (f = px("5xl"); f >= floor; f -= .5) { t.style.fontSize = f + "px"; if (t.getBoundingClientRect().height <= parseFloat(getComputedStyle(t).lineHeight) * 2 + 1) break; }
+    if (f < floor) { f = floor; t.style.fontSize = floor + "px"; }
+    phFit.set(key, f);
+  }
 }
 window.addEventListener("resize", domSoon);
 /* the PDF helpers, with their fingerprints (integrity): a changed file is refused. From the site itself (lib/, kept on the phone by the

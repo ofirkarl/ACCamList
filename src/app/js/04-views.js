@@ -1146,11 +1146,15 @@ function viewProduction() {
   /* one row at the top, the same on every page (and it stays put on a swipe): back, the name with the company and where the production stands, Export.
      With two units, a unit without a company or status keeps the empty line, so switching units doesn't move the page */
   const ou2 = otherUnit(p), ost = ou2 ? prodStatus(ou2) : null;
+  /* the name, centred (Ofir 28.12, option 2 without a bar): " - " reads as a title and a subtitle under it, in the house's ink (the text
+     stays as typed); its size fitted to it (fitName) */
+  const nm = p.name || "Untitled production", nmS = nm.match(/^(.+?)\s+[-–—]\s+(.+)$/), phDir = /[\u0590-\u05FF]/.test(nm) ? "rtl" : "ltr";
+  const phName = `<h2 class="ph-name" dir="${phDir}"${nmS ? ` aria-label="${esc(nm)}"` : ""}><span class="t"${nmS ? ' aria-hidden="true"' : ""}${typeof phFit !== "undefined" && phFit.size && phFit.has(phKey(nm)) ? ` style="font-size: ${phFit.get(phKey(nm))}px"` : ""}><bdi>${esc(nmS ? nmS[1] : nm)}</bdi></span>${nmS ? `<span class="s" aria-hidden="true"><bdi>${esc(nmS[2])}</bdi></span>` : ""}</h2>`;   // a screen reader hears the name as typed
   const sub = (p.company ? `<span class="ph-co" dir="auto">${esc(p.company)}</span>` : "") + (st ? `<span class="ph-st ${st.k}">${esc(st.t)}</span>` : "");
   const head = finder ? "" : `<div class="prod-head ph-stack">
       <div class="ph-nav"><button class="iconbtn ph-back" type="button" data-act="back" aria-label="Back" title="Back">${BACK_ICON_L}</button><span class="grow"></span><button class="btn icon-btn lt-ico ph-camb" type="button" data-act="cam-add" aria-label="Add a camera (multicam)" title="Add a camera">${CAM_SM}<b aria-hidden="true">+</b></button><button class="btn icon-btn lt-ico ph-forms" type="button" data-act="rf-list" aria-label="Rental forms${formsOf(p).length ? ": " + formsOf(p).length : ""}" title="Rental forms">${RF_ICON}${formsOf(p).length ? `<i class="num">${formsOf(p).length}</i>` : ""}</button><button class="btn primary sm ph-export" type="button" data-act="preview" ${t.lines ? "" : "disabled"}>Preview &amp; export</button></div>
-      <h2 class="ph-name" dir="auto">${esc(p.name || "Untitled production")}</h2>
-      ${sub ? `<p class="ph-sub">${sub}</p>` : ou2 && (ou2.company || ost) ? `<p class="ph-sub" aria-hidden="true">&nbsp;</p>` : ""}
+      <div class="ph-blk" dir="${phDir}">${phName}
+      ${sub ? `<p class="ph-sub">${sub}</p>` : ou2 && (ou2.company || ost) ? `<p class="ph-sub" aria-hidden="true">&nbsp;</p>` : ""}</div>
     </div>`;
   // shoot and prep on one slim row; tap it to change the dates
   const dPart = (icon, label, val, more) => `<span class="pd1"><span class="pd1-i">${icon}</span><span class="pd1-t"><b>${label} ${esc(val)}</b>${more ? `<span class="pd1-m"> ${more}</span>` : ""}</span></span>`;
