@@ -24,19 +24,15 @@ function kbMay(el) {
 }
 function kbFlag(el) {   // a save with this field empty: say so by the field, no keyboard, and nothing moves (Design 28.12)
   el.setAttribute("aria-invalid", "true");
-  const MSG = "Fill this in first.", lb = el.closest && el.closest("label");
-  let h = el.nextElementSibling; while (h && !h.classList.contains("hint") && !kbText(h) && h.tagName !== "BUTTON") h = h.nextElementSibling;
-  if (!(h && h.classList.contains("hint")) && lb && lb.nextElementSibling && lb.nextElementSibling.classList.contains("hint")) h = lb.nextElementSibling;
+  const MSG = "Fill this in first.", box = el.closest && el.closest(".field"), shown = x => !!x && x.classList.contains("hint") && !x.hidden && x.offsetHeight > 0;
+  let h = box && [...box.querySelectorAll(".hint")].find(shown); if (!h && box && shown(box.nextElementSibling)) h = box.nextElementSibling;
   let undo;
-  if (h && h.classList.contains("hint")) {   // its hint says it instead, in the same place
-    if (!h.classList.contains("kb-on")) { const was = h.textContent, wasHidden = h.hidden; h.textContent = MSG; h.hidden = false; h.classList.add("err", "kb-on"); h.setAttribute("role", "alert");
-      undo = () => { h.textContent = was; h.hidden = wasHidden; h.classList.remove("err", "kb-on"); h.removeAttribute("role"); }; }
-  } else {                                     // or a line laid over the space under the field
-    const box = el.parentElement; let m = box.querySelector(":scope > .kb-err");
-    if (!m) { if (getComputedStyle(box).position === "static") box.style.position = "relative";
-      m = document.createElement("span"); m.className = "err kb-err"; m.setAttribute("role", "alert"); m.textContent = MSG;
-      Object.assign(m.style, { position: "absolute", top: (el.offsetTop + el.offsetHeight + 2) + "px", insetInlineStart: el.offsetLeft + "px", zIndex: "1", pointerEvents: "none", whiteSpace: "nowrap" });
-      box.appendChild(m); undo = () => m.remove(); }
+  if (h) {   // a hint he can see says it instead, in exactly its box (a hidden hint stays hidden)
+    if (!h.classList.contains("kb-on")) { const was = h.textContent, mh = h.style.minHeight; h.style.minHeight = h.offsetHeight + "px"; h.textContent = MSG; h.classList.add("err", "kb-on"); h.setAttribute("role", "alert");
+      undo = () => { h.textContent = was; h.style.minHeight = mh; h.classList.remove("err", "kb-on"); h.removeAttribute("role"); }; }
+  } else if (!el.classList.contains("kb-on")) {   // or the empty field says it, in its own placeholder: no space taken anywhere
+    const was = el.getAttribute("placeholder"); el.setAttribute("placeholder", MSG); el.classList.add("kb-on");
+    undo = () => { if (was == null) el.removeAttribute("placeholder"); else el.setAttribute("placeholder", was); el.classList.remove("kb-on"); };
   }
   if (undo) { const off = () => { el.removeAttribute("aria-invalid"); undo(); el.removeEventListener("input", off); }; el.addEventListener("input", off); }
   try { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) { el.scrollIntoView(false); }
@@ -48,7 +44,7 @@ if (typeof HTMLElement !== "undefined" && !HTMLElement.prototype.focus.kbGuard) 
   document.addEventListener("pointerdown", note, true); document.addEventListener("keydown", note, true);
   // the browser's own check of a required field focuses it (and opens the keyboard): on a touch screen the message goes by the field
   document.addEventListener("invalid", e => { if (!kbTouch() || !kbText(e.target) || kbText(document.activeElement)) return; e.preventDefault();
-    const f = e.target.form, first = f && [...f.elements].find(x => x.willValidate && !x.checkValidity()); if (!first || first === e.target) kbFlag(e.target); }, true);
+    const f = e.target.form, first = f && [...f.elements].find(x => x.willValidate && !x.validity.valid); if (!first || first === e.target) kbFlag(e.target); }, true);
   const focus0 = HTMLElement.prototype.focus;
   const focus = function (o) {
     const save = kbTouch() && kbText(this) && Date.now() - kb.at < 1500 && kb.empty && kb.empty.has(this) && !String(this.value || "").trim();

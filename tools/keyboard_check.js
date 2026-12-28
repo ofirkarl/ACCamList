@@ -94,7 +94,7 @@ const FOCUSED = `(() => { const a = document.activeElement; const t = !!a && (a.
       ok(!errs.length, "no script error while tapping" + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
       await ctx.close(); }
     // 3. the other side: a tap on a field writes, Save empty says so, the mouse is as before
-    { const { pg, ctx } = await open(true);
+    { const { pg, ctx, errs } = await open(true);
       await pg.evaluate(() => { closeModal(); app.formFor = null; app.view = "form"; render(); });
       await pg.tap("#f-name"); ok(await pg.evaluate(() => document.activeElement && document.activeElement.id === "f-name"), "a tap on a text field puts the cursor there");
       await pg.evaluate(() => { document.activeElement.blur(); closeModal(); const p = window.KP; app.pid = p.id; app.view = "production"; app.tab = "add"; app.cat = "all"; render(); });
@@ -104,8 +104,9 @@ const FOCUSED = `(() => { const a = document.activeElement; const t = !!a && (a.
       const ys = () => pg.evaluate(() => [...document.querySelectorAll("#prodForm label, #prodForm .btn")].map(x => Math.round(x.getBoundingClientRect().top + scrollY)).join());
       if (save) { const y0 = await ys(); await save.tap(); await pg.waitForTimeout(400);
         ok(y0 === await ys(), "the message moves nothing on the form (nothing jumps)");
-        ok(!(await pg.evaluate(FOCUSED)) && await pg.evaluate(() => !!document.querySelector("#prodForm .kb-err, #prodForm .hint.kb-on") && document.getElementById("f-name").getAttribute("aria-invalid") === "true"), "Save with no name: the message by the field, no keyboard"); }
+        ok(!(await pg.evaluate(FOCUSED)) && await pg.evaluate(() => !!document.querySelector("#prodForm .kb-on") && document.getElementById("f-name").getAttribute("aria-invalid") === "true"), "Save with no name: the message by the field, no keyboard"); }
       else ok(false, "the new production form's Save button was found");
+      ok(!errs.length, "no script error on tap-to-write and Save empty" + (errs.length ? ": " + errs.slice(0, 2).join(" | ") : ""));   // the browser's own required check once called itself without end (28.12)
       await ctx.close(); }
     { const { pg, ctx } = await open(false);
       const f = await pg.evaluate(() => { app.formFor = null; app.view = "form"; render(); document.getElementById("f-name").focus(); return document.activeElement && document.activeElement.id; });
