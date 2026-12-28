@@ -3719,3 +3719,9 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
 { const f = A.app.settings.favorites; f["different:panasonic-lumix-gh6"] = { name: "Panasonic Lumix GH6" }; let fine = true;
   try { const pr = A.newProduction({ houseId: "different" }); A.favoritesFor(pr); A.app.productions.push(pr); const pid = A.app.pid; A.app.pid = pr.id; try { A.viewFavorites(pr, A.houseById("different")); } finally { A.app.pid = pid; A.app.productions.pop(); } } catch (x) { fine = false; console.log(x); }
   delete f["different:panasonic-lumix-gh6"]; ok(fine, "a GH6 favorite (the item gone from Diff-e-rent) doesn't break the Favorites page"); }
+{ // the GH6's battery (ACC Boss ruling 28.12; Panasonic's own battery page: DC-GH6 takes the DMW-BLK22): a GH6 battery line asks for the BLK22, never the camera
+  const W0 = global.window; global.window = Object.assign({ addEventListener() {}, removeEventListener() {}, scrollTo() {}, scrollY: 0 }, W0 || {}, { addEventListener() {} });
+  const C = new Function(js + ";return { impBattFor };")();
+  ok(C.impBattFor("GH6 Batteries") === "DMW-BLK22 Batteries" && C.impBattFor("Panasonic Lumix GH6 batteries") === "DMW-BLK22 batteries" && C.impBattFor("DC-GH6 battery") === "DMW-BLK22 battery"
+    && C.impBattFor("Panasonic GH6") === "Panasonic GH6" && C.impBattFor("GH5 Batteries") === "DMW-BLF19 Batteries", "import: GH6 batteries are Panasonic's DMW-BLK22; a GH6 line without batteries stays the camera");
+  global.window = W0; }
