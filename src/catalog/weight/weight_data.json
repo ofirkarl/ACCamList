@@ -577,7 +577,8 @@
    "180 T2": "4300",
    "21 T2": "2000",
    "27 T2": "1600",
-   "65 T2": "1600"
+   "65 T2": "1600",
+   "135 T2": "2250"
   },
   "src": {
    "14 T2": "https://cookeoptics.com/lens/s4-i-prime/",
@@ -593,7 +594,8 @@
    "180 T2": "https://cookeoptics.com/lens/s4-i-prime/",
    "21 T2": "https://cookeoptics.com/lens/s4-i-prime/",
    "27 T2": "https://cookeoptics.com/lens/s4-i-prime/",
-   "65 T2": "https://cookeoptics.com/lens/s4-i-prime/"
+   "65 T2": "https://cookeoptics.com/lens/s4-i-prime/",
+   "135 T2": "https://cookeoptics.com/lens/s4-i-prime/"
   },
   "check": {
    "14 T2": "maker",
@@ -609,7 +611,8 @@
    "180 T2": "maker",
    "21 T2": "maker",
    "27 T2": "maker",
-   "65 T2": "maker"
+   "65 T2": "maker",
+   "135 T2": "maker"
   }
  },
  "cooke-sp3": {

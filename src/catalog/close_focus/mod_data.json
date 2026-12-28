@@ -1377,14 +1377,15 @@
   "check": "rental house (photo)"
  },
  "sm-helios-set": {
-  "src": "https://www.diff-e-rent.com/shop/s-m-helios-set-of-7-lenses-pl-mount-10923 (the distances marked on each lens in Diff-e-rent's photo)",
+  "src": "https://www.diff-e-rent.com/shop/s-m-helios-set-of-7-lenses-pl-mount-10923 (the distances marked on each lens in Diff-e-rent's photo) + https://www.diff-e-rent.com/shop/jupiter-36b-250mm-f-3-5-pl-mount-10811 (Diff-e-rent's photo: the cap reads \"F3.5 | 3.5M | 11.6'\") for the 250 (the same lens, the house's single)",
   "mod": {
    "20": "7\"",
    "28": "8\"",
    "37": "1'2\"",
    "58": "1'6\"",
    "85": "2'7\"",
-   "135": "3'9\""
+   "135": "3'9\"",
+   "250": "11'6\""
   },
   "check": "rental house (photo)"
  },
@@ -1401,5 +1402,12 @@
    "150-600": "10'"
   },
   "check": "rental house"
+ },
+ "jupiter-36b-250": {
+  "src": "https://www.diff-e-rent.com/shop/jupiter-36b-250mm-f-3-5-pl-mount-10811 (Diff-e-rent's photo: the cap reads \"F3.5 | 3.5M | 11.6'\")",
+  "mod": {
+   "250": "11'6\""
+  },
+  "check": "rental house (photo)"
  }
 }
