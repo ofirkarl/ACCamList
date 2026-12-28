@@ -1386,7 +1386,7 @@ function catEditDialog(h, id, presetKey, opts = {}) {
    into it go to their fields, the name is left as the lens and its focal length; what the name doesn't say comes from its series in
    either catalog. What can't be known stays empty ---------- */
 const LN_COVS = [["", "Not set"], ["S16", "Super 16"], ["MFT", "MFT"], ["APS-C", "APS-C"], ["S35", "Super 35"], ["FF", "Full frame"], ["LF", "Large format"], ["MF", "Medium format"], ["2/3", "2/3\" B4"]];
-const LN_MOUNTS = ["PL", "LPL", "EF", "RF", "E", "L", "M", "MFT", "G", "DL", "B4"];
+const LN_MOUNTS = ["PL", "LPL", "EF", "RF", "E", "L", "M", "Z", "F", "X", "MFT", "G", "DL", "B4"];
 const LN_SQ = ["1.25x", "1.3x", "1.33x", "1.5x", "1.6x", "1.65x", "1.8x", "2x"];
 let lnDraft = null;
 if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("input", e => { const t = e.target; if (t && t.dataset && (t.dataset.ln || t.dataset.lnr) && t.tagName === "INPUT") lnInput(t); });
