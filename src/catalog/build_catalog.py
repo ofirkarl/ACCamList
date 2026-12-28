@@ -199,6 +199,9 @@ SET_STOPS = _json.load(open(_STOPS_FILE, encoding="utf-8")) if _os.path.exists(_
 #   Optimo 56-152 A2S: https://www.angenieux.com/lenses/legacy-series/optimo-anamorphic-56-152-a2s-compact-lens-zoom/ ("Aperture f/3.6 – T4")
 #   Sigma 135 Art: http://web.archive.org/web/20240115001947/https://www.sigmaphoto.com/135mm-f1-8-dg-hsm-a (Sigma made no EF 135 f/1.4; Utopia's page is the f/1.8)
 #   AG's Sigma set, 135 T2 (set_stops.json): https://www.sigma-global.com/en/cine-lenses/ff-high-speed-prime/135_2/
+# a shown name corrected by id, the id unchanged (Ofir 28.12 via ACC Boss: the Ultra Primes read T1.9); the house's own name stays as site_name, so search still finds it.
+# Lists that hold the old name are renamed on load: CAT_RENAME in src/app/js/02-storage-sync.js
+NAME_FIX = {f"different:zeiss-ultra-prime-{f}mm-t1-7": f"Zeiss Ultra Prime {f}mm T1.9" for f in (16, 24, 32, 50, 65, 85)}
 STOP_FIX = {
     **{f"different:zeiss-ultra-prime-{f}mm-t1-7": "T1.9" for f in (16, 24, 32, 50, 65, 85)},   # ZEISS Ultra Prime: T1.9
     "utopia:viltrox-epic-65mm-t2-macro-1-33x-full-frame-anamorphic-lens-pl-mount": "T2.8",      # Viltrox Epic 65mm T2.8 Macro
@@ -473,6 +476,8 @@ def build(houses):
                         continue
                     seen.add(iid)
                     display = title_case(name)
+                    if iid in NAME_FIX:
+                        display = NAME_FIX[iid]
                     if iid in ND_SET_DENSITIES:
                         display += f" ({ND_SET_DENSITIES[iid]})"
                     if iid in ITEM_KIND:

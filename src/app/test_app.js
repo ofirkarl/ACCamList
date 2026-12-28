@@ -3526,7 +3526,7 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
   ok(!miss.length, "stop fixes: every id is unchanged" + (miss.length ? " (" + miss.join(", ") + ")" : ""));
   const bad = Object.entries(FIX).filter(([id, t]) => A.ITEM.get(id) && (A.ITEM.get(id).it.lens || {}).stop !== t);
   ok(!bad.length, "stop fixes: Ultra Prime T1.9, Viltrox Epic 65 T2.8 / 135 T2.4, Optimo Anamorphic 56-152 T4, Sigma 135 Art f/1.8" + (bad.length ? " (" + bad.map(([id]) => id + " " + A.ITEM.get(id).it.lens.stop).join(", ") + ")" : ""));
-  ok(A.ITEM.get("different:zeiss-ultra-prime-16mm-t1-7").it.name === "Zeiss Ultra Prime 16mm T1.7", "stop fixes: the house's name stays as it writes it");
+  ok(A.ITEM.get("utopia:viltrox-epic-65mm-t2-macro-1-33x-full-frame-anamorphic-lens-pl-mount").it.name.includes("T2"), "stop fixes: the house's name stays as it writes it (the Ultra Primes excepted, Ofir 28.12)");
   const ag = A.ITEM.get("ag:sigma-t1-5-cine-ff-high-speed-art-prime-6-lens-set-pl-feet");
   ok(ag && ag.it.lens.stop === "T1.5–T2" && ag.it.lens.stops["135"] === "T2" && ag.it.lens.stops["24"] === "T1.5", "AG's Sigma FF High Speed set: lens by lens, its 135 T2");
   const pr = A.newProduction({ name: "S", houseId: "different" }), uid = "different:zeiss-ultra-prime-16mm-t1-7"; A.setQty(pr, uid, 1);
@@ -3657,4 +3657,18 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
   const bad = Object.entries(WANT).filter(([id, m]) => mt(id) !== m).map(([id, m]) => `${id}: ${mt(id)}, want ${m}`);
   ok(!bad.length, "a lens's mount from its name: RF, Z, F, X, L, ZE as EF" + (bad.length ? ` (${bad.join("; ")})` : ""));
   ok(["RF\", \"Canon RF", "Z\", \"Nikon Z", "F\", \"Nikon F", "X\", \"Fujifilm X"].every(k => builtHtml.includes(`["${k}"]`)), "the Mount list has Canon RF, Nikon Z, Nikon F and Fujifilm X");
+}
+
+// Diff-e-rent's Ultra Primes read T1.9, the id unchanged (Ofir 28.12 via ACC Boss): lists, exports, search by the house's T1.7
+{ const id = "different:zeiss-ultra-prime-16mm-t1-7", e = A.ITEM.get(id);
+  ok(e && e.it.name === "Zeiss Ultra Prime 16mm T1.9" && e.it.lens.stop === "T1.9", "the Ultra Prime 16: shown as T1.9, stop T1.9, same id");
+  ok(/T1\.7/.test(e.it.site_name || ""), "the house's own name (T1.7) is kept for search");
+  const all = [16, 24, 32, 50, 65, 85].every(f => { const x = A.ITEM.get(`different:zeiss-ultra-prime-${f}mm-t1-7`); return x && x.it.name === `Zeiss Ultra Prime ${f}mm T1.9`; });
+  ok(all, "all six Ultra Primes are T1.9 by name");
+  const old = A.upData({ items: { [id]: { qty: 1, name: "Zeiss Ultra Prime 16mm T1.7", orig: "Zeiss Ultra Prime 16mm T1.7" }, "different:zeiss-ultra-prime-24mm-t1-7": { qty: 1, name: "My 24", orig: "Zeiss Ultra Prime 24mm T1.7" } } }, "production");
+  ok(old.items[id].name === "Zeiss Ultra Prime 16mm T1.9" && old.items[id].orig === "Zeiss Ultra Prime 16mm T1.9", "a saved list holding the old name takes T1.9 on load");
+  ok(old.items["different:zeiss-ultra-prime-24mm-t1-7"].name === "My 24" && old.items["different:zeiss-ultra-prime-24mm-t1-7"].orig === "Zeiss Ultra Prime 24mm T1.9", "a name the user gave stays his; only the item's own name moves");
+  const pr = A.newProduction({ name: "U", houseId: "different" }); A.setQty(pr, id, 1);
+  ok(pr.items[id].name === "Zeiss Ultra Prime 16mm T1.9", "a new line has T1.9");
+  ok(/const hay = [^\n]*it\.site_name/.test(builtHtml), "Add Gear search reads the house's own name too, so T1.7 still finds it");
 }

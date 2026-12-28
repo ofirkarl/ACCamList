@@ -85,10 +85,14 @@ function dataFix(o, kind) {
     for (let i = cams.length - 1; i >= 0; i--) { const c = cams[i]; if (!isObj(c)) { cams.splice(i, 1); continue; } if (!isHex(c.col)) c.col = "#1e9be8"; c.k = String(c.k ?? ""); c.L = String(c.L ?? "A"); }
   }
 }
+// catalog names corrected by id (the id stays): a line still holding the old name takes the new one (Ofir 28.12: Diff-e-rent's Ultra Primes are T1.9)
+const CAT_RENAME = Object.fromEntries([16, 24, 32, 50, 65, 85].map(f => [`different:zeiss-ultra-prime-${f}mm-t1-7`, [`Zeiss Ultra Prime ${f}mm T1.7`, `Zeiss Ultra Prime ${f}mm T1.9`]]));
+function catRename(o) { for (const [id, l] of Object.entries(o.items || {})) { const r = CAT_RENAME[id]; if (!r) continue; if (l.name === r[0]) l.name = r[1]; if (l.orig === r[0]) l.orig = r[1]; } }
 function upData(o, kind) {
   if (!o || typeof o !== "object") return o;
   dataFix(o, kind);
   if ((o.v || 0) > SCHEMA) { if (!newerSaid && typeof document !== "undefined" && document.getElementById && document.getElementById("toast")) { newerSaid = true; setTimeout(() => toast("Some of your lists were saved by a newer version of the app. Reload to update."), 800); } return o; }
+  if (kind === "production") catRename(o);
   if (kind === "production") for (const l of Object.values(o.items || {})) wlFix(l);   // v1: wireless video sets as TX and RX
   if (kind === "production" && (o.v || 0) < 2) for (const [id, l] of Object.entries(o.items || {})) if (l.tx !== undefined && !wlBal(l) && wlEven(id, l)) { const n = Math.max(l.tx || 0, l.rx || 0); l.tx = n; l.rx = n; l.qty = n; l.sets = n; }   // v2: a 1:1 set is whole sets
   o.v = SCHEMA;
