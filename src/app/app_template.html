@@ -4022,6 +4022,16 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > .ext::after { inset: 0 -21px 0 -8px; }
 :root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools.tl-gap { visibility: hidden; }
 :root .browse-on #tree li.item > .info > .tools > .star { visibility: hidden; }
+/* the two trade places (Ofir 28.12): the star's centre exactly over the +'s (17px from the block's end), the globe at its left with the
+   same 8px of air, where the star was; no globe, its place stays empty. Touch splits at the middle of the air: the star's reaches to the
+   row's edge, the globe's left, 44 wide each. Catalogs (no star) keep the globe over the +, as above */
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools { padding-inline-end: 8px; }
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > .star { order: 2; }
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > .star::after { inset: 0 -22px 0 -4px; }
+:root :is(#tree li.item > .info, .fav-list li.item > .info, #listSecs li.line > .l-g2) > .tools > .ext::after { inset: 0 -4px 0 -24px; }
+:root .browse-on #tree li.item > .info > .tools { padding-inline-end: 9px; }
+:root .browse-on #tree li.item > .info > .tools > .star { order: 0; }
+:root .browse-on #tree li.item > .info > .tools > .ext::after { inset: 0 -21px 0 -8px; }
 :root #listSecs li.line > .l-g2 { --lw: 96px; --tw: 72px; grid-template-columns: minmax(0, 1fr) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n r" "m m" "c c"; row-gap: 0; align-items: start; }
 :root #listSecs li.line > .l-g2:has(> :is(.l-meta, .l-per)), :root #listSecs li.line.edit > .l-g2:has(> :is(.l-meta, .l-per)) { grid-template-rows: minmax(53px, auto) auto auto; }   /* in edit mode too: one height in both */
 :root #listSecs li.line > .l-g2 > .tools { grid-area: r; }
