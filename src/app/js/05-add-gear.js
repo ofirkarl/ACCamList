@@ -566,7 +566,8 @@ const LENS_MOD = [
   ["contax-pbs-set", /^carl zeiss contax lens set of 6 - p\.bs/i, {"21": "9\"", "28": "10\"", "50": "2'", "85": "3'3\"", "135": "5'3\""}],
   ["mamiya-yb-set", /^mamiya sekor c y\.b lens set/i, {"35": "1'6\"", "55": "1'4\"", "80": "2'10\"", "150": "4'11\""}],
   ["sm-helios-set", /^s\.m helios set of 7/i, {"20": "7\"", "28": "8\"", "37": "1'2\"", "58": "1'6\"", "85": "2'7\"", "135": "3'9\""}],
-  ["sigma-70-200-sports-ef", /^sigma dg os hsm 70-200mm f\/2\.8 ef mount/i, {"70-200": "3'11\""}]];
+  ["sigma-70-200-sports-ef", /^sigma dg os hsm 70-200mm f\/2\.8 ef mount/i, {"70-200": "3'11\""}],
+  ["optex-canon-150-600", /^optex \/ canon 150-600mm/i, {"150-600": "10'"}]];
 /* @@END */
 const LENS_SPEC = new WeakMap();
 /* focal lengths (one, a set's list, or a zoom range), stop range, format, mounts and kind of a lens */
@@ -629,6 +630,7 @@ const LENS_FRONT = [
   ["blazar-cato", /^blazar cato/i, {"40": "95", "55": "85", "85": "85", "125": "85"}],
   ["leica-r-ps", /^leica r p\+s technik/i, {"19": "110", "28": "110", "35": "110", "50": "110", "80": "110", "135": "110"}],
   ["minolta-rokkor-cinemod-set", /^minolta rokkor 11 lens set/i, {"16": "80", "20": "80", "24": "80", "28": "80", "35": "80", "50": "80", "58": "80", "85": "80", "100": "80", "135": "80", "200": "80"}],
+  ["optar-14-fitussi", /^optar 14mm t1\.4/i, {"14": "87"}],
   ["arri-signature-zoom", /signature zoom/i, {"16-32": "156", "24-75": "114", "45-135": "114", "65-300": "156"}],
   ["arri-signature-prime", /signature prime/i, {"18": "114", "21": "114", "25": "114", "29": "114", "35": "114", "40": "114", "47": "114", "58": "114", "75": "114", "95": "114", "125": "114", "150": "114", "200": "114", "12": "134", "15": "156", "280": "134"}],
   ["arri-master-prime", /master prime/i, {"14": "114", "16": "114", "18": "114", "21": "114", "25": "114", "27": "114", "32": "114", "35": "114", "40": "114", "50": "114", "65": "114", "75": "114", "100": "114", "135": "114", "12": "156", "150": "134"}],

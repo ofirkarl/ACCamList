@@ -1066,6 +1066,16 @@
   "src": "https://www.diff-e-rent.com/shop/minolta-rokkor-11-lens-set-10430",
   "note": "Diff-e-rent: \"cine modded lenses, with 0.8 gear rings and 80mm diamater front lens rings\" (the set only); no thread for the cine-mod"
  },
+ "optar-14-fitussi": {
+  "rx": "^optar 14mm t1\\.4",
+  "fd": {
+   "14": "87"
+  },
+  "ft": {},
+  "check": "rental house",
+  "src": "https://fitussi.co.il/product/optar-14mm-t1-4/",
+  "note": "Fitussi: \"PL Mount Front Diameter 87mm\""
+ },
  "laowa-misc": {
   "fd": {},
   "ft": {

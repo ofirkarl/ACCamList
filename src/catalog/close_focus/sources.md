@@ -137,8 +137,11 @@ Name rules widened the same day (and 22.12 for AG and Glikson: Canon zooms named
 | mamiya-yb-set | 35 1'6", 55 1'4", 80 2'10", 150 4'11" | rental house (photo) | https://www.diff-e-rent.com/shop/mamiya-sekor-c-y-b-lens-set-of-5-11305 (the distances marked on each lens in Diff-e-rent's photo; the 45 left out (its mark reads 1.5 m, unlikely for a 45)) |
 | sm-helios-set | 20 7", 28 8", 37 1'2", 58 1'6", 85 2'7", 135 3'9" | rental house (photo) | https://www.diff-e-rent.com/shop/s-m-helios-set-of-7-lenses-pl-mount-10923 (the distances marked on each lens in Diff-e-rent's photo) |
 | sigma-70-200-sports-ef | 70-200 3'11" | maker | https://www.sigma-global.com/en/lenses/s018_70_200_28/ (Sigma: Minimum Focusing Distance 120cm / 47.2in (the Sports, S018; Diff-e-rent's page names it the Sports)) |
+| optex-canon-150-600 | 150-600 10' | rental house | https://utopiacam.com/shop/150-600mm-zoom-lens-t5-6/ (Utopia: "Close focus: 10 feet", and Minimum Focus Distance 3000 in its spec table) |
 
 ## Left out on purpose
+
+- RED Pro Prime 300 (Utopia): its page gives 2.2 m in the text and 2500 mm in its spec table; RED's own page is gone. Left empty (28.12).
 
 Zeiss Standard Speed (houses differ by close-focus mods), Zeiss Super Speed Mark II 18 / 25 / 50 / 85 (the two houses that name the MK II disagree), ZEISS SLR 85/1.4 named without the line (Milvus 0.8 m, Classic 1 m), Sigma DG DN Art 28 (no DG DN 28 prime),
 vintage/rehoused sets (Leica R 19 / 100 / 180 / 60 macro and Cinescope Leica R (no single figure), Cooke Speed Panchro, Canon FD/V35 rehoused, Iron Glass, Elite Optar, Cinescope Leica R, Zeiss S16, Century, Optex, Canon super-tele PL, Cooke 25-250),

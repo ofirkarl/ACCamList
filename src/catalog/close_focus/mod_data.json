@@ -1394,5 +1394,12 @@
    "70-200": "3'11\""
   },
   "check": "maker"
+ },
+ "optex-canon-150-600": {
+  "src": "https://utopiacam.com/shop/150-600mm-zoom-lens-t5-6/ (Utopia: \"Close focus: 10 feet\", and Minimum Focus Distance 3000 in its spec table)",
+  "mod": {
+   "150-600": "10'"
+  },
+  "check": "rental house"
  }
 }
