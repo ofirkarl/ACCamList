@@ -344,7 +344,7 @@ SETS = {  # normalized original name -> focal lengths, stop, coverage, squeeze, 
         "BLAZER LENS Remus Full-Frame 1.5x Anamorphic Full Lens Set PL-Mount": dict(f=S(33, 45, 50, 65, 85, 100, 125), t="T2–T4", c="FF", sq="1.5x", sku="LNS-RMS"),
         "ZEISS Supreme Prime Radiance Diamond 5-Lens Set PL-Mount": dict(f=S(21, 29, 40, 65, 100), t="T1.5", c="FF", sku="LNS-SSU"),
         "ZEISS Supreme Prime Radiance Diamond 6-Lens Set PL-Mount": dict(f=S(18, 25, 35, 50, 85, 135), t="T1.5", c="FF", sku="LNS-BSU"),
-        "SIRUI Anamorphic Prime LENSES 1.33X - 24, 35, 50, 75mm T1.8/2.8 E-Mount": dict(f=S(24, 35, 50, 75), t="T1.8–T2.8", c="APS-C", sq="1.33x"),
+        "SIRUI Anamorphic Prime LENSES 1.33X - 24, 35, 50, 75mm T1.8/2.8 E-Mount": dict(f=S(24, 35, 50, 75), t="T1.8–T2.8", c="S35", sq="1.33x", note="Sirui lists the 35mm for MFT"),   # "The lens set covers S35 sensors" (store.sirui.com, Data Research 28.12)
         "NISI ATHENA PRIME T2.4/1.9 Full-Frame 8-Lens Set PL-Mount": dict(f=S(14, 18, 25, 35, 40, 50, 85, 135), t="T1.9–T2.4", c="FF", sku="LNS-ATS"),
         "NISI AUREUS PRIME T1.4 Full-Frame 5-Lens Set PL-Mount": dict(f=S(18, 24, 35, 50, 85), t="T1.4", c="FF", sku="LNS-ARS"),
         "Schneider ISCO4all Lens Set - 43, 58, 85mm & 54mm CU-1 X1.5 T/2.4 EF-Mount": dict(f=S(43, 58, 85), t="T2.4", c=None, sq="1.5x", note="plus 54mm CU-1 close-up"),
@@ -476,9 +476,13 @@ COVERAGE_RULES = [  # (pattern on name, coverage, note)
     (r"Super ?16|\bS16\b|10\.6-180", "S16", None),
     (r"MFT|Micro 4/3|Leica DG|Panasonic DG|Lumix G", "MFT", None),
     (r"\bGF\b|GFX|Fujinon GF", "MF", None),
-    (r"EF-S|RF-S|\bDC\b|\bDX\b|Samyang 16mm T2\.2|E-Mount 18-105|PZ 18-110|E-Mount 18-200|AF 13mm|Argus 33mm|E-Mount 12mm|EF-Mount 16mm|EF 11-16|MK18-55|MK50-135|"
-     r"CINEMA 11-16|Cinema 11-16|CINEMA 11-20|Cinema 11-20|SIRUI Anamorphic Prime", "APS-C", None),
+    (r"EF-S|RF-S|\bDC\b|\bDX\b|Samyang 16mm T2\.2|E-Mount 18-105|E-Mount 18-200|AF 13mm|Argus 33mm|E-Mount 12mm|EF-Mount 16mm|EF 11-16|"
+     r"CINEMA 11-16|Cinema 11-16", "APS-C", None),
     (r"\bS35\b|Super ?35", "S35", None),   # the name says Super 35: before the FF makers (Laowa Nanomorph S35 for Sony FE; 28.12)
+    # the maker says Super 35 (Data Research 28.12): Fujinon MK ("Super 35mm / APS-C", fujifilm.com/us/en/business/cine-and-broadcast/cine-lens/mk),
+    # Tokina Cinema 11-20 ("Super35 sensor coverage", tokinacinema.com/11-20mm-t29), Sony PZ 18-110 ("For professional Super 35mm/APS-C production", sony.co.uk selp18110g),
+    # Sirui 1.33x set ("covers S35 sensors", store.sirui.com/products/sirui-1-33x-s35-series-anamorphic-lens), Laowa 7.5 T2.9 Zero-D ("Format Compatibility S35", venuslens.net)
+    (r"MK18-55|MK50-135|Cinema 11-20|PZ 18-110|^Sony 18-110mm|Laowa 7\.5mm T/?2\.9 Zero-D", "S35", None),
     (r"Sigma|SIGMA|NISI|NiSi|Signature|SIGNATURE|Supreme|Vista|VESPID|Dulens|Zero-D|Ranger|PeriProbe|Pro2be|Probe|X-Tract|IRON GLASS|"
      r"SP3|Panchro|Simera|BLACKWING|LEICA R|Cine M|Compact Prime|CP\.[23]|Nano Prime|CANON FD|V35|Batis|Loxia|Samyang|SAMYANG|"
      r"Sony FE|SONY FE|SONY Sony|SONY Zoom|SONY Prime|SONY E-Mount|SONY E 70|Sony 50mm|CANON EF|CANON ZOOM|CANON Tele Prime|Sigma EF|"
@@ -490,7 +494,7 @@ COVERAGE_RULES = [  # (pattern on name, coverage, note)
 ]
 COVERAGE_MORE = [  # after COVERAGE_RULES, for names none of them knows (Different's still and vintage lenses, 26.11)
     (r"\bRF-S\b|Fujifilm XF|Fujinon XF|\bXF ?\d|E PZ 18-105|ATX-I 11-16|Tokina (AF )?11-16mm F/2\.8|Tokina (16-50|50-135)mm f/2\.8|"
-     r"Vario-Tessar T\* E 16-70|^Sony 18-110mm", "APS-C"),   # Tokina AT-X DX, Sony E (APS-C lines; 28.12)
+     r"Vario-Tessar T\* E 16-70", "APS-C"),   # Tokina AT-X DX, Sony E (APS-C lines; 28.12)
     (r"^Panasonic 12-35mm", "MFT"),
     (r"Mamiya", "MF"),
     (r"\bS35\b|Super ?35|Veydra", "S35"),
