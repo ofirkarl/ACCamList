@@ -3865,3 +3865,12 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(cam(v[0].id) && v[0].kind === "sure" && (v[0].kids || []).some(k => /cage/i.test(k.name)) && !v.some(r => r.kind === "sure" && /cage/i.test(E(r.id).it.name)) && P("cage")[0].kind !== "sure",
     "import: 'Venice 2 + cage' is the Venice with a cage to check, not Utopia's Hollyland Monitor Cage for sure; 'cage' alone is never sure of it");
   global.window = W0; }
+
+// every catalog item has its product page (ACC Boss 28.12; the ND sets and generic cards the app makes have none), but for these known ones: no page on the house's site today (Diff-e-rent's read 26.11, gone since; Utopia's LMD-A240)
+{ const NO_PAGE = new Set(["different:teradek-bolt-500-xt-1-1-wireless-video-kit", "different:teradek-bolt-500-xt-1-2-wireless-video-kit", "different:teradek-bolt-500-xt-1-3-wireless-video-kit",
+    "different:teradek-ranger-micro-750-1-1-kit", "different:teradek-bolt-6-750-lt-sdi-hdmi-kit-1-1", "different:teradek-bolt-4k-lt-750-sdi-hdmi-receiver-1-1-v-mount-back",
+    "different:teradek-bolt-4k-lt-750-sdi-hdmi-kit-1-1", "different:teradek-bolt-4k-lt-750-sdi-hdmi-1-2-kit", "different:17-tvlogic-lvm171w-production-monitor",
+    "different:4x5-65-arri-nd-set-of-3", "different:hague-sm1-camera-suction-mount", "utopia:sony-lmd-a240-24"]);
+  const miss = [...A.ITEM].filter(([id, e]) => !e.it.url && !NO_PAGE.has(id) && /^(utopia|fitussi|different|ag|glikson):/.test(id) && !/:(ndset|card)-/.test(id)).map(([id]) => id), stale = [...NO_PAGE].filter(id => A.ITEM.get(id) && A.ITEM.get(id).it.url);
+  ok(!miss.length && !stale.length, "every catalog item has its product page" + (miss.length ? ": no link: " + miss.slice(0, 40).join(", ") : "") + (stale.length ? "; linked now, take off the list: " + stale.join(", ") : ""));
+}
