@@ -732,7 +732,11 @@ function impMatch(hid, name, sec) {
   }
   const toks = [...new Set(impToks(clean))], f = flat(clean), role = impToks(clean.replace(/\([^)]*\)/g, " ").replace(/\s\+\s.*$/, ""));
   if (!toks.length && !only) return { kind: "none", opts: [] };
-  const pool = only ? ix.items.filter(it => only.includes(it.id)) : ix.items;
+  /* a line of batteries ("ARRI Alexa Mini Batteries", "GH7 batts") is never the camera it names (Learning Curve 28.12: 144 of the 190 cameras
+     came back as the camera): after IMP_BATT has had its turn, the cameras are out of its choices. Only what the line names itself counts:
+     "FX3 + 2x Batteries" is still the FX3 with its batteries, part by part */
+  const batt = /\b(?:batter(?:y|ies)|batts?)\b/i.test(clean.replace(/\([^)]*\)/g, " ").split(IMP_JOIN)[0]);
+  const pool = (only ? ix.items.filter(it => only.includes(it.id)) : ix.items).filter(it => !(batt && ITEM.get(it.id).c.id === "camera"));
   // an ND named without its size: 4x5.6, the usual one (Ofir 21.12), still to check
   const ndBare = /\bnd/i.test(clean) && !/\d\s*["”]?\s*x\s*\d|\d\s*mm\b/i.test(clean), std = it => ndBare && /\b4\s*x\s*5\.65?\b/i.test(it.name) ? 0.05 : 0;
   const sc = pool.map(it => { let v = toks.length ? impScore(ix, toks, f, it, role) : 0.5; if (sec && it.sec && v < 1) v = it.sec === sec ? Math.min(0.99, v * 1.08) : (sec === "camera" || sec === "lens") && !(sec === "lens" && it.sec === "filters") ? v * 0.85 : v; /* under Camera, "Canon C500" is the camera, not its finder */ if (only) v = Math.max(v, only.length === 1 ? 1 : 0.6); return { id: it.id, sc: v }; })
@@ -748,7 +752,7 @@ function impMatch(hid, name, sec) {
     const same = ids.filter(id => cd.dist(id) === 0), sure = same.length === 1 || (same.length > 1 && (s.get(same[0]) || 0) - (s.get(same[1]) || 0) >= 0.06);
     return { kind: sure ? "sure" : "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, cd.dist(id) ? 0.5 : 0.8) })), nd: [] };
   }
-  { const bd = !only && IMP_BODY.find(t => t.w.test(clean.trim()));   // a camera by its body alone: the house's bodies of it (IMP_BODY)
+  { const bd = !only && !batt && IMP_BODY.find(t => t.w.test(clean.trim()));   // a camera by its body alone: the house's bodies of it (IMP_BODY)
     if (bd) { const k = (clean.match(/\b([68]k)\b/i) || [])[1], all = ix.items.filter(it => bd.it.test(it.name) && !bd.not.test(it.name)), hasK = it => (" " + it.name.toLowerCase() + " ").includes(" " + String(k).toLowerCase() + " "), ids = (k && all.some(hasK) ? all.filter(hasK) : all).map(it => it.id);
       if (ids.length) return { kind: ids.length === 1 ? "sure" : "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: ids.length === 1 ? 1 : 0.7 })), nd: [] }; } }
   // a kind of thing named, not a model ("PC Laptop Station"): the house's things of that kind, to choose from (Ofir 21.12)

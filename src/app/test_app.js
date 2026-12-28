@@ -3733,3 +3733,14 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   global.window = W0;
   const nm = id => (A.ITEM.get(id) || { it: { name: "" } }).it.name, gh7 = [...A.ITEM.values()].some(x => /\bGH7\b/.test(x.it.name));
   for (const h of ["utopia", "fitussi", "different", "ag", "glikson"]) for (const t of ["GH7 Batteries", "Panasonic Lumix GH7 batteries"]) { const r = A.impParse(t, h)[0]; ok(!/\bGH7\b/.test(nm(r.id)), `import (${h}): "${t}" is never the GH7 camera: ${r.kind} ${nm(r.id) || "nothing"}${gh7 ? "" : " (no GH7 in the test catalog)"}`); } }
+
+// a line of batteries is never the camera it names (Learning Curve 28.12: "ARRI Alexa Mini Batteries" was the Alexa Mini, 144 of 190 cameras so)
+{ const bad = [];
+  for (const [, e] of A.ITEM) { if (e.c.id !== "camera" || e.it.removed) continue;
+    const nm = String(e.it.name).split(/\s+(?:\+|&|and|with|w\/)\s+/i)[0];   // the camera's own name ("… With FarSight Monitoring" would be what comes with it)
+    for (const t of [nm + " Batteries", nm + " battery", nm + " batts"]) { const r = A.impMatch(e.h.id, t); if (r.id && A.ITEM.get(r.id).c.id === "camera") bad.push(e.h.id + ": " + t); } }
+  ok(!bad.length, "every camera in all five houses: '<camera> Batteries' never comes back as a camera: " + bad.slice(0, 5).join(" | "));
+  const p = A.impParse("Sony FX3 + 2x NP-FZ100", "utopia"), q = A.impParse("Sony FX3 + 2 Batteries", "utopia"), m = A.impParse("ARRI Alexa Mini", "utopia");
+  ok(p[0].id === "utopia:" + p[0].id.split(":")[1] && A.ITEM.get(p[0].id).c.id === "camera" && p[0].kind === "sure" && q[0].kind === "sure" && A.ITEM.get(q[0].id).c.id === "camera" && A.ITEM.get(m[0].id).c.id === "camera",
+    "a line that names the camera and its batteries is still the camera, part by part; a camera line without batteries stays the camera");
+}
