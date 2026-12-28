@@ -244,7 +244,7 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from brands import brand_of
 from meta import (title_case, filter_sub, filter_group, filter_sort_key, DENSITY_HOUSES, DENSITY_ORDER, density_sort_key, FILTER_SUBS, FILTER_GROUP_BY, SIZE_ORDER, FILTER_WORDS,
-                  is_txrx, camera_meta, lens_meta, MEDIA_SUBS, MEDIA_ORDER, media_kind, media_group, FF_ORDER, ff_group, POWER_ORDER, power_group,
+                  is_txrx, wl_kit, camera_meta, lens_meta, MEDIA_SUBS, MEDIA_ORDER, media_kind, media_group, FF_ORDER, ff_group, POWER_ORDER, power_group,
                   FUNC_GROUPS, func_group, ND_SET_DENSITIES, ITEM_KIND)
 
 EXCLUDE = {"logistics"}  # camera dept only, plus the grip and sound items the user picked (picks_data.py, different_data.py)
@@ -538,7 +538,11 @@ def build(houses):
                     if name in house.get("manual", []):
                         item["manual"] = True
                     if is_txrx(sub_id, name):
-                        item["txrx"] = True
+                        wk = wl_kit(name)
+                        if wk:
+                            item["wlk"] = wk   # its make-up fixed by its name: plain pieces, no TX/RX choice (Ofir 28.12)
+                        else:
+                            item["txrx"] = True
                     for x in with_variants(item):
                         sub["items"].append(x)
                         names.append(name)

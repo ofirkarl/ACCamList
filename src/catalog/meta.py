@@ -277,6 +277,17 @@ def is_txrx(sub_id, n):
     return bool(re.search(r"bolt|cosmo|mars|pyro|syscom|cineview|wireless video|transmitter|transmission|connex|meridian|vrriis|ab512", n, re.I))
 
 
+
+def wl_kit(n):
+    """a wireless video item whose make-up its name fixes (Ofir 28.12): a transmitter or a receiver alone, or a kit named N:M or
+    "Nx TX + Mx RX". Counted as plain pieces, with no TX/RX choice; returns {"t": transmitters, "r": receivers} per piece, or None"""
+    if re.search(r"\brec(?:ei|ie)ver\b", n, re.I) and not re.search(r"transmitter|\bkit\b|\bset\b", n, re.I):
+        return {"t": 0, "r": 1}
+    if re.search(r"\btransmitter\b", n, re.I) and not re.search(r"receiver|\bkit\b|\bset\b|system|combo kit", n, re.I):
+        return {"t": 1, "r": 0}
+    m = re.search(r"(\d+)\s*[*x]?\s*TX\b.*?(\d+)\s*[*x]?\s*RX\b", n, re.I) or re.search(r"(?<![\d.])(\d)\s*:\s*(\d)(?![\d.])", n)
+    return {"t": int(m.group(1)), "r": int(m.group(2))} if m else None
+
 # ---------------------------------------------------------------- cameras
 SENSOR_LABEL = {"FF": "Full frame", "LF": "Large format", "S35": "Super 35", "S16": "Super 16", "MFT": "Micro Four Thirds",
                 "MF": "Medium format", "2/3": '2/3" (B4)', "fixed": "Fixed lens", "APS-C": "APS-C / Super 35"}

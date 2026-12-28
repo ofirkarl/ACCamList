@@ -3899,3 +3899,14 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   const cc = [["utopia", "camera cage"], ["utopia", "קייג' למצלמה"], ["fitussi", "כלוב למצלמה"], ["fitussi", "camera cable"]].map(([h, t]) => P(t, h));
   ok(cc.every(r => r.kind !== "sure") && P("Advice UPS", "utopia").kind === "sure", "import: 'camera cage' / 'קייג' למצלמה' / 'camera cable' are to check, not the house's only monitor cage or drum cable for sure; a model still is ('Advice UPS')");
   global.window = W0; }
+
+// wireless video whose make-up the name fixes (Ofir 28.12): a 1:2 kit, a transmitter or a receiver alone is counted as plain pieces, no TX/RX drawer
+{ const id = "glikson:teradek-bolt-4k-lt-750-1-2-1x-tx-2x-rx", rxId = "different:teradek-bolt-500-xt-video-receiver", e = A.ITEM.get(id);
+  ok(e && !e.it.txrx && e.it.wlk.t === 1 && e.it.wlk.r === 2 && A.ITEM.get(rxId).it.wlk.t === 0 && A.ITEM.get("utopia:hollyland-syscom-421-1800-wireless-transmission-system-sdi-hdmi-ip-4-tx-1rx").it.wlk.t === 4, "kits by their name: Glikson's Bolt 1:2 is 1 TX + 2 RX, a receiver alone 0 + 1, the Syscom 4*TX + 1RX");
+  const pr = A.newProduction({ name: "WL", houseId: "glikson" }); A.setQty(pr, id, 2); const l = pr.items[id];
+  ok(l.tx === undefined && l.qty === 2 && !/\bTX\b/.test(A.listText(pr).replace(/1x TX \+ 2x RX/g, "")) && !/\bRX\b/.test(A.csvText(pr).replace(/1x TX \+ 2x RX/g, "")), "a fixed kit is 2 plain pieces: no TX/RX on the line or in the exports beyond its name");
+  const ut = A.ITEM.get("utopia:teradek-bolt-6-lt-750-3g-sdi-hdmi-wireless-video-set");
+  ok(ut && ut.it.txrx && !ut.it.wlk, "a set with no fixed make-up keeps its TX/RX choice");
+  const d = A.newProduction({ name: "WL2", houseId: "different" }); A.setQty(d, "different:teradek-bolt-500-xt-video-receiver", 1);
+  ok(d.items["different:teradek-bolt-500-xt-video-receiver"].tx === undefined, "a receiver alone no longer starts as 1 TX + 1 RX");
+}

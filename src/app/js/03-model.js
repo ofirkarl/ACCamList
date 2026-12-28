@@ -14,6 +14,7 @@ function lineFromCatalog(id) {
   const e = ITEM.get(id);
   const l = { qty: 1, note: "", name: e.it.name, orig: e.it.name, brand: e.it.brand, section: e.it.section, cat: e.c.name, sub: e.s.name, ord: e.ord, children: [] };
   if (e.it.txrx) { l.sets = 1; l.tx = 1; l.rx = 1; l.qty = 1; }  // wireless video: counted in sets; each set starts with one TX and one RX
+  // a kit whose make-up its name fixes ("1:2", "4*TX + 1RX") or a transmitter or receiver alone: catalog "wlk", no txrx: plain pieces (Ofir 28.12)
   return l;
 }
 /* a wireless video line is either whole sets (as many transmitters as receivers: 2 sets = 2 TX and 2 RX) or, once one of them is

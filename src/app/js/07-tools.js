@@ -539,9 +539,9 @@ function camDevAt(k, houses) {
 function camDevOnList(p, k) {
   const out = [];
   for (const [id, l] of Object.entries(p.items || {})) {
-    const hit = camDevOf((ITEM.get(id) || {}).it?.name || l.name || "", k);
+    const it = (ITEM.get(id) || {}).it, hit = camDevOf(it?.name || l.name || "", k);
     if (!hit) continue;
-    const units = k === "vid" && l.tx !== undefined ? l.tx : lineQty(l);
+    const units = k === "vid" && l.tx !== undefined ? l.tx : k === "vid" && it && it.wlk ? it.wlk.t * lineQty(l) : lineQty(l);   // a kit fixed by its name: its transmitters x the pieces (Ofir 28.12)
     for (let i = 0; i < units; i++) out.push(hit.full);
   }
   return out;
