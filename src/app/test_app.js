@@ -3693,3 +3693,12 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(L("utopia:zeiss-master-macro-100-pl-mount").focals === "100mm" && L("utopia:schneider-isco4all-lens-set-43-58-85mm-54mm-cu-1-x1-5-t-2-4-ef-mount").coverage === "FF", "Master Macro 100 gets its focal length, Utopia's ISCO4all FF, from the page");
   ok(L("glikson:atlas-mercury-anamorphic-1-5x-full-frame").focals === "36, 42, 72mm", "Glikson's Atlas Mercury set lists its lenses from the page");
 }
+
+// the LUMIX GH7's recording formats, from Panasonic's Complete Guide DVQP3109 (Data Research 28.12, ready for the GH7 item): its ProRes RAW at Panasonic's rates
+{ const R = new Function(js + `;return { recProfile, recRate, REC };`)();
+  const rate = (codec, mode, fps) => { const pf = R.recProfile("Panasonic Lumix GH7"), cd = pf.find(x => x.n === codec), md = cd.m.find(x => x[0] === mode); return R.recRate(cd, md, fps) * 8 / 1e6; };
+  const near = (v, want) => Math.abs(v - want) <= want * 0.03;
+  ok(R.recProfile("Panasonic Lumix GH7") === R.REC.gh7 && R.recProfile("Panasonic Lumix GH6") === R.REC.gh6 && near(rate("ProRes RAW HQ", "Four Thirds 17:9 → 5.7K", 23.976), 3300)
+    && near(rate("ProRes RAW HQ", "Pixel/Pixel → C4K", 59.94), 4200) && near(rate("ProRes 422 HQ", "Four Thirds → C4K", 29.97), 972) && rate("H.264 LongGOP HD (4:2:0 8-bit)", "Four Thirds → HD", 25) === 25
+    && rate("MP4 (Lite) H.265 3.8K (4:2:0 10-bit)", "Four Thirds 4:3 → 3.8K", 29.97) === 50, "the GH7 at Panasonic's rates (ProRes RAW HQ 5.7K 23.98p 3.3 Gbps, C4K 59.94p 4.2 Gbps, ProRes HQ C4K 29.97p 972, 8-bit HD 25p 25, MP4 Lite 3.8K 50); the GH6 keeps its own");
+}

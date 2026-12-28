@@ -412,6 +412,15 @@ const GH6V = [{ n: "H.265 5.8K / 5.7K / 4.4K LongGOP (4:2:0 10-bit)", t: "Mfix",
 const GH6 = [...GH6V, lxP("ProRes 422 HQ", [["Four Thirds 17:9", "5.7K", 5728, 3024, 30, 1500]]), lxP("ProRes 422", [["Four Thirds 17:9", "5.7K", 5728, 3024, 30, 1000]])];
 const G9M2 = [...GH6V, lxP("ProRes 422 HQ", [["Four Thirds 17:9", "5.7K", 5728, 3024, 30, 1500], ["Four Thirds", "C4K", 4096, 2160, 60, 778], ["Four Thirds", "HD", 1920, 1080, 60, 181]]),
   lxP("ProRes 422", [["Four Thirds 17:9", "5.7K", 5728, 3024, 30, 1000], ["Four Thirds", "C4K", 4096, 2160, 60, 519], ["Four Thirds", "HD", 1920, 1080, 60, 121]])];
+// GH7 (Panasonic's DC-GH7 Complete Guide DVQP3109, [Rec Quality] pp. 142-155, firmware to 1.7: eww.pavc.panasonic.co.jp/dscoi/DC-GH7/pdf/DC-GH7_DVQP3109_full_eng.pdf): the GH6's lines, plus MOV 4:2:0 8-bit LongGOP,
+// MP4 (Lite) 3.8K 4:3, ProRes 422 HQ / 422 in C4K and HD, and internal ProRes RAW HQ / RAW (5.7K full area to 30p, C4K Pixel/Pixel to 60p). SD: no MOV of 800 Mbps
+// or more and no ProRes but HD (ProRes RAW and 5.7K / C4K ProRes go to CFexpress or a USB-SSD)
+const GH7 = [...GH6V, lxQ("H.264 LongGOP 4K (4:2:0 8-bit)", GH6_4K(60), LXB.lg4204k), lxQ("H.264 LongGOP HD (4:2:0 8-bit)", GH6_HD(60), LXB.hd8),
+  lxQ("MP4 (Lite) H.265 3.8K (4:2:0 10-bit)", at("Four Thirds 4:3", [["3.8K", 3840, 2880, 30]]), fixM(50)),
+  lxP("ProRes 422 HQ", [["Four Thirds 17:9", "5.7K", 5728, 3024, 30, 1500], ["Four Thirds", "C4K", 4096, 2160, 60, 778], ["Four Thirds", "HD", 1920, 1080, 60, 181]]),
+  lxP("ProRes 422", [["Four Thirds 17:9", "5.7K", 5728, 3024, 30, 1000], ["Four Thirds", "C4K", 4096, 2160, 60, 519], ["Four Thirds", "HD", 1920, 1080, 60, 121]]),
+  lxP("ProRes RAW HQ", [["Four Thirds 17:9", "5.7K", 5728, 3024, 30, 3300], ["Pixel/Pixel", "C4K", 4096, 2160, 60, 1700]]),
+  lxP("ProRes RAW", [["Four Thirds 17:9", "5.7K", 5728, 3024, 30, 2200], ["Pixel/Pixel", "C4K", 4096, 2160, 60, 1100]])];
 // GH5 II: H.265 4K at 60p / 50p only; anamorphic 6K-A H.265 to 30p
 const GH5M2 = [{ n: "H.265 LongGOP 200 Mbps (4:2:0 10-bit)", t: "Mfix", m: withV([...at("Four Thirds", [["C4K", 4096, 2160, 60], ["UHD", 3840, 2160, 60]]), LX("Four Thirds anamorphic 4:3", "6K-A", 4992, 3744, 30)], fixM(200)) },
   lxQ("H.264 ALL-Intra 4K 400 Mbps (4:2:2 10-bit)", MFT4K(30), fixM(400)),
@@ -630,7 +639,7 @@ const REC = {
   pxwz150: [...XAVCL_4K([100, 60]), ...XAVCL_HD(60), HD422_50(), HD420_35, mf("AVCHD PS 28 Mbps", 28, [m(HD, 60)]), mf("AVCHD FX 24 Mbps", 24, [m(HD, 30), m(HD720, 60)]),
     mf("AVCHD FH 17 Mbps", 17, [m(HD, 30), m(HD720, 60)]), mf("AVCHD HQ 9 Mbps", 9, [m(HD720, 60)])],
   xh2s: XH2S, xt5: fujiXT(FX_62_169, FX_HQ), xs20: fujiXT(FX_62_32, []), gfx100s: GFX100S, xt30ii: XT30II,
-  s1m2: S1M2, s5m2x: S5M2X, s5: S5, gh6: GH6, g9m2: G9M2, gh5m2: GH5M2, g9: G9,
+  s1m2: S1M2, s5m2x: S5M2X, s5: S5, gh6: GH6, gh7: GH7, g9m2: G9M2, gh5m2: GH5M2, g9: G9,
   cx350: CX350, agux: AGUX, px270: PX270, hpx500: HPX500, ac160: AC160, hmc154: HMC154, ag3da1: DA1,
   pcam4k: PCAM4K, pcam4ki: [...PCAM4K, ...IFRAME], pcamfhd: PCAMFHD, hcv180: [...MP4HD, ...AVCHD5, ...IFRAME], hcv720: [...AVCHD5, ...IFRAME], tm900: TM900, ue70: UE70,
   venice: [...xocn(["X-OCN XT", "X-OCN ST", "X-OCN LT"], VENICE6K), ...pr(["ProRes 4444", "ProRes 422 HQ", "ProRes 422"], [HD]), { n: "XAVC-I Class 480 4K", t: "M24", m: [m(DCI, 60, 476), m(UHD, 60, 476)] }, ...XAVC_I(60, 120).slice(0, 1)],
@@ -692,7 +701,7 @@ const REC_OF = [
   [/gfx eterna/i, "eterna"], [/gfx ?100 ?ii/i, "gfx100ii"], [/varicam lt/i, "varicamlt"], [/varicam 35/i, "varicam35"], [/\beva1\b/i, "eva1"],
   [/\bb?s1h\b/i, "s1h"], [/\bbgh1\b/i, "bgh1"], [/gh5s/i, "gh5s"], [/micro cinema camera/i, "microcinema"],
   [/a7 iv|a7iv/i, "sonySI4K"], [/fx3|fx30|fx2\b|a7s (mark )?iii|a7s3/i, "sonySI"], [/a7s (mark )?ii\b|alpha a7s$|a7 (mark )?iii|alpha a7 mark iii/i, "sonyS"],
-  [/lumix s1 ?ii\b/i, "s1m2"], [/\bs5 ?iix\b/i, "s5m2x"], [/(panasonic|lumix) s5$/i, "s5"], [/\bgh6\b/i, "gh6"], [/\bg9 ?ii\b/i, "g9m2"], [/\bgh5 ?ii\b/i, "gh5m2"], [/\bdc-g9\b/i, "g9"],
+  [/lumix s1 ?ii\b/i, "s1m2"], [/\bs5 ?iix\b/i, "s5m2x"], [/(panasonic|lumix) s5$/i, "s5"], [/\bgh6\b/i, "gh6"], [/\bgh7\b/i, "gh7"], [/\bg9 ?ii\b/i, "g9m2"], [/\bgh5 ?ii\b/i, "gh5m2"], [/\bdc-g9\b/i, "g9"],
   [/ag-cx350/i, "cx350"], [/ag-ux180|dvx-?200/i, "agux"], [/aj-px270/i, "px270"], [/ag-hpx500/i, "hpx500"], [/ag-ac160/i, "ac160"], [/ag-hmc154/i, "hmc154"], [/ag-3da1/i, "ag3da1"],
   [/hc-(wxf1|vx1|vx3)\b/i, "pcam4k"], [/hc-vx870/i, "pcam4ki"], [/hc-(w850|v785)\b/i, "pcamfhd"], [/hc-v180\b/i, "hcv180"], [/hc-v720\b/i, "hcv720"], [/\btm900\b/i, "tm900"], [/aw-ue70\b/i, "ue70"],
   [/komodo/i, "komodo"], [/helium/i, "helium"], [/dragon/i, "dragon"],
