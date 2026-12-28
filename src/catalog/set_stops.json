@@ -416,5 +416,56 @@
   "50": "T1.5",
   "85": "T1.5",
   "135": "T2"
+ },
+ "different:nisi-athena-prime-t2-4-1-9-full-frame-5-lens-kit-pl-mount": {
+  "14": "T2.4",
+  "25": "T1.9",
+  "35": "T1.9",
+  "50": "T1.9",
+  "85": "T1.9"
+ },
+ "different:samyang-cine-v-af-lens-set-of-5": {
+  "24": "T1.9",
+  "35": "T1.9",
+  "45": "T1.9",
+  "75": "T1.9",
+  "100": "T2.3"
+ },
+ "different:ironglass-cinemod-soviet-lens-set-of-6": {
+  "20": "f/3.5",
+  "28": "f/3.5",
+  "37": "f/2.8",
+  "58": "f/2",
+  "85": "f/2",
+  "135": "f/2.8"
+ },
+ "different:carl-zeiss-contax-lens-set-of-6-p-bs": {
+  "21": "f/2.8",
+  "28": "f/2.8",
+  "50": "f/1.7",
+  "85": "f/1.4",
+  "135": "f/2.8"
+ },
+ "different:canon-fd-lens-set-of-3-simmod-ef-mount": {
+  "24": "f/2.8",
+  "35": "f/2",
+  "50": "f/1.2"
+ },
+ "glikson:leica-m0-8-lens-set-full-frame-leica-m-mount": {
+  "21": "f/1.4",
+  "28": "f/1.4",
+  "35": "f/1.4",
+  "50": "f/0.95",
+  "75": "f/2",
+  "90": "f/2"
+ },
+ "utopia:sony-fe-gm-ff-e-mount-prime-lenses": {
+  "14": "f/1.8",
+  "24": "f/1.4",
+  "35": "f/1.4",
+  "50": "f/1.2",
+  "85": "f/1.4",
+  "100": "f/2.8",
+  "135": "f/1.8"
  }
 }

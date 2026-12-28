@@ -3631,3 +3631,17 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
   ok(/const count = \(k, v\) => \{ const t = \{ \.\.\.s \};/.test(builtHtml), "Find a lens: the counts under the marks follow the tick (the count keeps covOnly)");
   ok(/const COVER = \{ "2\/3": 0, S16: 1, MFT: 2, "APS-C": 3, S35: 4, FF: 5, LF: 6, MF: 7 \};/.test(builtHtml), "Compare's Covers best mark keeps its ranks (APS-C below S35)");
 }
+
+// sets with a lens list on the rental house's page show in Find a lens (ACC Boss 28.12): their focal lengths, one spec each
+{ const FOC = { "different:nisi-athena-prime-t2-4-1-9-full-frame-5-lens-kit-pl-mount": [14, 25, 35, 50, 85], "different:samyang-cine-v-af-lens-set-of-5": [24, 35, 45, 75, 100],
+    "different:samyang-umc-lens-set-of-4": [24, 35, 50, 85], "different:cpt-superscope-probe-lens-kit": [8, 15, 20, 32, 40, 60], "different:ironglass-cinemod-soviet-lens-set-of-6": [20, 28, 37, 58, 85, 135],
+    "different:carl-zeiss-contax-lens-set-of-6-p-bs": [21, 28, 50, 85, 135], "different:canon-fd-lens-set-of-3-simmod-ef-mount": [24, 35, 50],
+    "glikson:leica-m0-8-lens-set-full-frame-leica-m-mount": [21, 28, 35, 50, 75, 90], "glikson:lomo-prime-lenses-set-super-35-pl-mount": [18, 22, 28, 35, 50, 75, 100, 200],
+    "glikson:xeen-cf-lens-set-t1-5-full-frame-full-frame-pl-mount": [16, 24, 35, 50, 85], "utopia:sony-fe-gm-ff-e-mount-prime-lenses": [14, 24, 35, 50, 85, 100, 135],
+    "different:laowa-24mm-t8-2x-macro-pro2be-3-lens-set": [24] };
+  const bad = Object.entries(FOC).filter(([id, f]) => { const e = A.ITEM.get(id), sp = e && A.lensSpec(e.it, e.s && e.s.key); return !sp || !sp.set || JSON.stringify(sp.focals) !== JSON.stringify(f); }).map(([id]) => id);
+  ok(!bad.length, "sets from the house's lens list: a set spec with their focal lengths" + (bad.length ? ` (${bad.join(", ")})` : ""));
+  const pro = A.ITEM.get("different:laowa-24mm-t8-2x-macro-pro2be-3-lens-set").it.lens;
+  ok(pro.count === 3 && pro.focals === "24mm" && A.lensSpec(A.ITEM.get("different:laowa-24mm-t8-2x-macro-pro2be-3-lens-set").it).probe, "the Pro2be 3-lens set: three probe modules of one 24mm, a probe");
+  ok(A.ITEM.get("utopia:sony-fe-gm-ff-e-mount-prime-lenses").it.lens.stops["50"] === "f/1.2", "a filled set keeps its stop lens by lens");
+}

@@ -346,6 +346,7 @@ SETS = {  # normalized original name -> focal lengths, stop, coverage, squeeze, 
         "ZEISS Supreme Prime Radiance Diamond 6-Lens Set PL-Mount": dict(f=S(18, 25, 35, 50, 85, 135), t="T1.5", c="FF", sku="LNS-BSU"),
         "SIRUI Anamorphic Prime LENSES 1.33X - 24, 35, 50, 75mm T1.8/2.8 E-Mount": dict(f=S(24, 35, 50, 75), t="T1.8–T2.8", c="S35", sq="1.33x", note="Sirui lists the 35mm for MFT"),   # "The lens set covers S35 sensors" (store.sirui.com, Data Research 28.12)
         "NISI ATHENA PRIME T2.4/1.9 Full-Frame 8-Lens Set PL-Mount": dict(f=S(14, 18, 25, 35, 40, 50, 85, 135), t="T1.9–T2.4", c="FF", sku="LNS-ATS"),
+        "SONY FE GM FF E-Mount PRIME LENSES": dict(f=S(14, 24, 35, 50, 85, 100, 135), t="f/1.2–f/2.8", c="FF"),  # the set's page lists the 7 (28.12.26)
         "NISI AUREUS PRIME T1.4 Full-Frame 5-Lens Set PL-Mount": dict(f=S(18, 24, 35, 50, 85), t="T1.4", c="FF", sku="LNS-ARS"),
         "Schneider ISCO4all Lens Set - 43, 58, 85mm & 54mm CU-1 X1.5 T/2.4 EF-Mount": dict(f=S(43, 58, 85), t="T2.4", c=None, sq="1.5x", note="plus 54mm CU-1 close-up"),
         "LAOWA Nanomorph S35 Anamorphic Prime 5-Lens Kit": dict(f=S(27, 35, 50, 65, 80), t="T2.4–T2.8", c="S35", sq="1.5x", sku="LNS-LAS"),
@@ -391,13 +392,26 @@ SETS = {  # normalized original name -> focal lengths, stop, coverage, squeeze, 
         "Fujinon MK18-55 & MK50-135 T2.9 Cine-Style Lens Kit (E-Mount)": dict(f=["18-55", "50-135"], t="T2.9", c="S35", fd="85"),
         "DZOFilm Catta Ace FF 35-80 & 70-135mm T2.9 Zoom Lens Bundle (PL/EF)": dict(f=["35-80", "70-135"], t="T2.9", c="FF"),
     },
-    "glikson": {  # from each set's page on arielglikson.com (19.12.26); CP.3 stop from ZEISS. Lomo, XEEN, Leica M0.8 and Atlas Mercury: the page doesn't list the lenses
+    "glikson": {  # from each set's page on arielglikson.com (19.12.26); CP.3 stop from ZEISS. Atlas Mercury: the page doesn't list the lenses
         "Zeiss CP.3 21/35/50/85 mm (Full Frame - EF Mount)": dict(f=S(21, 35, 50, 85), t="T2.1", c="FF"),
         "Cooke Mini S4i Set T2.8 (Super 35 - PL Mount)": dict(f=S(18, 25, 32, 50, 75, 100), t="T2.8", c="S35"),
         "Zeiss Super Speed Mark ll T1.3 (Super 35 - PL Mount)": dict(f=S(18, 25, 35, 50, 85), t="T1.3", c="S35"),
+        # the page's Short Description lists the lenses (28.12.26)
+        "Leica M0.8 Lens Set (Full Frame - Leica M Mount)": dict(f=S(21, 28, 35, 50, 75, 90), t="f/0.95–f/2", c="FF"),
+        "Lomo Prime Lenses Set (Super 35 - PL Mount)": dict(f=S(18, 22, 28, 35, 50, 75, 100, 200), c="S35", note="the page: fastest stop T2.2"),
+        "XEEN CF Lens Set T1.5 Full Frame (Full Frame - PL Mount)": dict(f=S(16, 24, 35, 50, 85), t="T1.5", c="FF"),
     },
     "different": {  # from each set's page on diff-e-rent.com (26.11.26); sets whose page doesn't list the lenses are left out
         "DZOFILM Vespid FF Lens set of 7 (PL mount)": dict(f=["25", "35", "50", "75", "90 macro", "100", "125"], t="T2.1–T2.8", c="FF"),
+        # sets whose page lists the lenses (28.12.26, ACC Boss: sets in Find a lens)
+        "NiSi ATHENA PRIME T2.4/1.9 Full-Frame 5-Lens Kit PL Mount": dict(f=S(14, 25, 35, 50, 85), t="T1.9–T2.4", c="FF"),
+        "Samyang Cine V-AF Lens Set Of 5": dict(f=S(24, 35, 45, 75, 100), t="T1.9–T2.3", c="FF"),
+        "Samyang UMC Lens Set of 4": dict(f=S(24, 35, 50, 85), t="f/1.4", c="FF"),
+        "CPT superscope Probe lens kit": dict(f=S(8, 15, 20, 32, 40, 60), note="probe with an 8mm waterproof housing"),
+        "Laowa 24mm T8 2X Macro Pro2be 3 Lens set": dict(f=S(24), n=3, t="T8", c="FF", note="3 probe modules on one PL base: direct view, 35° and 90° periscope"),
+        "IronGlass Cinemod Soviet lens set of 6": dict(f=S(20, 28, 37, 58, 85, 135), t="f/2–f/3.5", c="FF"),
+        "Carl Zeiss Contax lens set of 6 - P.BS": dict(f=S(21, 28, 50, 85, 135), t="f/1.4–f/2.8", c="FF", note="the page lists 5 of the 6"),
+        "Canon FD Lens Set Of 3 Simmod EF Mount": dict(f=S(24, 35, 50), t="f/1.2–f/2.8", c="FF"),
         "Cooke s4 Set of 6 Lenses": dict(f=S(18, 25, 32, 50, 75, 100), t="T2", c="S35"),
         "Veydra set of 4 lenses E mount": dict(f=S(25, 35, 50, 85), t="T2.2", c="S35"),
         "ZEISS Standard Lens Set of 8": dict(f=S(24, 28, 32, 40, 50, 85, 100, 135), t="T2.1", c="S35"),
@@ -520,7 +534,7 @@ def lens_meta(house, cat_id, sub_id, n):
         f = s["f"]
         m["set"] = True
         m["focals"] = ", ".join(f) + ("mm" if not any("-" in x for x in f) else "mm zooms")
-        m["count"] = len(f)
+        m["count"] = s.get("n", len(f))   # n: lenses of one focal length (a probe's modules)
         if s.get("t"): m["stop"] = s["t"]
         if s.get("c"): m["coverage"] = s["c"]
         if s.get("sq"): m["squeeze"] = s["sq"]
