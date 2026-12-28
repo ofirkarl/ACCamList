@@ -18,6 +18,11 @@ const lfMarks = L => LF_MARKS0.filter((m, i, a) => L.some(x => x.k >= m && (i ==
 const lfMarkOf = (M, k) => { let g = M[0]; for (const m of M) if (m <= k) g = m; return g; };
 /* the filters: the stop this fast or faster; any of the lens types, mounts and makers ticked; covering at least; close focus up to */
 const lfText = x => [x.e.it.name, lensShortName(x.e.it, x.sp), x.e.it.brand, x.sp.label, x.sp.cov, x.sp.mounts.join(" "), lfFl(x.sp) + "mm", x.sp.ana ? "anamorphic" : ""].filter(Boolean).join(" ");
+/* the Covers scale (Ofir 28.12, option A): "and up", APS-C counted as S35 (the app writes it "APS-C / S35"), or with "Only" ticked just the
+   lenses made for that format: S35 with APS-C, LF with MF, FF and S16 that one alone. Ticked is always a part of unticked; Compare's best mark keeps COVER */
+const LF_COVRANK = c => c === "APS-C" ? COVER.S35 : COVER[c];
+const LF_ONLY = { S35: ["S35", "APS-C"], LF: ["LF", "MF"] };
+const lfCovOk = (s, c) => !s.cov || (s.covOnly ? (LF_ONLY[s.cov] || [s.cov]).includes(c) : (LF_COVRANK(c) ?? -1) >= LF_COVRANK(s.cov));
 function lfPass(s, x) {
   if (app.lfq && app.lfq.trim() && !qHit(lfText(x), app.lfq.trim(), true)) return false;   // the free search (Ofir 23.12): the app's one search rule
   const sp = x.sp, T = numIn(s.t) > 0 ? numIn(s.t) : null;
@@ -25,7 +30,7 @@ function lfPass(s, x) {
   const ks = finList(s.kind); if (ks.length && !ks.some(k => kindTest(k)(sp))) return false;
   const ms = finList(s.mount); if (ms.length && !ms.some(m => sp.mounts.includes(m))) return false;
   const bs = finList(s.brand); if (bs.length && !bs.includes(x.e.it.brand || "Generic")) return false;
-  if (s.cov && !((COVER[sp.cov] ?? -1) >= COVER[s.cov])) return false;
+  if (!lfCovOk(s, sp.cov)) return false;
   return !cfOut(s, x.e.it, sp, null);
 }
 const lfN = s => (numIn(s.t) > 0 ? 1 : 0) + finList(s.kind).length + finList(s.mount).length + finList(s.brand).length + (s.cov ? 1 : 0) + (s.cfOn ? 1 : 0);
@@ -152,7 +157,7 @@ function lfInit() {
 }
 /* ---------- Filter: over the list, from the bar ---------- */
 const lfCur = (s, k) => k === "t" ? (LF_STOPS.find(v => Math.abs(v - numIn(s.t)) < 0.01) != null ? String(LF_STOPS.find(v => Math.abs(v - numIn(s.t)) < 0.01)) : "") : k === "cov" ? (s.cov || "") : (s.cfOn && LF_CFS.includes(s.cfIn) ? String(s.cfIn) : "");
-function lfSet(k, v) { const s = fin(); if (k === "t") s.t = v; else if (k === "cov") s.cov = v; else if (k === "cf") { s.cfOn = v !== ""; if (v !== "") s.cfIn = +v; } s.more = {}; }
+function lfSet(k, v) { const s = fin(); if (k === "t") s.t = v; else if (k === "cov") { s.cov = v; if (!v) s.covOnly = false; } else if (k === "cf") { s.cfOn = v !== ""; if (v !== "") s.cfIn = +v; } s.more = {}; }
 const LF_SCALES = () => [["t", "Stop, this fast or faster", [["", "Any"], ...LF_STOPS.map(v => [String(v), "T" + v])]], ["cov", "Covers, and up", LF_COVS], ["cf", "Close focus, up to", [["", "Any"], ...LF_CFS.map(v => [String(v), inTxt(v)])]]];
 function lfOpen() {
   const p = cur(), h = houseById(p.houseId), L = lfLenses(h), bar = document.querySelector(".lf-fbar"), view = document.getElementById("view"); if (!bar || !view) return;
@@ -166,7 +171,7 @@ function lfOpen() {
   const vb = view.getBoundingClientRect(), bb = bar.getBoundingClientRect();
   d.style.top = bb.bottom + "px"; d.style.left = vb.left + "px"; d.style.width = vb.width + "px";
   d.innerHTML = `<div class="lf-lensnote" hidden><span class="t"></span><button type="button" class="btn sm" data-act="lf-clearlens">Clear</button></div>` +
-    LF_SCALES().map(([k, hd, items]) => `<div class="lf-sec"><h3>${hd} <b data-hv="${k}"></b></h3><div class="lf-scale" data-k="${k}"><div class="lf-mtrack"><span class="pad"></span>${items.map(([v, l]) => `<button type="button" class="lf-mk" data-val="${esc(v)}" aria-label="${esc(l)}"><span>${esc(l)}</span><em class="num"></em><i></i></button>`).join("")}<span class="pad"></span></div><span class="lf-midx" aria-hidden="true"></span></div></div>`).join("") +
+    LF_SCALES().map(([k, hd, items]) => `<div class="lf-sec"><h3>${k === "cov" ? `<span data-hd="cov">${hd}</span><label class="check lf-only"><input type="checkbox" id="lfOnly"><span>Only <b data-hv="cov"></b></span></label>` : `${hd} <b data-hv="${k}"></b>`}</h3><div class="lf-scale" data-k="${k}"><div class="lf-mtrack"><span class="pad"></span>${items.map(([v, l]) => `<button type="button" class="lf-mk" data-val="${esc(v)}" aria-label="${esc(l)}"><span>${esc(l)}</span><em class="num"></em><i></i></button>`).join("")}<span class="pad"></span></div><span class="lf-midx" aria-hidden="true"></span></div></div>`).join("") +
     `<div class="lf-sec"><h3>Lens type</h3>${words("kind", kinds)}</div><div class="lf-sec"><h3>Mount</h3>${words("mount", mounts)}</div><div class="lf-sec"><h3>Maker</h3>${words("brand", makers)}</div>
     <div class="lf-df"><button type="button" class="btn" data-act="lf-reset">Reset</button><button type="button" class="btn primary" data-act="lf-filter" id="lfGo"></button></div>`;
   document.body.appendChild(d);
@@ -184,6 +189,8 @@ function lfRefresh() {
   d.querySelectorAll(".lf-scale").forEach(sc => { const k = sc.dataset.k;
     sc.querySelectorAll(".lf-mk").forEach(m => { m.querySelector("em").textContent = count(k, m.dataset.val); m.classList.toggle("lens", lensOn(k, m.dataset.val)); });
     const cv = lfCur(s, k), lab = [...sc.querySelectorAll(".lf-mk")].find(m => m.dataset.val === cv); d.querySelector(`[data-hv="${k}"]`).textContent = lab ? lab.querySelector("span").textContent : "Any";
+    if (k === "cov") { const ip = d.querySelector("#lfOnly"); ip.disabled = !cv; ip.checked = !!(cv && s.covOnly); ip.closest("label").classList.toggle("off", !cv);   // Any: nothing to narrow, dimmed in its place
+      if (!cv) d.querySelector('[data-hv="cov"]').textContent = "\u2014"; d.querySelector('[data-hd="cov"]').textContent = cv && s.covOnly ? "Covers, only" : "Covers, and up"; }
     const tr = sc.querySelector(".lf-mtrack"); if (!tr._drag && tr._val !== cv) lfCenter(tr, cv, false); });
   d.querySelectorAll(".lf-w").forEach(w => { w.setAttribute("aria-pressed", String(finList(s[w.dataset.k]).includes(w.dataset.val))); w.classList.toggle("lens", lensOn(w.dataset.k, w.dataset.val)); });
   const go = d.querySelector("#lfGo"); if (go) go.innerHTML = `Show <b class="num">${lf.shown}</b> lens${lf.shown === 1 ? "" : "es"}`;

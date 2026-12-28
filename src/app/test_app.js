@@ -3600,3 +3600,34 @@ ok(/:root #tree > details\.cat \.items\.direct \{ background: transparent; borde
   const s35Named = [...A.ITEM.values()].filter(e => e.it.lens && /\bS35\b|Super ?35/i.test(e.it.name) && !/\bFF\b/.test(e.it.name) && e.it.lens.coverage !== "S35").map(e => e.it.id);
   ok(!s35Named.length, "a lens whose name says Super 35 is S35" + (s35Named.length ? ` (${s35Named.join(", ")})` : ""));
 }
+// --- Find a lens, Covers' "Only" tick (Ofir 28.12, option A): "and up" counts APS-C as S35; ticked, only the lenses made for that format
+//     (S35 with APS-C, LF with MF, FF and S16 alone), always a part of unticked; Any filters nothing, ticked or not
+{
+  const base = { t: "", kind: "", mount: "", brand: "", cov: "", covOnly: false, cfOn: false, cfIn: 24, more: {} }, ONLY = { S35: ["S35", "APS-C"], LF: ["LF", "MF"], FF: ["FF"], S16: ["S16"] };
+  const R = { "2/3": 0, S16: 1, MFT: 2, "APS-C": 4, S35: 4, FF: 5, LF: 6, MF: 7 };
+  const lq = A.app.lfq; A.app.lfq = "";
+  const bad = [], cnt = {};
+  let apsc = 0, mf = 0;
+  for (const hid of ["utopia", "fitussi", "different", "ag", "glikson"]) {
+    const L = A.lfLenses(A.houseById(hid)), n = s => L.filter(x => A.lfPass(s, x));
+    if (n({ ...base, covOnly: true }).length !== L.length) bad.push(`${hid}: Any with the tick filters something`);
+    for (const f of ["LF", "FF", "S35", "S16"]) {
+      const up = n({ ...base, cov: f }), on = n({ ...base, cov: f, covOnly: true });
+      if (on.some(x => !up.includes(x))) bad.push(`${hid} ${f}: ticked shows a lens unticked doesn't`);
+      const wantOn = L.filter(x => ONLY[f].includes(x.sp.cov)), wantUp = L.filter(x => (R[x.sp.cov] ?? -1) >= R[f]);
+      if (on.length !== wantOn.length || on.some(x => !wantOn.includes(x))) bad.push(`${hid} ${f}: ticked ${on.length}, want ${wantOn.length}`);
+      if (up.length !== wantUp.length) bad.push(`${hid} ${f}: unticked ${up.length}, want ${wantUp.length}`);
+      if (f === "S35") { cnt[hid] = `${up.length}/${on.length}`; apsc += on.filter(x => x.sp.cov === "APS-C").length; if (L.some(x => x.sp.cov === "APS-C" && !up.includes(x))) bad.push(`${hid}: an APS-C lens missing from S35 and up`); }
+      if (f === "LF") mf += on.filter(x => x.sp.cov === "MF").length;
+    }
+  }
+  A.app.lfq = lq;
+  ok(!bad.length, "Find a lens Covers: and up, and Only for LF / FF / S35 / S16 in all five houses, ticked a part of unticked" + (bad.length ? ` (${bad.join("; ")})` : ` (S35 off/on ${JSON.stringify(cnt)})`));
+  ok(apsc > 0 && mf > 0, `Only S35 brings APS-C lenses (${apsc}) and Only LF brings MF (${mf})`);
+  ok(/else if \(k === "cov"\) \{ s\.cov = v; if \(!v\) s\.covOnly = false; \}/.test(builtHtml), "Find a lens: choosing Any clears the tick");
+  ok(/case "lf-reset": \{ const s = fin\(\); Object\.assign\(s, \{[^}]*cov: "", covOnly: false/.test(builtHtml), "Find a lens: Reset clears the tick");
+  ok(/id === "lfOnly"\) \{ const s = fin\(\); s\.covOnly = e\.target\.checked && !!s\.cov;/.test(builtHtml), "Find a lens: the tick acts only with a format chosen");
+  ok(/ip\.disabled = !cv; ip\.checked = !!\(cv && s\.covOnly\);/.test(builtHtml), "Find a lens: with Any the tick is disabled and unticked");
+  ok(/const count = \(k, v\) => \{ const t = \{ \.\.\.s \};/.test(builtHtml), "Find a lens: the counts under the marks follow the tick (the count keeps covOnly)");
+  ok(/const COVER = \{ "2\/3": 0, S16: 1, MFT: 2, "APS-C": 3, S35: 4, FF: 5, LF: 6, MF: 7 \};/.test(builtHtml), "Compare's Covers best mark keeps its ranks (APS-C below S35)");
+}

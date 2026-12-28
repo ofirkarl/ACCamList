@@ -611,6 +611,44 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     for (const e of errs) bad.push(`lensrow squeeze: page error ${e}`);
     if (!/HANG/.test(r1)) await pg.close();
   }
+  // Find a lens, Covers' "Only" tick (Ofir 28.12, option A): in the heading where the value was; its 44px touch inside the screen, clear of the
+  //   heading's words and the scale's marks, its words inside it; ticking it (a real tap), changing the format while ticked, Any (disabled,
+  //   unticked) and Reset move nothing in the filter; the counts under the marks are the lenses each mark would show with the tick
+  if (!ONLY || ONLY.includes("lfonly")) for (const w of WIDTHS) for (const k of SIZES) for (const hid of ["different", "utopia"]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
+    await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
+    await pg.evaluate(hid => { app.settings.welcomed = true; closeModal(); Object.assign(fin(), { t: "", kind: "", mount: "", brand: "", cov: "", covOnly: false, cfOn: false }); app.lfq = ""; app.lensFrom = { browse: true, houseId: hid }; app.view = "lensfind"; render(); }, hid);
+    await pg.waitForTimeout(300); await pg.tap(".lf-flt"); await pg.waitForTimeout(400);
+    const look = () => pg.evaluate(() => { const d = document.getElementById("lfDrop"), ip = d.querySelector("#lfOnly"), lb = ip.closest("label"), sec = lb.closest(".lf-sec"), out = [];
+      const R = e => e.getBoundingClientRect(), a = R(lb), hd = R(d.querySelector('[data-hd="cov"]')), mk = R(sec.querySelector(".lf-mk")), W = document.documentElement.clientWidth;
+      if (a.height < 43.5) out.push(`the tick's touch is ${a.height.toFixed(1)}px high`);
+      if (a.left < 0 || a.right > W + 0.5) out.push("the tick runs past the screen");
+      if (a.left < hd.right) out.push(`the tick sits on the heading's words (${(hd.right - a.left).toFixed(1)}px)`);
+      if (a.bottom > mk.top + 0.5) out.push(`the tick's touch reaches the scale's marks (${(a.bottom - mk.top).toFixed(1)}px)`);
+      const rg = document.createRange(); rg.selectNodeContents(lb.querySelector("span")); const ink = rg.getBoundingClientRect();
+      const one = (r, el) => r.height < parseFloat(getComputedStyle(el).fontSize) * 1.9;   // one line of text, not two
+      if (ink.right > a.right + 0.5 || ink.left < a.left - 0.5 || ink.top < a.top || ink.bottom > a.bottom || !one(ink, lb)) out.push(`"${lb.textContent}" not on one line inside its box`);
+      const hr = document.createRange(); hr.selectNodeContents(d.querySelector('[data-hd="cov"]')); if (!one(hr.getBoundingClientRect(), d.querySelector('[data-hd="cov"]'))) out.push("the Covers heading wraps");
+      const pos = [...d.querySelectorAll(".lf-sec")].map(s => { const r = R(s); return Math.round(r.top * 10) / 10 + "/" + Math.round(r.height * 10) / 10; }).join(" ") + " " + Math.round(a.left * 10) / 10;
+      const s = fin(), p = cur(), L = lfLenses(houseById(p.houseId));
+      const marks = [...sec.querySelectorAll(".lf-mk")].map(m => { const want = L.filter(y => lfPass({ ...s, cov: m.dataset.val }, y)).length; return +m.querySelector("em").textContent === want ? "" : `${m.dataset.val || "Any"} shows ${m.querySelector("em").textContent}, want ${want}`; }).filter(Boolean);
+      return { out: [...out, ...marks.map(x => "count under the mark: " + x)], pos, st: [lb.textContent, ip.disabled, ip.checked, d.querySelector('[data-hd="cov"]').textContent, lf.shown].join("|") }; });
+    const at = `lfonly @${w}px x${k} ${hid}`, steps = [];
+    const step = async (name, fn, want) => { if (fn) { await fn(); await pg.waitForTimeout(250); } const r = await look(); steps.push([name, r.pos]); for (const x of r.out) bad.push(`${at} ${name}: ${x}`);
+      if (want && !want.test(r.st)) bad.push(`${at} ${name}: ${r.st}`); return r; };
+    await step("Any", null, /^Only —\|true\|false\|Covers, and up\|/);
+    const s35 = await step("S35", () => pg.evaluate(() => { lfSet("cov", "S35"); lfPaint(); }), /^Only S35\|false\|false\|Covers, and up\|/);
+    const on = await step("S35 ticked", () => pg.tap("#lfDrop .lf-only"), /^Only S35\|false\|true\|Covers, only\|/);
+    if (+on.st.split("|")[4] >= +s35.st.split("|")[4]) bad.push(`${at}: the tick didn't narrow the list (${s35.st.split("|")[4]} -> ${on.st.split("|")[4]})`);
+    await step("FF ticked", () => pg.evaluate(() => { lfSet("cov", "FF"); lfPaint(); }), /^Only FF\|false\|true\|Covers, only\|/);
+    await step("Any again", () => pg.evaluate(() => { lfSet("cov", ""); lfPaint(); }), /^Only —\|true\|false\|Covers, and up\|/);
+    await step("S35 after Any", () => pg.evaluate(() => { lfSet("cov", "S35"); lfPaint(); }), /^Only S35\|false\|false\|/);
+    await step("ticked, then Reset", async () => { await pg.tap("#lfDrop .lf-only"); await pg.waitForTimeout(200); await pg.tap('[data-act="lf-reset"]'); }, /^Only —\|true\|false\|Covers, and up\|/);
+    for (const [name, pos] of steps.slice(1)) if (pos !== steps[0][1]) bad.push(`${at} ${name}: the filter moved (${steps[0][1]} -> ${pos})`);
+    for (const e of errs) bad.push(`${at}: page error ${e}`);
+    await pg.close();
+  }
   // dragging with a finger (Ofir 23.12: "dragging an item in the Camera List doesn't work": option 3 hid the drop marks): a line dragged by
   // its handle onto another category shows where it lands while it moves, and lands there; a line dragged onto the trash arms it and goes
   if (!ONLY || ONLY.includes("drag")) for (const w of [400, 320]) {
