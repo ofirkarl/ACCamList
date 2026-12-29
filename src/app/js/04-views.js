@@ -352,7 +352,7 @@ function unitRepair() {
 /* the 2nd Unit's list: a copy of the main one, or empty */
 function unit2StartDialog(p) {
   const n = totals(p).lines;
-  showModal(`<div class="sheet"><h3 class="plain">Start the 2nd Unit list</h3><p class="hint">The main list has ${n} item${n === 1 ? "" : "s"}. The 2nd Unit's list is often close to it.</p>
+  showModal(`<div class="sheet"><div class="cs-head"><h3 class="plain">Start the 2nd Unit list</h3><button class="iconbtn cs-x" type="button" data-act="modal-close" aria-label="Close">×</button></div><p class="hint">The main list has ${n} item${n === 1 ? "" : "s"}. The 2nd Unit's list is often close to it.</p>
     <div class="sheet-acts"><button class="btn primary" type="button" data-act="u2-copy" data-id="${esc(p.id)}">Copy the Main Unit list</button>
       <button class="btn" type="button" data-act="u2-empty" data-id="${esc(p.id)}">Start empty</button></div></div>`);
 }
@@ -1101,15 +1101,33 @@ function camKitGuess(p, from) {
   const order = ["Camera", "Legs and head", "Media", "Batteries"];
   return out.sort((a, b) => order.indexOf(a.why) - order.indexOf(b.why));
 }
+/* + a camera (Ofir 29.12, "no way back from the add-a-camera page"; ACC Boss): the new camera is made only by the sheet's own buttons
+   (Start empty, Add to camera B). The ×, the phone's Back, Escape and a pull down only close it: the production stays exactly as it
+   was, the same camera active, the same layout, the same place. With nothing to suggest, the camera is added at once, as before */
+function camAddStart(p) {
+  if (camKeys(p).length >= 8) return null;
+  const from = camActive(p);
+  if (camKitDialog(p, from)) return "sheet";
+  camAddGo(p); return "empty";
+}
+function camAddGo(p) { const k = camAdd(p); if (k) camSwitch(p, k); return k; }
+// the sheet's Add: the new camera, then the ticked lines from the camera it was started from, with their counts ([{ id, qty }])
+function camAddKeep(p, from, rows) {
+  if (!camKeys(p).includes(from)) return null;
+  const k = camAddGo(p); if (!k) return null;
+  for (const r of rows || []) { const src = camItems(p, from)[r.id]; if (!src) continue; p.items[r.id] = { ...JSON.parse(JSON.stringify(src)), qty: r.qty, auto: 0, autoWhy: undefined }; }
+  applyDefaults(p); touch(p); return k;
+}
 function camKitDialog(p, from) {
-  const g = camKitGuess(p, from), k = camActive(p);
-  if (!g.length) { toast(`Camera ${k}: an empty list. Add its gear from Add Gear.`); return; }
+  const g = camKitGuess(p, from), k = String.fromCharCode(65 + camKeys(p).length);   // the letter it will get
+  if (!g.length) return false;
   let last = "";
-  showModal(`<div class="sheet ck-sheet" data-from="${esc(from)}"><h3 class="plain">Camera ${esc(k)}</h3>
+  showModal(`<div class="sheet ck-sheet" data-from="${esc(from)}"><div class="cs-head"><h3 class="plain">Camera ${esc(k)}</h3><button class="iconbtn cs-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>
     <p class="hint">A start from camera ${esc(from)}'s list. Untick what it doesn't need and change the counts; add anything else from Add Gear.</p>
     <div class="ck-list">${g.map(x => { const head = x.why !== last ? `<div class="ck-h">${esc(x.why)}</div>` : ""; last = x.why;
       return head + `<label class="ck-row" data-id="${esc(x.id)}"><input type="checkbox" checked><span class="ck-n" dir="auto">${esc(x.name)}</span><span class="stepper sm"><button type="button" data-act="ck-dec" aria-label="Fewer">−</button><input type="number" min="1" max="99" value="${x.qty}" aria-label="How many"><button type="button" data-act="ck-inc" aria-label="More">+</button></span></label>`; }).join("")}</div>
     <div class="modal-actions"><button class="btn" type="button" data-act="ck-skip">Start empty</button><span class="grow"></span><button class="btn primary" type="button" data-act="ck-ok">Add to camera ${esc(k)}</button></div></div>`);
+  return true;
 }
 function viewProduction() {
   if (app.tab === "media") app.tab = "list";  // the Media Calculator lives on the start page now

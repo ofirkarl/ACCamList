@@ -634,7 +634,7 @@ function qaChip(row) {
 // one tap on the chip: the category's items, the one it goes to ticked
 function qaPick() {
   const p = cur(); if (!p || !qa || !qa.t) return; const rows = linesBySection(p)[qa.sec] || [];
-  showModal(`<h3 class="plain">${qa.t === "note" ? "The note goes on" : "The sub-item goes under"}</h3><div class="add-menu lt-menu qa-list" role="menu">${rows.map(([id, l]) =>
+  showModal(`<div class="cs-head"><h3 class="plain">${qa.t === "note" ? "The note goes on" : "The sub-item goes under"}</h3><button class="iconbtn cs-x" type="button" data-act="modal-close" aria-label="Close">×</button></div><div class="add-menu lt-menu qa-list" role="menu">${rows.map(([id, l]) =>
     `<button type="button" role="menuitemradio" data-act="qa-to" data-id="${esc(id)}" aria-checked="${id === qa.target}"><span dir="auto">${esc(l.name)}</span>${id === qa.target ? CS_CHECK : ""}</button>`).join("")}</div>`);
 }
 function qaTo(id) {
@@ -731,7 +731,7 @@ function movOpen(id) {
   const p = cur(), l = p && p.items[id]; if (!l) return; const here = lineSec(p, id, l), u = otherUnit(p);
   const row = (s, unit) => { const on = !unit && s.id === here; return `<button type="button" role="menuitemradio" data-act="mov-to" data-id="${esc(id)}" data-sec="${esc(s.id)}"${unit ? ' data-u="1"' : ""} aria-checked="${on}"><span dir="auto">${esc(s.name)}</span>${on ? CS_CHECK : ""}</button>`; };
   const list = (q, unit) => `<div class="add-menu lt-menu qa-list" role="menu">${allSections(q).map(s => row(s, unit)).join("")}</div>`;
-  showModal(`<h3 class="plain">Move to</h3><p class="rp-was" dir="auto">${esc(l.name)}</p>${u ? `<p class="rp-grp">${esc(unitName(p))}</p>` : ""}${list(p)}${u ? `<p class="rp-grp">${esc(unitName(u))}</p>${list(u, true)}` : ""}`);
+  showModal(`<div class="cs-head"><h3 class="plain">Move to</h3><button class="iconbtn cs-x" type="button" data-act="modal-close" aria-label="Close">×</button></div><p class="rp-was" dir="auto">${esc(l.name)}</p>${u ? `<p class="rp-grp">${esc(unitName(p))}</p>` : ""}${list(p)}${u ? `<p class="rp-grp">${esc(unitName(u))}</p>${list(u, true)}` : ""}`);
 }
 function movTo(id, sec, unit) {
   const p = cur(), l = p && p.items[id]; closeModal(); if (!l) return;

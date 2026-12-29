@@ -10,7 +10,7 @@ function ndPicker(p, id) {
   const e = ITEM.get(id); if (!e || !e.it.ndset) return;
   const l = p.items[id], on = new Set(l ? l.nd || [] : e.it.ndstd || []);
   const all = e.it.ndset.map(x => x.d), std = e.it.ndstd || [];
-  showModal(`<div class="sheet nd-sheet" data-id="${esc(id)}"><h3 class="plain">${esc(e.it.name)}</h3>
+  showModal(`<div class="sheet nd-sheet" data-id="${esc(id)}"><div class="cs-head"><h3 class="plain">${esc(e.it.name)}</h3><button class="iconbtn cs-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>
     <p class="hint">Tap the filters you want from the set.</p>
     <div class="nd-grid" role="group" aria-label="Densities">${all.map(d => `<button class="btn nd-d" type="button" data-act="nd-tog" data-v="${esc(d)}" aria-pressed="${on.has(d)}">${esc(d)}</button>`).join("")}</div>
     <div class="nd-quick">${std.length && std.length < all.length ? `<button class="btn sm" type="button" data-act="nd-std">Standard set</button>` : ""}<button class="btn sm" type="button" data-act="nd-all">All</button><button class="btn sm" type="button" data-act="nd-none">None</button></div>

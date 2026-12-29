@@ -4043,3 +4043,39 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(![core, ag, cams].some(t => /class="iconbtn pen"[^>]*>✎</.test(t)) && /data-act="rename-mfr"[^`]*>\$\{PEN_ICON\}<\/button>/.test(core) && /data-act="rename-head"[^`]*>\$\{PEN_ICON\}<\/button>/.test(ag) && /data-act="rename-sec"[^`]*>\$\{PEN_ICON\}<\/button>/.test(cams), "one pencil: every heading's rename the outlined icon, no ✎");
   ok(/data-act="cat-editmode"[^`]*>\$\{app\.editCat \? DONE_ICON : PEN_ICON\}<\/button>/.test(ag), "one Done: Add Gear's edit button shows ✓ while editing, as the Camera List's");
 }
+// + a camera (Ofir 29.12, "no way back from the add-a-camera page"; ACC Boss): the sheet has the ×; the ×, the phone's Back and every other
+// close leave the production exactly as it was (from 1 camera and from 2); Start empty and Add to camera B still make the camera
+{
+  const C = new Function(js + ";return { app, ITEM, newProduction, setQty, camAddStart, camAddKeep, camAddGo, camKeys, camActive, camItems, camSwitch, stepBack, closeModal };")();
+  const f = re => [...C.ITEM.keys()].find(id => C.ITEM.get(id).h.id === "utopia" && re.test(C.ITEM.get(id).it.name));
+  const cam = f(/^ARRI Alexa Mini$/), bat = f(/BM-HV300 B-Mount/i);
+  for (const n of [1, 2]) {
+    const L = n === 1 ? "B" : "C", p = C.newProduction({ name: "Camera sheet " + n, houseId: "utopia" }); C.app.productions.push(p); C.app.pid = p.id;
+    C.setQty(p, cam, 1); C.setQty(p, bat, 4);
+    if (n === 2) { C.camAddGo(p); C.setQty(p, cam, 1); C.camSwitch(p, "A"); }
+    const snap = JSON.stringify(p), same = () => JSON.stringify(p) === snap && C.camActive(p) === "A" && C.camKeys(p).length === n;
+    modals.length = 0;
+    ok(C.camAddStart(p) === "sheet" && modals.length === 1 && same(), `+ a camera (${n} before): the sheet opens, nothing added yet`);
+    ok(new RegExp(`<div class="sheet ck-sheet" data-from="A"><div class="cs-head"><h3 class="plain">Camera ${L}</h3><button class="iconbtn cs-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>`).test(modals[0]) && new RegExp(`data-act="ck-skip">Start empty<[^]*data-act="ck-ok">Add to camera ${L}<`).test(modals[0]), `+ a camera (${n} before): the standard head with its ×, the camera's letter to come, both buttons`);
+    C.closeModal(); ok(same(), `+ a camera (${n} before): the × leaves the production as it was`);
+    C.camAddStart(p); const gid = document.getElementById; document.getElementById = id => id === "modal" ? { remove() {}, querySelector: () => null } : gid(id);
+    try { C.stepBack(); } finally { document.getElementById = gid; }
+    ok(same(), `+ a camera (${n} before): the phone's Back leaves it as it was`);
+    ok(C.camAddGo(p) === L && C.camActive(p) === L && C.camKeys(p).length === n + 1 && !Object.keys(p.items).length, `+ a camera (${n} before): Start empty makes camera ${L}, empty`);
+    Object.keys(p).forEach(x => delete p[x]); Object.assign(p, JSON.parse(snap));
+    ok(C.camAddKeep(p, "A", [{ id: cam, qty: 2 }]) === L && C.camActive(p) === L && p.items[cam] && p.items[cam].qty === 2 && C.camItems(p, "A")[cam] && C.camKeys(p).length === n + 1, `+ a camera (${n} before): Add to camera ${L} makes it with the ticked lines and counts, A keeps its list`);
+  }
+  { const p = C.newProduction({ name: "Empty A", houseId: "utopia" }); C.app.productions.push(p); C.app.pid = p.id; modals.length = 0;
+    ok(C.camAddStart(p) === "empty" && !modals.length && C.camKeys(p).join() === "A,B" && C.camActive(p) === "B", "+ a camera with nothing to suggest: added at once, as before"); }
+  const ev = fs.readFileSync(require("path").join(__dirname, "js/10-events.js"), "utf8");
+  ok(/case "cam-add": \{ const r = camAddStart\(p\);/.test(ev) && !/case "cam-add": \{ const k = camAdd\(p\)/.test(ev), "+ a camera: the tap opens the sheet before any camera is made");
+  ok(/^\.ck-list \{ display: flex; flex-direction: column; gap: 6px; max-height: 52vh;/m.test(builtHtml) && /^\.ck-list > \* \{ flex: none; \}/m.test(builtHtml), "the sheet's rows: a column, each row as tall as its name (a capped grid kept them 54px)");
+}
+// sheets with no way back get the × (ACC Boss 29.12): a set's densities, the 2nd Unit's start, where a note or sub-item goes, Move to
+{
+  const X = '<button class="iconbtn cs-x" type="button" data-act="modal-close" aria-label="Close">×</button></div>';
+  const rd = n => fs.readFileSync(require("path").join(__dirname, "js/" + n), "utf8"), ag = rd("05-add-gear.js"), vw = rd("04-views.js"), cm = rd("08-cameras.js");
+  ok(ag.includes('<div class="sheet nd-sheet" data-id="${esc(id)}"><div class="cs-head"><h3 class="plain">${esc(e.it.name)}</h3>' + X), "a set's densities: the ×");
+  ok(vw.includes('<div class="sheet"><div class="cs-head"><h3 class="plain">Start the 2nd Unit list</h3>' + X), "the 2nd Unit's start: the ×");
+  ok(cm.includes('"The sub-item goes under"}</h3>' + X) && cm.includes('<div class="cs-head"><h3 class="plain">Move to</h3>' + X), "where a note or sub-item goes, and Move to: the ×");
+}

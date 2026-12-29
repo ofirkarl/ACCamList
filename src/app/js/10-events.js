@@ -249,7 +249,7 @@ document.addEventListener("click", e => {
     case "cam-open": app.camOpen = p.id; app.camAnim = true; rerenderKeepScroll(); app.camAnim = false; break;   // the button opens into the cameras: A and +
     case "cam-close": app.camOpen = null; rerenderKeepScroll(); break;
     case "cam-sw": if (id !== camActive(p)) { camSwitch(p, id); rerenderKeepScroll(); toast(`Camera ${id} list`); } break;
-    case "cam-add": { const k = camAdd(p); if (!k) { toast("Up to 8 cameras."); break; } const from = camActive(p); camSwitch(p, k); rerenderKeepScroll(); camKitDialog(p, from); break; }
+    case "cam-add": { const r = camAddStart(p); if (!r) { toast("Up to 8 cameras."); break; } if (r === "empty") { rerenderKeepScroll(); toast(`Camera ${camActive(p)}: an empty list. Add its gear from Add Gear.`); } break; }   // with a sheet, nothing changes until its buttons (Ofir 29.12)
     case "cam-rm": {
       const k = camActive(p), n = Object.keys(p.items).length;
       if (n && !b.classList.contains("armed")) { b.classList.add("armed"); toast(`Tap the bin again to remove camera ${k} and its ${n} line${n === 1 ? "" : "s"}.`); setTimeout(() => b.classList.remove("armed"), 3000); break; }
@@ -260,11 +260,10 @@ document.addEventListener("click", e => {
     case "ck-dec": case "ck-inc": { const r = b.closest(".ck-row"), inp = r && r.querySelector("input[type=number]"); if (!inp) break; inp.value = Math.max(1, Math.min(99, (+inp.value || 1) + (act === "ck-inc" ? 1 : -1))); break; }
     case "ck-ok": {
       const m = b.closest(".ck-sheet"); if (!m) break;
-      for (const r of m.querySelectorAll(".ck-row")) { const on = r.querySelector("input[type=checkbox]").checked, q = +r.querySelector("input[type=number]").value || 1; if (!on) continue;
-        const src = camItems(p, m.dataset.from)[r.dataset.id]; if (!src) continue; p.items[r.dataset.id] = { ...JSON.parse(JSON.stringify(src)), qty: q, auto: 0, autoWhy: undefined }; }
-      applyDefaults(p); touch(p); closeModal(); rerenderKeepScroll(); toast(`Camera ${camActive(p)}: ready to edit`); break;
+      const rows = [...m.querySelectorAll(".ck-row")].filter(r => r.querySelector("input[type=checkbox]").checked).map(r => ({ id: r.dataset.id, qty: Math.max(1, Math.min(99, +r.querySelector("input[type=number]").value || 1)) }));
+      const k = camAddKeep(p, m.dataset.from, rows); closeModal(); if (!k) break; rerenderKeepScroll(); toast(`Camera ${k}: ready to edit`); break;
     }
-    case "ck-skip": closeModal(); toast(`Camera ${camActive(p)}: an empty list`); break;
+    case "ck-skip": { const k = camAddGo(p); closeModal(); if (!k) break; rerenderKeepScroll(); toast(`Camera ${k}: an empty list`); break; }
     case "unit-sw": if (findProd(id) && id !== app.pid) { app.pid = id; app.editing = null; rerenderKeepScroll(); toast(findProd(id).mainOf ? "2nd Unit list" : "Main Unit list"); } break;
     case "cpf-open": if (addMenuBtn) addMenuClose(true); cpfOpen(cur(), b.dataset.from || ""); break;   // (from the Lists menu too)
     case "cpf-src": if (app.cpf) { app.cpf.from = b.dataset.id || ""; const sp = findProd(app.cpf.from); app.cpf.cam = !sp ? "" : b.dataset.cam !== undefined && multicam(sp) ? b.dataset.cam || cpfCamPick(findProd(app.cpf.to), sp) : ""; cpfRender(); } break;

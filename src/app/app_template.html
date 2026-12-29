@@ -3143,7 +3143,10 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .cam-add, .cam-rm { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: var(--r-lg); font-size: var(--fs-4xl); font-weight: 600; color: var(--accent); background: var(--surface); }
 .cam-rm { color: var(--muted); }
 .cam-rm.armed { color: var(--danger, #d33); border-color: currentColor; }
-.ck-list { display: grid; gap: 6px; max-height: 52vh; overflow-y: auto; margin: 10px 0 14px; }
+/* a column, not a grid (Ofir 29.12: a long battery name ran over its row in the Camera B sheet): a grid with a capped height gave every
+   row its least height (54px) and the name spilled; in a column each row is its text plus its padding, as Import's check has it */
+.ck-list { display: flex; flex-direction: column; gap: 6px; max-height: 52vh; overflow-y: auto; margin: 10px 0 14px; }
+.ck-list > * { flex: none; }
 .ck-h { font-size: var(--fs-sm); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 8px 0 0; }
 .ck-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--r-lg); }
 .ck-row .ck-n { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }

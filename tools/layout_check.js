@@ -119,6 +119,9 @@ const SCREENS = {
   catdirect: `const c = DATA.rental_houses.find(h => h.id === "utopia").categories.find(c => c.name === "Camera Accessories"), it0 = c.subcategories[0].items[0], t = Object.assign({}, it0, { id: "utopia:lc-direct", name: "Monitor Wheel Stand" }); if (!c.direct.items.some(x => x.id === t.id)) { c.direct.items.push(t); ITEM.set(t.id, { it: t, h: DATA.rental_houses.find(h => h.id === "utopia"), c, s: c.direct }); } app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; app.open.add(c.id); render(); document.querySelectorAll('#tree details.cat[data-k="' + c.id + '"] details[data-k]').forEach(d => app.open.add(d.dataset.k)); render(); const sm = document.querySelector('#tree details.cat[data-k="' + c.id + '"] > summary'); window.scrollTo(0, scrollY + sm.getBoundingClientRect().top - 140);`,
   // Share AC CamList: which phone the link goes to (Ofir 24.12, option B)
   share: `app.view = "home"; render(); showModal(shareAskHtml());`,
+  // + a camera, its sheet (Ofir 29.12, from his phone: "FXLion BM-HV300 B-Mount Battery – 28.8V / 293Wh" ran over its row, and no way back):
+  // the ×, each name inside its row with equal space above and below
+  camkit: `app.pid = P.id; app.view = "production"; app.tab = "list"; { const f = re => [...ITEM.keys()].find(id => ITEM.get(id).h.id === "utopia" && re.test(ITEM.get(id).it.name)); setQty(P, f(/BM-HV300 B-Mount/i), 4); setQty(P, f(/^ARRI Alexa Mini LF$/), 1); } render(); camAddStart(P);`,
 };
 // things that sit in the middle of their space: [screen, selector, what is above it, what is below it]
 //   "prev" = the element before it; "parentEnd" = the inner bottom edge of its parent section
@@ -286,12 +289,15 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
       app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 60 === 0).forEach(it => setQty(P, it.id, 1));
-      closeModal(); eval(setup); if (!/showModal|impReview|impOpen|prodMenu|cpfOpen|cvPick|repOpen|movOpen/.test(setup)) closeModal(); window.scrollTo(0, 0);   // a screen that is a sheet keeps it open (until 22.12 every sheet was closed here and checked empty)
+      closeModal(); eval(setup); if (!/showModal|impReview|impOpen|prodMenu|cpfOpen|cvPick|repOpen|movOpen|camAddStart/.test(setup)) closeModal(); window.scrollTo(0, 0);   // a screen that is a sheet keeps it open (until 22.12 every sheet was closed here and checked empty)
       await (document.fonts ? document.fonts.ready : Promise.resolve()); await new Promise(r => setTimeout(r, 120));
       if (name === "camstuck") { window.scrollTo(0, 700); await new Promise(r => setTimeout(r, 150)); }
       const IGNORE = ".ph-camb, .qa .qt";   // the camera button's + badge sits on its corner on purpose; the add row's chip may end its item's name in … (approved 28.12 in its preview; the whole name in its label and its sheet)
       const out = [], vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
       if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`page scrolls sideways (${document.documentElement.scrollWidth}px)`);
+      // a picked row's name (the Camera B sheet's, Import's check): inside its row, the same space above and below (Ofir 29.12: a grid row stayed 54px and the name ran out)
+      for (const r of document.querySelectorAll("#modal .ck-row:not(.imp-row)")) { const n = r.querySelector(".ck-n"); if (!n || !vis(r)) continue; const rb = r.getBoundingClientRect(), nb = n.getBoundingClientRect(), up = nb.top - rb.top, dn = rb.bottom - nb.bottom;
+        if (up < 0.5 || dn < 0.5) out.push(`a row's name runs out of its row: "${n.textContent.slice(0, 40)}" (${up.toFixed(1)} / ${dn.toFixed(1)}px)`); else if (Math.abs(up - dn) > 1) out.push(`a row's name off centre: "${n.textContent.slice(0, 40)}" (${up.toFixed(1)} above, ${dn.toFixed(1)} below)`); }
       // text inside its own box (unseen text, a word faded out of the way, is not checked)
       const holders = document.querySelectorAll(":is(#view, #modal, #preview) :is(button, a.btn, .chip, .tok, [role=tab], .house-opt, .lf-row, .nsel-btn, label.f-field), #lfDrop .lf-w");   // a sheet's and the preview's buttons too (Ofir 23.12: every text sits inside its button)
       let n = 0;
