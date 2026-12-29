@@ -249,7 +249,10 @@ document.addEventListener("click", e => {
     case "cam-open": app.camOpen = p.id; app.camAnim = true; rerenderKeepScroll(); app.camAnim = false; break;   // the button opens into the cameras: A and +
     case "cam-close": app.camOpen = null; rerenderKeepScroll(); break;
     case "cam-sw": if (id !== camActive(p)) { camSwitch(p, id); rerenderKeepScroll(); toast(`Camera ${id} list`); } break;
-    case "cam-add": { const r = camAddStart(p); if (!r) { toast("Up to 8 cameras."); break; } if (r === "empty") { rerenderKeepScroll(); toast(`Camera ${camActive(p)}: an empty list. Add its gear from Add Gear.`); } break; }   // with a sheet, nothing changes until its buttons (Ofir 29.12)
+    case "cam-add": {
+      // two buttons share the name: the Cameras page's + (a card, made only when a camera is picked), and a production's + (a list for camera B)
+      if (app.view === "cams") { if (camNewStart(p, !!b.dataset.u)) camPicker("cam"); break; }
+      const r = camAddStart(p); if (!r) { toast("Up to 8 cameras."); break; } if (r === "empty") { rerenderKeepScroll(); toast(`Camera ${camActive(p)}: an empty list. Add its gear from Add Gear.`); } break; }   // with a sheet, nothing changes until its buttons (Ofir 29.12)
     case "cam-rm": {
       const k = camActive(p), n = Object.keys(p.items).length;
       if (n && !b.classList.contains("armed")) { b.classList.add("armed"); toast(`Tap the bin again to remove camera ${k} and its ${n} line${n === 1 ? "" : "s"}.`); setTimeout(() => b.classList.remove("armed"), 3000); break; }
@@ -348,7 +351,6 @@ document.addEventListener("click", e => {
     case "cam-sel": app.camK = b.dataset.k; app.camU = undefined; app.camCmp = false; rerenderKeepScroll(); break;
     case "cam-u": { const w = !!b.dataset.v, l = camsOf(p); app.camU = w; app.camK = (l.find(x => !!x.u2 === w) || {}).k || app.camK; app.camCmp = false; rerenderKeepScroll(); break; }
     case "cam-fold": app.camFold = !app.camFold; if (app.camFold) app.camFoldOrder = mcLists().map(x => x.id); rerenderKeepScroll(); break;
-    case "cam-add": { const list = camsOf(p); if (list.length >= 8) break; const c = camNew(list, ""); c.man = 1; if (b.dataset.u) c.u2 = 1; list.push(c); if (!p.browse) camAutoFill(p); app.camK = c.k; app.camU = undefined; app.camCmp = false; camSave(p); render(); camPicker("cam"); break; }
     case "cam-src": camSrcToggle(id); app.camK = null; app.camU = undefined; app.camCmp = false; rerenderKeepScroll(); break;
     case "cam-unit": { const c = camSel(p); if (!c) break; if (b.dataset.v) c.u2 = 1; else delete c.u2; app.camK = c.k; app.camU = undefined; camSave(p); rerenderKeepScroll(); camPicker("letter"); break; }
     case "cam-del": {
@@ -362,7 +364,7 @@ document.addEventListener("click", e => {
     case "cam-cmp": app.camCmp = !app.camCmp; rerenderKeepScroll(); break;
     case "cam-col": { const c = camSel(p); if (c) { c.col = b.dataset.v; camSave(p); rerenderKeepScroll(); if (document.getElementById("modal")) camPicker("letter"); } break; }
     case "cam-pick": camPicker(b.dataset.k); break;
-    case "cam-set": { const c = camSel(p); if (!c) break; camSetVal(p, c, b.dataset.k, b.dataset.v); camSave(p); closeModal(); rerenderKeepScroll(); break; }
+    case "cam-set": { const c = app.camPend ? camNewKeep(p) : camSel(p); if (!c) { closeModal(); break; } camSetVal(p, c, b.dataset.k, b.dataset.v); camSave(p); closeModal(); rerenderKeepScroll(); break; }
     case "cam-create": closeModal(); app.camLayoutEdit = false; app.view = "camprint"; render(); window.scrollTo(0, 0); break;
     case "cp-opt": { const o = camPrintOpts(); o[b.dataset.k] = b.dataset.v; touchSettings(); rerenderKeepScroll(); break; }
     case "cl-edit": app.camLayoutEdit = !app.camLayoutEdit; render(); window.scrollTo(0, 0); break;
@@ -1063,7 +1065,7 @@ document.addEventListener("submit", e => {
     closeModal(); rerenderKeepScroll(); return;
   }
   if (f.id === "camOther") {  // a camera that isn't in the catalog, by name
-    const p = cur(), c = p && camSel(p), n = f.elements.n.value.trim().slice(0, 60);
+    const p = cur(), n = f.elements.n.value.trim().slice(0, 60), c = p && (!n ? null : app.camPend ? camNewKeep(p) : camSel(p));
     if (c && n) { c.id = ""; c.name = n; c.rec = {}; camSave(p); }
     closeModal(); rerenderKeepScroll(); return;
   }

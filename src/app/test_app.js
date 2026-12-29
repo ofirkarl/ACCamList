@@ -4069,7 +4069,7 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   { const p = C.newProduction({ name: "Empty A", houseId: "utopia" }); C.app.productions.push(p); C.app.pid = p.id; modals.length = 0;
     ok(C.camAddStart(p) === "empty" && !modals.length && C.camKeys(p).join() === "A,B" && C.camActive(p) === "B", "+ a camera with nothing to suggest: added at once, as before"); }
   const ev = fs.readFileSync(require("path").join(__dirname, "js/10-events.js"), "utf8");
-  ok(/case "cam-add": \{ const r = camAddStart\(p\);/.test(ev) && !/case "cam-add": \{ const k = camAdd\(p\)/.test(ev), "+ a camera: the tap opens the sheet before any camera is made");
+  ok(/case "cam-add": \{[^]{0,400}?const r = camAddStart\(p\);/.test(ev) && !/case "cam-add": \{ const k = camAdd\(p\)/.test(ev), "+ a camera: the tap opens the sheet before any camera is made");
   ok(/^\.ck-list \{ display: flex; flex-direction: column; gap: 6px; max-height: 52vh;/m.test(builtHtml) && /^\.ck-list > \* \{ flex: none; \}/m.test(builtHtml), "the sheet's rows: a column, each row as tall as its name (a capped grid kept them 54px)");
 }
 // sheets with no way back get the × (ACC Boss 29.12): a set's densities, the 2nd Unit's start, where a note or sub-item goes, Move to
@@ -4156,3 +4156,24 @@ global.verTest = async () => {
   if (!rm0) delete LS.removeItem;
   global.fetch = f0; w.AC_BUILD = b0; w.scrollY = 0; delete global.sessionStorage; delete global.location; if (nav) Object.defineProperty(globalThis, "navigator", nav);
 };
+// + a camera on the Cameras page (ACC Boss 29.12, as Camera B): the new card waits until a camera is picked or typed; closing the
+// picker (×, Back) leaves the cards as they were, from no cameras and from one; the two "cam-add" buttons share one case, by page
+{
+  const C = new Function(js + ";return { app, ITEM, newProduction, setQty, camsOf, camNewStart, camNewKeep, camSetVal, camPicker, closeModal, stepBack, cur };")();
+  const cam = [...C.ITEM.keys()].find(id => C.ITEM.get(id).h.id === "utopia" && /^ARRI Alexa 35$/.test(C.ITEM.get(id).it.name));
+  for (const n of [0, 1]) {
+    const P = C.newProduction({ name: "Cards " + n, houseId: "utopia" }); C.app.productions.push(P); C.app.pid = P.id; C.setQty(P, cam, 1);
+    C.app.settings.camList = P.id; C.app.view = "cams"; const l = C.camsOf(P); if (n === 0) l.length = 0;
+    const snap = JSON.stringify(C.camsOf(P)), k0 = C.app.camK, same = () => JSON.stringify(C.camsOf(P)) === snap && C.app.camK === k0 && !C.app.camPend;
+    modals.length = 0;
+    ok(C.cur() === P && C.camsOf(P).length === n && C.camNewStart(P) && (C.camPicker("cam"), modals.length === 1) && /<h3 class="plain">Camera<\/h3><button class="iconbtn cs-x"/.test(modals[0]) && JSON.stringify(C.camsOf(P)) === snap, `Cameras page + (${n} before): the picker opens, no card added yet`);
+    C.closeModal(); ok(same(), `Cameras page + (${n} before): the × leaves the cards as they were`);
+    C.camNewStart(P); C.camPicker("cam"); const gid = document.getElementById; document.getElementById = id => id === "modal" ? { remove() {}, querySelector: () => null } : gid(id);
+    try { C.stepBack(); } finally { document.getElementById = gid; }
+    ok(same(), `Cameras page + (${n} before): the phone's Back leaves them as they were`);
+    C.camNewStart(P); const c = C.camNewKeep(P); C.camSetVal(P, c, "cam", cam); const L2 = C.camsOf(P);
+    ok(L2.length === n + 1 && L2[n] === c && c.id === cam && C.app.camK === c.k && !C.app.camPend, `Cameras page + (${n} before): picking a camera makes the card, shown`);
+  }
+  const ev = fs.readFileSync(require("path").join(__dirname, "js/10-events.js"), "utf8");
+  ok((ev.match(/case "cam-add":/g) || []).length === 1 && /if \(app\.view === "cams"\) \{ if \(camNewStart\(p, !!b\.dataset\.u\)\) camPicker\("cam"\); break; \}/.test(ev), "one cam-add case: the Cameras page's + no longer runs a production's camera B");
+}

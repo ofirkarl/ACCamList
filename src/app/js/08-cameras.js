@@ -128,7 +128,7 @@ function camCompareHtml(p, list) {
 }
 /* the choices for one row of the card, in a sheet: the same choices as the Media Calculator's */
 function camPicker(k) {
-  const p = cur(), c = camSel(p); if (!c) return;
+  const p = cur(), c = camPicked(p); if (!c) return;
   const e = camE(c);
   const opt = (v, on, a, b, more) => `<button type="button" class="mc-opt${on ? " on" : ""}" data-act="cam-set" data-k="${k}" data-v="${esc(String(v))}" aria-pressed="${on}"${more || ""}><span class="t-a">${a}</span>${b ? `<span class="t-b">${b}</span>` : ""}</button>`;
   const grp = t => `<div class="mc-grp">${esc(t)}</div>`;

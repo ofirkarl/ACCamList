@@ -1260,6 +1260,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
   window.addEventListener("resize", sugPlace); if (window.visualViewport) window.visualViewport.addEventListener("resize", sugPlace);   // the keyboard came or went; scrolling needs nothing
 }
 function closeModal() {
+  app.camPend = null;   // + a camera's waiting card: closing its picker drops it (Ofir 29.12)
   if (impMicSt) impMicStop();   // dictating into a sheet that closes: the mic stops with it
   const m = document.getElementById("modal"); if (m) { m.remove(); navSync(); const o = modalOpener; modalOpener = null; if (o && o.isConnected && o.focus && !/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName)) try { o.focus({ preventScroll: true }); } catch (e) {} }
   if (rfPending) { rfPending = null; setTimeout(rfInboxRun, 0); }   // a form's sheet closed unsaved: the next one from mail, if any

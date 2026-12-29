@@ -674,6 +674,15 @@ const CS_CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const camSave = p => p.browse ? touchSettings() : touch(p);
 /* the unit shown when there are two: the one picked on its tab, or the tapped camera's */
 function camUnitShown(p) { if (typeof app.camU === "boolean") return app.camU; const l = camsOf(p), t = l.find(c => c.k === app.camK) || l[0]; return !!(t && t.u2); }
+/* + a camera on the cards (Ofir 29.12, as Camera B; ACC Boss): the new card waits aside until a camera is picked or typed in its
+   picker; closing the picker (×, Back, Escape, a pull down) drops it, and the cards stay as they were */
+function camNewStart(p, u2) { const list = camsOf(p); if (list.length >= 8) return null; const c = camNew(list, ""); c.man = 1; if (u2) c.u2 = 1; app.camPend = { pid: p.id, c }; return c; }
+function camNewKeep(p) {
+  const pd = app.camPend; app.camPend = null; if (!pd || pd.pid !== p.id) return null;
+  const list = camsOf(p); if (list.length >= 8) return null;
+  list.push(pd.c); if (!p.browse) camAutoFill(p); app.camK = pd.c.k; app.camU = undefined; app.camCmp = false; return pd.c;
+}
+const camPicked = p => app.camPend && app.camPend.pid === p.id ? app.camPend.c : camSel(p);   // the picker's camera: the waiting one first
 /* the camera shown: the one tapped, within the unit shown when there are two (none while that unit has no cameras yet) */
 function camSel(p) {
   const list = camsOf(p), t = list.find(c => c.k === app.camK) || list[0] || null;
