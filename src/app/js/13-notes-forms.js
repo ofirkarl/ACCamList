@@ -340,6 +340,8 @@ const formsOf = p => (p && Array.isArray(p.forms) ? p.forms : []);
 
 /* the file itself: in this browser (IndexedDB), and in the account in pieces small enough for one database document each */
 const RF_PART = 180000;   // characters of base64 in one piece
+const RF_MAX_BYTES = 12e6;   // the largest form file taken
+const RF_MAXP = Math.ceil(Math.ceil(RF_MAX_BYTES / 3) * 4 / RF_PART);   // so the most pieces a form can have in the account (its base64 in RF_PART pieces)
 let FCOL = null;
 function rfIdb() {
   return new Promise((res, rej) => { const r = indexedDB.open("accam-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); res(r.result); }; r.onerror = () => rej(r.error); });
@@ -385,7 +387,7 @@ let rfSweepT = 0;
 // every delete of a form's file goes through this one queue (at 0: no Undo to wait for, it goes at once)
 function rfDropLater(forms, at = Date.now()) {
   const q = lsGet(LS_RF_DROP, []), list = Array.isArray(q) ? q : [];
-  for (const f of forms) if (f && typeof f.id === "string") list.push({ id: f.id, parts: Math.max(1, Math.min(50, +f.parts || 1)), at, u: rfUid });
+  for (const f of forms) if (f && typeof f.id === "string") list.push({ id: f.id, parts: Math.max(1, Math.min(RF_MAXP, +f.parts || 1)), at, u: rfUid });
   if (!forms.length) return;
   lsPut(LS_RF_DROP, list);
   if (!at) rfSweep(); else setTimeout(() => rfSweep(), UNDO_MS + 1000);
@@ -411,7 +413,7 @@ function rfSweep(now = Date.now(), force = false) {
   lsPut(LS_RF_DROP, keep);
   if (wait < Infinity) { clearTimeout(rfSweepT); rfSweepT = setTimeout(() => rfSweep(), wait + 500); }
   return go.map(e => { rfGoing.add(e.id);
-    return rfDropFile({ id: e.id, parts: Math.max(1, Math.min(50, +e.parts || 1)) }).then(done => { rfGoing.delete(e.id);
+    return rfDropFile({ id: e.id, parts: Math.max(1, Math.min(RF_MAXP, +e.parts || 1)) }).then(done => { rfGoing.delete(e.id);
       if (done) { const q2 = lsGet(LS_RF_DROP, []); lsPut(LS_RF_DROP, Array.isArray(q2) ? q2.filter(x => !(x && x.id === e.id && (x.u || null) === (e.u || null))) : []); }
       return done; }); }).length;
 }
@@ -469,7 +471,7 @@ async function rfImport(file, pid) {
   if (!file) return;
   const pdf = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name || ""), img = /^image\//.test(file.type);
   if (!pdf && !img) { toast("That file isn't a PDF or a photo."); return; }
-  if (file.size > 12e6) { toast("That file is too large (over 12 MB)."); return; }
+  if (file.size > RF_MAX_BYTES) { toast(`That file is too large (over ${RF_MAX_BYTES / 1e6} MB).`); return; }
   const bytes = new Uint8Array(await file.arrayBuffer());
   const f = { id: uid("rf"), name: file.name || (pdf ? "form.pdf" : "form.jpg"), type: pdf ? "application/pdf" : file.type || "image/jpeg", size: bytes.length, at: Date.now(), house: "", title: "", no: "", project: "", out: "", outIso: "", pages: 1 };
   if (pdf) {

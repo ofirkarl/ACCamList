@@ -4690,3 +4690,14 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
   const nt = src ? new Function("esc", src + "return nselText;")(e) : () => "";
   ok(/<span class="nw">18-105mm<\/span>/.test(nt("Canon EF-S 18-105mm f/4 · Similar")) && /<span class="nw">24–70<\/span>/.test(nt("Zeiss 24–70 T2.9")), "picker: a focal range is kept whole (nowrap) where the words wrap");
   ok(!/class="nw"/.test(nt("ARRI Alexa Mini LF")) && /ns-b">Similar</.test(nt("A 18-105mm · Similar")), "picker: other names unchanged, the part after · still its own"); }
+// --- a form of the largest size taken, deleted, leaves none of its pieces in the account
+(async () => {
+  const st = {}, L = { getItem: k => st[k] ?? null, setItem: (k, v) => { st[k] = String(v); }, removeItem: k => { delete st[k]; } }, win = Object.create(global.window); win.AC_CONFIG = { firebase: {} };
+  const A = new Function("localStorage", "indexedDB", "window", "document", "setTimeout", "clearTimeout", "setInterval", js + `
+;return { app, rfDropLater, rfB64, RF_PART, RF_MAX_BYTES, RF_MAXP, set: (f, u) => { FCOL = f; COL = f ? {} : null; rfUid = u; } };`)(L, undefined, win, Object.create(global.document), () => 0, () => {}, () => 0);
+  const parts = Math.ceil(Math.ceil(A.RF_MAX_BYTES / 3) * 4 / A.RF_PART), del = new Set();
+  A.set({ doc: id => ({ delete: () => { del.add(id); return Promise.resolve(); } }) }, "U1"); A.app.productions.length = 0;
+  A.rfDropLater([{ id: "big", parts }], 0); await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
+  ok(parts > 50 && A.RF_MAXP >= parts && del.size === parts && del.has("big_" + (parts - 1)) && !del.has("big_" + parts), `forms: a ${A.RF_MAX_BYTES / 1e6} MB form (${parts} pieces) deleted: every piece goes, from one size limit (RF_MAX_BYTES) and RF_PART`);
+  ok(!/Math\.min\(50,/.test(js) && /file\.size > RF_MAX_BYTES/.test(js) && !/file\.size > 12e6/.test(js), "forms: the size limit and the pieces' limit are written once (RF_MAX_BYTES, RF_MAXP)");
+})();
