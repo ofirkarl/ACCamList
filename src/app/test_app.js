@@ -3998,7 +3998,7 @@ ok(/go\.setAttribute\("aria-label", t\)/.test(builtHtml) && /\.lf-short #lfGo \.
   ok(/--fl-line: color-mix\(in srgb, var\(--field-line\) \d+%, var\(--fg\)\)/.test(css) && /border-color: transparent; border-radius: 0; background-color: transparent; background-image: none; box-shadow: inset 0 -1px 0 var\(--fl-line\);/.test(css), "fields: no frame, no fill, one line under the text");
   ok(/:focus,\s*:root :is\(#fl-a#fl-z, \.search, \.mc-search, \.pk-search\):focus-within[^{]*\{ border-color: transparent; box-shadow: inset 0 -2px 0 var\(--accent\); \}/.test(css), "fields: focused, the line the accent and 2px (nothing moves)");
   ok(/\.kb-on \{ border-color: transparent; box-shadow: inset 0 -2px 0 var\(--danger\); \}/.test(css), "fields: \"Fill this in first.\" the line in the danger colour");
-  ok(/:root :is\(\.lt-ico, \.search-row > \.btn\.icon-btn\):not\(\.primary\):not\(\[aria-pressed="true"\]\) \{ border-color: transparent; background: none; box-shadow: none; color: var\(--accent\); \}/.test(css), "tool icons: bare, the pressed ones stay the filled primary");
+  ok(/:root :is\(\.lt-ico, \.search-row > \.btn\.icon-btn\):not\(\.primary\):not\(\[aria-pressed="true"\]\) \{ border-color: transparent; background: none; box-shadow: none; color: var\(--ico-ink, var\(--accent\)\); \}/.test(css), "tool icons: bare, the pressed ones stay the filled primary");
 }
 
 // The top bar's icons and edit mode's pencil, bare (Ofir 29.12, "תוריד מסגרות"; ACC Boss): no border, fill or shadow, in the accent,
@@ -4701,3 +4701,8 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
   ok(parts > 50 && A.RF_MAXP >= parts && del.size === parts && del.has("big_" + (parts - 1)) && !del.has("big_" + parts), `forms: a ${A.RF_MAX_BYTES / 1e6} MB form (${parts} pieces) deleted: every piece goes, from one size limit (RF_MAX_BYTES) and RF_PART`);
   ok(!/Math\.min\(50,/.test(js) && /file\.size > RF_MAX_BYTES/.test(js) && !/file\.size > 12e6/.test(js), "forms: the size limit and the pieces' limit are written once (RF_MAX_BYTES, RF_MAXP)");
 })();
+{ // the header's icons and the bars' icon buttons: the accent, or in light Color lab's darker ink of a very light accent (ACC Boss 29.12: yellow 1.3:1)
+  const T = builtHtml;
+  ok(/--sec-ink:\$\{labInk\(x\.h, x\.s, l\)\}\$\{I\};--ico-ink:\$\{labInk\(x\.h, x\.s, l\)\}\$\{I\};/.test(T) && /\$\{dk \? "" : `--sec-ink:/.test(T), "icons: Color lab gives light accents a darker ink for icons, in light only");
+  ok(/\.ph-stack \.ph-back \{[^}]*color: var\(--ico-ink, var\(--accent\)\);/.test(T) && /\.ph-forms \{ position: relative; color: var\(--ico-ink, var\(--accent\)\); \}/.test(T) && /\.ph-camb \{ position: relative; color: var\(--ico-ink, var\(--accent\)\); \}/.test(T), "icons: back, camera and forms in the header take the icon ink");
+  ok(/:root :is\(\.lt-ico, \.search-row > \.btn\.icon-btn\):not\(\.primary\):not\(\[aria-pressed="true"\]\) \{[^}]*color: var\(--ico-ink, var\(--accent\)\); \}/.test(T) && !/[{;]\s*--ico-ink\s*:/.test(T.split("<style>")[1].split("</style>")[0]), "icons: the bars' icon buttons too; the app's own palettes keep the plain accent"); }

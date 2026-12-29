@@ -1544,7 +1544,7 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .navbar-in { grid-template-columns: repeat(3, minmax(max-content, 1fr)); }
 .prod-head.ph-stack { display: grid; justify-items: center; padding-block: calc(env(safe-area-inset-top, 0px) + 8px) 2px; }
 .ph-stack .ph-nav { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; }
-.ph-stack .ph-back { width: 44px; height: 44px; margin-inline-start: -10px; display: grid; place-items: center; color: var(--accent); border-radius: var(--r-ctl); }
+.ph-stack .ph-back { width: 44px; height: 44px; margin-inline-start: -10px; display: grid; place-items: center; color: var(--ico-ink, var(--accent)); border-radius: var(--r-ctl); }
 .ph-stack .ph-export { min-height: var(--h-btn); padding-inline: 16px; border-radius: var(--r-ctl); }
 .prod-head.ph-stack .ph-name { margin: 2px 0 0; max-width: 100%; font-size: var(--fs-6xl); line-height: 1.15; text-align: center; overflow-wrap: break-word; }   /* the list name is never cut */
 .ph-stack .ph-sub { margin-top: 4px; max-width: 100%; }
@@ -2565,7 +2565,7 @@ u.nt-gl { text-decoration: underline; text-underline-offset: 2px; }
    12 from the top row to the name, 4 to the line under it, then 16 between blocks: the unit switch, the dates, the search row */
 .ph-stack .ph-nav { gap: 8px; }
 .ph-stack .ph-export { min-height: 44px; }
-.ph-forms { position: relative; color: var(--accent); }
+.ph-forms { position: relative; color: var(--ico-ink, var(--accent)); }
 .ph-forms svg { width: 20px; height: 20px; }
 .ph-forms i { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--accent); color: var(--accent-fg); font-style: normal; font-size: var(--fs-xs); font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--bg); }
 .prod-head.ph-stack { padding-bottom: 0; }
@@ -3062,7 +3062,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .cal-head .iconbtn:disabled { opacity: .3; }
 /* Multicam (Ofir, 24.11, C): a camera with a + in the top row, beside the rental forms; the cameras' row shows once there are two.
    The cameras' row isn't a camera-list row: none of that row's height or padding */
-.ph-camb { position: relative; color: var(--accent); }
+.ph-camb { position: relative; color: var(--ico-ink, var(--accent)); }
 .ph-camb svg { width: 20px; height: 20px; }
 .ph-camb b { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 9px; background: var(--accent); color: var(--accent-fg); font: 700 13px/18px var(--font-body); text-align: center; }
 .ph-extra .cam-row { min-height: 0; padding: 0; margin: 0; }
@@ -4097,7 +4097,7 @@ html[data-house="ag"] { --ph-ink: var(--house-ag-ink); } html[data-house="glikso
 :root :is(.search, .mc-search) input { box-shadow: none; }
 /* the small icons of the tool rows (the Camera List's and Add Gear's, the production's bar) and the line editor's ⋯: bare, in the accent,
    their 44px touch kept. Pressed on (edit's ✓, Done) they stay the filled primary; a menu open marks its ⋯ with a faint fill */
-:root :is(.lt-ico, .search-row > .btn.icon-btn):not(.primary):not([aria-pressed="true"]) { border-color: transparent; background: none; box-shadow: none; color: var(--accent); }
+:root :is(.lt-ico, .search-row > .btn.icon-btn):not(.primary):not([aria-pressed="true"]) { border-color: transparent; background: none; box-shadow: none; color: var(--ico-ink, var(--accent)); }   /* --ico-ink: the accent, or in light Color lab's darker ink of a very light accent (ACC Boss 29.12: 1.3:1 can't be seen) */
 :root :is(.lt-ico, .search-row > .btn.icon-btn):not(.primary)[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 13%, transparent); }
 /* the top bar's icons (theme, share, help, settings) and the pencil at a row's end in edit mode (Ofir 29.12, "תוריד מסגרות"; ACC Boss):
    the same bare look, in the accent, 44 square, in the same places; the pencil of the line being edited marked as the open ⋯ is */
