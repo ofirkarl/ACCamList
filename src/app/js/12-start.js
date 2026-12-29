@@ -224,6 +224,13 @@ const LOOKS = [["sea", "Sea", { h: 198, l: 39 }], ["blue", "Blue", { h: 220, l: 
 let lookUi = { open: false, min: false }, look = null;   // the panel; the colors being tried in it (custom), before they are kept
 const labHsl = (h, s, l) => `hsl(${Math.round(((h % 360) + 360) % 360)} ${Math.round(s)}% ${Math.round(l)}%)`;
 /* black or white on a color, whichever reads better (relative luminance of the hsl color) */
+/* the accent as ink on the light page (2B, 29.12): a choice's unchosen words and its outline are in it; a light accent (yellow, pink) is
+   taken darker in its own hue until it reads at 4.5:1 on the page (#f8f7f4) */
+function labInk(h, s, l) {
+  const lum = k => { const S = s / 100, L = k / 100, q = n => (n + h / 30) % 12, a = S * Math.min(L, 1 - L), f = n => L - a * Math.max(-1, Math.min(q(n) - 3, 9 - q(n), 1)), lin = v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); return .2126 * lin(f(0)) + .7152 * lin(f(8)) + .0722 * lin(f(4)); };
+  let k = l; while (k > 4 && (0.924 + .05) / (lum(k) + .05) < 4.6) k -= 2;
+  return labHsl(h, s, k);
+}
 function labFg(h, s, l) {
   s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
   const lin = v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4), L = .2126 * lin(f(0)) + .7152 * lin(f(8)) + .0722 * lin(f(4));
@@ -257,7 +264,7 @@ function lookApply() {
   const Ci = dk ? labHsl(ch, x.s, 80) : labHsl(ch, x.s, Math.max(16, Math.min(x.l, 46) - 12));
   const hh = x.hm === "same" ? x.h : x.hm === "comp" ? x.h + 180 : x.hh, hs = x.hm === "same" ? x.s : Math.min(x.s + 10, 100), hl = x.hm === "same" ? l : Math.max(l, 60), H = labHsl(hh, hs, hl), Hf = labFg(hh, hs, hl);
   const t = x.pt, bg = dk ? `color-mix(in srgb, ${labHsl(x.h, Math.min(x.s, 60), 24)} ${t}%, #0f0f14)` : `color-mix(in srgb, ${labHsl(x.h, Math.min(x.s, 70), 82)} ${t}%, #f8f7f4)`;
-  const css = `:root{--accent:${P}${I};--accent-fg:${labFg(x.h, x.s, l)}${I};--accent-soft:color-mix(in srgb,${P} 10%,var(--surface))${I};--bg:${bg}${I};--bars-bg:${(x.bg / 100 * .6).toFixed(3)}${I};--bars-mid:${(1 - x.fade / 100).toFixed(2)}${I};--sf:${C}${I};--sf-ink:${Ci}${I};--sf-tint:color-mix(in srgb,${C} 9%,var(--surface))${I};--sf-line:color-mix(in srgb,${C} 28%,var(--line))${I};--sf-on:color-mix(in srgb,${C} 17%,var(--surface))${I};--comp:${H}${I};--comp-fg:${Hf}${I};}
+  const css = `:root{--accent:${P}${I};--accent-fg:${labFg(x.h, x.s, l)}${I};--accent-soft:color-mix(in srgb,${P} 10%,var(--surface))${I};--bg:${bg}${I};--bars-bg:${(x.bg / 100 * .6).toFixed(3)}${I};--bars-mid:${(1 - x.fade / 100).toFixed(2)}${I};--sf:${C}${I};--sf-ink:${Ci}${I};--sf-tint:color-mix(in srgb,${C} 9%,var(--surface))${I};--sf-line:color-mix(in srgb,${C} 28%,var(--line))${I};--sf-on:color-mix(in srgb,${C} 17%,var(--surface))${I};--comp:${H}${I};--comp-fg:${Hf}${I};${dk ? "" : `--sec-ink:${labInk(x.h, x.s, l)}${I};--sec-line:color-mix(in srgb,${labInk(x.h, x.s, l)} 85%,var(--line))${I};`}}
 body,.app{background:${bg}}`;
   if (st.textContent !== css) st.textContent = css;
 }

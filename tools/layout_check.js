@@ -295,7 +295,7 @@ const LOOK = { circle: { r: "circle", grad: true }, bare: { bare: true }, row: {
 // one look per role (Ofir 22.12): border, background, shadows, text colour and weight the same for every control of a role, in each
 // state (on: pressed or selected). What carries a meaning keeps its colour, left out of the look:
 // (a camera's chip and ring are its colour, border included; the pressed house in the house picker, its border, ring ("sh") and name; a tile's words have their own weights, set by its parts)
-const KEEP = [[".house-opt", ["bc"]], [".house-seg > button[data-house][aria-pressed=\"true\"]", ["bc", "sh", "col", "bg"]], [".house-seg > button[data-house]:not([aria-pressed=\"true\"])", ["bc", "col", "bg"]], [".cam-chip, .cam-ring", ["bw", "bs", "bc", "bg", "col", "fw"]], [".chip[aria-pressed=\"true\"]", ["bc", "bg", "col"]], [".add-head", ["bc", "bs", "bg"]],
+const KEEP = [[".house-opt", ["bc"]], [".pdates1", ["bg"]], [".house-seg > button[data-house][aria-pressed=\"true\"]", ["bc", "sh", "col", "bg"]], [".house-seg > button[data-house]:not([aria-pressed=\"true\"])", ["bc", "col", "bg"]], [".cam-chip, .cam-ring", ["bw", "bs", "bc", "bg", "col", "fw"]], [".chip[aria-pressed=\"true\"]", ["bc", "bg", "col"]], [".add-head", ["bc", "bs", "bg"]],
   [".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head", ["fw"]]];
 const STRICT = ["primary", "secondary", "inrow", "field", "icon", "destructive", "tile", "segment", "choice", "add"];
 // one size per role (Ofir 22.12, approved from "Button sizes and wrapping"): a one-line control is 44px tall at text x1 (taller only with
@@ -1532,16 +1532,19 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
   { const ref = r => { const v = byRole[r]; if (!v) return null; const ls = Object.entries(v).filter(([l]) => !l.includes("kept")).sort((a, b) => b[1].size - a[1].size); return ls.length ? ls[0][0].split(" | ") : null; };
     const ic = ref("icon"), tl = ref("tile");
     if (ic && tl) { const off = [0, 1, 2, 3, 4].filter(i => ic[i] !== tl[i]).map(i => `${NAMES[i]} ${ic[i]} (a tile's: ${tl[i]})`); if (off.length) bad.push(`icon role not the tiles' frame: ${off.join("; ")}`); } }
-  // option 3, "thin outline" (Ofir 29.12): a secondary button is a thin line, no fill, no shadow; a choice is the same with the chosen
-  // one filled in the colour of the others' words (the inverse, so it reads without colour)
+  // option 3, "thin outline" (Ofir 29.12): a secondary button is a thin line, no fill, no shadow; a choice the same line over a light tint
   { const ref = r => { const v = byRole[r]; if (!v) return null; const ls = Object.entries(v).filter(([l]) => !l.includes("kept")).sort((a, b) => b[1].size - a[1].size); return ls.length ? ls[0][0].split(" | ") : null; };
     const clear = x => /rgba\(\d+, \d+, \d+, 0\)|transparent/.test(x);
     for (const r of ["secondary", "segment"]) { const l = ref(r); if (!l) continue;
-      if (!clear(l[3])) bad.push(`${r} role has a fill (${l[3]}): option 3 is a thin outline, no fill`);
+      if (r === "secondary" && !clear(l[3])) bad.push(`${r} role has a fill (${l[3]}): option 3 is a thin outline, no fill`);
       if (l[4] !== "none") bad.push(`${r} role has a shadow (${l[4]}): option 3 has none`);
       if (l[0] !== "1px") bad.push(`${r} role's outline is ${l[0]}, not 1px`); }
-    const off = ref("segment"), on = ref("segment (on)");
-    if (off && on && (on[3] !== off[5] || on[4] !== "none")) bad.push(`the chosen choice isn't filled in the others' ink: ${on[3]} (their words ${off[5]})`); }
+    // 2B (Ofir 29.12, no black or white block): an unchosen choice is a light tint of the accent, never a solid block; the chosen one is filled
+    // as a primary button is, its words in the same colour as a primary's (one colour for words on the turquoise fill)
+    const off = ref("segment"), on = ref("segment (on)"), pri = ref("primary"), alpha = x => { const m = x.match(/\/ ?([\d.]+)\)|rgba\([^)]*, ([\d.]+)\)/); return m ? +(m[1] || m[2]) : 1; };
+    if (off && !(alpha(off[3]) > 0 && alpha(off[3]) <= .2)) bad.push(`an unchosen choice isn't a light tint (${off[3]}): 2B, no black or white block`);
+    if (off && on && on[4] !== "none") bad.push(`the chosen choice has a shadow (${on[4]})`);
+    if (on && pri && (on[3] !== pri[3] || on[5] !== pri[5])) bad.push(`the chosen choice isn't filled as a primary button: ${on[3]} / words ${on[5]} (a primary's: ${pri[3]} / ${pri[5]})`); }
   if (process.env.LOOK_OUT) fs.writeFileSync(process.env.LOOK_OUT, JSON.stringify(Object.fromEntries(Object.entries(byRole).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([l, c]) => [l, [...c]]))])), null, 1));
   // every writing field the same look
   { const byLook = {}; for (const x of INL) { const [l, where] = x.split(" @ "); (byLook[l] = byLook[l] || new Set()).add(where); }

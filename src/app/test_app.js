@@ -4157,10 +4157,10 @@ global.verTest = async () => {
 {
   const T = fs.readFileSync(require("path").join(__dirname, "app_template.html"), "utf8");
   const sec = T.match(/:is\(\.btn:not\(\.primary\)[^{]*\.pdates1, \.ac-head, label\.btn\):not\(\[aria-pressed="true"\]\):not\(\[aria-selected="true"\]\):not\(\.on\) \{([^}]*)\}/);
-  ok(sec && /background: transparent/.test(sec[1]) && /box-shadow: none/.test(sec[1]) && /border: 1px solid var\(--sec-line\)/.test(sec[1]) && /color: var\(--sec-ink\)/.test(sec[1]) && /--sec-line: color-mix\(in srgb, var\(--accent\) \d+%/.test(T), "option 3: a secondary button is a thin outline in the action colour, no fill, no shadow");
+  ok(sec && /background: var\(--sec-bg, transparent\)/.test(sec[1]) && /box-shadow: none/.test(sec[1]) && /border: 1px solid var\(--sec-line\)/.test(sec[1]) && /color: var\(--sec-ink\)/.test(sec[1]) && /--sec-line: color-mix\(in srgb, var\(--accent\) \d+%/.test(T), "option 3: a secondary button is a thin outline in the action colour, no fill, no shadow");
   ok(/:not\(\.on\):is\(\[disabled\], \[aria-disabled="true"\]\) \{ border-color: var\(--line\); background: transparent; color: var\(--muted\); opacity: 1; \}/.test(T), "option 3: a disabled secondary button goes quiet (line and muted words), not faded");
-  ok(/:is\(\.seg > button, \.pc-tabs > button\):is\(\[aria-pressed="true"\], \[aria-selected="true"\], \.on\) \{ border: 1px solid var\(--fg\); background: var\(--fg\); box-shadow: none; color: var\(--bg\); font-weight: 600;/.test(T)
-    && /:is\(\.seg:not\(\.house-seg\), \.pc-tabs\) \{ gap: 0; \}/.test(T) && /\.tx-pill:not\(:hover\) \{ border: 1px solid var\(--line\); background: var\(--surface\)/.test(T), "option 3: choices joined, the chosen one in ink; the TX/RX count in an item row keeps its look");
+  ok(/:is\(\.seg > button, \.pc-tabs > button\):is\(\[aria-pressed="true"\], \[aria-selected="true"\], \.on\) \{ border: 1px solid var\(--accent\); background: var\(--accent\); box-shadow: none; color: var\(--accent-fg\); font-weight: 600;/.test(T)
+    && /:is\(\.seg:not\(\.house-seg\), \.pc-tabs\) \{ gap: 0; \}/.test(T) && /\.tx-pill:not\(:hover\) \{ border: 1px solid var\(--line\); background: var\(--surface\)/.test(T), "option 3: choices joined, the chosen one filled in the accent (2B); the TX/RX count in an item row keeps its look");
   const S = new Function(js + ";return { app, SHARED, sharedHtml };")();
   const w0 = global.window.AC_SHARED; global.window.AC_SHARED = {}; S.app.isAdmin = true; S.SHARED.fitussi = { at: "2026-12-26T10:40:00Z", data: {} };
   try {
@@ -4611,3 +4611,12 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
   const e = new TypeError("x"); e.stack = "TypeError: x\n    at Ab (https://accamlist.ofiwan.com/index.html?v=1:2:31337)\n    at https://accamlist.ofiwan.com/index.html:2:5";
   ok(B.errKind(e) === "TypeError" && B.errPlace(e, "promise") === "index.html:2:31337" && B.errPlace({ stack: "" }, "rf-read") === "rf-read" && B.errKind({ reason: new RangeError("y") }) === "RangeError", "stats: an error's kind, and its place from the first frame of its stack, else its tag");
 }
+// 2B header colours (Ofir 29.12, via ACC Boss): no black or white block; the unchosen half and the dates bar a light tint (stronger in dark);
+// the name and the dates' words in a deep palette tone; the countdown and the dates icons in this production's house colour; words on the
+// turquoise fill a deep blue in dark; Color lab gives a light accent an ink that reads on the page
+{ const T = require("fs").readFileSync(require("path").join(__dirname, "app_template.html"), "utf8"), S = require("fs").readFileSync(require("path").join(__dirname, "js", "12-start.js"), "utf8");
+  ok(/--lift: color-mix\(in srgb, var\(--accent\) 7%, transparent\)/.test(T) && /:root\[data-theme="dark"\] \{ --lift: color-mix\(in srgb, var\(--accent\) 16%, transparent\); --ph-name:/.test(T) && /\.pdates1 \{ --sec-bg: var\(--lift\); \}/.test(T), "2B: the unchosen half of a choice and the dates bar a light tint, stronger in dark");
+  ok(/\.ph-blk \.ph-name \.t \{[^}]*color: var\(--ph-name\)/.test(T) && /\.pdates1 \.pd1-t, \.pdates1 \.pd1 b, \.pdates1\.ph-add > span\) \{ color: var\(--ph-name\); \}/.test(T), "2B: the name and the dates' words in the name's colour");
+  ok(/:root \.ph-sub \.ph-st:not\(\.live\):not\(\.done\) \{ color: var\(--ph-name\); \}/.test(T) && /:root \.ph-sub \.ph-st:not\(\.live\):not\(\.done\)::before \{ background: var\(--ph-ink, var\(--accent\)\); \}/.test(T) && /:root \.pdates1 \.pd1-i \{ color: var\(--ph-ink, var\(--accent\)\); \}/.test(T), "2B: the countdown's words in the name's colour, its dot and the dates icons in the house's colour");
+  ok(/--accent: #6bb6d6; --accent-fg: #183442;/.test(T), "2B: words on the turquoise fill a deep blue in dark, not black");
+  ok(/function labInk\(h, s, l\)/.test(S) && /--sec-ink:\$\{labInk\(x\.h, x\.s, l\)\}/.test(S), "2B: Color lab gives a light accent an ink that reads on the page"); }
