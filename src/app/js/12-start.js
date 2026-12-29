@@ -379,5 +379,5 @@ function viewAdmin() {
       <ul class="room-ll">${L.map(x => `<li><b dir="auto">${esc(x.n)}</b><span>${esc((houseById(x.h) || {}).name || x.h)} · missing ${esc(x.m)}${x.u > 1 ? ` · ${x.u} users` : ""}</span></li>`).join("")}</ul>
       <span class="hint">Lenses users added by hand that the app can't fill in. Copy the list into a chat with Claude: the details are looked up from the makers' specs and come to everyone's copy of the lens with the next update.</span></div>` : ""; })()}
     <p class="hint">Counted from the day each user got this version. "Shared the app" counts the app's own Share button only.</p>
-    <div class="set-group"><h3>Tools</h3><button class="btn" type="button" data-act="lab-open">Color lab · try colors on the real pages</button></div></section>`;
+    <div class="set-group"><h3>Tools</h3><button class="btn" type="button" data-act="lab-open">Color lab</button><p class="hint">Try colors on the real pages.</p></div></section>`;
 }

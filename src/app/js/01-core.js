@@ -311,6 +311,23 @@ function nameHtml(text, q, tail = "") {   // tail: something kept to the last wo
   }
   return units.map((u, i) => { const w = u.slice(); if (w.length > 1 && w[w.length - 1].length <= 4) w.splice(-2, 2, w[w.length - 2] + "\u00a0" + w[w.length - 1]); return `<span class="u${/^\d+(?:\.\d+)?[-–]\d+(?:\.\d+)?mm$/i.test(w.join(" ")) ? " zr" : ""}">${hl(w.join(" "), q)}${i === units.length - 1 ? tail : ""}</span>`; }).join(" ");
 }
+/* a short last word is kept with the word before it (nameHtml's no-break space) where the pair fits a line. Where it doesn't (a narrow
+   screen, large text) the pair would break inside a word, so that space becomes a plain one (Ofir 29.12, via ACC Boss: no word broken
+   in the middle). Run as the page is drawn, as a folder opens and when the width changes; every pair is read first, then written,
+   so the page is laid out once */
+const NM_NB = new WeakMap();   // a text node given plain spaces -> its words as nameHtml wrote them
+function nmFit(roots) {   // roots: the folders just opened, or rows just drawn (default: the whole page)
+  if (typeof document === "undefined" || !document.createRange) return;
+  const units = roots ? [...new Set(roots.flatMap(r => [...r.querySelectorAll(".nm .u")]))] : [...document.querySelectorAll(".nm .u")], nodes = [];
+  for (const u of units) { if (u.closest("details:not([open])")) continue; const tw = document.createTreeWalker(u, 4); let t;
+    while ((t = tw.nextNode())) { const o = NM_NB.get(t); if (o != null) { if (t.data !== o) t.data = o; NM_NB.delete(t); } if (t.data.includes("\u00a0")) nodes.push(t); } }
+  const fix = [];
+  for (const t of nodes) { const d = t.data; for (let i = d.indexOf("\u00a0"); i >= 0; i = d.indexOf("\u00a0", i + 1)) {
+    const a = d.lastIndexOf(" ", i - 1) + 1, e0 = d.indexOf(" ", i + 1), e = e0 < 0 ? d.length : e0, r = document.createRange(); r.setStart(t, a); r.setEnd(t, e);
+    if (new Set([...r.getClientRects()].filter(q => q.width > .5).map(q => Math.round(q.top))).size > 1) fix.push([t, i]); } }
+  for (const [t, i] of fix) { if (!NM_NB.has(t)) NM_NB.set(t, t.data); t.data = t.data.slice(0, i) + " " + t.data.slice(i + 1); }
+  return fix.length;
+}
 /* a lens set on one flowing line, each lens with its stop: "18 T2.9 • 25 T2.1 • 35 T2.1 …" (the set name already says how many); hi marks the focal length being searched */
 /* one lens of a set by its focal length; a zoom in a kit of zooms by its range (Laowa Ranger: 16–30, 28–75, 75–180) */
 const perMM = x => x.z ? `${fmtN(x.z[0])}–${fmtN(x.z[1])}` : fmtN(x.f);
@@ -378,10 +395,10 @@ function ltNext(n, mx) {
    painted (a MutationObserver runs before the next frame) */
 function ltWatch() {
   if (typeof MutationObserver !== "function" || !document.body || ltWatch.on) return; ltWatch.on = true;
-  ltWatch.mo = new MutationObserver(ms => { const ds = ms.map(m => m.target).filter(d => d.open && d.querySelector(".lt[data-lt]")); if (ds.length) ltFit(ds); });   // open all: every folder in one go
+  ltWatch.mo = new MutationObserver(ms => { const ds = ms.map(m => m.target).filter(d => d.open && d.querySelector(".lt[data-lt]")); if (ds.length) ltFit(ds); nmFit(ms.map(m => m.target).filter(d => d.open)); });   // open all: every folder in one go
   ltWatch.mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
 }
-if (typeof addEventListener === "function") { let ltRaf = 0, ltW = 0; addEventListener("resize", () => { if (innerWidth === ltW || ltRaf) return; ltRaf = requestAnimationFrame(() => { ltRaf = 0; ltW = innerWidth; ltFit(); }); }); }
+if (typeof addEventListener === "function") { let ltRaf = 0, ltW = 0; addEventListener("resize", () => { if (innerWidth === ltW || ltRaf) return; ltRaf = requestAnimationFrame(() => { ltRaf = 0; ltW = innerWidth; ltFit(); nmFit(); }); }); }
 /* ---------- specs: lens coverage, camera sensor ---------- */
 const COV_LABEL = { FF: "Full frame", LF: "Large format", S35: "Super 35", "APS-C": "APS-C / S35", S16: "Super 16", MFT: "MFT", MF: "Medium format", "2/3": '2/3" B4' };
 const COV_RANK = { "2/3": 0, S16: 1, MFT: 2, "APS-C": 3, S35: 3, FF: 4, LF: 4, MF: 5 };

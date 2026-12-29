@@ -56,11 +56,13 @@ const lfTag = x => x.sp.set ? `<span class="lf-tag">Set<span class="lf-tagn"> ·
 function lfTagFit() { const list = document.getElementById("fRes"); if (!list) return; const rows = [...list.querySelectorAll(".lf-row")].filter(r => r.querySelector(".lf-tag"));
   list.classList.remove("lf-tag1"); const full = rows.map(r => r.offsetHeight); list.classList.add("lf-tag1");
   const grows = rows.some((r, i) => full[i] > r.offsetHeight + 0.5); list.classList.toggle("lf-tag1", grows); }
+/* a range (a zoom's 18-28mm, a close focus 1'4"–2'5") is one piece on its line, never split at its dash (ACC Boss 29.12, as Add Gear's .zr) */
+const lfKeep = t => String(t).split(/(\d[\d.'"]*\s?[-–]\s?\d[\d.'"]*(?:mm)?)/).map((p, i) => (i % 2 ? `<span class="nw">${esc(p)}</span>` : esc(p))).join("");
 function lfRowHtml(x, g) {   // g: the ruler mark of its band; a lens that is exactly that focal length carries it (data-hit)
   const sp = x.sp, it = x.e.it, md = lensMod(it, sp), fd = frontShow(it, sp);
   const meta = [sp.cov, sp.mounts.filter(m => m !== "Other").join("/"), sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "", md && md.one ? "CF " + modText(md) : "", fd && fd.one ? fd.at() : ""].filter(Boolean);
   const hit = g != null && (sp.zoom ? sp.zoom[0] <= g && g <= sp.zoom[1] : sp.focals.includes(g));
-  return `<button type="button" class="lf-row" data-act="lf-lens" data-id="${esc(x.id)}" data-k="${x.k}"${hit ? ` data-hit="${g}"` : ""}><span class="l1"><span class="nm" dir="auto">${esc(lensShortName(it, sp))}</span><span class="st num">${esc(sp.label || "–")}</span></span><span class="l2">${lfTag(x)}<span class="f num">${lfFl(sp)}mm</span>${meta.length ? " · " + esc(meta.join(" · ")) : ""}</span></button>`;
+  return `<button type="button" class="lf-row" data-act="lf-lens" data-id="${esc(x.id)}" data-k="${x.k}"${hit ? ` data-hit="${g}"` : ""}><span class="l1"><span class="nm" dir="auto">${lfKeep(lensShortName(it, sp))}</span><span class="st num">${esc(sp.label || "–")}</span></span><span class="l2">${lfTag(x)}<span class="f num">${lfFl(sp)}mm</span>${meta.length ? " · " + lfKeep(meta.join(" · ")) : ""}</span></button>`;
 }
 function viewLensFind() {
   const p = cur(), h = houseById(p.houseId), L = lfLenses(h), M = lfMarks(L);

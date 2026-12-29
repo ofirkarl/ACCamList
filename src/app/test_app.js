@@ -4168,3 +4168,17 @@ global.verTest = async () => {
       "Catalog for everyone: Undo is a row like Publish's (what, when), its button one word in the same column, a secondary button");
   } finally { global.window.AC_SHARED = w0; }
 }
+// words off the edge (Ofir 29.12, via ACC Boss, "Save as a list" edge to edge): 8px each side in the selection's, Home's and Preview's
+// tiles; the selection five a row or three over two (never four and one); a range whole in Find a lens; a joined short last word let go
+// where the pair would break inside a word (nmFit), item names and the Media tiles breaking only where a word can't fit
+{
+  const T = fs.readFileSync(require("path").join(__dirname, "app_template.html"), "utf8"), J = n => fs.readFileSync(require("path").join(__dirname, "js", n), "utf8");
+  ok(/\.hs-btn \{ display: grid; justify-items: center; gap: 6px; padding: 10px 8px 9px;/.test(T) && /min-height: calc\(20px \+ 3px \+ 2\.4em \+ 14px\); padding: 7px 8px;/.test(T) && /\.pv-go \.btn \{[^}]*padding: 7px 8px 6px;/.test(T)
+    && /\.house-seg \.hz-nm \{ font-size: min\(1em, calc\(\(100cqi - 6px\) \/ 5\.5\)\); \}/.test(T), "edge: Home's, the selection's and Preview's tiles 8px each side; the house picker's names sized 8px clear");
+  ok(/\.sel-acts \{ display: grid; grid-template-columns: repeat\(5, minmax\(0, 1fr\)\);/.test(T) && /\.sel-acts\.c3 > :nth-child\(4\) \{ grid-column: 2 \/ span 2; \}/.test(T)
+    && /document\.querySelectorAll\("\.sel-acts"\)\.forEach\(g => \{ g\.classList\.remove\("c3"\); if \(\[\.\.\.g\.querySelectorAll\("\.sel-b"\)\]\.some\(spills\)\) g\.classList\.add\("c3"\); \}\);/.test(J("04-views.js")), "edge: the selection's five tiles one row, or three over two with the two in the middle");
+  const L = new Function(js + ";return { lfKeep, nmFit };")();
+  ok(L.lfKeep("Sony FE 50-150mm GM") === 'Sony FE <span class="nw">50-150mm</span> GM' && L.lfKeep(`CF 1'4"–2'5"`) === `CF <span class="nw">1&#39;4&quot;–2&#39;5&quot;</span>` && L.lfKeep("Zeiss <b>") === "Zeiss &lt;b&gt;", "edge: a range is one piece in Find a lens (focal, close focus), the rest escaped");
+  ok(typeof L.nmFit === "function" && /ltFit\(\); ltWatch\(\); nmFit\(\);/.test(J("04-views.js")) && /row\.replaceWith\(nr\); nmFit\(\[nr\]\);/.test(J("05-add-gear.js")) && /if \(ds\.length\) ltFit\(ds\); nmFit\(ms\.map\(m => m\.target\)\.filter\(d => d\.open\)\);/.test(J("01-core.js"))
+    && /\.item \.nm \{ min-width: 0; overflow-wrap: break-word; \}/.test(T) && /\.mc-tile \.t-v \{[^}]*overflow-wrap: break-word;/.test(T), "edge: names break only where a word can't fit; a joined pair that would break inside a word is let go (drawn, redrawn, a folder opened)");
+}

@@ -20,7 +20,8 @@ const BROWSERS = [process.env.CHROME, "C:/Program Files (x86)/Microsoft/Edge/App
 const exe = BROWSERS.find(p => { try { return fs.existsSync(p); } catch (e) { return false; } });
 const WIDTHS = [400, 360, 320], SIZES = [1, 1.3, 1.5];
 // the page ready to measure: its script has run (a busy machine can take longer than a fixed wait) and its fonts are in
-const ready = async pg => { await pg.waitForFunction(() => typeof app === "object" && typeof render === "function", null, { timeout: 30000 }); await pg.evaluate(() => document.fonts.ready.then(() => 0)); await pg.waitForTimeout(250); };
+const ready = async pg => { const up = t => pg.waitForFunction(() => typeof app === "object" && typeof render === "function", null, { timeout: t });   // a busy machine: one reload and a longer wait before giving up (29.12: a 38-minute run lost to one slow page)
+  try { await up(30000); } catch (e) { await pg.goto(pg.url()); await up(90000); } await pg.evaluate(() => document.fonts.ready.then(() => 0)); await pg.waitForTimeout(250); };
 // the screens, each set up in the page (a production with a few items, the views by name)
 const SCREENS = {
   home: `app.view = "home"; render();`,
@@ -122,6 +123,13 @@ const SCREENS = {
   // + a camera, its sheet (Ofir 29.12, from his phone: "FXLion BM-HV300 B-Mount Battery – 28.8V / 293Wh" ran over its row, and no way back):
   // the ×, each name inside its row with equal space above and below
   camkit: `app.pid = P.id; app.view = "production"; app.tab = "list"; { const f = re => [...ITEM.keys()].find(id => ITEM.get(id).h.id === "utopia" && re.test(ITEM.get(id).it.name)); setQty(P, f(/BM-HV300 B-Mount/i), 4); setQty(P, f(/^ARRI Alexa Mini LF$/), 1); } render(); camAddStart(P);`,
+  // states EDGE adds (Code review, 29.12): a picked item in Add Gear's edit mode, the undo bar, a 2nd Unit, Multicam with 3 cameras (and one on the 2nd Unit), the admin page
+  addsel: `const E = newProduction({ name: "T", houseId: "different" }); app.productions.push(E); app.pid = E.id; app.view = "production"; app.tab = "add"; app.editCat = true; app.open = new Set(["filters", "filters/diffusers"]); render(); const r = document.querySelector("#tree li.item.edit[data-row]"); if (r) catSel.add(r.dataset.row); selMode.on = true; selPaint();`,
+  undo: `app.view = "home"; render(); undoable("Removed", "ARRI Alexa Mini LF", () => {});`,
+  unit2: `const Q = copyProduction(P, { name: P.name, mainOf: P.id }); app.productions.push(Q); P.unit2 = Q.id; app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
+  multicam: `P.cams = []; for (let i = 0; i < 3; i++) P.cams.push(camNew(P.cams, "")); app.pid = P.id; app.view = "cams"; render();`,
+  multicam2: `const Q = copyProduction(P, { name: P.name, mainOf: P.id }); app.productions.push(Q); P.unit2 = Q.id; P.cams = []; for (let i = 0; i < 3; i++) { const c = camNew(P.cams, ""); if (i === 2) c.u2 = 1; P.cams.push(c); } app.pid = P.id; app.view = "cams"; render();`,
+  admin: `app.isAdmin = true; app.adminData = []; app.view = "admin"; render();`,
 };
 // things that sit in the middle of their space: [screen, selector, what is above it, what is below it]
 //   "prev" = the element before it; "parentEnd" = the inner bottom edge of its parent section
@@ -194,6 +202,66 @@ const SAME = [
 // control is a decision. The allowed radii, the only ones a control may have:
 //   12px (--r-ctl, the regular button) for a control 40px tall and up, 10px (--r-lg, as .btn.sm) below it;
 //   50% for a true circle (width = height); 0 for the rows of a list; no frame at all for a bare control (text or icon only).
+// EDGE (Ofir 29.12, via ACC Boss, from his phone: "Save as a list" filled its tile edge to edge): every button's words keep a margin
+// inside it, not only "inside". Code review's measurement (its tools/btn_edge.js), on every screen at every width and text size: the words'
+// distance from the button's inner edge (inside the border). A button: 8px left and right, 4px top and bottom. Any kind: nothing clipped,
+// no word broken in its middle, no button running onto another in its layer. Icons (no letters) are left out; a bare control or a row
+// (no frame, or start-aligned) is held to clipping and breaks only. Exceptions, each on purpose:
+//   - a break right after a hyphen, a dash or a slash ("Pro-Mist", "sign-in", "4-Lens") is a warning, not a failure (ACC Boss 29.12:
+//     those are fine; a focal range is kept whole where it is written, .zr in Add Gear, .nw in Find a lens);
+//   - Find a lens's ruler labels (.lf-tk): numbers on a scale, not buttons with words (ACC Boss 29.12, point 8);
+//   - the add row's item chip (.qa .qt) may end its item's name in … (approved 28.12; the whole name in its label and its sheet)
+const EDGE = `(SEL) => {
+  const vis = el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 2 && r.height > 2 && cs.visibility !== "hidden" && +cs.opacity > 0.05; };
+  const els = [...document.querySelectorAll(SEL)].filter(vis), out = [];
+  const sig = el => el.tagName.toLowerCase() + [...el.classList].map(c => "." + c).join("") + (el.dataset.act ? "[" + el.dataset.act + "]" : "");
+  for (const el of els) {
+    if (el.parentElement && el.parentElement.closest(SEL) && els.includes(el.parentElement.closest(SEL))) continue;   // a button inside a button: the outer one
+    const rects = [], words = [];
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n; (n = tw.nextNode());) {
+      if (!n.textContent.trim()) continue;
+      const p = n.parentElement; if (!p || p.closest(".sr, [aria-hidden=true], svg")) continue;
+      const pcs = getComputedStyle(p); if (pcs.visibility === "hidden" || pcs.display === "none") continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      for (const r of rg.getClientRects()) if (r.width > 0.5 && r.height > 0.5) rects.push(r);
+      for (const m of n.textContent.matchAll(/\\S+/g)) { const w = document.createRange(); w.setStart(n, m.index); w.setEnd(n, m.index + m[0].length);
+        const tops = [...new Set([...w.getClientRects()].filter(r => r.width > 0.5).map(r => Math.round(r.top / 3)))]; if (tops.length > 1) words.push(m[0]); }
+    }
+    if (!rects.length) continue;   // icon only
+    const b = el.getBoundingClientRect(), cs = getComputedStyle(el), txt = el.textContent.trim();
+    // what is actually seen of it: inside every ancestor that clips (a closed folder's rows are there but not seen)
+    let v = { l: b.left, r: b.right, t: b.top, b: b.bottom };
+    for (let n = el, a = el.parentElement; a && a !== document.body; n = a, a = a.parentElement) { if (getComputedStyle(n).position === "fixed") break;   // a fixed bar escapes its ancestors' clipping
+      const as = getComputedStyle(a), cx = as.overflowX !== "visible", cy = as.overflowY !== "visible"; if (!cx && !cy) continue;
+      const ab = a.getBoundingClientRect(); if (cx) { v.l = Math.max(v.l, ab.left); v.r = Math.min(v.r, ab.right); } if (cy) { v.t = Math.max(v.t, ab.top); v.b = Math.min(v.b, ab.bottom); } }
+    if (v.r - v.l < 2 || v.b - v.t < 2) continue;
+    const bare = /rgba\\(0, 0, 0, 0\\)|transparent/.test(cs.backgroundColor) && cs.backgroundImage === "none" && !parseFloat(cs.borderLeftWidth) && !parseFloat(cs.borderTopWidth) && cs.boxShadow === "none";
+    const kind = !/[\\p{L}\\p{N}]/u.test(txt) || (txt.length <= 2 && b.width <= 48) ? "icon" : bare ? "bare" : (!/center/.test(cs.textAlign + " " + cs.justifyContent + " " + cs.alignItems) || b.width > innerWidth * 0.6) && !/center/.test(cs.justifyContent + cs.textAlign) ? "row" : "button";
+    if (kind === "icon") continue;
+    const iL = b.left + parseFloat(cs.borderLeftWidth), iR = b.right - parseFloat(cs.borderRightWidth), iT = b.top + parseFloat(cs.borderTopWidth), iB = b.bottom - parseFloat(cs.borderBottomWidth);
+    const L = Math.min(...rects.map(r => r.left)) - iL, R = iR - Math.max(...rects.map(r => r.right)), T = Math.min(...rects.map(r => r.top)) - iT, B = iB - Math.max(...rects.map(r => r.bottom));
+    const lines = new Set(rects.map(r => Math.round(r.top / 4))).size;
+    let clip = false; for (const x of [el, ...el.querySelectorAll("*")]) { const xs = getComputedStyle(x); if ((xs.overflow !== "visible" || xs.textOverflow === "ellipsis") && x.scrollWidth > x.clientWidth + 1 && x.clientWidth > 2) clip = true; /* (a 1px screen-reader text is not a clipped one) */ }
+    let layer = null; for (let a = el; a; a = a.parentElement) { const ps = getComputedStyle(a).position; if (ps === "fixed" || ps === "sticky") { layer = a; break; } }
+    out.push({ el, kind, vbox: v, layer, sig: sig(el), act: el.dataset.act || "", parent: el.parentElement ? sig(el.parentElement) : "", text: el.textContent.trim().replace(/\\s+/g, " ").slice(0, 50), L: +L.toFixed(1), R: +R.toFixed(1), T: +T.toFixed(1), B: +B.toFixed(1),
+      w: Math.round(b.width), h: Math.round(b.height), pl: cs.paddingLeft, pr: cs.paddingRight, pt: cs.paddingTop, lines, clip, mid: words, box: b, ws: cs.whiteSpace });
+  }
+  for (const a of out) for (const c of out) if (a !== c && a.layer === c.layer && !a.el.contains(c.el) && !c.el.contains(a.el)) {   // a fixed or sticky bar over the page it scrolls over is not a collision
+
+    const x = Math.min(a.vbox.r, c.vbox.r) - Math.max(a.vbox.l, c.vbox.l), y = Math.min(a.vbox.b, c.vbox.b) - Math.max(a.vbox.t, c.vbox.t);
+    if (x > 1 && y > 1) (a.over = a.over || []).push(c.text.slice(0, 20));
+  }
+  return out.map(({ el, box, vbox, layer, ...r }) => r);
+}`;
+const EDGE_SEL = 'button, .btn, label.btn, a.btn, [role=button], [role=tab], [role=menuitem], .chip, .seg > *', EDGE_SKIP = ".lf-tk", EDGE_CLIP_OK = ".qt";
+const edgeWhy = x => { const bad = [], warn = [], t = `"${x.text.slice(0, 28)}" in ${x.sig}`;
+  if (x.kind === "button") { const s = Math.min(x.L, x.R), v = Math.min(x.T, x.B); if (s < 8) bad.push(`words ${s}px from the side (8): ${t}`); if (v < 4) bad.push(`words ${v}px from the top or bottom (4): ${t}`); }
+  else if (x.L < 0 || x.R < 0) bad.push(`words past the side: ${t}`);
+  if (x.clip && !x.cok) bad.push(`words clipped: ${t}`);
+  for (const m of x.mid) (/[-–\/]/.test(m) ? warn : bad).push(`"${m}" broken ${/[-–\/]/.test(m) ? "at its hyphen or slash" : "in the middle"}: ${t}`);
+  if (x.over) bad.push(`runs onto ${x.over.slice(0, 2).map(o => `"${o}"`).join(", ")}: ${t}`);
+  return { bad, warn }; };
 const BTN_R = h => (Math.round(h) >= 40 ? "12px" : "10px");
 const ROLE = [
   ["circle", ".stepper button:not(.st-n), .mc-step button, .cx-x, .ub-btn, .lc-sw, .look-dot, .ch-sw, .nt-sw, .lc-line button, .pk-qdone, .cc-hide, .ok-tick"],
@@ -230,7 +298,7 @@ const INPUTS = "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):
 // field (its row is its frame), the Cams page's rows, the Media calculator's tiles, the lens search's boxes, a field inside a search (the
 // search has the line), a quantity box, the import's box while it records (its own ring)
 const FL_ALL = `${INPUTS}, .date-btn, .nsel-btn, label.search, .mc-search, .pk-search`;
-const FL_SKIP = ".stepper *, .qa-f *, .cr-in, .mc-inp *, .finder *, .search *, .mc-search *, .sl-row input, input[type=number], select, .imp-sheet:has(.imp-mic[aria-pressed=\"true\"]) #imp-text";
+const FL_SKIP = ".stepper *, .qa-f *, .cr-in, .mc-inp *, .search *, .mc-search *, .sl-row input, input[type=number], select, .imp-sheet:has(.imp-mic[aria-pressed=\"true\"]) #imp-text";
 // info only, not tappable (Ofir 22.12): a small label with 6px corners (--r-sm), never a pill
 const BADGE_R = "6px", BADGES = ".sel, .tab .num, .nav-tab .num, .mc-unit, .room-tag, .lf-tag";   // .lf-tag: a set's tag on Find a lens (Ofir 28.12)
 // in the page: every text ink a control's box covers, and every two controls covering each other (the controls' own text, a control
@@ -290,7 +358,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       app.settings.welcomed = true; closeModal();
       const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
       app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 60 === 0).forEach(it => setQty(P, it.id, 1));
-      closeModal(); eval(setup); if (!/showModal|impReview|impOpen|prodMenu|cpfOpen|cvPick|repOpen|movOpen|camAddStart/.test(setup)) closeModal(); window.scrollTo(0, 0);   // a screen that is a sheet keeps it open (until 22.12 every sheet was closed here and checked empty)
+      closeModal(); eval(setup); if (!/showModal|impReview|impOpen|prodMenu|cpfOpen|cvPick|repOpen|movOpen|camAddStart|undoable|selPaint/.test(setup)) closeModal(); window.scrollTo(0, 0);   // a screen that is a sheet keeps it open (until 22.12 every sheet was closed here and checked empty)
       await (document.fonts ? document.fonts.ready : Promise.resolve()); await new Promise(r => setTimeout(r, 120));
       if (name === "camstuck") { window.scrollTo(0, 700); await new Promise(r => setTimeout(r, 150)); }
       const IGNORE = ".ph-camb, .qa .qt";   // the camera button's + badge sits on its corner on purpose; the add row's chip may end its item's name in … (approved 28.12 in its preview; the whole name in its label and its sheet)
@@ -300,7 +368,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       for (const r of document.querySelectorAll("#modal .ck-row:not(.imp-row)")) { const n = r.querySelector(".ck-n"); if (!n || !vis(r)) continue; const rb = r.getBoundingClientRect(), nb = n.getBoundingClientRect(), up = nb.top - rb.top, dn = rb.bottom - nb.bottom;
         if (up < 0.5 || dn < 0.5) out.push(`a row's name runs out of its row: "${n.textContent.slice(0, 40)}" (${up.toFixed(1)} / ${dn.toFixed(1)}px)`); else if (Math.abs(up - dn) > 1) out.push(`a row's name off centre: "${n.textContent.slice(0, 40)}" (${up.toFixed(1)} above, ${dn.toFixed(1)} below)`); }
       // text inside its own box (unseen text, a word faded out of the way, is not checked)
-      const holders = document.querySelectorAll(":is(#view, #modal, #preview) :is(button, a.btn, .chip, .tok, [role=tab], .house-opt, .lf-row, .nsel-btn, label.f-field), #lfDrop .lf-w");   // a sheet's and the preview's buttons too (Ofir 23.12: every text sits inside its button)
+      const holders = document.querySelectorAll(":is(#view, #modal, #preview) :is(button, a.btn, .chip, .tok, [role=tab], .house-opt, .lf-row, .nsel-btn), #lfDrop .lf-w");   // a sheet's and the preview's buttons too (Ofir 23.12: every text sits inside its button)
       let n = 0;
       for (const h of holders) { if (!vis(h) || n > 400 || h.matches(IGNORE)) continue; n++;
         const hb = h.getBoundingClientRect(), cs = getComputedStyle(h), L = hb.left + parseFloat(cs.borderLeftWidth), R = hb.right - parseFloat(cs.borderRightWidth);
@@ -433,7 +501,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           if (txt && lineCount(el) > 1) out.push(`more than one line: "${txt}" in ${cls}`);
           if (el.matches(CENTRED) && role !== "icon" && role !== "tool" && txt) { let L = 1e9, R = -1e9; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t;
             while ((t = tw.nextNode())) { if (!t.textContent.trim() || getComputedStyle(t.parentElement).visibility === "hidden") continue; const rg = document.createRange(); rg.selectNodeContents(t); const b = rg.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } }
-            el.querySelectorAll("svg, .hz-dot, .hz-nm, .chip > .dot").forEach(sv => { const b = sv.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } });   // an icon counts; so do the house picker's dot and its name's cell, and a category chip's colour dot (edit mode's chip row, first measured 24.12) (as wide as the column's widest name, Ofir 23.12)
+            el.querySelectorAll("svg, .hz-dot, .hz-nm, .chip > .dot, .cam-useg i").forEach(sv => { const b = sv.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } });   // an icon counts; so do the house picker's dot and its name's cell, and a category chip's colour dot (edit mode's chip row, first measured 24.12) (as wide as the column's widest name, Ofir 23.12)
             const cl = q.left + parseFloat(c.borderLeftWidth) + pl, cr = q.right - parseFloat(c.borderRightWidth) - pr;
             if (L < R && Math.abs((L + R) / 2 - (cl + cr) / 2) > 1.5 && R - L < cr - cl - 2) out.push(`words not in the middle: "${txt}" in ${cls} (${((L + R) / 2 - (cl + cr) / 2).toFixed(1)}px)`); }
           const g = el.parentElement, key = role; if (!groups.has(g)) groups.set(g, {}); (groups.get(g)[key] = groups.get(g)[key] || []).push([cls, Math.round(q.height)]); }
@@ -498,6 +566,9 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     if (r.rows) rows[`@${w}px x${k}`] = Object.assign(rows[`@${w}px x${k}`] || {}, { [name]: r.rows });
     for (const x of [...new Set(r.out)]) bad.push(`${name} @${w}px x${k}: ${x}`);
     for (const x of r.looks || []) LOOKS.push({ scr: name, ...x }); for (const x of r.warn || []) WARN.add(x); for (const x of r.inl || []) INL.push(x);
+    { const ex = await pg.evaluate(({ EDGE, SEL, SKIP, CLIP }) => { const r = eval(EDGE)(SEL); return r; }, { EDGE, SEL: EDGE_SEL, SKIP: EDGE_SKIP, CLIP: EDGE_CLIP_OK });   // EDGE: the words' margin in every button
+      for (const x of ex) { if (new RegExp("(^|[ .])" + EDGE_SKIP.slice(1) + "(\\.|\\[|$)").test(x.sig)) continue; x.cok = new RegExp("(^|[ .])" + EDGE_CLIP_OK.slice(1) + "(\\.|\\[|$)").test(x.sig);
+        const { bad: b2, warn: w2 } = edgeWhy(x); for (const y of b2) bad.push(`${name} @${w}px x${k}: edge: ${y}`); if (w2.length) WARN.add(`edge: words broken at a hyphen or slash in ${x.sig} (allowed)`); } }
     for (const e of errs) bad.push(`${name} @${w}px x${k}: page error ${e}`);
     await pg.close();
   }

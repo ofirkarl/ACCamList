@@ -202,7 +202,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .bname::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--tape); flex: none; }
 .items { list-style: none; margin: 0; padding: 0; }
 .item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px 8px 38px; border-top: 1px solid var(--line); min-width: 0; }
-.item .nm { min-width: 0; overflow-wrap: anywhere; }
+.item .nm { min-width: 0; overflow-wrap: break-word; }
 
 mark { background: var(--mark); color: inherit; border-radius: 2px; }
 
@@ -223,14 +223,14 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
 .lines { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
 .line { display: grid; gap: 6px; border-top: 1px solid var(--line); min-width: 0; }
 .l-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
-.l-top .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; padding-top: 5px; }
+.l-top .nm { flex: 1; min-width: 0; overflow-wrap: break-word; padding-top: 5px; }
 .l-top .note { font-weight: 400; color: var(--muted); }
 .l-meta { font-size: var(--fs-sm); color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; }
 .l-meta .specs { display: contents; }
 .l-bottom { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .l-bottom .auto { font-size: var(--fs-sm); color: var(--muted); }
 .line:first-child { border-top: 0; }
-.line .nm { min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.line .nm { min-width: 0; overflow-wrap: break-word; font-weight: 500; }
 .line .nm small { display: block; font-weight: 400; color: var(--muted); font-size: var(--fs-sm); }
 .line .more { grid-column: 2 / 4; display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .line .more input { flex: 1 1 160px; min-width: 0; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 8px; background: var(--sunken); font-size: var(--fs-md); }
@@ -1142,7 +1142,7 @@ body.kb-up .navbar { transform: translateY(110%); }
 .mc-tile .t-x { min-width: 0; font-weight: 500; text-align: end; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .mc-tile.on .t-x, .mc-card.on .t-x { color: var(--accent); }
 .mc-tile .t-v .t-b { display: block; font-size: var(--fs-md); line-height: 18px; font-weight: 400; color: var(--muted); }
-.mc-tile .t-v { display: block; min-width: 0; font-size: var(--fs-lg); line-height: 20px; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.mc-tile .t-v { display: block; min-width: 0; font-size: var(--fs-lg); line-height: 20px; font-weight: 500; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
 /* a tile's value over its other possible values, unseen: the tile is as tall as its tallest value, so changing a setting moves nothing */
 .mc-tile .t-v.vs { display: grid; }
 .mc-tile .t-v.vs > span { grid-area: 1 / 1; min-width: 0; }
@@ -1159,6 +1159,7 @@ body.kb-up .navbar { transform: translateY(110%); }
 .mc-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-width: 0; border-radius: var(--r-ctl); }
 .mc-card > .mc-tile { padding-inline-end: 4px; background: none; }
 .mc-step { display: flex; align-items: center; gap: 2px; padding-inline-end: 12px; }
+.mc-card.stack { grid-template-columns: minmax(0, 1fr); } .mc-card.stack > .mc-step { justify-self: end; padding-block: 6px 10px; }   /* a word wider than the tile beside the stepper (320px, large text): the stepper under it, the word whole (ACC Boss 29.12) */
 .mc-step button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; font: inherit; font-size: var(--fs-4xl); line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 .mc-step button:disabled { opacity: .4; cursor: default; }
@@ -1295,7 +1296,7 @@ body.kb-room.kb-room-top .app { padding-bottom: 70vh; }
 .l-grid.wide { grid-template-areas: "h n t" "q q q"; }
 .l-grid > .handle { grid-area: h; align-self: center; }
 .l-grid > .nm-col { grid-area: n; display: grid; gap: 4px; align-content: center; min-width: 0; }
-.l-grid > .nm-col .nm { overflow-wrap: anywhere; font-weight: 500; padding-top: 0; }
+.l-grid > .nm-col .nm { overflow-wrap: break-word; font-weight: 500; padding-top: 0; }
 .l-grid > .nm-col .note { font-weight: 400; color: var(--muted); }
 .l-grid > .tools { grid-area: t; justify-self: end; margin-top: 0; }
 .l-grid > .l-bottom { grid-area: q; justify-self: end; }
@@ -1513,7 +1514,7 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .tool-row .num { font-weight: 600; color: var(--fg); }
 /* the start page: four shortcuts above the productions; the archive as one row */
 .home-shorts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 2px 0 20px; }
-.hs-btn { display: grid; justify-items: center; gap: 6px; padding: 10px 2px 9px; border-radius: var(--r-ctl); border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--fs-sm); font-weight: 500; line-height: 15px; box-shadow: var(--frame-shadow); cursor: pointer; min-width: 0; }
+.hs-btn { display: grid; justify-items: center; gap: 6px; padding: 10px 8px 9px; border-radius: var(--r-ctl); border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--fs-sm); font-weight: 500; line-height: 15px; box-shadow: var(--frame-shadow); cursor: pointer; min-width: 0; }
 .hs-btn .hs-i { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--r-lg); background: var(--accent-soft); color: var(--accent); }
 .hs-btn .hs-i svg { width: 21px; height: 21px; }
 .hs-btn .hs-t { max-width: 100%; }
@@ -2010,6 +2011,7 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .cam-useg button[aria-pressed="true"] { color: var(--fg); font-weight: 600; }
 /* the number of cameras on each unit: a small count badge, not more of the title (filled on the unit shown, soft on the other, faint at 0) */
 .cam-useg button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.cam-useg { container-type: inline-size; } .cam-useg button { font-size: min(var(--fs-base), calc((50cqi - 60px) / 4.5)); white-space: nowrap; }   /* "Main Unit" (4.4em) and its count on one line in half the row at any width and text size (29.12) */
 .cam-useg i { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; font-style: normal; font-family: var(--font-mono); font-size: var(--fs-md); font-weight: 700; line-height: 1; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }
 .cam-useg button[aria-pressed="true"] i { background: var(--accent); color: var(--accent-fg); }
 .cam-useg i.zero { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
@@ -2723,7 +2725,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .item > .ext.corner { top: 7px; right: 12px; }
 .item.has-link > .info > .nm-row { padding-inline-end: 26px; }
 .item > .info > .nm-row { display: block; line-height: 22px; }
-.item > .info > .nm-row > .nm { overflow-wrap: anywhere; }
+.item > .info > .nm-row > .nm { overflow-wrap: break-word; }
 .item > .ctl, .item.has-link > .ctl { position: absolute; right: 12px; bottom: 9px; margin: 0; }
 .ctl-sp { display: inline-block; width: 100px; height: 34px; vertical-align: middle; }
 .ctl-sp.blk { display: block; margin-top: 4px; }
@@ -2801,7 +2803,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lines li.line { padding-inline-start: 34px; }
 .line .l-grid.l-g2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n r" "m r" "c c"; column-gap: 10px; row-gap: 4px; align-items: start; position: static; }
 .line .l-g2 > .nm-col { grid-area: n; align-self: start; grid-row: auto; }
-.line .l-g2 > .nm-col .nm { overflow-wrap: anywhere; }
+.line .l-g2 > .nm-col .nm { overflow-wrap: break-word; }
 .line .l-g2 > .l-meta { grid-area: m; align-self: start; }
 .line .l-g2 > .l-per { grid-area: c; min-width: 0; margin-top: 2px; }
 .line .l-g2 > .l-right { grid-area: r; grid-row: 1 / 3; display: grid; justify-items: end; row-gap: 6px; align-self: start; margin-top: -3px; }
@@ -2892,7 +2894,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .pv-mini .btn, .pv-mini .btn:first-child, .pv-mini .btn:last-child { border-radius: var(--r-ctl); height: 44px; }
 .pv-mini .btn + .btn { margin-inline-start: 0; }
 .pv-go { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 6px repeat(3, minmax(0, 1fr)); gap: 7px; max-width: 420px; margin: 0 auto; }
-.pv-go .btn { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 52px; padding: 7px 2px 6px; border-radius: var(--r-ctl); font-size: var(--fs-sm); font-weight: 600; }
+.pv-go .btn { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 52px; padding: 7px 8px 6px; border-radius: var(--r-ctl); font-size: var(--fs-sm); font-weight: 600; }
 .pv-go .btn span { white-space: nowrap; max-width: 100%; }
 .pv-go .btn { min-width: 0; }
 .pv-row.pv-op { flex-wrap: nowrap; }
@@ -3148,7 +3150,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
   .pv-actions { container-type: inline-size; }   /* its em is the page size: 19.8em = 24.75 x the small size (12 of 15) */
   .pv-go .pv-b { container-type: inline-size; }
   .pv-go .btn span { font-size: min(var(--fs-sm), 100cqi / 4.95); letter-spacing: -.01em; }
-  @container (width < calc(19.8em + 63px)) { .pv-go { grid-template-columns: minmax(0, 1fr); } }
+  @container (width < calc(19.8em + 123px)) { .pv-go { grid-template-columns: minmax(0, 1fr); } }   /* + 60px: five tiles, 8px more on each side of each word (ACC Boss 29.12), so Save and Send take a row each sooner, never a word under 12px */
 }
 /* Preview & export on a wide screen (Ofir 21.12, A): Edit document a panel on the right, always open, its tools packed at its top with
    save and send right under them; the paper gets the whole height. A phone or a narrow window keeps the edit part at the bottom */
@@ -3240,10 +3242,10 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lf-gh .num { color: var(--accent); font-weight: 600; }
 .lf-row { display: block; width: 100%; text-align: start; border: 0; border-bottom: 1px solid var(--line); background: var(--surface); padding: 10px 16px; font: inherit; color: var(--fg); cursor: pointer; }
 .lf-row .l1 { display: flex; gap: 12px; align-items: baseline; }
-.lf-row .nm { flex: 1; min-width: 0; display: block; font-size: var(--fs-lg); overflow-wrap: anywhere; transform-origin: 0 50%; }
+.lf-row .nm { flex: 1; min-width: 0; display: block; font-size: var(--fs-lg); overflow-wrap: break-word; transform-origin: 0 50%; }
 .lf-row .st { flex: none; font-size: var(--fs-md); color: var(--lf-ci); transform-origin: 100% 50%; }
 .lf-row .l2 { display: block; margin-top: 2px; font-size: var(--fs-md); color: var(--muted); transform-origin: 0 50%; }
-.lf-row .l2 .f { color: var(--accent); }
+.lf-row .l2 .f { color: var(--accent); white-space: nowrap; }   /* a zoom's range whole (ACC Boss 29.12) */
 /* a set's tag (Ofir 28.12, "C, with the colours of A"): info, not a control; the row is the one tap area */
 .lf-tag { display: inline-block; margin-inline-end: 6px; padding: 0 6px; border-radius: 6px; font-size: var(--fs-sm); font-weight: 600; line-height: 1.3; white-space: nowrap; vertical-align: .06em;
   background: color-mix(in srgb, var(--accent) 15%, var(--surface)); color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
@@ -3363,7 +3365,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 /* found by tools/layout_check.js (17.12): rows of one list share one height; tile and toolbar letters fit their buttons at any text size */
 .tools-list, .help-rows { grid-auto-rows: 1fr; }
 .hs-btn { container-type: inline-size; }
-.hs-btn .hs-t { font-size: min(var(--fs-sm), calc(100cqi / 6.4)); line-height: 1.15; min-height: 2.3em; }   /* V2: grows with the text size, two lines when it must */
+.hs-btn .hs-t { font-size: min(var(--fs-sm), calc(100cqi / 6.4)); line-height: 1.15; min-height: calc(2.3 * min(var(--fs-sm), calc((100cqi + 12px) / 6.4))); }   /* 8px each side (ACC Boss 29.12: words off the edge), sized inside it; the tile as tall as before */   /* V2: grows with the text size, two lines when it must */
 .nt-btn { container-type: inline-size; }
 .nt-a1 { font-size: min(var(--fs-xs), 36cqi); } .nt-a2 { font-size: min(var(--fs-lg), 54cqi); } .nt-a3 { font-size: min(var(--fs-4xl), 78cqi); }   /* three sizes that stay apart */
 .nt-ff { font-size: min(var(--fs-lg), 42cqi); } b.nt-gl, u.nt-gl { font-size: min(var(--fs-xl), 64cqi); } .nt-it { font-size: min(var(--fs-2xl), 70cqi); }
@@ -3470,7 +3472,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
    the same padding on both sides, one line, broken only at a space and never cut; icons 44 square; fields as the field buttons.
    layout_check measures all of it at 400/360/320px and text x1/x1.3/x1.5. */
 :is(.btn:not(.ghost), .pdates1, .tx-pill, .ac-head, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .add, .chip) { min-height: 44px; box-sizing: border-box; }
-:is(.btn:not(.ghost):not(.icon-btn):not(.clear-list):not(.pv-b):not(.sel-b), label.btn) { padding-inline: 16px; }   /* not Preview's save and send tiles: an icon over a word, 2px each side (Ofir 23.12: 16px left WhatsApp 32px of a 68px tile) */
+:is(.btn:not(.ghost):not(.icon-btn):not(.clear-list):not(.pv-b):not(.sel-b), label.btn) { padding-inline: 16px; }   /* not Preview's save and send tiles nor the selection's: an icon over a word, 8px each side (Ofir 23.12: 16px left WhatsApp 32px of a 68px tile; 29.12: never under 8px) */
 :is(.seg > button, .pc-tabs > button) { padding-inline: 12px; }
 :is(.imp-gr, .f-cmp, .cl-chip, .add, .chip) { padding-inline: 14px; }
 :is(.btn, .pdates1, .tx-pill, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .add, .chip) { justify-content: center; text-align: center; overflow-wrap: normal; word-break: normal; }
@@ -3734,8 +3736,10 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 .sel-dock .dock-in { display: grid; gap: 8px; justify-content: stretch; }
 .sel-dock .sel-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .sel-dock .sel-top .btn.ghost { margin-inline-end: -8px; }
-.sel-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(60px, calc(5em + 1px)), 1fr)); gap: 6px; font-size: var(--fs-xs); }   /* 5em: "Duplicate" (4.7em), the longest word, fits a tile with room; 320px at text x1.5 is three a row */
-:root .sel-acts .btn.sel-b { display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: calc(20px + 3px + 2.4em + 14px); padding: 7px 0; border-radius: var(--r-ctl); font-size: var(--fs-xs); font-weight: 600; line-height: 1.2; text-align: center; white-space: normal; box-shadow: var(--frame-shadow); }
+.sel-acts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; font-size: var(--fs-xs); }   /* five a row; where a word doesn't fit its tile (boxFit), three over two, the two in the middle: never four and one (ACC Boss 29.12) */
+.sel-acts.c3 { grid-template-columns: repeat(6, minmax(0, 1fr)); } .sel-acts.c3 > * { grid-column: span 2; } .sel-acts.c3 > :nth-child(4) { grid-column: 2 / span 2; }
+.sel-acts .sel-b { container-type: inline-size; } .sel-acts.c3 .sel-b span { font-size: min(1em, calc(100cqi / 4.9)); }   /* three a row and still too narrow (320px, large text): the word a little smaller, never past its 8px ("Duplicate", 4.7em) */   /* 5em: "Duplicate" (4.7em), the longest word, fits a tile with room; 320px at text x1.5 is three a row */
+:root .sel-acts .btn.sel-b { display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: calc(20px + 3px + 2.4em + 14px); padding: 7px 8px; border-radius: var(--r-ctl); font-size: var(--fs-xs); font-weight: 600; line-height: 1.2; text-align: center; white-space: normal; box-shadow: var(--frame-shadow); }
 #view .sel-acts .btn.sel-b { box-shadow: var(--frame-shadow); }   /* the tiles' one shadow (Ofir 22.12: one style per role) */
 .sel-acts { grid-auto-rows: 1fr; }   /* a second row as tall as the first */
 .sel-acts .sel-b svg { width: 20px; height: 20px; flex: none; }
@@ -3775,6 +3779,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 /* the house picker: each dot in line with the dot above and below it (Ofir 23.12, via ACC Boss); the name's cell is as wide as the
    widest name of its column in the pressed weight, every name of the column stacked in it unseen */
 .house-seg .hz-nm { display: inline-grid; justify-items: start; text-align: start; }
+.house-seg > button { container-type: inline-size; } .house-seg .hz-nm { font-size: min(1em, calc((100cqi - 6px) / 5.5)); }   /* the longest name (Diff-e-rent, 5.4em) 8px clear of the button's sides at any width and text size (ACC Boss 29.12) */
 .house-seg .hz-nm > * { grid-area: 1 / 1; white-space: nowrap; }
 .house-seg .hz-sz { visibility: hidden; font-weight: 600; }
 /* the house picker: the pressed house in its own colour, its border, ring and name (Ofir 23.12, via ACC Boss); the shared toggle look

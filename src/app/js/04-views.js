@@ -53,7 +53,7 @@ function render() {
   if (lookUi.open && app.view !== "settings" && app.view !== "admin") { lookKeep(); look = null; lookUi.open = false; labDraw(); }   // leaving Settings closes the colors panel (what was set is kept)   // a drawer still sliding shut doesn't linger over a page drawn anew
   txSync();   // a wireless set's open drawer follows its counter, or goes with it
   if (addMenuBtn && !addMenuBtn.isConnected) addMenuClose();   // a menu whose "+" was drawn anew goes with it
-  boxFit(); barWatch(); selPaint(); ltFit(); ltWatch();
+  boxFit(); barWatch(); selPaint(); ltFit(); ltWatch(); nmFit();
 }
 /* the page's top bar (search, category chips) stays at the top; an open sub-category's title floats right under it while its
    items scroll by (CSS: --bar-h), so it can be closed from anywhere in it */
@@ -500,9 +500,10 @@ function spills(box) {
 }
 function boxFit() {
   if (typeof document === "undefined" || !document.createTreeWalker) return;
+  document.querySelectorAll(".sel-acts").forEach(g => { g.classList.remove("c3"); if ([...g.querySelectorAll(".sel-b")].some(spills)) g.classList.add("c3"); });   // five a row, or three over two
   document.querySelectorAll(".lc-opts").forEach(o => { o.classList.remove("stack"); if ([...o.querySelectorAll(".cp-seg button, .cr-l")].some(spills)) o.classList.add("stack"); });
   document.querySelectorAll(".media-cam").forEach(m => { const ps = [...m.querySelectorAll(".mc-pair:not(.one)")]; ps.forEach(x => x.classList.remove("stack")); m.classList.add("fit-m");
-    const s = ps.some(x => [...x.querySelectorAll(".mc-tile .t-l, .mc-tile .t-v")].some(spills)); m.classList.remove("fit-m"); if (s) ps.forEach(x => x.classList.add("stack")); });
+    const s = ps.some(x => [...x.querySelectorAll(".mc-tile .t-l, .mc-tile .t-v")].some(spills)); const cs = [...m.querySelectorAll(".mc-card")]; cs.forEach(c => c.classList.remove("stack")); m.classList.add("fit-m"); const cb = cs.filter(c => [...c.querySelectorAll(":scope > .mc-tile .t-v")].some(spills)); m.classList.remove("fit-m"); if (s) ps.forEach(x => x.classList.add("stack")); cb.forEach(c => c.classList.add("stack")); });   // a card whose value has a word wider than its tile: the stepper under it (29.12)
   document.querySelectorAll(".ch-md").forEach(t => { t.style.fontSize = ""; t.style.whiteSpace = ""; const f0 = parseFloat(getComputedStyle(t).fontSize); let f = f0;
     const over = () => { const r = document.createRange(); r.selectNodeContents(t); return r.getBoundingClientRect().width > t.getBoundingClientRect().width + .01; };
     while (over() && f > f0 * .7) { f -= .5; t.style.fontSize = f + "px"; }

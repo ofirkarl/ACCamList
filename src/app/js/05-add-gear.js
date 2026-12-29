@@ -1058,7 +1058,7 @@ function refreshRows(p, ids) {
     document.querySelectorAll(`[data-row="${CSS.escape(id)}"]`).forEach(row => {
       if (!e) return;
       const tmp = document.createElement("ul"); tmp.innerHTML = rowHtml(p, e.it, norm(app.q.trim()));
-      row.replaceWith(tmp.firstElementChild);
+      const nr = tmp.firstElementChild; row.replaceWith(nr); nmFit([nr]);
     });
     if (e) {
       const bk = grpOf(e.it, e.s);
