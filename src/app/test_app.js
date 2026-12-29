@@ -4262,6 +4262,13 @@ global.verTest = async () => {
     B2.app.productions.length = 0; B2.app.view = "home"; await B2.initAccount(); subs2[0]({ docs: [], metadata: { fromCache: false } });
     ok(!B2.app.readFailed && !B2.viewHome().includes(FAIL_T) && B2.viewHome().includes("Start your first equipment list"), "launch: a new user with no lists sees the first Home, not the can't-be-loaded message"); }
 
+  // stats: a page out of sight counts and sends nothing; in sight, as before
+  let w = 0; win.AC_STATS = { write: () => { w++; } };
+  const m0 = B.stats.mins; doc.visibilityState = "hidden"; B.setStatsSent(0); B.statsTick();
+  ok(w === 0 && B.stats.mins === m0, "launch: a page left open out of sight (a desktop tab) writes no stats");
+  doc.visibilityState = "visible"; B.statsTick();
+  ok(w === 1, "launch: a page in sight still sends its stats");
+
   const SRC = js;
   ok(/case "acct-out":[^]*?unsent\.size[^]*?signOutBlockText\(\)/.test(SRC), "launch: the Sign out button waits on unsent changes too");
 })();

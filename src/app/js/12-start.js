@@ -316,7 +316,9 @@ function statsSend(force) {
     dev: { [stats.dev]: { mins: stats.mins, exports: stats.exports, shares: stats.shares, made: Object.keys(stats.seen).length, days: Object.keys(stats.days).length, first: stats.first, last: Date.now(), ver: String(window.AC_BUILD || "").slice(0, 40), errs: stats.errs || 0, err: stats.err ? { t: stats.err.t || 0, m: String(stats.err.m || "").slice(0, 280), view: String(stats.err.view || "").slice(0, 50) } : null } } });
 }
 function statsTick() {
-  if (document.visibilityState === "visible" && Date.now() - statsAct < 120000) { stats.mins++; stats.days[todayIso()] = 1; }
+  // a page left open out of sight (a desktop tab) counts and sends nothing: its numbers went up once, as it was hidden (ACC Boss 29.12)
+  if (document.visibilityState !== "visible") return;
+  if (Date.now() - statsAct < 120000) { stats.mins++; stats.days[todayIso()] = 1; }
   for (const p of app.productions) if (!p.mainOf) stats.seen[p.id] = 1;
   statsDirty = true; lsPut(LS_STATS, stats); statsSend();
 }
