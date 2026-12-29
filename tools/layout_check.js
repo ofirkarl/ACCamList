@@ -139,6 +139,7 @@ const SCREENS = {
   multicam: `P.cams = []; for (let i = 0; i < 3; i++) P.cams.push(camNew(P.cams, "")); app.pid = P.id; app.view = "cams"; render();`,
   multicam2: `const Q = copyProduction(P, { name: P.name, mainOf: P.id }); app.productions.push(Q); P.unit2 = Q.id; P.cams = []; for (let i = 0; i < 3; i++) { const c = camNew(P.cams, ""); if (i === 2) c.u2 = 1; P.cams.push(c); } app.pid = P.id; app.view = "cams"; render();`,
   admin: `app.isAdmin = true; app.adminData = []; app.view = "admin"; render();`,
+  adminwarn: `app.isAdmin = true; window.AC_STATS = Object.assign(window.AC_STATS || {}, { uid: "me", refused: { at: Date.now() - 3600e3, code: "permission-denied" } }); app.adminData = [{ uid: "u2", name: "דנה כהן", account: "dana@example.com", signedIn: true, lists: 3, lenses: [{ n: "Old lens" }, { n: "Another" }], dev: { d1: { mins: 40, exports: 2, made: 3, days: 4, first: Date.now() - 9e8, last: Date.now() - 864e5 } } }]; app.view = "admin"; render();`,   // the Control room with a user, its warning line and old lens names (from Build 29.12)
 };
 // things that sit in the middle of their space: [screen, selector, what is above it, what is below it]
 //   "prev" = the element before it; "parentEnd" = the inner bottom edge of its parent section
@@ -274,7 +275,7 @@ const edgeWhy = x => { const bad = [], warn = [], t = `"${x.text.slice(0, 28)}" 
 const BTN_R = h => (Math.round(h) >= 40 ? "12px" : "10px");
 const ROLE = [
   ["circle", ".stepper button:not(.st-n), .mc-step button, .cx-x, .ub-btn, .lc-sw, .look-dot, .ch-sw, .nt-sw, .lc-line button, .pk-qdone, .cc-hide, .ok-tick"],
-  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .sl-head, .pv-fold, .handle, .sb-cancel, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star, .add-menu > button, .qa-tg, .qa-w > button, .qa .go"],   // .qa-*: the Camera List's add row, words in the row (Ofir 28.12)
+  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .sl-head, .pv-fold, .handle, .sb-cancel, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .room-ck, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star, .add-menu > button, .qa-tg, .qa-w > button, .qa .go"],   // .qa-*: the Camera List's add row, words in the row (Ofir 28.12)
   ["segment", ".seg > button, .pc-tabs > button"],
   ["row", ".lf-row"], ["scale", ".lf-tk"],
   ["primary", ".btn.primary, .btn.pri"],
