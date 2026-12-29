@@ -4,6 +4,12 @@ const SS_IN_APP = "accam-in-app";
 const LS_APK_VER = "accam-apk-ver";
 const LS_APK_AT = "accam-apk-at", LS_APK_LAST = "accam-apk-last", APK_EVERY = 36e5, APK_WAIT = 6e4, APK_RETRY = 3e5, APK_TRIES = 3;
 let apkHave = 0, apkInApp = false, apkBusy = false, apkTries = 0;
+/* a new version of the site, used by verRestore in the start below (ACC Boss 29.12): declared before it */
+const LS_VER_AT = "accam-ver-at", LS_VER_FAIL = "accam-ver-fail", SS_VER = "accam-ver-go", VER_EVERY = 36e5, VER_WAIT = 1e4, VER_FRESH = 6e4;
+const VER_VIEWS = ["home", "production", "tools", "settings", "help"];
+let verBusy = false, verNew = 0, verWaitT = 0;
+const verNum = s => /^\d{12}$/.test(String(s || "")) ? +s : 0;   // a published version (yyyymmddhhmm); a local or test build has none
+const verOf = sw => verNum((/const CACHE = 'accam-(\d{12})'/.exec(sw || "") || [])[1]);
 app.productions = lsGet(LS_KEY, []);
 if (!Array.isArray(app.productions)) app.productions = [];
 for (const pr of app.productions) { upData(pr, "production"); prodPrevReset(pr); }
@@ -20,6 +26,7 @@ unitRepair();
   const ui = lsGet(LS_UI, {}), recent = ui.at && Date.now() - ui.at < RESUME_MS;
   if (recent && ui.view === "production" && app.productions.some(p => p.id === ui.pid)) { app.view = "production"; app.pid = ui.pid; app.tab = ["add", "fav", "list", "media"].includes(ui.tab) ? ui.tab : "add"; }
   else if (needsWelcome()) app.view = "welcome";
+  verRestore();
   inAppCheck();
   try { const av = apkVersion(); if (av) window.AC_APP_VERSION = av; } catch (e) {}   // the Android app's version, for Settings (Design 22.12)
   try { if (localStorage.getItem("accam-del-said")) { localStorage.removeItem("accam-del-said"); setTimeout(() => toast("Your data is deleted. To remove the sign-in too, sign in and delete once more."), 800); } } catch (e) {}
@@ -92,6 +99,87 @@ function sendAppBack(draw) {
 }
 if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("hashchange", () => sendAppBack(true));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") uiSave(); else if (document.visibilityState === "visible") apkBack(Date.now()); });
+
+/* ---------- a new version of the site (ACC Boss 29.12). A page kept open, or one a phone resumes after days, ran the code it was opened
+   with until it was reloaded, and a slow open (over the service worker's 2 s) opened the copy saved on the phone. Now the app asks
+   the site which version it has (sw.js names it) on coming back to it, at most once an hour, and once after each open; a newer one is
+   loaded only at a safe moment: no sheet, preview or panel open, no field focused, no drag or edit mode, every change saved (or kept on
+   this phone when the account can't be reached), on a page it can come back to. Till then it waits and tries again every 10 s. The new
+   service worker is installed first, so even a slow network opens the new copy; the page comes back on the same screen, tab and
+   scroll place. Never offline, never twice for one version within the hour (a reload that still got the old copy says so), no prompt. */
+function verSafe() {
+  if (typeof document === "undefined" || document.visibilityState === "hidden") return false;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
+  if (!VER_VIEWS.includes(app.view)) return false;
+  if (document.getElementById("modal") || document.getElementById("preview") || lookUi.open) return false;
+  const a = document.activeElement, kb = document.body && document.body.classList && document.body.classList.contains("kb-up"); if (typing() || (a && a.isContentEditable) || kb) return false;
+  if (drag.pending || drag.on || selMode.on || app.sel || app.editCat || app.editList || app.editing) return false;
+  if (ntPending || lsFailed) return false;   // the notepad's last words not yet kept; this phone's storage full (what it holds may be older)
+  if (timers.size || (dirty.size && COL)) return false;   // a change still on its way to the account (with no account to reach, it is kept on this phone and goes up on the next open)
+  return true;
+}
+async function verCheck(now, force) {
+  if (verBusy || verNew || !verNum(window.AC_BUILD) || typeof fetch !== "function") return "";
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
+  if (!force) { let at = 0; try { at = +(localStorage.getItem(LS_VER_AT) || 0) || 0; } catch (e) {} if (now - at < VER_EVERY) return "recent"; }
+  verBusy = true; let v = 0;
+  try { const r = await fetch("sw.js", { cache: "no-store" }); if (r.ok) v = verOf(await r.text()); } catch (e) {}
+  verBusy = false;
+  if (!v) return "no answer";   // tried again on the next return
+  try { localStorage.setItem(LS_VER_AT, String(now)); } catch (e) {}
+  if (v <= verNum(window.AC_BUILD)) return "up to date";
+  const f = lsGet(LS_VER_FAIL, null); if (f && f.v === v && now - f.at < VER_EVERY) return "failed";   // a reload for it brought the old copy: not again this hour
+  verNew = v; verTry(); return "new";
+}
+function verTry() { clearTimeout(verWaitT); if (!verNew) return; if (!verSafe()) { verWaitT = setTimeout(verTry, VER_WAIT); return; } verGo(); }
+/* the new service worker, installed and in charge (it drops the old saved copy), or 15 s, whichever is first */
+function verSw() {
+  const sw = typeof navigator !== "undefined" && navigator.serviceWorker; if (!sw || !sw.getRegistration) return Promise.resolve();
+  const wait = new Promise(res => sw.getRegistration().then(reg => reg ? reg.update().then(() => {
+    const w = reg.installing || reg.waiting; if (!w || w.state === "activated") return res();
+    w.addEventListener("statechange", () => { if (w.state === "activated" || w.state === "redundant") res(); });
+  }) : res()).catch(() => res()));
+  return Promise.race([wait, new Promise(res => setTimeout(res, 15000))]);
+}
+const verStack = () => hist.stack.filter(x => !x.browseP && VER_VIEWS.includes(x.view)).map(x => ({ key: x.key, view: x.view, pid: x.pid, tab: x.tab, setFrom: x.setFrom, scroll: x.scroll || 0 }));
+async function verGo() {
+  await verSw();
+  if (!verSafe()) { verTry(); return; }   // something began while the new version was being fetched: wait for the next safe moment
+  lsSave(); lsPut(LS_SET, app.settings); uiSave();
+  if (lsFailed) { verNew = 0; return; }   // this phone couldn't keep the lists just now: no reload (the next open still gets the new version)
+  try { sessionStorage.setItem(SS_VER, JSON.stringify({ v: verNew, at: Date.now(), view: app.view, pid: app.pid, tab: app.tab, cat: app.cat, q: app.q || "", lq: app.lq || "", fq: app.fq || "",
+    open: [...app.open], setFrom: app.setFrom || null, scroll: window.scrollY || 0, stack: verStack() })); } catch (e) {}
+  const q = (location.search || "").replace(/^\?/, "").split("&").filter(x => x && !/^shared=/.test(x)).join("&");
+  location.replace(location.pathname + (q ? "?" + q : ""));
+}
+/* the first moments after that reload: the same screen, tab, search, open folders and scroll place; and if it still got the old copy,
+   it is noted so this version isn't tried again for an hour */
+function verRestore() {
+  let s = null; try { s = JSON.parse(sessionStorage.getItem(SS_VER) || "null"); sessionStorage.removeItem(SS_VER); } catch (e) {}
+  if (!s || typeof s !== "object" || !(Date.now() - (s.at || 0) < VER_FRESH)) return null;
+  if (verNum(window.AC_BUILD) < s.v) lsPut(LS_VER_FAIL, { v: s.v, at: Date.now() });
+  if (!VER_VIEWS.includes(s.view) || (s.view === "production" && !app.productions.some(p => p.id === s.pid))) return s;
+  Object.assign(app, { view: s.view, pid: s.pid, tab: s.tab || "add", cat: s.cat || "all", q: String(s.q || ""), lq: String(s.lq || ""), fq: String(s.fq || ""), setFrom: s.setFrom || null });
+  if (Array.isArray(s.open)) app.open = new Set(s.open.map(String));
+  if (Array.isArray(s.stack)) hist.stack = s.stack.filter(x => x && VER_VIEWS.includes(x.view) && (x.view !== "production" || app.productions.some(p => p.id === x.pid)));
+  verScroll(+s.scroll || 0);
+  return s;
+}
+/* the scroll place, set again as the page settles (its fonts load after the first drawing and the browser's scroll anchoring moves it),
+   until the user touches the page */
+function verScroll(y) {
+  if (typeof window === "undefined" || !window.scrollTo || !window.addEventListener) return;
+  let user = false; const stop = () => { user = true; };
+  for (const e of ["touchstart", "pointerdown", "wheel", "keydown"]) window.addEventListener(e, stop, { once: true, passive: true });
+  const go = () => { if (!user && Math.abs((window.scrollY || 0) - y) > 1) window.scrollTo(0, y); };
+  for (const ms of [0, 300, 900, 2000]) setTimeout(go, ms);
+  if (typeof document !== "undefined" && document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(go, 0)).catch(() => {});
+}
+if (typeof window !== "undefined" && window.addEventListener) {
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { verCheck(Date.now(), false); if (verNew) verTry(); } });
+  window.addEventListener("pageshow", e => { if (e && e.persisted) verCheck(Date.now(), false); });
+  setTimeout(() => verCheck(Date.now(), true), 15000);   // once after each open: a slow open may have opened the saved copy
+}
 
 /* ---------- App colors. Every user picks the app's colors in Settings: one of the ready palettes (each a color and its opposite), or
    their own (Custom) in a small panel at the bottom of the screen whose sliders recolor the real pages as they move. The choice is

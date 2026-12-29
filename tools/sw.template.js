@@ -42,6 +42,8 @@ self.addEventListener('fetch', e => {
   if (req.method === 'POST' && new URL(req.url).searchParams.has('share-target')) { e.respondWith(takeShare(req)); return; }
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // the worker itself, which the app reads to learn the site's version (ACC Boss 29.12): always the network, never a saved copy
+  if (url.origin === self.location.origin && url.pathname.endsWith('/sw.js')) return;
   // the app's own files: the network first (so an update shows at once), the saved copy when offline
   if (url.origin === self.location.origin) {
     // a slow network: after WAIT_MS the copy on the phone opens, and the network's answer still updates it for next time

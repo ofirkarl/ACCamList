@@ -77,6 +77,50 @@ const server = http.createServer((q, r) => {
       ok(offer && ver === "1.21", `opened from the Android app: a newer version is offered, and the app knows its own version (${asked}, ${offer ? "offered" : "no offer"}, ${ver || "no version"})`);
       await actx.close();
     }
+    // a page kept open gets a new version (ACC Boss 29.12): the same site served as an old and then a new published version; the page,
+    // left open on a list, is "come back to" and loads the new one by itself, on the same list, tab and scroll place
+    {
+      const crypto = require("crypto"), V = { old: "202601010000", new: "202601010100" }; let mode = "old";
+      const csp = t => "'sha256-" + crypto.createHash("sha256").update(t.replace(/\r\n?/g, "\n"), "utf8").digest("base64") + "'";   // the browser hashes a script with LF line ends
+      const asV = (f, v) => {
+        let t = fs.readFileSync(f, "utf8");
+        if (f.endsWith("sw.js")) return t.replace("'accam-check'", `'accam-${v}'`);
+        const at = t.indexOf('window.AC_BUILD = "check"'); if (at < 0) return t;
+        const from = t.lastIndexOf("<script>", at) + 8, to = t.indexOf("</script>", at), o = t.slice(from, to), n = o.replace('window.AC_BUILD = "check"', `window.AC_BUILD = "${v}"`);
+        return (t.slice(0, from) + n + t.slice(to)).replace(csp(o), csp(n));   // the page names its scripts by fingerprint (CSP)
+      };
+      const vs = http.createServer((q, r) => {
+        let p = decodeURIComponent(new URL(q.url, "http://x").pathname); if (p.endsWith("/")) p += "index.html";
+        if (p === "/config.js") { r.writeHead(200, { "content-type": TYPES[".js"] }); r.end("window.AC_CONFIG = {};"); return; }   // no sign-in: the lists are on the phone
+        const f = path.join(OUT, p); if (!f.startsWith(OUT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+        r.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" });
+        if (/\/(index\.html|sw\.js)$/.test(p)) r.end(asV(f, V[mode])); else fs.createReadStream(f).pipe(r);
+      });
+      await new Promise(res => vs.listen(0, "127.0.0.1", res));
+      const vctx = await browser.newContext({ viewport: { width: 400, height: 860 }, isMobile: true, hasTouch: true, serviceWorkers: "allow" }), vp = await vctx.newPage(), verr = [];
+      await vctx.route(/^https:\/\/([a-z0-9-]+\.googleapis\.com|apis\.google\.com|[a-z0-9-]+\.firebaseapp\.com|www\.gstatic\.com\/(firebasejs|recaptcha)|www\.google\.com\/recaptcha)\//, r => r.abort());
+      vp.on("pageerror", e => verr.push(String(e)));
+      const until = async (fn, ms) => { for (const end = Date.now() + ms; ;) { let v; try { v = await vp.evaluate(fn); } catch (e) {} if (v || Date.now() > end) return v; await new Promise(r => setTimeout(r, 300)); } };
+      try {
+        await vp.goto(`http://127.0.0.1:${vs.address().port}/`, { waitUntil: "load" });
+        await until(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller) && typeof app !== "undefined", 20000);
+        const before = await vp.evaluate(() => { app.settings.welcomed = true; closeModal(); if (document.activeElement) document.activeElement.blur();
+          const h = HOUSES.find(x => x.id === "utopia") || HOUSES[0], p = newProduction({ name: "בדיקת גרסה", houseId: h.id }); app.productions.push(p);
+          [...ITEM.keys()].filter(k => ITEM.get(k).h === h).filter((k, i) => i % 25 === 0).slice(0, 40).forEach(id => setQty(p, id, 1));
+          touch(p); lsPut(LS_SET, app.settings); Object.assign(app, { view: "production", pid: p.id, tab: "list" }); render(); window.scrollTo(0, 500);
+          return { v: window.AC_BUILD, pid: p.id, n: Object.keys(p.items).length, y: Math.round(window.scrollY) }; });
+        mode = "new";
+        await new Promise(r => setTimeout(r, 1500));   // the change is kept (on the phone: no account here)
+        await vp.evaluate(() => closeModal()); await new Promise(r => setTimeout(r, 1000));   // a coverage warning the lines brought, closed
+        const yBack = await vp.evaluate(() => { localStorage.removeItem("accam-ver-at"); document.dispatchEvent(new Event("visibilitychange")); return Math.round(window.scrollY); });   // back in the app
+        const got = await until(() => window.AC_BUILD === "202601010100", 45000);
+        const after = got ? await until(() => typeof app !== "undefined" && app.view === "production" && cur() ? { v: window.AC_BUILD, view: app.view, tab: app.tab, pid: app.pid, n: Object.keys(cur().items).length, y: Math.round(window.scrollY) } : null, 5000) : null;
+        await new Promise(r => setTimeout(r, 600));
+        const y2 = await vp.evaluate(() => Math.round(window.scrollY)).catch(() => -1);
+        ok(before.v === V.old && !!after && after.v === V.new && after.pid === before.pid && after.tab === "list" && after.n === before.n && Math.abs(y2 - yBack) <= 2 && !verr.length,
+          `a page kept open loads a new version when it is come back to, on the same list, tab and scroll place, its lines kept (${before.v} → ${after ? after.v : "no reload"}, ${before.n}/${after ? after.n : "-"} lines, scroll ${yBack}/${y2})` + (verr.length ? ": " + verr.slice(0, 2).join(" | ") : ""));
+      } finally { await vctx.close(); vs.close(); }
+    }
     ok(!errors.length, "the page opens with no script error" + (errors.length ? ": " + errors.slice(0, 3).join(" | ") : ""));
     ok(!r.csp.length, "nothing is blocked by the page's Content-Security-Policy" + (r.csp.length ? ": " + r.csp.slice(0, 5).join(" | ") : ""));
     ok(r.houses >= 5 && r.items > 1000, `the catalog file is there: ${r.houses} rental houses, ${r.items} items`);
