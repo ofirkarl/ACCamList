@@ -1576,7 +1576,6 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .sh-row { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; gap: 12px; padding-block: 10px; border-top: 1px solid var(--line); }
 .sh-row .hint { margin: 2px 0 0; }
 .sh-row .btn { width: 112px; justify-content: center; }
-.sh-undo { border-top: 1px solid var(--line); padding-top: 10px; }
 .sh-list { margin: 0 0 12px; padding-inline-start: 18px; line-height: 1.7; }
 .sh-list ul { margin: 0 0 4px; padding-inline-start: 18px; list-style: disc; }
 .sh-list ul li { overflow-wrap: anywhere; }
@@ -3413,8 +3412,19 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :is(.btn.primary, .btn.pri):not(:hover) { border: 1px solid var(--accent); background: var(--accent); box-shadow: var(--sh-btn); color: var(--accent-fg); }
 :is(.btn.primary, .btn.pri) { font-weight: 600; }
 /* secondary */
-:is(.btn:not(.primary):not(.pri):not(.danger):not(.clear-list):not(.icon-btn):not(.ghost), .pdates1, .tx-pill, .ac-head, label.btn):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh-btn); color: var(--fg); }
-:is(.btn:not(.primary):not(.pri):not(.danger):not(.clear-list):not(.icon-btn):not(.ghost), .pdates1, .tx-pill, .ac-head, label.btn) { font-weight: 600; }
+/* (Ofir 29.12, option 3 "thin outline", picked from the buttons preview): a thin outline in the action colour, no fill, no shadow,
+   the words in the action colour; the same in every state, hover and press only tint it (nothing moves); disabled: the line and the
+   words go quiet (still 4.5:1), the same for every house. The dates bar's date stays in the text colour (information, not an action) */
+:root { --sec-ink: color-mix(in srgb, var(--accent) 72%, var(--fg)); --sec-line: color-mix(in srgb, var(--accent) 85%, var(--line)); }
+:is(.btn:not(.primary):not(.pri):not(.danger):not(.clear-list):not(.icon-btn):not(.ghost):not(.pv-b):not(.sel-b), .pdates1, .ac-head, label.btn):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on) { border: 1px solid var(--sec-line); background: transparent; box-shadow: none; color: var(--sec-ink); transform: none; }
+@media (hover: hover) { :is(.btn:not(.primary):not(.pri):not(.danger):not(.clear-list):not(.icon-btn):not(.ghost):not(.pv-b):not(.sel-b), .pdates1, .ac-head, label.btn):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not([disabled]):hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); } }
+:is(.btn:not(.primary):not(.pri):not(.danger):not(.clear-list):not(.icon-btn):not(.ghost):not(.pv-b):not(.sel-b), .pdates1, .ac-head, label.btn):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not([disabled]):active { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+:is(.btn:not(.primary):not(.pri):not(.danger):not(.clear-list):not(.icon-btn):not(.ghost):not(.pv-b):not(.sel-b), .pdates1, .ac-head, label.btn):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):is([disabled], [aria-disabled="true"]) { border-color: var(--line); background: transparent; color: var(--muted); opacity: 1; }
+:is(.pdates1 .pd1-t, .pdates1 .pd1 b, .pdates1.ph-add > span) { color: var(--fg); }
+:is(.btn:not(.primary):not(.pri):not(.danger):not(.clear-list):not(.icon-btn):not(.ghost):not(.pv-b):not(.sel-b), .pdates1, .ac-head, label.btn) { font-weight: 600; }
+/* the TX/RX count in an item row keeps the look it had (item rows stay as they are, ACC Boss 29.12) */
+.tx-pill:not(:hover) { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh-btn); color: var(--fg); }
+.tx-pill { font-weight: 600; }
 /* a button that looks like a field */
 :is(.nsel-btn, .date-btn, #prodForm .date-btn):not(:hover) { border: 1px solid var(--field-line); background: var(--surface); box-shadow: var(--sh-field); color: var(--fg); font-weight: 400; }
 /* icon: the home tiles' frame, the icon in the accent (Ofir 24.12, option 1: the tint alone melted into the light background) */
@@ -3423,12 +3433,33 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :is(.btn.danger, .btn.clear-list):not(.armed):not(:hover) { border: 1px solid transparent; background: color-mix(in srgb, var(--danger) 8%, var(--surface)); box-shadow: none; color: var(--danger); }
 :is(.btn.danger, .btn.clear-list) { font-weight: 600; }
 /* tile */
-:is(.hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--frame-shadow); color: var(--fg); }
+:is(.hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .btn.pv-b, .btn.sel-b):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--frame-shadow); color: var(--fg); }
 .house-opt:not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { background: var(--surface); box-shadow: var(--frame-shadow); color: var(--fg); }   /* its border keeps the house's colour */
 .add-head:not(:hover) { box-shadow: var(--frame-shadow); color: var(--fg); }   /* dashed and open, an empty place */
 /* segment */
-:is(.seg > button, .pc-tabs > button):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 78%, transparent); box-shadow: none; color: var(--fg); font-weight: 500; }
-:is(.seg > button, .pc-tabs > button):is([aria-pressed="true"], [aria-selected="true"], .on) { border: 1px solid var(--accent); background: var(--surface); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); font-weight: 600; }
+/* (Ofir 29.12, option 3): the choices joined in one thin ink outline, no fill, no shadow; the chosen one filled in ink, its words in the
+   page colour (the inverse, not a colour alone). One weight in both states, so choosing moves nothing. Joined where they sit in one row;
+   the house picker (five over three rows) keeps its gap, each its own outline. The chosen house
+   keeps its own colour (below) */
+:is(.seg > button, .pc-tabs > button):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on) { border: 1px solid var(--fg); background: transparent; box-shadow: none; color: var(--fg); font-weight: 600; transform: none; }
+:is(.seg > button, .pc-tabs > button):is([aria-pressed="true"], [aria-selected="true"], .on) { border: 1px solid var(--fg); background: var(--fg); box-shadow: none; color: var(--bg); font-weight: 600; transform: none; }
+@media (hover: hover) { :is(.seg > button, .pc-tabs > button):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):hover { background: color-mix(in srgb, var(--fg) 7%, transparent); } }
+:is(.seg > button, .pc-tabs > button):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):active { background: color-mix(in srgb, var(--fg) 12%, transparent); }
+:is(.seg:not(.house-seg), .pc-tabs) { gap: 0; }
+:is(.seg:not(.house-seg), .pc-tabs) > button { border-radius: 0; }
+:is(.seg:not(.house-seg), .pc-tabs) > button + button { margin-inline-start: -1px; }
+:is(.seg:not(.house-seg), .pc-tabs) > button:first-child { border-start-start-radius: var(--r-ctl); border-end-start-radius: var(--r-ctl); }
+:is(.seg:not(.house-seg), .pc-tabs) > button:last-child { border-start-end-radius: var(--r-ctl); border-end-end-radius: var(--r-ctl); }
+.pc-tabs > button:is([aria-selected="true"], .on) .num { color: inherit; }
+:root .house-seg > button[data-house][aria-pressed="true"] { background: color-mix(in srgb, var(--hc) 9%, var(--surface)); }
+/* the same choice made of radio buttons (Settings' Light / Dark / Auto, Share's PDF / Word): one look with the buttons, joined */
+.seg label > span { display: flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; padding: 6px 12px; border: 1px solid var(--fg); border-radius: 0; background: transparent; box-shadow: none; color: var(--fg); font-weight: 600; }
+.seg label + label { margin-inline-start: -1px; }
+.seg label + label span { border-inline-start: 1px solid var(--fg); }
+.seg label:first-child > span { border-start-start-radius: var(--r-ctl); border-end-start-radius: var(--r-ctl); }
+.seg label:last-child > span { border-start-end-radius: var(--r-ctl); border-end-end-radius: var(--r-ctl); }
+.seg input:checked + span { border-color: var(--fg); background: var(--fg); box-shadow: none; color: var(--bg); font-weight: 600; }
+.seg:has(> label) { gap: 0; }
 /* choice */
 :is(.chip, .imp-gr, .f-cmp, .cl-chip):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { border: 1px solid var(--line); background: var(--surface); box-shadow: none; color: var(--fg); font-weight: 600; }
 :is(.imp-gr, .f-cmp, .cl-chip):is([aria-pressed="true"], [aria-selected="true"], .on) { border: 1px solid var(--accent); background: var(--accent); box-shadow: none; color: var(--accent-fg); font-weight: 600; }
@@ -3474,7 +3505,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 .imp-sheet .modal-actions:has(.imp-voice) > :is(.btn, label.btn) { padding-block: 0; }   /* 44 tall as the mic beside them, with large text too */
 .imp-voice { display: contents; }
 .imp-voice .imp-mic { flex: none; position: relative; }
-.imp-voice .imp-lang { flex: 1 0 auto; display: flex; gap: 6px; }
+.imp-voice .imp-lang { flex: 1 0 auto; display: flex; gap: 0; }   /* joined, as every choice (option 3, 29.12) */
 .imp-voice .imp-lang button { flex: 1 0 52px; }
 .imp-mic[aria-pressed="true"]:not(:hover) { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .imp-mic[aria-pressed="true"]::after { content: ""; position: absolute; top: 6px; inset-inline-end: 6px; width: 8px; height: 8px; border-radius: 50%; background: #ff6b5e; box-shadow: 0 0 0 2px var(--accent); animation: imp-rec 1.2s ease-in-out infinite; }
@@ -3625,7 +3656,7 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 /* Copy to (Ofir 23.12, option C): the copy sheet's two toggles (direction, then one of my lists | a new list) in the one segment look, two
    even halves; each list with its house's bar at the start; a new list a block with the picked house's bar on top; the hint's two lines
    kept (nothing moves when the house changes); in the check, each group a block with a colour bar (Similar the complement: look at it) */
-:root .cpf-sheet :is(.cpf-dir, .cv-tgt) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; margin: 0 0 10px; }
+:root .cpf-sheet :is(.cpf-dir, .cv-tgt) { display: grid; grid-template-columns: 1fr 1fr; gap: 0; width: 100%; margin: 0 0 10px; }
 :root .cpf-sheet :is(.cpf-dir, .cv-tgt) > button { min-height: 44px; }
 :root .cpf-src { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--frame-shadow); font-weight: 600; }   /* a list to copy: a tile, in the tiles' one look (Ofir 22.12) */
 :root .cpf-sheet .cpf-src[data-act="cv-pick"] { border-inline-start: 4px solid var(--hc, var(--line)); }   /* Copy to: each list with its house's bar at the start */

@@ -4150,3 +4150,21 @@ global.verTest = async () => {
   const ev = fs.readFileSync(require("path").join(__dirname, "js/10-events.js"), "utf8");
   ok((ev.match(/case "cam-add":/g) || []).length === 1 && /if \(app\.view === "cams"\) \{ if \(camNewStart\(p, !!b\.dataset\.u\)\) camPicker\("cam"\); break; \}/.test(ev), "one cam-add case: the Cameras page's + no longer runs a production's camera B");
 }
+// option 3, "thin outline" (Ofir 29.12, via ACC Boss): a secondary button is a thin line in the action colour, no fill, no shadow; a
+// choice is one joined outline, the chosen one filled in ink; disabled goes quiet without fading; Catalog for everyone's Undo is a row
+// like Publish's, its button one word in the same column
+{
+  const T = fs.readFileSync(require("path").join(__dirname, "app_template.html"), "utf8");
+  const sec = T.match(/:is\(\.btn:not\(\.primary\)[^{]*\.pdates1, \.ac-head, label\.btn\):not\(\[aria-pressed="true"\]\):not\(\[aria-selected="true"\]\):not\(\.on\) \{([^}]*)\}/);
+  ok(sec && /background: transparent/.test(sec[1]) && /box-shadow: none/.test(sec[1]) && /border: 1px solid var\(--sec-line\)/.test(sec[1]) && /color: var\(--sec-ink\)/.test(sec[1]) && /--sec-line: color-mix\(in srgb, var\(--accent\) \d+%/.test(T), "option 3: a secondary button is a thin outline in the action colour, no fill, no shadow");
+  ok(/:not\(\.on\):is\(\[disabled\], \[aria-disabled="true"\]\) \{ border-color: var\(--line\); background: transparent; color: var\(--muted\); opacity: 1; \}/.test(T), "option 3: a disabled secondary button goes quiet (line and muted words), not faded");
+  ok(/:is\(\.seg > button, \.pc-tabs > button\):is\(\[aria-pressed="true"\], \[aria-selected="true"\], \.on\) \{ border: 1px solid var\(--fg\); background: var\(--fg\); box-shadow: none; color: var\(--bg\); font-weight: 600;/.test(T)
+    && /:is\(\.seg:not\(\.house-seg\), \.pc-tabs\) \{ gap: 0; \}/.test(T) && /\.tx-pill:not\(:hover\) \{ border: 1px solid var\(--line\); background: var\(--surface\)/.test(T), "option 3: choices joined, the chosen one in ink; the TX/RX count in an item row keeps its look");
+  const S = new Function(js + ";return { app, SHARED, sharedHtml };")();
+  const w0 = global.window.AC_SHARED; global.window.AC_SHARED = {}; S.app.isAdmin = true; S.SHARED.fitussi = { at: "2026-12-26T10:40:00Z", data: {} };
+  try {
+    const h = S.sharedHtml(), u = (h.match(/<div class="sh-row sh-undo">[^]*?<\/button><\/div>/) || [""])[0];
+    ok(u && /<b>Last publish<\/b><div class="hint">Fitussi[^<]* · 26\.12 \d\d:40<\/div>/.test(u) && /<button class="btn sm" type="button" data-act="sh-undo" data-house="fitussi" aria-label="Undo last publish \(Fitussi[^)]*\)">Undo<\/button>/.test(u) && !/ghost/.test(u),
+      "Catalog for everyone: Undo is a row like Publish's (what, when), its button one word in the same column, a secondary button");
+  } finally { global.window.AC_SHARED = w0; }
+}

@@ -210,20 +210,21 @@ const ROLE = [
   ["field", ".nsel-btn, .date-btn"],
   ["plus", ".ctl > .add:not(.nd-on)"],   // the + at 0 (Ofir 25.12): the counter's + circle as an outline, 30px, its touch 44×36 ("plus" in the layout check)
   ["add", ".add"],
-  ["secondary", ".btn, .pdates1, .tx-pill, .ac-head, label.btn, select"],
+  ["inrow", ".tx-pill"],   // the TX/RX count in an item row: the row's own look, kept when the secondary role became a thin outline (29.12)
+  ["secondary", ".btn, .pdates1, .ac-head, label.btn, select"],   // option 3, "thin outline" (Ofir 29.12): a thin line in the action colour, no fill, no shadow
 ];
 const LOOK = { circle: { r: "circle", grad: true }, bare: { bare: true }, row: { r: "0px" }, scale: { r: "0px", grad: true },
-  segment: { r: "btn" }, field: { r: "0px" }, tool: { bare: true, open: true }, primary: { r: "btn" }, destructive: { r: "btn" }, icon: { r: "btn" }, tile: { r: "btn" }, choice: { r: "btn" }, add: { r: "btn" }, plus: { r: "circle" }, secondary: { r: "btn" }, target: { r: "btn" } };
+  segment: { r: "btn" }, field: { r: "0px" }, tool: { bare: true, open: true }, primary: { r: "btn" }, destructive: { r: "btn" }, icon: { r: "btn" }, tile: { r: "btn" }, choice: { r: "btn" }, add: { r: "btn" }, plus: { r: "circle" }, secondary: { r: "btn" }, inrow: { r: "btn" }, target: { r: "btn" } };
 // one look per role (Ofir 22.12): border, background, shadows, text colour and weight the same for every control of a role, in each
 // state (on: pressed or selected). What carries a meaning keeps its colour, left out of the look:
 // (a camera's chip and ring are its colour, border included; the pressed house in the house picker, its border, ring ("sh") and name; a tile's words have their own weights, set by its parts)
-const KEEP = [[".house-opt", ["bc"]], [".house-seg > button[data-house][aria-pressed=\"true\"]", ["bc", "sh", "col"]], [".cam-chip, .cam-ring", ["bw", "bs", "bc", "bg", "col", "fw"]], [".chip[aria-pressed=\"true\"]", ["bc", "bg", "col"]], [".add-head", ["bc", "bs", "bg"]],
+const KEEP = [[".house-opt", ["bc"]], [".house-seg > button[data-house][aria-pressed=\"true\"]", ["bc", "sh", "col", "bg"]], [".cam-chip, .cam-ring", ["bw", "bs", "bc", "bg", "col", "fw"]], [".chip[aria-pressed=\"true\"]", ["bc", "bg", "col"]], [".add-head", ["bc", "bs", "bg"]],
   [".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head", ["fw"]]];
-const STRICT = ["primary", "secondary", "field", "icon", "destructive", "tile", "segment", "choice", "add"];
+const STRICT = ["primary", "secondary", "inrow", "field", "icon", "destructive", "tile", "segment", "choice", "add"];
 // one size per role (Ofir 22.12, approved from "Button sizes and wrapping"): a one-line control is 44px tall at text x1 (taller only with
 // larger text, and then the same as the others of its role beside it), one line of words broken only at a space, never cut, its words
 // in its middle, the same padding on both sides; an icon 44 square; tiles side by side one height; every framed field one look
-const ONE = ["primary", "secondary", "destructive", "segment", "choice", "add", "icon", "tool"], CENTRED = ".btn, .pdates1, .tx-pill, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .add, .chip";
+const ONE = ["primary", "secondary", "inrow", "destructive", "segment", "choice", "add", "icon", "tool"], CENTRED = ".btn, .pdates1, .tx-pill, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .add, .chip";
 const INPUTS = "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea";
 // the writing fields and what carries their line (look A, Ofir 28.12), and what keeps another look: the counter's number, the add row's
 // field (its row is its frame), the Cams page's rows, the Media calculator's tiles, the lens search's boxes, a field inside a search (the
@@ -395,6 +396,11 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
           if (L.bare) { const open = L.open && (el.getAttribute("aria-expanded") === "true" || el.getAttribute("aria-pressed") === "true");   // (a tool with its menu open: a faint fill at the button radius, no border, no shadow)
             if ((bg && !open) || bd || sh) out.push(`bare control with a frame: ${cls}`); else if (bg && r !== BTN_R(q.height)) out.push(`shape: ${cls} (open ${role}) has radius ${r}, should be ${BTN_R(q.height)}`); continue; }
           if (L.r === "circle") { if (Math.abs(q.width - q.height) > 1.5 || r !== "50%" && parseFloat(r) < q.height / 2 - 1) out.push(`not a circle: ${cls} ${Math.round(q.width)}x${Math.round(q.height)}, radius ${r}`); }
+          else if (role === "segment" && el.parentElement.children.length > 1 && getComputedStyle(el.parentElement).columnGap === "0px") {   // joined choices (option 3, 29.12): the group's outer corners are the button's, the inner ones square
+            const kids = [...el.parentElement.children], rtl = getComputedStyle(el).direction === "rtl", first = el === kids[0], last = el === kids[kids.length - 1], want = BTN_R(q.height);
+            const [cs, ce] = rtl ? [[c.borderTopRightRadius, c.borderBottomRightRadius], [c.borderTopLeftRadius, c.borderBottomLeftRadius]] : [[c.borderTopLeftRadius, c.borderBottomLeftRadius], [c.borderTopRightRadius, c.borderBottomRightRadius]];
+            const bad2 = cs.some(x => x !== (first ? want : "0px")) || ce.some(x => x !== (last ? want : "0px"));
+            if (bad2) out.push(`shape: ${cls} (joined ${role}, ${Math.round(q.height)}px tall) has corners ${cs.join("/")} | ${ce.join("/")}, should be ${first ? want : 0} at the start and ${last ? want : 0} at the end`); }
           else { const want = L.r === "btn" ? BTN_R(q.height) : L.r; if (r !== want) out.push(`shape: ${cls} (${role}, ${Math.round(q.height)}px tall) has radius ${r}, should be ${want}${parseFloat(r) >= q.height / 2 - 1 && q.width > q.height + 3 ? ": a pill" : ""}`); }
           if (!L.grad && c.backgroundImage !== "none") out.push(`gradient on ${cls} (${role})`);
           const kept = KEEP.filter(([s]) => el.matches(s)).flatMap(([, k]) => k), v = (k, x) => (kept.includes(k) ? "kept" : x);
@@ -1368,6 +1374,16 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
   { const ref = r => { const v = byRole[r]; if (!v) return null; const ls = Object.entries(v).filter(([l]) => !l.includes("kept")).sort((a, b) => b[1].size - a[1].size); return ls.length ? ls[0][0].split(" | ") : null; };
     const ic = ref("icon"), tl = ref("tile");
     if (ic && tl) { const off = [0, 1, 2, 3, 4].filter(i => ic[i] !== tl[i]).map(i => `${NAMES[i]} ${ic[i]} (a tile's: ${tl[i]})`); if (off.length) bad.push(`icon role not the tiles' frame: ${off.join("; ")}`); } }
+  // option 3, "thin outline" (Ofir 29.12): a secondary button is a thin line, no fill, no shadow; a choice is the same with the chosen
+  // one filled in the colour of the others' words (the inverse, so it reads without colour)
+  { const ref = r => { const v = byRole[r]; if (!v) return null; const ls = Object.entries(v).filter(([l]) => !l.includes("kept")).sort((a, b) => b[1].size - a[1].size); return ls.length ? ls[0][0].split(" | ") : null; };
+    const clear = x => /rgba\(\d+, \d+, \d+, 0\)|transparent/.test(x);
+    for (const r of ["secondary", "segment"]) { const l = ref(r); if (!l) continue;
+      if (!clear(l[3])) bad.push(`${r} role has a fill (${l[3]}): option 3 is a thin outline, no fill`);
+      if (l[4] !== "none") bad.push(`${r} role has a shadow (${l[4]}): option 3 has none`);
+      if (l[0] !== "1px") bad.push(`${r} role's outline is ${l[0]}, not 1px`); }
+    const off = ref("segment"), on = ref("segment (on)");
+    if (off && on && (on[3] !== off[5] || on[4] !== "none")) bad.push(`the chosen choice isn't filled in the others' ink: ${on[3]} (their words ${off[5]})`); }
   if (process.env.LOOK_OUT) fs.writeFileSync(process.env.LOOK_OUT, JSON.stringify(Object.fromEntries(Object.entries(byRole).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([l, c]) => [l, [...c]]))])), null, 1));
   // every writing field the same look
   { const byLook = {}; for (const x of INL) { const [l, where] = x.split(" @ "); (byLook[l] = byLook[l] || new Set()).add(where); }

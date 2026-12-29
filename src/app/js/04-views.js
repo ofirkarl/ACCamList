@@ -493,8 +493,9 @@ if (typeof window !== "undefined" && window.addEventListener) window.addEventLis
    and a camera's name shrinks, down to 70%, until it fits its one line (past that, a second line) */
 function spills(box) {
   const b = box.getBoundingClientRect(); if (!b.width) return false;
+  const c = getComputedStyle(box), px = v => parseFloat(v) || 0, L = b.left + px(c.borderLeftWidth) + px(c.paddingLeft), R = b.right - px(c.borderRightWidth) - px(c.paddingRight);   // inside its padding: words in the padding spill too (29.12)
   const tw = document.createTreeWalker(box, 4); let t;
-  while ((t = tw.nextNode())) { if (!t.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(t); const q = r.getBoundingClientRect(); if (q.width && (q.left < b.left - .5 || q.right > b.right + .5)) return true; }
+  while ((t = tw.nextNode())) { if (!t.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(t); const q = r.getBoundingClientRect(); if (q.width && (q.left < L - .5 || q.right > R + .5)) return true; }
   return false;
 }
 function boxFit() {

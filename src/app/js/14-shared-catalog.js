@@ -50,7 +50,7 @@ function sharedHtml() {
     const st = !sh ? (n ? `${n} change${n === 1 ? "" : "s"}, never published` : "Nothing to publish") : n ? `${n} change${n === 1 ? "" : "s"} since ${sharedWhen(sh.at)}` : `Up to date · published ${sharedWhen(sh.at)}`;
     return `<div class="sh-row"><div><b>${esc(h.name)}</b><div class="hint">${esc(st)}</div></div><button class="btn sm${n ? " primary" : ""}" type="button" data-act="sh-pub" data-house="${h.id}"${n ? "" : " disabled"}>Publish</button></div>`; }).join("");
   const last = HOUSES.map(h => [h, SHARED[h.id]]).filter(([, x]) => x && x.at).sort((a, b) => String(b[1].at).localeCompare(String(a[1].at)))[0];
-  const undo = last ? `<div class="sh-undo"><button class="btn sm ghost" type="button" data-act="sh-undo" data-house="${last[0].id}">Undo last publish (${esc(last[0].name)}, ${esc(sharedWhen(last[1].at))})</button></div>` : "";
+  const undo = last ? `<div class="sh-row sh-undo"><div><b>Last publish</b><div class="hint">${esc(last[0].name)} · ${esc(sharedWhen(last[1].at))}</div></div><button class="btn sm" type="button" data-act="sh-undo" data-house="${last[0].id}" aria-label="Undo last publish (${esc(last[0].name)}, ${esc(sharedWhen(last[1].at))})">Undo</button></div>` : "";
   return `<div class="set-group"><h3>Catalog for everyone</h3><p class="hint">Your catalog changes (order, names, moves, added and removed items) reach every user only when you publish them. Each user's own changes stay on top.</p>${rows}${undo}</div>`;
 }
 function sharedConfirm(hid) {
