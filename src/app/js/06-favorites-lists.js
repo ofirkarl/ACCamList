@@ -380,7 +380,7 @@ function lineHtml(p, id, l) {
       <div class="l-grid l-g2">${ed ? GRIP : ""}
         <span class="nm-col"><span class="nm">${esc(l.name)}${l.note ? ` <span class="note">(${esc(l.note)})</span>` : ""}</span></span>${tools}
         ${right}
-        ${meta ? `<span class="l-meta">${meta}</span>` : ""}${perL ? `<span class="l-per">${perL}</span>` : ""}</div>
+        ${meta ? `<span class="l-meta${e && !perL && !ndBtn && chips ? fl1(e.it, chips, "") : ""}">${meta}</span>` : ""}${perL ? `<span class="l-per">${perL}</span>` : ""}</div>
       ${l.autoWhy ? `<span class="auto">${esc(`${l.auto} auto-added: ${l.autoWhy}`)}</span>` : ""}
       ${kids}
       ${editor}

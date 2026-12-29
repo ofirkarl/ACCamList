@@ -4429,3 +4429,11 @@ global.verTest = async () => {
   B.app.isAdmin = true; B.dirty(); B.statsSend(true);
   ok(JSON.stringify(sent[1].lenses) === JSON.stringify(B.ownLensesReport()), "stats: the maker's own account still sends its hand-made lenses' names (his catalog work)");
 })();
+// a row whose details are one short format line (Ofir 25.12, via ACC Boss 29.12): that line in the name's column, the controls beside both, 2 lines high
+{ const its = [...A.ITEM.values()].map(e => e.it), cam = its.find(i => i.camera && !i.lens), lens = its.find(i => i.lens), p = A.newProduction({ name: "T", houseId: "utopia" });
+  ok(cam && / fl1" data-row=/.test(A.rowHtml(p, cam, "")) && lens && !/ fl1"/.test(A.rowHtml(p, lens, "")), "a camera's row with its format line is marked fl1; a lens row keeps its details the full width");
+  const T = require("fs").readFileSync(require("path").join(__dirname, "app_template.html"), "utf8");
+  ok(/li\.item\.fl1:has\(> \.info > \.specs\) > \.ctl \{ grid-row: 1 \/ span 2; margin-bottom: -9px; \}/.test(T) && /li\.item\.fl1 > \.info > \.specs \{ grid-column: 1; grid-row: 2; \}/.test(T) && /li\.line > \.l-g2:has\(> \.l-meta\.fl1\) \{ grid-template-rows: auto auto auto; grid-template-areas: "n r" "m r" "c c"; \}/.test(T), "its format line in the name's column, the counter at the row's bottom edge, in Add Gear, Favorites and the Camera List"); }
+// edit mode, a row with sub-items (Ofir via ACC Boss 29.12): no counter, so no gap held for it; the sub-items right under the name, clear of the pencil
+{ const T = require("fs").readFileSync(require("path").join(__dirname, "app_template.html"), "utf8");
+  ok(/li\.line\.edit:has\(> \.kids\):not\(:has\(> \.editor\)\) > \.l-g2 > \.ctl-ghost \{ display: none; \}/.test(T) && /li\.line\.edit:has\(> \.kids\):not\(:has\(> \.editor\)\) > \.kids \{ padding-inline-end: 44px; \}/.test(T), "edit mode: a row with sub-items holds no counter's gap, its sub-items clear of the pencil"); }

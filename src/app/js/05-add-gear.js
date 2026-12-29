@@ -117,9 +117,12 @@ function rowHtml(p, it, q, extra) {
      the details (tags, close focus lens by lens, the note) under it all */
   const specs = specsHtml(it, extra, { q }), note = noteHtml(it.id);
   const name = `<span class="nm nm-btn" role="button" tabindex="0" data-act="note" data-id="${esc(it.id)}" title="${esc(it.name)} · tap to add a note">${nameHtml(rowName(it), q)}</span>`;
-  return `<li class="item ${on ? "on" : ""}${link ? " has-link" : ""}${wl ? " has-tx" : ""}" data-row="${esc(it.id)}">
+  return `<li class="item ${on ? "on" : ""}${link ? " has-link" : ""}${wl ? " has-tx" : ""}${fl1(it, specs, note)}" data-row="${esc(it.id)}">
     <span class="info"><span class="nm-row">${name}</span>${ROW_TOOLS(starBtn(it.id, { name: it.name, section: it.section }), link)}${specs}${note}</span><span class="ctl">${ctlHtml(p, it.id)}</span></li>`;
 }
+/* a row whose details are one short format line (a camera's sensor, a searched SKU; not a lens, no note): that line in the name's
+   column, the controls beside both, so the row is 2 lines high, 3 only when the name needs 2 (Ofir 25.12, via ACC Boss 29.12) */
+const fl1 = (it, specs, note) => !it.lens && !it.ndset && specs && !note ? " fl1" : "";
 const rowName = it => { const e = ITEM.get(it.id); return it.lens ? lensShortName(it, lensSpec(it, e?.s.id)) : it.name; };   // a lens by its short name, in both modes
 /* the favorite and the product page after a name (the page's place kept when there is none, so every row's name wraps the same); in edit
    mode an unseen place of the same width, so a name wraps there as it does outside it and the row keeps its height */
@@ -235,8 +238,9 @@ const GRIP = `<span class="gr-tab" aria-hidden="true"><i></i><i></i><i></i></spa
 const ctlGhost = (html, cls) => `<span class="${cls} ctl-ghost" aria-hidden="true" inert>${html.replace(/ (data-(act|txa|id|[a-z]+qty|f)|id)(="[^"]*")?/g, "")}</span>`;
 /* an item in edit mode: the same name and details as outside it (Ofir 24.12: a row keeps one height in both modes), the grip, the end-cap */
 function editRowHtml(it, kB, q, brand) {
-  return `<li class="item edit${catSel.has(it.id) ? " picked" : ""}" data-drop="${esc(kB)}" data-row="${esc(it.id)}"${brand ? ` data-brand="${esc(brand)}"` : ""}><button class="handle" type="button" data-drag="cat" data-id="${esc(it.id)}" aria-label="Drag ${esc(it.name)} to another heading">${GRIP}</button>
-    <span class="info"><span class="nm-row"><span class="nm">${nameHtml(rowName(it), q)}</span></span>${ROW_TOOLS_GAP}${specsHtml(it, "", { q })}${noteHtml(it.id)}</span>
+  const sp = specsHtml(it, "", { q }), nt = noteHtml(it.id);
+  return `<li class="item edit${catSel.has(it.id) ? " picked" : ""}${fl1(it, sp, nt)}" data-drop="${esc(kB)}" data-row="${esc(it.id)}"${brand ? ` data-brand="${esc(brand)}"` : ""}><button class="handle" type="button" data-drag="cat" data-id="${esc(it.id)}" aria-label="Drag ${esc(it.name)} to another heading">${GRIP}</button>
+    <span class="info"><span class="nm-row"><span class="nm">${nameHtml(rowName(it), q)}</span></span>${ROW_TOOLS_GAP}${sp}${nt}</span>
     <span class="cap"><button class="btn icon-btn ed-pen" type="button" data-act="cat-edit" data-id="${esc(it.id)}" aria-label="Edit ${esc(it.name)}">${PEN_ICON}</button></span>${ctlGhost(ctlHtml(cur(), it.id), "ctl")}</li>`;   // the row's end-cap (Ofir 24.12, b in the category's colour): the product page over Edit, both bare, one column down the list
 }
 /* a lens subcategory split by format, largest first; items without a known format go last ("Other").

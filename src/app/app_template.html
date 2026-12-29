@@ -3914,9 +3914,26 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :root #listSecs li.line > .l-g2 > .nm-col { align-self: start; }
 :root #listSecs li.line > .l-g2 > .l-right { grid-area: r; grid-row: 1; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; justify-self: start; align-self: end; min-height: 36px; height: auto; margin: 17px 0 -9px; }
 :root #listSecs li.line > .l-g2:has(> :is(.l-meta, .l-per)) > .l-right { margin-bottom: 0; }
+/* a row whose details are one short format line (fl1: a camera's sensor; not a lens, no note, no sub-items under it; Ofir 25.12 via ACC
+   Boss 29.12): that line in the name's column, the controls block beside both, its icons at the top edge and its counter at the bottom
+   edge as in a plain row; 2 lines high, 3 only when the name needs 2 */
+:root :is(#tree, .fav-list) li.item.fl1:has(> .info > .specs) { grid-template-rows: auto auto; }
+:root :is(#tree, .fav-list) li.item.fl1 > .info > .specs { grid-column: 1; grid-row: 2; }
+:root :is(#tree, .fav-list) li.item.fl1:has(> .info > .specs) > .ctl { grid-row: 1 / span 2; margin-bottom: -9px; }
+:root #tree li.item.edit.fl1:has(> .info > .specs) > .cap { grid-row: 1 / span 2; }
+:root #listSecs li.line > .l-g2:has(> .l-meta.fl1) { grid-template-rows: auto auto auto; grid-template-areas: "n r" "m r" "c c"; }
+:root #listSecs li.line > .l-g2:has(> .l-meta.fl1) > .tools { grid-row: 1; }
+:root #listSecs li.line > .l-g2:has(> .l-meta.fl1) > .l-right { grid-row: 1 / span 2; margin-bottom: -9px; }
+:root #listSecs li.line.edit > .l-g2:has(> .l-meta.fl1) > .cap { grid-row: 1 / span 2; }
 :root #listSecs li.line > .l-g2 > .l-right .l-bottom { display: flex; align-items: center; height: 100%; }
 :root #listSecs li.line.edit > .l-g2 { position: relative; min-height: 0; padding-inline-end: 0; grid-template-columns: minmax(0, 1fr) var(--lw); grid-template-rows: minmax(44px, auto) auto auto; grid-template-areas: "n r" "m m" "c c"; }
 :root #listSecs li.line.edit > .l-g2 > .cap { grid-area: r; justify-self: end; align-self: center; }
+/* edit mode, a row with sub-items (Ofir via ACC Boss 29.12): no counter, so no gap held for it; its sub-items come right under the name, the pencil
+   centred on the name's line, and the sub-items keep clear of it at the end. Its editor open: as before */
+:root #listSecs li.line.edit:has(> .kids):not(:has(> .editor)) > .l-g2 { grid-template-rows: auto auto auto; }
+:root #listSecs li.line.edit:has(> .kids):not(:has(> .editor)) > .l-g2 > .ctl-ghost { display: none; }
+:root #listSecs li.line.edit:has(> .kids):not(:has(> .editor)) > .l-g2 > .cap { grid-row: 1; align-self: center; margin-block: -9px; }
+:root #listSecs li.line.edit:has(> .kids):not(:has(> .editor)) > .kids { padding-inline-end: 44px; }
 /* edit mode's Edit (Ofir 24.12, his phone): only the pencil, a 44px icon button, bare since 29.12 (the top bar's icons' look); no product page */
 :root :is(#tree li.item.edit, #listSecs li.line.edit > .l-g2) > .cap { position: relative; inset: auto; width: auto; height: auto; display: flex; align-items: center; justify-content: flex-end; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 :root .tabpane .list-tools.lt-one { container-type: scroll-state; }   /* (the search no longer wraps to a line of its own: one bar height everywhere) */
