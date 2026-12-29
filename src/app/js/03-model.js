@@ -1151,7 +1151,7 @@ function kbLift() {
     window.scrollBy({ top: r.top - top, behavior: "smooth" }); return;
   }
   const fits = x => x && x.getBoundingClientRect().height <= bottom - top;
-  const blk = [t.closest(".cam-grp, .field, .f-field"), t.closest(".cam-row, label, li, .row2")].find(fits) || t, r = blk.getBoundingClientRect();
+  const blk = [t.closest(".cam-grp, .field"), t.closest(".cam-row, label, li, .row2")].find(fits) || t, r = blk.getBoundingClientRect();
   if (r.top >= top && r.bottom <= bottom) return;
   window.scrollBy({ top: r.bottom - bottom, behavior: "smooth" });
 }
@@ -1266,7 +1266,7 @@ function closeModal() {
   if (rfPending) { rfPending = null; setTimeout(rfInboxRun, 0); }   // a form's sheet closed unsaved: the next one from mail, if any
 }
 
-/* the phone's back button steps back through the app (the standalone app only): a dialog, the preview, the lens finder,
+/* the phone's back button steps back through the app (the standalone app only): a dialog, the preview,
    an open line, selecting several, then up a screen. On the productions screen it leaves the app. */
 const NAV = { on: false, guard: false, skip: false };
 try { NAV.on = !!window.AC_CONFIG && !!window.history && typeof history.pushState === "function"; } catch (e) {}
@@ -1308,7 +1308,6 @@ function stepBack() {
   if (typeof qa !== "undefined" && qa && !document.getElementById("modal")) { qaClose(); return; }   // the Camera List's add row, open: Back closes it
   if (document.getElementById("modal")) { closeModal(); return; }
   if (document.getElementById("preview")) { closePreview(); return; }
-  if (app.view === "production" && app.tab === "add" && fin().on) { fin().on = false; render(); return; }
   if (app.view === "production" && app.editing) { app.editing = null; rerenderKeepScroll(); return; }
   if (app.sel) { app.sel = null; render(); return; }
   if (selMode.on) { selDone(); return; }   // picking catalog items: Back ends it, like Done
@@ -1509,7 +1508,7 @@ function stripe(root) {
 }
 // after the page changes: once a frame, not once a change (a long list with everything open changes thousands of nodes)
 let domQ = 0;
-const domSettle = () => { domQ = 0; stripe(); const r = document.getElementById("fRuler"); if (r && !r.dataset.c) centerFinder(); if (document.getElementsByClassName("pdates1").length) fitDates(); else fitName(); };
+const domSettle = () => { domQ = 0; stripe(); if (document.getElementsByClassName("pdates1").length) fitDates(); else fitName(); };
 const domSoon = () => { if (!domQ) domQ = requestAnimationFrame(domSettle); };
 if (typeof MutationObserver !== "undefined" && document.body) new MutationObserver(domSoon).observe(document.body, { childList: true, subtree: true });
 

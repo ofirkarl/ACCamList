@@ -41,7 +41,6 @@ function render() {
   // a production wears its rental house's color (Utopia orange, Fitussi purple); home and settings stay indigo
   const hp = app.view === "form" ? document.getElementById("housePick") : null;
   houseTheme((app.view === "production" || app.view === "browse" || app.view === "mcalc" || app.view === "lensfind" || app.view === "favs" || app.view === "lenscard" || ((app.view === "cams" || app.view === "camprint") && cur() && !cur().browse)) && cur() ? cur().houseId : hp ? hp.dataset.value : "");
-  document.body.classList?.toggle("finder-on", app.view === "production" && app.tab === "add" && fin().on);
   document.body.classList?.toggle("in-prod", ["production", "archive", "mcalc", "browse", "rules", "lensfind", "tools", "help", "favs", "cams", "camprint", "lenscard", "prep"].includes(app.view));
   if (app.view === "production" && app.tab === "list") applyListFilter();
   if (app.view === "form") acFit();
@@ -1159,8 +1158,6 @@ function viewProduction() {
   // shoot and prep: one slim bar, a small label over each date; tap it to change the dates
   const dCell = (icon, label, val) => `<span class="pd-cell"><span class="pd-l">${icon}<span>${label}</span></span><span class="pd-v">${esc(val)}</span></span>`;
 
-  // the lens finder gets the whole screen: nothing above the tabs
-  const finder = app.tab === "add" && fin().on;
   /* one row at the top, the same on every page (and it stays put on a swipe): back, the name with the company and where the production stands, Export.
      With two units, a unit without a company or status keeps the empty line, so switching units doesn't move the page */
   const ou2 = otherUnit(p), ost = ou2 ? prodStatus(ou2) : null;
@@ -1169,7 +1166,7 @@ function viewProduction() {
   const nm = p.name || "Untitled production", nmS = nm.match(/^(.+?)\s+[-–—]\s+(.+)$/), phDir = /[\u0590-\u05FF]/.test(nm) ? "rtl" : "ltr";
   const phName = `<h2 class="ph-name" dir="${phDir}"${nmS ? ` aria-label="${esc(nm)}"` : ""}><span class="t"${nmS ? ' aria-hidden="true"' : ""}${typeof phFit !== "undefined" && phFit.size && phFit.has(phKey(nm)) ? ` style="font-size: ${phFit.get(phKey(nm))}px"` : ""}><bdi>${esc(nmS ? nmS[1] : nm)}</bdi></span>${nmS ? `<span class="s" aria-hidden="true"><bdi>${esc(nmS[2])}</bdi></span>` : ""}</h2>`;   // a screen reader hears the name as typed
   const sub = (p.company ? `<span class="ph-co" dir="auto">${esc(p.company)}</span>` : "") + (st ? `<span class="ph-st ${st.k}">${esc(st.t)}</span>` : "");
-  const head = finder ? "" : `<div class="prod-head ph-stack">
+  const head = `<div class="prod-head ph-stack">
       <div class="ph-nav"><button class="iconbtn ph-back" type="button" data-act="back" aria-label="Back" title="Back">${BACK_ICON_L}</button><span class="grow"></span><button class="btn icon-btn lt-ico ph-camb" type="button" data-act="cam-add" aria-label="Add a camera (multicam)" title="Add a camera">${CAM_SM}<b aria-hidden="true">+</b></button><button class="btn icon-btn lt-ico ph-forms" type="button" data-act="rf-list" aria-label="Rental forms${formsOf(p).length ? ": " + formsOf(p).length : ""}" title="Rental forms">${RF_ICON}${formsOf(p).length ? `<i class="num">${formsOf(p).length}</i>` : ""}</button><button class="btn primary sm ph-export" type="button" data-act="preview" ${t.lines ? "" : "disabled"}>Preview &amp; export</button></div>
       <div class="ph-blk" dir="${phDir}">${phName}
       ${sub ? `<p class="ph-sub">${sub}</p>` : ou2 && (ou2.company || ost) ? `<p class="ph-sub" aria-hidden="true">&nbsp;</p>` : ""}</div>
@@ -1178,7 +1175,7 @@ function viewProduction() {
   const dPart = (icon, label, val, more) => `<span class="pd1"><span class="pd1-i">${icon}</span><span class="pd1-t"><b>${label} ${esc(val)}</b>${more ? `<span class="pd1-m"> ${more}</span>` : ""}</span></span>`;
   const shootTxt = p.shootStart ? dPart(CHIP_CAL, "Shoot", fmtSpan(p.shootStart, p.shootEnd), "") : "";
   const prepTxt = p.prep ? dPart(PREP_ICON, "Prep", fmtDM(p.prep), "") : "";
-  const extra = finder ? "" : `<section class="pad" data-keep="extra"><div class="prod-head ph-extra">
+  const extra = `<section class="pad" data-keep="extra"><div class="prod-head ph-extra">
       ${(() => { const m = mainOf(p), q = unit2Of(p); return q ? `<div class="seg sm unit-sw" role="group" aria-label="Unit">${[[m, "Main Unit"], [q, "2nd Unit"]].map(([x, t]) => `<button type="button" data-act="unit-sw" data-id="${esc(x.id)}" aria-pressed="${x.id === p.id}">${t}</button>`).join("")}</div>` : ""; })()}
       ${multicam(p) ? `<div class="cam-row${app.camAnim ? " cam-in" : ""}" role="group" aria-label="Cameras"><span class="seg sm cam-sw">${camKeys(p).map(k => `<button type="button" data-act="cam-sw" data-id="${k}" aria-pressed="${k === camActive(p)}" aria-label="Camera ${k}">${k}</button>`).join("")}</span><button class="iconbtn cam-add" type="button" data-act="cam-add" aria-label="Add a camera" title="Add a camera">+</button>${multicam(p) ? `<button class="iconbtn cam-rm" type="button" data-act="cam-rm" aria-label="Remove camera ${camActive(p)}" title="Remove camera ${camActive(p)}">${TRASH_SM}</button>` : `<button class="iconbtn cam-rm" type="button" data-act="cam-close" aria-label="Close multicam" title="Close">×</button>`}</div>`
         : ""}
@@ -1189,7 +1186,7 @@ function viewProduction() {
     ${head}
   </section>
   ${app.tab === "media" ? mcSegHtml(true) : ""}<div class="tabpane" id="tabpane">${app.tab === "media" || app.tab === "fav" ? "" : extra}${app.tab === "add" ? viewCatalog(p, h) : app.tab === "fav" ? viewFavorites(p, h) : app.tab === "media" ? viewMedia(p, h) : viewList(p, h)}</div>
-  <nav class="navbar" role="tablist" aria-label="Production"${finder ? " hidden" : ""}><div class="navbar-in">
+  <nav class="navbar" role="tablist" aria-label="Production"><div class="navbar-in">
     ${[["add", "Add Gear", ""], ["list", "Camera List", t.lines || ""], ["fav", "Favorites", nFav || ""]].map(([k, label, n]) =>
       `<button class="nav-tab" role="tab" type="button" data-act="tab" data-tab="${k}" aria-selected="${app.tab === k}"><span class="nt-i">${NAV_ICON[k]}${k === "list" || k === "fav" ? `<span class="num"${k === "list" ? ` id="tabCount"` : ""}>${n}</span>` : ""}</span><span class="nt-l">${label}</span></button>`).join("")}
   </div></nav>`;

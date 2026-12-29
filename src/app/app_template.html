@@ -384,7 +384,7 @@ details.cat.drop-on > summary { outline: 2px solid var(--accent); outline-offset
 .form.dialog { padding: 0; gap: 12px; }
 .modal-actions .grow { flex: 1; }
 /* color: each category's tape color, carried faintly down to its subcategories, folders, manufacturer headings and SKUs; every other row shaded */
-.cat, .section, .fav-cat, .finder {
+.cat, .section, .fav-cat {
   --tint: color-mix(in srgb, var(--tape) var(--tint-a), var(--surface));
   --tint-soft: color-mix(in srgb, var(--tape) var(--tint-b), var(--surface));
   --ink: color-mix(in srgb, var(--tape) 62%, var(--fg));
@@ -430,63 +430,26 @@ details.cat.drop-on > summary { outline: 2px solid var(--accent); outline-offset
 .f-banner > span:nth-child(2) { flex: 1; min-width: 0; color: var(--muted); }
 .f-banner b { display: block; font-family: var(--font-mono); font-size: var(--fs-xl); color: var(--fg); }
 .f-banner svg, .f-banner > span:last-child { color: var(--accent); flex: none; }
-.finder { display: grid; gap: 14px; padding-top: 14px; padding-bottom: 28px; }
-.finder, .f-res { grid-template-columns: minmax(0, 1fr); }
-.finder > *, .f-res > * { min-width: 0; }
-.f-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.f-title { margin: 0; font-family: var(--font-display); font-weight: 800; line-height: 1; text-transform: uppercase; }
-.f-head .hint { margin: 6px 0 0; max-width: 46ch; }
-.f-form { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--tline); border-radius: var(--r-ctl); }
-.f-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.f-field { display: grid; gap: 4px; min-width: 0; }
-.f-field > span:first-child { font-size: var(--fs-sm); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
-.f-inp { display: flex; align-items: baseline; gap: 4px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--sunken); padding: 0 12px; min-width: 0; }
-.f-inp:focus-within { border-color: var(--accent); background: var(--surface); }
-.f-inp input { flex: 1; min-width: 0; width: 100%; border: 0; background: transparent; padding: 9px 0; font-family: var(--font-mono); font-size: var(--fs-5xl); font-weight: 500; outline: none; }
-.f-inp i { font-style: normal; color: var(--muted); font-family: var(--font-mono); font-size: var(--fs-lg); }
-.f-field select { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--sunken); padding: 10px 10px; font-size: var(--fs-lg); }
-.f-field select:focus { border-color: var(--accent); outline: none; background: var(--surface); }
-.f-res { display: grid; gap: 10px; }
-.f-sum { margin: 0; font-size: var(--fs-md); color: var(--muted); }
-.f-sum b { color: var(--fg); font-family: var(--font-mono); }
 .f-ruler { --colw: min(252px, 72vw); position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: 2px calc(50% - var(--colw) / 2) 12px; align-items: flex-start; }
 .f-ruler::-webkit-scrollbar { display: none; }
-.f-col { flex: 0 0 var(--colw); box-sizing: border-box; scroll-snap-align: center; display: grid; gap: 8px; align-content: start; padding-inline: 5px; }
 .f-tick { display: grid; justify-items: center; border: 0; padding: 16px 0 4px; margin-inline: -5px; color: var(--fg); cursor: pointer;
   background: linear-gradient(var(--muted), var(--muted)) center top / 2px 12px no-repeat, repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 21px) left top / 100% 6px no-repeat, linear-gradient(var(--line), var(--line)) left top / 100% 1px no-repeat; }
 .f-tick b { font-family: var(--font-mono); font-size: var(--fs-3xl); font-weight: 600; line-height: 1.2; }
 .f-tick small { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); }
 .f-tick:hover:not(:disabled) b { color: var(--accent); }
 .f-tick:disabled { cursor: default; }
-.f-col.center .f-tick { color: var(--accent); background: linear-gradient(var(--accent), var(--accent)) center top / 3px 16px no-repeat, repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 21px) left top / 100% 6px no-repeat, linear-gradient(var(--line), var(--line)) left top / 100% 1px no-repeat; }
-.f-col.center .f-tick b { font-size: var(--fs-5xl); }
-.f-col.center .f-tick small { color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
-.f-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.f-card { display: grid; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); min-width: 0; }
-.f-card.exact { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); background: color-mix(in srgb, var(--ok) 6%, var(--surface)); }
-.f-card.on { box-shadow: inset 3px 0 0 var(--accent), var(--frame-shadow); }
-.f-nm { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.f-stopline { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin-top: 2px; }
-.f-stop { font-family: var(--font-mono); font-size: var(--fs-2xl); font-weight: 600; line-height: 1.2; }
-.f-stop.hit { color: var(--ok-ink); }
-.f-stop.hit::before { content: "✓ "; font-size: var(--fs-base); }
-.f-gap { font-size: var(--fs-md); color: var(--muted); }
-.f-gap.hit { color: var(--ok-ink); }
-.f-meta { font-size: var(--fs-md); color: var(--muted); line-height: 1.35; }
 .f-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; min-height: 32px; }
 .f-foot .ctl { margin-inline-start: auto; }
 .f-foot .ext { margin: 0 0 0 -4px; }
 
-.f-none { margin: 0; padding: 16px 14px; border: 1px dashed var(--line); border-radius: var(--r-lg); color: var(--muted); font-size: var(--fs-md); text-align: center; }
 /* frames: every boxed area is lighter than the page and lifted slightly off it */
-.sub, .fav-list, .lines, .items.direct, .prod-card, .rule, .f-form, .f-card, .empty-state, .search, .house-opt, .editor { box-shadow: var(--frame-shadow); }
+.sub, .fav-list, .lines, .items.direct, .prod-card, .rule, .empty-state, .search, .house-opt, .editor { box-shadow: var(--frame-shadow); }
 details.sub.drop-before { box-shadow: inset 0 3px 0 var(--accent); }
 details.sub.drop-after { box-shadow: inset 0 -3px 0 var(--accent); }
 /* item names: a little smaller, kept on one line where they fit, broken only between whole pieces */
 
 .u { display: inline-block; }
 .nm-btn:hover .u { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
-.f-nm { font-size: var(--fs-base); }
 /* a lens set on one flowing line, each lens with its stop */
 .lens-line { display: block; font-size: var(--fs-sm); line-height: 1.5; color: var(--muted); margin-top: 1px; }
 .ll { white-space: nowrap; font-family: var(--font-mono); font-size: var(--fs-sm); }
@@ -513,13 +476,10 @@ details.sub.drop-after { box-shadow: inset 0 -3px 0 var(--accent); }
 .item > .ext.corner { position: absolute; top: 5px; right: 12px; width: 22px; height: 22px; margin: 0; }
 .item.has-link > .ctl { margin-top: 20px; }
 
-.f-card { position: relative; }
-.f-card > .ext.corner { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; margin: 0; }
-.f-card > .f-nm { padding-right: 24px; }
-.item .add, .f-card .add { padding: 0; box-sizing: border-box; text-align: center; }
-.item .stepper, .f-card .stepper { box-sizing: border-box; }
+.item .add { padding: 0; box-sizing: border-box; text-align: center; }
+.item .stepper { box-sizing: border-box; }
 
-.item .stepper.sm, .f-card .stepper.sm { width: auto; }
+.item .stepper.sm { width: auto; }
 .item.on .nm { font-weight: inherit; }
 [hidden] { display: none !important; }
 /* production header: name, then shoot and prep dates; the Info tab slides the details open */
@@ -534,8 +494,6 @@ details.sub.drop-after { box-shadow: inset 0 -3px 0 var(--accent); }
 
 .pf-notes { white-space: pre-wrap; font-weight: 400; font-size: var(--fs-base); }
 
-body.finder-on .topbar { display: none; }
-body.finder-on .app > main > .pad:first-child .tabs { margin-top: 12px; }
 /* home: press and hold, selecting several */
 .prod-card { position: relative; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
@@ -718,12 +676,6 @@ label.check input { width: 18px; height: 18px; accent-color: var(--accent); marg
 .f-pick { width: 100%; min-width: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--sunken); padding: 10px 10px; font-size: var(--fs-lg); text-align: start; color: var(--fg); }
 .f-pick > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .f-pick:focus-visible { border-color: var(--accent); }
-.bpick { display: grid; gap: 10px; }
-.bp-list { list-style: none; margin: 0; padding: 0; max-height: min(52vh, 420px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--r-lg); }
-.bp-list li + li { border-top: 1px solid var(--line); }
-.bp-list button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 0; background: transparent; padding: 11px 14px; text-align: start; font-size: var(--fs-lg); color: var(--fg); }
-.bp-list button .num { color: var(--muted); font-size: var(--fs-md); }
-.bp-list button[aria-pressed="true"] { background: var(--picked); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
 
 details.more > summary .chev { transform: none; }
 details.more[open] > summary .chev { transform: rotate(180deg); }
@@ -752,7 +704,7 @@ body { font-size: var(--fs-lg); line-height: 1.5; -webkit-font-smoothing: antial
 .topbar:has(.bm-mark) .top-left, .topbar:has(.bm-mark) .top-right { top: 16px; transform: none; }
 
 /* screen titles: bold, sentence case, no more condensed capitals */
-h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; font-size: var(--fs-display); line-height: 1.15; letter-spacing: -.02em; text-transform: none; }
+h2.page, .ph-name { font-family: var(--font-body); font-weight: 700; font-size: var(--fs-display); line-height: 1.15; letter-spacing: -.02em; text-transform: none; }
 .home-head { padding-block: 16px 12px; }
 
 /* buttons */
@@ -775,18 +727,18 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 .btn[disabled] { opacity: .45; }
 
 /* fields */
-.field label, .field .lbl, .f-field > span:first-child { font-size: var(--fs-md); letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--muted); }
-.field input, .field textarea, .field select, .date-btn, .f-pick, .f-field select, .f-inp { border-radius: var(--r-ctl); border-color: var(--field-line); background: var(--surface); }
-.field input, .field select, .f-field select { min-height: 46px; }
-.field input:focus, .field textarea:focus, .field select:focus, .f-field select:focus, .f-inp:focus-within, .search:focus-within {
+.field label, .field .lbl { font-size: var(--fs-md); letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--muted); }
+.field input, .field textarea, .field select, .date-btn, .f-pick { border-radius: var(--r-ctl); border-color: var(--field-line); background: var(--surface); }
+.field input, .field select { min-height: 46px; }
+.field input:focus, .field textarea:focus, .field select:focus, .search:focus-within {
   border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); outline: none; }
 .house-opt { border-radius: var(--r-xl); padding: 12px 14px; }
 
 .hint { font-size: var(--fs-md); }
 
 /* cards: rounder, softer */
-.prod-card, .sub, .lines, .fav-list, .items.direct, .rule, .f-form, .f-card, .empty-state, .search, .editor, .u2, .acct, fieldset.pk, .pick-list, .bp-list { border-radius: var(--r-card); }
-.prod-card, .sub, .lines, .fav-list, .items.direct, .rule, .f-form, .f-card, .search { border-color: var(--line); box-shadow: var(--frame-shadow); }
+.prod-card, .sub, .lines, .fav-list, .items.direct, .rule, .empty-state, .search, .editor, .u2, .acct, fieldset.pk, .pick-list { border-radius: var(--r-card); }
+.prod-card, .sub, .lines, .fav-list, .items.direct, .rule, .search { border-color: var(--line); box-shadow: var(--frame-shadow); }
 .empty-state { border-style: solid; box-shadow: var(--frame-shadow); padding: 28px 22px; }
 .empty-state h3 { font-size: var(--fs-3xl); font-weight: 700; letter-spacing: -.01em; }
 
@@ -856,10 +808,10 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 .stepper input { border: 0; width: 34px; height: 30px; font-weight: 600; font-size: var(--fs-base); }
 .stepper.sm button { width: 26px; height: 26px; font-size: var(--fs-xl); }
 .stepper.sm input { width: 28px; height: 26px; font-size: var(--fs-md); }
-.item .stepper, .f-card .stepper { width: 96px; }
-.item .stepper button, .f-card .stepper button { width: 30px; height: 30px; }
-.item .stepper input, .f-card .stepper input { width: 30px; height: 30px; }
-.item .add, .f-card .add { width: 96px; height: 34px; }
+.item .stepper { width: 96px; }
+.item .stepper button { width: 30px; height: 30px; }
+.item .stepper input { width: 30px; height: 30px; }
+.item .add { width: 96px; height: 34px; }
 .pop { animation: pop .32s var(--ease); }
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.28); color: var(--accent); } 100% { transform: scale(1); } }
 
@@ -890,11 +842,7 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 .fav-head { font-size: var(--fs-xs); }
 
 /* lens finder */
-.f-title { font-size: var(--fs-display); }
-.f-form { padding: 14px; }
-.f-card { padding: 12px 14px; }
 .f-banner { border-radius: var(--r-xl); }
-.f-more, .f-none { border-radius: var(--r-ctl); }
 
 /* dialogs: on a phone they rise from the bottom as sheets, in thumb reach */
 .modal { background: rgba(18, 16, 24, .42); animation: fade-in .2s ease; }
@@ -976,130 +924,23 @@ h2.page, .ph-name, .f-title { font-family: var(--font-body); font-weight: 700; f
 .btn.icon-btn:not(.primary):hover { background: color-mix(in srgb, var(--accent) 15%, var(--surface)); }
 
 /* ---- the lens finder: a ruler down the left, one spacious line per lens ---- */
-.fv { position: relative; display: grid; gap: 2px; padding-bottom: 8px; }
-.fv::before { content: ""; position: absolute; top: 4px; bottom: 4px; inset-inline-start: 0; width: 12px; pointer-events: none;
-  background: linear-gradient(var(--line), var(--line)) left / 2px 100% no-repeat, repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 10px) left / 8px 100% no-repeat; }
-.fv .f-col { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; padding: 0; flex: none; gap: 0; }
-.fv-mark { position: sticky; top: 12px; display: grid; justify-items: start; line-height: 1.1; padding: 10px 0 0 13px; color: var(--muted); font-family: var(--font-mono); }
-.fv-mark::before { content: ""; position: absolute; inset-inline-start: -4px; top: 16px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line); box-sizing: border-box; }
-.fv-mark b { font-size: var(--fs-base); font-weight: 600; color: var(--fg); }
-.fv-mark small { font-size: var(--fs-2xs); }
-.f-col.center .fv-mark { color: var(--accent); }
-.f-col.center .fv-mark b { color: var(--accent); font-size: var(--fs-xl); }
-.f-col.center .fv-mark::before { width: 14px; height: 14px; inset-inline-start: -6px; top: 15px; background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
-.f-col.open .fv-mark::before { border-color: var(--accent); }
-.fv-body { display: grid; gap: 8px; min-width: 0; padding-bottom: 6px; }
-.fv-head { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--fg); font: inherit; font-size: var(--fs-base); text-align: start; cursor: pointer; }
-.fv-head:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 6%, transparent); }
-.fv-head:disabled { cursor: default; padding-inline-start: 2px; }
-.fv-diff { font-weight: 500; }
-.f-col.center .fv-diff { color: var(--accent); }
-.fv-n { color: var(--muted); font-size: var(--fs-md); }
-.fv-head .chev { margin-inline-start: auto; color: var(--muted); transition: transform .2s var(--ease); }
-.fv-head[aria-expanded="true"] .chev { transform: rotate(180deg); }
-.fv .f-cards { gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; box-shadow: var(--frame-shadow); }
 /* one lens: [name | link] [stop | Add] [format · mount] [its set]; the link and Add are pinned top right and never move, even when the line opens */
-.fv .f-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 96px; grid-template-rows: auto auto; column-gap: 12px; row-gap: 6px; align-items: start;
-  padding: 16px 14px 16px 16px; border: 0; border-radius: 0; box-shadow: none; background: transparent; transition: background-color .2s; }
 
-.fv .f-card.exact { background: color-mix(in srgb, var(--ok) 5%, var(--surface)); }
-.fv .f-card.on { box-shadow: inset 3px 0 0 var(--accent); }
-.fv .f-card.open { background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
-.fv-tap { position: absolute; inset: 0; z-index: 0; width: 100%; border: 0; padding: 0; margin: 0; background: transparent; cursor: pointer; border-radius: 0; }
-.fv-tap:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.fv .f-card > :not(.fv-tap) { position: relative; z-index: 1; pointer-events: none; }
-.fv .f-card .f-ext, .fv .f-card .ctl { pointer-events: auto; }
-.fv .f-nm { grid-column: 1 / -1; grid-row: 1; padding-inline-end: 40px !important; align-self: center; font-weight: 500; font-size: var(--fs-lg); line-height: 1.3; padding: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.fv .f-card.open .f-nm { -webkit-line-clamp: unset; display: block; }
-.fv .f-ext { grid-column: 2; grid-row: 1; justify-self: end; display: grid; place-items: center; width: 34px; height: 34px; margin: -6px -6px -6px 0; }
-.fv .f-ext .ext { margin: 0; }
-.fv .f-stopline { grid-column: 1; grid-row: 2; align-self: center; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 34px; }
-.fv .ctl { grid-column: 2; grid-row: 2; justify-self: end; align-self: center; }
-.fv .f-stop { font-size: var(--fs-md); padding: 3px 8px; border-radius: 7px; background: var(--sunken); }
-.fv .f-stop.hit { background: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
-.fv .f-gap { font-size: var(--fs-md); white-space: normal; overflow: visible; }
-.fv .f-meta { grid-column: 1 / -1; font-size: var(--fs-md); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fv .f-meta:empty { display: none; }
-.fv .f-per { grid-column: 1 / -1; min-width: 0; display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s var(--ease), opacity .2s ease, margin .3s var(--ease); }
-.fv .f-per .lens-line { display: block; min-height: 0; overflow: hidden; font-size: var(--fs-md); white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
-.fv .f-card.open .f-meta { white-space: normal; }
-.fv .f-meta:has(.adapt) { white-space: normal; }   /* the 6x6 matte box note is never cut */
-.fv .f-card.open .f-per { grid-template-rows: 0fr; opacity: 0; margin-top: -6px; }
 /* opening a line: the details grow in height and fade up into place */
-.fv .f-info { grid-column: 1 / -1; display: grid; grid-template-rows: 0fr; margin-top: -6px; font-size: var(--fs-md); transition: grid-template-rows .34s var(--ease), margin .34s var(--ease); }
-.fv .f-info-in { min-height: 0; overflow: hidden; }
-.fv .f-info-body { display: grid; gap: 10px; padding-top: 4px; opacity: 0; transform: translateY(-8px); transition: opacity .18s ease, transform .34s var(--ease); }
-.fv .f-card.open .f-info { grid-template-rows: 1fr; margin-top: 0; }
-.fv .f-card.open .f-info-body { opacity: 1; transform: none; transition-delay: .08s, 0s; }
-.f-full { color: var(--muted); }
-.f-info dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--hair); }
-.f-info dt { font-size: var(--fs-sm); color: var(--muted); }
-.f-info dd { margin: 2px 0 0; font-weight: 500; }
 .f-set { display: grid; gap: 4px; min-width: 0; }
 .f-set-h { font-size: var(--fs-sm); color: var(--muted); }
 .f-set .lens-line { display: block; white-space: normal; line-height: 1.7; font-size: var(--fs-md); color: var(--fg); }
-.fv .f-card .add { height: 34px; width: 96px; padding-inline: 0; justify-content: center; }
-.fv .f-card .stepper { width: 96px; }
-.fv .f-card .stepper button { width: 30px; height: 30px; }
-.fv .f-card .stepper input { width: 30px; }
 /* a press on a line: it dips a little */
-.fv .f-card:has(> .fv-tap:active) { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
-.fv-head:active:not(:disabled), .f-more:active, .f-narrow .chip:active { transform: scale(.98); }
-.fv-head, .f-more { transition: background-color .15s, transform .12s var(--ease); }
 /* the focal length passing under the top while you scroll */
-.f-col.here:not(.center) .fv-mark b { color: var(--accent); }
-.f-col.here:not(.center) .fv-mark::before { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--surface)); }
-.fv-mark b, .fv-mark::before { transition: color .2s, border-color .2s, background-color .2s; }
-@media (prefers-reduced-motion: reduce) { .fv .f-info, .fv .f-info-body, .fv .f-per { transition: none; } }
-.f-more { border: 0; border-radius: var(--r-ctl); background: var(--accent-soft); color: var(--accent); font: inherit; font-size: var(--fs-md); font-weight: 500; padding: 11px; cursor: pointer; }
-.f-more span { color: color-mix(in srgb, var(--accent) 55%, var(--muted)); font-weight: 400; }
-.f-narrow { display: grid; gap: 8px; padding: 12px; border-radius: var(--r-xl); background: var(--surface); border: 1px dashed var(--line); }
-.f-narrow > span { font-size: var(--fs-sm); color: var(--muted); }
-.f-narrow-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.f-narrow .chip { padding: 6px 10px; font-size: var(--fs-md); }
-.f-nm .u { display: inline; }
+
 
 /* ---- the lens search: color by role. Every search field one color (the search blue); what you choose and the buttons the house color;
    the color bars only as the brand line on top ---- */
-.finder .f-title { display: flex; align-items: center; gap: 12px; }
-.finder .f-title .tape { width: 34px; height: 34px; border-radius: 11px; }
-.finder .f-title .tape svg { width: 19px; height: 19px; }
-.finder .f-form { position: relative; gap: 8px; padding: 14px 12px 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(48, 40, 28, .05), 0 10px 30px -18px rgba(48, 40, 28, .35); }
-.finder .f-form::before { content: none; }  /* the bars line is the page title's */
-.finder .f-fields { gap: 8px; }
-.finder .f-field { gap: 2px; padding: 8px 12px; border-radius: var(--r-ctl); background: var(--sf-tint); border: 1px solid var(--sf-line); transition: background-color .15s, border-color .15s; }
-.finder .f-field > span:first-child, .f-cf .cf-lab { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sf-ink); }
-.finder .f-inp, .finder .f-field .nsel-btn, .finder .f-field select { min-height: 28px; padding: 0; border: 0; background: none; box-shadow: none; font-size: var(--fs-xl); font-weight: 600; }
-.finder .f-inp input { font-size: var(--fs-3xl); font-weight: 700; padding: 0; }
-.finder .f-inp i { color: var(--sf); font-weight: 600; }
-.finder .f-inp:focus-within, .finder .f-field .nsel-btn:focus-visible { box-shadow: none; }
-.finder .f-field:focus-within { border-color: var(--sf); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf) 16%, transparent); }
 /* a filter that's on: the field tinted deeper with the search color's edge, so you see at a glance what narrows the results */
-.finder .f-field.set, .finder .f-field:has(input:not(:placeholder-shown)) { background: var(--sf-on); border-color: var(--sf); }
-.finder .f-field.set > span:first-child::after { content: none; }
 /* close focus: off, one line ("Any") and a switch; on, the slider */
-.f-cf { padding: 9px 12px; border-radius: var(--r-ctl); background: var(--sf-tint); border: 1px solid var(--sf-line); }
-.f-cf.on { background: var(--sf-on); border-color: var(--sf); }
-.f-cf .cf-top { display: flex; align-items: center; gap: 10px; min-height: 28px; }
-.f-cf .cf-val { margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-lg); font-weight: 700; color: var(--fg); }
-.f-cf:not(.on) .cf-val { font-family: var(--font-body); font-weight: 500; color: var(--muted); }
-.cf-sw { position: relative; flex: none; width: 42px; height: 26px; padding: 0; border: 0; border-radius: 13px; background: color-mix(in srgb, var(--fg) 20%, transparent); cursor: pointer; transition: background-color .15s; }
-.cf-sw::before { content: ""; position: absolute; inset: -9px -3px; }  /* a 44 px target */
-.cf-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .18s var(--ease); }
-.cf-sw[aria-checked="true"] { background: var(--sf); } .cf-sw[aria-checked="true"]::after { transform: translateX(16px); }
-.cf-sw:focus-visible { outline: 2px solid var(--sf); outline-offset: 2px; }
-.cf-range { display: block; width: 100%; height: 28px; margin: 8px 0 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: pan-y; }
-.cf-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--sf) var(--p), color-mix(in srgb, var(--sf) 20%, transparent) var(--p)); }
-.cf-range::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--sf) var(--p), color-mix(in srgb, var(--sf) 20%, transparent) var(--p)); }
-.cf-range::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: #fff; border: 2px solid var(--sf); box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
-.cf-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid var(--sf); box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
-.cf-range:focus-visible { outline: none; } .cf-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--sf) 25%, transparent); }
-.cf-ticks { position: relative; height: 14px; margin: 2px 12px 0; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); }
-.cf-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
-.finder .f-sum { padding-inline: 2px; }
 
 /* the switch is a soft fade, not a jump */
-.btn, .tab, .tabs, .add, .stepper button, .house-opt, .fv-head, .f-more, .tab .num { transition: background-color .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease, transform .12s var(--ease); }
+.btn, .tab, .tabs, .add, .stepper button, .house-opt, .tab .num { transition: background-color .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease, transform .12s var(--ease); }
 
 .cat-io { display: flex; flex-wrap: wrap; gap: 8px; }
 .cat-io label.btn { cursor: pointer; }
@@ -1205,7 +1046,7 @@ body.welcome-on .app { padding-bottom: 0; }
 
 .stepper b { min-width: 30px; text-align: center; font-family: var(--font-mono); font-size: var(--fs-md); font-weight: 500; border-inline: 1px solid var(--line); line-height: 28px; }
 
-@media (prefers-reduced-motion: reduce) {   }
+
 
 a.btn { text-decoration: none; }
 
@@ -1460,7 +1301,7 @@ body.kb-room.kb-room-top .app { padding-bottom: 70vh; }
 .l-grid > .l-bottom { grid-area: q; justify-self: end; }
 .l-grid.wide > .l-bottom { justify-self: stretch; }
 /* browsing a catalog without a production: look, search, star; nothing to add */
-.browse-on .item .ctl, .browse-on .item .add, .browse-on .f-row .ctl, .browse-on .f-card .ctl { display: none; }
+.browse-on .item .ctl, .browse-on .item .add, .browse-on .f-row .ctl { display: none; }
 .browse-on .item .nm-btn { pointer-events: none; }
 .browse-pane { padding-bottom: 24px; }
 .browse-head { margin-top: 32px; }
@@ -1471,33 +1312,18 @@ body.kb-room.kb-room-top .app { padding-bottom: 70vh; }
 .browse-card .bc-n { white-space: nowrap; flex: none; margin-inline-start: auto; font-size: var(--fs-md); color: var(--muted); }
 .browse-card .bc-go { font-size: var(--fs-5xl); line-height: 1; }
 /* lens search menus open over the page, as wide as both columns, so names are never cut */
-.finder .f-form { overflow: visible; z-index: 5; }  /* the menus open past its edge */
-.finder .f-form::before { border-radius: 20px 20px 0 0; }
-.finder .f-fields { position: relative; }
-.finder .f-fields .nsel { position: static; }
-.finder .f-fields .nsel-list { position: absolute; left: 0; right: 0; z-index: 30; margin-top: 6px; max-height: min(60vh, 420px); overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 16px 40px rgba(0, 0, 0, .28); }
-.finder .f-field > span { white-space: nowrap; }
 /* several choices: a tick box beside each one */
 .nsel-list.multi .nsel-opt { display: flex; align-items: center; gap: 10px; }
 .nsel-list.multi .nsel-opt::before { content: ""; width: 18px; height: 18px; flex: none; box-sizing: border-box; border: 2px solid color-mix(in srgb, var(--fg) 35%, transparent); border-radius: 5px; }
 .nsel-list.multi .nsel-opt[aria-selected="true"]::before { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 14px no-repeat; }
 /* a lens line opens: a small chevron in its corner says so */
-.f-card::after { content: ""; position: absolute; right: 14px; bottom: 12px; width: 6px; height: 6px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s var(--ease); pointer-events: none; }
-.f-card.open::after { transform: translate(0, 3px) rotate(-135deg); }
 /* the lens results: one long strip, a clear line between lenses, the same in light and dark */
-.fv .f-card + .f-card { border-top: 1px solid color-mix(in srgb, var(--fg) 22%, transparent); }
 .nsel-list .nsel-q { position: sticky; top: -4px; z-index: 1; width: 100%; box-sizing: border-box; margin: 0 0 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--fs-xl); }
 .nsel-list .nsel-q:focus { outline: none; border-color: var(--accent); }
 /* the fold line's chevron (right): the page's colour, a size up from the ruler's other chevrons */
-.f-fold-up { display: grid; place-items: center; width: 40px; height: 36px; margin-inline-end: 2px; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; }
-.f-fold-up .chev { width: 28px; height: 28px; stroke-width: 2.6; color: var(--accent); transform: rotate(180deg); }
 /* the summary line carries the folded shorter lenses: one line between the search and your focal length */
-.finder .f-sum { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -4px 0 -6px; min-height: 32px; }
-.f-fold-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 12px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius: var(--r-lg); background: var(--accent-soft); color: var(--accent); font: inherit; font-size: var(--fs-md); font-weight: 600; white-space: nowrap; cursor: pointer; }
-.f-fold-btn span { font-weight: 500; opacity: .8; }
-.f-fold-btn .chev { width: 16px; height: 16px; stroke-width: 2.6; }
 /* a zoom's range always on its own line under the name, never split */
-.f-nm .u.zr, .item .nm .u.zr { display: block; white-space: nowrap; }
+.item .nm .u.zr { display: block; white-space: nowrap; }
 /* searching the catalog: one count of results, not a count on every heading */
 .q-sum { margin: 4px 2px 10px; font-size: var(--fs-md); color: var(--muted); }
 .q-sum b { color: var(--fg); }
@@ -1721,8 +1547,6 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .prod-head.ph-stack .ph-name { margin: 2px 0 0; max-width: 100%; font-size: var(--fs-6xl); line-height: 1.15; text-align: center; overflow-wrap: break-word; }   /* the list name is never cut */
 .ph-stack .ph-sub { margin-top: 4px; max-width: 100%; }
 /* Find a lens from the start page: the page's own title row replaces the finder's (no Done: back goes home) */
-.lens-solo .finder .f-head { display: none; }
-.lens-solo .finder { padding-top: 4px; }
 .mc-pick { padding-top: 8px; padding-bottom: 4px; }
 .mc-pick .field { margin: 0; }
 .rules-seg { margin: 8px 0 4px; }
@@ -2282,7 +2106,7 @@ body { overflow-x: clip; }
 .cam-bar h2 { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-3xl); line-height: 22px; letter-spacing: .01em; text-transform: uppercase; white-space: normal; text-wrap: balance; padding: 2px 0; }
 .cam-bar + .pg-sub { margin-top: 6px; }
 .cam-bar.in-app { margin-top: 0; }  /* under the app's own top bar: no safe-area gap of its own */
-.field input, .field textarea, .field select, .lc-in, .mc-search, .cs-other input, .line .more input, .line .more select, .f-inp, .f-pick, .f-field select, .search { background: var(--surface); border: 1px solid var(--field-line); border-radius: var(--r-ctl); }
+.field input, .field textarea, .field select, .lc-in, .mc-search, .cs-other input, .line .more input, .line .more select, .f-pick, .search { background: var(--surface); border: 1px solid var(--field-line); border-radius: var(--r-ctl); }
 .field input:focus, .field textarea:focus, .field select:focus, .lc-in:focus, .cs-other input:focus, .line .more input:focus, .mc-search:focus-within { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
 * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 38%, transparent) transparent; }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -2800,8 +2624,6 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .nt-reset svg { width: 16px; height: 16px; }
 
 /* Find a lens: the chosen value sits plain in its tile, open or not (the tile's own frame shows it's set), and always in full: a long one takes a second line */
-.finder .f-field .nsel.open .nsel-btn, .finder .f-field .nsel-btn:focus-visible { border-color: transparent; box-shadow: none; }
-.finder .f-field .nsel-btn .ns-a { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.25; text-wrap: balance; }
 
 /* the Control room: a tick on each user (the summary counts the ticked ones only), and when each was last in the app */
 .room-ck { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin: -6px 0 -6px -6px; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -2861,7 +2683,6 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .room-ll li span { font-size: var(--fs-md); color: var(--muted); }
 
 /* Find a lens: Compare — a tick on each lens, a bar to open them side by side */
-.fv .f-card .f-cmp { pointer-events: auto; }
 .f-cmp { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--muted); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
 .f-cmp[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }
 .f-cmpbar { position: sticky; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 15; display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 8px 8px 14px; border: 1px solid var(--accent); border-radius: var(--r-xl); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); box-shadow: 0 10px 28px -12px rgba(0, 0, 0, .35); }
@@ -2920,7 +2741,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 /* Add and the counter: one control in two states, framed in the palette color with a matching fill (never lost in the row) */
 .add { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }
 .add:hover { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
-.item .stepper, .f-card .stepper { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); box-shadow: inset 0 0 0 1px var(--accent); }
+.item .stepper { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); box-shadow: inset 0 0 0 1px var(--accent); }
 /* a set lens by lens: a small table like the Lens Cards (MM over T and CF), each column its own width, left aligned, no frame:
    the MM row a band in a light palette tint, a hairline under CF, a bigger set's next rows set off by a gap */
 .lt-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; column-gap: 8px; margin-top: 4px; min-width: 0; }
@@ -3292,8 +3113,8 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .nsel-btn .ns-a { line-height: 1.35; }
 .nsel-btn { min-height: calc(2.7em + 20px); }   /* two lines held, so picking a production with a longer name moves nothing below */
 /* Add Gear rows: + Add, the star and the globe reach 44px; the tools sit above the name so the globe's whole box is the globe */
-.item .add, .f-card .add { position: relative; }
-.item .add::after, .f-card .add::after { content: ""; position: absolute; inset: -5px 0; }
+.item .add { position: relative; }
+.item .add::after { content: ""; position: absolute; inset: -5px 0; }
 .item > .info > .tools { position: relative; z-index: 1; }
 .item > .info > .tools > :is(.star, .ext) { position: relative; width: 36px; }
 .item > .info > .tools > .ext::after { content: ""; position: absolute; inset: -8px -4px; }
@@ -3609,18 +3430,18 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 :is(.seg > button, .pc-tabs > button):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 78%, transparent); box-shadow: none; color: var(--fg); font-weight: 500; }
 :is(.seg > button, .pc-tabs > button):is([aria-pressed="true"], [aria-selected="true"], .on) { border: 1px solid var(--accent); background: var(--surface); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); font-weight: 600; }
 /* choice */
-:is(.chip, .imp-gr, .f-cmp, .cl-chip, .f-fold-btn):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { border: 1px solid var(--line); background: var(--surface); box-shadow: none; color: var(--fg); font-weight: 600; }
-:is(.imp-gr, .f-cmp, .cl-chip, .f-fold-btn):is([aria-pressed="true"], [aria-selected="true"], .on) { border: 1px solid var(--accent); background: var(--accent); box-shadow: none; color: var(--accent-fg); font-weight: 600; }
+:is(.chip, .imp-gr, .f-cmp, .cl-chip):not([aria-pressed="true"]):not([aria-selected="true"]):not(.on):not(:hover) { border: 1px solid var(--line); background: var(--surface); box-shadow: none; color: var(--fg); font-weight: 600; }
+:is(.imp-gr, .f-cmp, .cl-chip):is([aria-pressed="true"], [aria-selected="true"], .on) { border: 1px solid var(--accent); background: var(--accent); box-shadow: none; color: var(--accent-fg); font-weight: 600; }
 :is(.cam-chip, .cam-ring) { box-shadow: none; font-weight: 600; }   /* a camera's own colour stays, as a category's on its chip when picked */
 .chip[aria-pressed="true"] { box-shadow: none; font-weight: 600; }   /* a picked chip: its colour stays, the rest is the choice's look; the same weight as unpicked, so picking moves nothing (24.12) */
 
 /* One size per role (Ofir 22.12, approved from "Button sizes and wrapping"): every one-line control 44px tall (the tap target),
    the same padding on both sides, one line, broken only at a space and never cut; icons 44 square; fields as the field buttons.
    layout_check measures all of it at 400/360/320px and text x1/x1.3/x1.5. */
-:is(.btn:not(.ghost), .pdates1, .tx-pill, .ac-head, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .f-fold-btn, .add, .chip) { min-height: 44px; box-sizing: border-box; }
+:is(.btn:not(.ghost), .pdates1, .tx-pill, .ac-head, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .add, .chip) { min-height: 44px; box-sizing: border-box; }
 :is(.btn:not(.ghost):not(.icon-btn):not(.clear-list):not(.pv-b):not(.sel-b), label.btn) { padding-inline: 16px; }   /* not Preview's save and send tiles: an icon over a word, 2px each side (Ofir 23.12: 16px left WhatsApp 32px of a 68px tile) */
 :is(.seg > button, .pc-tabs > button) { padding-inline: 12px; }
-:is(.imp-gr, .f-cmp, .cl-chip, .f-fold-btn, .add, .chip) { padding-inline: 14px; }
+:is(.imp-gr, .f-cmp, .cl-chip, .add, .chip) { padding-inline: 14px; }
 :is(.btn, .pdates1, .tx-pill, label.btn, .seg > button, .pc-tabs > button, .imp-gr, .f-cmp, .cl-chip, .add, .chip) { justify-content: center; text-align: center; overflow-wrap: normal; word-break: normal; }
 :is(.iconbtn.theme-btn, .iconbtn.cb-cmp, .btn.icon-btn) { width: 44px; height: 44px; min-height: 44px; padding: 0; }
 :is(.cam-top .cam-chip, .cam-head .cam-ring) { width: 44px; height: 44px; }
@@ -3628,12 +3449,12 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 .tool-row { padding-inline: 14px; }
 .cam-fold { padding-inline: 12px; }
 .date-btn { min-height: calc(2.7em + 20px); }   /* a field holds two lines, as Start from */
-:is(.iconbtn.theme-btn, .seg > button, .pc-tabs > button, .btn.sm, .add, .chip, .f-cmp, .cl-chip, .f-fold-btn, .tx-pill, .pdates1) { border-radius: var(--r-ctl); }   /* 44px tall now: the regular button's corners */
+:is(.iconbtn.theme-btn, .seg > button, .pc-tabs > button, .btn.sm, .add, .chip, .f-cmp, .cl-chip, .tx-pill, .pdates1) { border-radius: var(--r-ctl); }   /* 44px tall now: the regular button's corners */
 :is(.lc-page .cp-seg button, .nt-tabs button) { min-height: 44px; }
 .lc-page .cp-seg button { min-width: 0; }   /* a word too wide spills, so the options go one under the other (boxFit) rather than past the card */
 .pc-tabs button .num:empty { display: none; }   /* no count, no gap: the word in the middle */
 /* the input role: every text field, select and box looks like the field buttons */
-:is(.field input, .field textarea, .field select, .f-field select, .f-inp, #prodForm input:not([type=hidden]):not([type=checkbox]), #prodForm select, .nt-pane .pc-addrow .lc-in, .imp-row .imp-note, #imp-text, .pc-note-in, #ci-note, #nt-text, #sd-msg) { border: 1px solid var(--field-line); background: var(--surface); box-shadow: var(--sh-field); color: var(--fg); border-radius: var(--r-ctl); min-height: 44px; }
+:is(.field input, .field textarea, .field select, #prodForm input:not([type=hidden]):not([type=checkbox]), #prodForm select, .nt-pane .pc-addrow .lc-in, .imp-row .imp-note, #imp-text, .pc-note-in, #ci-note, #nt-text, #sd-msg) { border: 1px solid var(--field-line); background: var(--surface); box-shadow: var(--sh-field); color: var(--fg); border-radius: var(--r-ctl); min-height: 44px; }
 
 /* the Archive's star (Ofir 22.12): 44 square at the card's top end, its place kept on every card so the name never moves */
 .prod-card .pc-star { position: absolute; top: 4px; inset-inline-end: 4px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--muted); font: inherit; font-size: var(--fs-3xl); line-height: 1; cursor: pointer; }
@@ -4182,15 +4003,15 @@ html[data-house="ag"] { --ph-ink: var(--house-ag-ink); } html[data-house="glikso
 /* (#fl-a#fl-z: no such element; it gives each rule two ids' weight, over the fields' older rules that carry one, without !important) */
 :root { --fl-line: color-mix(in srgb, var(--field-line) 64%, var(--fg)); --fl-rule: color-mix(in srgb, var(--fl-line) 30%, transparent); }
 :root[data-theme="dark"] { --fl-line: color-mix(in srgb, var(--field-line) 82%, var(--fg)); }
-:root :is(#fl-a#fl-z, .field input, .field textarea, #prodForm input, .lc-in, .ln-r input, .editor input, .child input[type="text"], .custom-add input, .imp-row .imp-note, .imp-nmin, .pc-note-in, .cs-other input, .line .more input, .cam-meta input, .nsel-q, .date-btn, .nsel-btn, .search, .mc-search, .pk-search):where(:not(:is([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="number"])):not(:is(.stepper, .qa-f, .finder, .mc-inp, .search, .mc-search) *):not(.cr-in)) {
+:root :is(#fl-a#fl-z, .field input, .field textarea, #prodForm input, .lc-in, .ln-r input, .editor input, .child input[type="text"], .custom-add input, .imp-row .imp-note, .imp-nmin, .pc-note-in, .cs-other input, .line .more input, .cam-meta input, .nsel-q, .date-btn, .nsel-btn, .search, .mc-search, .pk-search):where(:not(:is([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="number"])):not(:is(.stepper, .qa-f, .mc-inp, .search, .mc-search) *):not(.cr-in)) {
   border-color: transparent; border-radius: 0; background-color: transparent; background-image: none; box-shadow: inset 0 -1px 0 var(--fl-line); outline: none; }
-:root :is(#fl-a#fl-z, .field input, .field textarea, #prodForm input, .lc-in, .ln-r input, .editor input, .child input[type="text"], .custom-add input, .imp-row .imp-note, .imp-nmin, .pc-note-in, .cs-other input, .line .more input, .cam-meta input, .nsel-q):where(:not(:is([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="number"])):not(:is(.stepper, .qa-f, .finder, .mc-inp, .search, .mc-search) *):not(.cr-in)) { padding-inline: 2px; }
-:root :is(#fl-a#fl-z, .date-btn, .nsel-btn):where(:not(.finder *)) { padding-inline: 2px; }
+:root :is(#fl-a#fl-z, .field input, .field textarea, #prodForm input, .lc-in, .ln-r input, .editor input, .child input[type="text"], .custom-add input, .imp-row .imp-note, .imp-nmin, .pc-note-in, .cs-other input, .line .more input, .cam-meta input, .nsel-q):where(:not(:is([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="number"])):not(:is(.stepper, .qa-f, .mc-inp, .search, .mc-search) *):not(.cr-in)) { padding-inline: 2px; }
+:root :is(#fl-a#fl-z, .date-btn, .nsel-btn) { padding-inline: 2px; }
 /* focus: the accent, 2px (only the shadow changes) */
-:root :is(#fl-a#fl-z, .field input, .field textarea, #prodForm input, .lc-in, .ln-r input, .editor input, .child input[type="text"], .custom-add input, .imp-row .imp-note, .imp-nmin, .pc-note-in, .cs-other input, .line .more input, .cam-meta input, .nsel-q):where(:not(:is([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="number"])):not(:is(.stepper, .qa-f, .finder, .mc-inp, .search, .mc-search) *):not(.cr-in)):focus,
-:root :is(#fl-a#fl-z, .search, .mc-search, .pk-search):focus-within, :root :is(#fl-a#fl-z, .date-btn, .nsel-btn):where(:not(.finder *)):focus-visible, :root :is(#fl-a#fl-z, .nsel.open) .nsel-btn:where(:not(.finder *)) { border-color: transparent; box-shadow: inset 0 -2px 0 var(--accent); }
+:root :is(#fl-a#fl-z, .field input, .field textarea, #prodForm input, .lc-in, .ln-r input, .editor input, .child input[type="text"], .custom-add input, .imp-row .imp-note, .imp-nmin, .pc-note-in, .cs-other input, .line .more input, .cam-meta input, .nsel-q):where(:not(:is([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="number"])):not(:is(.stepper, .qa-f, .mc-inp, .search, .mc-search) *):not(.cr-in)):focus,
+:root :is(#fl-a#fl-z, .search, .mc-search, .pk-search):focus-within, :root :is(#fl-a#fl-z, .date-btn, .nsel-btn):focus-visible, :root :is(#fl-a#fl-z, .nsel.open) .nsel-btn { border-color: transparent; box-shadow: inset 0 -2px 0 var(--accent); }
 /* a field Find a lens counts (filled): its line in the search's own colour, 2px */
-:root :is(#fl-a#fl-z, .ln-filled input, .ln-filled .nsel-btn, input.ln-filled, .ln-grid.ln-filled input):where(:not(.finder *)) { border-color: transparent; box-shadow: inset 0 -2px 0 var(--sf, var(--accent)); }
+:root :is(#fl-a#fl-z, .ln-filled input, .ln-filled .nsel-btn, input.ln-filled, .ln-grid.ln-filled input) { border-color: transparent; box-shadow: inset 0 -2px 0 var(--sf, var(--accent)); }
 /* "Fill this in first." (and any field marked wrong): the line in the danger colour */
 :root :is(#fl-a#fl-z, #modal, .app) :is(input, textarea)[aria-invalid="true"]:not([type="hidden"]):where(:not(:is(.stepper, .qa-f) *)), :root :is(#fl-a#fl-z, #modal, .app) :is(input, textarea).kb-on { border-color: transparent; box-shadow: inset 0 -2px 0 var(--danger); }
 /* a tall box (the import's list, a message): one line under 200px of nothing doesn't read as a place to write, so its lines are ruled

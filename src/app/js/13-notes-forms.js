@@ -181,7 +181,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
    typed and closes the keyboard (a field marked "next" goes on to the next one). A line with its own button (Add, Use) keeps it:
    Enter there still adds. In a form of several fields Enter never sends the whole form by surprise. ---------- */
 const OK_TEXT = /^(text|tel|email|url|number)$/;
-const OK_OWN = "#bq, #pc-add, #lc-add, #lc-addcf, .pc-addrow input, .lc-addrow input";
+const OK_OWN = "#pc-add, #lc-add, #lc-addcf, .pc-addrow input, .lc-addrow input";
 const okFields = f => [...f.querySelectorAll("input")].filter(x => OK_TEXT.test(x.type) || x.type === "search");
 /* the form sends itself on Enter only when the line is its only field and it has a button for it (Add, Use) */
 const okFormSends = el => !!(el.form && el.form.querySelector('button[type="submit"], button:not([type])') && okFields(el.form).length === 1);

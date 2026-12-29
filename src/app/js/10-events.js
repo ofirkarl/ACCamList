@@ -525,13 +525,6 @@ document.addEventListener("click", e => {
       app.lensFrom = p; closeModal(); app.view = "lensfind"; window.scrollTo(0, 0); render(); break; }
     case "lf-add": { const q = cur(); if (!q || q.browse || !ITEM.has(id)) break; const n = (q.items[id] ? lineQty(q.items[id]) : 0) + 1; setQty(q, id, n); touch(q);
       b.innerHTML = lfAddTxt(n); buzz("tick"); toast("Added to the list"); break; }
-    case "fin-close": fin().on = false; render(); break;
-    case "fin-cf": { const s = fin(); s.cfOn = !s.cfOn; s.more = {}; const row = document.querySelector(".finder .f-cf"); if (row) row.outerHTML = cfRowHtml(s); refreshFinder(); break; }
-    case "fin-brand": finBrandDialog(); break;
-    case "fin-brand-pick": { const s2 = fin(); s2.brand = b.dataset.b || ""; s2.more = {}; closeModal(); const v = document.getElementById("fb-val"); v?.closest(".f-field")?.classList.toggle("set", !!s2.brand); if (v) v.textContent = s2.brand || "Any"; refreshFinder(); break; }
-    case "fin-short": { const mo = fin().more || (fin().more = {}); mo.short = !mo.short; refreshFinder(); break; }
-    case "fin-recenter": { fin().f = b.dataset.mm; fin().more = {}; const inp = document.querySelector('[data-fin="f"]'); if (inp) inp.value = b.dataset.mm; refreshFinder(); break; }
-    case "fin-narrow": { const s3 = fin(); s3.brand = b.dataset.b || ""; s3.more = {}; const v = document.getElementById("fb-val"); if (v) { v.textContent = s3.brand; v.closest(".f-field")?.classList.add("set"); } refreshFinder(); document.querySelector(".f-sum")?.scrollIntoView({ block: "start", behavior: "smooth" }); break; }
     case "fin-cmp": { const a = finCmp(), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); else { if (a.length >= 6) { toast("Six at a time: take one out first."); break; } a.push(id); }
       document.querySelectorAll(`.f-cmp[data-id="${CSS.escape(id)}"]`).forEach(x => x.setAttribute("aria-pressed", String(a.includes(id))));
       const bar = document.getElementById("fCmpBar"), html = cmpBarHtml(); if (bar) { if (html) bar.outerHTML = html; else bar.remove(); } else if (html) document.getElementById("fRes")?.insertAdjacentHTML("afterend", html); break; }
@@ -539,13 +532,6 @@ document.addEventListener("click", e => {
     case "fin-cmp-open": finCmpSheet(); break;
     case "fin-cmp-del": { const a = finCmp(), i = a.indexOf(id); if (i >= 0) a.splice(i, 1); finCmpSheet(); rerenderKeepScroll(); break; }
     case "fin-cmp-add": { const q = cur(); if (!q || !ITEM.has(id)) break; setQty(q, id, (q.items[id] ? lineQty(q.items[id]) : 0) + 1); touch(q); const m2 = document.getElementById("modal"); if (m2 && !m2.querySelector(".fc-sheet")) break; finCmpSheet(); rerenderKeepScroll(); toast("Added to the list"); break; }
-    case "fv-row": {
-      const rows = fin().rows || (fin().rows = {}), on = rows[id] = !rows[id], li = b.closest(".f-card");
-      if (li) { li.classList.toggle("open", on); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", b.getAttribute("aria-label").replace(/^(More|Less)/, on ? "Less" : "More")); }
-      break;
-    }
-    case "fv-toggle": { const mo = fin().more, kk = "o" + b.dataset.mm; mo[kk] = !mo[kk]; refreshFinder(); break; }
-    case "fin-more": { const mo = fin().more; mo[b.dataset.mm] = (+mo[b.dataset.mm] || 0) + 1; refreshFinder(b.dataset.mm); break; }
     /* catalog + favorites rows */
     case "sh-pub": sharedConfirm(b.dataset.house); break;
     case "sh-pub-go": closeModal(); sharedPublish(b.dataset.house); break;
@@ -876,7 +862,7 @@ document.addEventListener("focusin", e => { const bar = sbarIn(e.target); if (ba
 document.addEventListener("focusout", e => { const bar = sbarIn(e.target); if (bar && !e.target.value.trim()) bar.classList.remove("open"); });
 document.addEventListener("pointerdown", e => { if (e.target && e.target.closest && e.target.closest(".sb-cancel")) e.preventDefault(); });   // the field keeps focus until Cancel has done its work
 document.addEventListener("keydown", e => { const bar = e.key === "Escape" && sbarIn(e.target); if (bar) { e.preventDefault(); e.stopImmediatePropagation(); sbarClose(bar); } }, true);
-document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "bq") { e.preventDefault(); document.querySelector("#bpList li:not([hidden]) button")?.click(); return; } if (e.key === "Enter" && e.target && e.target.id === "pc-add") { e.preventDefault(); pcAdd(); return; } if (e.key === "Enter" && e.target && e.target.id === "nt-add") { e.preventDefault(); ntTodoAdd(); return; } if (e.key === "Enter" && e.target && (e.target.id === "lc-add" || e.target.id === "lc-addcf")) { e.preventDefault(); document.querySelector('[data-act="lc-add"]')?.click(); return; } if (e.key !== "Escape") return; if (document.getElementById("modal")) closeModal(); else closePreview(); });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "pc-add") { e.preventDefault(); pcAdd(); return; } if (e.key === "Enter" && e.target && e.target.id === "nt-add") { e.preventDefault(); ntTodoAdd(); return; } if (e.key === "Enter" && e.target && (e.target.id === "lc-add" || e.target.id === "lc-addcf")) { e.preventDefault(); document.querySelector('[data-act="lc-add"]')?.click(); return; } if (e.key !== "Escape") return; if (document.getElementById("modal")) closeModal(); else closePreview(); });
 document.addEventListener("click", e => {
   const sm = e.target && e.target.closest && e.target.closest("summary"), d = sm && sm.parentElement;
   if (d && d.open && d.matches && d.matches("details") && !e.target.closest("button, a, input")) holdHeight(d.offsetHeight - sm.offsetHeight);
@@ -910,20 +896,12 @@ document.addEventListener("input", e => {
     close(); return;
   }
   if (t.name === "colorHex" && t.form) { const r = t.form.querySelector('input[name="color"][value="custom"]'); if (r) r.checked = true; t.closest(".sw")?.style.setProperty("--sw", t.value); return; }
-  if (t.matches && t.matches("[data-fin-cf]")) {  // the close focus slider: the figure and the results follow it
-    const s = fin(), i = +t.value, n = CF_STEPS.length - 1; s.cfIn = CF_STEPS[i]; s.more = {};
-    t.style.setProperty("--p", (i / n * 100).toFixed(1) + "%"); t.setAttribute("aria-valuetext", "up to " + inTxt(s.cfIn));
-    const v = document.getElementById("cfVal"); if (v) v.textContent = "up to " + inTxt(s.cfIn);
-    cancelAnimationFrame(cfRaf); cfRaf = requestAnimationFrame(() => refreshFinder()); return;
-  }
-  if (t.dataset && t.dataset.fin && p) { fin()[t.dataset.fin] = t.multiple ? [...t.selectedOptions].map(o => o.value).filter(Boolean).join("|") : t.value.trim(); fin().more = {}; if (t.tagName === "SELECT") t.closest(".f-field")?.classList.toggle("set", !!fin()[t.dataset.fin]); refreshFinder(); return; }
   // the search waits for a pause in the typing (a long catalog is drawn again on each search), so the keys never lag
   if (t.id === "q") { app.q = t.value; clearTimeout(qT); qT = setTimeout(() => { const tr = document.getElementById("tree"), cp = cur(); if (tr && cp) tr.innerHTML = treeHtml(cp, houseById(cp.houseId)); }, Q_WAIT); return; }
   if (t.id === "lq") { app.lq = t.value; clearTimeout(qT); qT = setTimeout(applyListFilter, Q_WAIT); return; }
   if (t.id === "fq") { app.fq = t.value; applyFavFilter(); return; }
   if (t.id === "lfq") { lfSearch(t.value); return; }   // Find a lens: the free search (Ofir 23.12)
   if (t.dataset && t.dataset.pkfind) { pkFind(t.dataset.pkfind, t.value); return; }
-  if (t.id === "bq") { const q = norm(t.value.trim()); let n = 0; document.querySelectorAll("#bpList li").forEach(li => { const hit = !q || qHit(li.dataset.b, q, true); li.hidden = !hit; if (hit) n++; }); const none = document.getElementById("bpNone"); if (none) none.hidden = n > 0; return; }
   if (t.dataset && (t.dataset.impNote !== undefined || t.dataset.impNm !== undefined) && impEdit(t)) return;   // a note or a name in Check the import, kept as it is typed
   if (!p) return;
   if (t.dataset.note) { const l = p.items[t.dataset.note]; if (l) { l.note = t.value.slice(0, 200); touch(p); } return; }

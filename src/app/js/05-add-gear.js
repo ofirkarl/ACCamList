@@ -128,7 +128,6 @@ const ROW_TOOLS_GAP = `<span class="tools tl-gap" aria-hidden="true"></span>`;
 
 /* ----- Add Gear: the rental house catalog ----- */
 function viewCatalog(p, h) {
-  if (fin().on) return finderHtml(p, h);
   // no category row (Ofir, 18.12): the categories are the list itself; the row stays only while editing, where a dragged item is carried to another category over it
   app.cat = "all";   // the whole catalog, browsing and editing (Ofir 24.12: no category chips in edit mode either); app.cat is left to treeHtml's callers that draw one category
   /* the bar (Ofir 24.12, S2): [search][Lens][Open all][Edit], the same height and slots as the Camera List's (there the field takes
@@ -407,7 +406,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
 /* a cine lens from the side: mount, barrel with its focus and iris rings, wider front */
 const LENS_ICON = `<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.8" y="9.2" width="2.7" height="5.6" rx=".5"/><rect x="4.5" y="7" width="10.5" height="10" rx="1"/><path d="M7.6 7v10M10.2 7v10M7.6 5.6v1.4M8.9 5.6v1.4M10.2 5.6v1.4"/><path d="M15 5.2h5.6a1 1 0 0 1 1 1v11.6a1 1 0 0 1-1 1H15z"/><path d="M18.3 8.2v7.6"/></svg>`;
 const RULER_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 18h18M5 18v-4M9 18v-7M12 18v-4M15 18v-7M19 18v-4"/></svg>`;
-const fin = () => app.finder || (app.finder = { on: false, f: "", t: "", kind: "", mount: "", cov: "", brand: "", cfOn: false, cfIn: 24, more: {} });
+const fin = () => app.finder || (app.finder = { f: "", t: "", kind: "", mount: "", cov: "", brand: "", cfOn: false, cfIn: 24, more: {} });
 /* close focus as a filter: off unless you switch it on; then a slider, "up to" a distance, in steps that are finer where lenses differ most */
 const CF_STEPS = [6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 42, 48, 60];
 const inTxt = n => { const f = Math.floor(n / 12), i = n - f * 12; return f ? (i ? `${f}'${i}"` : `${f}'`) : `${i}"`; };
@@ -1008,170 +1007,6 @@ const KINDS = [
 const finList = v => String(v || "").split("|").filter(Boolean);  // a finder choice: one value, or several joined by |
 const kindTest = v => { v = v === "sph-set" ? "sph-prime" : v === "ana-set" ? "ana-prime" : v; for (const [, opts] of KINDS) for (const [k, , fn] of opts) if (k === v) return fn; return () => true; };
 const houseLenses = h => { const out = []; for (const [id, e] of ITEM) if (e.h.id === h.id) { const sp = lensSpec(e.it, e.s.id); if (sp) out.push([id, e, sp]); } return out; };
-/* stops between two apertures: + means a is slower than b */
-const stopsBetween = (a, b) => 2 * Math.log2(a / b);
-function stopGap(sp, T) {
-  if (!T || !sp.stop) return null;
-  const [a, b] = sp.stop;
-  return T >= a && T <= b ? 0 : T < a ? stopsBetween(a, T) : stopsBetween(b, T);
-}
-function focalFit(sp, F) {
-  if (sp.zoom) { const pos = Math.min(sp.zoom[1], Math.max(sp.zoom[0], F)); return { pos, d: Math.abs(Math.log(pos / F)) }; }
-  if (sp.zooms) { let best = null; for (const [a, b] of sp.zooms) { const at = Math.min(b, Math.max(a, F)), d = Math.abs(Math.log(at / F)); if (!best || d < best.d) best = { pos: a, d }; } return best; }  // a kit of zooms: the zoom that reaches it (known by its wide end)
-  let pos = sp.focals[0];
-  for (const f of sp.focals) if (Math.abs(Math.log(f / F)) < Math.abs(Math.log(pos / F))) pos = f;
-  return { pos, d: Math.abs(Math.log(pos / F)) };
-}
-function gapText(g, sp) {
-  if (g == null) return "";
-  if (g === 0 && sp.stop[0] !== sp.stop[1]) return "your stop is within its range";
-  if (Math.abs(g) < 0.08) return "same stop";
-  const n = Math.round(Math.abs(g) * 3), w = Math.floor(n / 3), r = n % 3;
-  if (!n) return `a touch ${g < 0 ? "faster" : "slower"}`;
-  return `${(w || "") + (r === 1 ? "⅓" : r === 2 ? "⅔" : "")} stop${n > 3 ? "s" : ""} ${g < 0 ? "faster" : "slower"}`;
-}
-/* every lens of this rental house within half to double the focal length that passes the filters, scored: focal first, then stop */
-function finderMatches(h) {
-  const s = fin(), F = numIn(s.f), T = numIn(s.t) > 0 ? numIn(s.t) : null;
-  // no focal length: any other choice (stop, type, mount, maker, covers) lists every lens that fits, the nearest stop first
-  if (!(F > 0)) {
-    if (!(T != null || finList(s.kind).length || finList(s.mount).length || finList(s.brand).length || s.cov || s.cfOn)) return null;
-    const kinds0 = finList(s.kind).map(kindTest), mounts0 = finList(s.mount), brands0 = finList(s.brand), flat = [];
-    for (const [id, e, sp] of houseLenses(h)) {
-      if (kinds0.length && !kinds0.some(fn => fn(sp))) continue;
-      if (mounts0.length && !mounts0.some(m => sp.mounts.includes(m))) continue;
-      if (brands0.length && !brands0.includes(e.it.brand || "Generic")) continue;
-      if (s.cov && !((COVER[sp.cov] ?? -1) >= COVER[s.cov])) continue;
-      if (cfOut(s, e.it, sp, null)) continue;
-      const g = stopGap(sp, T), ranged = !!(sp.stop && stopsBetween(sp.stop[1], sp.stop[0]) > 0.34), hit = T != null && g != null && !ranged && Math.abs(g) < 0.08;
-      flat.push({ id, e, sp, type: lensType(sp), pos: null, d: 0, g, hit, exact: hit, score: T == null ? 0 : g == null ? 9 : Math.abs(g) + (ranged ? 0.3 : 0), label: sp.label, ssp: sp, f0: sp.zoom ? sp.zoom[0] : sp.focals[0] });
-    }
-    flat.sort((a, b) => a.score - b.score || a.f0 - b.f0 || (a.e.it.name > b.e.it.name ? 1 : -1));
-    return { F: null, T, list: flat, flat: true };
-  }
-  // lens type, mount and manufacturer each take several choices: a lens that fits any of them shows
-  const kinds = finList(s.kind).map(kindTest), mounts = finList(s.mount), brands = finList(s.brand), list = [];
-  for (const [id, e, sp] of houseLenses(h)) {
-    if (kinds.length && !kinds.some(fn => fn(sp))) continue;
-    if (mounts.length && !mounts.some(m => sp.mounts.includes(m))) continue;
-    if (brands.length && !brands.includes(e.it.brand || "Generic")) continue;
-    if (s.cov && !((COVER[sp.cov] ?? -1) >= COVER[s.cov])) continue;
-    const type = lensType(sp), { pos, d } = focalFit(sp, F);
-    if (d > Math.log(2.05)) continue;
-    if (cfOut(s, e.it, sp, pos)) continue;
-    // a set or zoom listed as "T1.5–T2.9" doesn't say which stop this focal length has, so it's close, never exact
-    const lens = sp.per ? sp.per.find(x => x.f === pos) : null, one = lens && lens.n ? { stop: [lens.n, lens.n] } : null;
-    const g = stopGap(one || sp, T), ranged = !one && !!(sp.stop && stopsBetween(sp.stop[1], sp.stop[0]) > 0.34);
-    const hit = T != null && g != null && !ranged && Math.abs(g) < 0.08, exactF = d < 0.006;
-    const zm = type === "zoom" || !!sp.zooms, score = d * 4 + (T == null ? 0 : g == null ? 1.2 : Math.abs(g) + (ranged ? 0.3 : 0)) + (zm ? 0.35 : 0);  // a lens in a set counts like a single prime
-    list.push({ id, e, sp, type, pos, d, g, hit, exact: exactF && (T == null || hit) && !zm, score, label: one ? lens.label : sp.label, ssp: one || sp });
-  }
-  return { F, T, list };
-}
-const colKey = x => x < 20 ? Math.round(x * 2) / 2 : Math.round(x);
-/* a result card: the name on one line where it fits; the stop (of this focal length, for a set) and how far it is from yours;
-   format · mount · kind; a set lens by lens; product page and Add */
-function finderCard(p, m, T) {
-  const it = m.e.it, sp = m.sp, on = !!p.items[m.id];
-  const sc = T == null || m.g == null ? "" : m.hit ? " hit" : Math.abs(m.g) <= 0.7 ? " near" : "";
-  const gap = T != null && m.g != null ? gapText(m.g, m.ssp) : "";
-  const pn = f => { const x = sp.per && sp.per.find(y => y.f === f); return x ? perMM(x) + "mm" : f + "mm"; };
-  const meta = [m.type === "set" ? sp.zooms ? (m.pos != null ? `${pn(m.pos)} from a ${sp.zooms.length}-zoom kit` : `${sp.zooms.length}-zoom kit`) : (m.pos != null ? `${m.pos}mm from a ${sp.focals.length}-lens set` : `${sp.focals.length}-lens set`) : "", sp.cov, sp.mounts.filter(x => x !== "Other").join("/"), sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "", sp.probe ? "Probe" : sp.tilt ? "Tilt & shift" : sp.macro ? "Macro" : sp.fisheye ? "Fisheye" : ""].filter(Boolean);
-  // a tap anywhere on the line opens it to everything about the lens; the link and Add stay where they are
-  const open = !!(fin().rows || {})[m.id];
-  const md = lensMod(it, sp), cf = md ? md.one ? modText(md) : m.pos != null && md.per ? md.per[m.pos] || "" : "" : "";
-  const per = sp.per && md ? sp.per.map(x => ({ ...x, mod: md.per ? md.per[x.f] || "" : md.one ? modText(md) : "" })) : sp.per;
-  if (cf) meta.push("CF\u00a0" + cf);
-  const fd = frontShow(it, sp), fdG = fd && m.pos != null && fd.per ? fd.per[String(m.pos)] : null;
-  if (fd) meta.push(fdG ? fdShort(fdG) : fd.text);
-  const fdNeed = fd && (fdG ? !!fdG.d && fdNeeds(fdG.d) : fd.need);
-  const facts = [["Covers", COV_LABEL[sp.cov] || sp.cov], ["Mount", sp.mounts.filter(x => x !== "Other").join(", ")],
-    ["Stop", sp.label ? sp.label + (sp.per && m.type === "set" ? sp.zooms ? " (the kit)" : " (the set)" : "") : ""],
-    ["Focal length", sp.zoom ? `${fmtN(sp.zoom[0])}–${fmtN(sp.zoom[1])}mm zoom` : sp.zooms ? `${sp.zooms.length} zooms, ${fmtN(sp.zooms[0][0])}–${fmtN(sp.zooms[sp.zooms.length - 1][1])}mm` : sp.per ? `${sp.focals.length} lenses, ${fmtN(sp.focals[0])}–${fmtN(sp.focals[sp.focals.length - 1])}mm` : `${fmtN(sp.focals[0])}mm`],
-    ["Type", [sp.ana ? (sp.squeeze ? sp.squeeze + " anamorphic" : "Anamorphic") : "Spherical", sp.probe ? "probe" : sp.tilt ? "tilt and shift" : sp.macro ? "macro" : sp.fisheye ? "fisheye" : ""].filter(Boolean).join(", ")],
-    ["Close focus", md ? md.one ? modText(md) : m.pos != null && md.per && md.per[m.pos] ? `${md.per[m.pos]} (the ${pn(m.pos)})` : md.per ? "Lens by lens, below" : "" : ""],
-    [fd ? fdG ? fdG.t ? "Filter thread" : "Front diameter" : fd.label : "", fd ? (fdG ? `${fdVal(fdG)} (the ${pn(m.pos)})` : frontDd(fd)) + (fdNeed ? ` · ${MB_NEED}` : "") : ""]].filter(([, v]) => v);
-  return `<li class="f-card${on ? " on" : ""}${m.exact ? " exact" : ""}${open ? " open" : ""}" data-fcard="${esc(m.id)}">
-    <button class="fv-tap" type="button" data-act="fv-row" data-id="${esc(m.id)}" aria-expanded="${open}" aria-label="${open ? "Less" : "More"} about ${esc(it.name)}"></button>
-    <span class="f-nm" title="${esc(it.name)}">${nameHtml(lensShortName(it, sp), "")}</span>
-    <span class="f-ext">${linkHtml(it, m.e.h)}</span>
-    <span class="f-stopline"><span class="f-stop${sc}">${m.label ? esc(m.label) : "Stop ?"}</span>${gap ? `<span class="f-gap${m.hit ? " hit" : ""}">${gap}</span>` : ""}<button type="button" class="f-cmp" data-act="fin-cmp" data-id="${esc(m.id)}" aria-pressed="${finCmp().includes(m.id)}" aria-label="Compare ${esc(it.name)}" title="Compare">${CMP_ICON}<span>Compare</span></button></span>
-    <span class="ctl">${ctlHtml(p, m.id)}</span>
-    <span class="f-meta">${meta.map(esc).join(" · ")}${fdNeed ? ` <span class="fd adapt">${MB_SHORT}</span>` : ""}</span>
-    ${sp.per ? `<span class="f-per">${perHtml(per, m.pos, 2)}</span>` : ""}
-    <span class="f-info"><span class="f-info-in"><span class="f-info-body">
-      ${it.name !== lensShortName(it, sp) ? `<span class="f-full">${esc(it.name)}</span>` : ""}
-      <dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-      ${sp.per ? `<span class="f-set"><span class="f-set-h">${sp.zooms ? "Zoom by zoom" : "Lens by lens"}</span>${perTableHtml(per, m.pos, fd)}</span>` : ""}
-      ${noteOf(m.id) ? `<span class="inote">${esc(noteOf(m.id))}</span>` : ""}
-    </span></span></span>
-  </li>`;
-}
-let rulerKey = null, rulerRaf = 0;
-if (typeof addEventListener === "function") addEventListener("scroll", () => {
-  if (rulerRaf) return;
-  rulerRaf = requestAnimationFrame(() => {
-    rulerRaf = 0;
-    const r = document.getElementById("fRuler"); if (!r) { rulerKey = null; return; }
-    let here = null;
-    for (const c of r.querySelectorAll(".f-col")) { const bx = c.getBoundingClientRect(); if (bx.top <= 28 && bx.bottom > 28) { here = c; break; } }
-    const k = here ? here.dataset.col : null;
-    if (k === rulerKey) return;
-    rulerKey = k;
-    r.querySelectorAll(".f-col.here").forEach(c => c.classList.remove("here")); if (here) here.classList.add("here");
-  });
-}, { passive: true });
-/* a long column: the makers in it, one tap to see only theirs */
-function narrowHtml(ms) {
-  const n = new Map(); for (const m of ms) { const b = m.e.it.brand || "Generic"; n.set(b, (n.get(b) || 0) + 1); }
-  const top = [...n].sort((a, b) => b[1] - a[1]).slice(0, 6);
-  return `<div class="f-narrow"><span>Or see one maker</span><div class="f-narrow-chips">${top.map(([b, c]) => `<button class="chip" type="button" data-act="fin-narrow" data-b="${esc(b)}">${esc(b)} <span class="num">${c}</span></button>`).join("")}</div></div>`;
-}
-function finderResults(p, h) {
-  const r = finderMatches(h);
-  if (!r) return `<p class="f-none">Type a focal length to start, for example 50. Or pick a stop, type, mount or manufacturer.</p>`;
-  if (r.flat) {
-    const lim = 8 + 8 * (fin().more.flat || 0), left = r.list.length - lim, nHit = r.list.filter(m => m.hit).length;
-    if (!r.list.length) return `<p class="f-none">No lenses at ${esc(h.name)} with these filters.</p>`;
-    return `<div class="f-sum"><span>${r.T != null ? `<b>${nHit}</b> exact · <b>${r.list.length - nHit}</b> other` : `<b>${r.list.length}</b> lens${r.list.length === 1 ? "" : "es"}`}</span></div>
-      <div class="fv f-flatv"><ul class="f-cards">${r.list.slice(0, lim).map(m => finderCard(p, m, r.T)).join("")}</ul></div>
-      ${left > 0 ? `<button class="f-more" type="button" data-act="fin-more" data-mm="flat">Show ${Math.min(8, left)} more <span>· ${left} left</span></button>` : ""}`;
-  }
-  const { F, T, list } = r, ck = colKey(F), by = new Map([[ck, []]]);
-  for (const m of list) { const k = colKey(m.pos); if (!by.has(k)) by.set(k, []); by.get(k).push(m); }
-  let keys = [...by.keys()].sort((a, b) => a - b);
-  const ci = keys.indexOf(ck); keys = keys.slice(Math.max(0, ci - 4), ci + 6);
-  // best first; where matches are as good, single primes and lenses from sets take turns
-  const mix = ms => { ms.sort((a, b) => a.score - b.score); const n = {}; for (const m of ms) m.rk = n[m.type] = (n[m.type] ?? -1) + 1; return ms.sort((a, b) => Math.round(a.score * 20) - Math.round(b.score * 20) || a.rk - b.rk || (a.type === "set") - (b.type === "set")); };
-  for (const k of keys) mix(by.get(k));
-  const shown = keys.flatMap(k => by.get(k)), nExact = shown.filter(m => m.exact).length;
-  if (!shown.length) return `<p class="f-none">No lenses between ${fmtN(F / 2)} and ${fmtN(F * 2)}mm at ${esc(h.name)} with these filters.</p>`;
-  // a ruler down the left: shorter at the top, longer further down; your focal length open, the others one line each until you open them
-  const mo = fin().more;
-  // your focal length comes first, right under the search; the shorter ones fold into one line above it until you open them
-  const shorter = keys.filter(k => k < ck), nShort = shorter.reduce((a, k) => a + by.get(k).length, 0);
-  // open, the same spot on the summary line holds just the orange chevron that folds them back
-  const unfold = shorter.length && mo.short ? `<button class="f-fold-up" type="button" data-act="fin-short" aria-expanded="true" aria-label="Fold the shorter lenses, ${fmtN(shorter[0])} to ${fmtN(shorter[shorter.length - 1])}mm">${CHEV}</button>` : "";
-  // folded, the shorter ones are a small button on the summary line, so your focal length sits right under the search
-  const fold = shorter.length && !mo.short ? `<button class="f-fold-btn" type="button" data-act="fin-short" aria-expanded="false" aria-label="Show shorter lenses, ${fmtN(shorter[0])} to ${fmtN(shorter[shorter.length - 1])}mm">↑ ${fmtN(shorter[0])}–${fmtN(shorter[shorter.length - 1])}mm <span>${nShort}</span>${CHEV}</button>` : "";
-  const cols = keys.filter(k => !(fold && k < ck)).map(k => {
-    const ms = by.get(k), center = k === ck, open = center || !!mo["o" + k];
-    const lim = (center ? 5 : 3) + 5 * (mo[k] || 0), left = ms.length - lim;
-    const diff = center ? (ms.some(m => m.exact) ? "Exact" : "Your search") : `${k < F ? "−" : "+"}${fmtN(Math.abs(k - F))}mm`;
-    const count = ms.length ? `${ms.length} lens${ms.length === 1 ? "" : "es"}` : "none";
-    return `<section class="f-col${center ? " center" : ""}${open ? " open" : ""}" data-col="${k}" aria-label="${fmtN(k)}mm">
-      <span class="fv-mark" aria-hidden="true"><b>${fmtN(k)}</b><small>mm</small></span>
-      <div class="fv-body">
-        <button class="fv-head" type="button" data-act="fv-toggle" data-mm="${k}" aria-expanded="${open}"${center ? " disabled" : ""}><span class="fv-diff">${diff}</span><span class="fv-n">${count}</span>${center ? "" : CHEV}</button>
-        ${open ? (ms.length ? `<ul class="f-cards">${ms.slice(0, lim).map(m => finderCard(p, m, T)).join("")}</ul>` : `<p class="f-none">No ${fmtN(F)}mm${T ? " T" + fmtN(T) : ""} with these filters. The closest are just above and below.</p>`) : ""}
-        ${open && left > 0 ? `<button class="f-more" type="button" data-act="fin-more" data-mm="${k}">Show ${Math.min(5, left)} more <span>· ${left} left at ${fmtN(k)}mm</span></button>` : ""}
-        ${center && left > 5 && !fin().brand ? narrowHtml(ms) : ""}
-      </div>
-    </section>`;
-  }).join("");
-  return `<div class="f-sum"><span><b>${nExact}</b> exact · <b>${shown.length - nExact}</b> close</span>${fold}${unfold}</div>
-    <div class="fv" id="fRuler" role="region" aria-label="Lenses by focal length: shorter at the top, longer further down">${cols}</div>`;
-}
 /* Compare: lenses ticked in the results, side by side, row by row (house, covers, mount, stop, focal length, type, close focus, front),
    the best of each row marked; a set's lenses and the singles at the same focal lengths on one line each. Add one to the list from there */
 const CMP_ICON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></svg>`;
@@ -1210,70 +1045,7 @@ function finCmpSheet() {
       ${perRows ? `<tr class="band sec"><th colspan="${n}" scope="colgroup">Lens by lens · stop · close focus · front</th></tr>${perRows}` : ""}</tbody></table></div>
     <p class="hint">${n > 2 ? "Swipe sideways for the others. " : ""}Marked: the best of the row (fastest stop, closest focus, biggest coverage).</p></div>`);
 }
-function finderHtml(p, h) {
-  const s = fin(), lens = h.categories.find(c => c.id === "lenses"), all = houseLenses(h);
-  const count = fn => all.filter(([, , sp]) => fn(sp)).length;
-  const sel = (key, v) => (v ? finList(s[key]).includes(v) : !finList(s[key]).length) ? " selected" : "";
-  // under a heading the choices are short (All, Prime lenses, Zoom lenses); the field shows the full name
-  const short = l => l.replace(/^All (spherical|anamorphic)$/i, "All").replace(/^(Spherical|Anamorphic) primes$/i, "Prime lenses").replace(/^(Spherical|Anamorphic) zooms$/i, "Zoom lenses");
-  const kinds = `<option value=""${sel("kind", "")}>Any lens (${all.length})</option>` + KINDS.map(([grp, opts]) => `<optgroup label="${grp}">${opts.map(([k, label, fn]) => { const n = count(fn); return n || finList(s.kind).includes(k) ? `<option value="${k}" data-full="${esc(label)}"${sel("kind", k)}>${esc(short(label))} (${n})</option>` : ""; }).join("")}</optgroup>`).join("");
-  const mounts = `<option value=""${sel("mount", "")}>Any mount</option>` + MOUNTS.map(([k, label]) => { const n = count(sp => sp.mounts.includes(k)); return n || finList(s.mount).includes(k) ? `<option value="${k}"${sel("mount", k)}>${esc(label)} (${n})</option>` : ""; }).join("");
-  const bn = new Map(); for (const [, e] of all) bn.set(e.it.brand || "Generic", (bn.get(e.it.brand || "Generic") || 0) + 1);
-  const brandOpts = `<option value=""${sel("brand", "")}>Any</option>` + [...bn.entries()].sort((a, b) => brandSort(a[0], b[0])).map(([b, n]) => `<option value="${esc(b)}"${sel("brand", b)}>${esc(b)} (${n})</option>`).join("");
-  const covs = [["", "Any format"], ["S16", "S16 and up"], ["S35", "S35 and up"], ["FF", "FF and up"], ["LF", "Large format"]].map(([k, label]) => `<option value="${k}"${sel("cov", k)}>${label}</option>`).join("");
-  return `<div class="pad finder" style="--tape: ${lens ? catTape(lens) : "var(--pal-amber)"}">
-    <div class="f-head"><div><h3 class="f-title">${tapeIcon("lenses")}Find a lens</h3><p class="hint">Your focal length opens first. Shorter lenses sit above it on the ruler, longer ones below.</p></div>
-      <button class="btn sm" type="button" data-act="fin-close">Done</button></div>
-    <div class="f-form">
-      <div class="f-fields">
-        <label class="f-field"><span>Focal length</span><span class="f-inp"><input data-fin="f" type="text" inputmode="decimal" autocomplete="off" value="${esc(s.f)}" placeholder="Any" aria-label="Focal length in mm"><i>mm</i></span></label>
-        <label class="f-field"><span>Stop</span><span class="f-inp"><input data-fin="t" type="text" inputmode="decimal" autocomplete="off" value="${esc(s.t)}" placeholder="Any" aria-label="Stop, T or f"></span></label>
-      </div>
-      <div class="f-fields">
-        <label class="f-field${s.kind ? " set" : ""}"><span>Lens type</span><select data-fin="kind" multiple>${kinds}</select></label>
-        <label class="f-field${s.brand ? " set" : ""}"><span>Manufacturer</span><select data-fin="brand" multiple data-search="Search manufacturers">${brandOpts}</select></label>
-      </div>
-      <div class="f-fields">
-        <label class="f-field${s.mount ? " set" : ""}"><span>Mount</span><select data-fin="mount" multiple>${mounts}</select></label>
-        <label class="f-field${s.cov ? " set" : ""}"><span>Covers</span><select data-fin="cov">${covs}</select></label>
-      </div>
-      ${cfRowHtml(s)}
-    </div>
-    <div id="fRes" class="f-res">${finderResults(p, h)}</div>
-    ${cmpBarHtml()}
-  </div>`;
-}
-/* the close focus row: a switch; on, a slider of "up to" distances with a few marks under it */
-function cfRowHtml(s) {
-  const i = Math.max(0, CF_STEPS.indexOf(s.cfIn)), n = CF_STEPS.length - 1, at = k => (CF_STEPS.indexOf(k) / n * 100).toFixed(1) + "%";
-  return `<div class="f-cf${s.cfOn ? " on" : ""}">
-    <div class="cf-top"><span class="cf-lab" id="cfLab">Close focus</span><span class="cf-val" id="cfVal">${s.cfOn ? "up to " + inTxt(s.cfIn) : "Any"}</span>
-      <button type="button" class="cf-sw" role="switch" aria-checked="${!!s.cfOn}" aria-labelledby="cfLab" data-act="fin-cf"></button></div>
-    ${s.cfOn ? `<input class="cf-range" type="range" min="0" max="${n}" step="1" value="${i}" data-fin-cf aria-labelledby="cfLab" aria-valuetext="up to ${inTxt(s.cfIn).replace(/"/g, "&quot;")}" style="--p:${(i / n * 100).toFixed(1)}%">
-      <div class="cf-ticks" aria-hidden="true">${[6, 12, 18, 24, 36, 60].map(k => `<span style="left:${at(k)}">${k === 60 ? "5'" : inTxt(k)}</span>`).join("")}</div>` : ""}
-  </div>`;
-}
-/* the lens search's manufacturer: a list with a search field on top */
-function finBrandDialog() {
-  const p = cur(), h = p && houseById(p.houseId); if (!h) return;
-  const bn = new Map(); for (const [, e] of houseLenses(h)) bn.set(e.it.brand || "Generic", (bn.get(e.it.brand || "Generic") || 0) + 1);
-  const cur0 = fin().brand || "";
-  const row = (b, label, n) => `<li data-b="${esc(norm(label))}"><button type="button" data-act="fin-brand-pick" data-b="${esc(b)}" aria-pressed="${b === cur0}"><span>${esc(label)}</span>${n != null ? `<span class="num">${n}</span>` : ""}</button></li>`;
-  showModal(`<div class="bpick"><h3 class="plain">Manufacturer</h3>
-    <label class="search" for="bq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="bq" type="search" placeholder="Search manufacturers" autocomplete="off" aria-label="Search manufacturers"></label>
-    <ul class="bp-list" id="bpList">${row("", "Any manufacturer", null)}${[...bn.entries()].sort((a, b) => brandSort(a[0], b[0])).map(([b, n]) => row(b, b, n)).join("")}</ul>
-    <p class="hint" id="bpNone" hidden>No manufacturer by that name.</p>
-    <div class="modal-actions"><button class="btn" type="button" data-act="modal-close">Cancel</button></div></div>`);
-  document.getElementById("bq")?.focus();
-}
-let cfRaf = 0;
-function centerFinder() { const r = document.getElementById("fRuler"); if (r) r.dataset.c = "1"; }  // the ruler runs down the page now: nothing to center
-function refreshFinder(keepKey) {
-  const p = cur(), el = document.getElementById("fRes"); if (!p || !el) return;
-  el.innerHTML = finderResults(p, houseById(p.houseId));
-  centerFinder(keepKey);
-}
-/* a search like "50mm t1.9" offers the finder */
+/* a search like "50mm t1.9" offers Find a lens */
 function parseLensQuery(q) {
   const m = String(q).match(/(\d{1,3}(?:[.,]\d)?)\s*mm\b/i); if (!m) return null;
   const t = String(q).match(/\b[tf]\s*\/?\s*(\d{1,2}(?:[.,]\d)?)\b/i);
