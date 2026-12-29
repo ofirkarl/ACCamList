@@ -4269,6 +4269,16 @@ global.verTest = async () => {
   doc.visibilityState = "visible"; B.statsTick();
   ok(w === 1, "launch: a page in sight still sends its stats");
 
+  // the shared catalog: every start; on a return at most once an hour, except on the maker's devices
+  let r = 0, fail = false; win.AC_SHARED = { all: async () => { r++; if (fail) throw { code: "unavailable" }; return {}; } };
+  await B.loadShared(true); await B.loadShared(); await B.loadShared();
+  ok(r === 1, "launch: the shared catalog is read on start, and not again on a return within the hour");
+  B.setSharedAt(Date.now() - 36e5 - 1); await B.loadShared();
+  ok(r === 2, "launch: a return an hour later reads it again");
+  B.app.isAdmin = true; await B.loadShared(); B.app.isAdmin = false;
+  ok(r === 3, "launch: on the maker's devices every return reads it (a publish from another of them shows at once)");
+  B.setSharedAt(0); fail = true; await B.loadShared(true); fail = false; await B.loadShared();
+  ok(r === 5, "launch: a read that failed is tried again on the next return, not an hour later");
   const SRC = js;
   ok(/case "acct-out":[^]*?unsent\.size[^]*?signOutBlockText\(\)/.test(SRC), "launch: the Sign out button waits on unsent changes too");
 })();

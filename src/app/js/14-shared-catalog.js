@@ -1,14 +1,21 @@
 /* ---------- the catalog for everyone: load the published layers; the maker publishes his and can take the last one back ---------- */
 function sharedSave() { try { localStorage.setItem(LS_SHARED, JSON.stringify(SHARED)); } catch (e) {} }
-async function loadShared() {
+/* read on every start of the app; on coming back to it at most once an hour (ACC Boss 29.12: each read is one per house), except
+   on the maker's own devices, where a publish or undo made on another of them shows at once */
+const SHARED_EVERY = 36e5;
+let sharedAt = 0;
+const sharedDue = now => !sharedAt || !!app.isAdmin || now - sharedAt >= SHARED_EVERY;
+async function loadShared(force) {
   const A = typeof window !== "undefined" && window.AC_SHARED; if (!A) return;
-  let all; try { all = await A.all(); } catch (e) { return; }
+  const now = Date.now(); if (!force && !sharedDue(now)) return;
+  sharedAt = now;
+  let all; try { all = await A.all(); } catch (e) { sharedAt = 0; return; }   // not read: tried again on the next return
   if (!all || typeof all !== "object" || sameV(all, SHARED)) return;
   SHARED = all; sharedSave(); applyCatalog();
   if (!typing() && !document.getElementById("modal")) rerenderKeepScroll();
 }
 if (typeof window !== "undefined" && window.AC_SHARED) {
-  setTimeout(loadShared, 0);
+  setTimeout(() => loadShared(true), 0);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") loadShared(); });
 }
 /* what the maker changed since his last publish of a house: his own edits against the published layer. Each change also
