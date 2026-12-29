@@ -5,9 +5,10 @@ const LS_APK_VER = "accam-apk-ver";
 const LS_APK_AT = "accam-apk-at", LS_APK_LAST = "accam-apk-last", APK_EVERY = 36e5, APK_WAIT = 6e4, APK_RETRY = 3e5, APK_TRIES = 3;
 let apkHave = 0, apkInApp = false, apkBusy = false, apkTries = 0;
 /* a new version of the site, used by verRestore in the start below (ACC Boss 29.12): declared before it */
-const LS_VER_AT = "accam-ver-at", LS_VER_FAIL = "accam-ver-fail", SS_VER = "accam-ver-go", VER_EVERY = 36e5, VER_FRESH = 6e4;
+const LS_VER_AT = "accam-ver-at", LS_VER_TRY = "accam-ver-try", SS_VER = "accam-ver-go", VER_EVERY = 36e5, VER_FRESH = 6e4, VER_AWAY = 3e4, OUT_MAX = 6e5;
 const VER_VIEWS = ["home", "production", "tools", "settings", "help"];
-let verBusy = false, verNew = 0, verBack = false;   // verBack: just come back to the app, not yet touched
+let verBusy = false, verNew = 0, verReady = false, verPrepping = false, verGoing = false, verHidAt = 0, outN = 0;
+const outBusy = new Map();   // work that left the page (a sign-in, the share sheet, a file picker): id → when it began
 const verNum = s => /^\d{12}$/.test(String(s || "")) ? +s : 0;   // a published version (yyyymmddhhmm); a local or test build has none
 const verOf = sw => verNum((/const CACHE = 'accam-(\d{12})'/.exec(sw || "") || [])[1]);
 app.productions = lsGet(LS_KEY, []);
@@ -100,18 +101,26 @@ function sendAppBack(draw) {
 if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("hashchange", () => sendAppBack(true));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") uiSave(); else if (document.visibilityState === "visible") apkBack(Date.now()); });
 
-/* ---------- a new version of the site (ACC Boss 29.12). A page kept open, or one a phone resumes after days, ran the code it was opened
-   with until it was reloaded, and a slow open (over the service worker's 2 s) opened the copy saved on the phone. Now the app asks
-   the site which version it has (sw.js names it) on coming back to it, at most once an hour, and once after each open; a newer one is
-   loaded only at the moment of coming back, before the first touch, and only when it is safe: no sheet, preview or panel open, no field
-   focused, no drag or edit mode, every change saved (or kept on this phone when the account can't be reached), on a page it can come
-   back to. Found, or safe, only later: it waits for the next return. The new
-   service worker is installed first, so even a slow network opens the new copy; the page comes back on the same screen, tab and
-   scroll place. Never offline, never twice for one version within the hour (a reload that still got the old copy says so), no prompt. */
-function verSafe() {
+/* ---------- a new version of the site (ACC Boss 29.12, read by Code review). A page kept open, or one a phone resumes after days, ran the
+   code it was opened with until it was reloaded, and a slow open (over the service worker's 2 s) opened the copy saved on the phone.
+   Now the app asks the site which version it has (sw.js names it) once after each open and on coming back to it (at most once an hour).
+   A newer one is first made ready in the background: its service worker installed and in charge, so the reload opens the new copy at
+   once, even on a slow network. It is loaded at a later return, at the moment of coming back (before anything else is drawn or touched:
+   nothing jumps), and only when it is safe:
+   - the page was away 30 s or more, and nothing that left it is still under way (a sign-in, the share sheet, a file picker);
+   - no sheet, preview or panel open, no field focused, no drag, selection or edit mode, no Undo waiting;
+   - every change saved (or kept on this phone when the account can't be reached), on a page it can come back to.
+   Otherwise the next return. The page comes back on the same screen, tab, folders, back steps and scroll place. Never offline, no prompt,
+   and no loop: the version tried is kept on the phone (accam-ver-try) and not tried again for an hour unless it came. */
+/* work that leaves the page: verSafe holds the reload while any is under way (10 minutes at most, for a picker that never answers) */
+function outStart() { const k = ++outN; outBusy.set(k, Date.now()); return () => { outBusy.delete(k); }; }
+function outWrap(p) { const end = outStart(); return Promise.resolve(p).finally(end); }
+const outOn = now => [...outBusy.values()].some(t => now - t < OUT_MAX);
+function verSafe(now) {
+  now = now || Date.now();
   if (typeof document === "undefined" || document.visibilityState === "hidden") return false;
   if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
-  if (!VER_VIEWS.includes(app.view)) return false;
+  if (!VER_VIEWS.includes(app.view) || outOn(now) || undoFn) return false;
   if (document.getElementById("modal") || document.getElementById("preview") || lookUi.open) return false;
   const a = document.activeElement, kb = document.body && document.body.classList && document.body.classList.contains("kb-up"); if (typing() || (a && a.isContentEditable) || kb) return false;
   if (drag.pending || drag.on || selMode.on || app.sel || app.editCat || app.editList || app.editing) return false;
@@ -129,42 +138,48 @@ async function verCheck(now, force) {
   if (!v) return "no answer";   // tried again on the next return
   try { localStorage.setItem(LS_VER_AT, String(now)); } catch (e) {}
   if (v <= verNum(window.AC_BUILD)) return "up to date";
-  const f = lsGet(LS_VER_FAIL, null); if (f && f.v === v && now - f.at < VER_EVERY) return "failed";   // a reload for it brought the old copy: not again this hour
-  verNew = v; verTry(); return verBack ? "new" : "kept";   // found after the first touch: kept for the next return
+  const t = lsGet(LS_VER_TRY, null); if (t && t.v === v && now - t.at < VER_EVERY) return "failed";   // a reload for it brought the old copy: not again this hour
+  verNew = v; verPrep(); return "new";
 }
-/* loaded only at the moment of coming back, before the first touch (ACC Boss 29.12: nothing jumps, a tap never lands on a page that is
-   reloading); found or safe only later, it waits for the next return */
-function verTry() { if (verNew && verBack && verSafe()) verGo(); }
-const verUse = () => { verBack = false; };
-function verReturn(now) { verBack = true; if (verNew) verTry(); else verCheck(now, false); }
-/* the new service worker, installed and in charge (it drops the old saved copy), or 15 s, whichever is first */
+/* made ready: the new service worker installed and in charge (it drops the old saved copy). Ready only when it really took charge (or
+   there is no service worker to wait for); a failed install or no answer in 60 s: tried again on the next return */
 function verSw() {
-  const sw = typeof navigator !== "undefined" && navigator.serviceWorker; if (!sw || !sw.getRegistration) return Promise.resolve();
+  const sw = typeof navigator !== "undefined" && navigator.serviceWorker; if (!sw || !sw.getRegistration) return Promise.resolve(true);
   const wait = new Promise(res => sw.getRegistration().then(reg => reg ? reg.update().then(() => {
-    const w = reg.installing || reg.waiting; if (!w || w.state === "activated") return res();
-    w.addEventListener("statechange", () => { if (w.state === "activated" || w.state === "redundant") res(); });
-  }) : res()).catch(() => res()));
-  return Promise.race([wait, new Promise(res => setTimeout(res, 15000))]);
+    const w = reg.installing || reg.waiting; if (!w || w.state === "activated") return res(true);
+    w.addEventListener("statechange", () => { if (w.state === "activated") res(true); else if (w.state === "redundant") res(false); });
+  }) : res(true)).catch(() => res(false)));
+  return Promise.race([wait, new Promise(res => setTimeout(() => res(false), 60000))]);
 }
+function verPrep() { if (verReady || verPrepping || !verNew) return; verPrepping = true; verSw().then(ok => { verPrepping = false; verReady = !!ok; }); }
 const verStack = () => hist.stack.filter(x => !x.browseP && VER_VIEWS.includes(x.view)).map(x => ({ key: x.key, view: x.view, pid: x.pid, tab: x.tab, setFrom: x.setFrom, scroll: x.scroll || 0 }));
-async function verGo() {
-  await verSw();
-  if (!verBack || !verSafe()) return;   // touched, or something began, while the new version was being fetched: the next return
+/* at the moment of coming back: the reload if the new version is ready and it is safe (at once, nothing awaited), else the check or the
+   preparing, for the next return */
+function verReturn(now) {
+  const away = verHidAt ? now - verHidAt : 0; verHidAt = 0;
+  if (verNew && verReady && away >= VER_AWAY && verSafe(now)) return verGo(now);
+  if (verNew) { verPrep(); return "later"; }
+  verCheck(now, false); return "check";
+}
+function verGo(now) {
+  if (verGoing) return "going";   // a page restored from the back-forward cache says it twice (pageshow and visibility)
+  verGoing = true;
   lsSave(); lsPut(LS_SET, app.settings); uiSave();
-  if (lsFailed) { verNew = 0; return; }   // this phone couldn't keep the lists just now: no reload (the next open still gets the new version)
-  try { sessionStorage.setItem(SS_VER, JSON.stringify({ v: verNew, at: Date.now(), view: app.view, pid: app.pid, tab: app.tab, cat: app.cat, q: app.q || "", lq: app.lq || "", fq: app.fq || "",
+  if (lsFailed) { verGoing = false; return "kept"; }   // this phone couldn't keep the lists just now: no reload (the next open gets the new version)
+  lsPut(LS_VER_TRY, { v: verNew, at: now });   // on the phone, not only in this tab: no loop even if the tab's memory is lost on the way
+  try { sessionStorage.setItem(SS_VER, JSON.stringify({ v: verNew, at: now, view: app.view, pid: app.pid, tab: app.tab, cat: app.cat, q: app.q || "", lq: app.lq || "", fq: app.fq || "",
     open: [...app.open], setFrom: app.setFrom || null, scroll: window.scrollY || 0, stack: verStack() })); } catch (e) {}
   const q = (location.search || "").replace(/^\?/, "").split("&").filter(x => x && !/^shared=/.test(x)).join("&");
   location.replace(location.pathname + (q ? "?" + q : ""));
+  return "go";
 }
-/* the first moments after that reload: the same screen, tab, search, open folders and scroll place; and if it still got the old copy,
-   it is noted so this version isn't tried again for an hour */
+/* the first moments after that reload: the same screen, tab, search, open folders and scroll place (once, from this tab's memory) */
 function verRestore() {
+  const t = lsGet(LS_VER_TRY, null); if (t && verNum(window.AC_BUILD) >= t.v) try { localStorage.removeItem(LS_VER_TRY); } catch (e) {}   // it came
   let s = null; try { s = JSON.parse(sessionStorage.getItem(SS_VER) || "null"); sessionStorage.removeItem(SS_VER); } catch (e) {}
   if (!s || typeof s !== "object" || !(Date.now() - (s.at || 0) < VER_FRESH)) return null;
-  if (verNum(window.AC_BUILD) < s.v) lsPut(LS_VER_FAIL, { v: s.v, at: Date.now() });
   if (!VER_VIEWS.includes(s.view) || (s.view === "production" && !app.productions.some(p => p.id === s.pid))) return s;
-  Object.assign(app, { view: s.view, pid: s.pid, tab: s.tab || "add", cat: s.cat || "all", q: String(s.q || ""), lq: String(s.lq || ""), fq: String(s.fq || ""), setFrom: s.setFrom || null });
+  Object.assign(app, { view: s.view, pid: s.pid, tab: ["add", "fav", "list", "media"].includes(s.tab) ? s.tab : "add", cat: s.cat || "all", q: String(s.q || ""), lq: String(s.lq || ""), fq: String(s.fq || ""), setFrom: s.setFrom || null });
   if (Array.isArray(s.open)) app.open = new Set(s.open.map(String));
   if (Array.isArray(s.stack)) hist.stack = s.stack.filter(x => x && VER_VIEWS.includes(x.view) && (x.view !== "production" || app.productions.some(p => p.id === x.pid)));
   verScroll(+s.scroll || 0);
@@ -181,10 +196,15 @@ function verScroll(y) {
   if (typeof document !== "undefined" && document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(go, 0)).catch(() => {});
 }
 if (typeof window !== "undefined" && window.addEventListener) {
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verReturn(Date.now()); else verUse(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verReturn(Date.now()); else verHidAt = verHidAt || Date.now(); });
+  window.addEventListener("pagehide", () => { verHidAt = verHidAt || Date.now(); });
   window.addEventListener("pageshow", e => { if (e && e.persisted) verReturn(Date.now()); });
-  for (const e of ["touchstart", "pointerdown", "wheel", "keydown"]) window.addEventListener(e, verUse, { capture: true, passive: true });
-  setTimeout(() => verCheck(Date.now(), true), 15000);   // once after each open (a slow open may have opened the saved copy): kept for the next return
+  // a file picker leaves the page: held until it answers (change, or cancel where the browser says so)
+  document.addEventListener("click", e => {
+    const t = e.target, i = t && t.closest && (t.closest('input[type="file"]') || (t.closest("label") && t.closest("label").querySelector('input[type="file"]')));
+    if (!i) return; const end = outStart(); i.addEventListener("change", end, { once: true }); i.addEventListener("cancel", end, { once: true });
+  }, true);
+  setTimeout(() => verCheck(Date.now(), true), 15000);   // once after each open (a slow open may have opened the saved copy): made ready for the next return
 }
 
 /* ---------- App colors. Every user picks the app's colors in Settings: one of the ready palettes (each a color and its opposite), or

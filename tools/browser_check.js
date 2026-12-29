@@ -112,13 +112,17 @@ const server = http.createServer((q, r) => {
         mode = "new";
         await new Promise(r => setTimeout(r, 1500));   // the change is kept (on the phone: no account here)
         await vp.evaluate(() => closeModal()); await new Promise(r => setTimeout(r, 1000));   // a coverage warning the lines brought, closed
-        const yBack = await vp.evaluate(() => { localStorage.removeItem("accam-ver-at"); document.dispatchEvent(new Event("visibilitychange")); return Math.round(window.scrollY); });   // back in the app
-        const got = await until(() => window.AC_BUILD === "202601010100", 45000);
+        // back in the app: the new version is found and made ready (its service worker in charge), nothing reloads yet
+        await vp.evaluate(() => { localStorage.removeItem("accam-ver-at"); document.dispatchEvent(new Event("visibilitychange")); });
+        const ready = !!await until(() => verReady, 45000), stayed = await vp.evaluate(() => window.AC_BUILD);
+        // back again after a minute away: loaded at once
+        const yBack = await vp.evaluate(() => { verHidAt = Date.now() - 6e4; document.dispatchEvent(new Event("visibilitychange")); return Math.round(window.scrollY); });
+        const got = await until(() => window.AC_BUILD === "202601010100", 15000);
         const after = got ? await until(() => typeof app !== "undefined" && app.view === "production" && cur() ? { v: window.AC_BUILD, view: app.view, tab: app.tab, pid: app.pid, n: Object.keys(cur().items).length, y: Math.round(window.scrollY) } : null, 5000) : null;
         await new Promise(r => setTimeout(r, 600));
         const y2 = await vp.evaluate(() => Math.round(window.scrollY)).catch(() => -1);
-        ok(before.v === V.old && !!after && after.v === V.new && after.pid === before.pid && after.tab === "list" && after.n === before.n && Math.abs(y2 - yBack) <= 2 && !verr.length,
-          `a page kept open loads a new version when it is come back to, on the same list, tab and scroll place, its lines kept (${before.v} → ${after ? after.v : "no reload"}, ${before.n}/${after ? after.n : "-"} lines, scroll ${yBack}/${y2})` + (verr.length ? ": " + verr.slice(0, 2).join(" | ") : ""));
+        ok(ready && stayed === V.old && before.v === V.old && !!after && after.v === V.new && after.pid === before.pid && after.tab === "list" && after.n === before.n && Math.abs(y2 - yBack) <= 2 && !verr.length,
+          `a page kept open makes a new version ready when it is come back to, and loads it at the next return, on the same list, tab and scroll place, its lines kept (${before.v} → ${after ? after.v : "no reload"}, ${before.n}/${after ? after.n : "-"} lines, scroll ${yBack}/${y2})` + (verr.length ? ": " + verr.slice(0, 2).join(" | ") : ""));
       } finally { await vctx.close(); vs.close(); }
     }
     ok(!errors.length, "the page opens with no script error" + (errors.length ? ": " + errors.slice(0, 3).join(" | ") : ""));

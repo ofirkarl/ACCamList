@@ -211,7 +211,7 @@ async function acctDelete(b) {
   if (!a || !a.deleteAll) return;
   if (typeof navigator !== "undefined" && navigator.onLine === false) { say("No internet connection. Try again when you're online."); return; }
   b.disabled = true; say("Deleting…");
-  try { const r = await a.deleteAll(); try { [LS_KEY, LS_SET, LS_UI, LS_SIGNED, LS_ASKME].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { const r = await outWrap(a.deleteAll()); try { [LS_KEY, LS_SET, LS_UI, LS_SIGNED, LS_ASKME].forEach(k => localStorage.removeItem(k)); } catch (e) {}
     if (r === "relogin") { try { localStorage.setItem("accam-del-said", "1"); } catch (e) {} }
     location.reload(); }
   catch (e) { console.warn(e); b.disabled = false; say("It didn't go through. Try again."); }
@@ -405,7 +405,7 @@ async function authEmail(f, how) {
   if (how === "up" ? !pwOk(pw) : pw.length < 6) { authSayIt(how === "up" ? PW_RULE : "Wrong email or password.", true); f.elements.pw.focus(); return; }
   for (const b of f.querySelectorAll("button")) b.disabled = true;
   authSayIt(how === "up" ? "Creating your account…" : "Signing in…");
-  try { await (how === "up" ? a.emailUp(email, pw) : a.emailIn(email, pw)); }
+  try { await outWrap(how === "up" ? a.emailUp(email, pw) : a.emailIn(email, pw)); }
   catch (e) { console.warn(e); authSayIt(authErr(e), true); for (const b of f.querySelectorAll("button")) b.disabled = false; }
 }
 async function authForgot() {
@@ -415,7 +415,7 @@ async function authForgot() {
   try { await a.reset(email); authSayIt(`A link to set a new password is on its way to ${email}.`); }
   catch (e) { authSayIt(authErr(e), true); }
 }
-function authGoogle() { const a = window.AC_AUTH; if (!a) { toast("Connecting… try again in a moment."); return; } if (a) a.signIn().catch(err => { console.warn(err); toast("Sign-in didn't go through. Try again."); }); }
+function authGoogle() { const a = window.AC_AUTH; if (!a) { toast("Connecting… try again in a moment."); return; } if (a) outWrap(a.signIn()).catch(err => { console.warn(err); toast("Sign-in didn't go through. Try again."); }); }
 /* the standalone app's account line: who is signed in, or why to sign in (inside Claude there is nothing to show) */
 /* the account, as one button in the corner of Settings: Sign out, or Sign in once signed out */
 function accountHtml() {

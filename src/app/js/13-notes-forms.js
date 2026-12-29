@@ -757,7 +757,7 @@ async function rfSaveFile(f) {
 async function rfShareFile(f) {
   const blob = await rfFileOf(f); if (!blob) return;
   const name = f.name || "form.pdf";
-  try { const file = new File([blob], name, { type: f.type }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { const file = new File([blob], name, { type: f.type }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await outWrap(navigator.share({ files: [file], title: name })); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   rfSaveFile(f);   // no sharing here (most computers): saved to Downloads instead
 }
 function rfDelete(p, f) {

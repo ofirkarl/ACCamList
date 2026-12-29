@@ -675,7 +675,7 @@ const shareAskHtml = () => `<div class="sheet share-ask"><div class="cs-head"><h
 async function shareApp(os) {
   if (os !== "android" && os !== "ios") { showModal(shareAskHtml()); return; }
   statCount("shares"); const url = shareLink(os);
-  if (onPhone()) try { if (navigator.share) { await navigator.share({ title: "AC CamList", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  if (onPhone()) try { if (navigator.share) { await outWrap(navigator.share({ title: "AC CamList", url })); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   if (!onPhone() && typeof window !== "undefined" && window.open) { const w = window.open(waInvite(url), "_blank"); if (w) { try { w.opener = null; } catch (e) {} return; } }
   try { await navigator.clipboard.writeText(url); toast("Link copied: paste it in a message"); } catch (e) { toast(url); }
 }
@@ -784,7 +784,7 @@ function waGoNow(p, fmt, hit, waited) {
   if (useHelper(fmt)) { location.href = helperUrl(name, SEND_MIME.docx, "", "", hit.b64, "whatsapp"); commitVer(p); return; }  // the Android app hands it to WhatsApp
   const file = onPhone() ? shareable(hit.blob, name, SEND_MIME[fmt]) : null;
   if (!file) { saveFile(name, hit.blob).then(ok => { if (ok) { savedVer(p); toast(`${fmt === "docx" ? "Word file" : "PDF"} saved. Drag it into WhatsApp.`); } }); return; }
-  navigator.share({ files: [file] }).then(() => savedVer(p, true)).catch(e => {
+  outWrap(navigator.share({ files: [file] })).then(() => savedVer(p, true)).catch(e => {
     if (e && e.name === "AbortError") return;  // the share menu was closed
     if (waited && e && e.name === "NotAllowedError") { waSet(WA_LBL.again); return; }  // the file took too long: the next tap sends it
     if (fmt === "docx") { try { localStorage.setItem(LS_NODOCX, "1"); } catch (x) {} waPrep(p); toast("This phone can't share Word files. Tap WhatsApp to send a PDF."); return; }
@@ -814,7 +814,7 @@ async function sendNow(p, f) {
   }
   const file = shareable(blob, name, blob.type || (fmt === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
   if (file && !(fmt === "docx" && noDocxShare())) {
-    try { await navigator.share({ files: [file], title: subject, text: message }); closeModal(); savedVer(p, true); }
+    try { await outWrap(navigator.share({ files: [file], title: subject, text: message })); closeModal(); savedVer(p, true); }
     catch (e) {
       if (e && e.name === "AbortError") return;  // you closed the share menu
       if (fmt === "docx") {  // the phone won't attach Word files: remember it, and offer to save it instead (the next tap)
@@ -879,7 +879,7 @@ function shareable(blob, name, type) {
 async function pdfOut(blob, name, share) {
   if (share) {
     const file = shareable(blob, name, "application/pdf");
-    if (file) { try { await navigator.share({ files: [file], title: name }); buzz("done"); return; } catch (err) { if (err && err.name === "AbortError") return; } }
+    if (file) { try { await outWrap(navigator.share({ files: [file], title: name })); buzz("done"); return; } catch (err) { if (err && err.name === "AbortError") return; } }
     toast("Sharing isn't available here, so the PDF is saved instead.");
   }
   if (await saveFile(name, blob)) { buzz("done"); toast("PDF saved. Print it at actual size."); }
