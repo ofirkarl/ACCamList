@@ -4587,3 +4587,11 @@ global.verTest = async () => {
   const lost = names.filter(k => !B.PHONE_KEYS.includes(k) && !B.USER_KEYS.includes(k)), both = B.PHONE_KEYS.filter(k => B.USER_KEYS.includes(k));
   ok(names.length > 20 && !lost.length && !both.length, "keys: every accam-… key in the code is either the phone's own or the user's" + (lost.length ? ": not placed " + lost.join(", ") : "") + (both.length ? ": on both " + both.join(", ") : ""));
 }
+// CFexpress Type A and Type B are other cards and readers (Import 29.12): one word each, never swapped
+{ const t = n => A.impToks(n);
+  ok(t("CFexpress Type A Reader").includes("typea") && t("ProGrade CFexpress Type-B & XQD Reader").includes("typeb") && t("Sony CFexpress Type A/SD Memory Card Reader").includes("typea") && t("CFexpress Type B 1TB").includes("cfexpress"), "CFexpress Type A / Type-B: one word each, and still a CFexpress card");
+  const pg = "utopia:prograde-digital-cfexpress-type-b-usb-4-0-single-slot-card-reader";
+  if (A.ITEM.has(pg)) { const a = A.impParse("CFexpress Type A Reader", "utopia")[0], b = A.impParse("CFexpress Type B Reader", "utopia")[0];
+    ok(!(a.kind === "sure" && a.id === pg) && b.kind === "sure" && b.id === pg, "a Type A reader is never Utopia's Type B reader for sure; a Type B reader still is"); }
+}
+ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").includes("typeb") && !A.impToks("Type B USB cable").includes("typeb"), "CFexpress … Type B: one word also with a version between; a Type B without CFexpress is left as it is");
