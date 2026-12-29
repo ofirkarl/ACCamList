@@ -768,7 +768,7 @@ function impMatch2(hid, name, sec) {
    unknown to the house) that none of its choices is by. Not in the catalog, typed in as written; its choices only the house's things of
    that kind (every other word of the line in their names), none chosen */
 function impAbsentMaker(hid, name, r) {
-  const ix = impIndex(hid), ab = impAllBrands(), lt = impToks(impMatchName(name)).filter(w => !impNum(w) && w !== "x"), st = w => w.replace(/s$/, "");
+  const ix = impIndex(hid), ab = impAllBrands(), lt = impToks(impMatchName(name).split(/\s+for\s+/i)[0]).filter(w => !impNum(w) && w !== "x"), st = w => w.replace(/s$/, "");
   const raw0 = (String(name).replace(/^\s*\d+\s*[x×*]\s*/i, "").match(/^[a-z][a-z-]{3,}/i) || [""])[0].toLowerCase().replace(/-/g, "");
   const mk = lt.filter(w => ab.has(w)), unk = raw0 && lt[0] === raw0 && !ab.has(raw0) && !ix.df.has(raw0) ? [raw0] : [], makers = [...mk, ...unk];
   if (!makers.length) return null;
@@ -870,7 +870,7 @@ function impMatch1(hid, name, sec) {
       .sort((a, c) => b(c) - b(a) || d(a) - d(c) || (s.get(c) || 0) - (s.get(a) || 0) || ITEM.get(a).ord - ITEM.get(c).ord);
     /* a model the house doesn't carry (ACC Boss 29.12: "Tilta handles", "Swit 260W"): not in the catalog, typed in as written; the house's
        things of that kind are its choices, none chosen. A kind named without a model ("Medium V-Lock batteries") stays to check */
-    const ab = impAllBrands(), mk = lt.filter(w => ab.has(w)), num = wh(clean) || +((clean.match(/\bv[\s-]?(?:lock|mount|look)\s*(\d{2,3})\b(?![.\d]|\s*mm)/i) || [])[1] || 0);
+    const ab = impAllBrands(), mk = impToks(clean.split(/\s+for\s+/i)[0]).filter(w => ab.has(w)), num = wh(clean) || +((clean.match(/\bv[\s-]?(?:lock|mount|look)\s*(\d{2,3})\b(?![.\d]|\s*mm)/i) || [])[1] || 0);   // a maker after "for" is the other thing's ("Motor for Cmotion PanBar")
     const byMk = id => mk.some(w => impToks(ITEM.get(id).it.brand || ITEM.get(id).it.name.split(/\s+/)[0]).includes(w)), mine = ids.filter(byMk);
     // the maker's own at that size, give or take a label's rounding ("Fxlion BP-300S 294W": the 302Wh; "Swit 260W": Swit's largest is 240Wh). A size with no maker ("V-LOCK 290") stays the nearest, to check
     const absent = ids.length && mk.length && (!mine.length || (num && !mine.some(id => wh(ITEM.get(id).it.name) && Math.abs(wh(ITEM.get(id).it.name) - num) <= num * 0.05)));
