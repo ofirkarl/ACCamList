@@ -5,9 +5,9 @@ const LS_APK_VER = "accam-apk-ver";
 const LS_APK_AT = "accam-apk-at", LS_APK_LAST = "accam-apk-last", APK_EVERY = 36e5, APK_WAIT = 6e4, APK_RETRY = 3e5, APK_TRIES = 3;
 let apkHave = 0, apkInApp = false, apkBusy = false, apkTries = 0;
 /* a new version of the site, used by verRestore in the start below (ACC Boss 29.12): declared before it */
-const LS_VER_AT = "accam-ver-at", LS_VER_FAIL = "accam-ver-fail", SS_VER = "accam-ver-go", VER_EVERY = 36e5, VER_WAIT = 1e4, VER_FRESH = 6e4;
+const LS_VER_AT = "accam-ver-at", LS_VER_FAIL = "accam-ver-fail", SS_VER = "accam-ver-go", VER_EVERY = 36e5, VER_FRESH = 6e4;
 const VER_VIEWS = ["home", "production", "tools", "settings", "help"];
-let verBusy = false, verNew = 0, verWaitT = 0;
+let verBusy = false, verNew = 0, verBack = false;   // verBack: just come back to the app, not yet touched
 const verNum = s => /^\d{12}$/.test(String(s || "")) ? +s : 0;   // a published version (yyyymmddhhmm); a local or test build has none
 const verOf = sw => verNum((/const CACHE = 'accam-(\d{12})'/.exec(sw || "") || [])[1]);
 app.productions = lsGet(LS_KEY, []);
@@ -103,8 +103,9 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 /* ---------- a new version of the site (ACC Boss 29.12). A page kept open, or one a phone resumes after days, ran the code it was opened
    with until it was reloaded, and a slow open (over the service worker's 2 s) opened the copy saved on the phone. Now the app asks
    the site which version it has (sw.js names it) on coming back to it, at most once an hour, and once after each open; a newer one is
-   loaded only at a safe moment: no sheet, preview or panel open, no field focused, no drag or edit mode, every change saved (or kept on
-   this phone when the account can't be reached), on a page it can come back to. Till then it waits and tries again every 10 s. The new
+   loaded only at the moment of coming back, before the first touch, and only when it is safe: no sheet, preview or panel open, no field
+   focused, no drag or edit mode, every change saved (or kept on this phone when the account can't be reached), on a page it can come
+   back to. Found, or safe, only later: it waits for the next return. The new
    service worker is installed first, so even a slow network opens the new copy; the page comes back on the same screen, tab and
    scroll place. Never offline, never twice for one version within the hour (a reload that still got the old copy says so), no prompt. */
 function verSafe() {
@@ -129,9 +130,13 @@ async function verCheck(now, force) {
   try { localStorage.setItem(LS_VER_AT, String(now)); } catch (e) {}
   if (v <= verNum(window.AC_BUILD)) return "up to date";
   const f = lsGet(LS_VER_FAIL, null); if (f && f.v === v && now - f.at < VER_EVERY) return "failed";   // a reload for it brought the old copy: not again this hour
-  verNew = v; verTry(); return "new";
+  verNew = v; verTry(); return verBack ? "new" : "kept";   // found after the first touch: kept for the next return
 }
-function verTry() { clearTimeout(verWaitT); if (!verNew) return; if (!verSafe()) { verWaitT = setTimeout(verTry, VER_WAIT); return; } verGo(); }
+/* loaded only at the moment of coming back, before the first touch (ACC Boss 29.12: nothing jumps, a tap never lands on a page that is
+   reloading); found or safe only later, it waits for the next return */
+function verTry() { if (verNew && verBack && verSafe()) verGo(); }
+const verUse = () => { verBack = false; };
+function verReturn(now) { verBack = true; if (verNew) verTry(); else verCheck(now, false); }
 /* the new service worker, installed and in charge (it drops the old saved copy), or 15 s, whichever is first */
 function verSw() {
   const sw = typeof navigator !== "undefined" && navigator.serviceWorker; if (!sw || !sw.getRegistration) return Promise.resolve();
@@ -144,7 +149,7 @@ function verSw() {
 const verStack = () => hist.stack.filter(x => !x.browseP && VER_VIEWS.includes(x.view)).map(x => ({ key: x.key, view: x.view, pid: x.pid, tab: x.tab, setFrom: x.setFrom, scroll: x.scroll || 0 }));
 async function verGo() {
   await verSw();
-  if (!verSafe()) { verTry(); return; }   // something began while the new version was being fetched: wait for the next safe moment
+  if (!verBack || !verSafe()) return;   // touched, or something began, while the new version was being fetched: the next return
   lsSave(); lsPut(LS_SET, app.settings); uiSave();
   if (lsFailed) { verNew = 0; return; }   // this phone couldn't keep the lists just now: no reload (the next open still gets the new version)
   try { sessionStorage.setItem(SS_VER, JSON.stringify({ v: verNew, at: Date.now(), view: app.view, pid: app.pid, tab: app.tab, cat: app.cat, q: app.q || "", lq: app.lq || "", fq: app.fq || "",
@@ -176,9 +181,10 @@ function verScroll(y) {
   if (typeof document !== "undefined" && document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(go, 0)).catch(() => {});
 }
 if (typeof window !== "undefined" && window.addEventListener) {
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { verCheck(Date.now(), false); if (verNew) verTry(); } });
-  window.addEventListener("pageshow", e => { if (e && e.persisted) verCheck(Date.now(), false); });
-  setTimeout(() => verCheck(Date.now(), true), 15000);   // once after each open: a slow open may have opened the saved copy
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verReturn(Date.now()); else verUse(); });
+  window.addEventListener("pageshow", e => { if (e && e.persisted) verReturn(Date.now()); });
+  for (const e of ["touchstart", "pointerdown", "wheel", "keydown"]) window.addEventListener(e, verUse, { capture: true, passive: true });
+  setTimeout(() => verCheck(Date.now(), true), 15000);   // once after each open (a slow open may have opened the saved copy): kept for the next return
 }
 
 /* ---------- App colors. Every user picks the app's colors in Settings: one of the ready palettes (each a color and its opposite), or
