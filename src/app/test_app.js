@@ -4456,3 +4456,11 @@ global.verTest = async () => {
   ok(/case "acct-out":[^]*?rfUnsent\(\)[^]*?wipeLocal\(\)\.then\(\(\) => A\.signOut\(\)\)/.test(js) && /a\.deleteAll\(\)\); await wipeLocal\(\);/.test(js), "sign out and Delete everything clear the phone (wipeLocal) once nothing is left to send");
   ok(/r\.result\.onversionchange = \(\) => r\.result\.close\(\)/.test(js), "the forms' store lets itself be deleted (closes on versionchange)");
 })();
+// the two-way HDMI/SDI converters named by model alone (Data Research 29.12, makers' pages): MD-HX, MD-Cross, UpDownCross HD are bidirectional; one-way ones are not
+{ const t = n => A.impToks(n), bi = n => t(n).includes("bidirectional") && t(n).includes("converter");
+  ok(bi("Decimator Design MD-HX") && bi("Decimator Design MD-Cross") && bi("Blackmagic Design Mini Converter UpDownCross HD"), "two-way converters: MD-HX, MD-Cross and UpDownCross HD read as bidirectional converters");
+  ok(!["Decimator Design MD-DUCC", "Decimator Design MD-Quad", "AJA Up/Down/Cross Mini-Converter", "Blackmagic Design Micro Converter HDMI To SDI 12G", "AJA HDMI To SD/HD-SDI Converter"].some(n => t(n).includes("bidirectional")), "one-way converters and multiviewers are not bidirectional");
+  const hx = "utopia:decimator-design-md-hx", cr = "utopia:decimator-design-md-cross";
+  if (A.ITEM.has(hx) && A.ITEM.has(cr)) { const r = A.impParse("HDMI/SDI \u05de\u05de\u05d9\u05e8 \u05d3\u05d5 \u05db\u05d9\u05d5\u05d5\u05e0\u05d9", "utopia")[0], o = [r.id, ...(r.opts || [])];
+    ok(r.kind !== "none" && o.includes(hx) && o.includes(cr), "\"HDMI/SDI ממיר דו כיווני\" at Utopia offers the Decimator MD-HX and MD-Cross"); }
+}
