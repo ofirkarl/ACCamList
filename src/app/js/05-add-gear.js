@@ -50,7 +50,7 @@ const setsCtl = (act, id, l) => {
   const open = txPop === id, n = lineQty(l), i = esc(id);
   return wlBal(l)
     ? `<span class="q-sets"><span class="stepper" data-txa><button type="button" data-act="${act}dec" data-id="${i}" aria-label="One set less">−</button><button type="button" class="st-n" data-act="txrx" data-id="${i}" data-${act}qty="${i}" aria-expanded="${open}" aria-label="${n} set${n === 1 ? "" : "s"}. Its transmitters and receivers">${n}</button><button type="button" data-act="${act}inc" data-id="${i}" aria-label="One set more">+</button></span></span>`
-    : `<span class="q-sets"><button type="button" class="tx-pill" data-txa data-act="txrx" data-id="${i}" aria-expanded="${open}" aria-label="${posInt(l.tx)} transmitters, ${posInt(l.rx)} receivers: change"><span>TX <b>${l.tx || 0}</b></span><span>RX <b>${l.rx || 0}</b></span></button></span>`;
+    : `<span class="q-sets"><button type="button" class="tx-pill" data-txa data-act="txrx" data-id="${i}" aria-expanded="${open}" aria-label="${posInt(l.tx)} transmitters, ${posInt(l.rx)} receivers: change"><span>TX <b>${posInt(l.tx)}</b></span><span>RX <b>${posInt(l.rx)}</b></span></button></span>`;
 };
 const txEl = () => document.getElementById("txPop");
 const txAnchor = () => { for (const a of document.querySelectorAll(".q-sets [data-txa]")) { const b = a.dataset.id ? a : a.querySelector('[data-act="txrx"]'); if (b && b.dataset.id === txPop && a.getBoundingClientRect().width) return { main: a, btn: b }; } return null; };

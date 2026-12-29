@@ -399,17 +399,27 @@ function adminLoad() {
   const S = window.AC_STATS; if (!S) return;
   S.list().then(rows => { app.adminData = rows; }, () => { app.adminData = "error"; }).then(() => { if (app.view === "admin") rerenderKeepScroll(); });
 }
+/* accounts other than the maker's still holding hand-made lens names from before they were sent as none: each clears itself
+   when it opens the app again; what's left is cleared in the Firebase console */
+const adOldLens = (d, me) => (Array.isArray(d) ? d : []).filter(u => u && u.uid !== me && Array.isArray(u.lenses) && u.lenses.length)
+  .map(u => ({ uid: String(u.uid || ""), who: String(u.name || u.account || "No name"), n: u.lenses.length, last: adminSum(u).last }));
+function adminWarnHtml(d) {
+  const S = window.AC_STATS || {}, r = S.refused, old = adOldLens(d, S.uid);
+  return (r ? `<div class="set-group"><p class="hint warn">The server refused this account's own usage numbers (${esc(r.code)}, ${esc(fmtAgo(r.at))}). Other users' phones send the same fields, so the Control room may have stopped updating for everyone: check that the app sends only what the database rules allow.</p></div>` : "")
+    + (old.length ? `<div class="set-group"><h3>Old lens names</h3><p class="hint">${old.length} account${old.length === 1 ? " still holds" : "s still hold"} the names of lenses added by hand, sent by an earlier version. Each one is cleared when that account opens the app again. Clear the rest in the Firebase console: stats, the account's document, lenses set to an empty list.</p>
+      <ul class="room-ll">${old.map(x => `<li><b dir="auto">${esc(x.who)}</b><span>${x.n} name${x.n === 1 ? "" : "s"} · ${esc(fmtSeen(x.last))} · <code dir="ltr">${esc(x.uid)}</code></span></li>`).join("")}</ul></div>` : "");
+}
 function viewAdmin() {
   const head = pageHead("Control room", "", `<button class="iconbtn" type="button" data-act="admin-reload" aria-label="Load again" title="Load again">↻</button>`), d = app.adminData;
   if (!d) return `${head}<section class="pad"><p class="hint">Loading…</p></section>`;
-  if (d === "error") return `${head}<section class="pad"><p class="hint warn">The usage numbers couldn't be read. Check the connection, and that the database rules are published.</p></section>`;
+  if (d === "error") return `${head}<section class="pad"><p class="hint warn">The usage numbers couldn't be read. Check the connection, and that the database rules are published.</p>${adminWarnHtml(null)}</section>`;
   const us = d.map(u => ({ u, s: adminSum(u) })).sort((a, b) => b.s.last - a.s.last), wk = Date.now() - 7 * 864e5;
   // ticked users: the summary counts only them (none ticked: everyone)
   const picked = new Set(adSel().filter(id => us.some(x => x.u.uid === id))), inSum = picked.size ? us.filter(x => picked.has(x.u.uid)) : us;
   const tot = inSum.reduce((t, x) => ({ lists: t.lists + adNum(x.u.lists), mins: t.mins + x.s.mins, exports: t.exports + x.s.exports }), { lists: 0, mins: 0, exports: 0 });
   const stat = (v, l) => `<div class="room-stat"><b class="num">${v}</b><span>${l}</span></div>`;
   const cell = (l, v) => `<div><span>${l}</span><b class="num">${v}</b></div>`;
-  return `${head}<section class="pad room">
+  return `${head}<section class="pad room">${adminWarnHtml(d)}
     <div class="room-stats">${stat(inSum.length, "users")}${stat(inSum.filter(x => x.s.last > wk).length, "active this week")}${stat(tot.lists, "lists now")}${stat(tot.exports, "exports")}${stat(fmtMins(tot.mins), "in the app")}</div>
     ${us.length ? `<div class="room-selrow${picked.size ? " on" : ""}"><span>${picked.size ? `<b class="num">${picked.size}</b> of ${us.length} selected · the summary counts them only` : "Tick users to count only them in the summary"}</span>
       <span class="room-selbtns"><button class="btn sm" type="button" data-act="ad-all"${picked.size === us.length ? " disabled" : ""}>Select all</button><button class="btn sm" type="button" data-act="ad-clear"${picked.size ? "" : " disabled"}>Unselect all</button></span></div>` : ""}

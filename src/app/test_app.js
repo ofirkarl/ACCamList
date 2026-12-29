@@ -4630,3 +4630,34 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
     ok(["CFe A Reader", "CFexpress-A Reader", "CFexpress A Reader", "Type-A Reader"].every(q => !(p1(q).kind === "sure" && p1(q).id === pg)), "a Type A reader in any spelling is never Utopia's Type B reader for sure");
     ok(p1("CFexpress Reader").kind === "maybe" && p1("CFexpress Reader").id === pg, "a CFexpress reader with no type named is Utopia's one CFexpress reader, to check"); }
 }
+// --- one form deleted from its list goes through the same queue as the rest (offline: kept until the server confirms); nothing else deletes a form's file directly
+(async () => {
+  ok((js.match(/\brfDropFile\(/g) || []).length === 2 && /function rfSweep[^]*?return rfDropFile\(/.test(js), "forms: only the queue's sweep deletes a form's file (rfDropFile is called nowhere else)");
+  const st = {}, L = { getItem: k => st[k] ?? null, setItem: (k, v) => { st[k] = String(v); }, removeItem: k => { delete st[k]; } };
+  const copy = () => { const win = Object.create(global.window); win.AC_CONFIG = { firebase: {} };
+    return new Function("localStorage", "indexedDB", "window", "document", "setTimeout", "clearTimeout", "setInterval", js + `
+;return { app, rfDelete, rfSweep, lsGet, set: (f, u) => { FCOL = f; COL = f ? {} : null; rfUid = u; } };`)(L, undefined, win, Object.create(global.document), () => 0, () => {}, () => 0); };
+  const tick = () => new Promise(r => setImmediate(r));
+  let A = copy(); const del = []; A.set({ doc: id => ({ delete: () => { del.push(id); return new Promise(() => {}); } }) }, "U1");
+  const p = { id: "p1", name: "P", items: {}, forms: [{ id: "fone", parts: 1, up: true }] }; A.app.productions.length = 0; A.app.productions.push(p);
+  try { A.rfDelete(p, p.forms[0]); } catch (e) {}   // its toast and redraw need a page; the delete itself comes first
+  await tick();
+  ok(del.join() === "fone_0" && (A.lsGet("accam-rf-drop", []) || []).some(e => e.id === "fone" && e.u === "U1"), "forms: one form deleted from its list offline: its delete is asked for at once and stays queued until the server confirms");
+  A = copy(); const del2 = []; A.set({ doc: id => ({ delete: () => { del2.push(id); return Promise.resolve(); } }) }, "U1"); A.app.productions.length = 0;
+  A.rfSweep(); await tick(); await tick();
+  ok(del2.join() === "fone_0" && !(A.lsGet("accam-rf-drop", []) || []).length, "forms: after a close, reopened online, that one form's delete goes again and leaves the queue once confirmed");
+})();
+// --- TX/RX and the Control room's warnings
+{ ok(!/\$\{l\.(tx|rx) \|\| 0\}/.test(js), "TX/RX: the counts go into the page as numbers everywhere (posInt)");
+  const win = Object.create(global.window);
+  const B = new Function("localStorage", "window", "document", "setTimeout", "clearTimeout", "setInterval", js + ";return { adminWarnHtml, adOldLens };")(
+    { getItem: () => null, setItem() {}, removeItem() {} }, win, Object.create(global.document), () => 0, () => {}, () => 0);
+  win.AC_STATS = { uid: "me", refused: null };
+  const d = [{ uid: "me", lenses: [{ n: "Mine" }] }, { uid: "u2", name: "<b>Dana</b>", lenses: [{ n: "x" }, { n: "y" }], dev: {} }, { uid: "u3", name: "Clean", lenses: [] }];
+  const h = B.adminWarnHtml(d);
+  ok(!/refused/.test(h) && /1 account still holds/.test(h) && /&lt;b&gt;Dana/.test(h) && /2 names/.test(h) && !/Clean/.test(h) && B.adOldLens(d, "me").length === 1, "Control room: lists the other accounts still holding old lens names (not the maker's own), escaped");
+  win.AC_STATS.refused = { at: Date.now(), code: "permission-denied" };
+  ok(/The server refused this account's own usage numbers \(permission-denied/.test(B.adminWarnHtml([])), "Control room: says so when the server refused the maker's own usage numbers");
+  const sa = fs.readFileSync(require("path").join(__dirname, "../../tools/standalone.js"), "utf8");
+  ok(/write: function \(d\) \{[^]*?window\.AC_STATS\.refused = \{ at: Date\.now\(\), code:/.test(sa) && /window\.AC_STATS\.refused = null/.test(sa), "Control room: a refused stats write is noted (and cleared by the next one that goes through)");
+}

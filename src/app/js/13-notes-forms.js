@@ -382,12 +382,13 @@ const LS_RF_DROP = "accam-rf-drop";
 let rfUid = null;   // the account the forms belong to: an entry is deleted only by its own account, never by another one on this phone
 const rfGoing = new Set();
 let rfSweepT = 0;
-function rfDropLater(forms) {
-  const q = lsGet(LS_RF_DROP, []), at = Date.now(), list = Array.isArray(q) ? q : [];
+// every delete of a form's file goes through this one queue (at 0: no Undo to wait for, it goes at once)
+function rfDropLater(forms, at = Date.now()) {
+  const q = lsGet(LS_RF_DROP, []), list = Array.isArray(q) ? q : [];
   for (const f of forms) if (f && typeof f.id === "string") list.push({ id: f.id, parts: Math.max(1, Math.min(50, +f.parts || 1)), at, u: rfUid });
   if (!forms.length) return;
   lsPut(LS_RF_DROP, list);
-  setTimeout(() => rfSweep(), UNDO_MS + 1000);
+  if (!at) rfSweep(); else setTimeout(() => rfSweep(), UNDO_MS + 1000);
 }
 const rfMine = e => !e.u || e.u === rfUid;   // an entry from before accounts were noted is this account's
 // this account's entries whose Undo is over (or all of them, at sign-out), still waiting for the server
@@ -411,7 +412,7 @@ function rfSweep(now = Date.now(), force = false) {
   if (wait < Infinity) { clearTimeout(rfSweepT); rfSweepT = setTimeout(() => rfSweep(), wait + 500); }
   return go.map(e => { rfGoing.add(e.id);
     return rfDropFile({ id: e.id, parts: Math.max(1, Math.min(50, +e.parts || 1)) }).then(done => { rfGoing.delete(e.id);
-      if (done) { const q2 = lsGet(LS_RF_DROP, []); lsPut(LS_RF_DROP, Array.isArray(q2) ? q2.filter(x => !(x && x.id === e.id && rfMine(x))) : []); }
+      if (done) { const q2 = lsGet(LS_RF_DROP, []); lsPut(LS_RF_DROP, Array.isArray(q2) ? q2.filter(x => !(x && x.id === e.id && (x.u || null) === (e.u || null))) : []); }
       return done; }); }).length;
 }
 // at sign-out: every delete of this account now, waiting up to ms for the server; how many are still left
@@ -649,7 +650,7 @@ async function rfFromMail(m) {
 // a form from mail the user leaves out: gone from the app (it stays in the mail)
 function rfSkip() {
   const pend = rfPending; rfPending = null; closeModal();
-  if (pend && pend.f.mail) { if (ICOL) ICOL.doc(pend.f.id).delete().catch(() => {}); rfDropFile(pend.f); toast("Left out. It's still in your mail."); }
+  if (pend && pend.f.mail) { if (ICOL) ICOL.doc(pend.f.id).delete().catch(() => {}); rfDropLater([pend.f], 0); toast("Left out. It's still in your mail."); }
   rfInboxRun();
 }
 
@@ -813,7 +814,7 @@ async function rfShareFile(f) {
   rfSaveFile(f);   // no sharing here (most computers): saved to Downloads instead
 }
 function rfDelete(p, f) {
-  p.forms = formsOf(p).filter(x => x !== f); rfDropFile(f); touch(p);
+  p.forms = formsOf(p).filter(x => x !== f); touch(p); rfDropLater([f], 0);
   toast("Form deleted."); if (formsOf(p).length) rfList(p); else closeModal();
   if (app.view === "production") rerenderKeepScroll();
 }

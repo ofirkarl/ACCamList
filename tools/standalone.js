@@ -117,7 +117,9 @@
       // how much the app is used: each account writes its own numbers (stats/<uid>); only the maker's account (listed under admins/) reads them all
       window.AC_STATS = {
         uid: me,
-        write: function (d) { return F.setDoc(F.doc(fs, 'stats/' + me), enc(d), {merge: true}).catch(function () {}); },
+        // refused (the rules): noted, for the Control room to say so; offline, the write just waits
+        write: function (d) { return F.setDoc(F.doc(fs, 'stats/' + me), enc(d), {merge: true}).then(function () { window.AC_STATS.refused = null; },
+          function (e) { window.AC_STATS.refused = { at: Date.now(), code: String((e && e.code) || 'error').slice(0, 40) }; }); },
         // straight from the server (never a cached answer): 'ok', 'missing', 'denied' (rules), 'offline', or the error's code
         check: function () { return F.getDocFromServer(F.doc(fs, 'admins/' + me)).then(function (x) { return x.exists() ? 'ok' : 'missing'; }).catch(function (e) { var c = e && e.code || 'error'; return c === 'permission-denied' ? 'denied' : c === 'unavailable' ? 'offline' : c; }); },
         isAdmin: function () { return window.AC_STATS.check().then(function (r) { return r === 'ok'; }); },
