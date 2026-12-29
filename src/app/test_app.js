@@ -4514,3 +4514,12 @@ global.verTest = async () => {
   ok(m.kind === "maybe" && o.some(n => /Open Face Apple Box/.test(n)) && o.some(n => /Apple Box 5/.test(n)), `import: "open 5 cube" is to check between the plain 5" and the Open Face Apple Box: ${m.kind} ${o.join(" / ")}`);
   ok(R.impMatch("utopia", "קוב 5").kind === "sure" && R.impMatch("utopia", "Open Face Cube").kind === "sure" && R.impMatch("utopia", "SD/CF Card Reader").kind === "sure", "import: the plain 5\", the Open Face Apple Box and a reader named in full stay sure");
   ok(R.impMatch("ag", "קורא כרטיסים USB3: SD/CF").kind === R.impMatch("ag", "SD/CF Card Reader").kind, "import: a word the other choice has only in passing (USB of USB-C) doesn't make a reader one to check"); }
+// Import: a sentence on the list is a note on the list, shown unticked in the check, never a sure line (ACC Boss 29.12)
+{ const LS0 = global.localStorage, s0 = {}; global.localStorage = { getItem: k => s0[k] ?? null, setItem: (k, v) => { s0[k] = v; }, removeItem: k => { delete s0[k]; } };
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { impParse, impRowHtml, setImp: v => { impState = v; } };")(); global.localStorage = LS0;
+  const NL = String.fromCharCode(10), rows = R.impParse(["2x Alexa Mini", "נבדוק מחר בבוקר את DJI Ronin RS 4 Pro עם המצלמה הכבדה. אם הוא יחזיק נוסיף אותו לרשימה. נעדכן אחרי הבדיקה.", "3x CFexpress Type B 1TB (לפי שלוש שעות צילום ביום. מחושב לשלושה ימים.)"].join(NL), "utopia");
+  const p = rows.find(r => /נבדוק/.test(r.raw)), c = rows.find(r => /CFexpress/.test(r.raw));
+  ok(p && p.prose && p.kind === "none" && p.on === false && !rows.some(r => r.kind === "sure" && /נבדוק/.test(r.raw)), "import: a sentence on the list (no count, two sentences, mostly Hebrew) is a note on the list, unticked, never sure");
+  R.setImp({ hid: "utopia", rows: rows.map((r, i) => ({ ...r, i })), ready: false, text: "" });
+  ok(/A note on the list/.test(R.impRowHtml({ ...p, i: rows.indexOf(p) })) && /נבדוק/.test(R.impRowHtml({ ...p, i: rows.indexOf(p) })), "import: the check shows it, with its words and 'A note on the list'");
+  ok(c && !c.prose && c.qty === 3, "import: a counted line with sentences in brackets stays an item"); R.setImp(null); }

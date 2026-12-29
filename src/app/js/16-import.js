@@ -1007,6 +1007,10 @@ function impCamBatt(rows, hid) {
   if (!cams.length) return rows;
   return rows.map(r => { if (!gen(r)) return r; const f = first(r); return { ...r, name: `${cams[0]} batteries` + r.name.slice(r.name.indexOf(f) + f.length), camAlt: cams.slice(1), camB: true }; });
 }
+/* a sentence on the list, not an item (ACC Boss 29.12: "we'll test the gimbal…, then decide"): no count, a dozen words or more, two
+   sentences or more, mostly Hebrew. Shown in the check as a note on the list, unticked: never a sure line, never lost */
+const impProse = r => { const t = String(r.raw || ""), w = t.split(/\s+/).filter(Boolean);
+  return !r.saidQty && w.length >= 12 && (t.match(/[.!?](?=\s|$)/g) || []).length >= 2 && w.filter(x => /[\u0590-\u05ff]/.test(x)).length >= w.length * 0.4; };
 function impParse(text, hid) {
   if (text && typeof text === "object" && Array.isArray(text.items)) return impFromList(text, hid);   // a saved list of another house
   const R = impRows(text);
@@ -1065,6 +1069,7 @@ function impParse(text, hid) {
     return named(x, k);
   };
   for (const r of rows.flatMap(r => impSplitFocals(r, hid)).flatMap(r => impSplitNd(r, hid)).flatMap(r => impGradeSet(r, hid))) {
+    if (impProse(r)) { out.push({ i: 0, raw: r.raw, name: r.name, qty: 1, note: "", on: false, kind: "none", id: "", init: "", opts: [], ndc: [], prose: true, tag: "A note on the list" }); continue; }
     if (r.gset) { out.push({ i: 0, raw: r.raw, name: r.name, qty: r.qty, note: r.note || "", on: true, kind: "maybe", id: "", init: "", opts: [], ndc: [], set: { gs: r.gset, on: [], name: r.gname } }); continue; }
     const whole = one(r, r.name, r.forceId ? { kind: "maybe", id: r.forceId, opts: [{ id: r.forceId, sc: 0.8 }], nd: [] } : undefined), all = impJoinParts(r.name);
     // parts the house has as one item ("Easyrig Vario 5 + Stabil Arm", Learning Curve 22.12): kept together, the rest are parts
