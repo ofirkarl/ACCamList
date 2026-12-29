@@ -3785,6 +3785,11 @@ section.pad:has(> #listSecs) > :is(.empty-state, .warnbox, .cov-done, .bycat-ask
 /* the house picker: the pressed house in its own colour, its border, ring and name (Ofir 23.12, via ACC Boss); the shared toggle look
    gave it the app's cyan; only a house's button (the Packages / Conflicts switch shares the class) */
 :root .house-seg > button[data-house][aria-pressed="true"] { border-color: var(--hc); box-shadow: inset 0 0 0 1px var(--hc); color: var(--hci, var(--hc)); }
+/* the house picker in Catalogs and Favorites, one look with New production's (ACC Boss 29.12): an unchosen house quiet, a soft line in its
+   own colour on the surface, its name in its own ink; the chosen one ringed and tinted in its colour. Only colours change: nothing moves */
+:root .house-seg > button[data-house]:not([aria-pressed="true"]) { border-color: color-mix(in srgb, var(--hc) 35%, var(--line)); background: var(--surface); color: var(--hci, var(--hc)); }
+@media (hover: hover) { :root .house-seg > button[data-house]:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--hc) 5%, var(--surface)); } }
+:root .house-seg > button[data-house]:not([aria-pressed="true"]):active { background: color-mix(in srgb, var(--hc) 9%, var(--surface)); }
 /* the end of an open block in edit mode (Ofir 24.12, option B): one "+" in the icon role's look, the folder's name beside it in the
    quiet ink (info only), and its menu floating under it in the menus' look (the select's list), each choice 44px */
 #tree .add-plus { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; min-width: 0; margin: 0; padding: 6px 14px 8px; list-style: none; }

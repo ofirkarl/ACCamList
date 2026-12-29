@@ -4182,3 +4182,7 @@ global.verTest = async () => {
   ok(typeof L.nmFit === "function" && /ltFit\(\); ltWatch\(\); nmFit\(\);/.test(J("04-views.js")) && /row\.replaceWith\(nr\); nmFit\(\[nr\]\);/.test(J("05-add-gear.js")) && /if \(ds\.length\) ltFit\(ds\); nmFit\(ms\.map\(m => m\.target\)\.filter\(d => d\.open\)\);/.test(J("01-core.js"))
     && /\.item \.nm \{ min-width: 0; overflow-wrap: break-word; \}/.test(T) && /\.mc-tile \.t-v \{[^}]*overflow-wrap: break-word;/.test(T), "edge: names break only where a word can't fit; a joined pair that would break inside a word is let go (drawn, redrawn, a folder opened)");
 }
+// the house picker in Catalogs and Favorites, one look with New production's (ACC Boss 29.12): unchosen quiet in its own colour, the chosen one ringed
+{ const T = require("fs").readFileSync(require("path").join(__dirname, "app_template.html"), "utf8");
+  ok(/:root \.house-seg > button\[data-house\]:not\(\[aria-pressed="true"\]\) \{ border-color: color-mix\(in srgb, var\(--hc\) 35%, var\(--line\)\); background: var\(--surface\); color: var\(--hci, var\(--hc\)\); \}/.test(T)
+    && /\.house-opt \{ border-color: color-mix\(in srgb, var\(--hc\) 35%, var\(--line\)\); \}/.test(T), "the house picker: an unchosen house a soft line in its own colour, as on New production"); }

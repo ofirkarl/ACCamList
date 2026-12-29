@@ -286,7 +286,7 @@ const LOOK = { circle: { r: "circle", grad: true }, bare: { bare: true }, row: {
 // one look per role (Ofir 22.12): border, background, shadows, text colour and weight the same for every control of a role, in each
 // state (on: pressed or selected). What carries a meaning keeps its colour, left out of the look:
 // (a camera's chip and ring are its colour, border included; the pressed house in the house picker, its border, ring ("sh") and name; a tile's words have their own weights, set by its parts)
-const KEEP = [[".house-opt", ["bc"]], [".house-seg > button[data-house][aria-pressed=\"true\"]", ["bc", "sh", "col", "bg"]], [".cam-chip, .cam-ring", ["bw", "bs", "bc", "bg", "col", "fw"]], [".chip[aria-pressed=\"true\"]", ["bc", "bg", "col"]], [".add-head", ["bc", "bs", "bg"]],
+const KEEP = [[".house-opt", ["bc"]], [".house-seg > button[data-house][aria-pressed=\"true\"]", ["bc", "sh", "col", "bg"]], [".house-seg > button[data-house]:not([aria-pressed=\"true\"])", ["bc", "col", "bg"]], [".cam-chip, .cam-ring", ["bw", "bs", "bc", "bg", "col", "fw"]], [".chip[aria-pressed=\"true\"]", ["bc", "bg", "col"]], [".add-head", ["bc", "bs", "bg"]],
   [".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head", ["fw"]]];
 const STRICT = ["primary", "secondary", "inrow", "field", "icon", "destructive", "tile", "segment", "choice", "add"];
 // one size per role (Ofir 22.12, approved from "Button sizes and wrapping"): a one-line control is 44px tall at text x1 (taller only with
