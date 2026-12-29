@@ -317,10 +317,29 @@ const LS_STATS = "accam-stats-v1";
 const stats = Object.assign({ dev: uid("d"), first: Date.now(), mins: 0, exports: 0, shares: 0, seen: {}, days: {} }, lsGet(LS_STATS, null) || {});
 let statsDirty = false, statsAct = 0, statsSent = 0, statsOn = false;
 function statCount(k) { stats[k] = (stats[k] || 0) + 1; statsDirty = true; lsPut(LS_STATS, stats); }
-/* an error's message as it is sent: what it says about the code, with nothing a list could have put in it (quoted text, words in
-   other scripts, long numbers such as phones, addresses) */
-const errSafe = m => String(m || "").replace(/https?:\/\/\S+/g, "(url)").replace(/(["'`])[^"'`]*\1/g, "$1…$1").replace(/[“‘«„][^”’»“]*[”’»“]/g, "…")
-  .replace(/\d{3,}/g, "#").replace(/[^\x20-\x7E…]/g, "").replace(/\s+/g, " ").trim().slice(0, 200);
+/* an error as it is sent: its kind, the place in the code, and of its message only the words the browsers' own error messages
+   use (Chrome, Safari, Firefox, Firestore); any other word, quoted text, other scripts, long numbers and addresses become "…",
+   so nothing a list could have put in the message goes out */
+const ERR_WORDS = new Set(("a an the of to in on at by for from with without into is are was were be been being not no can can't cannot could did does do " +
+  "has have had must only this that it its and or as than too " +
+  "undefined null object function constructor variable property properties value values type types reading setting evaluating " +
+  "read set get call called defined find found initialization before after access assign assignment constant readonly " +
+  "iterable iterator symbol array length index range order character class regular expression invalid valid illegal invocation " +
+  "unexpected token end input identifier string number boolean bigint json parse stringify circular structure converting " +
+  "maximum minimum call stack size exceeded quota memory out storage full " +
+  "failed fail failure execute construct fetch load loaded loading import importing imported module script dynamically " +
+  "network request response connection lost offline online timeout timed abort aborted operation insecure permission permissions denied missing insufficient " +
+  "document element node child parent window worker blob url uri malformed encoding decode encode " +
+  "time date first argument arguments parameter parameters right side left destructured destructure reduce empty initial " +
+  "match matched pattern expected unknown error errors exception internal assertion unhandled promise rejection state client server " +
+  "firestore resource exhausted unavailable deadline cancelled canceled transaction document's collection " +
+  "one more less").split(/\s+/).filter(Boolean));
+const errWords = m => String(m || "").replace(/https?:\/\/\S+/g, "…").replace(/(["'`])[^"'`]*\1/g, "$1…$1").replace(/[“‘«„][^”’»“]*[”’»“]/g, "…")
+  .replace(/\d{3,}/g, "#").replace(/[^\x20-\x7E…]+/g, "…")
+  .replace(/[A-Za-z][A-Za-z0-9_$']*/g, w => ERR_WORDS.has(w.toLowerCase()) ? w : "…")
+  .replace(/…(\s*…)+/g, "…").replace(/\s+/g, " ").trim();
+const errSafe = (m, k, w) => [String(k || "").replace(/[^A-Za-z]/g, "").slice(0, 30), errWords(m).slice(0, 200), w ? "@ " + String(w).replace(/[^\w.:-]/g, "").slice(0, 60) : ""]
+  .filter(Boolean).join(" ").slice(0, 290);
 function statsSend(force) {
   const S = typeof window !== "undefined" && window.AC_STATS; if (!S || !statsDirty || (!force && Date.now() - statsSent < 5 * 60000)) return;
   statsSent = Date.now(); statsDirty = false;
@@ -329,7 +348,7 @@ function statsSend(force) {
     // lenses made by hand: their names only from the maker's own account (his catalog work); everyone else sends none.
     // Only the fields tools/firestore.rules allows for stats (statsOk, devOk, errOk): any other field and the server refuses the write
     lenses: (() => { try { return app.isAdmin ? ownLensesReport() : []; } catch (e) { return []; } })(),
-    dev: { [stats.dev]: { mins: stats.mins, exports: stats.exports, shares: stats.shares, made: Object.keys(stats.seen).length, days: Object.keys(stats.days).length, first: stats.first, last: Date.now(), ver: String(window.AC_BUILD || "").slice(0, 40), errs: stats.errs || 0, err: stats.err ? { t: +stats.err.t || 0, m: errSafe(stats.err.m), view: String(stats.err.view || "").replace(/[^a-z0-9-]/gi, "").slice(0, 30) } : null } } });
+    dev: { [stats.dev]: { mins: stats.mins, exports: stats.exports, shares: stats.shares, made: Object.keys(stats.seen).length, days: Object.keys(stats.days).length, first: stats.first, last: Date.now(), ver: String(window.AC_BUILD || "").slice(0, 40), errs: stats.errs || 0, err: stats.err ? { t: +stats.err.t || 0, m: errSafe(stats.err.m, stats.err.k, stats.err.w), view: String(stats.err.view || "").replace(/[^a-z0-9-]/gi, "").slice(0, 30) } : null } } });
 }
 function statsTick() {
   // a page left open out of sight (a desktop tab) counts and sends nothing: its numbers went up once, as it was hidden (ACC Boss 29.12)

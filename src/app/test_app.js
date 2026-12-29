@@ -4424,8 +4424,8 @@ global.verTest = async () => {
   B.app.isAdmin = false; B.dirty(); B.statsSend(true);
   const d = sent[0], dv = d && Object.values(d.dev)[0];
   ok(d && Array.isArray(d.lenses) && !d.lenses.length, "stats: an ordinary account sends no names of the lenses it made by hand");
-  ok(dv && dv.err.m === "Cannot read properties of undefined (reading '…') at \"…\" (url) …" && dv.err.view === "productionb", "stats: the last error goes without anything a list could have put in it (quoted text, Hebrew, numbers, addresses): " + (dv && dv.err.m));
-  ok(B.errSafe("TypeError: x is not a function") === "TypeError: x is not a function" && B.errSafe("Failed at line 12") === "Failed at line 12", "stats: an error about the code itself reads as before");
+  ok(dv && dv.err.m === "Cannot read properties of undefined (reading '…') at \"…\" …" && dv.err.view === "productionb", "stats: the last error goes without anything a list could have put in it (quoted text, Hebrew, numbers, addresses): " + (dv && dv.err.m));
+  ok(B.errSafe("x is not a function", "TypeError", "index.html:2:31337") === "TypeError … is not a function @ index.html:2:31337" && B.errSafe("Failed at line 12") === "Failed at … 12", "stats: an error goes with its kind and place in the code, and the browsers' own words");
   B.app.isAdmin = true; B.dirty(); B.statsSend(true);
   ok(JSON.stringify(sent[1].lenses) === JSON.stringify(B.ownLensesReport()), "stats: the maker's own account still sends its hand-made lenses' names (his catalog work)");
 })();
@@ -4595,3 +4595,19 @@ global.verTest = async () => {
     ok(!(a.kind === "sure" && a.id === pg) && b.kind === "sure" && b.id === pg, "a Type A reader is never Utopia's Type B reader for sure; a Type B reader still is"); }
 }
 ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").includes("typeb") && !A.impToks("Type B USB cable").includes("typeb"), "CFexpress … Type B: one word also with a version between; a Type B without CFexpress is left as it is");
+// --- stats: of an error's message only the browsers' own error words go out; a list's Latin or Hebrew name never does
+{ const B = new Function("localStorage", "window", "document", "setTimeout", "clearTimeout", "setInterval", js + ";return { errSafe, errKind, errPlace };")(
+    { getItem: () => null, setItem() {}, removeItem() {} }, Object.create(global.window), Object.create(global.document), () => 0, () => {}, () => 0);
+  const cases = [
+    ["Cannot read properties of undefined (reading Alexa Mini LF)", "TypeError", "index.html:2:4810", "TypeError Cannot read properties of undefined (reading …) @ index.html:2:4810"],   // Chrome, a name unquoted
+    ["undefined is not an object (evaluating 'p.items.Signature')", "TypeError", "index.html:2:900", "TypeError undefined is not an object (evaluating '…') @ index.html:2:900"],   // Safari
+    ["Can't find variable: Kowa", "ReferenceError", "", "ReferenceError Can't find variable: …"],   // Safari, a name inside
+    ["Failed to execute 'put' on 'IDBObjectStore': Supernova Rig", "DataError", "rf-store", "DataError Failed to execute '…' on '…': … @ rf-store"],
+    ["Invalid regular expression: Range out of order in character class הפקה חדשה", "SyntaxError", "index.html:2:77", "SyntaxError Invalid regular expression: Range out of order in character class … @ index.html:2:77"],
+    ["Maximum call stack size exceeded", "RangeError", "", "RangeError Maximum call stack size exceeded"],
+  ];
+  const bad = cases.filter(([m, k, w, want]) => B.errSafe(m, k, w) !== want).map(([m, k, w, want]) => B.errSafe(m, k, w) + " ≠ " + want);
+  ok(!bad.length, "stats: an error's message keeps only the browsers' error words, its kind and its place in the code (Chrome, Safari; a Latin and a Hebrew name inside)" + (bad.length ? ": " + bad.join(" | ") : ""));
+  const e = new TypeError("x"); e.stack = "TypeError: x\n    at Ab (https://accamlist.ofiwan.com/index.html?v=1:2:31337)\n    at https://accamlist.ofiwan.com/index.html:2:5";
+  ok(B.errKind(e) === "TypeError" && B.errPlace(e, "promise") === "index.html:2:31337" && B.errPlace({ stack: "" }, "rf-read") === "rf-read" && B.errKind({ reason: new RangeError("y") }) === "RangeError", "stats: an error's kind, and its place from the first frame of its stack, else its tag");
+}

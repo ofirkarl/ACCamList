@@ -94,6 +94,13 @@ let errLast = 0;
    and at most ERR_MAX different ones are; the rest are let go */
 const errSeen = new Set(), ERR_MAX = 20, FS_FATAL = /FIRESTORE \([^)]*\) INTERNAL (ASSERTION FAILED|UNHANDLED ERROR)/;
 function errText(e) { try { const x = e && e.reason !== undefined ? e.reason : e; return String((x && (x.message || x.name)) || x || "").replace(/\s+/g, " ").slice(0, 200); } catch (_) { return ""; } }
+// what kind of error (TypeError, …) and where in the code it began (file:line:column of the first frame of its stack, else the given tag)
+function errKind(e) { try { const x = e && e.reason !== undefined ? e.reason : e; return String((x && x.name) || "").replace(/[^A-Za-z]/g, "").slice(0, 30); } catch (_) { return ""; } }
+function errPlace(e, where) {
+  try { const x = e && e.reason !== undefined ? e.reason : e, st = String((x && x.stack) || ""), m = st.match(/([\w.-]+\.(?:m?js|html))(?:\?[^\s:)]*)?:(\d+):(\d+)/);
+    if (m) return `${m[1]}:${m[2]}:${m[3]}`; } catch (_) {}
+  return String(where || "").replace(/[^\w.:-]/g, "").slice(0, 60);
+}
 function errNote(e, where) {
   const m = errText(e); if (!m || ERR_SKIP.test(m)) return;
   if (FS_FATAL.test(m)) { try { fsDead(); } catch (_) {} }   // Firestore is dead in this page: stop using it (02-storage-sync.js)
@@ -101,7 +108,7 @@ function errNote(e, where) {
   let view = ""; try { view = app.view || ""; } catch (_) {}
   const rec = { t: Date.now(), m, w: String(where || "").slice(0, 120), view, v: (typeof window !== "undefined" && window.AC_BUILD) || "" };
   try { const list = JSON.parse(localStorage.getItem(LS_ERR) || "[]"); list.push(rec); localStorage.setItem(LS_ERR, JSON.stringify(list.slice(-20))); } catch (_) {}
-  try { stats.errs = (stats.errs || 0) + 1; stats.err = { t: rec.t, m, view }; statsDirty = true; } catch (_) {}   // counted for the Control room (once the counters exist)
+  try { stats.errs = (stats.errs || 0) + 1; stats.err = { t: rec.t, m, view, k: errKind(e), w: errPlace(e, where) }; statsDirty = true; } catch (_) {}   // counted for the Control room (once the counters exist)
   if (typeof console !== "undefined") console.error("[AC CamList]", m, where || "");
   if (rec.t - errLast < 15000 || typeof document === "undefined" || !document.body || !document.createElement) return;   // one note at a time
   errLast = rec.t; errShow();
@@ -119,7 +126,7 @@ function errShow() {
   document.body.appendChild(n);
 }
 if (typeof window !== "undefined" && window.addEventListener) {
-  window.addEventListener("error", e => errNote(e.error || e.message, e.filename ? `${String(e.filename).split("/").pop()}:${e.lineno}` : ""));
+  window.addEventListener("error", e => errNote(e.error || e.message, e.filename ? `${String(e.filename).split("/").pop()}:${e.lineno}:${e.colno || 0}` : ""));
   window.addEventListener("unhandledrejection", e => errNote(e, "promise"));
 }
 
