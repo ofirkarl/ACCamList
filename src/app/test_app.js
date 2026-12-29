@@ -4413,3 +4413,19 @@ global.verTest = async () => {
     ...[...js.matchAll(/PDFJS \+ "([^"]+)"/g)].map(m => base + m[1])]);
   ok(named.size >= 5 && [...named].every(u => listed.has(u)), "CSP: every cdnjs file the app loads is listed by its exact path in build.py" + ([...named].filter(u => !listed.has(u)).length ? ": missing " + [...named].filter(u => !listed.has(u)).join(" ") : ""));
   ok(!/https:\/\/cdnjs\.cloudflare\.com[" ]/.test(bp) && /"worker-src 'self' blob: https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js\/[\d.]+\/pdf\.worker\.min\.mjs"/.test(bp), "CSP: no rule allows the whole of cdnjs; workers only pdf.js's own"); }
+// --- stats: nothing from the lists is sent; hand-made lenses only as a count, except from the maker's own account (own copy of the app)
+(() => {
+  const lsStore = {}, ls = { getItem: k => lsStore[k] ?? null, setItem: (k, v) => { lsStore[k] = String(v); }, removeItem: k => { delete lsStore[k]; } };
+  const NT = () => 0, win = Object.create(global.window), doc = Object.assign(Object.create(global.document), { visibilityState: "visible" });
+  const B = new Function("localStorage", "window", "document", "setTimeout", "clearTimeout", "setInterval", js + `
+;return { app, stats, errSafe, statsSend, ownLensesReport, dirty: () => { statsDirty = true; statsSent = 0; } };`)(ls, win, doc, NT, () => {}, NT);
+  const sent = []; win.AC_STATS = { write: d => sent.push(JSON.parse(JSON.stringify(d))) };
+  B.stats.err = { t: 1, m: `Cannot read properties of undefined (reading 'אלקסה מיני 054-1234567') at "ARRI Alexa" https://x.test/?shared=abc “הפקה”`, view: "production<b>" };
+  B.app.isAdmin = false; B.dirty(); B.statsSend(true);
+  const d = sent[0], dv = d && Object.values(d.dev)[0];
+  ok(d && Array.isArray(d.lenses) && !d.lenses.length && typeof d.lensN === "number", "stats: an ordinary account sends how many lenses it made by hand, never their names");
+  ok(dv && dv.err.m === "Cannot read properties of undefined (reading '…') at \"…\" (url) …" && dv.err.view === "productionb", "stats: the last error goes without anything a list could have put in it (quoted text, Hebrew, numbers, addresses): " + (dv && dv.err.m));
+  ok(B.errSafe("TypeError: x is not a function") === "TypeError: x is not a function" && B.errSafe("Failed at line 12") === "Failed at line 12", "stats: an error about the code itself reads as before");
+  B.app.isAdmin = true; B.dirty(); B.statsSend(true);
+  ok(JSON.stringify(sent[1].lenses) === JSON.stringify(B.ownLensesReport()), "stats: the maker's own account still sends its hand-made lenses' names (his catalog work)");
+})();
