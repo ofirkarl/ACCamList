@@ -114,6 +114,7 @@ const SCREENS = {
   lfrad: `app.lensFrom = { browse: true, houseId: "utopia" }; app.view = "lensfind"; render(); lfSheet("utopia:zeiss-supreme-prime-radiance-diamond-6-lens-set-pl-mount");`,
   notes: `app.view = "notes"; render();`,
   settings: `app.view = "settings"; render();`,
+  settingsrm: `for (const hid of ["utopia", "different"]) { const H = houseById(hid), ids = [...ITEM].filter(([, e]) => e.h === H).slice(0, 2).map(([id]) => id); for (const id of ids) catEdits(hid).hidden[id] = true; } applyCatalog(); app.view = "settings"; render();`,   // Settings › Catalog with the "<house> removed (n)" buttons (every user, 29.12)
   help: `app.view = "help"; render();`,
   tools: `app.view = "tools"; render();`,
   // an account for everyone (Ofir 20.12): the sign-in screen (first open, and a guest from before), Privacy, Your details
