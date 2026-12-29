@@ -167,9 +167,12 @@ function verGo(now) {
   lsSave(); lsPut(LS_SET, app.settings); uiSave();
   if (lsFailed) { verGoing = false; return "kept"; }   // this phone couldn't keep the lists just now: no reload (the next open gets the new version)
   lsPut(LS_VER_TRY, { v: verNew, at: now });   // on the phone, not only in this tab: no loop even if the tab's memory is lost on the way
+  if (lsFailed) { verGoing = false; return "kept"; }   // without that note, no reload (it could loop)
   try { sessionStorage.setItem(SS_VER, JSON.stringify({ v: verNew, at: now, view: app.view, pid: app.pid, tab: app.tab, cat: app.cat, q: app.q || "", lq: app.lq || "", fq: app.fq || "",
     open: [...app.open], setFrom: app.setFrom || null, scroll: window.scrollY || 0, stack: verStack() })); } catch (e) {}
   const q = (location.search || "").replace(/^\?/, "").split("&").filter(x => x && !/^shared=/.test(x)).join("&");
+  // till the new page shows (up to 2 s), a tap does nothing rather than an edit that seems to vanish; given back if it never comes
+  if (document.documentElement && document.documentElement.style) { document.documentElement.style.pointerEvents = "none"; setTimeout(() => { document.documentElement.style.pointerEvents = ""; verGoing = false; }, 5000); }
   location.replace(location.pathname + (q ? "?" + q : ""));
   return "go";
 }
