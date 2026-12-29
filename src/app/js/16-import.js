@@ -278,7 +278,7 @@ const IMP_CANON = [[/\bhi(?:gh)?[\s-]?hat\b/g, "hihat"], [/\bmatte[\s-]?box\b/g,
   [/\bblack[\s-]?magic\b/g, "blackmagic"], [/\b(?:ball[\s-]?head|magic)[\s-]?arms?\b/g, "magicarm"], [/\bs\s?4\s?[\/]?\s?i\b/g, "s4i"], [/\bnd[\s-]?grad(?:uated)?\b|\bndg\b/g, "ndg"],
   [/\bndf\b/g, "nd"], [/\b(?:full|plain|straight)[\s-]?nd\b|\bneutral[\s-]?density\b/g, "nd"], [/\bs\.?\s?edge\b|\bsoft[\s-]?edge\b/g, "softedge"], [/\bh\.?\s?edge\b|\bhard[\s-]?edge\b/g, "hardedge"], [/\b(?:4|four|quad)[\s-]?(?:ch|channel|way|bay)\b|\bquad\b/g, "4ch"],
   [/\b(?:2|two|dual)[\s-]?(?:ch|channel|way|bay)\b/g, "2ch"], [/\b(?:standard|tall)\s+(?:tripod\s+)?legs\b/g, "tall legs"], [/\bbaby\s+tripod\b/g, "baby legs"], [/\bzeiss\s+hs\b/g, "zeiss high speed"],
-  [/\bcine[\s-]?saddle\b/g, "cinesaddle"], [/\b4\s*x\s*5\.65?\b/g, "4x5.6"], [/\badaptor\b/g, "adapter"], [/\bmicro[\s-]?sd\b/g, "microsd"], [/\bcf(?:ast)?[\s-]?express\b/g, "cfexpress"], [/(?<=\bcfexpress\b.*)\btype[\s-]?([ab])\b/g, "type $1 type$1"],   // CFexpress Type A and Type B are other cards and readers: one word each (Import 29.12)
+  [/\bcine[\s-]?saddle\b/g, "cinesaddle"], [/\b4\s*x\s*5\.65?\b/g, "4x5.6"], [/\badaptor\b/g, "adapter"], [/\bmicro[\s-]?sd\b/g, "microsd"], [/\bcf(?:ast)?[\s-]?express\b/g, "cfexpress"], [/\bcf[ex]\b(?=[\s-]*(?:type[\s-]?)?[ab]\b)/g, "cfexpress"], [/\bcfexpress[\s-]+([ab])\b/g, "cfexpress type $1"], [/(?<=\bcfexpress\b.*)\btype[\s-]?([ab])\b|\btype[\s-]?([ab])\b(?=(?:\s*\/\s*sd)?\s*(?:memory\s+)?(?:cards?|readers?|media|\d+\s*[gt]b?\b))/g, (m, x, y) => "type " + (x || y) + " type" + (x || y)],   // CFexpress Type A and Type B are other cards and readers: one word each (Import 29.12)
   [/\b(?:mark|mk)[\s-]?(iv|iii|ii|i|\d)\b/g, (m, v) => "mk" + ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][{ i: 1, ii: 2, iii: 3, iv: 4 }[v] || +v]],
   [/\b(iv|iii|ii)\b/g, (m, v) => "mk" + { ii: "two", iii: "three", iv: "four" }[v]],   // "GM II" is the MK2   // MK3 / Mark III / MKIII: a version, not a number to match
   [/\bset of \d+(?: lens(?:es)?)?\b|\b\d+[\s-]?lens(?:es)? set\b/g, "set"], [/\b\d+[\s-]?lens(?:es)?\s+(prime|zoom|cine)\s+set\b/g, "$1 set"],   // "7-Lens Prime Set" and the house's "8-Lens Prime Set": the same set, to check
@@ -350,6 +350,8 @@ const IMP_ROLE = ["reader", "charger", "cable", "adapter", "adaptor", "case", "p
 /* a camera named by its body alone ("תרנגולת", "DJI Ronin 4D"; ACC Boss ruling 22.12): the house's bodies of it, not its Flex or accessories.
    One body is found for sure; two or more (6K and 8K) are to check; a line naming the 6K or 8K takes that one. w: the line, it: the body's name */
 const IMP_BODY = [{ w: /^(?:dji\s+)?ronin\s*4d(?:\s+(?:4[\s-]?axis|cinema|camera|[68]k))*$/i, it: /\bronin\s*4d\b/i, not: /flex|extension|handgrip|grip|plate|kit|cage|motor|transmitter|tx\d?\b|battery|backpack|bag|headlock|lens|focus/i }];
+// a kind that comes in types: a line naming the kind without its type is to check, even where the house has one of it ("CFexpress Reader"; ACC Boss 29.12)
+const IMP_SAYTYPE = [{ w: "cfexpress", of: ["typea", "typeb"] }];
 const IMP_TYPES = [{ w: /^(?!.*\btop[\s-]*handle).*\bhandles?\b/i, it: /\b(?:hand\s*grip|handgrip|handles?)\b/i, not: /gimbal|\brs[\s-]?\d|ronin|nucleus|wireless|power|control|top handle/i },   // "זוג ידיות טילטה ספוג": the house's camera handles, to choose (Ofir 21.12)
   { w: /^(?!.*\b(?:nano|mini|micro)\b).*\bv[\s-]?(?:lock|mount|look)\b(?:.*\bbatter(?:y|ies)\b|\s*\d{2,3}\s*(?:wh?\b)?(?![\d.]|\s*mm))|^(?!.*\b(?:nano|mini|micro|charger|plate)\b).*\b\d{2,3}\s*wh?\b.*\bv[\s-]?(?:lock|look)\b/i, it: /\bv[\s-]?(?:lock|mount)\b.*\bbatter|\bbatter.*\bv[\s-]?(?:lock|mount)\b|\b\d{2,3}\s*wh\b.*\bv[\s-]?(?:lock|mount)\b|\bv[\s-]?(?:lock|mount)\b.*\b\d{2,3}\s*wh\b/i, not: /plate|charger|adapter|cable|dummy|tilta|holder/i },
   { w: /\bshoulder\s*(?:rigs?|sets?|kits?)\b/i, it: /\bshoulder\s*(?:rig|set|kit|pad)\b/i, not: /strap|gimbal|ronin/i }, { w: /\bnp[\s-]?f\b(?![\s-]?\d)/i, it: /\bnp-?f\d/i },   // "כותפת" (a shoulder rig), "סוללה NP-F": the house's of that kind (Utopia's forms, 22.12)
@@ -758,6 +760,7 @@ function impMatch2(hid, name, sec) {
   if (r.kind === "sure" && r.id && IMP_BARE.test(w)) { const e = ITEM.get(r.id), lt = impToks(w), bt = impToks(e.it.brand || "");
     if (impToks(e.it.name).some(x => !lt.includes(x) && !(x === "camera" && /\bcamera\b/i.test(e.it.brand || "")) && !lt.includes(x.replace(/s$/, "")) && !lt.map(y => y.replace(/s$/, "")).includes(x.replace(/s$/, "")) && !bt.includes(x) && !impNum(x) && !IMP_GENERIC.has(x))) return { ...r, kind: "maybe" }; }   // "+ ידיות": Diff-e-rent's "Handles Set" stays sure
   if (r.kind === "sure" && r.id && impOtherFits(name, r)) return { ...r, kind: "maybe" };
+  for (const t of IMP_SAYTYPE) { const lt = impToks(w); if (r.kind === "sure" && r.id && lt.includes(t.w) && !t.of.some(x => lt.includes(x)) && t.of.some(x => impToks(ITEM.get(r.id).it.name).includes(x))) return { ...r, kind: "maybe" }; }
   return r;
 }
 /* sure only when no other item fits better (ACC Boss 29.12): a word of the line that the pick's name lacks, found in another of the

@@ -4620,3 +4620,13 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
   ok(/:root \.ph-sub \.ph-st:not\(\.live\):not\(\.done\) \{ color: var\(--ph-name\); \}/.test(T) && /:root \.ph-sub \.ph-st:not\(\.live\):not\(\.done\)::before \{ background: var\(--ph-ink, var\(--accent\)\); \}/.test(T) && /:root \.pdates1 \.pd1-i \{ color: var\(--ph-ink, var\(--accent\)\); \}/.test(T), "2B: the countdown's words in the name's colour, its dot and the dates icons in the house's colour");
   ok(/--accent: #6bb6d6; --accent-fg: #183442;/.test(T), "2B: words on the turquoise fill a deep blue in dark, not black");
   ok(/function labInk\(h, s, l\)/.test(S) && /--sec-ink:\$\{labInk\(x\.h, x\.s, l\)\}/.test(S), "2B: Color lab gives a light accent an ink that reads on the page"); }
+// CFexpress A / B in every spelling the lists and the houses use (ACC Boss 29.12): CFe A, CFX B, CFexpress-A, CFexpress A, Type-A with a card or reader; USB Type-A is left alone
+{ const t = n => A.impToks(n);
+  ok(["CFe A Reader", "CFX A Reader", "CFexpress-A Reader", "CFexpress A Reader", "Type-A Reader", "Type-A 160GB", "CFexpress Type A/SD Memory Card Reader"].every(n => t(n).includes("typea")) && ["CFe B 1TB", "CFexpress-B 512GB", "CFexpress 2.0 Type B SE Memory Card"].every(n => t(n).includes("typeb")),
+    "CFexpress A / B: CFe, CFX, CFexpress-A, CFexpress A, Type-A with a card or a reader all read as the type");
+  ok(!t("USB Type-A cable").includes("typea") && !t("USB-C to Type-A adapter").includes("typea"), "a USB Type-A cable or adapter is no CFexpress type");
+  const pg = "utopia:prograde-digital-cfexpress-type-b-usb-4-0-single-slot-card-reader";
+  if (A.ITEM.has(pg)) { const p1 = q => A.impParse(q, "utopia")[0];
+    ok(["CFe A Reader", "CFexpress-A Reader", "CFexpress A Reader", "Type-A Reader"].every(q => !(p1(q).kind === "sure" && p1(q).id === pg)), "a Type A reader in any spelling is never Utopia's Type B reader for sure");
+    ok(p1("CFexpress Reader").kind === "maybe" && p1("CFexpress Reader").id === pg, "a CFexpress reader with no type named is Utopia's one CFexpress reader, to check"); }
+}
