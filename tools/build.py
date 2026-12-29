@@ -17,6 +17,8 @@ VERSION = sys.argv[3] if len(sys.argv) > 3 else '1'
 HERE = pathlib.Path(__file__).parent
 
 s = SRC.read_text(encoding='utf-8')
+# the built page's own charset line (for the checks that open it as a file): the real page's head below writes it once, first
+if s.startswith('<meta charset="utf-8">\n'): s = s[len('<meta charset="utf-8">\n'):]
 
 
 def rep(old, new, count=1):

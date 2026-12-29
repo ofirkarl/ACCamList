@@ -34,11 +34,17 @@ const FOCUSED = `(() => { const a = document.activeElement; const t = !!a && (a.
 (async () => {
   const b = await chromium.launch({ executablePath: exe }), fails = [];
   const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails.push(m); };
+  // the app's start; if it never comes, what the page said on the way (its errors, its encoding) goes into the failure
+  const ready = async (pg, errs) => {
+    const seen = errs || []; if (!errs) pg.on("pageerror", e => seen.push(e.message));
+    try { await pg.waitForFunction(() => typeof app !== "undefined" && typeof render === "function", null, { timeout: 30000 }); }
+    catch (e) { const cs = await pg.evaluate(() => document.characterSet).catch(() => "?"); throw new Error(`the app didn't start in 30 s (page encoding ${cs}); page errors: ${seen.length ? seen.join(" | ") : "none"}`); }
+  };
   const open = async touch => {
     const ctx = await b.newContext(touch ? { viewport: { width: 400, height: 820 }, isMobile: true, hasTouch: true } : { viewport: { width: 1000, height: 820 } });
     const pg = await ctx.newPage(), errs = []; pg.on("pageerror", e => errs.push(e.message));
     pg.on("dialog", d => d.dismiss().catch(() => {}));
-    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForFunction(() => typeof app !== "undefined" && typeof render === "function", null, { timeout: 30000 }); await pg.evaluate(SETUP);
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg, errs); await pg.evaluate(SETUP);
     return { pg, ctx, errs };
   };
   try {
@@ -47,7 +53,7 @@ const FOCUSED = `(() => { const a = document.activeElement; const t = !!a && (a.
       // 1. every layout_check screen, set up by code as layout_check does it (a fresh page each): no text field has the cursor
       const bad = [];
       for (const [name, setup] of Object.entries(SCREENS)) {
-        await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await pg.waitForFunction(() => typeof app !== "undefined" && typeof render === "function", null, { timeout: 30000 });
+        await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg);
         const f = await pg.evaluate(async ({ setup, FOCUSED }) => { try { app.settings.welcomed = true; closeModal();
           const H = DATA.rental_houses.find(h => h.id === "utopia"), P = newProduction({ name: "שמש של חורף בגליל העליון - פרק הפיילוט", houseId: "utopia" }); P.byCat = true;
           app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 60 === 0).forEach(it => setQty(P, it.id, 1));
