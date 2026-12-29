@@ -187,7 +187,8 @@ document.addEventListener("click", e => {
     case "acct-forgot": authForgot(); break;
     case "acct-out": if (!window.AC_AUTH) break;
       // signing out clears this phone's copy: not while a change is still on its way to the account
-      if (dirty.size || timers.size) { for (const x of [...timers.keys()]) { clearTimeout(timers.get(x)); flush(x); } toast("Some changes haven't reached your account yet. Connect to the internet, then sign out again."); break; }
+      // (unsent: also a change kept on this phone while the account couldn't be read, ACC Boss 29.12)
+      if (dirty.size || timers.size || unsent.size) { for (const x of [...timers.keys()]) { clearTimeout(timers.get(x)); flush(x); } toast(signOutBlockText()); break; }
       window.AC_AUTH.signOut(); break;
     case "browse": { const hid = b.dataset.house; if (!houseById(hid)) break; closeModal(); app.settings.catHouse = hid; touchSettings();
       app.browseP = { id: "browse", browse: true, name: "", houseId: hid, items: {} }; app.view = "browse"; app.tab = "add"; app.q = ""; app.cat = "all"; render(); window.scrollTo(0, 0); break; }

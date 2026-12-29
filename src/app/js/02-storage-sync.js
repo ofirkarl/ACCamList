@@ -60,6 +60,22 @@ const needsWelcome = () => needSignIn() || (!signInOn() && !app.settings.welcome
 
 let COL = null;
 const timers = new Map(), chains = new Map(), dirty = new Set(), tries = new Map(), rejectedSaid = new Set();
+/* changes made on this phone that the account hasn't confirmed yet (ACC Boss 29.12), whatever COL says: kept in this browser, so
+   signing out (which clears this phone's copy) waits for them even after a failed read or a reopen. Taken off when the account
+   takes the change, or when the account's first answer shows it already has it (nothing left to send) */
+const LS_UNSENT = "accam-unsent-v1";
+const unsent = new Set((() => { const v = lsGet(LS_UNSENT, []); return Array.isArray(v) ? v.filter(x => typeof x === "string") : []; })());
+const unsentSave = () => lsPut(LS_UNSENT, [...unsent]);
+const unsentAdd = id => { if (!unsent.has(id)) { unsent.add(id); unsentSave(); } };
+const unsentDel = id => { if (unsent.delete(id)) unsentSave(); };
+// why signing out waits: a list the account refused (too big, say) can't go up at all; anything else goes once the account is reached
+function signOutBlockText() {
+  const bad = [...unsent].find(id => rejectedSaid.has(id) && id !== SETTINGS_ID), pr = bad && app.productions.find(p => p.id === bad);
+  if (pr) return `“${pr.name || "A list"}” couldn't be saved to your account. Export it or delete it, then sign out.`;
+  if (acctRetry) acctRetry();   // the account couldn't be read: ask it again now
+  return !fsDeadAt ? "Some changes haven't reached your account yet. Connect to the internet, then sign out again."
+    : "Some changes haven't reached your account yet. Connect to the internet, close and open the app, then sign out again.";
+}
 /* productions deleted on purpose are remembered for 90 days (id → when), in the settings that travel with the account, so another
    phone that still holds a copy drops it instead of sending it back up */
 const GONE_MS = 90 * 864e5;
@@ -172,7 +188,7 @@ function setSaveState(kind) {
   const st = document.getElementById("storeLine"); if (st) st.textContent = kind === "saving" ? "Saving…" : kind === "offline" ? "Can't reach your account yet" : storageText();
 }
 function schedule(id) {
-  dirty.add(id);
+  dirty.add(id); unsentAdd(id);
   setSaveState("saving");
   clearTimeout(timers.get(id));
   timers.set(id, setTimeout(() => flush(id), 700));
@@ -183,15 +199,16 @@ function flush(id) {
   timers.delete(id);
   const prev = chains.get(id) || Promise.resolve();
   const run = prev.then(async () => {
+    let sent = false;
     const body = id === SETTINGS_ID ? app.settings : app.productions.find(x => x.id === id);
     // saved by a newer version of the app: this older one never writes over it (the page already asks for a reload)
-    if (body && (body.v || 0) > SCHEMA) { dirty.delete(id); tries.delete(id); if (!dirty.size && !timers.size) setSaveState("saved"); return; }
+    if (body && (body.v || 0) > SCHEMA) { dirty.delete(id); tries.delete(id); unsentDel(id); if (!dirty.size && !timers.size) setSaveState("saved"); return; }
     // a guest (anonymous) or an email not yet confirmed may not save to the account (rules, 20.12): its changes stay on this phone
     // and go up after sign-in (the page reloads and the first snapshot sends what the account lacks). Sending them anyway was
     // refused and sent again, 5 s, 15 s, then every minute for as long as the app was open (ACC Boss 22.12: ~160 Firestore requests)
     if (body && COL && !signedIn()) { tries.delete(id); dirty.delete(id); if (!dirty.size && !timers.size) setSaveState("saved"); return; }
     if (body && COL) {
-      try { await COL.doc(id).set(JSON.parse(JSON.stringify(body, (k, v) => k === "_w" ? undefined : v))); }
+      try { await COL.doc(id).set(JSON.parse(JSON.stringify(body, (k, v) => k === "_w" ? undefined : v))); sent = true; }
       catch (e) {
         const full = e && (e.code === "quota_exceeded" || e.code === "resource_exhausted");
         if (full && !tries.get(id)) toast("Your account is busy or full right now. Changes are kept on this phone and sent again in a minute.");
@@ -207,9 +224,11 @@ function flush(id) {
         }
       }
     }
+    // sent (or nothing to send: the list is gone from this phone); a change kept back (no account yet, or none to reach) stays unsent
+    if (!body || sent) unsentDel(id);
     tries.delete(id);
     dirty.delete(id);
-    if (!dirty.size && !timers.size) setSaveState("saved");
+    if (!dirty.size && !timers.size) setSaveState(sent || !signedIn() || !body ? "saved" : "offline");
   });
   chains.set(id, run);
   return run;
@@ -219,6 +238,7 @@ function flush(id) {
 let fsDeadAt = 0;
 function fsDead() {
   if (fsDeadAt) return; fsDeadAt = Date.now();
+  if (app.storage !== "cloud") app.readFailed = true;   // before the account's first answer: Home says the lists can't be loaded
   COL = null; FCOL = null; ICOL = null; app.storage = "local";
   for (const t of timers.values()) clearTimeout(t); timers.clear();
   try { setSaveState("offline"); } catch (e) {}
@@ -275,17 +295,36 @@ async function initAccount() {
   else if (app.view === "welcome") { app.view = "home"; render(); }
   const me = await user.id();
   if (!me) return;
-  try { COL = db.collection("data/users/" + me); } catch (e) { COL = null; return; }
   try { FCOL = db.collection("data/users/" + me + "/f/files"); ICOL = db.collection("data/users/" + me + "/f/inbox"); } catch (e) { FCOL = ICOL = null; }
-  let settled = false;
+  // the account is written to only once its first answer is in (ACC Boss 29.12): a change made before that, or while the account
+  // can't be read, stays on this phone (unsent) and goes up with the merge of that first answer, never over lists it hasn't seen
+  let settled = false, col = null;
   const slow = setTimeout(() => { if (!settled) setSaveState("offline"); }, 10000);
-  COL.onSnapshot(snap => {
+  const listen = () => {
+    clearTimeout(acctRetryT); acctRetryT = 0;
+    if (fsDeadAt) return;
+    try { col = db.collection("data/users/" + me); } catch (e) { col = null; return; }
+    acctTriedAt = Date.now();
+    col.onSnapshot(onSnap, onErr);
+  };
+  // the account couldn't be read (its daily reads used up, say): the lists on this phone stay as they are, Home says so when it has
+  // none, and the account is asked again after 30 s, 1 min, then every 5 min (and on coming back to the app)
+  const onErr = () => {
+    clearTimeout(slow); settled = false; COL = null; app.storage = "local"; app.readFailed = true; setSaveState("offline");
+    acctRetryN++; clearTimeout(acctRetryT); if (!fsDeadAt) acctRetryT = setTimeout(listen, acctRetryN === 1 ? 30000 : acctRetryN === 2 ? 60000 : 300000);
+    acctRetry = listen;
+    if (app.view === "home" && !typing() && !(typeof document !== "undefined" && document.getElementById("modal"))) render();
+  };
+  const onSnap = snap => {
+    const first = !snap.metadata.fromCache && !settled;
     const docs = snap.docs.filter(d => d.exists);
     const remote = docs.filter(d => d.id !== SETTINGS_ID).map(d => ({ ...d.data(), id: d.id }));
     const rset = docs.find(d => d.id === SETTINGS_ID);
     let changed = false;
     if (!snap.metadata.fromCache && !settled) {
       settled = true; clearTimeout(slow);
+      COL = col; acctRetryN = 0; acctRetry = null;
+      if (app.readFailed) { app.readFailed = false; changed = true; }
       app.storage = "cloud";
       const byId = new Map(remote.map(r => [r.id, r])), rs = rset ? rset.data() : null;
       const gone = goneMerge(app.settings.gone, rs && rs.gone);
@@ -331,7 +370,13 @@ async function initAccount() {
       if (app.view === "production" && !cur()) app.view = "home";
       if (!typing()) render();
     }
+    // the account's first answer is merged: whatever this phone still has to send is being sent (dirty); the rest it already has
+    if (first) for (const id of [...unsent]) if (!dirty.has(id) && !timers.has(id)) unsentDel(id);
     if (settled) { meFromAccount(); meAskMaybe(); if (!rfSynced) { rfSynced = true; rfSyncUp(); rfInboxWatch(); } }
-  }, () => { settled = true; clearTimeout(slow); COL = null; app.storage = "local"; setSaveState("saved"); });
+  };
+  listen();
 }
+let acctRetryT = 0, acctRetryN = 0, acctTriedAt = 0, acctRetry = null;
+if (typeof document !== "undefined" && document.addEventListener)
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && acctRetry && Date.now() - acctTriedAt > 60000) acctRetry(); });
 

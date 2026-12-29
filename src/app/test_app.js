@@ -4197,3 +4197,71 @@ global.verTest = async () => {
   A.savedLists().splice(A.savedLists().indexOf(L), 1);
   const T = require("fs").readFileSync(require("path").join(__dirname, "app_template.html"), "utf8");
   ok(/\.fav-pad > \.fav-tabs \+ :is\(\.sl-list, \.sl-open, \.hint\) \{ margin-top: 10px; \}/.test(T), "the lists 10px under the tabs, as the Items side's search"); }
+// --- launch readiness (ACC Boss 29.12): the account's first answer before any write, a failed read said on Home, sign-out waits
+// for unsent changes, stats only in sight, the shared catalog once an hour. Its own copy of the app, with its own storage, window
+// and document, so the tests running meanwhile are untouched
+(async () => {
+  const lsStore = {}, ls = { getItem: k => lsStore[k] ?? null, setItem: (k, v) => { lsStore[k] = String(v); }, removeItem: k => { delete lsStore[k]; } };
+  const win = Object.assign(Object.create(global.window), { AC_CONFIG: { firebase: { apiKey: "x" } } });
+  const NT = () => 0;   // its own timers, none of which run (the update check's test counts the shared ones)
+  const doc = Object.assign(Object.create(global.document), { visibilityState: "visible" });
+  const B = new Function("localStorage", "window", "document", "setTimeout", "clearTimeout", "setInterval", js + `
+;return { app, initAccount, flush, touch, newProduction, viewHome, unsent, dirty, timers, signOutBlockText, LS_UNSENT, rejectedSaid,
+  getCOL: () => COL, retry: () => acctRetry && acctRetry(), statsTick, stats, setStatsSent: v => { statsSent = v; }, loadShared, setSharedAt: v => { sharedAt = v; } };`)(ls, win, doc, NT, () => {}, NT);
+  const accDocs = new Map(), sets = [], subs = [];
+  const db = { collection: path => ({
+    doc: id => ({ set: async d => { sets.push(id); accDocs.set(id, JSON.parse(JSON.stringify(d))); }, get: async () => ({ exists: false }), delete: async () => { accDocs.delete(id); } }),
+    onSnapshot: (cb, err) => { if (!/\/f\//.test(path)) subs.push({ cb, err }); } }) };
+  const answer = () => subs[subs.length - 1].cb({ docs: [...accDocs].map(([id, d]) => ({ id, exists: true, data: () => JSON.parse(JSON.stringify(d)) })), metadata: { fromCache: false } });
+  let user = { name: "T", email: "", verified: true };
+  win.AC_AUTH = { user: () => user };
+  win.claude = { use: async k => k === "db" ? db : k === "user" ? { id: async () => "u1" } : null };
+  const sendAll = async () => { for (const id of [...B.dirty]) await B.flush(id); };
+  const home = () => B.viewHome();
+  const FAIL_T = "Your lists can't be loaded right now.";
+
+  // a new phone; the account holds a list from another phone; its read fails (the day's reads used up, say)
+  accDocs.set("other1", { ...B.newProduction({ name: "From the other phone", houseId: "utopia" }), id: "other1", updatedAt: 1000 });
+  B.app.productions.length = 0; B.app.view = "home";
+  await B.initAccount();
+  ok(B.getCOL() === null && !B.app.readFailed && !home().includes(FAIL_T) && home().includes("Start your first equipment list"), "launch: while the account's first answer is on its way nothing is written to it, and Home doesn't say the lists can't be loaded");
+  subs[subs.length - 1].err({ code: "resource_exhausted" });
+  ok(B.app.readFailed && B.getCOL() === null, "launch: the account can't be read: it is marked so, and nothing can be written to it");
+  const p = B.newProduction({ name: "Made while it couldn't be read", houseId: "utopia" }); B.app.productions.push(p); B.touch(p);
+  await sendAll();
+  ok(!sets.length && B.unsent.has(p.id) && JSON.parse(lsStore[B.LS_UNSENT]).includes(p.id) && !home().includes(FAIL_T), "launch: a list made meanwhile is never written over the account; it is kept as unsent (in this browser too), and Home shows it");
+  ok(/haven't reached your account yet/.test(B.signOutBlockText()) && B.unsent.size > 0, "launch: signing out waits while a change is unsent, even with no account connection (COL null) and nothing queued");
+  B.retry(); answer();
+  ok(!B.app.readFailed && B.getCOL() !== null && B.app.productions.some(x => x.id === "other1") && B.dirty.has(p.id), "launch: the account asked again and read: its list comes down, and the one made meanwhile is queued to go up");
+  await sendAll();
+  ok(sets.includes(p.id) && accDocs.has(p.id) && accDocs.has("other1") && B.unsent.size === 0 && JSON.parse(lsStore[B.LS_UNSENT]).length === 0, "launch: the phone's list goes up beside the account's, nothing is unsent, and signing out may go on");
+
+  // lists made on the phone before signing in (a guest), then a sign-in to an account that already has lists
+  const sets0 = sets.length; user = null;
+  const g = B.newProduction({ name: "Made before signing in", houseId: "different" }); B.app.productions.push(g); B.touch(g);
+  await sendAll();
+  ok(sets.length === sets0 && B.unsent.has(g.id), "launch: a guest's list isn't sent (the rules refuse it) and stays unsent on the phone");
+  user = { name: "T", email: "", verified: true };
+  accDocs.set("acct2", { ...B.newProduction({ name: "Already in the account", houseId: "fitussi" }), id: "acct2", updatedAt: 2000 });
+  await B.initAccount(); answer();
+  await sendAll();
+  ok(accDocs.has(g.id) && accDocs.get(g.id).name === "Made before signing in" && B.app.productions.some(x => x.id === "acct2") && accDocs.has("other1") && B.unsent.size === 0,
+    "launch: after signing in, the account's first answer brings its lists and the phone's own go up into it; none is lost on either side");
+
+  // the first answer shows the account already has what was marked unsent (sent just before the page closed): nothing left to wait for
+  B.unsent.add("other1");
+  await B.initAccount(); answer();
+  ok(!B.unsent.has("other1"), "launch: an unsent mark the account already has is dropped on its first answer, so signing out isn't held for ever");
+  // a list the account refuses (too big): signing out names it
+  B.unsent.add(g.id); B.rejectedSaid.add(g.id);
+  ok(/“Made before signing in” couldn't be saved to your account\. Export it or delete it, then sign out\./.test(B.signOutBlockText()), "launch: a list the account refused is named when signing out waits");
+  B.unsent.delete(g.id); B.rejectedSaid.delete(g.id);
+  // a new user whose account answers with nothing: the ordinary first Home
+  { const B2 = new Function("localStorage", "window", "document", "setTimeout", "clearTimeout", "setInterval", js + `;return { app, initAccount, viewHome };`)({ getItem: () => null, setItem() {}, removeItem() {} }, Object.assign(Object.create(win), {}), doc, NT, () => {}, NT);
+    const subs2 = []; win.claude = { use: async k => k === "db" ? { collection: path => ({ doc: () => ({ set: async () => {} }), onSnapshot: cb => { if (!/\/f\//.test(path)) subs2.push(cb); } }) } : k === "user" ? { id: async () => "u2" } : null };
+    B2.app.productions.length = 0; B2.app.view = "home"; await B2.initAccount(); subs2[0]({ docs: [], metadata: { fromCache: false } });
+    ok(!B2.app.readFailed && !B2.viewHome().includes(FAIL_T) && B2.viewHome().includes("Start your first equipment list"), "launch: a new user with no lists sees the first Home, not the can't-be-loaded message"); }
+
+  const SRC = js;
+  ok(/case "acct-out":[^]*?unsent\.size[^]*?signOutBlockText\(\)/.test(SRC), "launch: the Sign out button waits on unsent changes too");
+})();
