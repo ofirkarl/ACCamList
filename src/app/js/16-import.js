@@ -1342,10 +1342,19 @@ const impHead = (t, more = "", raw = false, sub = "") => `<div class="au-head">$
 const impOgBtn = () => { const t = impState && impState.file ? `Open ${impState.file.name}` : "The list as read";
   return `<button class="btn icon-btn lt-ico imp-og" type="button" data-act="imp-og" aria-label="${esc(t)}" title="${esc(t)}">${RF_ICON}</button>`; };
 /* the file itself (Ofir 21.12): a list read from a file opens that file, as it was chosen, in the browser's or the phone's own viewer
-   (a PDF or text in a tab; Word and Excel go to their app); nothing leaves the phone. A pasted list has no file: its lines as read */
+   (a PDF or text in a tab; Word and Excel go to their app); nothing leaves the phone. A pasted list has no file: its lines as read.
+   How it opens goes by what the file is, never by the type the file says it has (Boss 29.12): a PDF by its first bytes, a .txt or .csv
+   as plain text; anything else (Word, Excel, any other) is saved, never opened in a tab. Read once, when the file is chosen */
+const impKinds = new WeakMap();
+async function impFileKind(f) {
+  let b = []; try { b = [...new Uint8Array(await f.slice(0, 5).arrayBuffer())]; } catch (e) {}
+  if (String.fromCharCode(...b) === "%PDF-") return "pdf";
+  return /\.(txt|csv)$/i.test(String(f.name || "")) ? "text" : "save";
+}
 function impOpenFile(f) {
-  const url = URL.createObjectURL(f), a = document.createElement("a"), view = /\.(pdf|txt|csv)$/i.test(f.name) || /^(application\/pdf|text\/)/.test(f.type || "");
-  a.href = url; a.rel = "noopener"; if (view) a.target = "_blank"; else a.download = f.name;
+  const kind = impKinds.get(f) || "save", type = kind === "pdf" ? "application/pdf" : kind === "text" ? "text/plain;charset=utf-8" : "application/octet-stream";
+  const url = URL.createObjectURL(new Blob([f], { type })), a = document.createElement("a");
+  a.href = url; a.rel = "noopener"; if (kind === "save") a.download = String(f.name || "list"); else a.target = "_blank";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 120000);
 }
@@ -1378,7 +1387,7 @@ function impOpen() {
 var impFileName = "", impFileBody = null, impFileObj = null;
 async function impFile(f) {
   impMicStop(); if (!impAllowed()) return;
-  try { const t = await impFileText(f); const ta = document.getElementById("imp-text"); if (ta) ta.value = String(t).slice(0, 60000);
+  try { impKinds.set(f, await impFileKind(f)); const t = await impFileText(f); const ta = document.getElementById("imp-text"); if (ta) ta.value = String(t).slice(0, 60000);
     impFileName = String(f.name || "").replace(/\.[a-z0-9]{1,5}$/i, "").trim().slice(0, 80); impFileBody = ta ? ta.value : ""; impFileObj = f; impRead(); }
   catch (e) {
     const m = e && e.message;

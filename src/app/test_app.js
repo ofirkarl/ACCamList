@@ -4324,3 +4324,21 @@ global.verTest = async () => {
   as({}, () => ok(!I.impAllowed(), "import, admin only: signed out on the admin's phone, nothing"));
   as({ stats: "adm" }, () => { I.impAdminSeen("missing"); ok(!I.impAllowed() && !(KEY in ls), "import, admin only: once the server says the account isn't admin, the device forgets it"); });
   global.localStorage = LS; }
+// Import a list: the chosen file opens by what it is, never by the type it says it has (Boss 29.12): a PDF by its first bytes, .txt/.csv as plain text, the rest saved
+{ const I = new Function(js + ";return { impFileKind, impOpenFile, setKind: (f, k) => impKinds.set(f, k) };")();
+  const F = (body, name, type) => new File([body], name, { type: type || "" });
+  const cases = [["a page", F("<html><script>x()</script></html>", "list.html", "text/html"), "save"], ["a drawing", F('<svg xmlns="http://www.w3.org/2000/svg"><script>x()</script></svg>', "list.svg", "image/svg+xml"), "save"],
+    ["a page named as a PDF", F("<html><body>x</body></html>", "list.pdf", "application/pdf"), "save"], ["a page named as text, said to be HTML", F("<html>x</html>", "list.txt", "text/html"), "text"],
+    ["a real PDF", F("%PDF-1.7\n1 0 obj", "list.pdf", "application/pdf"), "pdf"], ["a real PDF with no name or type", F("%PDF-1.4\n", "list", ""), "pdf"], ["a .txt", F("2x Alexa Mini", "list.txt", "text/plain"), "text"], ["a .csv", F("2,Alexa Mini", "list.csv", ""), "text"],
+    ["a Word file", F("PK\u0003\u0004", "list.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"), "save"]];
+  const open = (f, k) => { const U = URL.createObjectURL, R = URL.revokeObjectURL, ce = global.document.createElement, ap = global.document.body.appendChild; let blob = null, a = null;
+    URL.createObjectURL = b => { blob = b; return "blob:t"; }; URL.revokeObjectURL = () => {};
+    global.document.createElement = () => (a = { click() { a.clicked = true; }, remove() {} }); global.document.body.appendChild = () => {};
+    try { if (k) I.setKind(f, k); I.impOpenFile(f); } finally { URL.createObjectURL = U; URL.revokeObjectURL = R; global.document.createElement = ce; global.document.body.appendChild = ap; }
+    return { type: blob && blob.type, tab: a && a.target === "_blank", save: a && a.download, clicked: a && a.clicked }; };
+  Promise.all(cases.map(([, f]) => I.impFileKind(f))).then(ks => {
+    cases.forEach(([what, f, want], i) => { const o = open(f, ks[i]);
+      ok(ks[i] === want && (want === "save" ? !o.tab && o.save === f.name && o.type === "application/octet-stream" : o.tab && !o.save && o.type === (want === "pdf" ? "application/pdf" : "text/plain;charset=utf-8")) && o.clicked,
+        `import, the list's file: ${what} ${want === "save" ? "is saved, never opened in a tab" : want === "pdf" ? "opens as a PDF" : "opens as plain text"}`); });
+    const o = open(F("<html>x</html>", "list.pdf", "application/pdf"));
+    ok(!o.tab && o.type === "application/octet-stream", "import, the list's file: a file not read when chosen is saved, never opened in a tab"); }); }
