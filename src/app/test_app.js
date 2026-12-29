@@ -2371,7 +2371,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   const px = P('1* סט פרוקסר 138מ"מ + מתאם LMB')[0];
   ok(px.set && px.set.gs.length >= 2 && px.set.gs.every(x => /138mm Close-Up/.test(nm(x.id))) && /LMB/.test(px.note), "import: a proxar set is the close-up grades the house has, to choose");
   const hd = P("2* זוג ידיות טילטה ספוג (גם עם מאריכים טלסקופים)")[0];
-  ok(hd.kind === "maybe" && /grip|handle/i.test(nm(hd.id)) && /מאריכים/.test(hd.note), "import: handles named in Hebrew are offered the house's handles; the bracket is the note"); }
+  ok(hd.kind === "none" && !hd.id && hd.opts.some(id => /grip|handle/i.test(nm(id))) && /מאריכים/.test(hd.note), "import: Tilta handles named in Hebrew, which the house doesn't carry, are typed in with the house's handles offered, none chosen; the bracket is the note (ACC Boss 29.12)"); }
 { // a note in Hebrew keeps its order in the documents, under its item (Ofir 21.12)
   const p = A.newProduction({ name: "He", houseId: "utopia" }), id = find("utopia", /^Easyrig Vario 5$/); A.setQty(p, id, 1); p.items[id].note = "מתאם עדשות PL (נעול עם תומך) + קייג'";
   const html = A.exportHtml(p), xml = A.docxXml(p);
