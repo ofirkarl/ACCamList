@@ -1366,6 +1366,7 @@ function impOgHtml() {
     <div class="modal-actions"><button class="btn" type="button" data-act="imp-og-back">Back to the check</button></div></div>`;
 }
 function impOg() {
+  if (!impState) return;   // nothing read: no list to show
   if (impState && impState.file) { try { impOpenFile(impState.file); return; } catch (e) { errNote(e, "imp-file-open"); } }
   const L = document.querySelector("#modal .ck-list"); if (impState) impState.scroll = L ? L.scrollTop : 0;
   showModal(impOgHtml());
@@ -1514,6 +1515,7 @@ function impKidX(i, j) {
 // a split line's parts stay together, in their order, where the line was
 const impOrd = r => r.grp != null ? r.grp + r.part / 1000 : r.i;
 function impReview() {
+  if (!impState) return;   // nothing to check (Back with no list)
   const { rows, hid } = impState, h = houseById(hid) || { name: "the house" }, say = impSay(rows);
   const of = k => rows.filter(r => r.kind === k).sort((a, b) => impOrd(a) - impOrd(b));
   const cv = !!impState.cv;   // a list copied to another house: the same, similar, or not there

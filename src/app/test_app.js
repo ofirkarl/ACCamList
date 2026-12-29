@@ -4342,3 +4342,7 @@ global.verTest = async () => {
         `import, the list's file: ${what} ${want === "save" ? "is saved, never opened in a tab" : want === "pdf" ? "opens as a PDF" : "opens as plain text"}`); });
     const o = open(F("<html>x</html>", "list.pdf", "application/pdf"));
     ok(!o.tab && o.type === "application/octet-stream", "import, the list's file: a file not read when chosen is saved, never opened in a tab"); }); }
+// Import a list: with nothing read, the list-as-read button and its Back do nothing (Code review 29.12)
+{ const I = new Function(js + ";return { impOg, impOgBack, impReview, setImp: v => { impState = v; } };")(); I.setImp(null); const m0 = modals.length; let err = "";
+  try { I.impOg(); I.impOgBack(); I.impReview(); } catch (e) { err = e.message; }
+  ok(!err && modals.length === m0, "import: with no list read, The list as read, its Back and the check open nothing and throw nothing"); }
