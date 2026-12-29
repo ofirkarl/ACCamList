@@ -105,7 +105,7 @@ function docSigOf(p) {
   let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
   return String(h >>> 0);
 }
-const docVer = p => p.camKey && p.camKey !== camActive(p) ? (p.docVer || 1) : p.docSig && p.docSig === docSigOf(p) ? (p.docVer || 1) : (p.docVer || 0) + 1;
+const docVer = p => p.camKey && p.camKey !== camActive(p) ? (posInt(p.docVer) || 1) : p.docSig && p.docSig === docSigOf(p) ? (posInt(p.docVer) || 1) : posInt(p.docVer) + 1;
 function commitVer(p) { statCount("exports"); const sig = docSigOf(p); if (p.docSig !== sig) { p.docVer = docVer(p); p.docSig = sig; touch(p); } }
 /* the title at the top of the list ("Camera List", or the one set in Settings) */
 const docTitle = p => String((p && p.docTitle) || app.settings.docTitle || "Camera List").slice(0, 60);

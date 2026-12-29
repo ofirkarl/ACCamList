@@ -1,7 +1,7 @@
 /* ----- shared row for catalog and favorites ----- */
 function stepper(act, id, val, field, small) {
   const f = field ? ` data-f="${field}"` : "";
-  return `<span class="stepper${small ? " sm" : ""}"><button type="button" data-act="${act}dec" data-id="${esc(id)}"${f} aria-label="Decrease${field ? " " + field.toUpperCase() : ""}">−</button><input type="number" min="0" max="999" inputmode="numeric" data-${act}qty="${esc(id)}"${f} value="${val}" aria-label="${field ? field.toUpperCase() + " quantity" : "Quantity"}"><button type="button" data-act="${act}inc" data-id="${esc(id)}"${f} aria-label="Increase${field ? " " + field.toUpperCase() : ""}">+</button></span>`;
+  return `<span class="stepper${small ? " sm" : ""}"><button type="button" data-act="${act}dec" data-id="${esc(id)}"${f} aria-label="Decrease${field ? " " + field.toUpperCase() : ""}">−</button><input type="number" min="0" max="999" inputmode="numeric" data-${act}qty="${esc(id)}"${f} value="${Number.isFinite(+val) ? +val : 0}" aria-label="${field ? field.toUpperCase() + " quantity" : "Quantity"}"><button type="button" data-act="${act}inc" data-id="${esc(id)}"${f} aria-label="Increase${field ? " " + field.toUpperCase() : ""}">+</button></span>`;
 }
 /* what a set on the list has: the densities when they are few, else how many */
 const ndSummary = nd => !(nd || []).length ? "Choose" : nd.length <= 3 ? nd.join(" · ") : `${nd.length} filters`;
@@ -50,7 +50,7 @@ const setsCtl = (act, id, l) => {
   const open = txPop === id, n = lineQty(l), i = esc(id);
   return wlBal(l)
     ? `<span class="q-sets"><span class="stepper" data-txa><button type="button" data-act="${act}dec" data-id="${i}" aria-label="One set less">−</button><button type="button" class="st-n" data-act="txrx" data-id="${i}" data-${act}qty="${i}" aria-expanded="${open}" aria-label="${n} set${n === 1 ? "" : "s"}. Its transmitters and receivers">${n}</button><button type="button" data-act="${act}inc" data-id="${i}" aria-label="One set more">+</button></span></span>`
-    : `<span class="q-sets"><button type="button" class="tx-pill" data-txa data-act="txrx" data-id="${i}" aria-expanded="${open}" aria-label="${l.tx || 0} transmitters, ${l.rx || 0} receivers: change"><span>TX <b>${l.tx || 0}</b></span><span>RX <b>${l.rx || 0}</b></span></button></span>`;
+    : `<span class="q-sets"><button type="button" class="tx-pill" data-txa data-act="txrx" data-id="${i}" aria-expanded="${open}" aria-label="${posInt(l.tx)} transmitters, ${posInt(l.rx)} receivers: change"><span>TX <b>${l.tx || 0}</b></span><span>RX <b>${l.rx || 0}</b></span></button></span>`;
 };
 const txEl = () => document.getElementById("txPop");
 const txAnchor = () => { for (const a of document.querySelectorAll(".q-sets [data-txa]")) { const b = a.dataset.id ? a : a.querySelector('[data-act="txrx"]'); if (b && b.dataset.id === txPop && a.getBoundingClientRect().width) return { main: a, btn: b }; } return null; };
@@ -77,7 +77,7 @@ function txPlace(opening) {
   if (Math.abs(q.top - want.top) > 0.25) el.style.top = (parseFloat(el.style.top) + want.top - q.top) + "px";
   return true;
 }
-const txInner = l => `<div class="tx-in"><span class="tr"><span>TX</span>${stepper(txAct, txPop, l.tx || 0, "tx", true)}</span><span class="tr"><span>RX</span>${stepper(txAct, txPop, l.rx || 0, "rx", true)}</span></div>`;
+const txInner = l => `<div class="tx-in"><span class="tr"><span>TX</span>${stepper(txAct, txPop, posInt(l.tx), "tx", true)}</span><span class="tr"><span>RX</span>${stepper(txAct, txPop, posInt(l.rx), "rx", true)}</span></div>`;
 /* after the page or a row was drawn again: the drawer keeps its place and its numbers follow, in place (nothing is rebuilt, so
    nothing flickers or slides twice) */
 function txSync() {

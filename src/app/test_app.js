@@ -4464,3 +4464,19 @@ global.verTest = async () => {
   if (A.ITEM.has(hx) && A.ITEM.has(cr)) { const r = A.impParse("HDMI/SDI \u05de\u05de\u05d9\u05e8 \u05d3\u05d5 \u05db\u05d9\u05d5\u05d5\u05e0\u05d9", "utopia")[0], o = [r.id, ...(r.opts || [])];
     ok(r.kind !== "none" && o.includes(hx) && o.includes(cr), "\"HDMI/SDI ממיר דו כיווני\" at Utopia offers the Decimator MD-HX and MD-Cross"); }
 }
+// --- values a stored or synced copy holds go into the page as numbers, camera letters A-H and the palette's own words
+{ const B = new Function("localStorage", "window", "document", "setTimeout", "clearTimeout", "setInterval", js + `
+;return { app, upData, camKeys, camActive, docVer, txInner, stepper, lookParams, posInt, verGo, setVerNew: v => { verNew = v; } };`)(
+    { getItem: () => null, setItem() {}, removeItem() {} }, Object.create(global.window), Object.create(global.document), () => 0, () => {}, () => 0);
+  const bad = '"><img src=x onerror=alert(1)>';
+  const p = B.upData({ id: "x", v: 2, name: "X", houseId: "utopia", items: { a: { qty: bad, tx: bad, rx: "3", sets: -2 }, b: "junk" }, docVer: bad, camKeys: ["A", "B", bad, "Z", "b", "B"], cam: bad,
+    cams: { B: { items: { c: { qty: "7" } } }, [bad]: { items: {} } } }, "production");
+  ok(p.items.a.qty === 0 && p.items.a.tx === 0 && p.items.a.rx === 3 && p.items.a.sets === 0 && !p.items.b && p.docVer === 0, "hardening: counts and the version are whole numbers whatever a synced copy holds");
+  ok(JSON.stringify(p.camKeys) === '["A","B"]' && p.cam === undefined && Object.keys(p.cams).join() === "B" && p.cams.B.items.c.qty === 7, "hardening: cameras are A to H only, in the list of cameras and in each camera's lines");
+  ok(JSON.stringify(B.camKeys({ camKeys: [bad, "I"] })) === '["A"]' && B.camActive({ camKeys: ["A", "C"], cam: bad }) === "A" && B.camActive({ camKeys: ["A", "C"], cam: "C" }) === "C", "hardening: a camera letter shown is always one of A to H");
+  ok(B.docVer({ docVer: bad }) === 1 && !/onerror/.test(B.txInner({ tx: bad, rx: bad })) && !/onerror/.test(B.stepper("q", "i", bad)), "hardening: a version, TX/RX and a counter's value go into the page as numbers");
+  B.app.settings.look = { id: "custom", h: "1);}body{background:url(https://x.test/)}", s: 999, l: "40", cm: bad, hm: "comp", pt: null };
+  const L = B.lookParams();
+  ok(L.h === 198 && L.s === 100 && L.l === 40 && L.cm === "own" && L.hm === "comp" && L.pt === 0 && Object.values(L).every(v => typeof v === "number" || /^[a-z]+$/.test(v)), "hardening: a custom palette goes into the page's style as numbers in range and its own mode words");
+  ok(/const path = "\/" \+ String\(location\.pathname \|\| ""\)\.replace\(\/\^\[\\\/\\\\\]\+\/, ""\)/.test(js) && /if \(to && to\.origin !== location\.origin\)/.test(js), "hardening: the update reload goes to this site's own page, never another host");
+}

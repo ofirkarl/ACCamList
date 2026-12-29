@@ -173,7 +173,11 @@ function verGo(now) {
   const q = (location.search || "").replace(/^\?/, "").split("&").filter(x => x && !/^shared=/.test(x)).join("&");
   // till the new page shows (up to 2 s), a tap does nothing rather than an edit that seems to vanish; given back if it never comes
   if (document.documentElement && document.documentElement.style) { document.documentElement.style.pointerEvents = "none"; setTimeout(() => { document.documentElement.style.pointerEvents = ""; verGoing = false; }, 5000); }
-  location.replace(location.pathname + (q ? "?" + q : ""));
+  // always this site's own page: the path as one absolute path on the same origin, never a //host
+  const path = "/" + String(location.pathname || "").replace(/^[\/\\]+/, "") + (q ? "?" + q : "");
+  let to = null; try { to = new URL(path, location.origin); } catch (e) {}
+  if (to && to.origin !== location.origin) { verGoing = false; return "kept"; }
+  location.replace(to ? to.href : path);
   return "go";
 }
 /* the first moments after that reload: the same screen, tab, search, open folders and scroll place (once, from this tab's memory) */
@@ -229,8 +233,14 @@ function labFg(h, s, l) {
 function lookParams() {
   if (look) return look;
   const c = app.settings.look; if (!c || !c.id || c.id === "sea") return null;
-  if (c.id === "custom") return { ...LOOK_DEF, ...c };
+  if (c.id === "custom") return lookSafe(c);
   const pr = LOOKS.find(x => x[0] === c.id); return pr ? { ...LOOK_DEF, ...pr[2] } : null;
+}
+// a custom palette as it goes into the page's style: numbers within their range, the two modes from their own words
+function lookSafe(c) {
+  const n = (v, lo, hi, d) => Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d, D = LOOK_DEF;
+  return { id: "custom", h: n(c.h, -360, 720, D.h), s: n(c.s, 0, 100, D.s), l: n(c.l, 0, 100, D.l), ch: n(c.ch, -360, 720, D.ch), hh: n(c.hh, -360, 720, D.hh),
+    pt: n(c.pt, 0, 100, D.pt), bg: n(c.bg, 0, 100, D.bg), fade: n(c.fade, 0, 100, D.fade), cm: c.cm === "same" ? "same" : "own", hm: ["same", "comp"].includes(c.hm) ? c.hm : "own" };
 }
 const lookId = () => look ? "custom" : (app.settings.look && app.settings.look.id) || "sea";
 const labCode = () => { const x = lookParams() || LOOK_DEF; return `B${x.h}-${x.s}-${x.l} C${x.cm === "same" ? "=" : x.ch} H${x.hm === "same" ? "=" : x.hm === "comp" ? "~" : x.hh} P${x.pt} G${x.bg} F${x.fade}`; };

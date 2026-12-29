@@ -239,7 +239,7 @@ function viewHome(archPage) {
     const act = sel ? "pick-prod" : group ? "prod-toggle" : "open", target = sel || group ? p.id : shown.id;
     const unitRow = (x, label) => `<span class="pc-u"><span class="pc-un">${label}</span><span class="pc-uc">${cnt(x)}</span></span>`;
     const head = `<button class="pc-head" type="button" data-act="${act}" data-lp="prod" data-id="${esc(target)}" data-pid="${esc(p.id)}"${sel ? ` aria-pressed="${on}"` : group ? ` aria-expanded="${openG}"` : ""}>
-      <span class="pc-top"><b dir="auto">${esc(p.name || "Untitled production")}</b>${group ? `<span class="pc-chev${openG ? " open" : ""}" aria-hidden="true"></span>` : shown.docVer ? `<span class="pc-ver">Version ${shown.docVer}</span>` : ""}</span>
+      <span class="pc-top"><b dir="auto">${esc(p.name || "Untitled production")}</b>${group ? `<span class="pc-chev${openG ? " open" : ""}" aria-hidden="true"></span>` : posInt(shown.docVer) ? `<span class="pc-ver">Version ${posInt(shown.docVer)}</span>` : ""}</span>
       ${st ? `<span class="pc-status ${st.k}">${esc(st.t)}</span>` : ""}<span class="meta">${h ? `<span class="pc-house" data-house="${esc(h.id)}">${esc(h.name)}</span>` : ""}${only2 ? `<span class="unit-tag">2nd Unit</span>` : ""}${when ? `<span>Shoot ${esc(when)}</span>` : ""}${group ? "" : `<span>${cnt(shown)}</span>`}</span>
       ${group && !openG ? `<span class="pc-units">${unitRow(p, "Main Unit")}${unitRow(q, "2nd Unit")}</span>` : ""}
       ${openG ? "" : mixBar(group ? [p, q] : shown)}${sel ? `<span class="pc-mark" aria-hidden="true"><i>${on ? "✓" : ""}</i></span>` : ""}</button>`;
@@ -443,8 +443,9 @@ const otherUnit = p => !p ? null : p.mainOf ? findProd(p.mainOf) : p.unit2 ? fin
 /* ---------- multicam (Ofir, 24.11): a list for each camera, A, B, C…, in one production. The camera being worked on keeps its
    lines in p.items (so everything else works on it as before); the others wait in p.cams[key].items ---------- */
 const CAM_SM = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="14" height="11" rx="2"/><path d="M16 11l6-3v9l-6-3"/></svg>`;
-const camKeys = p => (p && p.camKeys && p.camKeys.length ? p.camKeys : ["A"]);
-const camActive = p => (p && p.cam) || "A";
+// cameras A to H only: anything else a stored copy holds is left out
+const camKeys = p => { const ks = p && Array.isArray(p.camKeys) ? [...new Set(p.camKeys.filter(camOk))].slice(0, 8) : []; return ks.length ? ks : ["A"]; };
+const camActive = p => (p && camOk(p.cam) && camKeys(p).includes(p.cam)) ? p.cam : camKeys(p)[0];
 const multicam = p => camKeys(p).length > 1;
 const camItems = (p, k) => k === camActive(p) ? p.items : ((p.cams || {})[k] || {}).items || {};
 const camView = (p, k) => ({ ...p, items: camItems(p, k), camKey: k });   // one camera's list, for its document

@@ -113,6 +113,13 @@ function dataFix(o, kind) {
   if (kind === "production") {
     if (!isObj(o.items)) o.items = {};
     for (const [id, l] of Object.entries(o.items)) if (!isObj(l)) delete o.items[id];
+    // counts are whole numbers, cameras A to H: whatever a stored or synced copy holds goes into the page as such
+    const nums = ls => { for (const l of Object.values(ls || {})) if (isObj(l)) for (const k of ["qty", "tx", "rx", "sets"]) if (l[k] !== undefined) l[k] = posInt(l[k]); };
+    nums(o.items);
+    if (o.docVer !== undefined) o.docVer = posInt(o.docVer);
+    if (o.camKeys !== undefined) o.camKeys = Array.isArray(o.camKeys) ? [...new Set(o.camKeys.filter(camOk))].slice(0, 8) : [];
+    if (o.cam !== undefined && !camOk(o.cam)) delete o.cam;
+    if (isObj(o.cams)) for (const [k, v] of Object.entries(o.cams)) { if (!camOk(k) || !isObj(v)) delete o.cams[k]; else nums(v.items); }
   }
   const cams = o.cams;
   if (Array.isArray(cams)) {

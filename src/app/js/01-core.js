@@ -2,6 +2,9 @@ const DATA = __DATA__;
 // Utopia comes first wherever the houses are listed, and is the default wherever one is needed
 DATA.rental_houses.sort((a, b) => (b.id === "utopia") - (a.id === "utopia"));
 const HOUSES = DATA.rental_houses;
+/* values that go into the page as numbers or camera letters, whatever a stored or synced copy holds */
+const posInt = (v, max = 9999) => Math.max(0, Math.min(max, Math.floor(+v) || 0));
+const camOk = k => typeof k === "string" && /^[A-H]$/.test(k);
 const SECTIONS = DATA.sections;
 
 /* ---------- the keyboard never opens by itself (Ofir 28.12: "ביטול פתיחה אוטומטית של מקלדת אלא אם אני לוחץ על שורת כתיבה").
