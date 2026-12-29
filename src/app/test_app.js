@@ -4186,3 +4186,7 @@ global.verTest = async () => {
 { const T = require("fs").readFileSync(require("path").join(__dirname, "app_template.html"), "utf8");
   ok(/:root \.house-seg > button\[data-house\]:not\(\[aria-pressed="true"\]\) \{ border-color: color-mix\(in srgb, var\(--hc\) 35%, var\(--line\)\); background: var\(--surface\); color: var\(--hci, var\(--hc\)\); \}/.test(T)
     && /\.house-opt \{ border-color: color-mix\(in srgb, var\(--hc\) 35%, var\(--line\)\); \}/.test(T), "the house picker: an unchosen house a soft line in its own colour, as on New production"); }
+// Add Gear's tool row as the Camera List's (ACC Boss 29.12): no panel over the stripes until it sticks; a browser that can't tell keeps it
+{ const T = require("fs").readFileSync(require("path").join(__dirname, "app_template.html"), "utf8");
+  ok(/:root \.tabpane > \.bar \{ background: transparent; box-shadow: none; container-type: scroll-state; \}/.test(T) && /@container scroll-state\(stuck: top\) \{ :root \.tabpane > \.bar::before \{ background: var\(--bg\);/.test(T)
+    && /@supports not \(container-type: scroll-state\) \{ :root \.tabpane > \.bar::before, :root \.tabpane \.list-tools\.lt-one::before \{ background: var\(--bg\);/.test(T), "Add Gear's tool row: its panel only while stuck, as the Camera List's"); }
