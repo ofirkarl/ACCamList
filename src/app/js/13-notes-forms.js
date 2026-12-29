@@ -369,35 +369,61 @@ async function rfBytes(f) {
   try { await rfLocal("put", f.id, { bytes, type: f.type }); } catch (e) {}
   return bytes;
 }
+// a form's file off this phone and, signed in, off the account: true once the server has confirmed every piece is deleted
 async function rfDropFile(f) {
   try { await rfLocal("del", f.id); } catch (e) {}
-  if (FCOL) for (let i = 0; i < (f.parts || 1); i++) FCOL.doc(f.id + "_" + i).delete().catch(() => {});
+  if (!FCOL) return !signInOn();
+  try { await Promise.all(Array.from({ length: f.parts || 1 }, (_, i) => FCOL.doc(f.id + "_" + i).delete())); return true; } catch (e) { return false; }
 }
 /* a deleted production's forms: their files stay until its Undo is over, so Undo brings the forms back whole. They are listed in
    this browser (accam-rf-drop) and dropped by rfSweep once the time is up and no production on the phone refers to them, here and
    in the account. A list left over when the app closed is swept at the next start, once the account has given its first answer */
 const LS_RF_DROP = "accam-rf-drop";
+let rfUid = null;   // the account the forms belong to: an entry is deleted only by its own account, never by another one on this phone
+const rfGoing = new Set();
+let rfSweepT = 0;
 function rfDropLater(forms) {
   const q = lsGet(LS_RF_DROP, []), at = Date.now(), list = Array.isArray(q) ? q : [];
-  for (const f of forms) if (f && typeof f.id === "string") list.push({ id: f.id, parts: Math.max(1, Math.min(50, +f.parts || 1)), at });
+  for (const f of forms) if (f && typeof f.id === "string") list.push({ id: f.id, parts: Math.max(1, Math.min(50, +f.parts || 1)), at, u: rfUid });
   if (!forms.length) return;
   lsPut(LS_RF_DROP, list);
   setTimeout(() => rfSweep(), UNDO_MS + 1000);
 }
-function rfSweep(now = Date.now()) {
+const rfMine = e => !e.u || e.u === rfUid;   // an entry from before accounts were noted is this account's
+// this account's entries whose Undo is over (or all of them, at sign-out), still waiting for the server
+const rfDropDue = (now = Date.now(), all = true) => { const q = lsGet(LS_RF_DROP, []); return Array.isArray(q) ? q.filter(e => e && typeof e.id === "string" && rfMine(e) && (all || now - (+e.at || 0) >= UNDO_MS)) : []; };
+// an entry leaves the list only once its delete is confirmed; one kept for its Undo time is swept again when that time is up
+function rfSweep(now = Date.now(), force = false) {
   const q = lsGet(LS_RF_DROP, []);
   if (!Array.isArray(q) || !q.length) return 0;
   if (signInOn() && !(COL && FCOL)) return 0;   // the account's copy goes too, and its lists are known: wait for its first answer
-  const live = new Set(app.productions.flatMap(p => formsOf(p).map(f => f.id))), keep = [];
-  let n = 0;
+  const live = new Set(app.productions.flatMap(p => formsOf(p).map(f => f.id))), keep = [], go = [];
+  let wait = Infinity;
   for (const e of q) {
-    if (!e || typeof e.id !== "string" || live.has(e.id)) continue;   // brought back (Undo, or on another phone): kept
-    if (now - (+e.at || 0) < UNDO_MS) { keep.push(e); continue; }
-    rfDropFile({ id: e.id, parts: Math.max(1, Math.min(50, +e.parts || 1)) }); n++;
+    if (!e || typeof e.id !== "string" || (rfMine(e) && live.has(e.id))) continue;   // brought back (Undo, or on another phone): no longer to delete
+    keep.push(e);
+    if (!rfMine(e) || rfGoing.has(e.id)) continue;   // another account's, or under way
+    const left = UNDO_MS - (now - (+e.at || 0));
+    if (left > 0 && !force) { wait = Math.min(wait, left); continue; }
+    go.push(e);
   }
   lsPut(LS_RF_DROP, keep);
-  return n;
+  if (wait < Infinity) { clearTimeout(rfSweepT); rfSweepT = setTimeout(() => rfSweep(), wait + 500); }
+  return go.map(e => { rfGoing.add(e.id);
+    return rfDropFile({ id: e.id, parts: Math.max(1, Math.min(50, +e.parts || 1)) }).then(done => { rfGoing.delete(e.id);
+      if (done) { const q2 = lsGet(LS_RF_DROP, []); lsPut(LS_RF_DROP, Array.isArray(q2) ? q2.filter(x => !(x && x.id === e.id && rfMine(x))) : []); }
+      return done; }); }).length;
 }
+// at sign-out: every delete of this account now, waiting up to ms for the server; how many are still left
+async function rfDropNow(ms) {
+  rfSweep(Date.now(), true);
+  const end = Date.now() + ms;
+  while (rfDropDue().length && Date.now() < end) await new Promise(r => setTimeout(r, 200));
+  return rfDropDue().length;
+}
+// back online, or back in the app: whatever is still waiting goes
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("online", () => rfSweep());
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") rfSweep(); });
 if (typeof document !== "undefined" && document.addEventListener) setTimeout(() => rfSweep(), 3000);   // no account: the start's sweep
 // forms saved while the account couldn't be reached go up once it can
 async function rfSyncUp() {

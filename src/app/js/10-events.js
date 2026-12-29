@@ -227,8 +227,9 @@ document.addEventListener("click", e => {
       // signing out clears this phone's copy: not while a change is still on its way to the account
       // (unsent: also a change kept on this phone while the account couldn't be read, ACC Boss 29.12)
       if (dirty.size || timers.size || unsent.size || rfUnsent()) { for (const x of [...timers.keys()]) { clearTimeout(timers.get(x)); flush(x); } toast(signOutBlockText()); break; }
-      // nothing of this account stays readable on the phone: its lists, settings and forms' files go with it
-      { const A = window.AC_AUTH; wipeLocal().then(() => A.signOut()); } break;
+      // forms deleted from this account go from its server copy first (their Undo ends with the sign-out); then nothing of this
+      // account stays readable on the phone: its lists, settings and forms' files go with it
+      { const A = window.AC_AUTH; rfDropNow(5000).then(left => { if (left) { toast(signOutBlockText()); return; } wipeLocal().then(() => A.signOut()); }); } break;
     case "browse": { const hid = b.dataset.house; if (!houseById(hid)) break; closeModal(); app.settings.catHouse = hid; touchSettings();
       app.browseP = { id: "browse", browse: true, name: "", houseId: hid, items: {} }; app.view = "browse"; app.tab = "add"; app.q = ""; app.cat = "all"; render(); window.scrollTo(0, 0); break; }
     case "rules-open": closePreview(); closeModal(); app.rulesTo = b.dataset.to === "clash" ? "clash" : "pkg"; app.view = "rules"; render(); window.scrollTo(0, 0); break;

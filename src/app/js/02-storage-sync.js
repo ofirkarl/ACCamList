@@ -2,7 +2,7 @@
 const LS_KEY = "accam-productions-v1", LS_UI = "accam-ui-v1", LS_SET = "accam-settings-v1";
 const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? d; } catch (e) { return d; } };
 let lsFailed = false;
-const lsPut = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); lsFailed = false; } catch (e) {
+const lsPut = (k, v) => { if (leaving) return; try { localStorage.setItem(k, JSON.stringify(v)); lsFailed = false; } catch (e) {
   if (!lsFailed) { lsFailed = true; try { const live = app.storage === "cloud" && app.saveKind !== "offline" && !(typeof navigator !== "undefined" && navigator.onLine === false);
     toast(live ? "This phone's storage is full. Your lists are still saved to your account." : app.storage === "cloud" ? "This phone's storage is full and your account can't be reached: new changes may be lost when the app closes. Connect, or free some space." : "This phone's storage is full: new changes may not be kept. Free some space, or sign in to save to your account."); } catch (x) {} } } };
 const lsSave = () => lsPut(LS_KEY, app.productions);
@@ -68,26 +68,42 @@ const unsent = new Set((() => { const v = lsGet(LS_UNSENT, []); return Array.isA
 const unsentSave = () => lsPut(LS_UNSENT, [...unsent]);
 const unsentAdd = id => { if (!unsent.has(id)) { unsent.add(id); unsentSave(); } };
 const unsentDel = id => { if (unsent.delete(id)) unsentSave(); };
-/* everything the app keeps on this phone for its user: every accam-… key (lists, settings, unsent marks, stats, errors, the shared
-   catalog, notes to itself) and the theme, in localStorage and sessionStorage; the forms' files (IndexedDB accam-files); files
-   shared to the app and not yet taken in (the accam-share cache). Not the app itself (its page and libraries stay for offline use).
-   Used by "Delete everything" and by Sign out, which first waits for anything not yet in the account */
-const appKey = k => typeof k === "string" && (k.startsWith("accam") || k === "acTheme");
-async function wipeLocal() {
+/* what the app keeps on this phone, in two kinds. The phone's own: how this phone runs the app (the Android app's flags, the
+   theme, the version and update notes), kept at sign-out. The user's: everything else (lists, settings, unsent marks, stats,
+   errors, the shared catalog, the admin's notes), wiped at sign-out and by "Delete everything", with the forms' files
+   (IndexedDB accam-files) and files shared to the app and not yet taken in (the accam-share cache). A new key counts as the
+   user's unless it is put on PHONE_KEYS. accam-rf-drop (forms still to be deleted from an account) keeps other accounts' entries */
+const PHONE_KEYS = ["accam-android-app", "accam-send-helper", "accam-in-app", "accam-no-docx-share", "acTheme", "accam-del-said",
+  "accam-ver-at", "accam-ver-try", "accam-ver-go", "accam-apk-at", "accam-apk-last", "accam-apk-later", "accam-apk-ver"];
+const USER_KEYS = ["accam-productions-v1", "accam-settings-v1", "accam-ui-v1", "accam-unsent-v1", "accam-stats-v1", "accam-errors-v1",
+  "accam-shared-v1", "accam-signed", "accam-ask-me", "accam-imp-admin-v1", "accam-mail-pending", "accam-mail-sent",
+  "accam-guest-to-google", "accam-rf-drop"];
+const userKey = k => typeof k === "string" && (k.startsWith("accam") || k === "acTheme") && !PHONE_KEYS.includes(k);
+let leaving = false;   // a sign-out or "Delete everything" under way: nothing more is kept on this phone
+function wipeKeys() {
+  const drop = lsGet("accam-rf-drop", []), others = Array.isArray(drop) ? drop.filter(e => e && e.u && e.u !== rfUid) : [];
   for (const st of [typeof localStorage !== "undefined" ? localStorage : null, typeof sessionStorage !== "undefined" ? sessionStorage : null]) {
     if (!st) continue;
-    try { const ks = []; for (let i = 0; i < st.length; i++) ks.push(st.key(i)); ks.filter(appKey).forEach(k => st.removeItem(k)); } catch (e) {}
+    try { const ks = []; for (let i = 0; i < st.length; i++) ks.push(st.key(i)); ks.filter(userKey).forEach(k => st.removeItem(k)); } catch (e) {}
   }
+  if (others.length) try { localStorage.setItem("accam-rf-drop", JSON.stringify(others)); } catch (e) {}
+}
+async function wipeLocal() {
+  leaving = true; wipeKeys();
+  // and once more as the page goes, for anything a timer wrote meanwhile
+  try { if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("pagehide", wipeKeys); } catch (e) {}
   const tasks = [];
   try { if (typeof indexedDB !== "undefined") tasks.push(new Promise(res => { const r = indexedDB.deleteDatabase("accam-files"); r.onsuccess = r.onerror = r.onblocked = () => res(); })); } catch (e) {}
   try { if (typeof caches !== "undefined") tasks.push(caches.delete("accam-share").catch(() => {})); } catch (e) {}
   await Promise.race([Promise.all(tasks), new Promise(r => setTimeout(r, 3000))]);
+  wipeKeys();
 }
 // a rental form whose file hasn't reached the account yet: signing out would leave it nowhere
 const rfUnsent = () => app.productions.some(p => formsOf(p).some(f => f && !f.up));
 // why signing out waits: a list the account refused (too big, say) can't go up at all; anything else goes once the account is reached
 function signOutBlockText() {
-  if (rfUnsent()) { if (typeof rfSyncUp === "function") rfSyncUp(); return "A rental form hasn't reached your account yet. Connect to the internet, then sign out again."; }
+  if (rfUnsent()) { if (typeof rfSyncUp === "function") rfSyncUp(); return "A rental form hasn't reached your account yet. Connect to the internet, then sign out again. If it still can't go up, share it from its list and delete it there, then sign out."; }
+  if (rfDropDue().length) return "A deleted rental form is still being removed from your account. Connect to the internet, then sign out again.";
   const bad = [...unsent].find(id => rejectedSaid.has(id) && id !== SETTINGS_ID), pr = bad && app.productions.find(p => p.id === bad);
   if (pr) return `“${pr.name || "A list"}” couldn't be saved to your account. Export it or delete it, then sign out.`;
   if (acctRetry) acctRetry();   // the account couldn't be read: ask it again now
@@ -320,6 +336,7 @@ async function initAccount() {
   else if (app.view === "welcome") { app.view = "home"; render(); }
   const me = await user.id();
   if (!me) return;
+  rfUid = me;
   try { FCOL = db.collection("data/users/" + me + "/f/files"); ICOL = db.collection("data/users/" + me + "/f/inbox"); } catch (e) { FCOL = ICOL = null; }
   // the account is written to only once its first answer is in (ACC Boss 29.12): a change made before that, or while the account
   // can't be read, stays on this phone (unsent) and goes up with the merge of that first answer, never over lists it hasn't seen

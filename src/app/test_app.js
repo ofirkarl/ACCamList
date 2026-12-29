@@ -4446,14 +4446,15 @@ global.verTest = async () => {
   const NT = () => 0, win = Object.create(global.window), doc = Object.create(global.document);
   const B = new Function("localStorage", "sessionStorage", "indexedDB", "caches", "window", "document", "setTimeout", "clearTimeout", "setInterval", js + `
 ;return { app, wipeLocal, rfUnsent, signOutBlockText, newProduction, unsent };`)(L.api, S.api, idb, cs, win, doc, (f, ms) => ms === 3000 ? 0 : 0, () => {}, NT);
+  S.st["accam-ver-go"] = "{}";   // (the app's start reads and removes it)
   await B.wipeLocal();
-  ok(Object.keys(L.st).join() === "someone-else" && Object.keys(S.st).join() === "other", "wipe: every key the app keeps (lists, settings, unsent marks, stats, errors, shared catalog, the rest) and the theme go; others' keys stay");
+  ok(Object.keys(L.st).sort().join() === ["accam-apk-at", "acTheme", "someone-else"].sort().join() && Object.keys(S.st).sort().join() === ["accam-ver-go", "other"].sort().join(), "wipe: the user's keys (lists, settings, unsent marks, stats, errors, shared catalog) go; the phone's own (theme, update notes) and others' keys stay");
   ok(gone.includes("idb:accam-files") && gone.includes("cache:accam-share"), "wipe: the forms' files on the phone and files shared to the app go too");
   const p = B.newProduction({ name: "F", houseId: "utopia" }); p.forms = [{ id: "f1", up: false }]; B.app.productions.length = 0; B.app.productions.push(p); B.unsent.clear();
   ok(B.rfUnsent() && /rental form hasn't reached your account/.test(B.signOutBlockText()), "sign out: waits while a rental form's file hasn't reached the account");
   p.forms[0].up = true;
   ok(!B.rfUnsent(), "sign out: once every form is in the account it may go on");
-  ok(/case "acct-out":[^]*?rfUnsent\(\)[^]*?wipeLocal\(\)\.then\(\(\) => A\.signOut\(\)\)/.test(js) && /a\.deleteAll\(\)\); await wipeLocal\(\);/.test(js), "sign out and Delete everything clear the phone (wipeLocal) once nothing is left to send");
+  ok(/case "acct-out":[^]*?rfUnsent\(\)[^]*?rfDropNow\(5000\)[^]*?wipeLocal\(\)\.then\(\(\) => A\.signOut\(\)\)/.test(js) && /a\.deleteAll\(\)\); await wipeLocal\(\);/.test(js), "sign out and Delete everything clear the phone (wipeLocal) once nothing is left to send");
   ok(/r\.result\.onversionchange = \(\) => r\.result\.close\(\)/.test(js), "the forms' store lets itself be deleted (closes on versionchange)");
 })();
 // the two-way HDMI/SDI converters named by model alone (Data Research 29.12, makers' pages): MD-HX, MD-Cross, UpDownCross HD are bidirectional; one-way ones are not
@@ -4538,3 +4539,51 @@ global.verTest = async () => {
   ok(!rs.some(r => r.part > 0) && (rs[0].kids || []).length === 2, `import: what is the item's own ('+ cage', '+ stand') stays under it: ${rs.map(r => r.kind + " " + nm(r.id)).join(" / ")} kids ${(rs[0].kids || []).map(k => k.name).join("|")}`);
   rs = P("Sony Venice 2 + מאריך לריאלטו"); ok(!rs.some(r => r.part > 0 && /Rialto/.test(nm(r.id))), "import: an item made for the main one (the Rialto for a Venice) stays under it");
   rs = P("2* Card Reader: AXS + SD/CF"); ok(!rs.some(r => r.part > 0), "import: the slots a reader reads stay its slots"); }
+// --- deleted forms leave the account for sure: the queue keeps an entry until the server confirms; per account; swept again after its Undo time
+(async () => {
+  const mkLS = () => { const st = {}; return { st, api: { get length() { return Object.keys(st).length; }, key: i => Object.keys(st)[i] ?? null, getItem: k => st[k] ?? null, setItem: (k, v) => { st[k] = String(v); }, removeItem: k => { delete st[k]; } } }; };
+  const L = mkLS(), timers = [];
+  const copy = () => { const win = Object.create(global.window); win.AC_CONFIG = { firebase: {} };
+    return new Function("localStorage", "sessionStorage", "indexedDB", "caches", "window", "document", "setTimeout", "clearTimeout", "setInterval", js + `
+;return { app, rfSweep, rfDropLater, rfDropNow, rfDropDue, signOutBlockText, wipeKeys, wipeLocal, lsPut, lsGet, UNDO_MS, set: (f, u) => { FCOL = f; COL = f ? {} : null; rfUid = u; } };`)(
+      L.api, mkLS().api, undefined, undefined, win, Object.create(global.document), (f, ms) => { timers.push(ms); return 0; }, () => {}, () => 0); };
+  // a stand-in for the account's files: online deletes resolve; offline ones never do (Firestore's memory cache waits for the server); refused ones reject
+  const srv = mode => { const del = []; return { del, f: { doc: id => ({ delete: () => { del.push(id); return mode.v === "on" ? Promise.resolve() : mode.v === "no" ? Promise.reject(new Error("refused")) : new Promise(() => {}); } }) } }; };
+  const tick = () => new Promise(r => setImmediate(r));
+  const mode = { v: "off" };
+  let A = copy(), s = srv(mode); A.set(s.f, "U1"); A.app.productions.length = 0;
+  A.rfDropLater([{ id: "fa", parts: 2 }]); const at = A.lsGet("accam-rf-drop", [])[0].at;
+  timers.length = 0; A.rfSweep(at + 2000);
+  ok(A.lsGet("accam-rf-drop", []).length === 1 && !s.del.length && timers.some(t => Math.abs(t - (A.UNDO_MS - 2000 + 500)) < 5), "deleted forms: inside its Undo time the entry waits, and a sweep is set for when that time is up");
+  A.rfSweep(at + A.UNDO_MS + 1); await tick();
+  ok(s.del.join() === "fa_0,fa_1" && A.lsGet("accam-rf-drop", []).length === 1, "deleted forms: offline, the server delete is asked for but the entry stays until the server confirms it");
+  // the app closes before the network is back; it opens again online, on the same account
+  mode.v = "on"; A = copy(); s = srv(mode); A.set(s.f, "U1"); A.app.productions.length = 0;
+  A.rfSweep(at + A.UNDO_MS + 5000); await tick(); await tick();
+  ok(s.del.join() === "fa_0,fa_1" && A.lsGet("accam-rf-drop", []).length === 0, "deleted forms: reopened online, the delete goes again and the entry leaves once the server confirms");
+  mode.v = "no"; A.rfDropLater([{ id: "fb" }]); A.rfSweep(Date.now() + A.UNDO_MS + 1); await tick(); await tick();
+  ok(A.lsGet("accam-rf-drop", []).some(e => e.id === "fb"), "deleted forms: a refused delete keeps its entry for the next try");
+  // another account on this phone never touches the first one's entries, and signing out keeps them for it
+  A = copy(); s = srv({ v: "on" }); A.set(s.f, "U2"); A.app.productions.length = 0;
+  A.rfSweep(Date.now() + A.UNDO_MS + 1); await tick(); A.wipeKeys();
+  ok(!s.del.length && A.lsGet("accam-rf-drop", []).every(e => e.u === "U1") && A.lsGet("accam-rf-drop", []).length === 1 && !A.rfDropDue().length, "deleted forms: another account on the phone neither deletes nor wipes the first account's waiting entries");
+  // signing out: this account's waiting deletes go now (Undo ends with the sign-out); offline, the sign-out waits and says why
+  A = copy(); s = srv({ v: "off" }); A.set(s.f, "U1"); A.app.productions.length = 0;
+  const left = await A.rfDropNow(300);
+  ok(left === 1 && /deleted rental form is still being removed/.test(A.signOutBlockText()), "sign out: a deleted form not yet removed from the account holds the sign-out, and the message says so");
+  A = copy(); s = srv({ v: "on" }); A.set(s.f, "U1"); A.app.productions.length = 0;
+  ok(await A.rfDropNow(1000) === 0 && s.del.includes("fb_0"), "sign out: online, this account's waiting deletes are done first, then it may go on");
+  // once a sign-out has begun nothing more is kept on the phone
+  L.st["accam-errors-v1"] = "[]"; await A.wipeLocal(); A.lsPut("accam-ui-v1", { q: "x" });
+  ok(!L.st["accam-ui-v1"] && !L.st["accam-errors-v1"], "sign out: once it has begun, nothing more is written to the phone");
+  const p = { forms: [{ id: "fz", up: false }] }; A.app.productions.push(p);
+  ok(/share it from its list and delete it there, then sign out/.test(A.signOutBlockText()), "sign out: a form that can't go up says the way out (share it, delete it, then sign out)");
+})();
+// --- every key the app keeps is the phone's own or the user's, by name (a new one has to be put on one side)
+{ const src = js + fs.readFileSync(require("path").join(__dirname, "../../tools/standalone.js"), "utf8");
+  const B = new Function("localStorage", "window", "document", "setTimeout", "clearTimeout", "setInterval", js + ";return { PHONE_KEYS, USER_KEYS };")(
+    { getItem: () => null, setItem() {}, removeItem() {} }, Object.create(global.window), Object.create(global.document), () => 0, () => {}, () => 0);
+  const names = [...new Set((src.match(/["'`]accam-[a-z0-9-]+["'`]/g) || []).map(x => x.slice(1, -1)))].filter(k => !["accam-files", "accam-share", "accam-libs-2"].includes(k));
+  const lost = names.filter(k => !B.PHONE_KEYS.includes(k) && !B.USER_KEYS.includes(k)), both = B.PHONE_KEYS.filter(k => B.USER_KEYS.includes(k));
+  ok(names.length > 20 && !lost.length && !both.length, "keys: every accam-… key in the code is either the phone's own or the user's" + (lost.length ? ": not placed " + lost.join(", ") : "") + (both.length ? ": on both " + both.join(", ") : ""));
+}
