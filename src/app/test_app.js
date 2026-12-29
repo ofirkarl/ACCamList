@@ -4661,3 +4661,10 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
   const sa = fs.readFileSync(require("path").join(__dirname, "../../tools/standalone.js"), "utf8");
   ok(/write: function \(d\) \{[^]*?window\.AC_STATS\.refused = \{ at: Date\.now\(\), code:/.test(sa) && /window\.AC_STATS\.refused = null/.test(sa), "Control room: a refused stats write is noted (and cleared by the next one that goes through)");
 }
+// Import: a model the house doesn't carry is not in the catalog, its kind offered with nothing chosen (ACC Boss 29.12)
+{ const LS0 = global.localStorage, s0 = {}; global.localStorage = { getItem: k => s0[k] ?? null, setItem: (k, v) => { s0[k] = v; }, removeItem: k => { delete s0[k]; } };
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impParse, impMatch };")(), nm = id => (R.ITEM.get(id) || { it: { name: "" } }).it.name; global.localStorage = LS0;
+  const NL = String.fromCharCode(10), P = t => R.impParse(t, "utopia"), M = t => R.impMatch("utopia", t);
+  for (const t of ["10x Swit V-Lock Batteries 260w", "3x Tilta Handles Set", "Acmecam Shoulder Pads"]) { const m = M(t);
+    ok(m.kind === "none" && !m.id && m.opts.length > 0, `import: "${t}" names a model the house doesn't carry: not in the catalog, its kind offered, none chosen: ${m.kind} ${nm(m.id)} / ${m.opts.map(o => nm(o.id)).join(", ")}`); }
+  ok(M("Medium Size V-Lock Batteries").kind === "maybe" && M("Handles").kind === "maybe" && M("Swit V-Lock 240Wh").kind === "sure", "import: a kind named without a model stays to check; a model the house has is found"); }

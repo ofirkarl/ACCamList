@@ -761,7 +761,23 @@ function impMatch2(hid, name, sec) {
     if (impToks(e.it.name).some(x => !lt.includes(x) && !(x === "camera" && /\bcamera\b/i.test(e.it.brand || "")) && !lt.includes(x.replace(/s$/, "")) && !lt.map(y => y.replace(/s$/, "")).includes(x.replace(/s$/, "")) && !bt.includes(x) && !impNum(x) && !IMP_GENERIC.has(x))) return { ...r, kind: "maybe" }; }   // "+ ידיות": Diff-e-rent's "Handles Set" stays sure
   if (r.kind === "sure" && r.id && impOtherFits(name, r)) return { ...r, kind: "maybe" };
   for (const t of IMP_SAYTYPE) { const lt = impToks(w); if (r.kind === "sure" && r.id && lt.includes(t.w) && !t.of.some(x => lt.includes(x)) && t.of.some(x => impToks(ITEM.get(r.id).it.name).includes(x))) return { ...r, kind: "maybe" }; }
+  if (r.kind === "maybe" && r.id && !r.type) { const a = impAbsentMaker(hid, name, r); if (a) return a; }
   return r;
+}
+/* a model the house doesn't carry (ACC Boss 29.12, "Fotga Shoulder Pads"): the line names a maker (one of the catalogs', or its first word,
+   unknown to the house) that none of its choices is by. Not in the catalog, typed in as written; its choices only the house's things of
+   that kind (every other word of the line in their names), none chosen */
+function impAbsentMaker(hid, name, r) {
+  const ix = impIndex(hid), ab = impAllBrands(), lt = impToks(impMatchName(name)).filter(w => !impNum(w) && w !== "x"), st = w => w.replace(/s$/, "");
+  const raw0 = (String(name).replace(/^\s*\d+\s*[x×*]\s*/i, "").match(/^[a-z][a-z-]{3,}/i) || [""])[0].toLowerCase().replace(/-/g, "");
+  const mk = lt.filter(w => ab.has(w)), unk = raw0 && lt[0] === raw0 && !ab.has(raw0) && !ix.df.has(raw0) ? [raw0] : [], makers = [...mk, ...unk];
+  if (!makers.length) return null;
+  const by = id => { const e = ITEM.get(id).it; return new Set(impToks((e.brand || "") + " " + e.name)); };
+  const ids = [r.id, ...(r.opts || []).map(o => o.id)].filter((id, i, a) => id && ITEM.has(id) && a.indexOf(id) === i);
+  if (ids.some(id => makers.some(w => by(id).has(w)))) return null;
+  const kind = lt.filter(w => !makers.includes(w) && !IMP_GENERIC.has(w)).map(st); if (!kind.length) return null;
+  const same = ids.filter(id => (t => kind.every(w => t.has(w)))(new Set(impToks(ITEM.get(id).it.name).map(st))));
+  return { kind: "none", id: "", opts: same.map(id => (r.opts || []).find(o => o.id === id) || { id, sc: 0.5 }), nd: [] };
 }
 /* sure only when no other item fits better (ACC Boss 29.12): a word of the line that the pick's name lacks, found in another of the
    choices of the same category that also holds every word of the pick ("קוב 5 פתוח": open, the Open Face Apple Box beside the plain 5"), makes it one to check */
@@ -773,6 +789,16 @@ function impOtherFits(name, r) {
   const core = [...mine].filter(w => !bt.has(w) && !impNum(w) && /^[a-z]+$/.test(w));   // the other is the same thing and more: it holds every word of the pick
   return (r.opts || []).some(o => o.id !== r.id && (o.sc || 0) >= 0.3 && ITEM.has(o.id) && ITEM.get(o.id).c.id === e.c.id
     && (t => extra.some(w => t.has(st(w))) && core.every(w => t.has(w)))(new Set(impToks(ITEM.get(o.id).it.name).map(st))));
+}
+// every maker in the five catalogs: a maker the line names that the house's things of that kind are not by
+let IMP_ALLB = null;
+function impAllBrands() {
+  if (IMP_ALLB) return IMP_ALLB; const b = new Set();
+  const use = new Map();   // a maker's first word, unless gear names use it as a word of their own ("rig", "arm")
+  for (const [, e] of ITEM) if (e.it.brand && !/generic/i.test(e.it.brand)) { const w = impToks(e.it.brand)[0]; if (w && w.length > 2 && !impNum(w) && !IMP_GENERIC.has(w)) b.add(w); }
+  for (const [, e] of ITEM) { const bt = new Set(impToks(e.it.brand || "")); for (const w of new Set(impToks(e.it.name))) if (b.has(w) && !bt.has(w)) use.set(w, (use.get(w) || 0) + 1); }
+  for (const [w, n] of use) if (n >= 3) b.delete(w);
+  return (IMP_ALLB = b);
 }
 function impMatch1(hid, name, sec) {
   const ix = impIndex(hid);
@@ -842,6 +868,13 @@ function impMatch1(hid, name, sec) {
     const d = id => { const w = wh(ITEM.get(id).it.name); return want && w ? Math.abs(w - want) : want ? 1e4 : 0; }, lt = impToks(clean), b = id => { const e = ITEM.get(id).it, x = String(e.brand || e.name.split(/\s+/)[0]).toLowerCase().replace(/[^a-z0-9]/g, ""); return x && lt.includes(x) ? 1 : 0; };   // the brand the line names first ("Swit")
     const s = new Map(sc.map(x => [x.id, x.sc])), ids = ix.items.filter(it => ty.it.test(it.name) && !(ty.not && ty.not.test(it.name)) && okB(it)).map(it => it.id)
       .sort((a, c) => b(c) - b(a) || d(a) - d(c) || (s.get(c) || 0) - (s.get(a) || 0) || ITEM.get(a).ord - ITEM.get(c).ord);
+    /* a model the house doesn't carry (ACC Boss 29.12: "Tilta handles", "Swit 260W"): not in the catalog, typed in as written; the house's
+       things of that kind are its choices, none chosen. A kind named without a model ("Medium V-Lock batteries") stays to check */
+    const ab = impAllBrands(), mk = lt.filter(w => ab.has(w)), num = wh(clean) || +((clean.match(/\bv[\s-]?(?:lock|mount|look)\s*(\d{2,3})\b(?![.\d]|\s*mm)/i) || [])[1] || 0);
+    const byMk = id => mk.some(w => impToks(ITEM.get(id).it.brand || ITEM.get(id).it.name.split(/\s+/)[0]).includes(w)), mine = ids.filter(byMk);
+    // the maker's own at that size, give or take a label's rounding ("Fxlion BP-300S 294W": the 302Wh; "Swit 260W": Swit's largest is 240Wh). A size with no maker ("V-LOCK 290") stays the nearest, to check
+    const absent = ids.length && mk.length && (!mine.length || (num && !mine.some(id => wh(ITEM.get(id).it.name) && Math.abs(wh(ITEM.get(id).it.name) - num) <= num * 0.05)));
+    if (absent) return { type: ty, kind: "none", id: "", opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, 0.5) })), nd: [] };
     if (ids.length) return { type: ty, kind: "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, 0.5) })), nd: [] };
   }
   /* Learning Curve 22.12: one focal named ("Simera-C 35mm") is a single lens, never the house's set for sure; a line that names no version is
