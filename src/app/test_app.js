@@ -4668,3 +4668,8 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
   for (const t of ["10x Swit V-Lock Batteries 260w", "3x Tilta Handles Set", "Acmecam Shoulder Pads"]) { const m = M(t);
     ok(m.kind === "none" && !m.id && m.opts.length > 0, `import: "${t}" names a model the house doesn't carry: not in the catalog, its kind offered, none chosen: ${m.kind} ${nm(m.id)} / ${m.opts.map(o => nm(o.id)).join(", ")}`); }
   ok(M("Medium Size V-Lock Batteries").kind === "maybe" && M("Handles").kind === "maybe" && M("Swit V-Lock 240Wh").kind === "sure", "import: a kind named without a model stays to check; a model the house has is found"); }
+// Import: the house's item named in parts stays one when more follows it (ACC Boss 29.12)
+{ const LS0 = global.localStorage, s0 = {}; global.localStorage = { getItem: k => s0[k] ?? null, setItem: (k, v) => { s0[k] = v; }, removeItem: k => { delete s0[k]; } };
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impParse };")(), nm = id => (R.ITEM.get(id) || { it: { name: "" } }).it.name; global.localStorage = LS0;
+  const rs = R.impParse("EASYRIG Vario 5 + STABIL Arm + צפרדע", "utopia");
+  ok(/Vario 5 \+ Stabil Arm/.test(nm(rs[0].id)) && rs[0].kind === "sure" && !rs.some(r => r.part > 0 && /Vario 5$/.test(nm(r.id))), `import: the house's "Vario 5 + Stabil Arm" stays one item when more follows it: ${rs.map(r => r.kind + " " + nm(r.id)).join(" / ")}`); }

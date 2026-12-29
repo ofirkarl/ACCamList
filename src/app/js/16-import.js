@@ -1113,7 +1113,9 @@ function impParse(text, hid) {
     if (r.gset) { out.push({ i: 0, raw: r.raw, name: r.name, qty: r.qty, note: r.note || "", on: true, kind: "maybe", id: "", init: "", opts: [], ndc: [], set: { gs: r.gset, on: [], name: r.gname } }); continue; }
     const whole = one(r, r.name, r.forceId ? { kind: "maybe", id: r.forceId, opts: [{ id: r.forceId, sc: 0.8 }], nd: [] } : undefined), all = impJoinParts(r.name);
     // parts the house has as one item ("Easyrig Vario 5 + Stabil Arm", Learning Curve 22.12): kept together, the rest are parts
-    for (let k = all.length - 1; k >= 2 && whole.kind !== "sure"; k--) { const j = all.slice(0, k).join(" + "), mj = impMatch(hid, j, r.sec); if (mj.kind === "sure" && /\+/.test(ITEM.get(mj.id).it.name)) { all.splice(0, k, j); break; } }
+    // the whole line found for sure as such an item, with more after it ("EASYRIG Vario 5 + STABIL Arm + צפרדע"): those parts stay that item
+    const wPlus = whole.kind === "sure" && ITEM.has(whole.id) && /\+/.test(ITEM.get(whole.id).it.name);
+    for (let k = all.length - 1; k >= 2; k--) { const j = all.slice(0, k).join(" + "), mj = impMatch(hid, j, r.sec); if (mj.kind === "sure" && /\+/.test(ITEM.get(mj.id).it.name) && (!wPlus || mj.id === whole.id)) { all.splice(0, k, j); break; } }
     const wt = whole.kind === "sure" && ITEM.has(whole.id) && new Set(impToks(ITEM.get(whole.id).it.name));
     // found for sure as a whole: still read part by part when a part is nothing of that item ("256GB SD Cards + Reader")
     const parts = whole.kind !== "sure" || (wt && all.slice(1).some(p => impToks(impMatchName(p)).every(w => !wt.has(w)))) ? all : [];
