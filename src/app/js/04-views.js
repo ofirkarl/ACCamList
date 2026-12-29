@@ -210,7 +210,7 @@ async function acctDelete(b) {
   if (!a || !a.deleteAll) return;
   if (typeof navigator !== "undefined" && navigator.onLine === false) { say("No internet connection. Try again when you're online."); return; }
   b.disabled = true; say("Deleting…");
-  try { const r = await outWrap(a.deleteAll()); try { [LS_KEY, LS_SET, LS_UI, LS_SIGNED, LS_ASKME].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { const r = await outWrap(a.deleteAll()); await wipeLocal();   // and everything the app kept on this phone
     if (r === "relogin") { try { localStorage.setItem("accam-del-said", "1"); } catch (e) {} }
     location.reload(); }
   catch (e) { console.warn(e); b.disabled = false; say("It didn't go through. Try again."); }

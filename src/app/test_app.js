@@ -4437,3 +4437,22 @@ global.verTest = async () => {
 // edit mode, a row with sub-items (Ofir via ACC Boss 29.12): no counter, so no gap held for it; the sub-items right under the name, clear of the pencil
 { const T = require("fs").readFileSync(require("path").join(__dirname, "app_template.html"), "utf8");
   ok(/li\.line\.edit:has\(> \.kids\):not\(:has\(> \.editor\)\) > \.l-g2 > \.ctl-ghost \{ display: none; \}/.test(T) && /li\.line\.edit:has\(> \.kids\):not\(:has\(> \.editor\)\) > \.kids \{ padding-inline-end: 44px; \}/.test(T), "edit mode: a row with sub-items holds no counter's gap, its sub-items clear of the pencil"); }
+// --- Delete everything / Sign out: nothing the app kept for its user stays on the phone (own copy of the app)
+(async () => {
+  const mk = init => { const st = Object.assign({}, init); return { st, api: { get length() { return Object.keys(st).length; }, key: i => Object.keys(st)[i] ?? null, getItem: k => st[k] ?? null, setItem: (k, v) => { st[k] = String(v); }, removeItem: k => { delete st[k]; } } }; };
+  const L = mk({ "accam-productions-v1": "[]", "accam-settings-v1": "{}", "accam-unsent-v1": "[]", "accam-stats-v1": "{}", "accam-errors-v1": "[]", "accam-shared-v1": "{}", "accam-rf-drop": "[]", "accam-apk-at": "1", acTheme: "dark", "someone-else": "x" });
+  const S = mk({ "accam-ver-go": "{}", "other": "y" });
+  const gone = [], idb = { deleteDatabase: n => { gone.push("idb:" + n); const r = {}; setImmediate(() => r.onsuccess && r.onsuccess()); return r; } }, cs = { delete: async n => { gone.push("cache:" + n); return true; } };
+  const NT = () => 0, win = Object.create(global.window), doc = Object.create(global.document);
+  const B = new Function("localStorage", "sessionStorage", "indexedDB", "caches", "window", "document", "setTimeout", "clearTimeout", "setInterval", js + `
+;return { app, wipeLocal, rfUnsent, signOutBlockText, newProduction, unsent };`)(L.api, S.api, idb, cs, win, doc, (f, ms) => ms === 3000 ? 0 : 0, () => {}, NT);
+  await B.wipeLocal();
+  ok(Object.keys(L.st).join() === "someone-else" && Object.keys(S.st).join() === "other", "wipe: every key the app keeps (lists, settings, unsent marks, stats, errors, shared catalog, the rest) and the theme go; others' keys stay");
+  ok(gone.includes("idb:accam-files") && gone.includes("cache:accam-share"), "wipe: the forms' files on the phone and files shared to the app go too");
+  const p = B.newProduction({ name: "F", houseId: "utopia" }); p.forms = [{ id: "f1", up: false }]; B.app.productions.length = 0; B.app.productions.push(p); B.unsent.clear();
+  ok(B.rfUnsent() && /rental form hasn't reached your account/.test(B.signOutBlockText()), "sign out: waits while a rental form's file hasn't reached the account");
+  p.forms[0].up = true;
+  ok(!B.rfUnsent(), "sign out: once every form is in the account it may go on");
+  ok(/case "acct-out":[^]*?rfUnsent\(\)[^]*?wipeLocal\(\)\.then\(\(\) => A\.signOut\(\)\)/.test(js) && /a\.deleteAll\(\)\); await wipeLocal\(\);/.test(js), "sign out and Delete everything clear the phone (wipeLocal) once nothing is left to send");
+  ok(/r\.result\.onversionchange = \(\) => r\.result\.close\(\)/.test(js), "the forms' store lets itself be deleted (closes on versionchange)");
+})();

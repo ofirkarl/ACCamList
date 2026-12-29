@@ -68,8 +68,26 @@ const unsent = new Set((() => { const v = lsGet(LS_UNSENT, []); return Array.isA
 const unsentSave = () => lsPut(LS_UNSENT, [...unsent]);
 const unsentAdd = id => { if (!unsent.has(id)) { unsent.add(id); unsentSave(); } };
 const unsentDel = id => { if (unsent.delete(id)) unsentSave(); };
+/* everything the app keeps on this phone for its user: every accam-… key (lists, settings, unsent marks, stats, errors, the shared
+   catalog, notes to itself) and the theme, in localStorage and sessionStorage; the forms' files (IndexedDB accam-files); files
+   shared to the app and not yet taken in (the accam-share cache). Not the app itself (its page and libraries stay for offline use).
+   Used by "Delete everything" and by Sign out, which first waits for anything not yet in the account */
+const appKey = k => typeof k === "string" && (k.startsWith("accam") || k === "acTheme");
+async function wipeLocal() {
+  for (const st of [typeof localStorage !== "undefined" ? localStorage : null, typeof sessionStorage !== "undefined" ? sessionStorage : null]) {
+    if (!st) continue;
+    try { const ks = []; for (let i = 0; i < st.length; i++) ks.push(st.key(i)); ks.filter(appKey).forEach(k => st.removeItem(k)); } catch (e) {}
+  }
+  const tasks = [];
+  try { if (typeof indexedDB !== "undefined") tasks.push(new Promise(res => { const r = indexedDB.deleteDatabase("accam-files"); r.onsuccess = r.onerror = r.onblocked = () => res(); })); } catch (e) {}
+  try { if (typeof caches !== "undefined") tasks.push(caches.delete("accam-share").catch(() => {})); } catch (e) {}
+  await Promise.race([Promise.all(tasks), new Promise(r => setTimeout(r, 3000))]);
+}
+// a rental form whose file hasn't reached the account yet: signing out would leave it nowhere
+const rfUnsent = () => app.productions.some(p => formsOf(p).some(f => f && !f.up));
 // why signing out waits: a list the account refused (too big, say) can't go up at all; anything else goes once the account is reached
 function signOutBlockText() {
+  if (rfUnsent()) { if (typeof rfSyncUp === "function") rfSyncUp(); return "A rental form hasn't reached your account yet. Connect to the internet, then sign out again."; }
   const bad = [...unsent].find(id => rejectedSaid.has(id) && id !== SETTINGS_ID), pr = bad && app.productions.find(p => p.id === bad);
   if (pr) return `“${pr.name || "A list"}” couldn't be saved to your account. Export it or delete it, then sign out.`;
   if (acctRetry) acctRetry();   // the account couldn't be read: ask it again now

@@ -342,7 +342,7 @@ const formsOf = p => (p && Array.isArray(p.forms) ? p.forms : []);
 const RF_PART = 180000;   // characters of base64 in one piece
 let FCOL = null;
 function rfIdb() {
-  return new Promise((res, rej) => { const r = indexedDB.open("accam-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  return new Promise((res, rej) => { const r = indexedDB.open("accam-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); res(r.result); }; r.onerror = () => rej(r.error); });
 }
 async function rfLocal(op, id, val) {
   const db = await rfIdb();
