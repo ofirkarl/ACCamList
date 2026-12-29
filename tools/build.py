@@ -127,16 +127,26 @@ s = s[:main.start(1)] + NOTICE + minify([main.group(1)])[0] + '\n' + s[main.end(
 # catalog) doesn't run. Outside it: the Firebase library and Google sign-in, the Word / PDF helpers (cdnjs), the fonts,
 # and reCAPTCHA (www.google.com/recaptcha, for Firebase App Check, 21.12).
 import base64
+# the libraries the app loads from cdnjs, each by its exact file (a path without a trailing slash matches only that file):
+# jszip (Word, Excel and Import), html2canvas and jspdf (PDF, when the site's own copy in lib/ can't be had), pdf.js and its
+# worker (rental forms, Import of a PDF). test_app.js checks every cdnjs file the app names is here
+CDN_FILES = ' '.join('https://cdnjs.cloudflare.com/ajax/libs/' + f for f in [
+    'jszip/3.10.1/jszip.min.js',
+    'html2canvas/1.4.1/html2canvas.min.js',
+    'jspdf/4.2.1/jspdf.umd.min.js',
+    'pdf.js/4.10.38/pdf.min.mjs',
+    'pdf.js/4.10.38/pdf.worker.min.mjs',
+])
 inline = [m.group(1) for m in re.finditer(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', s, re.S)]
 hashes = ' '.join("'sha256-" + base64.b64encode(hashlib.sha256(x.encode('utf-8')).digest()).decode() + "'" for x in inline)
 CSP = '; '.join([
     "default-src 'self'",
-    "script-src 'self' " + hashes + " 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com",
+    "script-src 'self' " + hashes + " 'wasm-unsafe-eval' https://www.gstatic.com https://apis.google.com https://www.google.com/recaptcha/ " + CDN_FILES,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
-    "connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://www.google.com/recaptcha/ https://cdnjs.cloudflare.com https://api.github.com",
-    "worker-src 'self' blob: https://cdnjs.cloudflare.com",
+    "connect-src 'self' data: blob: https://*.googleapis.com https://www.gstatic.com https://www.google.com/recaptcha/ " + CDN_FILES + " https://api.github.com",
+    "worker-src 'self' blob: https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs",
     "frame-src 'self' https://ac-cam-list.firebaseapp.com https://accamlist.ofiwan.com https://accounts.google.com https://apis.google.com https://www.google.com/recaptcha/",
     "media-src 'self' data: blob:",
     "object-src 'none'",

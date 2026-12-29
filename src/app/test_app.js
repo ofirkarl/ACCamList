@@ -4404,3 +4404,12 @@ global.verTest = async () => {
   const ev = require("fs").readFileSync(require("path").join(__dirname, "js", "10-events.js"), "utf8");
   ok(/toast\(`Removed \$\{name\}\. To bring it back: Settings › Catalog › \$\{h\.name\} removed\.`\)/.test(ev), "the toast names the button: Settings › Catalog › <house> removed");
 }
+// the page's script-src names each cdnjs library file the app loads, never the whole site
+{ const bp = require("fs").readFileSync(require("path").join(__dirname, "../../tools/build.py"), "utf8");
+  const listed = new Set([...((/CDN_FILES = [^\n]*\n([\s\S]*?)\]\)/.exec(bp) || [])[1] || "").matchAll(/'([^']+)'/g)].map(m => "https://cdnjs.cloudflare.com/ajax/libs/" + m[1]));
+  const base = (/const PDFJS = "([^"]+)"/.exec(js) || [])[1] || "", named = new Set([
+    ...[...builtHtml.matchAll(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/[^"'\s)\/]+\/[\d.]+\/[^"'\s)]+\.m?js/g)].map(m => m[0]),
+    ...A.PDF_LIBS.map(l => "https://cdnjs.cloudflare.com/ajax/libs/" + l[1]),
+    ...[...js.matchAll(/PDFJS \+ "([^"]+)"/g)].map(m => base + m[1])]);
+  ok(named.size >= 5 && [...named].every(u => listed.has(u)), "CSP: every cdnjs file the app loads is listed by its exact path in build.py" + ([...named].filter(u => !listed.has(u)).length ? ": missing " + [...named].filter(u => !listed.has(u)).join(" ") : ""));
+  ok(!/https:\/\/cdnjs\.cloudflare\.com[" ]/.test(bp) && /"worker-src 'self' blob: https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js\/[\d.]+\/pdf\.worker\.min\.mjs"/.test(bp), "CSP: no rule allows the whole of cdnjs; workers only pdf.js's own"); }

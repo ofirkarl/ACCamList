@@ -3,7 +3,8 @@
 //   1. the page opens with no script error and nothing blocked by its Content-Security-Policy;
 //   2. the catalog (catalog-<hash>.js) is there, every rental house in it;
 //   3. the service worker keeps the page, the catalog and the PDF helpers, so it opens offline;
-//   4. a list builds as PDF and as Word.
+//   4. a list builds as PDF and as Word, and Import reads a Word file and a PDF;
+//   5. offline, the page opens from the phone's copy and builds a PDF and a Word file.
 // Firebase and Google sign-in are cut off here (no accounts made by a check); the page still opens without them.
 // Usage:  node tools/browser_check.js [src/build/ac-cam-list.html]      needs playwright-core and Chrome or Edge (CHROME=path)
 // The "Site" GitHub Action runs it through src/app/build.sh; a failure stops the publish.
@@ -54,6 +55,10 @@ const server = http.createServer((q, r) => {
       [...ITEM.keys()].filter(k => ITEM.get(k).h === h).slice(0, 12).forEach(id => setQty(p, id, 1));
       try { const b = await getFile(p, "pdf"); out.pdf = b ? b.size : 0; } catch (e) { out.pdfErr = String(e); }
       try { const b = await getFile(p, "docx"); out.docx = b ? b.size : 0; } catch (e) { out.docxErr = String(e); }
+      // Import a list reads a Word file (jszip) and a PDF (pdf.js and its worker, from cdnjs): the files just made, read back
+      try { const b = await getFile(p, "docx"); out.impDocx = (await impFileText(new File([b], "list.docx", { type: b.type }))).length; } catch (e) { out.impDocxErr = String(e); }
+      try { const J = window.jspdf && window.jspdf.jsPDF; if (!J) throw new Error("no jspdf"); const d = new J(); d.text("2 ARRI Alexa Mini LF", 10, 10); d.text("1 Sachtler Flowtech 75", 10, 20);
+        out.impPdf = (await impFileText(new File([d.output("blob")], "list.pdf", { type: "application/pdf" }))).length; } catch (e) { out.impPdfErr = String(e); }   // a PDF with text (the app's own is a picture)
       out.csp = window.__csp.slice();
       return out;
     });
@@ -132,6 +137,26 @@ const server = http.createServer((q, r) => {
     ok(r.libs.some(u => /lib\/jspdf-[\d.]+\.umd\.min\.js$/.test(u)) && r.libs.some(u => /lib\/html2canvas-[\d.]+\.min\.js$/.test(u)), "the PDF helpers are kept for offline use");
     ok(r.pdf > 1000, "a list builds as PDF" + (r.pdfErr ? ": " + r.pdfErr : ` (${r.pdf} bytes)`));
     ok(r.docx > 1000, "a list builds as Word" + (r.docxErr ? ": " + r.docxErr : ` (${r.docx} bytes)`));
+    ok(r.impDocx > 20, "Import reads a Word file" + (r.impDocxErr ? ": " + r.impDocxErr : ` (${r.impDocx} characters)`));
+    ok(r.impPdf > 20, "Import reads a PDF" + (r.impPdfErr ? ": " + r.impPdfErr : ` (${r.impPdf} characters)`));
+    // with no network at all: the page opens from the phone's copy and still makes a PDF and a Word file, and nothing is blocked
+    {
+      await ctx.setOffline(true);
+      const n0 = errors.length;
+      await page.reload({ waitUntil: "load" }).catch(() => {});
+      const off = await page.evaluate(async () => {
+        for (let i = 0; i < 50 && !(typeof app !== "undefined" && document.querySelector(".app") && document.querySelector(".app").innerText.length > 20); i++) await new Promise(r => setTimeout(r, 200));
+        const o = { drawn: typeof app !== "undefined" && !!document.querySelector(".app") }; if (!o.drawn) return o;
+        const h = HOUSES.find(x => x.id === "utopia") || HOUSES[0], p = newProduction({ name: "בלי רשת", houseId: h.id });
+        [...ITEM.keys()].filter(k => ITEM.get(k).h === h).slice(0, 8).forEach(id => setQty(p, id, 1));
+        try { const b = await getFile(p, "pdf"); o.pdf = b ? b.size : 0; } catch (e) { o.pdfErr = String(e); }
+        try { const b = await getFile(p, "docx"); o.docx = b ? b.size : 0; } catch (e) { o.docxErr = String(e); }
+        o.csp = window.__csp.slice(); return o;
+      }).catch(e => ({ err: String(e) }));
+      await ctx.setOffline(false);
+      ok(off.drawn && off.pdf > 1000 && off.docx > 1000 && !(off.csp || []).length && errors.length === n0, "offline: the page opens from the phone's copy and builds a PDF and a Word file"
+        + (off.drawn ? ` (${off.pdf || off.pdfErr} / ${off.docx || off.docxErr})` : ": not drawn " + (off.err || "")) + ((off.csp || []).length ? " CSP: " + off.csp.join(" | ") : "") + (errors.length > n0 ? " " + errors.slice(n0, n0 + 2).join(" | ") : ""));
+    }
   } finally { await browser.close(); server.close(); fs.rmSync(OUT, { recursive: true, force: true }); }
   if (fails.length) { console.error(`browser check: ${fails.length} failed`); process.exit(1); }
   console.log("browser check: all clear");
