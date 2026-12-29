@@ -4684,3 +4684,9 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
   const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impMatch };")(); global.localStorage = LS0;
   const bad = [...R.ITEM].filter(([id, e]) => /^ag:/.test(id) && /^SWIT .*NP-F/i.test(e.it.name)).filter(([id, e]) => R.impMatch("ag", e.it.name).id !== id).map(([, e]) => e.it.name);
   ok(!bad.length, `import: AG's Swit NP-F batteries each find themselves: ${bad.join(", ") || "all"}`); }
+{ // a focal range stays whole in a picker's field and its options (ACC Boss 29.12: "18-105mm" broke in the Copy-to review)
+  const src = (builtHtml.match(/function nselKeep\(t\)[^\n]*\n/) || [""])[0] + (builtHtml.match(/function nselText\(t\)[^\n]*\n/) || [""])[0];
+  const e = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const nt = src ? new Function("esc", src + "return nselText;")(e) : () => "";
+  ok(/<span class="nw">18-105mm<\/span>/.test(nt("Canon EF-S 18-105mm f/4 · Similar")) && /<span class="nw">24–70<\/span>/.test(nt("Zeiss 24–70 T2.9")), "picker: a focal range is kept whole (nowrap) where the words wrap");
+  ok(!/class="nw"/.test(nt("ARRI Alexa Mini LF")) && /ns-b">Similar</.test(nt("A 18-105mm · Similar")), "picker: other names unchanged, the part after · still its own"); }
