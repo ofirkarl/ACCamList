@@ -1,6 +1,43 @@
 /* ---------- events ---------- */
 function kidRef(p, ref) { const [lid, kid] = ref.split("|"); const l = p.items[lid]; const c = l && (l.children || []).find(k => k.id === kid); return { l, c }; }
-function rerenderKeepScroll() { const y = window.scrollY, h0 = docH(); render(); const lost = h0 - docH(); if (lost > 0) holdHeight(lost); window.scrollTo(0, y); trimSpacer(); }
+/* the row he is working on is the reference (Ofir 29.12, via ACC Boss): whatever opens, closes, is added or saved, that row stays in
+   front of him. A tap on a row (its editor, its menu, a sheet opened from it) makes it the working row; a tap anywhere else outside a
+   sheet ends that. A render that keeps the scroll keeps the working row's top where it was; one above the toolbar (he had scrolled
+   through a tall editor) comes back just under it; a row gone (removed) leaves the row above it in place, else the one below */
+let workRow = null, rowLast = null;
+const ROW_SEL = "#listSecs li.line[data-line], #tree li.item[data-row], .fav-list li.item[data-row]";
+const rowSelOf = r => r.dataset.line ? `#listSecs li.line[data-line="${CSS.escape(r.dataset.line)}"]` : `${r.closest("#tree") ? "#tree" : ".fav-list"} li.item[data-row="${CSS.escape(r.dataset.row)}"]`;
+function rowMark(el) { const r = el && el.closest && el.closest(ROW_SEL); if (r) workRow = rowSelOf(r); return !!r; }
+function rowBefore() {
+  if (!workRow || typeof document === "undefined" || !document.querySelector) return null;
+  const el = document.querySelector(workRow); if (!el) return null;
+  const all = [...document.querySelectorAll(ROW_SEL)].filter(x => x.getClientRects().length), i = all.indexOf(el);
+  const near = [...all.slice(Math.max(0, i - 3), i).reverse(), ...all.slice(i + 1, i + 4)];   // the rows above it first, then below
+  return [el, ...near].map((x, j) => ({ sel: rowSelOf(x), top: x.getBoundingClientRect().top, main: !j }));
+}
+function rowAfter(a) {
+  if (!a) return;
+  const roof = stickyBottom();
+  for (const c of a) { const el = document.querySelector(c.sel); if (!el || !el.getClientRects().length) continue;
+    const want = c.main && c.top < roof ? roof + 4 : c.top;   // scrolled past its top: back just under the toolbar
+    rowTo(el, want); rowLast = { sel: c.sel, want, t: Date.now() }; return; }
+}
+function rowTo(el, want) { const d = el.getBoundingClientRect().top - want; if (Math.abs(d) < 0.5) return; const over = window.scrollY + d - (docH() - window.innerHeight); if (over > 0) holdHeight(over); window.scrollBy(0, d); }
+/* the keyboard closing right after (the visible area grows, the browser may move the page): the row is put back where it was set */
+if (typeof addEventListener === "function") { const again = () => { const L = rowLast; if (!L || Date.now() - L.t > 1200) return; const el = document.querySelector(L.sel); if (el) rowTo(el, L.want); };
+  addEventListener("resize", again); if (typeof visualViewport !== "undefined" && visualViewport && visualViewport.addEventListener) visualViewport.addEventListener("resize", again); }
+function rerenderKeepScroll() { const y = window.scrollY, h0 = docH(), a = rowBefore(); render(); const lost = h0 - docH(); if (lost > 0) holdHeight(lost); window.scrollTo(0, y); rowAfter(a); trimSpacer(); noBlank(); }
+/* never an empty screen (Ofir 29.12): after a render that kept the scroll, if what is seen between the toolbar and the bottom bar is only
+   the spacer that holds lost height, the page comes back to where its real content ends */
+function noBlank() {
+  if (typeof document === "undefined" || !document.getElementById) return; const s = document.getElementById("keepSpacer"); if (!s || !s.style || !(parseFloat(s.style.height) > 0)) return;
+  const end = s.getBoundingClientRect().top; if (end > stickyBottom() + 48) return;   // real content still in view under the toolbar
+  const y = Math.max(0, window.scrollY + end - window.innerHeight * 0.6); s.style.height = "0px"; window.scrollTo(0, y); trimSpacer();
+}
+/* Close all (Ofir 29.12): the page goes to its top, the spacer cleared; never where it was, which may be far below everything left */
+function foldTop() { if (typeof document === "undefined") return; const s = document.getElementById && document.getElementById("keepSpacer"); if (s && s.style) s.style.height = "0px"; scrollHold = null; rowLast = null; window.scrollTo(0, 0); }
+/* one heading closed with all inside it (its own Close all): its title just under the toolbar if it had gone above it, else it stays */
+function headInView(sum) { if (!sum || !sum.getBoundingClientRect) return; const t = sum.getBoundingClientRect().top, roof = stickyBottom(); if (t < roof) window.scrollBy(0, t - roof); noBlank(); }
 /* the sticky bar of the page shown (Add Gear's search row, the Camera List's tools): its bottom is where the list starts to be seen */
 function stickyBottom() {
   if (typeof document === "undefined" || !document.querySelectorAll) return 0;
@@ -40,7 +77,7 @@ function rerenderAnchored() {
   const lost = h0 - docH(); if (lost > 0) holdHeight(lost);
   const b = key && document.querySelector(key);
   if (b) { const d = b.getBoundingClientRect().top - y0, over = window.scrollY + d - (docH() - window.innerHeight); if (over > 0) holdHeight(over); window.scrollBy(0, d); }   // near the page's end: room held below, so the browser can't pull it back
-  trimSpacer();
+  trimSpacer(); noBlank();
 }
 /* a tap keeps the page where it was (Ofir 24.12): for a moment after it, a scroll the app or the browser makes on its own (a field
    brought into view as the keyboard opens) is undone; the finger or the wheel moving the page ends the hold at once */
@@ -63,7 +100,7 @@ function trimSpacer() {
   const h = parseFloat(s.style.height) || 0; if (!h) return;
   const base = docH() - h, need = window.scrollY + window.innerHeight - base; s.style.height = Math.max(0, Math.min(h, Math.ceil(need))) + "px";
 }
-if (typeof addEventListener === "function") addEventListener("scroll", () => trimSpacer(), { passive: true });
+if (typeof addEventListener === "function") { let nbT = 0; addEventListener("scroll", () => { trimSpacer(); clearTimeout(nbT); nbT = setTimeout(noBlank, 180); }, { passive: true }); }   // and once the page rests: never left facing only the spacer
 /* press and hold (a production card): selecting starts, with that production selected (Ofir 23.12; the menu it opened is gone,
    its actions are in the selection's bar). Held on while selecting, it is selected too; the finger moved on drags what's selected */
 const lp = { t: 0, h: 0, x: 0, y: 0, el: null, fired: false };
@@ -161,6 +198,7 @@ document.addEventListener("click", e => {
   if (addMenuBtn && !(e.target.closest && e.target.closest(".add-menu, [data-act='add-menu']"))) addMenuClose();   // the "+"'s menu: a tap anywhere else closes it   // the wireless set's little drawer: a tap anywhere else closes it
   if (!b || b.disabled) return;
   const act = b.dataset.act, id = b.dataset.id, f = b.dataset.f;
+  if (!rowMark(b) && !(addMenuBtn && b.closest(".add-menu") && rowMark(addMenuBtn)) && !b.closest("#modal, #undoBar, #toast, .add-menu, #txPop")) workRow = null;   // the working row: the one tapped in (or whose menu or sheet this is)
   if (addMenuBtn && act !== "reset-gear" && b.closest && b.closest(".add-menu")) addMenuClose(true);   // a choice in a menu closes it first (Clear list keeps it open for its second tap)
   buzz("tap");
   if (act === "mfr-toggle") {  // a manufacturer heading: close or open it (not when its drag handle was tapped)
@@ -408,7 +446,7 @@ document.addEventListener("click", e => {
     case "list-open": app.openList = id; rerenderKeepScroll(); window.scrollTo(0, 0); break;
     case "list-back": app.openList = null; rerenderKeepScroll(); break;
     case "fav-cat": { const k = "favx/" + b.dataset.k; if (app.open.has(k)) app.open.delete(k); else app.open.add(k); rerenderKeepScroll(); break; }
-    case "fav-all": { const open = b.dataset.open === "1", f2 = favoritesFor(p); for (const k of [...new Set(f2.starred.map(e => e.c.id)), "custom"]) { if (open) app.open.delete("favx/" + k); else app.open.add("favx/" + k); } rerenderKeepScroll(); break; }
+    case "fav-all": { const open = b.dataset.open === "1", f2 = favoritesFor(p); for (const k of [...new Set(f2.starred.map(e => e.c.id)), "custom"]) { if (open) app.open.delete("favx/" + k); else app.open.add("favx/" + k); } if (open) rerenderKeepScroll(); else { render(); foldTop(); } break; }
     case "list-mul": { app.listMul = app.listMul || {}; app.listMul[id] = Math.max(1, Math.min(9, (app.listMul[id] || 1) + (+b.dataset.d || 0))); rerenderKeepScroll(); break; }
     case "list-add": {
       const L = savedLists().find(x => x.id === id); if (!L) break;
@@ -462,12 +500,12 @@ document.addEventListener("click", e => {
     case "sec-all": {
       const open = b.dataset.open === "1";
       for (const s of allSections(cur())) { if (open) app.open.delete("secx/" + s.id); else app.open.add("secx/" + s.id); }
-      rerenderKeepScroll(); break;
+      if (open) rerenderKeepScroll(); else { render(); foldTop(); } break;
     }
     /* catalog: all subcategories of one category; every category and subcategory */
-    case "deep-all": { e.preventDefault(); const d = b.closest("details"); if (d) deepSet(d, b.dataset.open === "1", false); break; }   // a category or a subcategory: all of it, to the last folder
+    case "deep-all": { e.preventDefault(); const d = b.closest("details"); if (d) { const op = b.dataset.open === "1", k = d.dataset.k; deepSet(d, op, false); if (!op) headInView((k && document.querySelector(`#tree details[data-k="${CSS.escape(k)}"] > summary`)) || d.querySelector(":scope > summary")); } break; }   // a category or a subcategory: all of it, to the last folder
     case "tree-all": { const open = b.dataset.open === "1", tree = document.getElementById("tree"); if (!tree) break;
-      deepSet(tree, open, false);
+      deepSet(tree, open, false); if (!open) foldTop();
       break; }
     /* catalog: open or close everything inside a subcategory */
     case "sub-all": {
@@ -475,7 +513,7 @@ document.addEventListener("click", e => {
       const open = b.dataset.open === "1", m = app.settings.closedBrands || (app.settings.closedBrands = {});
       sub.querySelectorAll("details[data-k]").forEach(d => { if (open) app.open.add(d.dataset.k); else app.open.delete(d.dataset.k); });
       sub.querySelectorAll("li.mfr-head[data-k]").forEach(li => { if (open) delete m[li.dataset.k]; else m[li.dataset.k] = true; });
-      touchSettings(); rerenderKeepScroll(); break;
+      const sk = sub.dataset.k; touchSettings(); rerenderKeepScroll(); if (!open) headInView(sk && document.querySelector(`#tree details[data-k="${CSS.escape(sk)}"] > summary`)); break;
     }
     case "ln-rep": repOpen(id); break;   // the line editor's ⋯ (Ofir 28.12)
     case "ln-mov": movOpen(id); break;
@@ -613,7 +651,7 @@ document.addEventListener("click", e => {
       touch(p); rerenderKeepScroll(); break;
     }
     case "krm": { const { l, c } = kidRef(p, id); if (c) { const und = snapItems(p); l.children = l.children.filter(k => k !== c); touch(p); rerenderKeepScroll(); undoable("Removed", c.name, und); } break; }
-    case "undo": { const fn = undoFn; hideUndo(); if (fn) fn(); break; }
+    case "undo": { const fn = undoFn; workRow = undoRow; hideUndo(); if (fn) fn(); break; }
     /* editing the catalog and headings */
     case "cat-editmode": edToggle("editCat"); break;
     case "list-editmode": edToggle("editList"); break;

@@ -15,7 +15,12 @@
 // Needs playwright-core (npm i playwright-core, or NODE_PATH to a folder that has it) and Chrome or Edge (CHROME=path to override).
 const path = require("path"), fs = require("fs");
 let chromium; try { ({ chromium } = require("playwright-core")); } catch (e) { console.error("playwright-core is not installed: npm i playwright-core (or set NODE_PATH)"); process.exit(2); }
-const PAGE = path.resolve(process.argv[2] || path.join(__dirname, "../src/build/ac-cam-list.html"));
+const PAGE = (() => {   // the built page has no charset line (the published one gets it from build.py): a busy browser then guessed the encoding wrong
+  // and the Hebrew regexes broke ("Range out of order", 29.12). A copy beside it, with the line first, is what is loaded
+  const src = path.resolve(process.argv[2] || path.join(__dirname, "../src/build/ac-cam-list.html")), html = require("fs").readFileSync(src, "utf8");
+  if (/<meta charset/i.test(html.slice(0, 1024))) return src;
+  const out = src.replace(/\.html$/, "") + ".lc.html"; require("fs").writeFileSync(out, '<meta charset="utf-8">\n' + html); return out;
+})();
 const BROWSERS = [process.env.CHROME, "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].filter(Boolean);
 const exe = BROWSERS.find(p => { try { return fs.existsSync(p); } catch (e) { return false; } });
 const WIDTHS = [400, 360, 320], SIZES = [1, 1.3, 1.5];
@@ -645,6 +650,84 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
   }
   // LENSCARD (Ofir 25.12, via ACC Boss: Cooke SP3's card ran 8px past a 320px screen at large text): every set's lens card, in all five
   // houses, inside the screen and inside its own box; its lens table never scrolls sideways (where 6 a row doesn't fit, it has more rows)
+  // FOLD (Ofir 29.12, via ACC Boss: "closing the whole list from the middle left an empty screen"): Close all, from the middle and from
+  // the end of each page, brings the page to its top: the toolbar and a heading in view, scrollY 0, never only the spacer
+  if (!ONLY || ONLY.includes("fold")) for (const w of [400, 320]) for (const k of [1.5]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
+    await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+    for (const pageName of ["list", "add", "browse", "fav"]) for (const at of ["middle", "end"]) {
+      const r = await pg.evaluate(async ({ pageName, at }) => { const wait = (t = 150) => new Promise(r => setTimeout(r, t));
+        app.settings.welcomed = true; closeModal(); const H = DATA.rental_houses.find(h => h.id === "utopia");
+        let P = app.productions.find(x => x.name === "fold"); if (!P) { P = newProduction({ name: "fold", houseId: "utopia" }); P.byCat = true; app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 9 === 0).forEach(it => setQty(P, it.id, 1)); }
+        app.open.clear(); app.q = ""; app.lq = ""; app.fq = ""; app.editList = false; app.editCat = false;
+        if (pageName === "browse") { app.browseP = { id: "browse", browse: true, name: "", houseId: "utopia", items: {} }; app.view = "browse"; app.tab = "add"; app.cat = "all"; }
+        else { app.pid = P.id; app.view = "production"; app.tab = pageName === "list" ? "list" : pageName === "fav" ? "fav" : "add"; app.cat = "all"; app.favTab = "items"; }
+        if (pageName === "fav") { app.tab = "add"; render(); await wait(); document.querySelector('[data-act="tree-all"][data-open="1"]')?.click(); await wait(); [...document.querySelectorAll('#tree .star[aria-pressed="false"]')].filter((x, i) => i % 3 === 0).slice(0, 40).forEach(x => x.click()); app.tab = "fav"; }
+        render(); closeModal(); await wait();
+        const openBtn = document.querySelector('[data-act="tree-all"][data-open="1"], [data-act="sec-all"][data-open="1"], [data-act="fav-all"][data-open="1"]'); if (openBtn) { openBtn.click(); await wait(); }
+        const H0 = document.documentElement.scrollHeight; window.scrollTo(0, at === "end" ? H0 : Math.round((H0 - innerHeight) / 2)); await wait();
+        const y0 = window.scrollY, btn = document.querySelector('[data-act="tree-all"][data-open="0"], [data-act="sec-all"][data-open="0"], [data-act="fav-all"][data-open="0"]');
+        if (!btn) return { skip: "no Close all" };
+        btn.click(); await wait(300);
+        const tb = document.querySelector(".tabpane .list-tools.lt-one, .tabpane > .bar, .fav-tools"), nav = document.querySelector(".navbar:not([hidden]), .dock:not([hidden])"), floor = nav ? nav.getBoundingClientRect().top : innerHeight;
+        const tr = tb && tb.getBoundingClientRect(), inView = tr && tr.top >= -1 && tr.bottom <= floor + 1;
+        const heads = [...document.querySelectorAll("#listSecs .section > h3, #tree details[data-k] > summary, .fav-cat-h")].filter(h => { const q = h.getBoundingClientRect(); return q.height && q.top >= (tr ? tr.bottom - 1 : 0) && q.bottom <= floor + 1; });
+        const mid = document.elementFromPoint(innerWidth / 2, ((tr ? tr.bottom : 0) + floor) / 2), real = !!(mid && mid !== document.body && mid !== document.documentElement && mid.id !== "keepSpacer" && mid.closest("#tabpane, #view"));
+        return { y0, y: window.scrollY, inView, heads: heads.length + (real ? 1 : 0), what: mid ? (mid.className || mid.tagName) + "" : "", spacer: parseFloat(document.getElementById("keepSpacer")?.style.height || 0) || 0 };
+      }, { pageName, at });
+      const tag = `fold @${w}px x${k} ${pageName} from the ${at}`;
+      if (r.skip) { bad.push(`${tag}: ${r.skip}`); continue; }
+      if (r.y > 1) bad.push(`${tag}: Close all left the page at ${Math.round(r.y)}px, not at its top (was ${Math.round(r.y0)}; spacer ${Math.round(r.spacer)}px)`);
+      if (!r.inView) bad.push(`${tag}: the toolbar not in view after Close all`);
+      if (!r.heads) bad.push(`${tag}: nothing but the page under the toolbar after Close all (an empty screen; ${r.what})`);
+    }
+    for (const e of errs) bad.push(`fold @${w}px x${k}: page error ${e}`);
+    await pg.close();
+  }
+  // ANCHOR (Ofir 29.12, via ACC Boss: "I added a sub-item, pressed Done, and landed a category lower"): the row being worked on keeps its
+  // top through Done, Back, opening another row's editor (one open above it closes), removing it (the row above stays), and Done while the
+  // keyboard closes (the viewport grows between the field and Done)
+  if (!ONLY || ONLY.includes("anchor")) for (const w of [400, 320]) for (const k of [1, 1.5]) {
+    const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
+    await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
+    await pg.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+    for (const cs of ["done", "deep", "other", "back", "remove", "keyboard"]) {
+      const r = await pg.evaluate(async cs => { const wait = (t = 150) => new Promise(r => setTimeout(r, t));
+        app.settings.welcomed = true; closeModal(); const H = DATA.rental_houses.find(h => h.id === "utopia");
+        let P = app.productions.find(x => x.name === "anchor"); if (P) app.productions.splice(app.productions.indexOf(P), 1);
+        P = newProduction({ name: "anchor", houseId: "utopia" }); P.byCat = true; app.productions.push(P); H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 9 === 0).forEach(it => setQty(P, it.id, 1));
+        app.open.clear(); app.lq = ""; app.pid = P.id; app.view = "production"; app.tab = "list"; app.editList = true; app.editing = null; render(); closeModal(); await wait();
+        const lines = () => [...document.querySelectorAll("#listSecs li.line[data-line]")], ids = lines().map(l => l.dataset.line);
+        const R = ids[14], Q = ids[10], sel = id => `#listSecs li.line[data-line="${CSS.escape(id)}"]`, top = id => document.querySelector(sel(id))?.getBoundingClientRect().top;
+        const pen = id => document.querySelector(sel(id) + ' [data-act="edit-line"]');
+        const place = async (id, y) => { window.scrollBy(0, top(id) - y); await wait(); };
+        let watch = R, before, after;
+        if (cs === "other") { pen(Q).click(); await wait(); await place(R, 420); before = top(R); pen(R).click(); await wait(300); }
+        else {
+          pen(R).click(); await wait(); await place(R, 260);
+          if (cs === "done") { before = top(R); document.querySelector(sel(R) + ' [data-act="edit-done"]').click(); await wait(300); }
+          if (cs === "deep") { await place(R, -120); before = Math.max(top(R), stickyBottom()); document.querySelector(sel(R) + ' [data-act="edit-done"]').click(); await wait(300); after = top(R); return { before: stickyBottom(), after, under: true }; }   // scrolled through its editor: Done brings the row back just under the toolbar
+          if (cs === "back") { before = top(R); stepBack(); await wait(300); }
+          if (cs === "remove") { const prev = ids[13]; watch = prev; before = top(prev); const rm = document.querySelector(sel(R) + ' [data-act="remove"]'); if (!rm) return { skip: "no Remove in the editor" }; rm.click(); await wait(300); }
+          if (cs === "keyboard") { document.getElementById("en-" + R)?.focus(); return { kb: true, R, before: top(R) }; }
+        }
+        after = top(watch); return { before, after, sy: window.scrollY };
+      }, cs);
+      if (r.kb) {   // the keyboard: the viewport is short while the field has it, and grows back as Done takes it away
+        await pg.setViewportSize({ width: w, height: 480 }); await pg.waitForTimeout(150);
+        const b4 = await pg.evaluate(R => document.querySelector(`#listSecs li.line[data-line="${CSS.escape(R)}"]`).getBoundingClientRect().top, r.R);
+        await pg.evaluate(R => document.querySelector(`#listSecs li.line[data-line="${CSS.escape(R)}"] [data-act="edit-done"]`).click(), r.R);
+        await pg.setViewportSize({ width: w, height: 820 }); await pg.waitForTimeout(400);
+        r.before = b4; r.after = await pg.evaluate(R => document.querySelector(`#listSecs li.line[data-line="${CSS.escape(R)}"]`).getBoundingClientRect().top, r.R);
+      }
+      const tag = `anchor @${w}px x${k} ${cs}`;
+      if (r.skip) { bad.push(`${tag}: ${r.skip}`); continue; }
+      if (r.after === undefined || (r.under ? r.after < r.before - 2 || r.after > r.before + 12 : Math.abs(r.after - r.before) > 2)) bad.push(`${tag}: the row moved from ${Math.round(r.before)} to ${r.after === undefined ? "gone" : Math.round(r.after)}px`);
+    }
+    for (const e of errs) bad.push(`anchor @${w}px x${k}: page error ${e}`);
+    await pg.close();
+  }
   if (!ONLY || ONLY.includes("lenscard")) for (const w of WIDTHS) for (const k of SIZES) {
     const pg = await b.newPage({ viewport: { width: w, height: 820 }, hasTouch: true }), errs = []; pg.on("pageerror", e => errs.push(e.message));
     await pg.goto("file:///" + PAGE.replace(/\\/g, "/")); await ready(pg); await pg.evaluate(BIG(k));
@@ -910,7 +993,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
         const tops = []; for (const y of [600, 1800, 3000]) { window.scrollTo(0, y); await wait(); tops.push(Math.round(bar().getBoundingClientRect().top)); }
         if (new Set(tops).size !== 1 || tops[0] !== 0) out.push(`${tab}: the bar doesn't stay at the top while scrolling (${tops.join("/")})`);
         // what it paints: Add Gear's row paints its own box; the Camera List's tools paint a layer under them across the column (::before)
-        const c = getComputedStyle(bar(), tab === "list" ? "::before" : null), q = bar().getBoundingClientRect(); looks[tab] = { h: Math.round(q.height), bg: c.backgroundColor, sh: c.boxShadow };
+        const c = getComputedStyle(bar(), "::before"), q = bar().getBoundingClientRect(); looks[tab] = { h: Math.round(q.height), bg: c.backgroundColor, sh: c.boxShadow };   // both panels are drawn on ::before (0cbe212)
         // its slots (Ofir 24.12, S2): the field's start and Edit at one x in both screens, everything 44px high (Open all moves: the Camera List's
         //   buttons are back in the order from before this week, Open all first, Ofir 24.12)
         const sb = bar().querySelector(".sbar") || bar(), fx = sb.querySelector(":scope > .search").getBoundingClientRect(), all = sb.querySelector('[data-act="tree-all"], [data-act="sec-all"]').getBoundingClientRect(), pn = sb.querySelector(pen).getBoundingClientRect();

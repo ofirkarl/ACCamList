@@ -229,11 +229,11 @@ function toast(msg) {
    ("Removed ARRI Alexa Mini · Undo") with a thin line running down the time left; what comes back glows for a moment */
 const UNDO_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>`;
 const UNDO_MS = 8000;
-let undoFn = null, undoT = 0;
+let undoFn = null, undoT = 0, undoRow = null;   // undoRow: the working row when it was done, the reference again on Undo
 function undoable(verb, what, fn) {
   const u = document.getElementById("undoBar"); if (!u) return;
   const t = document.getElementById("toast"); if (t) t.hidden = true;
-  undoFn = fn; buzz("warn");
+  undoFn = fn; undoRow = typeof workRow !== "undefined" ? workRow : null; buzz("warn");
   // just a small faded undo arrow in the bottom corner, with a thin ring running down the seconds left
   const label = `Undo: ${verb.toLowerCase()} ${what || ""}`.trim();
   u.innerHTML = `<span class="sr">${esc(verb)} ${esc(what || "")}</span><button class="ub-btn" type="button" data-act="undo" aria-label="${esc(label)}" title="${esc(label)}">${UNDO_ICON}<svg class="ub-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.5"/></svg></button>`;

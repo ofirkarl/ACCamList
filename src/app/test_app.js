@@ -4282,3 +4282,8 @@ global.verTest = async () => {
   const SRC = js;
   ok(/case "acct-out":[^]*?unsent\.size[^]*?signOutBlockText\(\)/.test(SRC), "launch: the Sign out button waits on unsent changes too");
 })();
+// scroll (Ofir 29.12, via ACC Boss): Close all goes to the top and never leaves an empty screen; the row being worked on stays in front of him
+{ const J = f => require("fs").readFileSync(require("path").join(__dirname, "js", f), "utf8"), E = J("10-events.js");
+  ok(/function foldTop\(\)/.test(E) && /if \(open\) rerenderKeepScroll\(\); else \{ render\(\); foldTop\(\); \} break;/.test(E) && /deepSet\(tree, open, false\); if \(!open\) foldTop\(\);/.test(E), "Close all (Camera List, Add Gear, Catalogs, Favorites): the page to its top, the spacer cleared");
+  ok(/function noBlank\(\)/.test(E) && /rowAfter\(a\); trimSpacer\(\); noBlank\(\); \}/.test(E) && /trimSpacer\(\); noBlank\(\);\r?\n\}/.test(E), "a render that keeps the scroll never leaves only the spacer in view");
+  ok(/function rowBefore\(\)/.test(E) && /function rowAfter\(a\)/.test(E) && /if \(!rowMark\(b\) && /.test(E) && /workRow = undoRow;/.test(E), "the working row: marked by the tap, kept in place by every render that keeps the scroll, again on Undo"); }
