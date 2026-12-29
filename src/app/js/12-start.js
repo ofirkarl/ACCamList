@@ -326,9 +326,9 @@ function statsSend(force) {
   statsSent = Date.now(); statsDirty = false;
   const u = window.AC_AUTH && window.AC_AUTH.user ? window.AC_AUTH.user() : null;
   S.write({ name: String((app.settings.me || {}).name || "").slice(0, 100), account: u ? String(u.name || u.email || "").slice(0, 100) : "", signedIn: !!u, lists: app.productions.filter(p => !p.mainOf).length, updated: Date.now(),
-    // lenses made by hand: their names only from the maker's own account (his catalog work); everyone else sends a count
+    // lenses made by hand: their names only from the maker's own account (his catalog work); everyone else sends none.
+    // Only the fields tools/firestore.rules allows for stats (statsOk, devOk, errOk): any other field and the server refuses the write
     lenses: (() => { try { return app.isAdmin ? ownLensesReport() : []; } catch (e) { return []; } })(),
-    lensN: (() => { try { return ownLensesReport().length; } catch (e) { return 0; } })(),
     dev: { [stats.dev]: { mins: stats.mins, exports: stats.exports, shares: stats.shares, made: Object.keys(stats.seen).length, days: Object.keys(stats.days).length, first: stats.first, last: Date.now(), ver: String(window.AC_BUILD || "").slice(0, 40), errs: stats.errs || 0, err: stats.err ? { t: +stats.err.t || 0, m: errSafe(stats.err.m), view: String(stats.err.view || "").replace(/[^a-z0-9-]/gi, "").slice(0, 30) } : null } } });
 }
 function statsTick() {

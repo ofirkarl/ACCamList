@@ -4423,7 +4423,7 @@ global.verTest = async () => {
   B.stats.err = { t: 1, m: `Cannot read properties of undefined (reading 'אלקסה מיני 054-1234567') at "ARRI Alexa" https://x.test/?shared=abc “הפקה”`, view: "production<b>" };
   B.app.isAdmin = false; B.dirty(); B.statsSend(true);
   const d = sent[0], dv = d && Object.values(d.dev)[0];
-  ok(d && Array.isArray(d.lenses) && !d.lenses.length && typeof d.lensN === "number", "stats: an ordinary account sends how many lenses it made by hand, never their names");
+  ok(d && Array.isArray(d.lenses) && !d.lenses.length, "stats: an ordinary account sends no names of the lenses it made by hand");
   ok(dv && dv.err.m === "Cannot read properties of undefined (reading '…') at \"…\" (url) …" && dv.err.view === "productionb", "stats: the last error goes without anything a list could have put in it (quoted text, Hebrew, numbers, addresses): " + (dv && dv.err.m));
   ok(B.errSafe("TypeError: x is not a function") === "TypeError: x is not a function" && B.errSafe("Failed at line 12") === "Failed at line 12", "stats: an error about the code itself reads as before");
   B.app.isAdmin = true; B.dirty(); B.statsSend(true);
@@ -4480,3 +4480,30 @@ global.verTest = async () => {
   ok(L.h === 198 && L.s === 100 && L.l === 40 && L.cm === "own" && L.hm === "comp" && L.pt === 0 && Object.values(L).every(v => typeof v === "number" || /^[a-z]+$/.test(v)), "hardening: a custom palette goes into the page's style as numbers in range and its own mode words");
   ok(/const path = "\/" \+ String\(location\.pathname \|\| ""\)\.replace\(\/\^\[\\\/\\\\\]\+\/, ""\)/.test(js) && /if \(to && to\.origin !== location\.origin\)/.test(js), "hardening: the update reload goes to this site's own page, never another host");
 }
+// --- stats: every field the app sends is one the rules allow (statsOk, devOk, errOk in tools/firestore.rules), with its type and length
+(() => {
+  const R = fs.readFileSync(require("path").join(__dirname, "../../tools/firestore.rules"), "utf8");
+  const only = fn => { const m = R.match(new RegExp("function " + fn + "\\([^]*?hasOnly\\(\\[([^\\]]*)\\]")); return m ? m[1].split(",").map(x => x.trim().replace(/'/g, "")) : null; };
+  const lim = (fn, k) => { const m = R.match(new RegExp("function " + fn + "\\([^]*?txt\\([a-z]\\.get\\('" + k + "', ''\\), (\\d+)\\)")); return m ? +m[1] : 0; };
+  const top = only("statsOk"), dev = only("devOk"), err = only("errOk");
+  const ls = { getItem: () => null, setItem() {}, removeItem() {} }, NT = () => 0, win = Object.create(global.window), doc = Object.assign(Object.create(global.document), { visibilityState: "visible" });
+  const B = new Function("localStorage", "window", "document", "setTimeout", "clearTimeout", "setInterval", js + `
+;return { app, stats, statsSend, dirty: () => { statsDirty = true; statsSent = 0; } };`)(ls, win, doc, NT, () => {}, NT);
+  const sent = []; win.AC_STATS = { write: d => sent.push(JSON.parse(JSON.stringify(d))) }; win.AC_AUTH = { user: () => ({ name: "x".repeat(300) }) };
+  B.app.settings.me = { name: "y".repeat(300) }; B.stats.err = { t: 1, m: "E ".repeat(400), view: "v".repeat(100) };
+  for (const adm of [false, true]) { B.app.isAdmin = adm; B.dirty(); B.statsSend(true); }
+  ok(top && dev && err && sent.length === 2, "stats vs rules: the allowed field names are read from tools/firestore.rules");
+  const bad = [];
+  for (const d of sent) {
+    for (const k of Object.keys(d)) if (!top.includes(k)) bad.push(k);
+    for (const k of ["name", "account"]) if (typeof d[k] !== "string" || d[k].length > lim("statsOk", k)) bad.push(k + " length");
+    if (typeof d.signedIn !== "boolean" || typeof d.lists !== "number" || typeof d.updated !== "number" || !Array.isArray(d.lenses)) bad.push("types");
+    for (const v of Object.values(d.dev || {})) {
+      for (const k of Object.keys(v)) if (!dev.includes(k)) bad.push("dev." + k);
+      for (const k of ["mins", "exports", "shares", "made", "days", "first", "last", "errs"]) if (v[k] !== undefined && typeof v[k] !== "number") bad.push("dev." + k + " type");
+      if (typeof v.ver !== "string" || v.ver.length > lim("devOk", "ver")) bad.push("dev.ver");
+      if (v.err) { for (const k of Object.keys(v.err)) if (!err.includes(k)) bad.push("err." + k); if (v.err.m.length > lim("errOk", "m") || v.err.view.length > lim("errOk", "view")) bad.push("err length"); }
+    }
+  }
+  ok(!bad.length, "stats vs rules: everything sent, from an ordinary account and the maker's, is a field the rules allow, of its type and length" + (bad.length ? ": " + [...new Set(bad)].join(", ") : ""));
+})();
