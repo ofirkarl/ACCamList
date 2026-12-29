@@ -757,7 +757,19 @@ function impMatch2(hid, name, sec) {
   const r = impMatch1(hid, name, sec), w = impMatchName(name).trim();
   if (r.kind === "sure" && r.id && IMP_BARE.test(w)) { const e = ITEM.get(r.id), lt = impToks(w), bt = impToks(e.it.brand || "");
     if (impToks(e.it.name).some(x => !lt.includes(x) && !(x === "camera" && /\bcamera\b/i.test(e.it.brand || "")) && !lt.includes(x.replace(/s$/, "")) && !lt.map(y => y.replace(/s$/, "")).includes(x.replace(/s$/, "")) && !bt.includes(x) && !impNum(x) && !IMP_GENERIC.has(x))) return { ...r, kind: "maybe" }; }   // "+ ידיות": Diff-e-rent's "Handles Set" stays sure
+  if (r.kind === "sure" && r.id && impOtherFits(name, r)) return { ...r, kind: "maybe" };
   return r;
+}
+/* sure only when no other item fits better (ACC Boss 29.12): a word of the line that the pick's name lacks, found in another of the
+   choices of the same category that also holds every word of the pick ("קוב 5 פתוח": open, the Open Face Apple Box beside the plain 5"), makes it one to check */
+function impOtherFits(name, r) {
+  const e = ITEM.get(r.id); if (!e) return false;
+  const st = w => w.replace(/s$/, ""), mine = new Set(impToks(e.it.name).map(st)), bt = new Set(impToks(e.it.brand || "").map(st));
+  const extra = impToks(impMatchName(name)).filter(w => w.length >= 3 && !w.startsWith("+") && !impNum(w) && !IMP_GENERIC.has(w) && !mine.has(st(w)) && !bt.has(st(w)) && /^[a-z]+$/.test(w));   // words only: no T1.5, no sizes
+  if (!extra.length) return false;
+  const core = [...mine].filter(w => !bt.has(w) && !impNum(w) && /^[a-z]+$/.test(w));   // the other is the same thing and more: it holds every word of the pick
+  return (r.opts || []).some(o => o.id !== r.id && (o.sc || 0) >= 0.3 && ITEM.has(o.id) && ITEM.get(o.id).c.id === e.c.id
+    && (t => extra.some(w => t.has(st(w))) && core.every(w => t.has(w)))(new Set(impToks(ITEM.get(o.id).it.name).map(st))));
 }
 function impMatch1(hid, name, sec) {
   const ix = impIndex(hid);

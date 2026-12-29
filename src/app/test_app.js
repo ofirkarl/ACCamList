@@ -4507,3 +4507,10 @@ global.verTest = async () => {
   }
   ok(!bad.length, "stats vs rules: everything sent, from an ordinary account and the maker's, is a field the rules allow, of its type and length" + (bad.length ? ": " + [...new Set(bad)].join(", ") : ""));
 })();
+// Import: sure only when no other item fits better (ACC Boss 29.12): a word of the line the pick lacks, in another choice that holds every word of the pick
+{ const LS0 = global.localStorage, s0 = {}; global.localStorage = { getItem: k => s0[k] ?? null, setItem: (k, v) => { s0[k] = v; }, removeItem: k => { delete s0[k]; } };   // the catalog as published, not one edited by the tests above
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impMatch };")(), nm = id => (R.ITEM.get(id) || { it: { name: "" } }).it.name; global.localStorage = LS0;
+  const m = R.impMatch("utopia", "קוב 5 פתוח"), o = (m.opts || []).map(x => nm(x.id));
+  ok(m.kind === "maybe" && o.some(n => /Open Face Apple Box/.test(n)) && o.some(n => /Apple Box 5/.test(n)), `import: "open 5 cube" is to check between the plain 5" and the Open Face Apple Box: ${m.kind} ${o.join(" / ")}`);
+  ok(R.impMatch("utopia", "קוב 5").kind === "sure" && R.impMatch("utopia", "Open Face Cube").kind === "sure" && R.impMatch("utopia", "SD/CF Card Reader").kind === "sure", "import: the plain 5\", the Open Face Apple Box and a reader named in full stay sure");
+  ok(R.impMatch("ag", "קורא כרטיסים USB3: SD/CF").kind === R.impMatch("ag", "SD/CF Card Reader").kind, "import: a word the other choice has only in passing (USB of USB-C) doesn't make a reader one to check"); }
