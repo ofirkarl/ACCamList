@@ -1022,7 +1022,7 @@ function impParse(text, hid) {
   /* what the list's other lines say (Learning Curve 22.12, ACC Boss's ruling): the bowl of its head, for a high hat that names none (a
      Sachtler 20 takes 100mm; an O'Connor 2575, a Ronford 150mm), and the mount of its camera, for a "PL Adapter" that names no other mount */
   const ctxT = rows.map(r => impHeb(r.name || "")).join(" \n ").toLowerCase();
-  const bowls = new Set([...(/\bsachtler\s*(?:video\s*)?(?:14|15|16|18|20|25)\b|זכטלר\s*(?:14|15|16|18|20|25)\b|\bcartoni\b|\bo'?con+or\s*1030/.test(ctxT) ? [100] : []), ...(/\bo'?con+or\s*(?:2065|2560|2575)|אוקונור\s*25|\bronford\b|\barri\s*(?:2575|head)/.test(ctxT) ? [150] : [])]);
+  const bowlsOf = ctxT => new Set([...(/\bsachtler\s*(?:video\s*)?(?:14|15|16|18|20|25)\b|זכטלר\s*(?:14|15|16|18|20|25)\b|\bcartoni\b|\bo'?con+or\s*1030/.test(ctxT) ? [100] : []), ...(/\bo'?con+or\s*(?:2065|2560|2575)|אוקונור\s*25|\bronford\b|\barri\s*(?:2575|head)/.test(ctxT) ? [150] : [])]), bowlsAll = bowlsOf(ctxT);
   const camMount = (() => { const ms = new Set(); for (const r of rows) { const m = impMatch(hid, r.name, r.sec), e = m.kind === "sure" && ITEM.get(m.id); if (!e || !e.it.camera) continue;
     const n = e.it.name, x = /\b(lpl|pl|ef|rf|e|l|g|x|z)[\s-]?mount\b/i.exec(n); ms.add(x ? x[1].toUpperCase() : /^sony\b/i.test(n) ? "E" : /alexa (?:35|mini lf|lf)/i.test(n) ? "LPL" : /lumix|panasonic s/i.test(n) ? "L" : "?"); }
     return ms.size === 1 ? [...ms][0] : ""; })();
@@ -1031,12 +1031,16 @@ function impParse(text, hid) {
     const ms = new Set((e.it.name.match(/(?:^|[^a-z])(lpl|pl|ef|rf|e|l)(?=[^a-z]|$)/gi) || []).map(x => x.replace(/[^a-z]/gi, "").toUpperCase())); if (!ms.size) continue;
     all = all ? new Set([...all].filter(x => ms.has(x))) : ms; }
     return !all || !all.size ? "" : all.has("PL") ? "PL" : all.size === 1 ? [...all][0] : ""; })();
-  const ctxPick = name => {
-    const t = impMatchName(name).toLowerCase();
+  const ctxPick = (name, main) => {   // main: the item a part comes with ("זכטלר 18 + בייבי": its head's bowl, whatever the list's other heads take)
+    const t = impMatchName(name).toLowerCase(), mb = main && bowlsOf(impHeb(main).toLowerCase()), bowls = mb && mb.size ? mb : bowlsAll;
     if (lensMount && /\b(?:extender|tele-?converter|doubler)\b/.test(t) && !/\b(?:ef|pl|lpl|e[\s-]?mount|fe|rf|canon|sony|ibe|angenieux|fujinon|zeiss|nikon)\b/.test(t)) {   // an extender for the list's lenses: PL lenses, the PL one (ACC Boss's ruling 22.12)
       const c = impMatch(hid, name), re = new RegExp("(^|[^a-z])" + lensMount + "(?![a-wyz])", "i"), o = c.opts.find(x => re.test(ITEM.get(x.id).it.name) && /extender|converter|doubler/i.test(ITEM.get(x.id).it.name));   // "PLx2" too; an extender, never a probe lens "2x"
       if (o) return { ...c, kind: "maybe", id: o.id, opts: [o, ...c.opts.filter(x => x !== o)] }; }
-    if (bowls.size === 1 && /\bhi(?:gh)?[\s-]?hat\b|\bhighhat\b/.test(t) && !/\d{3}\s*mm|mitchell/.test(t)) { const b = [...bowls][0], c = impMatch(hid, `${name} ${b}mm bowl`); if (c.kind !== "none" && new RegExp(b + " *mm").test(ITEM.get(c.id).it.name)) return c; }
+    const tk = impToks(t);
+    // baby legs for the list's head (ACC Boss 29.12, "זכטלר 18 + בייבי"): the house's only baby legs with that bowl
+    if (bowls.size === 1 && tk.includes("baby") && !/\d{3}\s*mm|mitchell|flat/.test(t)) { const b = [...bowls][0], re = new RegExp("(^|\\D)" + b + " *mm"), c = impMatch(hid, name), w = c.opts.filter(o => /\bbaby\b/i.test(ITEM.get(o.id).it.name) && re.test(ITEM.get(o.id).it.name));
+      if (w.length === 1) return { ...c, kind: "sure", id: w[0].id, opts: [w[0], ...c.opts.filter(o => o !== w[0])] }; }
+    if (bowls.size === 1 && (/\bhi(?:gh)?[\s-]?hat\b|\bhighhat\b/.test(t) || tk.includes("hihat")) && !/\d{3}\s*mm|mitchell/.test(t)) { const b = [...bowls][0], c = impMatch(hid, `${name} ${b}mm bowl`); if (c.kind !== "none" && new RegExp(b + " *mm").test(ITEM.get(c.id).it.name)) return c; }
     if (camMount && camMount !== "PL" && camMount !== "?" && /\bpl\b/.test(t) && /\badapt/.test(t) && !/\b(?:lpl|ef|rf|e|l|g|x|z|m4\/3|micro)\b(?![\s-]*pl)/.test(t.replace(/\bpl\b/, ""))) {
       const c = impMatch(hid, `PL to ${camMount}-Mount adapter`); if (c.kind !== "none" && new RegExp("(^|[^a-z])" + camMount + "[ -]?mount", "i").test(ITEM.get(c.id).it.name)) return c; }
     return null;
@@ -1082,12 +1086,18 @@ function impParse(text, hid) {
     const g = out.length, main = { ...one(r, parts[0]), grp: g, part: 0, whole: r.name, pn: true, kids: [] }; out.push(main);
     const fw = /\s+for\s+/i.test(parts[0]) && impToks(parts[0].split(/\s+for\s+/i)[0]);   // "Block Battery for Alexa 35": a battery, not the camera
     if (fw && !main.learned && main.id && !fw.some(w => ITEM.get(main.id).it.name.toLowerCase().includes(w))) Object.assign(main, { kind: "none", id: "", init: "" });
-    const mt = main.id && ITEM.has(main.id) && new Set(impToks(ITEM.get(main.id).it.name)), tool = IMP_ROLE.some(w => impToks(impMatchName(parts[0])).includes(w));   // "Card reader: AXS + SD/CF + CFexpress Type A": the slots it reads, not cards
+    const mt = main.id && ITEM.has(main.id) && new Set(impToks(ITEM.get(main.id).it.name)), tool = ["reader", "charger", "dock", "hub"].some(w => impToks(impMatchName(parts[0])).includes(w));   // "Card reader: AXS + SD/CF + CFexpress Type A": the slots it reads, not cards (a cable, a plate: "+ תוף", "+ ננו-קלמפ" are things of their own, ACC Boss 29.12)
     parts.slice(1).forEach((p0, j) => {
       const pl = impLine(p0), p = pl && pl.saidQty ? pl.name : p0, pq = pl && pl.saidQty ? pl.qty : 0;   // "+ 4*מייפר": a part with its own count (Ofir 21.12)
-      const x = one(r, p, pq ? impMatch(hid, p, r.sec) : impPartMatch(hid, p, parts[0]));   // a part with its own count is a thing of its own
+      let pm = pq ? impMatch(hid, p, r.sec) : impPartMatch(hid, p, parts[0], main.id), cx = false;   // a part with its own count is a thing of its own
+      if (pm.kind !== "sure" && !pq) { const c = ctxPick(p, parts[0]); if (c && c.kind === "sure" && c.id !== main.id) { pm = c; cx = true; } }   // the list's context: "+ הייהט" after a Sachtler 18, the 100mm bowl
+      const x = one(r, p, pm);
       const pt = impToks(impMatchName(p)); if (mt && pt.length && pt.every(w => mt.has(w))) return;   // (a Hebrew word the glossary doesn't know is no proof: kept)   // "SmallHD 702 + Bolt RX": the item has it in it already (Ofir 21.12)
-      if (x.kind === "sure" && !tool && x.id !== main.id && (x.id !== whole.id || whole.kind !== "sure") && (/[a-z]{2}/i.test(p) || pq) && !out.slice(g).some(o => o.id === x.id)) out.push({ ...x, qty: pq || 1, note: "", kind: pq ? x.kind : main.kind, grp: g, part: j + 1, pn: true });   // a part in Hebrew ("מאריך לריאלטו") stays under the item
+      /* a part found for sure is a line of its own (Ofir 21.12, option A); one in Hebrew too (ACC Boss 29.12: "+ תוף", "+ ננו-קלמפ"), unless it
+         is a thing of the item itself ("מאריך לריאלטו" after a Venice: the Rialto names the Venice). Its count is 1 unless the text gives one:
+         to check when the item's line has more than one, or when the list's context chose it */
+      const heb = !/[a-z]{2}/i.test(p) && !pq;
+      if (x.kind === "sure" && !tool && x.id !== main.id && (x.id !== whole.id || whole.kind !== "sure") && (!heb || impPartOwn(x.id, main.id, p)) && !out.slice(g).some(o => o.id === x.id)) out.push({ ...x, qty: pq || 1, note: "", kind: pq ? x.kind : cx || heb || r.qty > 1 ? "maybe" : main.kind, grp: g, part: j + 1, pn: true });
       else if (!drop[impKey(parts[0]) + "|" + impKey(p)]) main.kids.push({ name: p0.slice(0, 120) });   // unless you left it out before
     });
   }
@@ -1167,14 +1177,26 @@ const impJoinParts = s => { s = String(s || ""); const d = s.search(/\s[–-]\s+
 const impJoinParts0 = s => String(s || "").split(IMP_JOIN).reduce((a, x) => { const l = a[a.length - 1];   // inside a bracket: one part ("(long bars + lens support)")
     if (l != null && (l.split("(").length > l.split(")").length)) a[a.length - 1] = l + " + " + x; else a.push(x); return a; }, []).map(x => x.replace(/^[\s,\-–:]+|[\s,\-–:]+$/g, "")).filter(x => /[a-z]{2}|[א-ת]{2}/i.test(x.replace(/\d\s*mm/gi, " ")));   // a part in Hebrew too ("+ קייג' לריאלטו"); "& 30-80mm": the same lens's other focal, not a part
 /* a part matched with the line's first item as context: "Charger for 24v Brick" is the battery's charger */
-function impPartMatch(hid, text, first) {
+/* a part that is a thing of the main item stays under it (ACC Boss 29.12): one named only by what it is to the item ("+ סטנד", "+ קייג'",
+   "+ מתאם לוילוק": its stand, cage, plate, cable, case), or an item made for the main one ("Rialto … For Sony Venice" after a Venice) */
+const IMP_OWNOF = new Set(["cable", "case", "plate", "stand", "cage", "rod", "bracket", "adapter", "adaptor", "housing", "cloth", "vmount", "bmount", "goldmount"]);
+function impPartOwn(id, mainId, p) {
+  if (!ITEM.has(id)) return false;
+  if (impToks(impMatchName(p)).every(w => IMP_GENERIC.has(w) || IMP_OWNOF.has(w) || impNum(w))) return false;
+  if (!mainId || !ITEM.has(mainId)) return true;
+  const m = ITEM.get(mainId).it, bt = new Set(impToks(m.brand || "")), mw = impToks(m.name).filter(w => w.length >= 3 && /[a-z]/.test(w) && !bt.has(w) && !IMP_GENERIC.has(w));   // "fx3" too
+  const f = /\bfor\b(.*)$/i.exec(ITEM.get(id).it.name), ft = f ? new Set(impToks(f[1])) : null;
+  return !(ft && mw.some(w => ft.has(w)));
+}
+function impPartMatch(hid, text, first, mainId) {
   const ctx = String(first || "").replace(/\s+for\s+.*$/i, "").trim();
   // the item's battery system goes with the part ("Swit V-Lock Batteries + Quad Charger": a V-Mount charger, Learning Curve 22.12)
   const bs = IMP_KINDS.find(s => s.has("vmount")), sys = impToks(ctx).find(w => bs.has(w));
-  if (sys && !impToks(text).some(w => bs.has(w))) { const c = impMatch(hid, `${text} ${sys}`); if (c.kind !== "none") return c; }
   const a = impMatch(hid, text);
+  if (sys && !impToks(text).some(w => bs.has(w))) { const c = impMatch(hid, `${text} ${sys}`); const other = a.id && ITEM.has(a.id) && impToks(ITEM.get(a.id).it.name).some(w => bs.has(w) && w !== sys);
+    if (c.kind !== "none" && (other || !(a.kind === "sure" && c.kind !== "sure"))) return c; }   // found for sure alone, and of no other system, that ("פלטת וילוק + ננו-קלמפ": a clamp, not a battery; "V-Lock Batteries + Quad Charger": never the B-Mount one)
   const b = ctx && !impToks(text).some(w => impToks(ctx).includes(w)) ? impMatch(hid, `${text} for ${ctx}`) : null;
-  return b && b.opts.length && !(a.kind === "sure" && b.kind !== "sure") ? b : a;   // found for sure alone: that ("+ ARRI Cforce Mini Motor" after a Cvolution)
+  return b && b.opts.length && !(a.kind === "sure" && b.kind !== "sure") && !(mainId && b.id === mainId) ? b : a;   // found for sure alone: that ("+ ARRI Cforce Mini Motor" after a Cvolution); never the item itself ("+ בייבי" after a Sachtler 18 is not the head)
 }
 /* "NDF 0.3, 0.6 (4x5.6)" at a house that has its NDs one by one (Diff-e-rent, Glikson): a line for each filter. At a house
    whose NDs come as sets (Utopia, Fitussi) the line stays one, and the set gets those filters */

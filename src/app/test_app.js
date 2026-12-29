@@ -2528,7 +2528,7 @@ ok(/class="au-head"><h3 class="plain">Sign in<\/h3><button class="au-x" type="bu
   ok(/240Wh/.test(nm(R[0].id)) && k && /D-3004S/.test(nm(k.id)), "import: Swit V-Lock 260w offers Swit's 240Wh first; its Quad Charger, made a line, is a V-Mount charger"); A.setImp(null);
   ok(/150Wh/.test(nm(P1("Medium Size V-Lock Batteries")[0].id)), "import: medium V-Lock batteries offer the ones near 150Wh first");
   r = P1("1* איזיריג וריו 5 +stablearm (+שאקל צפרדע)"); ok(r.length === 1 && /Vario 5 \+ Stabil Arm/.test(nm(r[0].id)) && r[0].kids.some(x => x.name === "שאקל צפרדע"), "import: parts the house has as one item stay one; the rest is under it");
-  r = P1("זכטלר 20 (+ בייבי + הייהט)"); ok(r.length === 1 && r[0].kids.map(x => x.name).join() === "בייבי,הייהט", "import: \"(+ בייבי + הייהט)\" are parts under the head, not lost");
+  r = P1("זכטלר 20 (+ בייבי + הייהט)"); ok(/Sachtler/.test(nm(r[0].id)) && r.some(x => x.part > 0 && /Baby Legs/.test(nm(x.id)) && x.kind === "maybe") && r.some(x => x.part > 0 && /High Hat/.test(nm(x.id)) && x.kind === "maybe"), "import: \"(+ בייבי + הייהט)\" are not lost: the head's baby legs and high hat, lines to check (ACC Boss 29.12)");
   r = P1("CMOTION Cvolution + ARRI Cforce Mini Motor"); ok(r.length === 2 && /cforce Mini Motor/.test(nm(r[1].id)) && r[1].kind === "sure", "import: an English part found for sure alone is its own line");
   r = P1("מיני גריפ-סטנד – פוקוס+במאי/צלם")[0]; ok(r.name === "מיני גריפ-סטנד" && r.note === "פוקוס+במאי/צלם", "import: who a Hebrew line is for, after a spaced dash, is its note, \"+\" and all");
   ok(P1("2* חצובה – בייבי")[0].name === "חצובה – בייבי", "import: a Hebrew kind after a dash stays the item's name");
@@ -4523,3 +4523,18 @@ global.verTest = async () => {
   R.setImp({ hid: "utopia", rows: rows.map((r, i) => ({ ...r, i })), ready: false, text: "" });
   ok(/A note on the list/.test(R.impRowHtml({ ...p, i: rows.indexOf(p) })) && /נבדוק/.test(R.impRowHtml({ ...p, i: rows.indexOf(p) })), "import: the check shows it, with its words and 'A note on the list'");
   ok(c && !c.prose && c.qty === 3, "import: a counted line with sentences in brackets stays an item"); R.setImp(null); }
+// Import: a part after "+" that the house has by itself is a line of its own, to check (ACC Boss 29.12; Ofir 21.12, option A)
+{ const LS0 = global.localStorage, s0 = {}; global.localStorage = { getItem: k => s0[k] ?? null, setItem: (k, v) => { s0[k] = v; }, removeItem: k => { delete s0[k]; } };
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impParse };")(), nm = id => (R.ITEM.get(id) || { it: { name: "" } }).it.name; global.localStorage = LS0;
+  const NL = String.fromCharCode(10), P = t => R.impParse(t, "utopia"), own = (rows, re) => rows.find(r => r.part > 0 && re.test(nm(r.id)));
+  let rs = P("1* זכטלר 18 + בייבי + הייהט" + NL + "1* O'Connor 2575D");
+  const bl = own(rs, /Baby Legs 100mm/), hh = own(rs, /High Hat With 100mm/);
+  ok(bl && hh && bl.kind === "maybe" && hh.kind === "maybe" && bl.qty === 1 && !(rs[0].kids || []).length, `import: "Sachtler 18 + baby + hi-hat" gives the head, and the baby legs and high hat with its 100mm bowl as lines to check, whatever bowl the list's other head takes: ${rs.map(r => r.kind + " " + nm(r.id)).join(" / ")}`);
+  ok(!rs.some(r => r.part > 0 && /Sachtler/.test(nm(r.id))), "import: a part is never read as the item it comes with (baby legs are not the head)");
+  rs = P("4* BNC Cable + תוף"); const d = own(rs, /BNC Drum/);
+  ok(d && d.kind === "maybe" && d.qty === 1 && rs[0].qty === 4, "import: a part in Hebrew found for sure ('+ drum' after BNC cables) is its own line: count 1, to check; the cables keep their 4");
+  rs = P("3* V-Mount Plate + ננו-קלמפ"); ok(own(rs, /Nano Clamp/), "import: '+ nano clamp' after a plate is its own line (a plate's part is not a slot of it)");
+  rs = P("1* FX3 + קייג' + סטנד");
+  ok(!rs.some(r => r.part > 0) && (rs[0].kids || []).length === 2, `import: what is the item's own ('+ cage', '+ stand') stays under it: ${rs.map(r => r.kind + " " + nm(r.id)).join(" / ")} kids ${(rs[0].kids || []).map(k => k.name).join("|")}`);
+  rs = P("Sony Venice 2 + מאריך לריאלטו"); ok(!rs.some(r => r.part > 0 && /Rialto/.test(nm(r.id))), "import: an item made for the main one (the Rialto for a Venice) stays under it");
+  rs = P("2* Card Reader: AXS + SD/CF"); ok(!rs.some(r => r.part > 0), "import: the slots a reader reads stay its slots"); }
