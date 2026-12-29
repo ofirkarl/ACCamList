@@ -1129,6 +1129,10 @@ function impParse(text, hid) {
       const pl = impLine(p0), p = pl && pl.saidQty ? pl.name : p0, pq = pl && pl.saidQty ? pl.qty : 0;   // "+ 4*מייפר": a part with its own count (Ofir 21.12)
       let pm = pq ? impMatch(hid, p, r.sec) : impPartMatch(hid, p, parts[0], main.id), cx = false;   // a part with its own count is a thing of its own
       if (pm.kind !== "sure" && !pq) { const c = ctxPick(p, parts[0]); if (c && c.kind === "sure" && c.id !== main.id) { pm = c; cx = true; } }   // the list's context: "+ הייהט" after a Sachtler 18, the 100mm bowl
+      // a reader after cards ("256GB SD Cards + Reader", ACC Boss 29.12): the house's reader of those cards, a line of its own to check
+      const rk = !pq && impToks(impMatchName(p)).every(w => /^(?:readers?|card|cards|usb\d?|c)$/.test(w)) && impToks(impMatchName(p)).some(w => /^readers?$/.test(w)) && (impCards(hid, parts[0]) || {}).kind;
+      if (rk) { const rd = typeof resolveReader === "function" && resolveReader(rk, hid), m2 = impMatch(hid, `${impCardText(rk)} card reader`), ids = [...new Set([rd && rd.id, ...m2.opts.map(o => o.id)].filter(id => id && ITEM.has(id) && /\breader\b/i.test(ITEM.get(id).it.name)))];
+        if (ids.length && !out.slice(g).some(o => o.id === ids[0])) { out.push({ ...one(r, p, { kind: "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: 0.6 })), nd: [] }), qty: 1, note: "", kind: "maybe", grp: g, part: j + 1, pn: true }); return; } }
       const x = one(r, p, pm);
       const pt = impToks(impMatchName(p)); if (mt && pt.length && pt.every(w => mt.has(w))) return;   // (a Hebrew word the glossary doesn't know is no proof: kept)   // "SmallHD 702 + Bolt RX": the item has it in it already (Ofir 21.12)
       /* a part found for sure is a line of its own (Ofir 21.12, option A); one in Hebrew too (ACC Boss 29.12: "+ תוף", "+ ננו-קלמפ"), unless it

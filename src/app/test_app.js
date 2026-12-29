@@ -4673,3 +4673,9 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
   const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impParse };")(), nm = id => (R.ITEM.get(id) || { it: { name: "" } }).it.name; global.localStorage = LS0;
   const rs = R.impParse("EASYRIG Vario 5 + STABIL Arm + צפרדע", "utopia");
   ok(/Vario 5 \+ Stabil Arm/.test(nm(rs[0].id)) && rs[0].kind === "sure" && !rs.some(r => r.part > 0 && /Vario 5$/.test(nm(r.id))), `import: the house's "Vario 5 + Stabil Arm" stays one item when more follows it: ${rs.map(r => r.kind + " " + nm(r.id)).join(" / ")}`); }
+// Import: a reader after cards is the house's reader of those cards, a line to check (ACC Boss 29.12)
+{ const LS0 = global.localStorage, s0 = {}; global.localStorage = { getItem: k => s0[k] ?? null, setItem: (k, v) => { s0[k] = v; }, removeItem: k => { delete s0[k]; } };
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impParse };")(), nm = id => (R.ITEM.get(id) || { it: { name: "" } }).it.name; global.localStorage = LS0;
+  let rs = R.impParse("5x 256GB SD V90 Cards + Reader", "utopia"); const rd = rs.find(r => r.part > 0);
+  ok(rd && rd.kind === "maybe" && /\bSD\b.*Reader/.test(nm(rd.id)) && rd.qty === 1, `import: a reader after SD cards is the house's SD reader, a line to check: ${rs.map(r => r.kind + " " + nm(r.id)).join(" / ")}`);
+  rs = R.impParse("2x Sony FX3 + Reader", "utopia"); ok(!rs.some(r => r.part > 0), "import: a reader after a camera is no card's reader: it stays under"); }
