@@ -212,7 +212,7 @@ const SAME = [
 //   - Find a lens's ruler labels (.lf-tk): numbers on a scale, not buttons with words (ACC Boss 29.12, point 8);
 //   - the add row's item chip (.qa .qt) may end its item's name in … (approved 28.12; the whole name in its label and its sheet)
 const EDGE = `(SEL) => {
-  const vis = el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 2 && r.height > 2 && cs.visibility !== "hidden" && +cs.opacity > 0.05; };
+  const vis = el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); if (!(r.width > 2 && r.height > 2 && cs.visibility !== "hidden")) return false; for (let a = el; a; a = a.parentElement) if (+getComputedStyle(a).opacity < 0.05) return false; return true; };   // a faded-out layer (the add row's words while a field is open) is not seen
   const els = [...document.querySelectorAll(SEL)].filter(vis), out = [];
   const sig = el => el.tagName.toLowerCase() + [...el.classList].map(c => "." + c).join("") + (el.dataset.act ? "[" + el.dataset.act + "]" : "");
   for (const el of els) {
@@ -226,7 +226,7 @@ const EDGE = `(SEL) => {
       const rg = document.createRange(); rg.selectNodeContents(n);
       for (const r of rg.getClientRects()) if (r.width > 0.5 && r.height > 0.5) rects.push(r);
       for (const m of n.textContent.matchAll(/\\S+/g)) { const w = document.createRange(); w.setStart(n, m.index); w.setEnd(n, m.index + m[0].length);
-        const tops = [...new Set([...w.getClientRects()].filter(r => r.width > 0.5).map(r => Math.round(r.top / 3)))]; if (tops.length > 1) words.push(m[0]); }
+        const tops = [...new Set([...w.getClientRects()].filter(r => r.width > 0.5).map(r => Math.round(r.top / 3)))]; if (tops.length > 1) { const ww = [...w.getClientRects()].reduce((a, r) => a + r.width, 0), ec = getComputedStyle(el), cw = el.getBoundingClientRect().width - parseFloat(ec.paddingLeft) - parseFloat(ec.paddingRight) - parseFloat(ec.borderLeftWidth) - parseFloat(ec.borderRightWidth); words.push(ww > cw - 1 ? "\u00a7" + m[0] : m[0]); } }   // \u00a7: the word alone is longer than its whole line, so it can only break inside
     }
     if (!rects.length) continue;   // icon only
     const b = el.getBoundingClientRect(), cs = getComputedStyle(el), txt = el.textContent.trim();
@@ -256,10 +256,10 @@ const EDGE = `(SEL) => {
 }`;
 const EDGE_SEL = 'button, .btn, label.btn, a.btn, [role=button], [role=tab], [role=menuitem], .chip, .seg > *', EDGE_SKIP = ".lf-tk", EDGE_CLIP_OK = ".qt";
 const edgeWhy = x => { const bad = [], warn = [], t = `"${x.text.slice(0, 28)}" in ${x.sig}`;
-  if (x.kind === "button") { const s = Math.min(x.L, x.R), v = Math.min(x.T, x.B); if (s < 8) bad.push(`words ${s}px from the side (8): ${t}`); if (v < 4) bad.push(`words ${v}px from the top or bottom (4): ${t}`); }
-  else if (x.L < 0 || x.R < 0) bad.push(`words past the side: ${t}`);
+  if (x.kind === "button" && !x.cok) { const s = Math.min(x.L, x.R), v = Math.min(x.T, x.B); if (s < 8) bad.push(`words ${s}px from the side (8): ${t}`); if (v < 4) bad.push(`words ${v}px from the top or bottom (4): ${t}`); }
+  else if (!x.cok && (x.L < 0 || x.R < 0)) bad.push(`words past the side: ${t}`);
   if (x.clip && !x.cok) bad.push(`words clipped: ${t}`);
-  for (const m of x.mid) (/[-–\/]/.test(m) ? warn : bad).push(`"${m}" broken ${/[-–\/]/.test(m) ? "at its hyphen or slash" : "in the middle"}: ${t}`);
+  for (const m of x.mid) if (m[0] === "\u00a7") warn.push(`"${m.slice(1)}" longer than its whole line, broken inside (allowed): ${t}`); else (/[-–\/]/.test(m) ? warn : bad).push(`"${m}" broken ${/[-–\/]/.test(m) ? "at its hyphen or slash" : "in the middle"}: ${t}`);
   if (x.over) bad.push(`runs onto ${x.over.slice(0, 2).map(o => `"${o}"`).join(", ")}: ${t}`);
   return { bad, warn }; };
 const BTN_R = h => (Math.round(h) >= 40 ? "12px" : "10px");
@@ -568,7 +568,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
     for (const x of r.looks || []) LOOKS.push({ scr: name, ...x }); for (const x of r.warn || []) WARN.add(x); for (const x of r.inl || []) INL.push(x);
     { const ex = await pg.evaluate(({ EDGE, SEL, SKIP, CLIP }) => { const r = eval(EDGE)(SEL); return r; }, { EDGE, SEL: EDGE_SEL, SKIP: EDGE_SKIP, CLIP: EDGE_CLIP_OK });   // EDGE: the words' margin in every button
       for (const x of ex) { if (new RegExp("(^|[ .])" + EDGE_SKIP.slice(1) + "(\\.|\\[|$)").test(x.sig)) continue; x.cok = new RegExp("(^|[ .])" + EDGE_CLIP_OK.slice(1) + "(\\.|\\[|$)").test(x.sig);
-        const { bad: b2, warn: w2 } = edgeWhy(x); for (const y of b2) bad.push(`${name} @${w}px x${k}: edge: ${y}`); if (w2.length) WARN.add(`edge: words broken at a hyphen or slash in ${x.sig} (allowed)`); } }
+        const { bad: b2, warn: w2 } = edgeWhy(x); for (const y of b2) bad.push(`${name} @${w}px x${k}: edge: ${y}`); if (w2.length) WARN.add(`edge: words broken at a hyphen or slash, or longer than the whole line, in ${x.sig} (allowed)`); } }
     for (const e of errs) bad.push(`${name} @${w}px x${k}: page error ${e}`);
     await pg.close();
   }

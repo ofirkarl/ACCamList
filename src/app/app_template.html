@@ -448,7 +448,7 @@ details.sub.drop-before { box-shadow: inset 0 3px 0 var(--accent); }
 details.sub.drop-after { box-shadow: inset 0 -3px 0 var(--accent); }
 /* item names: a little smaller, kept on one line where they fit, broken only between whole pieces */
 
-.u { display: inline-block; }
+.u { display: inline-block; max-width: 100%; }   /* never wider than its line: a word longer than the line breaks inside it (break-word) rather than run under the pencil or the counter (29.12) */
 .nm-btn:hover .u { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 /* a lens set on one flowing line, each lens with its stop */
 .lens-line { display: block; font-size: var(--fs-sm); line-height: 1.5; color: var(--muted); margin-top: 1px; }
@@ -2725,7 +2725,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .item > .ext.corner { top: 7px; right: 12px; }
 .item.has-link > .info > .nm-row { padding-inline-end: 26px; }
 .item > .info > .nm-row { display: block; line-height: 22px; }
-.item > .info > .nm-row > .nm { overflow-wrap: break-word; }
+.item > .info > .nm-row, .item > .info > .nm-row > .nm { overflow-wrap: break-word; }   /* on the line's block too: a word longer than the line (HERO9/HERO10/…) breaks there, never under the pencil (29.12) */
 .item > .ctl, .item.has-link > .ctl { position: absolute; right: 12px; bottom: 9px; margin: 0; }
 .ctl-sp { display: inline-block; width: 100px; height: 34px; vertical-align: middle; }
 .ctl-sp.blk { display: block; margin-top: 4px; }
@@ -2803,7 +2803,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .lines li.line { padding-inline-start: 34px; }
 .line .l-grid.l-g2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n r" "m r" "c c"; column-gap: 10px; row-gap: 4px; align-items: start; position: static; }
 .line .l-g2 > .nm-col { grid-area: n; align-self: start; grid-row: auto; }
-.line .l-g2 > .nm-col .nm { overflow-wrap: break-word; }
+.line .l-g2 > .nm-col, .line .l-g2 > .nm-col .nm { overflow-wrap: break-word; }
 .line .l-g2 > .l-meta { grid-area: m; align-self: start; }
 .line .l-g2 > .l-per { grid-area: c; min-width: 0; margin-top: 2px; }
 .line .l-g2 > .l-right { grid-area: r; grid-row: 1 / 3; display: grid; justify-items: end; row-gap: 6px; align-self: start; margin-top: -3px; }
