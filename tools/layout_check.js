@@ -65,7 +65,9 @@ const SCREENS = {
   homesel: `const mk = (n, h) => { const x = newProduction({ name: n, houseId: h }); app.productions.push(x); return x; }; const Q = [mk("Night exteriors - short film", "ag"), mk("סדרה - דרמה עונה 2", "different"), mk("Glikson test day", "glikson"), mk("Old list", "gone")]; app.view = "home"; app.sel = new Set([P.id, Q[1].id]); render();`,   // selecting, several: the one-only actions dimmed in place
   rules: `app.view = "rules"; render();`,
   browse: `app.browseP = { id: "browse", browse: true, name: "", houseId: "different", items: {} }; app.view = "browse"; app.tab = "add"; app.cat = "all"; render();`,   // until 23.12 this opened Home (no browseP)
-  favout: `app.view = "favs"; render();`,   // Favorites from Home, with the house picker
+  favout: `app.view = "favs"; render();`,
+  favlists: `savedLists().push({ id: "lc-sl", name: "Ronin 4D", houseId: "utopia", note: "גיבוי", items: H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).filter((x, i) => i % 50 === 0).slice(0, 9).map(it => ({ id: it.id, name: it.name, qty: 2 })) }, { id: "lc-sl2", name: "סט עדשות קומפקטי לצילומי יד", houseId: "utopia", items: [] }); app.pid = P.id; app.view = "production"; app.tab = "fav"; app.favTab = "lists"; render();`,   // Favorites > Lists in a production: each list names its house (ACC Boss 29.12)
+  favoutlists: `savedLists().push({ id: "lc-sl", name: "Ronin 4D", houseId: "utopia", items: H.categories.flatMap(c => c.subcategories.flatMap(s => s.items)).slice(0, 9).map(it => ({ id: it.id, name: it.name, qty: 2 })) }); app.settings.favHouse = "utopia"; app.favTab = "lists"; app.view = "favs"; render();`,   // the same from Home   // Favorites from Home, with the house picker
   // Add Gear's edit mode three deep (Ofir 24.12, option B): Diff-e-rent's Filters › Diffusers › Black Pro-Mist open, each open block ending in
   // one "+" with its folder's name; and the same with the folder's "+" menu open (New item / New folder in Black Pro-Mist), floating
   editdeep: `const E = newProduction({ name: "T", houseId: "different" }); app.productions.push(E); app.pid = E.id; app.view = "production"; app.tab = "add"; app.editCat = true; app.open = new Set(["filters", "filters/diffusers", "filters/diffusers/Black Pro-Mist"]); render();`,
@@ -265,7 +267,7 @@ const edgeWhy = x => { const bad = [], warn = [], t = `"${x.text.slice(0, 28)}" 
 const BTN_R = h => (Math.round(h) >= 40 ? "12px" : "10px");
 const ROLE = [
   ["circle", ".stepper button:not(.st-n), .mc-step button, .cx-x, .ub-btn, .lc-sw, .look-dot, .ch-sw, .nt-sw, .lc-line button, .pk-qdone, .cc-hide, .ok-tick"],
-  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .pv-fold, .handle, .sb-cancel, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star, .add-menu > button, .qa-tg, .qa-w > button, .qa .go"],   // .qa-*: the Camera List's add row, words in the row (Ofir 28.12)
+  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .sl-head, .pv-fold, .handle, .sb-cancel, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star, .add-menu > button, .qa-tg, .qa-w > button, .qa .go"],   // .qa-*: the Camera List's add row, words in the row (Ofir 28.12)
   ["segment", ".seg > button, .pc-tabs > button"],
   ["row", ".lf-row"], ["scale", ".lf-tk"],
   ["primary", ".btn.primary, .btn.pri"],

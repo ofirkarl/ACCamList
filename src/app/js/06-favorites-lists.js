@@ -251,7 +251,7 @@ const allBtn = (act, anyOpen) => `<button class="btn icon-btn lt-ico" type="butt
 const BACK_ICON_L = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>`;
 const ADD_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
 const BACK_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>`;
-const listSub = L => `<span class="sl-sub">${L.note ? `<span class="sl-note" dir="auto">${esc(L.note)}</span><span class="sl-dot" aria-hidden="true">·</span>` : ""}<span class="sl-cnt"><span class="num">${L.items.length}</span> item${L.items.length === 1 ? "" : "s"} · <span class="num">${listPcs(L)}</span> pcs</span></span>`;
+const listSub = L => `<span class="sl-sub">${(h => h ? `<span class="pc-house" data-house="${esc(h.id)}">${esc(h.name)}</span><span class="sl-dot" aria-hidden="true">·</span>` : "")(houseById(L.houseId))}${L.note ? `<span class="sl-note" dir="auto">${esc(L.note)}</span><span class="sl-dot" aria-hidden="true">·</span>` : ""}<span class="sl-cnt"><span class="num">${L.items.length}</span> item${L.items.length === 1 ? "" : "s"} · <span class="num">${listPcs(L)}</span> pcs</span></span>`;
 function savedListsHtml(p, h) {
   const mine = savedLists().filter(L => L.houseId === p.houseId), others = savedLists().length - mine.length;
   if (app.openList) { const L = savedLists().find(x => x.id === app.openList); if (L && L.houseId === p.houseId) return savedListOpenHtml(L); app.openList = null; }
@@ -273,8 +273,8 @@ function savedListOpenHtml(L) {
       ${listSub(L)}<span class="sl-bar">${mixBar(pp)}</span>
       <div class="sl-act wide">${cur() && cur().browse ? `<button class="btn primary sl-add sl-start" type="button" data-act="list-start" data-id="${esc(L.id)}">${ADD_ICON}<span>Start a production with it</span></button>` : `${listMulHtml(L, m)}<button class="btn primary sl-add" type="button" data-act="list-add" data-id="${esc(L.id)}">${ADD_ICON}<span>Add to list</span></button>`}</div></div>${secs}</div>`;
 }
-function favTabsHtml() { const f = favoritesFor(cur()), n = f.starred.length + f.custom.length, nl = savedLists().filter(L => L.houseId === cur().houseId).length, hn = (houseById(cur().houseId) || {}).name || "";
-  return `${cur().browse ? "" : `<p class="fav-house-note">Saved per rental house. These are ${esc(hn)}'s.</p>`}<div class="seg sm fav-tabs" role="group" aria-label="Favorites">${[["items", "Items", n], ["lists", "Lists", nl]].map(([v, t, k]) => `<button type="button" data-act="fav-tab" data-v="${v}" aria-pressed="${(app.favTab || "items") === v}">${t}${k ? ` <span class="num">${k}</span>` : ""}</button>`).join("")}</div>`; }
+function favTabsHtml() { const f = favoritesFor(cur()), n = f.starred.length + f.custom.length, nl = savedLists().filter(L => L.houseId === cur().houseId).length;
+  return `${cur().browse ? "" : `<p class="fav-house-note">Favorites are saved per rental house.</p>`}<div class="seg sm fav-tabs" role="group" aria-label="Favorites">${[["items", "Items", n], ["lists", "Lists", nl]].map(([v, t, k]) => `<button type="button" data-act="fav-tab" data-v="${v}" aria-pressed="${(app.favTab || "items") === v}">${t}${k ? ` <span class="num">${k}</span>` : ""}</button>`).join("")}</div>`; }
 function viewFavorites(p, h) {
   const f = favoritesFor(p);
   const cRows = f.custom.map(c => {

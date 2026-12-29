@@ -1086,7 +1086,7 @@ ok(!/data-act="rename-sec" data-k="camera"/.test(vlist2), "the Camera List's own
 { const U = A.houseById("utopia"); modals.length = 0; A.catEditDialog(U, null, null, { name: "X" }); const d = modals.pop() || "";
   ok(!/<select id="ci-sec"/.test(d) && /type="hidden" id="ci-sec" name="section"/.test(d), "New item: no Camera List section field, it follows the category");
   const q = A.newProduction({ name: "Note", houseId: "utopia" }); A.app.productions.push(q); A.app.pid = q.id; A.app.view = "production"; A.app.tab = "fav";
-  ok(/Saved per rental house. These are Utopia's./.test(A.viewFavorites(q, U)), "Favorites: one line on which rental house these belong to"); A.app.view = "home"; }
+  ok(/Favorites are saved per rental house\./.test(A.viewFavorites(q, U)) && !/These are/.test(A.viewFavorites(q, U)), "Favorites: one line that favorites are kept per rental house (ACC Boss 29.12: the house is named on each list)"); A.app.view = "home"; }
 // --- Favorites from the start page: a rental house switch, no house note, a saved list starts a production
 { A.app.settings.favHouse = "fitussi"; A.app.view = "favs"; A.app.favTab = "items"; const fp = A.favSolo();
   const h = A.viewFavsSolo();
@@ -4190,3 +4190,10 @@ global.verTest = async () => {
 { const T = require("fs").readFileSync(require("path").join(__dirname, "app_template.html"), "utf8");
   ok(/:root \.tabpane > \.bar \{ background: transparent; box-shadow: none; container-type: scroll-state; \}/.test(T) && /@container scroll-state\(stuck: top\) \{ :root \.tabpane > \.bar::before \{ background: var\(--bg\);/.test(T)
     && /@supports not \(container-type: scroll-state\) \{ :root \.tabpane > \.bar::before, :root \.tabpane \.list-tools\.lt-one::before \{ background: var\(--bg\);/.test(T), "Add Gear's tool row: its panel only while stuck, as the Camera List's"); }
+// Favorites > Lists (Ofir 29.12, via ACC Boss): each saved list names its rental house under its name, as Home's production cards do
+{ const fp = A.newProduction({ name: "T", houseId: "utopia" }), L = { id: "sl-h", name: "Ronin 4D", houseId: "utopia", items: [] }; A.savedLists().push(L);
+  const sl = A.savedListsHtml(fp, A.houseById("utopia"));
+  ok(/<b dir="auto">Ronin 4D<\/b><span class="sl-sub"><span class="pc-house" data-house="utopia">Utopia<\/span><span class="sl-dot" aria-hidden="true">·<\/span>/.test(sl), "a saved list names its rental house under its name, its dot and name in the house's ink");
+  A.savedLists().splice(A.savedLists().indexOf(L), 1);
+  const T = require("fs").readFileSync(require("path").join(__dirname, "app_template.html"), "utf8");
+  ok(/\.fav-pad > \.fav-tabs \+ :is\(\.sl-list, \.sl-open, \.hint\) \{ margin-top: 10px; \}/.test(T), "the lists 10px under the tabs, as the Items side's search"); }
