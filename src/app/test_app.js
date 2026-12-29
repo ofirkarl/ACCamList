@@ -4346,3 +4346,30 @@ global.verTest = async () => {
 { const I = new Function(js + ";return { impOg, impOgBack, impReview, setImp: v => { impState = v; } };")(); I.setImp(null); const m0 = modals.length; let err = "";
   try { I.impOg(); I.impOgBack(); I.impReview(); } catch (e) { err = e.message; }
   ok(!err && modals.length === m0, "import: with no list read, The list as read, its Back and the check open nothing and throw nothing"); }
+// --- a deleted production's rental forms: their files stay through Undo and go once its time is over (own copy of the app)
+(async () => {
+  const lsStore = {}, ls = { getItem: k => lsStore[k] ?? null, setItem: (k, v) => { lsStore[k] = String(v); }, removeItem: k => { delete lsStore[k]; } };
+  const NT = () => 0, win = Object.assign(Object.create(global.window), { AC_CONFIG: { firebase: { apiKey: "x" } } }), doc = Object.create(global.document);
+  doc.body = { appendChild() {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false } };
+  const B = new Function("localStorage", "window", "document", "setTimeout", "clearTimeout", "setInterval", js + `
+;return { app, newProduction, deleteProductions, rfSweep, LS_RF_DROP, UNDO_MS, setCols: (c, f) => { COL = c; FCOL = f; } };`)(ls, win, doc, NT, () => {}, NT);
+  const dropped = [], fcol = { doc: id => ({ delete: async () => { dropped.push(id); } }) };
+  const p = B.newProduction({ name: "With forms", houseId: "utopia" }); p.forms = [{ id: "fA", parts: 2 }, { id: "fB" }];
+  const keepP = B.newProduction({ name: "Live one", houseId: "utopia" }); keepP.forms = [{ id: "fLive" }];
+  B.app.productions.length = 0; B.app.productions.push(p, keepP);
+  B.deleteProductions([p.id]);
+  const q = () => JSON.parse(lsStore[B.LS_RF_DROP] || "[]");
+  ok(q().map(e => e.id).join() === "fA,fB" && !dropped.length, "rental forms: deleting a production keeps its forms' files for now and lists them to drop later");
+  B.setCols({}, fcol);
+  const at = () => q()[0].at;   // times from the list itself (other tests may hold the clock meanwhile)
+  ok(B.rfSweep(at() + 1) === 0 && q().length === 2 && !dropped.length, "rental forms: within the Undo time nothing is dropped");
+  B.app.productions.push(p);   // what Undo does (snapProds), without drawing the page
+  ok(B.app.productions.some(x => x.id === p.id) && B.rfSweep(at() + B.UNDO_MS + 1) === 0 && !dropped.length && q().length === 0, "rental forms: after Undo the files are never dropped, and the list to drop is cleared");
+  B.deleteProductions([p.id]);
+  B.setCols(null, fcol);
+  ok(B.rfSweep(at() + B.UNDO_MS + 1) === 0 && q().length === 2, "rental forms: with an account whose first answer isn't in yet, the sweep waits");
+  B.setCols({}, fcol); const t2 = at() + B.UNDO_MS + 1;
+  ok(B.rfSweep(t2) === 2 && (await new Promise(r => global.setImmediate ? setImmediate(r) : r()), await Promise.resolve(), true) && dropped.join() === "fA_0,fA_1,fB_0" && q().length === 0, "rental forms: once the Undo time is over, the files go, every piece in the account");
+  lsStore[B.LS_RF_DROP] = JSON.stringify([{ id: "fLive", parts: 1, at: 0 }, { id: 5 }, null]);
+  ok(B.rfSweep(t2) === 0 && dropped.length === 3 && q().length === 0, "rental forms: a file a production on the phone still refers to is never dropped; a broken entry is skipped");
+})();

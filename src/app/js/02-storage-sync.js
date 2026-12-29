@@ -372,7 +372,7 @@ async function initAccount() {
     }
     // the account's first answer is merged: whatever this phone still has to send is being sent (dirty); the rest it already has
     if (first) for (const id of [...unsent]) if (!dirty.has(id) && !timers.has(id)) unsentDel(id);
-    if (settled) { meFromAccount(); meAskMaybe(); if (!rfSynced) { rfSynced = true; rfSyncUp(); rfInboxWatch(); } }
+    if (settled) { meFromAccount(); meAskMaybe(); if (!rfSynced) { rfSynced = true; rfSyncUp(); rfInboxWatch(); rfSweep(); } }
   };
   listen();
 }

@@ -328,7 +328,7 @@ function selDockHtml(sel, archPage) {
 function deleteProductions(ids) {
   const set = new Set(ids);
   for (const id of ids) { const x = findProd(id); if (x && x.unit2) set.add(x.unit2); }  // a production goes with its 2nd Unit
-  for (const x of app.productions) if (set.has(x.id)) formsOf(x).forEach(rfDropFile);
+  rfDropLater(app.productions.filter(x => set.has(x.id)).flatMap(formsOf));   // its forms' files go once Undo is over (rfSweep)
   app.productions = app.productions.filter(x => !set.has(x.id));
   const gone = app.settings.gone = goneMerge(app.settings.gone, null); for (const id of set) gone[id] = Date.now(); touchSettings();
   lsSave(); for (const id of set) removeRemote(id);

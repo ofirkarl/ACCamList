@@ -373,6 +373,32 @@ async function rfDropFile(f) {
   try { await rfLocal("del", f.id); } catch (e) {}
   if (FCOL) for (let i = 0; i < (f.parts || 1); i++) FCOL.doc(f.id + "_" + i).delete().catch(() => {});
 }
+/* a deleted production's forms: their files stay until its Undo is over, so Undo brings the forms back whole. They are listed in
+   this browser (accam-rf-drop) and dropped by rfSweep once the time is up and no production on the phone refers to them, here and
+   in the account. A list left over when the app closed is swept at the next start, once the account has given its first answer */
+const LS_RF_DROP = "accam-rf-drop";
+function rfDropLater(forms) {
+  const q = lsGet(LS_RF_DROP, []), at = Date.now(), list = Array.isArray(q) ? q : [];
+  for (const f of forms) if (f && typeof f.id === "string") list.push({ id: f.id, parts: Math.max(1, Math.min(50, +f.parts || 1)), at });
+  if (!forms.length) return;
+  lsPut(LS_RF_DROP, list);
+  setTimeout(() => rfSweep(), UNDO_MS + 1000);
+}
+function rfSweep(now = Date.now()) {
+  const q = lsGet(LS_RF_DROP, []);
+  if (!Array.isArray(q) || !q.length) return 0;
+  if (signInOn() && !(COL && FCOL)) return 0;   // the account's copy goes too, and its lists are known: wait for its first answer
+  const live = new Set(app.productions.flatMap(p => formsOf(p).map(f => f.id))), keep = [];
+  let n = 0;
+  for (const e of q) {
+    if (!e || typeof e.id !== "string" || live.has(e.id)) continue;   // brought back (Undo, or on another phone): kept
+    if (now - (+e.at || 0) < UNDO_MS) { keep.push(e); continue; }
+    rfDropFile({ id: e.id, parts: Math.max(1, Math.min(50, +e.parts || 1)) }); n++;
+  }
+  lsPut(LS_RF_DROP, keep);
+  return n;
+}
+if (typeof document !== "undefined" && document.addEventListener) setTimeout(() => rfSweep(), 3000);   // no account: the start's sweep
 // forms saved while the account couldn't be reached go up once it can
 async function rfSyncUp() {
   if (!FCOL) return;
