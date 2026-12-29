@@ -4679,3 +4679,8 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
   let rs = R.impParse("5x 256GB SD V90 Cards + Reader", "utopia"); const rd = rs.find(r => r.part > 0);
   ok(rd && rd.kind === "maybe" && /\bSD\b.*Reader/.test(nm(rd.id)) && rd.qty === 1, `import: a reader after SD cards is the house's SD reader, a line to check: ${rs.map(r => r.kind + " " + nm(r.id)).join(" / ")}`);
   rs = R.impParse("2x Sony FX3 + Reader", "utopia"); ok(!rs.some(r => r.part > 0), "import: a reader after a camera is no card's reader: it stays under"); }
+// Import: a maker's own thing of the kind, named outside the kind's usual pattern, is found, not typed in (ACC Boss 29.12)
+{ const LS0 = global.localStorage, s0 = {}; global.localStorage = { getItem: k => s0[k] ?? null, setItem: (k, v) => { s0[k] = v; }, removeItem: k => { delete s0[k]; } };
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { ITEM, impMatch };")(); global.localStorage = LS0;
+  const bad = [...R.ITEM].filter(([id, e]) => /^ag:/.test(id) && /^SWIT .*NP-F/i.test(e.it.name)).filter(([id, e]) => R.impMatch("ag", e.it.name).id !== id).map(([, e]) => e.it.name);
+  ok(!bad.length, `import: AG's Swit NP-F batteries each find themselves: ${bad.join(", ") || "all"}`); }

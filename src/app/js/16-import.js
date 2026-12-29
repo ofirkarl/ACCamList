@@ -874,6 +874,10 @@ function impMatch1(hid, name, sec) {
     const byMk = id => mk.some(w => impToks(ITEM.get(id).it.brand || ITEM.get(id).it.name.split(/\s+/)[0]).includes(w)), mine = ids.filter(byMk);
     // the maker's own at that size, give or take a label's rounding ("Fxlion BP-300S 294W": the 302Wh; "Swit 260W": Swit's largest is 240Wh). A size with no maker ("V-LOCK 290") stays the nearest, to check
     const absent = ids.length && mk.length && (!mine.length || (num && !mine.some(id => wh(ITEM.get(id).it.name) && Math.abs(wh(ITEM.get(id).it.name) - num) <= num * 0.05)));
+    // the maker's own named outside the kind's pattern ("SWIT 65Wh … NP-F Battery" at AG): that one, to check
+    const kw = lt.filter(w => !mk.includes(w) && !impNum(w) && w !== "x" && !IMP_GENERIC.has(w) && w.length > 2 && !/^(?:sets?|kits?|pairs?)$/.test(w)).map(w => w.replace(/s$/, ""));   // the kind's own words ("handle", "battery"): the maker's thing must be of that kind
+    const own = absent && sc.slice(0, 6).filter(x => x.sc >= 0.6).map(x => x.id).filter(id => byMk(id) && (t => kw.some(w => t.has(w)))(new Set(impToks(ITEM.get(id).it.name).map(w => w.replace(/s$/, "")))) && (!num || (wh(ITEM.get(id).it.name) && Math.abs(wh(ITEM.get(id).it.name) - num) <= num * 0.05)));
+    if (own && own.length) return { type: ty, kind: "maybe", id: own[0], opts: [...own, ...ids.filter(id => !own.includes(id))].slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, 0.5) })), nd: [] };
     if (absent) return { type: ty, kind: "none", id: "", opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, 0.5) })), nd: [] };
     if (ids.length) return { type: ty, kind: "maybe", id: ids[0], opts: ids.slice(0, 6).map(id => ({ id, sc: Math.max(s.get(id) || 0, 0.5) })), nd: [] };
   }
