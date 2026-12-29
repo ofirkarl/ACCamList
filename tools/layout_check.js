@@ -32,7 +32,7 @@ const SCREENS = {
   home: `app.view = "home"; render();`,
   form: `app.formFor = null; app.view = "form"; render();`,
   // Start from with a saved list and Import a list in its menu (Ofir 20.12, option A)
-  formimp: `app.settings.lists = [{ id: "L1", name: "רשימה בסיסית לפרסומת של יום אחד", houseId: "utopia", items: [] }]; app.formFor = null; app.view = "form"; render();`,
+  formimp: `app.isAdmin = true; app.settings.lists = [{ id: "L1", name: "רשימה בסיסית לפרסומת של יום אחד", houseId: "utopia", items: [] }]; app.formFor = null; app.view = "form"; render();`,
   addgear: `app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; render();`,
   // Copy to (Ofir 23.12, option C): the copy sheet's direction toggle on Copy from; Copy to one of my lists; Copy to a new list; the check
   cvfrom: `cvOn = true; app.pid = P.id; app.view = "production"; app.tab = "list"; render(); cpfOpen(P);`,
@@ -87,9 +87,9 @@ const SCREENS = {
   cameditor: `app.pid = P.id; app.view = "production"; app.tab = "list"; app.editList = true; app.editing = Object.keys(P.items)[0]; render();`,
   lensfind: `app.lensFrom = null; app.view = "lensfind"; render();`,
   apk: `app.view = "home"; render(); showModal(apkSheetHtml(57));`,
-  impopen: `app.formFor = null; app.view = "form"; render(); const hp = document.getElementById("housePick"); if (hp) hp.dataset.value = "utopia"; impOpen();`,
+  impopen: `app.isAdmin = true; app.formFor = null; app.view = "form"; render(); const hp = document.getElementById("housePick"); if (hp) hp.dataset.value = "utopia"; impOpen();`,
   // dictation, recording (Ofir 22.12, A): the mic pressed, the box ringed; nothing moves
-  impmic: `app.formFor = null; app.view = "form"; render(); const hp = document.getElementById("housePick"); if (hp) hp.dataset.value = "utopia"; impOpen(); const m = document.querySelector('[data-act="imp-mic"]'); if (m) m.setAttribute("aria-pressed", "true");`,
+  impmic: `app.isAdmin = true; app.formFor = null; app.view = "form"; render(); const hp = document.getElementById("housePick"); if (hp) hp.dataset.value = "utopia"; impOpen(); const m = document.querySelector('[data-act="imp-mic"]'); if (m) m.setAttribute("aria-pressed", "true");`,
   impog: `app.formFor = null; app.view = "form"; render(); impState = { hid: "utopia", rows: impParse("2x Alexa Mini", "utopia"), ready: false, text: ["2x Alexa Mini", "רשימת ציוד ליום צילום ארוך מאוד עם שם ארוך", "Cooke S4 25mm"].join(String.fromCharCode(10)), src: "רשימת ציוד - יום צילום 1" }; impReview(); impOg();`,
   // Check the import, a part that came with its item (Ofir 21.12, option A): "+ USB HUB (with this item)", Own line, ×
   // a wireless set's TX / RX in the review (Ofir 21.12, option B)

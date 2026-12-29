@@ -1286,16 +1286,33 @@ const IMP_ACCEPT = ".docx,.xlsx,.pdf,.csv,.txt,text/plain,text/csv,application/p
 const impOnRows = () => impState ? impState.rows.filter(r => r.on && r.qty > 0 && (!r.set || r.set.on.length) && (!r.scr || r.scr.on.length)) : [];
 const impLines = () => impOnRows().reduce((a, r) => a + (r.set || r.scr ? (r.set || r.scr).on.length : 1), 0);   // a set: a line for each grade ticked
 const IMP_GO = "__imp", IMP_READY = "__imp_ready";
+/* Import a list is the admin's alone for now (ACC Boss 29.12, Ofir: not accurate enough yet for others; one app, not two builds): the
+   same mark as the Control room (app.isAdmin, admins/<uid> on the server), kept on this device for this account so it works offline after a
+   first sign-in. Everyone else has no way in: no menu entry, and the sheet, the file, the mic, Read and Use refuse. Copy to and a saved list
+   of another house (checked against this house's catalog) stay for everyone; lists made by an import and what was learned stay as they are */
+const IMP_ADM = "accam-imp-admin-v1";
+function impAllowed() {
+  if (typeof app !== "undefined" && app.isAdmin) return true;
+  const S = typeof window !== "undefined" && window.AC_STATS; if (!S || !S.uid) return false;
+  try { return localStorage.getItem(IMP_ADM) === String(S.uid); } catch (e) { return false; }
+}
+// the server's answer (adminCheck): an admin remembered on this device, a no forgets it; offline or an error keeps what was known
+function impAdminSeen(r) {
+  const S = typeof window !== "undefined" && window.AC_STATS;
+  try { if (r === "ok" && S && S.uid) localStorage.setItem(IMP_ADM, String(S.uid)); else if (r === "missing" || r === "denied") localStorage.removeItem(IMP_ADM); } catch (e) {}
+  if (typeof app !== "undefined" && app.view === "form") impSync();   // an option in the menu, or the menu as it was: nothing moves
+}
 var impPrev = "";   // what Start from showed before "Import a list…" was chosen: shown again when the sheet closes
 function impStartHtml(lists, pick, hid = impHid()) {
   if (pick === undefined) { pick = ""; impPrev = ""; }   // a new form starts on Empty list
-  const ready = impState && impState.ready, n = impOnRows().length, here = houseById(hid);
+  const ready = impState && impState.ready, n = impOnRows().length, here = houseById(hid), go = impAllowed();
+  if (!lists.length && !ready && !go) return "";   // nothing to start from but an empty list: no menu
   const val = ready ? IMP_READY : pick;
   const o = (v, t) => `<option value="${esc(v)}"${v === val ? " selected" : ""}>${esc(t)}</option>`;
   // another house's list is matched to this one's catalog (Ofir 22.12): "My Alexa list · Fitussi → check against Utopia"
   const lt = L => { const h = (houseById(L.houseId) || {}).name || ""; return here && L.houseId !== hid ? `${L.name} · ${h.split(" ")[0]} → check against ${here.name.split(" ")[0]}` : `${L.name} · ${h}`; };   // the short names, as the house buttons
   return `<div class="field" id="startField"><label for="f-startlist">Start from</label>
-    <select id="f-startlist" name="startList">${o("", "Empty list")}${lists.map(L => o(L.id, lt(L))).join("")}${ready ? o(IMP_READY, `${impState.src || "Imported list"} · ${n} line${n === 1 ? "" : "s"}`) : ""}${o(IMP_GO, "Import a list (file or text)…")}</select></div>`;
+    <select id="f-startlist" name="startList">${o("", "Empty list")}${lists.map(L => o(L.id, lt(L))).join("")}${ready ? o(IMP_READY, `${impState.src || "Imported list"} · ${n} line${n === 1 ? "" : "s"}`) : ""}${go ? o(IMP_GO, "Import a list (file or text)…") : ""}</select></div>`;
 }
 // the menu again, as the import now stands (checked lines, or none); a saved list picked stays picked
 function impSync() {
@@ -1306,7 +1323,7 @@ function impSync() {
 // a choice on Start from: "Import a list…" opens the sheet (the menu keeps what it showed); anything else is where the list starts,
 // so an import checked before is let go
 function impStartPick(sel) {
-  if (sel.value === IMP_GO) { impSync(); impOpen(); return; }
+  if (sel.value === IMP_GO) { impSync(); if (impAllowed()) impOpen(); return; }
   const L = savedLists().find(x => x.id === sel.value), hid = impHid();
   if (L && hid && L.houseId !== hid) {   // another house's list: checked against this house's catalog first, as an import is
     const rows = impParse(L, hid); impState = { hid, text: impListText(L), rows, ready: false, src: L.name, file: null, list: L.id };
@@ -1348,7 +1365,7 @@ function impOgBack() {
   impReview(); const L = document.querySelector("#modal .ck-list"); if (L && impState && impState.scroll) L.scrollTop = impState.scroll;
 }
 function impOpen() {
-  impMicStop();
+  impMicStop(); if (!impAllowed()) return;
   const hid = impHid();
   if (!houseById(hid)) { const err = document.getElementById("houseErr"); if (err) err.hidden = false; toast("Pick the rental house first: the list is matched to its catalog."); return; }
   const h = houseById(hid);
@@ -1360,7 +1377,7 @@ function impOpen() {
 // the list's name on Start from, once checked (Ofir 21.12): its file's name; a pasted list stays "Imported list"
 var impFileName = "", impFileBody = null, impFileObj = null;
 async function impFile(f) {
-  impMicStop();
+  impMicStop(); if (!impAllowed()) return;
   try { const t = await impFileText(f); const ta = document.getElementById("imp-text"); if (ta) ta.value = String(t).slice(0, 60000);
     impFileName = String(f.name || "").replace(/\.[a-z0-9]{1,5}$/i, "").trim().slice(0, 80); impFileBody = ta ? ta.value : ""; impFileObj = f; impRead(); }
   catch (e) {
@@ -1371,7 +1388,7 @@ async function impFile(f) {
   }
 }
 function impRead() {
-  impMicStop();
+  impMicStop(); if (!impAllowed()) return;
   const ta = document.getElementById("imp-text"), text = ta ? ta.value : "", hid = impHid();
   if (!text.trim()) { toast("Paste a list or choose a file first."); return; }
   const rows = impParse(text, hid);
@@ -1558,6 +1575,7 @@ function impStep(b, by) {
 }
 function impUse() {
   if (impState && impState.cv) { if (impState.cv.into) cvAddGo(); else cvMakeGo(); return; }   // Copy to: into one of your lists, or a new one, now
+  if (impState && !impState.list && !impAllowed()) return;
   if (!impState || !impOnRows().length) { toast("Tick at least one line."); return; }
   impState.ready = true; closeModal(); impSync();
   toast(`${impLines()} lines go into the list when you tap Create production.`);
@@ -1575,7 +1593,7 @@ function impHouse(hid) {
 }
 // Create production: the checked lines go in, as from a saved list
 function impApply(p) {
-  if (!impState || !impState.ready || impState.hid !== p.houseId) { impState = null; return null; }
+  if (!impState || !impState.ready || impState.hid !== p.houseId || (!impState.list && !impAllowed())) { impState = null; return null; }
   impLearn(impState.rows, impState.hid);
   const items = impItems(impState.rows), typed = items.filter(x => !x.id).length;
   const r = applySavedList(p, { items }, 1, "add"); impState = null;
@@ -1770,7 +1788,7 @@ function impMicStop() {
   if (ta && st.tail && ta.value.endsWith(st.tail)) { ta.value = ta.value.slice(0, ta.value.length - st.tail.length); impMicSt = st; impMicWrite(ta, [st.tail.trim()], ""); impMicSt = null; }   // words still being heard stay, as said
   impMicShow(false); impWakeOff();
 }
-function impMic() { if (impMicSt) impMicStop(); else impMicStart(); }
+function impMic() { if (impMicSt) impMicStop(); else if (impAllowed()) impMicStart(); }
 function impLang(b) {   // the language segment (עב | EN, Ofir 22.12): the tapped one is the language; an older single button toggles
   const was = impSayLang(), v = b && b.dataset && b.dataset.lang;
   app.settings.impSay = v === "he-IL" || v === "en-US" ? v : was === "he-IL" ? "en-US" : "he-IL";

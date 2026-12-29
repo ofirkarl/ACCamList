@@ -788,7 +788,7 @@ const ADMIN_SAY = { ok: "Control room is open for this account.", missing: "Fire
   denied: "Firebase refused to answer: the new database rules aren't published yet.", offline: "No connection. Try again when online." };
 function adminCheck(say) {
   const S = typeof window !== "undefined" && window.AC_STATS; if (!S || !S.check) { if (say) { app.adminSay = "The app hasn't connected to Firebase yet. Try again in a moment."; rerenderKeepScroll(); } return; }
-  S.check().then(r => { app.isAdmin = r === "ok"; app.adminWhy = r; if (say) app.adminSay = ADMIN_SAY[r] || `Couldn't check (${r}).`; if (app.view === "settings" && !typing()) rerenderKeepScroll(); });
+  S.check().then(r => { app.isAdmin = r === "ok"; app.adminWhy = r; impAdminSeen(r); if (say) app.adminSay = ADMIN_SAY[r] || `Couldn't check (${r}).`; if (app.view === "settings" && !typing()) rerenderKeepScroll(); });
 }
 if (typeof window !== "undefined" && window.claude && typeof window.claude.use === "function") Promise.resolve(window.claude.use("user")).then(() => adminCheck(false)).catch(() => {});
 

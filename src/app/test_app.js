@@ -1993,6 +1993,7 @@ ok(/\.lf-mtrack \{[^}]*touch-action: pan-x pan-y;/.test(builtHtml) && /addEventL
   ok(hits.length > 10 && hits.every(([, g, f]) => f.split("–").length === 2 ? +f.split("–")[0] <= +g && +g <= +f.split("–")[1] : +f === +g) && /\.lf-row\.hit::before \{[^}]*background: var\(--comp\)/.test(builtHtml) && /classList\.toggle\("hit", r\.dataset\.hit === hc( \|\||\))/.test(builtHtml),
     "Find a lens: a lens exactly at the ruler's focal length gets an orange bar at its edge and its focal length in orange; the rest of the band (near) stays as it is"); }
 
+A.app.isAdmin = true;   // Import a list is the admin's for now (ACC Boss 29.12): its tests run as the admin; the other kinds of user are tested at the end
 // --- Import a gear list (Ofir 20.12): any list's lines matched to the chosen house's catalog, with quantities; the rest typed in (Other)
 { const L = t => A.impLine(t) || {};
   ok(L("2x Alexa Mini").qty === 2 && L("2x Alexa Mini").name === "Alexa Mini" && L("Alexa Mini x3").qty === 3 && L("Alexa Mini ×4").qty === 4 && L("Alexa Mini - 2").qty === 2
@@ -4287,3 +4288,39 @@ global.verTest = async () => {
   ok(/function foldTop\(\)/.test(E) && /if \(open\) rerenderKeepScroll\(\); else \{ render\(\); foldTop\(\); \} break;/.test(E) && /deepSet\(tree, open, false\); if \(!open\) foldTop\(\);/.test(E), "Close all (Camera List, Add Gear, Catalogs, Favorites): the page to its top, the spacer cleared");
   ok(/function noBlank\(\)/.test(E) && /rowAfter\(a\); trimSpacer\(\); noBlank\(\); \}/.test(E) && /trimSpacer\(\); noBlank\(\);\r?\n\}/.test(E), "a render that keeps the scroll never leaves only the spacer in view");
   ok(/function rowBefore\(\)/.test(E) && /function rowAfter\(a\)/.test(E) && /if \(!rowMark\(b\) && /.test(E) && /workRow = undoRow;/.test(E), "the working row: marked by the tap, kept in place by every render that keeps the scroll, again on Undo"); }
+// Import a list is the admin's alone for now (ACC Boss 29.12, Ofir: not accurate enough yet for others): one app, the admin mark decides
+{ const I = new Function(js + ";return { app, impAllowed, impAdminSeen, impStartHtml, impStartPick, impOpen, impRead, impMic, impUse, impApply, viewForm, newProduction, setImp: v => { impState = v; }, impStateGet: () => impState, setMicOn: v => { impMicOn = v; } };")();
+  const W = global.window, LS = global.localStorage, gid = global.document.getElementById, KEY = "accam-imp-admin-v1";
+  const ls = {}; global.localStorage = { getItem: k => ls[k] ?? null, setItem: (k, v) => { ls[k] = String(v); }, removeItem: k => { delete ls[k]; } };
+  let srNew = 0; const SR = function () { srNew++; this.start = () => {}; this.stop = () => {}; this.abort = () => {}; };
+  const L = { id: "L1", name: "Kit", houseId: "utopia", items: [{ id: "utopia:x", qty: 1 }] }, LF = { id: "L2", name: "Fitussi kit", houseId: "fitussi", items: [{ name: "Easyrig", section: "Other", qty: 1 }] };
+  const as = (u, f) => { global.window = Object.assign({}, W, u.stats ? { AC_STATS: { uid: u.stats } } : {}, u.anon ? { AC_AUTH: { isAnonymous: true } } : {}, { SpeechRecognition: SR });
+    delete global.window.AC_STATS; if (u.stats) global.window.AC_STATS = { uid: u.stats };
+    I.app.isAdmin = !!u.admin; I.setImp(null); I.setMicOn(true); srNew = 0;
+    global.document.getElementById = id => id === "modal" ? null : id === "housePick" ? { dataset: { value: "utopia" } } : id === "imp-text" ? { value: "2x Alexa Mini" + String.fromCharCode(10) + "Easyrig" } : el();
+    const nv = Object.getOwnPropertyDescriptor(global, "navigator"); Object.defineProperty(global, "navigator", { value: { userAgent: "Mozilla/5.0 Chrome/120", language: "en-US" }, configurable: true });   // its own: no wake lock shared with the voice tests
+    try { return f(); } finally { global.document.getElementById = gid; global.window = W; if (nv) Object.defineProperty(global, "navigator", nv); else delete global.navigator; } };
+  const runs = () => { const m0 = modals.length; I.impOpen(); const opened = modals.length > m0; I.impStartPick({ value: "__imp" }); const picked = modals.length > m0 + (opened ? 1 : 0);
+    I.impRead(); const read = !!I.impStateGet(); I.setImp(null); I.impMic(); const mic = srNew > 0;
+    I.setImp({ hid: "utopia", text: "x", rows: [{ i: 0, on: true, qty: 1, kind: "none", name: "Easyrig", raw: "Easyrig" }], ready: false, src: "", file: null }); I.impUse(); const used = I.impStateGet().ready;
+    I.setImp({ hid: "utopia", text: "x", rows: [{ i: 0, on: true, qty: 1, kind: "none", name: "Easyrig", raw: "Easyrig" }], ready: true, src: "", file: null }); const applied = !!I.impApply({ houseId: "utopia", items: [] });
+    I.setImp(null); return { opened, picked, read, mic, used, applied }; };
+  const none = r => !r.opened && !r.picked && !r.read && !r.mic && !r.used && !r.applied;
+  for (const [who, u] of [["a signed-in user who isn't the admin", { stats: "u1" }], ["an anonymous user", { stats: "anon1", anon: true }], ["a signed-out user", {}]]) {
+    as(u, () => {
+      const h0 = I.impStartHtml([]), h1 = I.impStartHtml([L]), f = (I.app.formFor = null, I.viewForm());
+      ok(h0 === "" && !/__imp|Import/.test(h1) && /<option value="L1"/.test(h1) && !/Import a list|__imp/.test(f), `import, admin only: ${who} sees no way in (no menu entry; with no saved list, no Start from at all)`);
+      ok(none(runs()), `import, admin only: for ${who} the sheet, Start from's entry, Read, the mic, Use and Create refuse`);
+      ok(/<option value="L2"[^>]*>Fitussi kit · Fitussi → check against Utopia<\/option>/.test(I.impStartHtml([LF], "", "utopia")), `import, admin only: ${who} still starts from a saved list of another house (checked against this house's catalog)`);
+    });
+  }
+  as({ stats: "adm", admin: true }, () => {
+    const r = runs(); ok(/<option value="__imp">Import a list \(file or text\)…<\/option>/.test(I.impStartHtml([])) && r.opened && r.read && r.mic && r.used && r.applied, "import, admin only: the admin has it all: the menu entry, the sheet, Read, the mic, Use and Create");
+    I.impAdminSeen("ok"); ok(ls[KEY] === "adm", "import, admin only: the admin mark is kept on this device, for this account");
+  });
+  as({ stats: "adm" }, () => ok(I.impAllowed() && /__imp/.test(I.impStartHtml([])), "import, admin only: offline after a first sign-in (the server can't answer), the admin still has it"));
+  as({ stats: "adm" }, () => { I.impAdminSeen("offline"); ok(I.impAllowed(), "import, admin only: no connection keeps what was known"); });
+  as({ stats: "u2" }, () => ok(!I.impAllowed() && none(runs()), "import, admin only: another account on the admin's phone doesn't get it"));
+  as({}, () => ok(!I.impAllowed(), "import, admin only: signed out on the admin's phone, nothing"));
+  as({ stats: "adm" }, () => { I.impAdminSeen("missing"); ok(!I.impAllowed() && !(KEY in ls), "import, admin only: once the server says the account isn't admin, the device forgets it"); });
+  global.localStorage = LS; }
