@@ -1301,7 +1301,13 @@ function removeCatItem(h, id) {
   return true;
 }
 function restoreCatItem(h, id) { const ed = catEdits(h.id); delete ed.hidden[id]; applyCatalog(); touchSettings(); }
-const hiddenItems = h => Object.keys(peekEdits(h.id).hidden || {}).map(id => BITEM.get(id)).filter(Boolean);
+/* the items taken out of a house's catalog, to bring back (Ofir 16.12; every user, ACC Boss 29.12). The maker sees all of them;
+   a user only what they removed themselves: what the maker removed for everyone (the starting catalog, the published layer) isn't his to bring back */
+const APP_HID = { "utopia:matthews-matthellini-clamp": 1 };   // hidden by the app itself (migrateDups1, 2.12), never by the user
+const catMaker = () => !window.AC_STATS || !!app.isAdmin;
+const hiddenItems = h => { const ids = Object.keys(catMaker() ? peekEdits(h.id).hidden || {} : userEdits(h.id).hidden || {});
+  const sh = catMaker() ? {} : { ...APP_HID, ...((STARTER.catalog[h.id] || {}).hidden || {}), ...((SHARED[h.id] && SHARED[h.id].data && SHARED[h.id].data.hidden) || {}) };
+  return ids.filter(id => !sh[id]).map(id => BITEM.get(id)).filter(Boolean); };
 function resetCatItem(h, id) { const ed = catEdits(h.id); delete ed.items[id]; applyCatalog(); touchSettings(); }
 /* rename a heading: a catalog category, subcategory or group, or a gear list section */
 function headOrig(scope, h, k) {

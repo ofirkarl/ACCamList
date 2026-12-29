@@ -335,7 +335,7 @@ function endDrag(drop) {
 }
 /* the trash: while something is dragged (a catalog item, folder, subcategory, category or manufacturer while editing the
    catalog, or a Camera List line), a bin floats up above the tab bar. Let go on it and it's deleted, with Undo.
-   In the catalog, everything inside goes with it: rental house items are removed (Settings → Removed items brings them back),
+   In the catalog, everything inside goes with it: rental house items are removed (Settings → Catalog → "<house> removed" brings them back),
    items the user made are deleted, and the user's own folders and headings go too */
 const TRASH_KINDS = ["cat", "cgrp", "csub", "ccat", "cmfr", "line"];
 function trashShow(any) {   // any: the start page's productions, dragged while selected (10-events.js)

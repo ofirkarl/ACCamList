@@ -673,7 +673,7 @@ document.addEventListener("click", e => {
     case "cat-item-remove": {
       if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Tap again to remove"; break; }
       const h = houseById(p.houseId), name = ITEM.get(id)?.it.name || "";
-      removeCatItem(h, id); closeModal(); rerenderKeepScroll(); toast(`Removed ${name}. Bring it back from Removed items.`);
+      removeCatItem(h, id); closeModal(); rerenderKeepScroll(); toast(`Removed ${name}. To bring it back: Settings › Catalog › ${h.name} removed.`);
       break;
     }
     case "cat-item-dup": {

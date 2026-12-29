@@ -1938,7 +1938,7 @@ ok(A.helperFits("x".repeat(1000)) && A.helperFits("x".repeat(A.HELPER_MAX)) && !
 { const h = A.houseById("utopia"), id = [...A.ITEM].find(([, x]) => x.h.id === "utopia")[0]; A.catEdits("utopia").hidden[id] = true; A.applyCatalog();
   const mk = A.viewSettings(); const was = global.window.AC_STATS, adm = A.app.isAdmin; global.window.AC_STATS = { uid: "u" }; A.app.isAdmin = false; const user = A.viewSettings(); global.window.AC_STATS = was; A.app.isAdmin = adm;
   A.restoreCatItem(h, id);
-  ok(/data-act="removed-list" data-house="utopia">Utopia removed \(\d+\)<\/button>/.test(mk) && !/removed-list/.test(user), "Removed items, to bring catalog items back: in the maker's Settings only, never a user's"); }
+  ok(/data-act="removed-list" data-house="utopia">Utopia removed \(\d+\)<\/button>/.test(mk) && /removed-list/.test(user), "Removed items, to bring catalog items back: in the maker's Settings and, for what they removed themselves, in a user's (ACC Boss 29.12)"); }
 { // the maker sees what a publish will send: each change by its item's name
   const h = A.houseById("utopia"), ids = [...A.ITEM].filter(([, x]) => x.h.id === "utopia").map(([id]) => id).slice(0, 2), nm = A.ITEM.get(ids[0]).it.name;
   const keep = JSON.stringify(A.app.settings.catalog.utopia || {});
@@ -4373,3 +4373,34 @@ global.verTest = async () => {
   lsStore[B.LS_RF_DROP] = JSON.stringify([{ id: "fLive", parts: 1, at: 0 }, { id: 5 }, null]);
   ok(B.rfSweep(t2) === 0 && dropped.length === 3 && q().length === 0, "rental forms: a file a production on the phone still refers to is never dropped; a broken entry is skipped");
 })();
+
+// Removed items for every user (ACC Boss 29.12): what a user takes out of their catalog comes back from Settings › Catalog › "<house> removed",
+// after a reload too, to its place with its own name and folder; what the maker removed for everyone isn't on a user's list
+{
+  const W = global.window, adm = A.app.isAdmin, keep = JSON.stringify(A.app.settings);
+  const h = A.houseById("fitussi"), sub = h.categories.flatMap(c => c.subcategories).find(s => s.items.filter(i => !i.own).length >= 5);
+  const [i1, i2, i3, i4] = sub.items.slice(0, 4).map(i => i.id);
+  const where = id => { const e = A.ITEM.get(id); return e ? [e.it.name, e.s.key, A.grpOf(e.it, e.s)].join(" | ") : null; };
+  const reload = () => { A.app.settings = JSON.parse(JSON.stringify(A.app.settings)); A.catEdits("fitussi"); A.applyCatalog(); };
+  const btn = () => (A.viewSettings().match(/data-act="removed-list" data-house="fitussi">([^<]*)</) || [])[1] || "";
+  for (const who of ["user", "admin"]) {
+    A.app.settings = JSON.parse(keep); A.catEdits("fitussi"); A.applyCatalog();
+    global.window = Object.assign({}, W, { AC_STATS: { uid: "u" } }); A.app.isAdmin = who === "admin";
+    const gk = A.addFolder(h, sub.key, "My folder"); A.moveCatItem(h, i2, gk); A.moveCatItem(h, i3, gk); A.renameCatItem(h, i1, "My own name");
+    const was = [i1, i2, i3].map(where), p = A.newProduction({ name: "R", houseId: "fitussi" }); A.app.productions.push(p); A.app.pid = p.id;
+    const none = btn();
+    A.removeCatItem(h, i1); A.trashDrop(p, "cgrp", gk); reload();
+    const gone = [i1, i2, i3].every(id => !A.ITEM.get(id)), b = btn();
+    for (const id of [i1, i2, i3]) A.restoreCatItem(h, id); reload();
+    ok(!none && gone && b === `${h.name} removed (3)` && [i1, i2, i3].map(where).join() === was.join() && !btn(),
+      `${who}: an item and a folder with its items removed, reloaded, brought back from "${h.name} removed": each in its place, its own name and folder (${b}; ${[i1, i2, i3].map(where).join(" / ")})`);
+    A.app.productions.pop(); A.setUndo(null);   // the trash's Undo, so no later test finds one waiting
+  }
+  // the maker's removals for everyone: on his list, never on a user's
+  A.app.settings = JSON.parse(keep); A.setShared({ fitussi: { data: { hidden: { [i4]: true } }, at: 1 } }); A.catEdits("fitussi"); A.applyCatalog();
+  global.window = Object.assign({}, W, { AC_STATS: { uid: "u" } }); A.app.isAdmin = false; const u = btn(); A.app.isAdmin = true; const m = btn();
+  ok(!A.ITEM.get(i4) && !u && m === `${h.name} removed (1)`, `what the maker removed for everyone is not a user's to bring back (user "${u}", maker "${m}")`);
+  A.setShared({}); global.window = W; A.app.isAdmin = adm; A.app.settings = JSON.parse(keep); A.catEdits("fitussi"); A.applyCatalog();
+  const ev = require("fs").readFileSync(require("path").join(__dirname, "js", "10-events.js"), "utf8");
+  ok(/toast\(`Removed \$\{name\}\. To bring it back: Settings › Catalog › \$\{h\.name\} removed\.`\)/.test(ev), "the toast names the button: Settings › Catalog › <house> removed");
+}
