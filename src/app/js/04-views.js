@@ -262,6 +262,8 @@ function viewHome(archPage) {
     ${homeShortcuts()}
     ${list.length ? `<div class="home-head"><h3 class="home-sec">Productions <span class="num">${active.length}</span></h3><span class="hh-end"><button class="btn primary" type="button" data-act="new"${sel ? ` tabindex="-1" aria-hidden="true"` : ""}>+ Create list</button>${sel ? `<span class="hint sel-hint">Tap to select</span>` : ""}</span></div>` : ""}
     ${list.length ? `${cards ? `<ul class="prod-list home-list">${cards}</ul>` : `<p class="hint">No current productions.</p>`}${archRow}<p class="hint lp-hint">${LP_HINT}</p>` :
+    app.readFailed && !app.productions.length ? `<div class="empty-state" role="status"><h3>Your lists can't be loaded right now.</h3>
+      <p>They are safe in your account and will appear when it's back.</p></div>` :
     `<div class="empty-state"><h3>Start your first equipment list</h3>
       <p>Create a production, pick the rental house you're working with, then add gear from their catalog with a quantity for each item. Send the finished list as a PDF or a Word file.</p>
       <button class="btn primary" type="button" data-act="new">+ Create list</button>${homeAuthHtml(true)}</div>`}

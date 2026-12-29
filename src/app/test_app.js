@@ -4227,7 +4227,7 @@ global.verTest = async () => {
   await B.initAccount();
   ok(B.getCOL() === null && !B.app.readFailed && !home().includes(FAIL_T) && home().includes("Start your first equipment list"), "launch: while the account's first answer is on its way nothing is written to it, and Home doesn't say the lists can't be loaded");
   subs[subs.length - 1].err({ code: "resource_exhausted" });
-  ok(B.app.readFailed && B.getCOL() === null, "launch: the account can't be read: it is marked so, and nothing can be written to it");
+  ok(B.app.readFailed && B.getCOL() === null && home().includes(FAIL_T) && home().includes("They are safe in your account and will appear when it's back.") && !home().includes("Start your first equipment list"), "launch: the account can't be read and the phone has no lists: Home says so, not an empty Home");
   const p = B.newProduction({ name: "Made while it couldn't be read", houseId: "utopia" }); B.app.productions.push(p); B.touch(p);
   await sendAll();
   ok(!sets.length && B.unsent.has(p.id) && JSON.parse(lsStore[B.LS_UNSENT]).includes(p.id) && !home().includes(FAIL_T), "launch: a list made meanwhile is never written over the account; it is kept as unsent (in this browser too), and Home shows it");

@@ -56,6 +56,7 @@ const SCREENS = {
     if (cam.length && len.length > 1) { setQty(P, cam[0], 1); setQty(P, len[0], 1); setQty(P, len[1], 1); const i = coverageIssues(P)[0]; if (i) { P.covOk = { [covKey(i.cam.id, i.lenses[0].id)]: true }; } }
     app.pid = P.id; app.view = "production"; app.tab = "list"; render();`,
   homeempty: `app.productions.length = 0; app.view = "home"; render();`,
+  homefail: `app.productions.length = 0; app.readFailed = true; app.view = "home"; render();`,   // the account can't be read and the phone has no lists (Build, ACC Boss 29.12)
   favs: `app.pid = P.id; app.view = "production"; app.tab = "fav"; render();`,
   addnone: `app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; app.q = "zzqqxx"; render();`,
   prep: `app.pid = P.id; app.view = "prep"; render();`,
