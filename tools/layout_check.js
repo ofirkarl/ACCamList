@@ -61,6 +61,12 @@ const SCREENS = {
   addnone: `app.pid = P.id; app.view = "production"; app.tab = "add"; app.cat = "all"; app.q = "zzqqxx"; render();`,
   prep: `app.pid = P.id; app.view = "prep"; render();`,
   mcalc: `app.pid = P.id; app.view = "mcalc"; render();`,
+  // the Media calculator's Compare (Ofir 31.12): its button under "+ Add camera to compare", and its page with 2 cameras, 4 (one camera twice,
+  // cards of three sizes) and long names
+  mcbtn: `app.settings.mcList = "none"; app.mcP = null; { const f = (n, h) => [...ITEM.keys()].find(k => ITEM.get(k).it.name === n && (!h || k.startsWith(h))); app.settings.mcFree = { any: [["ARRI Alexa 35", "utopia"], ["Sony Venice 2 Digital Motion Picture Camera (8K)", "utopia"]].map(([n, h]) => ({ id: f(n, h), rec: {}, n: 2 })) }; } app.view = "mcalc"; render();`,
+  mccmp2: `app.settings.mcList = "none"; app.mcP = null; { const f = (n, h) => [...ITEM.keys()].find(k => ITEM.get(k).it.name === n && (!h || k.startsWith(h))); app.settings.mcFree = { any: [["ARRI Alexa 35", "utopia"], ["Sony Venice 2 Digital Motion Picture Camera (8K)", "utopia"]].map(([n, h]) => ({ id: f(n, h), rec: {}, n: 2 })) }; } app.view = "mcalc"; render(); app.view = "mccmp"; render();`,
+  mccmp4: `app.settings.mcList = "none"; app.mcP = null; { const f = (n, h) => [...ITEM.keys()].find(k => ITEM.get(k).it.name === n && (!h || k.startsWith(h))); app.settings.mcFree = { any: [["ARRI Alexa 35", "utopia"], ["ARRI Alexa 35", "utopia"], ["Sony PXW-FX6", "utopia"], ["RED Komodo", "different"]].map(([n, h]) => ({ id: f(n, h), rec: {}, n: 2 })) }; } app.view = "mcalc"; render(); app.view = "mccmp"; render();`,
+  mccmplong: `app.settings.mcList = "none"; app.mcP = null; { const f = (n, h) => [...ITEM.keys()].find(k => ITEM.get(k).it.name === n && (!h || k.startsWith(h))); app.settings.mcFree = { any: [["Blackmagic Design Pyxis 6K Cinema Box Camera (Leica L)"], ["Sony Venice 2 Digital Motion Picture Camera (8K)", "utopia"], ["RED DSMC3 V-Raptor 8K VV Digital Camera", "different"]].map(([n, h]) => ({ id: f(n, h), rec: {}, n: 2 })) }; } app.view = "mcalc"; render(); app.view = "mccmp"; render();`,
   cams: `app.pid = P.id; app.view = "cams"; render();`,
   lenscard: `app.pid = P.id; app.view = "lenscard"; render();`,
   archive: `app.view = "archive"; render();`,
@@ -275,14 +281,15 @@ const edgeWhy = x => { const bad = [], warn = [], t = `"${x.text.slice(0, 28)}" 
 const BTN_R = h => (Math.round(h) >= 40 ? "12px" : "10px");
 const ROLE = [
   ["circle", ".stepper button:not(.st-n), .mc-step button, .cx-x, .ub-btn, .lc-sw, .look-dot, .ch-sw, .nt-sw, .lc-line button, .pk-qdone, .cc-hide, .ok-tick"],
-  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .sl-head, .pv-fold, .handle, .sb-cancel, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .room-ck, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star, .add-menu > button, .qa-tg, .qa-w > button, .qa .go"],   // .qa-*: the Camera List's add row, words in the row (Ofir 28.12)
+  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .sl-head, .pv-fold, .handle, .sb-cancel, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .room-ck, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star, .add-menu > button, .qa-tg, .qa-w > button, .qa .go, .mc-del, .mcmp .mc-go"],   // .mc-del, .mc-go: the calculator's Remove, and the Compare page's camera names (31.12)   // .qa-*: the Camera List's add row, words in the row (Ofir 28.12)
   ["segment", ".seg > button, .pc-tabs > button"],
   ["row", ".lf-row"], ["scale", ".lf-tk"],
   ["primary", ".btn.primary, .btn.pri"],
   ["destructive", ".btn.danger, .btn.clear-list"],
   ["tool", ".btn.icon-btn.lt-ico:not(.primary), .search-row > .btn.icon-btn:not(.primary), .topbar .iconbtn.theme-btn, .cap > .btn.icon-btn.ed-pen, #tree .btn.icon-btn.add-pl, .cam-bar .iconbtn.cb-cmp:not([aria-pressed=\"true\"]), .imp-review .imp-ctl > .icon-btn, .btn.icon-btn.imp-mic:not([aria-pressed=\"true\"])"],   // the tool rows' small icons and the line editor's ⋯, bare (Ofir 28.12, A in the whole app): no frame, 44 square; a menu open gives its ⋯ a faint fill. Since 29.12 also the top bar's icons and edit mode's pencil (Ofir: "תוריד מסגרות"), the pencil of the line being edited with the faint fill; and the last four (ACC Boss 29.12): Add Gear's "+" in edit mode, Multicam's Compare and the import's mic (filled while on), the review's Split and Note (a note written or open: the faint fill)
   ["icon", ".btn.icon-btn, .iconbtn.theme-btn, .iconbtn.cb-cmp"],
-  ["tile", ".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head, .pv-b, .cpf-src, .sel-b"],   // .sel-b: the selection's bar, an icon over its word   // .cpf-src: a list to copy from or to; .pv-b: Preview's save and send, an icon over its word
+  ["tile", ".house-opt, .hs-btn, .tool-row, .me-head, .mc-tile, .cam-fold, .imp-fold, .add-head, .pv-b, .cpf-src, .sel-b"],
+  ["addcard", ".mc-add"],   // the calculator's "+ Add camera to compare": a dashed card at the cards' radius, the only one of its kind   // .sel-b: the selection's bar, an icon over its word   // .cpf-src: a list to copy from or to; .pv-b: Preview's save and send, an icon over its word
   ["target", ".qa .qt"],   // the add row's item chip: a faint fill of the accent, the item a sub-item or note goes to; short of room its name ends in … (approved 28.12 in its preview; the whole name in its label and its sheet)
   ["choice", ".chip, .imp-gr, .f-cmp, .cl-chip, .cam-chip, .cam-ring, .f-fold-btn"],
   ["field", ".nsel-btn, .date-btn"],
@@ -292,7 +299,7 @@ const ROLE = [
   ["secondary", ".btn, .pdates1, .ac-head, label.btn, select"],   // option 3, "thin outline" (Ofir 29.12): a thin line in the action colour, no fill, no shadow
 ];
 const LOOK = { circle: { r: "circle", grad: true }, bare: { bare: true }, row: { r: "0px" }, scale: { r: "0px", grad: true },
-  segment: { r: "btn" }, field: { r: "0px" }, tool: { bare: true, open: true }, primary: { r: "btn" }, destructive: { r: "btn" }, icon: { r: "btn" }, tile: { r: "btn" }, choice: { r: "btn" }, add: { r: "btn" }, plus: { r: "circle" }, secondary: { r: "btn" }, inrow: { r: "btn" }, target: { r: "btn" } };
+  segment: { r: "btn" }, field: { r: "0px" }, tool: { bare: true, open: true }, primary: { r: "btn" }, destructive: { r: "btn" }, icon: { r: "btn" }, tile: { r: "btn" }, choice: { r: "btn" }, add: { r: "btn" }, plus: { r: "circle" }, secondary: { r: "btn" }, inrow: { r: "btn" }, target: { r: "btn" }, addcard: { r: "16px" } };
 // one look per role (Ofir 22.12): border, background, shadows, text colour and weight the same for every control of a role, in each
 // state (on: pressed or selected). What carries a meaning keeps its colour, left out of the look:
 // (a camera's chip and ring are its colour, border included; the pressed house in the house picker, its border, ring ("sh") and name; a tile's words have their own weights, set by its parts)

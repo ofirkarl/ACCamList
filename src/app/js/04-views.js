@@ -12,6 +12,8 @@ function render() {
   document.getElementById("lfDrop")?.remove();   // Find a lens's filters close with any new page
   if (needSignIn() && app.view !== "welcome" && app.view !== "privacy") app.view = "welcome";   // an account for everyone (Ofir, 20.12)
   if (app.view === "welcome" && !needsWelcome()) app.view = "home";
+  // Compare with fewer than 2 cameras (a list changed on another phone): never an empty page, the calculator it came from
+  if (app.view === "mccmp" && !(cur() && mcCmpCams(cur(), mcCmpFree()).length > 1)) app.view = "mcalc";
   if (app.view === "welcome") wlDraw(v);
   else if (app.view === "form") v.innerHTML = viewForm();
   else if (app.view === "settings") v.innerHTML = viewSettings();
@@ -21,6 +23,7 @@ function render() {
   else if (app.view === "browse" && cur()) v.innerHTML = viewBrowse();
   else if (app.view === "archive") v.innerHTML = viewHome(true);
   else if (app.view === "mcalc" && cur()) v.innerHTML = viewMcalc();
+  else if (app.view === "mccmp" && cur()) v.innerHTML = viewMcCmp();
   else if (app.view === "lensfind" && cur()) { v.innerHTML = viewLensFind(); lfInit(); }
   else if (app.view === "tools") v.innerHTML = viewTools();
   else if (app.view === "help") { v.innerHTML = viewHelp(); helpEven(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (app.view === "help") helpEven(); }); }
@@ -40,8 +43,8 @@ function render() {
   document.body.classList?.toggle("browse-on", app.view === "browse" || app.view === "lensfind" || app.view === "favs");
   // a production wears its rental house's color (Utopia orange, Fitussi purple); home and settings stay indigo
   const hp = app.view === "form" ? document.getElementById("housePick") : null;
-  houseTheme((app.view === "production" || app.view === "browse" || app.view === "mcalc" || app.view === "lensfind" || app.view === "favs" || app.view === "lenscard" || ((app.view === "cams" || app.view === "camprint") && cur() && !cur().browse)) && cur() ? cur().houseId : hp ? hp.dataset.value : "");
-  document.body.classList?.toggle("in-prod", ["production", "archive", "mcalc", "browse", "rules", "lensfind", "tools", "help", "favs", "cams", "camprint", "lenscard", "prep"].includes(app.view));
+  houseTheme((app.view === "production" || app.view === "browse" || app.view === "mcalc" || app.view === "mccmp" || app.view === "lensfind" || app.view === "favs" || app.view === "lenscard" || ((app.view === "cams" || app.view === "camprint") && cur() && !cur().browse)) && cur() ? cur().houseId : hp ? hp.dataset.value : "");
+  document.body.classList?.toggle("in-prod", ["production", "archive", "mcalc", "mccmp", "browse", "rules", "lensfind", "tools", "help", "favs", "cams", "camprint", "lenscard", "prep"].includes(app.view));
   if (app.view === "production" && app.tab === "list") applyListFilter();
   if (app.view === "form") acFit();
   if ((app.view === "production" && app.tab === "fav") || app.view === "favs") applyFavFilter();

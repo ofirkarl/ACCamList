@@ -4708,3 +4708,42 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
   ok(/:root :is\(\.lt-ico, \.search-row > \.btn\.icon-btn\):not\(\.primary\):not\(\[aria-pressed="true"\]\) \{[^}]*color: var\(--ico-ink, var\(--accent\)\); \}/.test(T) && !/[{;]\s*--ico-ink\s*:/.test(T.split("<style>")[1].split("</style>")[0]), "icons: the bars' icon buttons too; the app's own palettes keep the plain accent"); }
 { // the Control room's Select all / Unselect all: side by side, each on a row of its own where they don't fit (Build 29.12: they wrapped at 320 x1.5)
   ok(/\.room-selbtns \{ display: flex; flex-wrap: wrap;/.test(builtHtml) && /\.room-selbtns \.btn \{ flex: 1 1 0; min-width: max-content; \}/.test(builtHtml), "Control room: the select buttons never wrap their words"); }
+{ // the Media calculator's Compare (Ofir 31.12, via ACC Boss): a button from 2 cameras up, under "+ Add camera to compare"; a page of its own
+  const LS0 = global.localStorage, s0 = {}; global.localStorage = { getItem: k => s0[k] ?? null, setItem: (k, v) => { s0[k] = v; }, removeItem: k => { delete s0[k]; } };
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { app, ITEM, viewMedia, viewMcCmp, mcCmpCams, mcCmpBtn, mcKeys, mcCur, houseById, newProduction, setQty, copyProduction, render, nbWords };")(); global.localStorage = LS0;
+  const f = (n, h) => [...R.ITEM.keys()].find(k => R.ITEM.get(k).it.name === n && (!h || k.startsWith(h)));
+  const free = list => { R.app.settings.mcList = "none"; R.app.mcP = null; R.app.settings.mcFree = { any: list.map(([n, h]) => ({ id: n ? f(n, h) : "", rec: {}, n: 2 })) }; return R.mcCur(); };
+  let p = free([["ARRI Alexa 35", "utopia"]]), v = R.viewMedia(p, null, true);
+  ok(!/mc-cmp-go/.test(v), "Compare: one camera, no Compare button");
+  p = free([["ARRI Alexa 35", "utopia"], [""]]); v = R.viewMedia(p, null, true);
+  ok(!/mc-cmp-go/.test(v), "Compare: a card with no camera chosen yet isn't a camera: still no button");
+  p = free([["ARRI Alexa 35", "utopia"], ["Sony Venice 2 Digital Motion Picture Camera (8K)", "utopia"]]); v = R.viewMedia(p, null, true);
+  ok(/data-act="mc-add"[^]*?<\/button><button type="button" class="btn mc-cmp-go" data-act="mc-cmp">[^]*?<span>Compare<\/span><\/button><\/section>$/.test(v) && /data-free="1"/.test(v), "Compare: two cameras, the Compare button last, right under Add camera to compare");
+  let C = R.mcCmpCams(p, true), pg;
+  R.app.view = "mccmp"; pg = R.viewMcCmp();
+  const order = [...pg.matchAll(/<tr class="band[^"]*"><th colspan="2" scope="colgroup">([^<]+)<\/th>/g)].map(m => m[1]).join(" | ");
+  ok(order === "Time per card | Total | Data per hour | Media and size | Cards | Codec | Color sampling | Sensor coverage | File resolution | Frame rate | Bit rate", `Compare: the rows, the two times first (${order})`);
+  ok(/<h2>Compare<\/h2>/.test(pg) && /class="pg-sub">2 cameras</.test(pg) && /data-act="back"/.test(pg) && (pg.match(/data-act="mcc-go" data-k="free\d"/g) || []).length === 2, "Compare: the app's page head (back arrow, Compare, 2 cameras), and each camera's name goes back to its card");
+  ok(C[0].per === "26 min" && C[0].total === "53 min" && C[0].size === "1TB" && C[1].size === "1TB" && C[0].gbh === "2,090 GB" && /4,644 Mbps/.test(C[0].mbps), `Compare: the figures are the card's (Alexa 35 ${C[0].per} on ${C[0].size}, ${C[0].total} in all, ${C[0].gbh} an hour)`);
+  ok(!/different sizes/.test(pg) && !/Swipe sideways/.test(pg), "Compare: a Codex 1TB and an AXS 1TB show as one size: no sizes line (and no swipe line with 2)");
+  p = free([["ARRI Alexa 35", "utopia"], ["ARRI Alexa 35", "utopia"], ["Sony PXW-FX6", "utopia"], ["RED Komodo", "different"]]); pg = R.viewMcCmp();
+  ok(/different sizes, so compare Data per hour/.test(pg) && /Swipe sideways for the others/.test(pg) && /class="pg-sub">4 cameras</.test(pg), "Compare: cards of different sizes shown: the line points to Data per hour; 4 cameras swipe");
+  ok(/<span class="nw">PXW-FX6<\/span>/.test(pg) && /\d\u00a0min/.test(pg), "Compare: a hyphenated word and a figure with its unit are kept whole");
+  // a list with a 2nd unit: both units' cameras, each column says its unit
+  const M = R.newProduction({ name: "Summer Ad", houseId: "utopia" }); R.app.productions.push(M); R.setQty(M, f("ARRI Alexa 35", "utopia"), 2); R.setQty(M, f("ARRI Alexa Mini LF", "utopia"), 1);
+  const U = R.newProduction({ name: "Summer Ad", houseId: "utopia" }); R.app.productions.push(U); U.mainOf = M.id; M.unit2 = U.id; R.setQty(U, f("Sony PXW-FX6", "utopia"), 1);
+  R.app.settings.mcList = M.id; C = R.mcCmpCams(R.mcCur(), false); pg = R.viewMcCmp();
+  ok(C.map(c => c.unit).join() === "Main Unit,Main Unit,2nd Unit" && /× 2<\/small>/.test(pg) && /data-k="u2~utopia:sony-pxw-fx6"/.test(pg), `Compare: a 2nd unit's camera is in, each column with its unit (${C.map(c => c.unit + " " + c.name).join(", ")})`);
+  ok(/mc-cmp-go/.test(R.viewMedia(R.mcCur(), null, false)) && /data-free="0"/.test(R.viewMedia(R.mcCur(), null, false)), "Compare: the button on a list's cameras too");
+  // never an empty page: under 2 cameras, Compare shows the calculator
+  free([["ARRI Alexa 35", "utopia"]]); R.app.view = "mccmp"; let thrown = ""; try { R.render(); } catch (e) { thrown = e.message; }
+  ok(R.app.view === "mcalc", `Compare: with fewer than 2 cameras the calculator shows, never an empty page (${R.app.view}${thrown ? ", " + thrown : ""})`); }
+{ // back through the app's history (Ofir 31.12): the browser doesn't put the page at the top after the phone's back; histPop scrolls again once
+  // the page's menus are made (the List picker grew 17px after the first scroll); a camera's name scrolls to its card after that
+  ok(/history\.scrollRestoration = "manual"/.test(builtHtml) && /queueMicrotask\(\(\) => \{ if \(app\.view === s\.view\) window\.scrollTo\(0, s\.scroll \|\| 0\); \}\)/.test(builtHtml), "back: the app restores the page's place itself, after its menus are made");
+  ok(/case "mcc-go": \{ const k = b\.dataset\.k; histPop\(\);[^\n]*queueMicrotask\(go\)/.test(builtHtml) && /case "mc-cmp": if \(p\) \{[^\n]*app\.view = "mccmp"; render\(\); window\.scrollTo\(0, 0\);/.test(builtHtml), "Compare: opens through render (its place kept by the history), its names go back through histPop"); }
+{ // the queued fixes (Design 31.12): the sheets' × a 44px touch area; Find a lens's table never crowds or cuts its lines with large text
+  const T = builtHtml;
+  ok(/\.cs-x \{ flex: none; width: 44px; height: 44px; margin: -10px -10px -10px 0;/.test(T), "sheets: the × is 44 x 44, in the same place");
+  ok(/\.cmp td \{[^}]*line-height: max\(16px, 1\.2em\);/.test(T) && /\.fcmp td \.cv \{ -webkit-line-clamp: unset; overflow: visible; \}/.test(T), "Find a lens's table: lines grow with large text (16px at normal), no cell cut at 2 lines");
+  ok(/\.mcmp td \.cv \{ display: block; -webkit-line-clamp: none; overflow: visible;/.test(T) && /\.btn\.mc-cmp-go \{[^}]*width: 100%;/.test(T), "Compare: its table's cells grow with their text; its button as wide as the cards"); }

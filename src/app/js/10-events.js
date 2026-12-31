@@ -638,6 +638,9 @@ document.addEventListener("click", e => {
     case "mc-open": if (p) mcToggle(p, id, b.dataset.k); break;
     case "mc-add": if (p) { const list = mcFreeList(p); list.push({ id: "", rec: {}, n: 2 }); touchSettings(); const nid = "free" + (list.length - 1); mcOpen = null; rerenderKeepScroll(); mcToggle(p, nid, "cam"); document.getElementById("mc-" + nid)?.scrollIntoView({ block: "start", behavior: "smooth" }); } break;
     case "mc-del": if (p) { const list = mcFreeList(p), i = Number(id.slice(4)); if (list.length > 1) { const was = list.splice(i, 1)[0]; touchSettings(); mcOpen = null; rerenderKeepScroll(); undoable("Removed", was.id ? itName(was.id) : "a camera", () => { list.splice(i, 0, was); touchSettings(); rerenderKeepScroll(); }); } } break;
+    // Compare: a page of its own (Ofir 31.12); the calculator's place is kept, and back returns to it through the app's history
+    case "mc-cmp": if (p) { mcOpen = null; closeModal(); app.view = "mccmp"; render(); window.scrollTo(0, 0); } break;
+    case "mcc-go": { const k = b.dataset.k; histPop(); const go = () => { const c = document.getElementById("mc-" + k); if (c && app.view === "mcalc") c.scrollIntoView({ block: "start" }); }; go(); queueMicrotask(go); break; }   // a camera's name: back to its card (after histPop's own second scroll)
     case "mc-mode": if (app.mcMode !== b.dataset.v) { const m = b.closest(".mc-mode"); if (m) { m.style.setProperty("--mcd", ".2s"); m.style.setProperty("--mcp", b.dataset.v === "free" ? 1 : 0); } tabSave(); app.mcMode = b.dataset.v; mcOpen = null; render(); window.scrollTo(0, tabSaved("media", app.mcMode)); } break;
     case "mc-pick": if (p) { const k = b.dataset.k, v = b.dataset.v; mcOpen = null;
       if (isFree(id) && k === "cam") { const F = mcFreeOf(p, id); if (F.id !== v) { F.id = v; F.rec = {}; } touchSettings(); mediaRedraw(p); document.getElementById("mc-" + id)?.scrollIntoView({ block: "nearest" }); break; }

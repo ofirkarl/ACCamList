@@ -416,9 +416,66 @@ function viewMedia(p, h, solo) {
   if (mcOpen && (freeMode ? !isFree(mcOpen.id) : (() => { const R = mcRoute(p, mcOpen.id); return !R.p.items[R.id]; })())) mcOpen = null;
   const m = mainOf(p), u2 = unit2Of(p), camsOf = (q, pre) => Object.entries(q.items).filter(([id]) => hasRec(ITEM.get(id))).map(([id]) => pre + id);
   const cams = u2 ? [...camsOf(m, "m~"), ...camsOf(u2, "u2~")] : camsOf(p, "");
-  const body = freeMode ? mcFreeList(p).map((f, i) => mediaCamHtml(p, "free" + i)).join("") + `<button type="button" class="mc-add" data-act="mc-add"><span aria-hidden="true">+</span> Add camera to compare</button>`
-    : cams.length ? cams.map(id => mediaCamHtml(p, id)).join("") : `<div class="empty-state"><h3>No cameras on this list yet</h3><button class="btn primary" type="button" data-act="${app.view === "mcalc" ? `open" data-id="${esc(p.id)}` : "tab\" data-tab=\"add"}">Add Gear</button></div>`;
-  return `<section class="pad media-tab">${body}</section>`;
+  const body = freeMode ? mcFreeList(p).map((f, i) => mediaCamHtml(p, "free" + i)).join("") + `<button type="button" class="mc-add" data-act="mc-add"><span aria-hidden="true">+</span> Add camera to compare</button>` + mcCmpBtn(p, true)
+    : cams.length ? cams.map(id => mediaCamHtml(p, id)).join("") + mcCmpBtn(p, false) : `<div class="empty-state"><h3>No cameras on this list yet</h3><button class="btn primary" type="button" data-act="${app.view === "mcalc" ? `open" data-id="${esc(p.id)}` : "tab\" data-tab=\"add"}">Add Gear</button></div>`;
+  return `<section class="pad media-tab" data-free="${freeMode ? 1 : 0}">${body}</section>`;
+}
+/* Compare (Ofir 31.12, via ACC Boss: "a page that appears as an option, for compare"): from 2 cameras up, a Compare button at the end
+   of the cameras, under "+ Add camera to compare"; it opens a page of its own with the cameras side by side in Find a lens's table.
+   The two times first, large, in the accent band; then what the camera writes an hour, the media and the settings. A camera's
+   name goes back to its card; back (the arrow or the phone's) returns to the calculator where it was */
+function mcKeys(p, free) {
+  if (free) return mcFreeList(p).map((f, i) => "free" + i);
+  const m = mainOf(p), u2 = unit2Of(p), of = (q, pre) => Object.entries(q.items).filter(([id]) => hasRec(ITEM.get(id))).map(([id]) => pre + id);
+  return u2 ? [...of(m, "m~"), ...of(u2, "u2~")] : of(p, "");
+}
+// each camera as its card shows it; a card with no camera chosen yet isn't one
+function mcCmpCams(p, free) {
+  const cname = n => n.replace(/\s*\([^()]*\)$/, "");
+  return mcKeys(p, free).map(key => {
+    const R = mcRoute(p, key), isF = isFree(R.id), F = isF ? mcFreeOf(R.p, R.id) : null, l = isF ? F : R.p.items[R.id], e = l && ITEM.get(isF ? F.id : R.id);
+    if (!l || !e) return null;
+    recEnsure(l, e, R.p);
+    const r = recResult(l, e), c = r.c, md = r.md, card = l.rec.card, n = isF ? F.n : card && R.p.items[card] ? lineQty(R.p.items[card]) : 0;
+    let sensor = "", file = "", fileB = "";
+    if (c && md) { const x = modeParts(md[0]), outOnly = c.m.every(m => { const q = modeParts(m[0]); return !q.out && OUT_ONLY.test(q.sensor); });
+      sensor = outOnly ? x.sensor : sensorText(x.sensor); file = md[1] ? `${md[1]}×${md[2]}` : ""; fileB = outOnly ? "" : (x.out || (REC_NOTE[recKey(e.it.name)] || {})[md[0]] || ""); }
+    const [media, size] = card ? splitTail(cardLabel(ITEM.get(card)?.it.name || "", e.it.name)) : ["", ""], mbps = r.rate ? r.rate * 8 / 1e6 : 0;
+    return { key, name: isF ? e.it.name : l.name, unit: /^u2~/.test(key) ? "2nd Unit" : /^m~/.test(key) ? "Main Unit" : "", qty: isF ? 1 : lineQty(l),
+      codec: c ? cname(c.n) : "", cs: r.cs || "", sensor, file, fileB, fps: c ? `${fpsLabel(l.rec.fps)} fps` : "", mbps: mbps ? `${Math.round(mbps).toLocaleString("en-US")} Mbps` : "",
+      media, size, notIn: !card && !cardChoices(e, mcHouseOf(R.p, e)).length, cards: card ? n : null,
+      per: r.per ? fmtDur(r.per) : "", total: n && r.per ? fmtDur(r.per * n) : "", gbh: r.rate ? Math.round(r.rate * 3600 / 1e9).toLocaleString("en-US") + " GB" : "" };
+  }).filter(Boolean);
+}
+const mcCmpBtn = (p, free) => mcCmpCams(p, free).length > 1 ? `<button type="button" class="btn mc-cmp-go" data-act="mc-cmp">${COLS_ICON}<span>Compare</span></button>` : "";
+// after a card is redrawn in place: the button comes or goes at the end of the cameras, where it moves nothing above it
+function mcCmpSync(p) {
+  const tab = document.querySelector(".media-tab"); if (!tab || !tab.querySelector) return;
+  const was = tab.querySelector(".mc-cmp-go"), want = mcCmpBtn(p, tab.dataset.free === "1");
+  if (!want) { if (was) was.remove(); } else if (!was) tab.insertAdjacentHTML("beforeend", want);
+}
+// the calculator's cameras: any camera (no list), or a list's own, both units of it
+const mcCmpFree = () => !mcListId();
+// a hyphenated word (PXW-FX6, 10-bit) kept whole, and a figure kept with its unit (42 min)
+const nbWords = s => s.replace(/(\d) (min|h|fps|Mbps|GB|TB)\b/g, "$1\u00a0$2").replace(/(^|\s)([^\s<>]*[^\s<>-]-[^\s<>-][^\s<>]*)/g, '$1<span class="nw">$2</span>');
+function viewMcCmp() {
+  const p = cur(), C = mcCmpCams(p, mcCmpFree()), n = C.length, x = s => nbWords(esc(s || ""));
+  const sizes = new Set(C.filter(c => c.per && c.size).map(c => c.size));   // as the table shows them: a 1TB Codex and a 1TB AXS are one size
+  const why = c => c.notIn ? "Not in the house's catalog" : !c.codec ? "No bit rate" : c.cards === 0 ? "No cards" : "";
+  const td = (a, s, cls) => `<td${cls ? ` class="${cls}"` : ""}>${a ? `<span class="cv">${a}</span>` : `<span class="na">—</span>`}${s ? `<span class="s">${s}</span>` : ""}</td>`;
+  const rows = [
+    ["Time per card", c => td(x(c.per), c.per ? `on ${x(c.size)}` : x(why(c)), "big"), 1],
+    ["Total", c => td(x(c.total), c.total ? `${c.cards} card${c.cards === 1 ? "" : "s"}` : x(why(c)), "big"), 1],
+    ["Data per hour", c => td(x(c.gbh))],
+    ["Media and size", c => td(x(c.media), x(c.size))], ["Cards", c => td(c.cards == null ? "" : String(c.cards))],
+    ["Codec", c => td(x(c.codec))], ["Color sampling", c => td(x(c.cs))], ["Sensor coverage", c => td(x(c.sensor))],
+    ["File resolution", c => td(c.file ? `<span class="mono">${x(c.file)}</span>` : "", x(c.fileB))], ["Frame rate", c => td(x(c.fps))], ["Bit rate", c => td(x(c.mbps))]];
+  const head = C.map((c, i) => `<th scope="col"><button type="button" class="mc-go" data-act="mcc-go" data-k="${esc(c.key)}" aria-label="Back to ${esc(c.name)}'s card"><span class="mk">${esc(c.unit || (/^free/.test(c.key) ? `Camera ${i + 1}` : ""))}</span><span class="md"${listDir(c.name)}>${x(c.name)}${c.qty > 1 ? ` <small>× ${c.qty}</small>` : ""}</span></button></th>`).join("");
+  const more = (n > 2 ? "Swipe sideways for the others. " : "") + (sizes.size > 1 ? "The cards are of different sizes, so compare Data per hour: what each camera writes in an hour of shooting." : "");
+  return `${pageHead("Compare", `${n} cameras`)}
+    <section class="pad mc-cmp"><div class="cmp-wrap"><table class="cmp fcmp mcmp" style="--n:${n}"><thead><tr>${head}</tr></thead>
+      <tbody>${rows.map(([label, f, sec]) => `<tr class="band${sec ? " sec" : ""}"><th colspan="${n}" scope="colgroup">${label}</th></tr><tr>${C.map(f).join("")}</tr>`).join("")}</tbody></table></div>
+      ${more ? `<p class="hint mc-cmp-hint">${more.trim()}</p>` : ""}</section>`;
 }
 /* a change in the Media tab: kept on the camera's line, and that camera's card redrawn in place */
 function recApply(p, id, fn) {
@@ -432,7 +489,7 @@ function recApply(p, id, fn) {
 function mediaRedraw(p) {
   if (app.tab !== "media" && app.view !== "mcalc") return;
   document.querySelectorAll(".media-cam").forEach(el => { const id = el.id.slice(3); const html = mediaCamHtml(p, id); if (html) el.outerHTML = html; });
-  refreshRows(p, []); boxFit();
+  mcCmpSync(p); refreshRows(p, []); boxFit();
 }
 const SEC_CAT = { camera: "camera", lens: "lenses", filters: "filters", accessories: "camera_accessories" };
 const secTape = s => s.cat ? (s.cat === "_other" ? "var(--sec-custom, var(--pal-slate))" : catTape({ id: s.cat })) : SEC_CAT[s.id] && (app.settings.catColors || {})[SEC_CAT[s.id]] ? catTape({ id: SEC_CAT[s.id] }) : `var(--sec-${s.custom ? "custom" : s.id}, var(--pal-slate))`;

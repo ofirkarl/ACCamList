@@ -1272,6 +1272,8 @@ function closeModal() {
    an open line, selecting several, then up a screen. On the productions screen it leaves the app. */
 const NAV = { on: false, guard: false, skip: false };
 try { NAV.on = !!window.AC_CONFIG && !!window.history && typeof history.pushState === "function"; } catch (e) {}
+// the app puts each page back where it was (histPop); the browser's own restoring, after the phone's back, put it at the top again (31.12)
+try { if (NAV.on && "scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
 const navDeep = () => !!(document.getElementById("modal") || document.getElementById("preview") || app.sel || selMode.on || !["home", "welcome"].includes(app.view));
 function navSync() {
   if (!NAV.on || NAV.skip) return;
@@ -1304,6 +1306,9 @@ function histPop() {
   try { Object.assign(app, { view: s.view, pid: s.pid, tab: s.tab, mcMode: s.mcMode, rulesTo: s.rulesTo, browseP: s.browseP, setFrom: s.setFrom, editing: null, dupFrom: null }); render(); }
   finally { hist.popping = false; }
   window.scrollTo(0, s.scroll || 0);
+  // again once the page's menus are made (a microtask after the drawing, before it is painted): the List picker grew 17px after the
+  // first scroll, and the page came back that far off where it was left (31.12)
+  if (typeof queueMicrotask === "function") queueMicrotask(() => { if (app.view === s.view) window.scrollTo(0, s.scroll || 0); });
 }
 function stepBack() {
   if (typeof addMenuBtn !== "undefined" && addMenuBtn) { addMenuClose(true); return; }   // Add Gear's "+" menu: Back closes it first

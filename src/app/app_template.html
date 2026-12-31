@@ -1220,6 +1220,22 @@ body.kb-room.kb-room-top .app { padding-bottom: 70vh; }
 .mc-add { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border: 1.5px dashed var(--line); border-radius: var(--r-card); background: none; color: var(--accent); font: inherit; font-size: var(--fs-lg); font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mc-add span { font-size: var(--fs-4xl); line-height: 1; }
 .mc-add:active { background: var(--accent-soft); }
+/* Compare (Ofir 31.12): the app's secondary button at the end of the cameras, as wide as "+ Add camera to compare", under it */
+.btn.mc-cmp-go { justify-content: center; gap: 8px; width: 100%; font-size: var(--fs-base); font-weight: 600; }
+.btn.mc-cmp-go svg { flex: none; color: var(--ico-ink, var(--accent)); }
+/* its page: Find a lens's table (.cmp .fcmp); .mcmp lets a cell grow with its text, never cut, and puts the two times large */
+.mcmp td .cv { display: block; -webkit-line-clamp: none; overflow: visible; overflow-wrap: break-word; }
+.mcmp td, .mcmp td .s { line-height: 1.25; }
+.mcmp td .s { white-space: normal; overflow: visible; text-overflow: clip; }
+.mcmp thead th { vertical-align: top; }
+.mcmp thead .mk { display: block; min-height: 0; font-size: var(--fs-xs); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; line-height: 1.25; }
+.mcmp thead .md { display: block; font-size: var(--fs-md); font-weight: 700; line-height: 1.25; white-space: normal; overflow: visible; overflow-wrap: break-word; }
+.mcmp thead .md small { font-weight: 400; color: var(--muted); white-space: nowrap; }
+.mcmp td.big .cv { font-size: var(--fs-2xl); font-weight: 700; font-variant-numeric: tabular-nums; }
+.mcmp .band.sec th { white-space: normal; }
+.mcmp thead th:has(> button.mc-go) { padding: 0; }
+.mcmp thead button.mc-go { min-height: 44px; padding: 10px 8px; cursor: pointer; }
+.mc-cmp-hint { margin: 8px 2px 0; }
 /* the page that a swipe carries */
 .tabpane { will-change: auto; touch-action: pan-y; }
 /* the page next door, shown beside the one being swiped */
@@ -1789,7 +1805,7 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .cmp thead .mk { font-size: var(--fs-2xs); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; min-height: 13px; }
 .cmp thead .md { font-size: var(--fs-md); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmp .band th { height: 24px; padding: 0 8px; background: var(--sunken); border-block: 1px solid var(--hair); font-size: var(--fs-xs); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; white-space: nowrap; }
-.cmp td { height: 48px; padding: 6px 8px; box-sizing: border-box; font-size: var(--fs-md); line-height: 16px; font-weight: 500; }
+.cmp td { height: 48px; padding: 6px 8px; box-sizing: border-box; font-size: var(--fs-md); line-height: max(16px, 1.2em); font-weight: 500; }   /* 16px at normal text; with large text the lines grow with it, never on each other */
 .cmp td .cv { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .cmp td .s { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmp td .s { font-size: var(--fs-sm); color: var(--muted); font-weight: 400; }
@@ -1802,7 +1818,7 @@ input[type="search"]:placeholder-shown::-webkit-search-cancel-button { display: 
 .cam-sheet { gap: 12px; }
 .cs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cs-head h3 { margin: 0; }
-.cs-x { flex: none; width: 40px; height: 40px; margin: -8px -8px -8px 0; display: grid; place-items: center; font-size: var(--fs-display); line-height: 1; color: var(--muted); }
+.cs-x { flex: none; width: 44px; height: 44px; margin: -10px -10px -10px 0; display: grid; place-items: center; font-size: var(--fs-display); line-height: 1; color: var(--muted); }
 .cs-list { box-shadow: none; max-height: 56vh; max-height: 56dvh; overflow-y: auto; }
 .cs-note { margin: -4px 0 0; }
 .cs-search { position: static; margin: 0; }
@@ -2694,6 +2710,7 @@ label.search input { height: 100%; min-height: 0; padding-block: 0; }
 .f-cmpbar .btn { min-height: var(--h-tab); }
 .fc-sheet { gap: 12px; }
 .fcmp { min-width: calc(var(--n) * 132px); }
+.fcmp td .cv { -webkit-line-clamp: unset; overflow: visible; }   /* no cell is cut: at normal text none reaches a 3rd line (every lens of every house, 31.12); with large text it grows */
 .fcmp thead th { padding: 10px 8px; vertical-align: top; }
 .fc-h { display: flex; align-items: flex-start; gap: 4px; }
 .fc-h .md { flex: 1; min-width: 0; font-size: var(--fs-md); font-weight: 700; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
