@@ -44,6 +44,8 @@ Commit source only, never `index.html`, `sw.js` or `catalog-*.js`. On push, the 
 
 Several sessions push to main at once (Ofir 21.12: work together). Each works in its own worktree, commits only its own files, and right before a push runs `git fetch origin && git rebase origin/main`, rebuilds, tests, and pushes at once (`git push origin HEAD:main`); never a force push. Tests for new behavior go at the end of `src/app/test_app.js`, which `.gitattributes` merges with `union`, so two sessions' new tests both stay without a conflict (a union merge can move a closing brace between blocks: after every rebase run `node --check src/app/test_app.js` before the tests, Ofir 23.12). A change in another session's area is told to that session first (see Sessions below).
 
+Where files go (Ofir 31.12): working copies (worktrees) are made only under `.claude/worktrees`; logs are kept only in a temporary folder (the session's scratchpad); when the work is done, its working copy is removed (`git worktree remove`, without `--force`). Never make files or folders directly in `D:\Claude\Projects`.
+
 ## Sessions
 
 Ofir runs several sessions on this project at once, each with its own area (Ofir 21.12: every session knows the others and their roles). Work that belongs to another session goes to it, by SendMessage to its id, not done here. When a session's role changes, or a session is added or retired, update this list.
