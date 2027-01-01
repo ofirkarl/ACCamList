@@ -441,7 +441,7 @@ function mcCmpCams(p, free) {
     if (c && md) { const x = modeParts(md[0]), outOnly = c.m.every(m => { const q = modeParts(m[0]); return !q.out && OUT_ONLY.test(q.sensor); });
       sensor = outOnly ? x.sensor : sensorText(x.sensor); file = md[1] ? `${md[1]}×${md[2]}` : ""; fileB = outOnly ? "" : (x.out || (REC_NOTE[recKey(e.it.name)] || {})[md[0]] || ""); }
     const [media, size] = card ? splitTail(cardLabel(ITEM.get(card)?.it.name || "", e.it.name)) : ["", ""], mbps = r.rate ? r.rate * 8 / 1e6 : 0;
-    return { key, name: isF ? e.it.name : l.name, unit: /^u2~/.test(key) ? "2nd Unit" : /^m~/.test(key) ? "Main Unit" : "", qty: isF ? 1 : lineQty(l),
+    return { key, name: isF ? e.it.name : l.name, brand: e.it.brand || "", unit: /^u2~/.test(key) ? "2nd Unit" : /^m~/.test(key) ? "Main Unit" : "", qty: isF ? 1 : lineQty(l),
       codec: c ? cname(c.n) : "", cs: r.cs || "", sensor, file, fileB, fps: c ? `${fpsLabel(l.rec.fps)} fps` : "", mbps: mbps ? `${Math.round(mbps).toLocaleString("en-US")} Mbps` : "",
       media, size, notIn: !card && !cardChoices(e, mcHouseOf(R.p, e)).length, cards: card ? n : null,
       per: r.per ? fmtDur(r.per) : "", total: n && r.per ? fmtDur(r.per * n) : "", gbh: r.rate ? Math.round(r.rate * 3600 / 1e9).toLocaleString("en-US") + " GB" : "" };
@@ -488,18 +488,50 @@ function viewMcCmp() {
     return `<tbody class="rg${open ? "" : " shut"}" data-k="${k}"><tr class="band${k === "per" || k === "total" ? " sec" : ""}"><th colspan="${n}" scope="colgroup"><div class="bb">` +
       (ed ? `<button class="handle mcc-grip" type="button" data-drag="mcc" data-act="mcc-grip" data-id="${k}" data-label="${L}" aria-label="Move ${L}: drag, or use the arrow keys">${GRIP}</button>` : "") +
       `<button class="bb-t" type="button" data-act="mcc-fold" data-k="${k}" aria-expanded="${open}" aria-controls="mcc-${k}"><span class="bb-l">${L}</span>${CHEV}</button></div></th></tr><tr class="vals" id="mcc-${k}">${C.map(cell[k]).join("")}</tr></tbody>`; };
-  const head = C.map((c, i) => `<th scope="col"><button type="button" class="mc-go" data-act="mcc-go" data-k="${esc(c.key)}" aria-label="Back to ${esc(c.name)}'s card"><span class="mk">${esc(c.unit || (/^free/.test(c.key) ? `Camera ${i + 1}` : ""))}</span><span class="md"${listDir(c.name)}>${x(c.name)}${c.qty > 1 ? ` <small>× ${c.qty}</small>` : ""}</span></button></th>`).join("");
+  /* the camera heading (Ofir 1.1, option 2): the column's number in a small circle, the maker (the catalog's brand, when the name starts
+     with it) in the quiet ink, the model under them, larger; the accent line under it. Once it has scrolled away, a slim line stays at the
+     top: the number, then the whole name, maker quiet and model bold as one text, never cut. A name in either goes back to its card */
+  const cam = (c, i, pin) => { const b = c.brand && c.name.startsWith(c.brand + " ") ? c.brand : "", model = b ? c.name.slice(b.length + 1) : c.name, q = c.qty > 1 ? ` <small>× ${c.qty}</small>` : "";
+    return `<button type="button" class="mc-go" data-act="mcc-go" data-k="${esc(c.key)}"${pin ? ' tabindex="-1"' : ""} aria-label="Camera ${i + 1}: back to ${esc(c.name)}'s card"><span class="hl"><i class="hn">${i + 1}</i>` +
+      (pin ? `<span class="mp"${listDir(c.name)}>${b ? `<span class="pm">${esc(b)}</span> ` : ""}<b>${x(model)}</b>${q}</span></span>`
+        : `${b ? `<span class="mm">${esc(b)}</span>` : ""}</span>${c.unit ? `<span class="mk">${esc(c.unit)}</span>` : ""}<span class="md"${listDir(c.name)}>${x(model)}${q}</span>`) + "</button>"; };
+  const head = C.map((c, i) => `<th scope="col">${cam(c, i)}</th>`).join("");
+  const pin = `<div class="mcx-pin" aria-hidden="true"><div class="mcx-pin-in">${C.map((c, i) => `<div class="pc">${cam(c, i, 1)}</div>`).join("")}</div></div>`;
   const more = (n > 2 ? "Swipe sideways for the others. " : "") + (sizes.size > 1 ? "The cards are of different sizes, so compare Data per hour: what each camera writes in an hour of shooting." : "");
   // the pencil, as Add Gear's and the Camera List's: bare, and while on, the primary ✓ in its place
   const pen = ed ? `<button class="btn icon-btn lt-ico primary cb-ed" type="button" data-act="mcc-edit" aria-pressed="true" aria-label="Done moving rows" title="Done">${DONE_ICON}</button>`
     : `<button class="btn icon-btn lt-ico cb-ed" type="button" data-act="mcc-edit" aria-pressed="false" aria-label="Move rows" title="Move rows">${PEN_ICON}</button>`;
   return `${pageHead("Compare", `${n} cameras`, pen)}
-    <section class="pad mc-cmp"><div class="cmp-wrap"><table class="cmp fcmp mcmp mcx${ed ? " gon" : ""}" style="--n:${n}"><thead><tr>${head}</tr></thead>${mccOrder().map(group).join("")}</table></div>
+    <section class="pad mc-cmp"><div class="cmp-wrap"><table class="cmp fcmp mcmp mcx${ed ? " gon" : ""}" style="--n:${n}"><thead><tr>${head}</tr></thead>${mccOrder().map(group).join("")}</table></div>${pin}
       ${more ? `<p class="hint mc-cmp-hint">${more.trim()}</p>` : ""}${mccMoved() ? `<div class="mcc-foot"><button class="btn ghost mcc-reset" type="button" data-act="mcc-reset">Back to the calculator's order</button></div>` : ""}</section>`;
 }
 /* a row's title bar stays in sight when the table is swiped sideways: as wide as the frame, pinned to its left */
 function mccFit() { if (typeof document === "undefined" || !document.querySelector) return; const w = document.querySelector(".mc-cmp .cmp-wrap"), t = w && w.querySelector("table"); if (t && t.style) t.style.setProperty("--ww", w.clientWidth + "px"); }
 if (typeof addEventListener === "function") addEventListener("resize", () => { if (app.view === "mccmp") mccFit(); });
+/* the slim line: shown once the heading has scrolled away under the top of the screen, while the table is still in sight; never while a
+   row is being moved (it would cover the row held). It lines up with the columns and moves with the table's sideways swipe, both ways */
+function mccPin() {
+  if (typeof document === "undefined" || !document.querySelector) return;
+  const pin = document.querySelector(".mc-cmp .mcx-pin"), w = document.querySelector(".mc-cmp .cmp-wrap"), t = w && w.querySelector("table"); if (!pin || !t || !t.tHead) return;
+  const r = w.getBoundingClientRect(), top = parseFloat(getComputedStyle(pin).top) || 0, inr = pin.firstElementChild, th = [...t.tHead.rows[0].cells];
+  pin.style.left = r.left + w.clientLeft + "px"; pin.style.width = w.clientWidth + "px"; inr.style.width = t.offsetWidth + "px";
+  [...inr.children].forEach((d, i) => { if (th[i]) d.style.width = th[i].getBoundingClientRect().width + "px"; });
+  pin.scrollLeft = w.scrollLeft;
+  pin.classList.toggle("on", app.view === "mccmp" && t.tHead.getBoundingClientRect().bottom <= top + 1 && r.bottom > top + pin.offsetHeight + 44 && !t.classList.contains("mcc-drag"));
+}
+/* the number sits beside the name's first line; only when a word of the name can't fit beside it does it take a row of its own, so no
+   word is ever broken in the middle */
+function mccWords() {
+  if (typeof document === "undefined" || !document.querySelectorAll) return;
+  document.querySelectorAll(".mc-cmp .mc-go .hl").forEach(h => { h.classList.remove("st"); const t = h.querySelector(".mm, .mp"); if (t && t.scrollWidth > t.clientWidth + 1) h.classList.add("st"); });
+}
+if (typeof addEventListener === "function") {
+  addEventListener("scroll", () => { if (app.view === "mccmp") mccPin(); }, { passive: true });
+  addEventListener("resize", () => { if (app.view === "mccmp") { mccPin(); mccWords(); } });
+  document.addEventListener("scroll", e => { const el = e.target; if (!el.classList || app.view !== "mccmp") return;   // the swipe, either way: the table moves the line, the line moves the table
+    const w = document.querySelector(".mc-cmp .cmp-wrap"), pin = document.querySelector(".mc-cmp .mcx-pin"); if (!w || !pin) return;
+    if (el === w && Math.abs(pin.scrollLeft - w.scrollLeft) > .5) pin.scrollLeft = w.scrollLeft; else if (el === pin && Math.abs(w.scrollLeft - pin.scrollLeft) > .5) w.scrollLeft = pin.scrollLeft; }, { capture: true, passive: true });
+}
 /* fold or open a row: no redraw, so it folds as it should; the bar tapped stays where it is on the screen, even at the page's end */
 function mccFold(b) {
   const k = b.dataset.k, s = mccShut(); if (s.has(k)) s.delete(k); else s.add(k);

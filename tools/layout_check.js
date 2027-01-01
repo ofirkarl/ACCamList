@@ -70,6 +70,9 @@ const SCREENS = {
   // Compare, round 2 (Ofir 1.1, B): with the pencil on (a grip on every row), and with rows folded and moved (the way back showing)
   mccmpedit: `app.settings.mcList = "none"; app.mcP = null; { const f = (n, h) => [...ITEM.keys()].find(k => ITEM.get(k).it.name === n && (!h || k.startsWith(h))); app.settings.mcFree = { any: [["ARRI Alexa 35", "utopia"], ["ARRI Alexa 35", "utopia"], ["Sony PXW-FX6", "utopia"], ["RED Komodo", "different"]].map(([n, h]) => ({ id: f(n, h), rec: {}, n: 2 })) }; } app.view = "mcalc"; render(); app.view = "mccmp"; app.editCmp = true; render();`,
   mccmpfold: `app.settings.mcList = "none"; app.mcP = null; { const f = (n, h) => [...ITEM.keys()].find(k => ITEM.get(k).it.name === n && (!h || k.startsWith(h))); app.settings.mcFree = { any: [["ARRI Alexa 35", "utopia"], ["ARRI Alexa 35", "utopia"], ["Sony PXW-FX6", "utopia"], ["RED Komodo", "different"]].map(([n, h]) => ({ id: f(n, h), rec: {}, n: 2 })) }; } app.settings.mccShut = ["cs", "sensor", "file", "per"]; app.settings.mccOrder = ["total", "per", "codec"]; app.view = "mcalc"; render(); app.view = "mccmp"; render();`,
+  // Compare scrolled down (Ofir 1.1, heading option 2): the slim line at the top, with normal and long names
+  mccmpdown: `app.settings.mcList = "none"; app.mcP = null; { const f = (n, h) => [...ITEM.keys()].find(k => ITEM.get(k).it.name === n && (!h || k.startsWith(h))); app.settings.mcFree = { any: [["ARRI Alexa 35", "utopia"], ["ARRI Alexa 35", "utopia"], ["Sony PXW-FX6", "utopia"], ["RED Komodo", "different"]].map(([n, h]) => ({ id: f(n, h), rec: {}, n: 2 })) }; } app.view = "mcalc"; render(); app.view = "mccmp"; render();`,
+  mccmpdownlong: `app.settings.mcList = "none"; app.mcP = null; { const f = (n, h) => [...ITEM.keys()].find(k => ITEM.get(k).it.name === n && (!h || k.startsWith(h))); app.settings.mcFree = { any: [["Blackmagic Design Pyxis 6K Cinema Box Camera (Leica L)"], ["Sony Venice 2 Digital Motion Picture Camera (8K)", "utopia"], ["RED DSMC3 V-Raptor 8K VV Digital Camera", "different"]].map(([n, h]) => ({ id: f(n, h), rec: {}, n: 2 })) }; } app.view = "mcalc"; render(); app.view = "mccmp"; render();`,
   cams: `app.pid = P.id; app.view = "cams"; render();`,
   lenscard: `app.pid = P.id; app.view = "lenscard"; render();`,
   archive: `app.view = "archive"; render();`,
@@ -284,7 +287,7 @@ const edgeWhy = x => { const bad = [], warn = [], t = `"${x.text.slice(0, 28)}" 
 const BTN_R = h => (Math.round(h) >= 40 ? "12px" : "10px");
 const ROLE = [
   ["circle", ".stepper button:not(.st-n), .mc-step button, .cx-x, .ub-btn, .lc-sw, .look-dot, .ch-sw, .nt-sw, .lc-line button, .pk-qdone, .cc-hide, .ok-tick"],
-  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .sl-head, .pv-fold, .handle, .sb-cancel, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .room-ck, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star, .add-menu > button, .qa-tg, .qa-w > button, .qa .go, .mc-del, .mcmp .mc-go, .mcx .bb-t"],   // .mc-del, .mc-go: the calculator's Remove, and the Compare page's camera names (31.12)   // .qa-*: the Camera List's add row, words in the row (Ofir 28.12)
+  ["bare", ".iconbtn:not(.theme-btn):not(.cb-cmp), .sl-head, .pv-fold, .handle, .sb-cancel, .star, .x, .au-x, .imp-pen, .nt-btn, .pc-nb, .pv-link, .mfr-name, .nav-tab, .nm-btn, .cov-ok, .room-ck, .cov-quiet, .st-n, .lf-flt, .lf-mk, .lf-w, .cr-pick, .pc-head, .cam-row, .ch-cam, .btn.ghost, .lf-tabs > button, .pc-star, .add-menu > button, .qa-tg, .qa-w > button, .qa .go, .mc-del, .mcmp .mc-go, .mcx-pin .mc-go, .mcx .bb-t"],   // .mc-del, .mc-go: the calculator's Remove, and the Compare page's camera names (31.12)   // .qa-*: the Camera List's add row, words in the row (Ofir 28.12)
   ["segment", ".seg > button, .pc-tabs > button"],
   ["row", ".lf-row"], ["scale", ".lf-tk"],
   ["primary", ".btn.primary, .btn.pri"],
@@ -381,6 +384,7 @@ const BIG = k => `(() => { const cs = getComputedStyle(document.documentElement)
       closeModal(); eval(setup); if (!/showModal|impReview|impOpen|prodMenu|cpfOpen|cvPick|repOpen|movOpen|camAddStart|undoable|selPaint/.test(setup)) closeModal(); window.scrollTo(0, 0);   // a screen that is a sheet keeps it open (until 22.12 every sheet was closed here and checked empty)
       await (document.fonts ? document.fonts.ready : Promise.resolve()); await new Promise(r => setTimeout(r, 120));
       if (name === "camstuck") { window.scrollTo(0, 700); await new Promise(r => setTimeout(r, 150)); }
+      if (/^mccmpdown/.test(name)) { window.scrollTo(0, 420); await new Promise(r => setTimeout(r, 250)); }   // the heading gone under the top: its slim line shows
       const IGNORE = ".ph-camb, .qa .qt";   // the camera button's + badge sits on its corner on purpose; the add row's chip may end its item's name in … (approved 28.12 in its preview; the whole name in its label and its sheet)
       const out = [], vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
       if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`page scrolls sideways (${document.documentElement.scrollWidth}px)`);

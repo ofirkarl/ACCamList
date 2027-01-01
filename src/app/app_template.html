@@ -1235,6 +1235,33 @@ body.kb-room.kb-room-top .app { padding-bottom: 70vh; }
 .mcmp .band.sec th { white-space: normal; }
 .mcmp thead th:has(> button.mc-go) { padding: 0; }
 .mcmp thead button.mc-go { min-height: 44px; padding: 10px 8px; cursor: pointer; }
+/* the camera heading (Ofir 1.1, option 2): number, quiet maker, the model larger, the accent line under it; and its slim line, which stays
+   at the top once the heading has gone: every cell of one height, its text from the top, the number beside the first line */
+.mcmp thead th { box-shadow: inset 0 -2px 0 var(--accent); }
+.mcmp thead button.mc-go { display: grid; align-content: start; gap: 3px; width: 100%; text-align: start; }
+.mc-cmp .mc-go .hl { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+.mc-cmp .mc-go .hn { --pl: calc(var(--fs-xs) * 1.5); flex: none; display: inline-grid; place-items: center; width: var(--pl); height: var(--pl); border-radius: 50%; font-size: var(--fs-xs); font-style: normal; font-weight: 700; line-height: 1;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--surface)); font-variant-numeric: tabular-nums; }
+.mcmp thead .mm { display: block; min-width: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); line-height: calc(var(--fs-xs) * 1.5); overflow-wrap: break-word; }
+.mcmp thead .md { font-size: var(--fs-lg); line-height: 1.2; }
+.mc-cmp .mcx-pin { position: fixed; top: env(safe-area-inset-top, 0px); z-index: 6; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; background: var(--surface); border: 1px solid var(--line); border-top: 0;
+  border-radius: 0 0 var(--r-card) var(--r-card); box-shadow: inset 0 -2px 0 var(--accent), 0 8px 18px -10px rgba(0, 0, 0, .35); opacity: 0; visibility: hidden; transform: translateY(-6px);
+  transition: opacity .16s, transform .16s, visibility 0s .16s; }
+.mcx-pin::-webkit-scrollbar { display: none; }
+.mc-cmp .mcx-pin.on { opacity: 1; visibility: visible; transform: none; transition: opacity .16s, transform .16s; }
+.mc-cmp:has(.mcc-drag) .mcx-pin { visibility: hidden; opacity: 0; pointer-events: none; transition: none; }
+.mcx-pin-in { display: flex; align-items: stretch; }
+.mcx-pin .pc { flex: none; box-sizing: border-box; display: flex; }
+.mcx-pin .pc + .pc { border-inline-start: 1px solid var(--hair); }
+.mcx-pin .mc-go { --pl: calc(var(--fs-xs) * 1.5); display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; width: 100%; min-height: 44px; padding: max(6px, calc((44px - var(--pl)) / 2)) 8px; border: 0; background: none; font: inherit; color: var(--fg); text-align: start; cursor: pointer; }
+.mcx-pin .mp { display: block; min-width: 0; font-size: var(--fs-md); line-height: var(--pl); }
+.mc-cmp .mc-go .hl > :is(.mm, .mp) { overflow-wrap: normal; }
+.mc-cmp .mc-go .hl.st { flex-wrap: wrap; row-gap: 3px; }
+.mc-cmp .mc-go .hl.st > :is(.mm, .mp) { flex-basis: 100%; overflow-wrap: break-word; }
+.mcx-pin .pm { color: var(--muted); font-weight: 600; }
+.mcx-pin .mp b { font-weight: 700; }
+.mcx-pin small { font-size: var(--fs-sm); font-weight: 400; color: var(--muted); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .mc-cmp .mcx-pin, .mc-cmp .mcx-pin.on { transition: none; } }
 .mc-cmp-hint { margin: 8px 2px 0; }
 /* its rows (Ofir 1.1, B): a row's title bar folds or opens it; with the pencil, a grip at the bar's start moves it. The bar is 44px, so it
    can be tapped; its contents stay in sight, as wide as the frame, when the table is swiped sideways. The title's room is the same with

@@ -218,7 +218,7 @@ function startDrag() {
   }
   if (drag.kind === "mcc") {  // Compare: every row folds to its title bar while one is moved; the one held stays under the finger (room kept below if the page got shorter)
     const tb = drag.row && drag.row.closest("table"), t0 = drag.row ? drag.row.getBoundingClientRect().top : 0;
-    if (tb) { tb.classList.add("mcc-drag"); const d = drag.row.getBoundingClientRect().top - t0; if (d > 0) holdHeight(d); window.scrollBy(0, d); }
+    if (tb) { tb.classList.add("mcc-drag"); mccPin(); const d = drag.row.getBoundingClientRect().top - t0; if (d > 0) holdHeight(d); window.scrollBy(0, d); }
   }
   if (["ccat", "csub", "cgrp", "cmfr"].includes(drag.kind)) {  // the same in the catalog: while a heading is moved, every list folds to its headings, the one held stays under the finger
     const tree = document.getElementById("tree"), t0 = drag.row ? drag.row.getBoundingClientRect().top : 0;
@@ -258,7 +258,7 @@ function endDrag(drop) {
   const tree = document.getElementById("tree"), held = drag.row, heldY = tree && /\bfold-c/.test(tree.className) && held && held.isConnected ? held.getBoundingClientRect().top : null;
   if (tree) tree.classList.remove("fold-ccat", "fold-csub", "fold-cgrp", "fold-cmfr");
   const mt = on && kind === "mcc" && held && held.isConnected && held.closest("table");   // Compare: its rows open back around the one held, which stays where the finger left it
-  if (mt) { const y = held.getBoundingClientRect().top; mt.classList.add("mcc-now"); mt.classList.remove("mcc-drag"); window.scrollBy(0, held.getBoundingClientRect().top - y); requestAnimationFrame(() => mt.classList.remove("mcc-now")); }
+  if (mt) { const y = held.getBoundingClientRect().top; mt.classList.add("mcc-now"); mt.classList.remove("mcc-drag"); window.scrollBy(0, held.getBoundingClientRect().top - y); requestAnimationFrame(() => mt.classList.remove("mcc-now")); mccPin(); }
   if (heldY !== null) window.scrollBy(0, held.getBoundingClientRect().top - heldY);
   const eb = dragBounds(), dropY = Math.min(Math.max(drag.y, eb.top + 2), eb.bot - 2);   // where it was let go: what moved shows there
   Object.assign(drag, { pending: false, on: false, ghost: null, target: null, hover: null, row: null, multi: null, sel: false });
