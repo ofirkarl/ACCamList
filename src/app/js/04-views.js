@@ -14,6 +14,7 @@ function render() {
   if (app.view === "welcome" && !needsWelcome()) app.view = "home";
   // Compare with fewer than 2 cameras (a list changed on another phone): never an empty page, the calculator it came from
   if (app.view === "mccmp" && !(cur() && mcCmpCams(cur(), mcCmpFree()).length > 1)) app.view = "mcalc";
+  if (app.view !== "mccmp") app.editCmp = false;   // leaving Compare ends its moving of rows (as leaving Add Gear ends editing)
   if (app.view === "welcome") wlDraw(v);
   else if (app.view === "form") v.innerHTML = viewForm();
   else if (app.view === "settings") v.innerHTML = viewSettings();
@@ -23,7 +24,7 @@ function render() {
   else if (app.view === "browse" && cur()) v.innerHTML = viewBrowse();
   else if (app.view === "archive") v.innerHTML = viewHome(true);
   else if (app.view === "mcalc" && cur()) v.innerHTML = viewMcalc();
-  else if (app.view === "mccmp" && cur()) v.innerHTML = viewMcCmp();
+  else if (app.view === "mccmp" && cur()) { const w0 = document.querySelector(".mc-cmp .cmp-wrap"), sl = w0 ? w0.scrollLeft : 0; v.innerHTML = viewMcCmp(); mccFit(); const w1 = sl && document.querySelector(".mc-cmp .cmp-wrap"); if (w1) w1.scrollLeft = sl; }   // a row moved or the pencil: the table stays swiped where it was
   else if (app.view === "lensfind" && cur()) { v.innerHTML = viewLensFind(); lfInit(); }
   else if (app.view === "tools") v.innerHTML = viewTools();
   else if (app.view === "help") { v.innerHTML = viewHelp(); helpEven(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (app.view === "help") helpEven(); }); }

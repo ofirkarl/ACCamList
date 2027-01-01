@@ -458,24 +458,56 @@ function mcCmpSync(p) {
 const mcCmpFree = () => !mcListId();
 // a hyphenated word (PXW-FX6, 10-bit) kept whole, and a figure kept with its unit (42 min)
 const nbWords = s => s.replace(/(\d) (min|h|fps|Mbps|GB|TB)\b/g, "$1\u00a0$2").replace(/(^|\s)([^\s<>]*[^\s<>-]-[^\s<>-][^\s<>]*)/g, '$1<span class="nw">$2</span>');
+/* its rows, in the calculator card's order (Ofir 1.1): Data per hour isn't on the card, so right after Bit rate; the card's own words.
+   He folds a row to its title bar and, with the pencil (B, 1.1), moves rows by their grip; both kept on his account for every comparison */
+const MCC_ROWS = ["codec", "cs", "sensor", "file", "fps", "mbps", "gbh", "media", "cards", "per", "total"];
+const MCC_LABEL = { codec: "Codec", cs: "Color sampling", sensor: "Sensor coverage", file: "File resolution", fps: "Frame rate", mbps: "Bit rate", gbh: "Data per hour", media: "Media", cards: "Cards", per: "Per card", total: "Total" };
+function mccOrder() {   // his order: rows he no longer has dropped, a row added later in its own place (after the one before it in the card's order)
+  const out = []; for (const k of Array.isArray(app.settings.mccOrder) ? app.settings.mccOrder : []) if (MCC_ROWS.includes(k) && !out.includes(k)) out.push(k);
+  MCC_ROWS.forEach((k, i) => { if (out.includes(k)) return; const prev = MCC_ROWS.slice(0, i).reverse().find(x => out.includes(x)); out.splice(prev ? out.indexOf(prev) + 1 : 0, 0, k); });
+  return out;
+}
+const mccShut = () => new Set((Array.isArray(app.settings.mccShut) ? app.settings.mccShut : []).filter(k => MCC_ROWS.includes(k)));
+const mccMoved = () => mccOrder().join() !== MCC_ROWS.join();
+function mccMove(k, ref, after) {
+  const o = mccOrder().filter(x => x !== k); let i = o.indexOf(ref); if (!MCC_ROWS.includes(k) || i < 0) return false;
+  o.splice(i + (after ? 1 : 0), 0, k); if (o.join() === mccOrder().join()) return false;
+  app.settings.mccOrder = o; touchSettings(); return true;
+}
 function viewMcCmp() {
   const p = cur(), C = mcCmpCams(p, mcCmpFree()), n = C.length, x = s => nbWords(esc(s || ""));
   const sizes = new Set(C.filter(c => c.per && c.size).map(c => c.size));   // as the table shows them: a 1TB Codex and a 1TB AXS are one size
   const why = c => c.notIn ? "Not in the house's catalog" : !c.codec ? "No bit rate" : c.cards === 0 ? "No cards" : "";
-  const td = (a, s, cls) => `<td${cls ? ` class="${cls}"` : ""}>${a ? `<span class="cv">${a}</span>` : `<span class="na">—</span>`}${s ? `<span class="s">${s}</span>` : ""}</td>`;
-  const rows = [
-    ["Time per card", c => td(x(c.per), c.per ? `on ${x(c.size)}` : x(why(c)), "big"), 1],
-    ["Total", c => td(x(c.total), c.total ? `${c.cards} card${c.cards === 1 ? "" : "s"}` : x(why(c)), "big"), 1],
-    ["Data per hour", c => td(x(c.gbh))],
-    ["Media and size", c => td(x(c.media), x(c.size))], ["Cards", c => td(c.cards == null ? "" : String(c.cards))],
-    ["Codec", c => td(x(c.codec))], ["Color sampling", c => td(x(c.cs))], ["Sensor coverage", c => td(x(c.sensor))],
-    ["File resolution", c => td(c.file ? `<span class="mono">${x(c.file)}</span>` : "", x(c.fileB))], ["Frame rate", c => td(x(c.fps))], ["Bit rate", c => td(x(c.mbps))]];
+  // a cell's words sit in .fx, whose row folds away (the app's fold: .pinfo's curve)
+  const td = (a, s, cls) => `<td${cls ? ` class="${cls}"` : ""}><div class="fx"><div>${a ? `<span class="cv">${a}</span>` : `<span class="na">—</span>`}${s ? `<span class="s">${s}</span>` : ""}</div></div></td>`;
+  const cell = { codec: c => td(x(c.codec)), cs: c => td(x(c.cs)), sensor: c => td(x(c.sensor)), file: c => td(c.file ? `<span class="mono">${x(c.file)}</span>` : "", x(c.fileB)),
+    fps: c => td(x(c.fps)), mbps: c => td(x(c.mbps)), gbh: c => td(x(c.gbh)), media: c => td(x(c.media), x(c.size)), cards: c => td(c.cards == null ? "" : String(c.cards)),
+    per: c => td(x(c.per), c.per ? `on ${x(c.size)}` : x(why(c)), "big"), total: c => td(x(c.total), c.total ? `${c.cards} card${c.cards === 1 ? "" : "s"}` : x(why(c)), "big") };
+  const ed = !!app.editCmp, shut = mccShut();
+  const group = k => { const L = MCC_LABEL[k], open = !shut.has(k);
+    return `<tbody class="rg${open ? "" : " shut"}" data-k="${k}"><tr class="band${k === "per" || k === "total" ? " sec" : ""}"><th colspan="${n}" scope="colgroup"><div class="bb">` +
+      (ed ? `<button class="handle mcc-grip" type="button" data-drag="mcc" data-act="mcc-grip" data-id="${k}" data-label="${L}" aria-label="Move ${L}: drag, or use the arrow keys">${GRIP}</button>` : "") +
+      `<button class="bb-t" type="button" data-act="mcc-fold" data-k="${k}" aria-expanded="${open}" aria-controls="mcc-${k}"><span class="bb-l">${L}</span>${CHEV}</button></div></th></tr><tr class="vals" id="mcc-${k}">${C.map(cell[k]).join("")}</tr></tbody>`; };
   const head = C.map((c, i) => `<th scope="col"><button type="button" class="mc-go" data-act="mcc-go" data-k="${esc(c.key)}" aria-label="Back to ${esc(c.name)}'s card"><span class="mk">${esc(c.unit || (/^free/.test(c.key) ? `Camera ${i + 1}` : ""))}</span><span class="md"${listDir(c.name)}>${x(c.name)}${c.qty > 1 ? ` <small>× ${c.qty}</small>` : ""}</span></button></th>`).join("");
   const more = (n > 2 ? "Swipe sideways for the others. " : "") + (sizes.size > 1 ? "The cards are of different sizes, so compare Data per hour: what each camera writes in an hour of shooting." : "");
-  return `${pageHead("Compare", `${n} cameras`)}
-    <section class="pad mc-cmp"><div class="cmp-wrap"><table class="cmp fcmp mcmp" style="--n:${n}"><thead><tr>${head}</tr></thead>
-      <tbody>${rows.map(([label, f, sec]) => `<tr class="band${sec ? " sec" : ""}"><th colspan="${n}" scope="colgroup">${label}</th></tr><tr>${C.map(f).join("")}</tr>`).join("")}</tbody></table></div>
-      ${more ? `<p class="hint mc-cmp-hint">${more.trim()}</p>` : ""}</section>`;
+  // the pencil, as Add Gear's and the Camera List's: bare, and while on, the primary ✓ in its place
+  const pen = ed ? `<button class="btn icon-btn lt-ico primary cb-ed" type="button" data-act="mcc-edit" aria-pressed="true" aria-label="Done moving rows" title="Done">${DONE_ICON}</button>`
+    : `<button class="btn icon-btn lt-ico cb-ed" type="button" data-act="mcc-edit" aria-pressed="false" aria-label="Move rows" title="Move rows">${PEN_ICON}</button>`;
+  return `${pageHead("Compare", `${n} cameras`, pen)}
+    <section class="pad mc-cmp"><div class="cmp-wrap"><table class="cmp fcmp mcmp mcx${ed ? " gon" : ""}" style="--n:${n}"><thead><tr>${head}</tr></thead>${mccOrder().map(group).join("")}</table></div>
+      ${more ? `<p class="hint mc-cmp-hint">${more.trim()}</p>` : ""}${mccMoved() ? `<div class="mcc-foot"><button class="btn ghost mcc-reset" type="button" data-act="mcc-reset">Back to the calculator's order</button></div>` : ""}</section>`;
+}
+/* a row's title bar stays in sight when the table is swiped sideways: as wide as the frame, pinned to its left */
+function mccFit() { if (typeof document === "undefined" || !document.querySelector) return; const w = document.querySelector(".mc-cmp .cmp-wrap"), t = w && w.querySelector("table"); if (t && t.style) t.style.setProperty("--ww", w.clientWidth + "px"); }
+if (typeof addEventListener === "function") addEventListener("resize", () => { if (app.view === "mccmp") mccFit(); });
+/* fold or open a row: no redraw, so it folds as it should; the bar tapped stays where it is on the screen, even at the page's end */
+function mccFold(b) {
+  const k = b.dataset.k, s = mccShut(); if (s.has(k)) s.delete(k); else s.add(k);
+  app.settings.mccShut = MCC_ROWS.filter(x => s.has(x)); touchSettings();
+  const g = b.closest("tbody"), y0 = b.getBoundingClientRect().top, t1 = Date.now() + 420;
+  g.classList.toggle("shut", s.has(k)); b.setAttribute("aria-expanded", String(!s.has(k)));
+  const step = () => { if (!b.isConnected) return; const d = b.getBoundingClientRect().top - y0; if (Math.abs(d) > .5) { if (d > 0) holdHeight(d); window.scrollBy(0, d); } if (Date.now() < t1) requestAnimationFrame(step); };
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(step);
 }
 /* a change in the Media tab: kept on the camera's line, and that camera's card redrawn in place */
 function recApply(p, id, fn) {

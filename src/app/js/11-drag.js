@@ -82,6 +82,11 @@ function dragTarget(x, y) {
     if (y <= r.bottom && y > r.bottom - e) return { el: c, toCat: true, refCat: c.dataset.k, after: true, side: "after" };
     return { el: cs, cat: c.dataset.k, ref: null };
   }
+  if (drag.kind === "mcc") {   // Compare's rows: before or after the row under the finger
+    const g = el.closest(".mcx tbody.rg"); if (!g) return null;
+    if (g.dataset.k === drag.id) return { el: g, self: true };
+    const r = g.getBoundingClientRect(); return { el: g, ref: g.dataset.k, after: y > r.top + r.height / 2 };
+  }
   if (drag.kind === "sec") {
     const sc = el.closest("#listSecs .section[data-sec]"); if (!sc) return null;
     if (sc.dataset.sec === drag.id) return { el: sc, self: true };
@@ -99,6 +104,7 @@ function dragTarget(x, y) {
 }
 /* where a drop would land, in words, for the label that follows the finger */
 function dropLabel(t) {
+  if (drag.kind === "mcc") return t.ref ? (t.after ? "after " : "before ") + (MCC_LABEL[t.ref] || "") : "";
   const p = cur(), h = p && houseById(p.houseId);
   if (!h) return "";
   const at = name => (t.after ? "after " : "before ") + name;   // a move within its own list says where in it
@@ -210,6 +216,10 @@ function startDrag() {
     const wrap = document.getElementById("listSecs"), t0 = drag.row ? drag.row.getBoundingClientRect().top : 0;
     if (wrap) { wrap.classList.add("sec-drag"); if (drag.row) window.scrollBy(0, drag.row.getBoundingClientRect().top - t0); }
   }
+  if (drag.kind === "mcc") {  // Compare: every row folds to its title bar while one is moved; the one held stays under the finger (room kept below if the page got shorter)
+    const tb = drag.row && drag.row.closest("table"), t0 = drag.row ? drag.row.getBoundingClientRect().top : 0;
+    if (tb) { tb.classList.add("mcc-drag"); const d = drag.row.getBoundingClientRect().top - t0; if (d > 0) holdHeight(d); window.scrollBy(0, d); }
+  }
   if (["ccat", "csub", "cgrp", "cmfr"].includes(drag.kind)) {  // the same in the catalog: while a heading is moved, every list folds to its headings, the one held stays under the finger
     const tree = document.getElementById("tree"), t0 = drag.row ? drag.row.getBoundingClientRect().top : 0;
     if (tree) { tree.classList.add("fold-" + drag.kind); if (drag.row) window.scrollBy(0, drag.row.getBoundingClientRect().top - t0); }
@@ -247,6 +257,8 @@ function endDrag(drop) {
   // the catalog opens back up around the heading that was held, which stays where the finger left it
   const tree = document.getElementById("tree"), held = drag.row, heldY = tree && /\bfold-c/.test(tree.className) && held && held.isConnected ? held.getBoundingClientRect().top : null;
   if (tree) tree.classList.remove("fold-ccat", "fold-csub", "fold-cgrp", "fold-cmfr");
+  const mt = on && kind === "mcc" && held && held.isConnected && held.closest("table");   // Compare: its rows open back around the one held, which stays where the finger left it
+  if (mt) { const y = held.getBoundingClientRect().top; mt.classList.add("mcc-now"); mt.classList.remove("mcc-drag"); window.scrollBy(0, held.getBoundingClientRect().top - y); requestAnimationFrame(() => mt.classList.remove("mcc-now")); }
   if (heldY !== null) window.scrollBy(0, held.getBoundingClientRect().top - heldY);
   const eb = dragBounds(), dropY = Math.min(Math.max(drag.y, eb.top + 2), eb.bot - 2);   // where it was let go: what moved shows there
   Object.assign(drag, { pending: false, on: false, ghost: null, target: null, hover: null, row: null, multi: null, sel: false });
@@ -308,6 +320,8 @@ function endDrag(drop) {
       rerenderKeepScroll(); dropFlash(`#tree details.brand[data-k="${CSS.escape(nk)}"] > summary`, dropY);
       if (splitKey(id)[0] + "/" + splitKey(id)[1] !== t.sub && to) toast(`Moved to ${to.name}`);
     }
+  } else if (kind === "mcc") {
+    if (mccMove(id, t.ref, t.after)) { rerenderKeepScroll(); dropFlash(`.mcx tbody.rg[data-k="${CSS.escape(id)}"] > .band > th`, dropY); }
   } else if (kind === "sec") {
     if (moveSection(id, t.ref, t.after, t.col, p)) {
       rerenderKeepScroll();
@@ -489,7 +503,7 @@ document.addEventListener("pointerdown", e => {
   if (!hd || e.button > 0) return;
   e.preventDefault();
   const k = hd.dataset.drag;
-  Object.assign(drag, { kind: k, id: hd.dataset.id, brand: hd.dataset.b, label: hd.dataset.label || "", origin: hd.closest("li, details") || hd, row: ["ccat", "csub", "cgrp"].includes(k) ? hd.closest("details") : k === "sec" ? hd.closest(".section") : hd.closest("li"), x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, pending: true, on: false, target: null });
+  Object.assign(drag, { kind: k, id: hd.dataset.id, brand: hd.dataset.b, label: hd.dataset.label || "", origin: hd.closest("li, details") || hd, row: ["ccat", "csub", "cgrp"].includes(k) ? hd.closest("details") : k === "sec" ? hd.closest(".section") : k === "mcc" ? hd.closest("tbody") : hd.closest("li"), x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, pending: true, on: false, target: null });
   try { hd.setPointerCapture(e.pointerId); } catch (err) {}
 });
 document.addEventListener("pointermove", e => {
@@ -542,6 +556,15 @@ document.addEventListener("keydown", e => {
   }
   rerenderKeepScroll();
   document.querySelector(`[data-drag="${hd.dataset.drag}"][data-id="${CSS.escape(id)}"]`)?.focus();
+});
+/* keyboard: arrow keys on a grip of Compare's rows move that row up or down */
+document.addEventListener("keydown", e => {
+  const hd = e.target.closest && e.target.closest('[data-drag="mcc"]');
+  if (!hd || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+  e.preventDefault();
+  const o = mccOrder(), i = o.indexOf(hd.dataset.id), nb = o[e.key === "ArrowUp" ? i - 1 : i + 1];
+  if (i < 0 || !nb || !mccMove(hd.dataset.id, nb, e.key === "ArrowDown")) return;
+  rerenderKeepScroll(); document.querySelector(`[data-drag="mcc"][data-id="${CSS.escape(hd.dataset.id)}"]`)?.focus();
 });
 /* keyboard: arrow keys on a section's grip move it up or down (past the last of the left column it goes to the right column) */
 document.addEventListener("keydown", e => {

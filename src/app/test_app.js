@@ -4721,8 +4721,8 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
   ok(/data-act="mc-add"[^]*?<\/button><button type="button" class="btn mc-cmp-go" data-act="mc-cmp">[^]*?<span>Compare<\/span><\/button><\/section>$/.test(v) && /data-free="1"/.test(v), "Compare: two cameras, the Compare button last, right under Add camera to compare");
   let C = R.mcCmpCams(p, true), pg;
   R.app.view = "mccmp"; pg = R.viewMcCmp();
-  const order = [...pg.matchAll(/<tr class="band[^"]*"><th colspan="2" scope="colgroup">([^<]+)<\/th>/g)].map(m => m[1]).join(" | ");
-  ok(order === "Time per card | Total | Data per hour | Media and size | Cards | Codec | Color sampling | Sensor coverage | File resolution | Frame rate | Bit rate", `Compare: the rows, the two times first (${order})`);
+  const order = [...pg.matchAll(/<span class="bb-l">([^<]+)<\/span>/g)].map(m => m[1]).join(" | ");
+  ok(order === "Codec | Color sampling | Sensor coverage | File resolution | Frame rate | Bit rate | Data per hour | Media | Cards | Per card | Total", `Compare: the rows in the calculator card's order and words, Data per hour after Bit rate (Ofir 1.1) (${order})`);
   ok(/<h2>Compare<\/h2>/.test(pg) && /class="pg-sub">2 cameras</.test(pg) && /data-act="back"/.test(pg) && (pg.match(/data-act="mcc-go" data-k="free\d"/g) || []).length === 2, "Compare: the app's page head (back arrow, Compare, 2 cameras), and each camera's name goes back to its card");
   ok(C[0].per === "26 min" && C[0].total === "53 min" && C[0].size === "1TB" && C[1].size === "1TB" && C[0].gbh === "2,090 GB" && /4,644 Mbps/.test(C[0].mbps), `Compare: the figures are the card's (Alexa 35 ${C[0].per} on ${C[0].size}, ${C[0].total} in all, ${C[0].gbh} an hour)`);
   ok(!/different sizes/.test(pg) && !/Swipe sideways/.test(pg), "Compare: a Codex 1TB and an AXS 1TB show as one size: no sizes line (and no swipe line with 2)");
@@ -4747,3 +4747,29 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
   ok(/\.cs-x \{ flex: none; width: 44px; height: 44px; margin: -10px -10px -10px 0;/.test(T), "sheets: the × is 44 x 44, in the same place");
   ok(/\.cmp td \{[^}]*line-height: max\(16px, 1\.2em\);/.test(T) && /\.fcmp td \.cv \{ -webkit-line-clamp: unset; overflow: visible; \}/.test(T), "Find a lens's table: lines grow with large text (16px at normal), no cell cut at 2 lines");
   ok(/\.mcmp td \.cv \{ display: block; -webkit-line-clamp: none; overflow: visible;/.test(T) && /\.btn\.mc-cmp-go \{[^}]*width: 100%;/.test(T), "Compare: its table's cells grow with their text; its button as wide as the cards"); }
+{ // Compare, round 2 (Ofir 1.1, B): rows fold and, with the pencil, move; both kept in his settings for every comparison
+  const LS0 = global.localStorage, s0 = {}; global.localStorage = { getItem: k => s0[k] ?? null, setItem: (k, v) => { s0[k] = v; }, removeItem: k => { delete s0[k]; } };
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { app, ITEM, viewMcCmp, mcCur, mccOrder, mccMove, mccShut, MCC_ROWS };")(); global.localStorage = LS0;
+  const f = (n, h) => [...R.ITEM.keys()].find(k => R.ITEM.get(k).it.name === n && (!h || k.startsWith(h)));
+  R.app.settings.mcList = "none"; R.app.mcP = null; R.app.settings.mcFree = { any: [["ARRI Alexa 35", "utopia"], ["Sony PXW-FX6", "utopia"], ["RED Komodo", "different"]].map(([n, h]) => ({ id: f(n, h), rec: {}, n: 2 })) };
+  R.app.view = "mccmp"; const rows = pg => [...pg.matchAll(/<tbody class="rg( shut)?" data-k="(\w+)">/g)].map(m => m[2] + (m[1] ? "-" : "")).join();
+  delete R.app.settings.mccOrder; delete R.app.settings.mccShut; let pg = R.viewMcCmp();
+  ok(rows(pg) === R.MCC_ROWS.join() && !/mcc-reset/.test(pg) && !/data-drag="mcc"/.test(pg) && /data-act="mcc-edit" aria-pressed="false"/.test(pg), "Compare: someone with nothing saved: the card's order, all open, no grips, no way back to show");
+  ok(/<tbody class="rg" data-k="per"><tr class="band sec">/.test(pg) && /<td class="big"><div class="fx"><div>(<span class="cv">|<span class="na">)/.test(pg) && (pg.match(/<td class="big">/g) || []).length === 6, "Compare: Per card and Total keep the accent bar and their large figures; a cell's words fold in .fx");
+  R.app.settings.mccOrder = ["total", "bogus", "codec", "codec", "per"]; R.app.settings.mccShut = ["cs", "nope"];
+  ok(R.mccOrder().join() === "total,codec,cs,sensor,file,fps,mbps,gbh,media,cards,per" && R.mccShut().size === 1, `Compare: a saved order with unknown and missing rows: unknown dropped, each missing row in its own place (${R.mccOrder()})`);
+  pg = R.viewMcCmp();
+  ok(rows(pg).startsWith("total,codec,cs-,sensor") && /data-act="mcc-reset">Back to the calculator's order</.test(pg), "Compare: his order and folded rows drawn; the way back shows once the order is changed");
+  ok(R.mccMove("gbh", "total", false) && R.app.settings.mccOrder[0] === "gbh" && !R.mccMove("gbh", "total", false) && !R.mccMove("gbh", "nothing", true), "Compare: a move goes in the settings; moving to where it already is, or next to a row that isn't there, does nothing");
+  R.app.editCmp = true; pg = R.viewMcCmp();
+  ok((pg.match(/<button class="handle mcc-grip" type="button" data-drag="mcc" data-act="mcc-grip" data-id="\w+" data-label="[^"]+"/g) || []).length === 11 && /class="btn icon-btn lt-ico primary cb-ed" type="button" data-act="mcc-edit" aria-pressed="true"/.test(pg) && /table class="cmp fcmp mcmp mcx gon"/.test(pg),
+    "Compare: the pencil shows a grip on every row, its ✓ the primary button as the Camera List's Done; off, the pencil is the same bare tool as Add Gear's");
+  R.app.editCmp = false; }
+{ // its code: the app's own drag (the grip's kind "mcc"), fold with no redraw and the bar kept in place, edit mode ends on leaving
+  const T = builtHtml;
+  ok(/if \(drag\.kind === "mcc"\) \{   \/\/ Compare's rows/.test(T) && /k === "mcc" \? hd\.closest\("tbody"\)/.test(T) && /tb\.classList\.add\("mcc-drag"\)/.test(T) && /\} else if \(kind === "mcc"\) \{\s*if \(mccMove\(id, t\.ref, t\.after\)\)/.test(T), "Compare: rows move through the app's drag code, folding to their bars while one is held");
+  ok(/case "mcc-fold": mccFold\(b\); break;/.test(T) && /function mccFold\(b\) \{[^]*?holdHeight\(d\)/.test(T) && /case "mcc-edit": edToggle\("editCmp"\); break;/.test(T) && /if \(app\.view !== "mccmp"\) app\.editCmp = false;/.test(T), "Compare: a fold keeps its bar in place (room held at the page's end); the pencil is edToggle; leaving the page ends it");
+  ok(/case "mcc-reset": delete app\.settings\.mccOrder; touchSettings\(\);/.test(T), "Compare: the way back restores the order only, folded rows stay");
+  ok(/\.cmp\.mcx \.bb-l \{ min-width: 0; padding-inline-end: 36px;/.test(T) && /\.cmp\.mcx\.gon \.bb-l \{ padding-inline-end: 0; \}/.test(T) && /\.cmp\.mcx \.mcc-grip \{ width: 44px;/.test(T), "Compare: a title keeps the same room with and without the grip (44 = 8 + 36), so the pencil never wraps it"); }
+{ // Compare: moving a row or turning the pencil on redraws the table swiped where it was (Design 1.1)
+  ok(/sl = w0 \? w0\.scrollLeft : 0; v\.innerHTML = viewMcCmp\(\); mccFit\(\); const w1 = sl && document\.querySelector\("\.mc-cmp \.cmp-wrap"\); if \(w1\) w1\.scrollLeft = sl;/.test(builtHtml), "Compare: a redraw keeps the table's sideways place"); }
