@@ -430,6 +430,72 @@ function mcKeys(p, free) {
   return u2 ? [...of(m, "m~"), ...of(u2, "u2~")] : of(p, "");
 }
 // each camera as its card shows it; a card with no camera chosen yet isn't one
+/* Compare's shown name (Ofir 1.1: "no additions like PL mount or EOS, a rule for details of that kind, only a short model name").
+   A word stays only if without it you wouldn't know which camera it is. In steps, each one a kind of word:
+   1 what it is (Cinema Camera, Camcorder, Mirrorless…), the maker's full name (Blackmagic Design → Blackmagic, RED Digital Cinema → RED);
+   2 the mount in any spelling; the region or the bundle ((Pal), Creator Combo);
+   3 a family or a code prefix before a model code (EOS, Lumix, Alpha, DSMC2, PXW-, DC-, AG-…), kept when no model code follows;
+   4 the resolution and sensor size (6K, 8K, VV, S35), kept only when the model comes in more than one: the makers' own
+     (CAM_MULTI) or two of the catalogs' names that differ only there.
+   Generations (II, Mark II, G2) and editions that are other cameras (Mini LF, Monochrome, HFR, Pro, 4K Edition) always stay.
+   Only here: the catalog, lists, exports and the aria-label keep the name as it is. Two different cameras in one comparison with
+   one shown name get back their last dropped step, the two only (camNames) */
+const CAM_DESC = [
+  [/^blackmagic design\b/i, "Blackmagic"], [/^vision research (?=phantom\b)/i, ""], [/^red digital cinema\b/i, "RED"],
+  [/\s*[–-]\s*button spy hd camera\s*\(1080p\)/i, ""],
+  [/\s+camera with farsight monitoring\b/i, ""], [/\s+spherical vr 360\b/i, ""], [/\s+\(hi speed\)/i, ""],
+  [/\s+brain with\b/i, ""], [/\s+sensor$/i, ""],
+  [/\s+integrated day\/night ptz camera\b/i, ""], [/\s+cinema line ptz camera\b/i, ""],
+  [/\s+3mos ultrafine\b/i, ""], [/\s+120gb\b/i, ""],
+  [/\s+4-axis cinema camera\b/i, ""],
+  [/\s+(full-frame\s+)?digital (motion picture|cinema) camera\b/i, ""],
+  [/\s+(mirrorless\s+)?(micro four thirds\s+)?digital camera\b/i, ""], [/\s+mirrorless( camera)?\b/i, ""], [/\s+dslr camera\b/i, ""],
+  [/\s+(cinema box|box cinema) camera\b/i, ""], [/\s+(gimbal|action) camera\b/i, ""], [/\s+gimbal$/i, ""],
+  [/\bpocket cinema camera\b/i, "Pocket"], [/(?<!\bmicro)\s+cinema camera\b/i, ""],
+  [/\s+(3d\s+)?(compact\s+)?camcorder\b/i, ""], [/\s+handycam\b/i, ""], [/\s+(full hd|ultra hd|uhd)\b/i, ""],
+  [/\s+xdcam\b/i, ""], [/\s+hdr(?=\s|$)/i, ""], [/\s+super ?35(mm)?\b/i, ""], [/\s+full-frame\b/i, ""], [/\s+ff$/i, ""], [/\s+medium format\b/i, ""], [/\s+mft$/i, ""],
+  [/\s+360°/i, ""], [/(?<!\bcinema)\s+camera$/i, ""], [/\((\d+(\.\d)?K)\)/, "$1"],
+];
+const CAM_MNT = "(?:rf|ef|pl|lpl|e|l|g|f|z|x|mft)";
+const CAM_KIT = [[new RegExp(`\\s*\\((?:canon |leica |sony |nikon |fuji(?:film)? )?${CAM_MNT}(?:\\/${CAM_MNT})*(?:[ -]mount)?\\)`, "i"), ""],
+  [new RegExp(`\\s+${CAM_MNT}(?:\\/${CAM_MNT})*-mount\\b`, "i"), ""], [/\s*\((?:pal|ntsc)\)/i, ""], [/\s+creator combo\b/i, ""], [/\s+kit$/i, ""]];
+const CAM_FAM = [[/^(\S+ )?(?:cinema eos|eos|lumix|alpha) (?=(?=[a-z0-9-]*[a-z])[a-z0-9-]*\d)/i, "$1"], [/^(\S+ )?dsmc\d (?=\S)/i, "$1"],
+  [/\b(?:pxw|pmw|ilme|dc|ag|au|aj|hc|hdc|aw|hdr)[- ](?=[a-z][a-z0-9]*\d)/i, ""]];
+const CAM_RES = /(?<=[\s-])(?:\d{1,2}(?:\.\d)?K(?! edition)|VV|S35)\b/gi;
+// models that come in more than one resolution or sensor size (the makers' line-ups); and, below, any the catalogs name both ways
+const CAM_MULTI = /\b(?:venice 2|pocket|ursa mini pro|pyxis|ronin 4d|v-raptor|dragon-x|osmo 360|phantom flex)\b/i;
+const camStep = (s, L) => s.reduce((a, [re, to]) => a.replace(re, to), L);
+const camTidy = s => s.replace(/\s{2,}/g, " ").replace(/-(?=\s|$)/g, "").trim();
+const camBase = s => camTidy(s.replace(CAM_RES, "")).toLowerCase();
+let camResSeen = null;
+function camResMulti(s) {
+  if (CAM_MULTI.test(s)) return true;
+  if (!camResSeen) { camResSeen = new Map();
+    if (typeof ITEM !== "undefined") for (const [, x] of ITEM) if (x.it && typeof hasRec === "function" && hasRec(x)) { const t = camLevels(x.it.name, 1)[1], r = (t.match(CAM_RES) || []).map(v => v.toUpperCase()).sort().join(" ");
+      if (r) { const b = camBase(t); (camResSeen.get(b) || camResSeen.set(b, new Set()).get(b)).add(r); } } }
+  const got = camResSeen.get(camBase(s)); return !!got && got.size > 1;
+}
+// the name at each step: [0] minimal … [4] only step 1 done
+function camLevels(n, raw) {
+  const full = String(n || "").trim(); if (!full || /\bfor\b/i.test(full)) return [full, full, full, full, full];
+  const s1 = camTidy(camStep(CAM_DESC, full)), s2 = camTidy(camStep(CAM_KIT, s1)), s3 = camTidy(camStep(CAM_FAM, s2));
+  const s4 = raw || camResMulti(s3) ? s3 : camTidy(s3.replace(CAM_RES, ""));
+  return [s4 || full, s3 || full, s2 || full, s1 || full, full];
+}
+const camShort = n => camLevels(n)[0];
+// the maker a shown name starts with: the catalog's brand, its first word (Blackmagic of Blackmagic Design), or a short form of it (Fuji of Fujifilm)
+function camMaker(nm, brand) {
+  const f = (brand || "").split(/[\s/]+/)[0], w = nm.split(" ")[0];
+  return [brand, f].find(m => m && nm.startsWith(m + " ")) || (nm.includes(" ") && w.length > 2 && f.toLowerCase().startsWith(w.toLowerCase()) ? w : "");
+}
+// one comparison's names: two different cameras (by their recording formats) never share one; those that would take a step back together
+function camNames(C) {
+  const lv = C.map(() => 0), L = C.map(c => camLevels(c.name));
+  for (let pass = 0; pass < 4; pass++) { const by = new Map(); C.forEach((c, i) => { const k = L[i][lv[i]].toLowerCase(); (by.get(k) || by.set(k, []).get(k)).push(i); });
+    let more = false; for (const g of by.values()) if (new Set(g.map(i => C[i].rk || C[i].name)).size > 1) { g.forEach(i => { if (lv[i] < 4) { lv[i]++; more = true; } }); }
+    if (!more) break; }
+  return C.map((c, i) => L[i][lv[i]]);
+}
 function mcCmpCams(p, free) {
   const cname = n => n.replace(/\s*\([^()]*\)$/, "");
   return mcKeys(p, free).map(key => {
@@ -441,7 +507,7 @@ function mcCmpCams(p, free) {
     if (c && md) { const x = modeParts(md[0]), outOnly = c.m.every(m => { const q = modeParts(m[0]); return !q.out && OUT_ONLY.test(q.sensor); });
       sensor = outOnly ? x.sensor : sensorText(x.sensor); file = md[1] ? `${md[1]}×${md[2]}` : ""; fileB = outOnly ? "" : (x.out || (REC_NOTE[recKey(e.it.name)] || {})[md[0]] || ""); }
     const [media, size] = card ? splitTail(cardLabel(ITEM.get(card)?.it.name || "", e.it.name)) : ["", ""], mbps = r.rate ? r.rate * 8 / 1e6 : 0;
-    return { key, name: isF ? e.it.name : l.name, brand: e.it.brand || "", unit: /^u2~/.test(key) ? "2nd Unit" : /^m~/.test(key) ? "Main Unit" : "", qty: isF ? 1 : lineQty(l),
+    return { key, name: isF ? e.it.name : l.name, brand: e.it.brand || "", rk: recKey(e.it.name), unit: /^u2~/.test(key) ? "2nd Unit" : /^m~/.test(key) ? "Main Unit" : "", qty: isF ? 1 : lineQty(l),
       codec: c ? cname(c.n) : "", cs: r.cs || "", sensor, file, fileB, fps: c ? `${fpsLabel(l.rec.fps)} fps` : "", mbps: mbps ? `${Math.round(mbps).toLocaleString("en-US")} Mbps` : "",
       media, size, notIn: !card && !cardChoices(e, mcHouseOf(R.p, e)).length, cards: card ? n : null,
       per: r.per ? fmtDur(r.per) : "", total: n && r.per ? fmtDur(r.per * n) : "", gbh: r.rate ? Math.round(r.rate * 3600 / 1e9).toLocaleString("en-US") + " GB" : "" };
@@ -488,13 +554,14 @@ function viewMcCmp() {
     return `<tbody class="rg${open ? "" : " shut"}" data-k="${k}"><tr class="band${k === "per" || k === "total" ? " sec" : ""}"><th colspan="${n}" scope="colgroup"><div class="bb">` +
       (ed ? `<button class="handle mcc-grip" type="button" data-drag="mcc" data-act="mcc-grip" data-id="${k}" data-label="${L}" aria-label="Move ${L}: drag, or use the arrow keys">${GRIP}</button>` : "") +
       `<button class="bb-t" type="button" data-act="mcc-fold" data-k="${k}" aria-expanded="${open}" aria-controls="mcc-${k}"><span class="bb-l">${L}</span>${CHEV}</button></div></th></tr><tr class="vals" id="mcc-${k}">${C.map(cell[k]).join("")}</tr></tbody>`; };
-  /* the camera heading (Ofir 1.1, option 2): the column's number in a small circle, the maker (the catalog's brand, when the name starts
-     with it) in the quiet ink, the model under them, larger; the accent line under it. Once it has scrolled away, a slim line stays at the
-     top: the number, then the whole name, maker quiet and model bold as one text, never cut. A name in either goes back to its card */
-  const cam = (c, i, pin) => { const b = c.brand && c.name.startsWith(c.brand + " ") ? c.brand : "", model = b ? c.name.slice(b.length + 1) : c.name, q = c.qty > 1 ? ` <small>× ${c.qty}</small>` : "";
+  /* the camera heading (Ofir 1.1, option 2; 2.1, 3a): the column's number in a small circle, the maker in the quiet ink beside it, the
+     short model (camNames) under them, larger; the accent line under it. Once it has scrolled away, a slim line stays at the top, drawn the
+     same way: number and quiet maker on one line, the model bold under it, never cut. A name in either goes back to its card, and the
+     aria-label says the whole catalog name */
+  const shown = camNames(C), cam = (c, i, pin) => { const nm = shown[i], b = camMaker(nm, c.brand), model = b ? nm.slice(b.length + 1) : nm, xm = s => s.split(/(?<=\/)/).map(x).join("<wbr>"), q = c.qty > 1 ? ` <small>× ${c.qty}</small>` : "";
     return `<button type="button" class="mc-go" data-act="mcc-go" data-k="${esc(c.key)}"${pin ? ' tabindex="-1"' : ""} aria-label="Camera ${i + 1}: back to ${esc(c.name)}'s card"><span class="hl"><i class="hn">${i + 1}</i>` +
-      (pin ? `<span class="mp"${listDir(c.name)}>${b ? `<span class="pm">${esc(b)}</span> ` : ""}<b>${x(model)}</b>${q}</span></span>`
-        : `${b ? `<span class="mm">${esc(b)}</span>` : ""}</span>${c.unit ? `<span class="mk">${esc(c.unit)}</span>` : ""}<span class="md"${listDir(c.name)}>${x(model)}${q}</span>`) + "</button>"; };
+      (pin ? `<span class="mp"${listDir(c.name)}>${b ? `<span class="pm">${esc(b)}</span> ` : ""}<b>${xm(model)}</b>${q}</span></span>`
+        : `${b ? `<span class="mm">${esc(b)}</span>` : ""}</span>${c.unit ? `<span class="mk">${esc(c.unit)}</span>` : ""}<span class="md"${listDir(c.name)}>${xm(model)}${q}</span>`) + "</button>"; };
   const head = C.map((c, i) => `<th scope="col">${cam(c, i)}</th>`).join("");
   const pin = `<div class="mcx-pin" aria-hidden="true"><div class="mcx-pin-in">${C.map((c, i) => `<div class="pc">${cam(c, i, 1)}</div>`).join("")}</div></div>`;
   const more = (n > 2 ? "Swipe sideways for the others. " : "") + (sizes.size > 1 ? "The cards are of different sizes, so compare Data per hour: what each camera writes in an hour of shooting." : "");
@@ -521,8 +588,22 @@ function mccPin() {
 }
 /* the number sits beside the name's first line; only when a word of the name can't fit beside it does it take a row of its own, so no
    word is ever broken in the middle */
+/* a column as wide as its longest word when one wouldn't fit in 132px (Ofir 2.1, 3a: with large text, "Monochrome"): a word is never
+   broken and never runs past its column; the others keep 132px, and the slim line follows the heading's widths */
+function mccWide() {
+  const t = document.querySelector(".mc-cmp table.mcmp"); if (!t || !t.tHead || !document.createRange) return;
+  const th = [...t.tHead.rows[0].cells], pc = [...document.querySelectorAll(".mc-cmp .mcx-pin .pc")], rg = document.createRange();
+  const word = el => { let w = 0; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n; (n = tw.nextNode());) {
+    const s = n.nodeValue; for (const m of s.matchAll(/\S+/g)) { rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length); w = Math.max(w, rg.getBoundingClientRect().width); } } return w; };
+  const col = 132;   // .fcmp's column
+  const want = th.map((c, i) => { let w = 0; for (const e of [...c.querySelectorAll(".mm, .md"), ...(pc[i] ? pc[i].querySelectorAll(".pm, b") : [])]) w = Math.max(w, word(e)); return Math.max(col, Math.ceil(w + 18)); });
+  const wide = want.some(w => w > col);
+  th.forEach((c, i) => { c.style.width = wide ? want[i] + "px" : ""; }); t.style.minWidth = wide ? want.reduce((a, b) => a + b, 0) + "px" : "";
+  if (wide) mccPin();
+}
 function mccWords() {
   if (typeof document === "undefined" || !document.querySelectorAll) return;
+  mccWide();
   document.querySelectorAll(".mc-cmp .mc-go .hl").forEach(h => { h.classList.remove("st"); const t = h.querySelector(".mm, .mp"); if (t && t.scrollWidth > t.clientWidth + 1) h.classList.add("st"); });
 }
 if (typeof addEventListener === "function") {

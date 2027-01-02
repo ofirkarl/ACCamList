@@ -1255,6 +1255,13 @@ body.kb-room.kb-room-top .app { padding-bottom: 70vh; }
 .mcx-pin .pc + .pc { border-inline-start: 1px solid var(--hair); }
 .mcx-pin .mc-go { --pl: calc(var(--fs-xs) * 1.5); display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; width: 100%; min-height: 44px; padding: max(6px, calc((44px - var(--pl)) / 2)) 8px; border: 0; background: none; font: inherit; color: var(--fg); text-align: start; cursor: pointer; }
 .mcx-pin .mp { display: block; min-width: 0; font-size: var(--fs-md); line-height: var(--pl); }
+/* the line that stays is the heading again (Ofir 2.1, 3a): the number and the quiet maker on one line, the short model under it;
+   a name with no maker starts beside the number */
+.mcx-pin .mc-go .hl { display: block; }
+.mcx-pin .mc-go .hn { float: inline-start; margin-inline-end: 6px; }
+.mcx-pin .mp .pm { display: block; font-size: var(--fs-sm); line-height: var(--pl); }
+.mcx-pin .mp b { display: block; line-height: 1.25; }
+.mc-cmp .mc-go :is(.md, .mp) { text-wrap: balance; }
 .mc-cmp .mc-go .hl > :is(.mm, .mp) { overflow-wrap: normal; }
 .mc-cmp .mc-go .hl.st { flex-wrap: wrap; row-gap: 3px; }
 .mc-cmp .mc-go .hl.st > :is(.mm, .mp) { flex-basis: 100%; overflow-wrap: break-word; }

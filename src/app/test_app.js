@@ -4726,9 +4726,9 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
   ok(/<h2>Compare<\/h2>/.test(pg) && /class="pg-sub">2 cameras</.test(pg) && /data-act="back"/.test(pg) && (pg.match(/data-act="mcc-go" data-k="free\d"/g) || []).length === 4, "Compare: the app's page head (back arrow, Compare, 2 cameras), and each camera's name goes back to its card");
   ok(C[0].per === "26 min" && C[0].total === "53 min" && C[0].size === "1TB" && C[1].size === "1TB" && C[0].gbh === "2,090 GB" && /4,644 Mbps/.test(C[0].mbps), `Compare: the figures are the card's (Alexa 35 ${C[0].per} on ${C[0].size}, ${C[0].total} in all, ${C[0].gbh} an hour)`);
   ok(!/different sizes/.test(pg) && !/Swipe sideways/.test(pg), "Compare: a Codex 1TB and an AXS 1TB show as one size: no sizes line (and no swipe line with 2)");
-  p = free([["ARRI Alexa 35", "utopia"], ["ARRI Alexa 35", "utopia"], ["Sony PXW-FX6", "utopia"], ["RED Komodo", "different"]]); pg = R.viewMcCmp();
+  p = free([["ARRI Alexa 35", "utopia"], ["ARRI Alexa 35", "utopia"], ["RED Epic-W Helium 8K", "utopia"], ["RED Komodo", "different"]]); pg = R.viewMcCmp();
   ok(/different sizes, so compare Data per hour/.test(pg) && /Swipe sideways for the others/.test(pg) && /class="pg-sub">4 cameras</.test(pg), "Compare: cards of different sizes shown: the line points to Data per hour; 4 cameras swipe");
-  ok(/<span class="nw">PXW-FX6<\/span>/.test(pg) && /\d\u00a0min/.test(pg), "Compare: a hyphenated word and a figure with its unit are kept whole");
+  ok(/<span class="nw">Epic-W<\/span>/.test(pg) && /\d\u00a0min/.test(pg), "Compare: a hyphenated word and a figure with its unit are kept whole");
   // a list with a 2nd unit: both units' cameras, each column says its unit
   const M = R.newProduction({ name: "Summer Ad", houseId: "utopia" }); R.app.productions.push(M); R.setQty(M, f("ARRI Alexa 35", "utopia"), 2); R.setQty(M, f("ARRI Alexa Mini LF", "utopia"), 1);
   const U = R.newProduction({ name: "Summer Ad", houseId: "utopia" }); R.app.productions.push(U); U.mainOf = M.id; M.unit2 = U.id; R.setQty(U, f("Sony PXW-FX6", "utopia"), 1);
@@ -4773,17 +4773,49 @@ ok(A.impToks("Angelbird 512GB Av Pro CFexpress 2.0 Type B SE Memory Card").inclu
   ok(/\.cmp\.mcx \.bb-l \{ min-width: 0; padding-inline-end: 36px;/.test(T) && /\.cmp\.mcx\.gon \.bb-l \{ padding-inline-end: 0; \}/.test(T) && /\.cmp\.mcx \.mcc-grip \{ width: 44px;/.test(T), "Compare: a title keeps the same room with and without the grip (44 = 8 + 36), so the pencil never wraps it"); }
 { // Compare: moving a row or turning the pencil on redraws the table swiped where it was (Design 1.1)
   ok(/sl = w0 \? w0\.scrollLeft : 0; v\.innerHTML = viewMcCmp\(\); mccFit\(\); const w1 = sl && document\.querySelector\("\.mc-cmp \.cmp-wrap"\); if \(w1\) w1\.scrollLeft = sl;/.test(builtHtml), "Compare: a redraw keeps the table's sideways place"); }
-{ // Compare's camera heading (Ofir 1.1, option 2 with the whole name): number, quiet maker, the model larger; the slim line that stays
+{ // Compare's camera heading (Ofir 1.1, option 2; 2.1, 3a): number, quiet maker, the short model larger; the slim line that stays, drawn the same way
   const LS0 = global.localStorage, s0 = {}; global.localStorage = { getItem: k => s0[k] ?? null, setItem: (k, v) => { s0[k] = v; }, removeItem: k => { delete s0[k]; } };
   const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { app, ITEM, viewMcCmp };")(); global.localStorage = LS0;
   const f = (n, h) => [...R.ITEM.keys()].find(k => R.ITEM.get(k).it.name === n && (!h || k.startsWith(h)));
   R.app.settings.mcList = "none"; R.app.mcP = null; R.app.settings.mcFree = { any: [["ARRI Alexa 35", "utopia"], ["Blackmagic Design Pyxis 6K Cinema Box Camera (Leica L)"]].map(([n, h]) => ({ id: f(n, h), rec: {}, n: 2 })) };
-  R.app.view = "mccmp"; const pg = R.viewMcCmp(), th = pg.split("<thead>")[1].split("</thead>")[0], pin = pg.split('<div class="mcx-pin" aria-hidden="true">')[1] || "";
-  ok(/<span class="hl"><i class="hn">1<\/i><span class="mm">ARRI<\/span><\/span><span class="md">Alexa 35<\/span>/.test(th) && /<i class="hn">2<\/i><span class="mm">Blackmagic Design<\/span><\/span><span class="md">Pyxis 6K Cinema Box Camera \(Leica L\)<\/span>/.test(th), "Compare heading: the number, the maker (the catalog's brand), the model");
-  ok(/<i class="hn">1<\/i><span class="mp"><span class="pm">ARRI<\/span> <b>Alexa 35<\/b><\/span>/.test(pin) && /<span class="pm">Blackmagic Design<\/span> <b>Pyxis 6K Cinema Box Camera \(Leica L\)<\/b>/.test(pin) && (pin.match(/tabindex="-1"/g) || []).length === 2 && (pin.match(/data-act="mcc-go"/g) || []).length === 2,
-    "Compare's slim line: the number, then the whole name (maker quiet, model bold) in one text; a name goes back to its card; out of the keyboard's way (the heading has the same names)");
+  R.app.view = "mccmp"; const pg = R.viewMcCmp(), th = pg.split("<thead>")[1].split("</thead>")[0], pin = pg.split('<div class="mcx-pin" aria-hidden="true">')[1] || "", T0 = builtHtml;
+  ok(/<span class="hl"><i class="hn">1<\/i><span class="mm">ARRI<\/span><\/span><span class="md">Alexa 35<\/span>/.test(th) && /<i class="hn">2<\/i><span class="mm">Blackmagic<\/span><\/span><span class="md">Pyxis 6K<\/span>/.test(th), "Compare heading: the number, the maker (the catalog's brand, or its first word), the short model");
+  ok(/<i class="hn">1<\/i><span class="mp"><span class="pm">ARRI<\/span> <b>Alexa 35<\/b><\/span>/.test(pin) && /<span class="pm">Blackmagic<\/span> <b>Pyxis 6K<\/b>/.test(pin) && (pin.match(/tabindex="-1"/g) || []).length === 2 && (pin.match(/data-act="mcc-go"/g) || []).length === 2,
+    "Compare's slim line: the number, the maker quiet, the short model bold; a name goes back to its card; out of the keyboard's way (the heading has the same names)");
+  ok(/aria-label="Camera 2: back to Blackmagic Design Pyxis 6K Cinema Box Camera \(Leica L\)'s card"/.test(th), "Compare heading: the aria-label says the whole catalog name");
+  ok(/\.mcx-pin \.mc-go \.hn \{ float: inline-start;/.test(T0) && /\.mcx-pin \.mp \.pm \{ display: block;/.test(T0) && /\.mcx-pin \.mp b \{ display: block;/.test(T0), "Compare's slim line (3a): number and quiet maker on one line, the model under them");
   const T = builtHtml;
   ok(/\.mc-cmp \.mcx-pin \{ position: fixed; top: env\(safe-area-inset-top, 0px\); z-index: 6;/.test(T) && /\.mc-cmp:has\(\.mcc-drag\) \.mcx-pin \{ visibility: hidden;/.test(T) && /!t\.classList\.contains\("mcc-drag"\)\);/.test(T), "Compare's slim line: fixed under the top of the screen, under sheets, the toast and the drag label; gone while a row is held");
   ok(/\.mcx-pin \.mc-go \{[^}]*display: flex; flex-direction: column; justify-content: flex-start;/.test(T) && /\.mcx-pin-in \{ display: flex; align-items: stretch; \}/.test(T), "Compare's slim line: every cell one height, its text from the top (a button centres by itself)");
   ok(/function mccWords\(\) \{[^]*?t\.scrollWidth > t\.clientWidth \+ 1\) h\.classList\.add\("st"\)/.test(T) && /\.mc-cmp \.mc-go \.hl > :is\(\.mm, \.mp\) \{ overflow-wrap: normal; \}/.test(T), "Compare heading and line: the number beside the first line, on its own row only when a word can't fit beside it; no word broken");
   ok(/if \(el === w && Math\.abs\(pin\.scrollLeft - w\.scrollLeft\) > \.5\) pin\.scrollLeft = w\.scrollLeft; else if \(el === pin/.test(T), "Compare's slim line moves with the table's sideways swipe, both ways"); }
+{ // Compare's short names (Ofir 1.1 / 2.1, 3a): a word stays only if without it you wouldn't know which camera it is; only on Compare
+  const LS0 = global.localStorage, s0 = {}; global.localStorage = { getItem: k => s0[k] ?? null, setItem: (k, v) => { s0[k] = v; }, removeItem: k => { delete s0[k]; } };
+  const R = new Function(builtHtml.split("<script>")[1].split("</script>")[0] + ";return { app, ITEM, hasRec, recKey, camShort, camNames, camMaker, viewMcCmp, newProduction, setQty, listText, csvText };")(); global.localStorage = LS0;
+  const S = R.camShort;
+  ok(S("Blackmagic Design Micro Cinema Camera") === "Blackmagic Micro Cinema Camera" && S("Canon EOS C300 Mark III Cinema Camera") === "Canon C300 Mark III" && S("Sony FX6 Full-Frame Cinema Camera") === "Sony FX6",
+    "Compare names, 1: what the camera is and the maker's full name go (Micro Cinema Camera is the model, it stays)");
+  ok(S("RED Komodo Monochrome 6K RF/EF/PL-Mount") === "RED Komodo Monochrome" && S("Blackmagic Design Pyxis 12K Cinema Box Camera L-Mount") === "Blackmagic Pyxis 12K" && S("Panasonic HC-X920 3MOS Ultrafine Full HD Camcorder (Pal)") === "Panasonic X920",
+    "Compare names, 2: the mount in any spelling, the region and the bundle go");
+  ok(S("Canon Cinema EOS C300 Mark II Camcorder") === "Canon C300 Mark II" && S("Panasonic Lumix DC-S1H") === "Panasonic S1H" && S("Sony PXW-FX6") === "Sony FX6" && S("Sony PXW FX6") === "Sony FX6",
+    "Compare names, 3: a family or code prefix before a model code goes (EOS, Lumix, PXW-, DC-)");
+  ok(S("RED Komodo 6K") === "RED Komodo" && S("Sony Venice 2 Digital Motion Picture Camera (8K)") === "Sony Venice 2 8K" && S("Blackmagic Design Pyxis 6K Cinema Box Camera (Leica L)") === "Blackmagic Pyxis 6K" && S("Blackmagic Design Ursa Mini Pro 4.6K G2") === "Blackmagic Ursa Mini Pro 4.6K G2",
+    "Compare names, 4: the resolution stays only where the model comes in more than one (Venice 2, Pyxis, Ursa Mini Pro; not Komodo)");
+  ok(S("ARRI Alexa Mini LF") === "ARRI Alexa Mini LF" && /Mark II$/.test(S("Canon Cinema EOS C300 Mark II Camcorder")) && /G2$/.test(S("Blackmagic Design Ursa Mini Pro 4.6K G2")) && /Monochrome$/.test(S("RED Komodo Monochrome 6K RF/EF/PL-Mount")) && S("Sony Rialto Camera Extension System For Sony Venice") === "Sony Rialto Camera Extension System For Sony Venice",
+    "Compare names, 5: a generation and an edition that is another camera always stay; an item \"for\" another stays whole");
+  const N = R.camNames([{ name: "RED Komodo 6K", rk: "komodo" }, { name: "RED Komodo", rk: "komodo-x" }, { name: "ARRI Alexa 35", rk: "alexa35" }, { name: "RED Komodo 6K", rk: "komodo" }]);
+  ok(N[0] !== N[1] && N[0] === "RED Komodo 6K" && N[1] === "RED Komodo" && N[2] === "ARRI Alexa 35" && N[3] === N[0], `Compare names, rule 5: two different cameras that would share a name get the telling part back, those two only; the same camera twice keeps one name (${N.join(" | ")})`);
+  const by = new Map(); for (const [, e] of R.ITEM) if (e.it && R.hasRec(e)) { const k = S(e.it.name).toLowerCase(); (by.get(k) || by.set(k, new Set()).get(k)).add(R.recKey(e.it.name)); }
+  const clash = [...by].filter(([, v]) => v.size > 1).map(([k]) => k);
+  ok(by.size > 150 && !clash.length, `Compare names: across the five catalogs no two different cameras share a short name (${by.size} names${clash.length ? "; " + clash.join(", ") : ""})`);
+  ok(R.camMaker("Fuji X-T30 II", "Fujifilm / Fujinon") === "Fuji" && R.camMaker("Blackmagic Pyxis 6K", "Blackmagic Design") === "Blackmagic" && R.camMaker("PV-500 Evo 2U", "Generic") === "", "Compare names: the maker is the brand, its first word, or its short form; none when the name doesn't start with it");
+  const p = R.newProduction({ name: "Names", houseId: "utopia" }); R.app.productions.push(p); R.app.pid = p.id;
+  const id = [...R.ITEM.keys()].find(k => k.startsWith("utopia") && R.ITEM.get(k).it.name === "Blackmagic Design Ursa Mini Pro 12K PL-Mount"); R.setQty(p, id, 1);
+  ok(!!id && (p.items[id].name == null || p.items[id].name === R.ITEM.get(id).it.name), "Compare names: the list line keeps the catalog name");
+  ok(!!id && /Blackmagic Design Ursa Mini Pro 12K PL-Mount/.test(R.listText(p)) && /Blackmagic Design Ursa Mini Pro 12K PL-Mount/.test(R.csvText(p)), "Compare names: the text and CSV exports keep the whole catalog name");
+}
+{ // Compare (Ofir 2.1, 3a): with large text a column grows to its longest word, never broken; the slim line follows (layout_check's mccmp*long screens measure it)
+  const T = builtHtml;
+  ok(/function mccWide\(\) \{[^]*?Math\.max\(col, Math\.ceil\(w \+ 18\)\)[^]*?t\.style\.minWidth = wide \?[^]*?if \(wide\) mccPin\(\);/.test(T) && /function mccWords\(\) \{\s+if \(typeof document === "undefined" \|\| !document\.querySelectorAll\) return;\s+mccWide\(\);/.test(T),
+    "Compare: a column as wide as its longest word when one wouldn't fit, measured after every drawing and resize; the slim line takes the new widths");
+}
